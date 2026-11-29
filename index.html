@@ -1060,6 +1060,25 @@ button.mr-row { cursor: pointer; }
 .yaki-btn.on { border-color: var(--pc); background: var(--pc-tint); }
 .yaki-btn.on .ico { --i1: var(--pc); --i2: var(--pc-soft); }
 .yaki-btn.chombo.on { border-color: #C62828; background: #FDECEC; }
+/* トビ賞: 点数入力の「飛ばしたのは？」と、試合の行の印（2026-11-28） */
+.tobi-pick { margin: 10px 0 2px; border: 1.5px solid #F0C3CA; background: #FDF1F3; border-radius: 10px; padding: 10px 12px; }
+.tobi-pick .tp-h { font-size: 13px; font-weight: 800; color: #C92F42; margin: 2px 0 6px; }
+.tobi-pick .tp-h + .tp-n { margin-top: -2px; }
+.tobi-pick .tp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tobi-pick .tp-chip { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DDE4E2; background: #fff; font-size: 14px; font-weight: 700; color: #1F2A28; cursor: pointer; }
+.tobi-pick .tp-chip.on { border-color: var(--pc); background: var(--pc); color: #fff; }
+.tobi-pick .tp-n { font-size: 11.5px; color: #6B5A5D; line-height: 1.5; }
+.tobi-mk { color: #177083; font-weight: 700; } .tobi-mk.m { color: #C62828; }
+.uma-cond { margin-top: 10px; border: 1.5px solid var(--pc-line); background: var(--pc-bg); border-radius: 10px; padding: 10px 12px; }
+.uma-cond .uc-h { font-size: 13px; font-weight: 800; color: var(--pc); margin-bottom: 8px; }
+.uma-cond .uc-l { display: block; font-size: 12px; font-weight: 700; color: #5B6866; margin-bottom: 4px; }
+.uma-cond .seg.uc-rank, .tb-seg { margin: 0; }
+.uma-cond .uc-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; font-weight: 700; color: #1F2A28; margin: 10px 0 6px; }
+.uma-cond .uc-row b { color: var(--pc); }
+.uma-cond .uc-min { width: 104px; flex: none; }
+.uma-cond .uc-grid { gap: 6px; }
+.uma-cond .uc-grid .field { margin-bottom: 0; min-width: 0; }
+.uma-cond .uc-grid input { min-width: 0; width: 100%; padding-left: 8px; padding-right: 8px; }
 .yaki-btn.chombo.on .ico { --i1: var(--pc); --i2: var(--pc-soft); --ic-neg: #C62828; }
 .sheet.sanma .yaki-btn.on:not(.chombo) { border-color: #4261AA; background: #EAF0FB; }
 .sheet.sanma .yaki-btn.on .ico { --i1: #4261AA; --i2: #A9B8DC; }
@@ -4260,6 +4279,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div id="uma-custom" style="display:none;margin-top:10px">
         <div class="custom-uma-grid" id="uma-custom-fields"></div>
       </div>
+      <div id="s-uma-cond-wrap"></div>
     </div>
     <div class="card">
       <!-- オプションはデフォルトで閉じた状態。右上のトグルで開閉する -->
@@ -4306,6 +4326,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
         </div>
       </div>
+      <div id="s-tobi-opt"></div>
       </div>
     </div>
   </div>
@@ -4722,8 +4743,8 @@ const UMA3_MAP = {
 };
 function umaOptionsFor(n) {
   return n === 3
-    ? [['10-0-10','10-0-10'],['15-0-15','15-0-15'],['20-0-20','20-0-20'],['30-0-30','30-0-30'],['0','なし'],['custom','カスタム']]
-    : [['10-30','10-30'],['10-20','10-20'],['5-15','5-15'],['5-10','5-10'],['0','なし'],['custom','カスタム']];
+    ? [['10-0-10','10-0-10'],['15-0-15','15-0-15'],['20-0-20','20-0-20'],['30-0-30','30-0-30'],['0','なし'],['custom','カスタム'],['cond','順位の点数で変える']]
+    : [['10-30','10-30'],['10-20','10-20'],['5-15','5-15'],['5-10','5-10'],['0','なし'],['custom','カスタム'],['cond','順位の点数で変える']];
 }
 function umaArrayFor(key, n) {
   if (n === 3) return (UMA3_MAP[key] || [0, 0, 0]).slice();
@@ -8395,7 +8416,7 @@ function normGame(v, key) {
 }
 // 試合の「中身」＝人が入力した部分（スコアは設定から計算し直すので含めない）
 function roundCore(r) {
-  return { at: r.at, points: r.points, members: r.members, chips: r.chips, yakitori: r.yakitori, chombo: r.chombo };
+  return { at: r.at, points: r.points, members: r.members, chips: r.chips, yakitori: r.yakitori, chombo: r.chombo, tobi: r.tobi };
 }
 // 修正・削除の対象を指す目印: 新しい試合はid、それより前の試合は入力日時at。
 // あわせて「そのとき画面で見えていた中身」の指紋を持ち、他の人が先に変えていたら上書きしない
@@ -8427,7 +8448,7 @@ function applyOp(game, op) {
   const s = g.settings || {};
   const pn = s.playerNames || [];
   const nameList = mem => mem.map(m => pn[m] || '');
-  const rescore = (r, st) => applyChombo(calcScores(r.points, st), r.chombo, st);
+  const rescore = (r, st) => roundScores(r, st);
   const conflict = msg => ({ status: 'conflict', game, msg });
   const done = () => ({ status: 'apply', game: g });
   if (op.kind === 'add') {
@@ -8917,6 +8938,17 @@ function umaLabel(uma, n) {
   if (k !== 'custom') return k;
   return (uma || []).join(' / ');
 }
+// ウマの書き方（順位の点数で切りかえるときは「20/10/-30（2位40,000点以上）・40/-10/-30」）
+function umaPlain(u) { return (u || []).map(x => (Number(x) > 0 ? '+' : '') + Number(x)).join('/'); }
+function umaCondText(s) {
+  const c = umaCondOf(s);
+  return c ? `${umaPlain(c.uma)}（${c.rank}位${c.min.toLocaleString()}点以上）・${umaPlain(s.uma)}（それ以外）` : '';
+}
+function umaLabelS(s) { return umaCondOf(s) ? umaCondText(s) : umaLabel(s.uma, s.numPlayers); }
+function tobiLabel(s) {
+  if (!tobiOn(s)) return 'なし';
+  return `${Number(s.tobiPts)}pts・${s.tobiTo === 'top' ? 'トップ' : '飛ばした人'}がもらう・${s.tobiZero ? '0点以下' : '0点未満'}で飛び`;
+}
 function describeSettingsChanges(base, next, membersState) {
   const a = base.settings || {}, b = next.settings || {};
   const out = [];
@@ -8941,12 +8973,13 @@ function describeSettingsChanges(base, next, membersState) {
   }
   if (Number(a.startPoints) !== Number(b.startPoints)) out.push(`持ち点: ${num(a.startPoints)} → ${num(b.startPoints)}`);
   if (Number(a.returnPoints) !== Number(b.returnPoints)) out.push(`返し点: ${num(a.returnPoints)} → ${num(b.returnPoints)}`);
-  if (fpOf(a.uma) !== fpOf(b.uma)) out.push(`ウマ: ${umaLabel(a.uma, a.numPlayers)} → ${umaLabel(b.uma, b.numPlayers)}`);
+  if (fpOf(a.uma) !== fpOf(b.uma) || fpOf(umaCondOf(a)) !== fpOf(umaCondOf(b))) out.push(`ウマ: ${umaLabelS(a)} → ${umaLabelS(b)}`);
   if (!!a.bonusEnabled !== !!b.bonusEnabled) out.push(`チップ記録: ${onoff(a.bonusEnabled)} → ${onoff(b.bonusEnabled)}`);
   if (b.bonusEnabled && (Number(a.startChips) || 0) !== (Number(b.startChips) || 0)) out.push(`持ちチップ: ${Number(a.startChips) || 0}枚 → ${Number(b.startChips) || 0}枚`);
   if (!!a.yakitori !== !!b.yakitori) out.push(`焼き鳥: ${onoff(a.yakitori)} → ${onoff(b.yakitori)}`);
   if (!!a.chombo !== !!b.chombo) out.push(`チョンボ: ${onoff(a.chombo)} → ${onoff(b.chombo)}`);
   else if (b.chombo && (Number(a.chomboPenalty) || 0) !== (Number(b.chomboPenalty) || 0)) out.push(`チョンボ: ${penStr(a.chomboPenalty)} → ${penStr(b.chomboPenalty)}`);
+  if (tobiLabel(a) !== tobiLabel(b)) out.push(`トビ賞: ${tobiLabel(a)} → ${tobiLabel(b)}`);
   if (!!a.teamMode !== !!b.teamMode) out.push(`チーム戦: ${onoff(a.teamMode)} → ${onoff(b.teamMode)}`);
   if (RATE_FEATURE && gRateLabel(a) !== gRateLabel(b)) out.push(`レート: ${gRateLabel(a)} → ${gRateLabel(b)}`);
   else if (RATE_FEATURE && gOn(b) && !b.bonusEnabled && (Number(a.chipRate) || 0) !== (Number(b.chipRate) || 0)) out.push(`レート（チップ1枚）: ${(Number(a.chipRate) || 0).toLocaleString()}G → ${(Number(b.chipRate) || 0).toLocaleString()}G`);
@@ -10043,6 +10076,8 @@ function initSetupForm() {
   onBonusOptChange();
   const gOpt = document.getElementById('s-g-opt');
   if (gOpt) gOpt.innerHTML = gOptHtml('s', {});
+  const tOpt = document.getElementById('s-tobi-opt');
+  if (tOpt) tOpt.innerHTML = tobiOptHtml('s', {}, 14);
   setupTeams = null;
   setMatchType(false);
   renderMembers();
@@ -10219,6 +10254,77 @@ function renderMembers() {
     : full ? `メンバーは${MAX_MEMBERS}人までです`
     : `現在 ${n}人 / 最大${MAX_MEMBERS}人 — このメンバーでゲームを作成できます`;
 }
+// ---- 設定の部品: ウマを順位の点数で切りかえる（ゲームを作る・設定の編集・マイルールで共通。p＝欄の頭文字 s / e / r） ----
+function umaCondDefault(n) {
+  return n === 3 ? { rank: 2, min: 40000, uma: [20, 10, -30], base: [40, -10, -30] } : { rank: 2, min: 30000, uma: [20, 10, -10, -20], base: [30, -5, -5, -20] };
+}
+function umaSelKey(s) { return umaCondOf(s) ? 'cond' : umaKeyOf(s.uma || [], s.numPlayers); }
+function umaCondHtml(p, n, s, show) {
+  const c = umaCondOf(s), d = umaCondDefault(n);
+  const rank = c ? c.rank : d.rank, min = c ? c.min : d.min, A = c ? c.uma : d.uma, B = c ? numArrOf(s.uma, n) || d.base : d.base;
+  const grid = (key, arr) => `<div class="custom-uma-grid uc-grid" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${arr.map((v, i) => `<div class="field"><label>${i + 1}位</label><input type="number" id="${p}-uc-${key}-${i}" value="${v}"></div>`).join('')}</div>`;
+  return `<div class="uma-cond" id="${p}-uma-cond" data-rank="${rank}"${show ? '' : ' hidden'}>
+    <div class="uc-h">順位の点数で、ウマを切りかえる</div>
+    <label class="uc-l">どの順位の点数で決める？</label>
+    <div class="seg sm uc-rank" role="tablist" aria-label="どの順位の点数で決めるか">${Array.from({ length: n }, (_, i) => `<button type="button" role="tab" class="${i + 1 === rank ? 'on' : ''}" aria-selected="${i + 1 === rank}" onclick="setUmaCondRank('${p}', ${i + 1}, this)">${i + 1}位</button>`).join('')}</div>
+    <div class="uc-row"><b id="${p}-uc-rk">${rank}位</b>が<div class="pt-input uc-min"><input type="number" id="${p}-uc-min" value="${Math.round(min / 100)}" step="1" onkeydown="blockNonInt(event)" aria-label="境目の点数（百の位まで）"><span class="pt-suffix">00</span></div>点以上なら</div>
+    ${grid('a', A)}
+    <div class="uc-row">それより少ないなら</div>
+    ${grid('b', B)}
+    <div class="chips-hint" style="margin:6px 0 0">試合ごとに、その順位の人の点数を見て使うウマが決まります。同じ点数の人がいても、点数で決まります。</div>
+  </div>`;
+}
+function setUmaCondRank(p, r, el) {
+  const box = document.getElementById(p + '-uma-cond');
+  if (!box) return;
+  box.dataset.rank = r;
+  box.querySelectorAll('.uc-rank button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  const lb = document.getElementById(p + '-uc-rk'); if (lb) lb.textContent = r + '位';
+}
+// 欄から読む（切りかえでなければ null）。uma＝境目より少ないとき・umaCond＝境目以上のとき
+function readUmaCond(p, n) {
+  const box = document.getElementById(p + '-uma-cond');
+  if (!box || box.hidden) return null;
+  const rd = key => Array.from({ length: n }, (_, i) => Number((document.getElementById(`${p}-uc-${key}-${i}`) || {}).value) || 0);
+  const rank = Math.min(n, Math.max(1, Number(box.dataset.rank) || 2));
+  const min = Math.round(Number((document.getElementById(p + '-uc-min') || {}).value) || 0) * 100;
+  return { uma: rd('b'), umaCond: { rank, min, uma: rd('a') } };
+}
+// ウマの選択を変えたとき（設定の編集・マイルール）。カスタムの欄と切りかえの欄を出し分ける
+function onUmaSelP(p) {
+  const v = document.getElementById(p + '-uma').value;
+  const cu = document.getElementById(p + '-uma-custom'); if (cu) cu.style.display = v === 'custom' ? 'block' : 'none';
+  const cd = document.getElementById(p + '-uma-cond'); if (cd) cd.hidden = v !== 'cond';
+}
+// ---- 設定の部品: トビ賞 ----
+function tobiOptHtml(p, s, top) {
+  const on = !!s.tobi, v = Number(s.tobiPts) || 10, pk = ['5', '10', '20', '30'].includes(String(v)) ? String(v) : 'custom';
+  const seg = (id, val, items, label) => `<div class="seg sm tb-seg" id="${p}-${id}" data-v="${val}" role="tablist" aria-label="${label}">${items.map(([k, l]) => `<button type="button" role="tab" data-v="${k}" class="${k === val ? 'on' : ''}" aria-selected="${k === val}" onclick="setTobiSeg('${p}-${id}', this)">${l}</button>`).join('')}</div>`;
+  return `<label class="opt-check" style="margin-top:${top || 8}px"><input type="checkbox" id="${p}-tobi" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-tobi-fields').style.display=this.checked?'block':'none'"> トビ賞あり</label>
+    ${p === 's' ? '<div class="chips-hint" style="margin:6px 0 0 26px">点数がマイナスになった人（飛んだ人）から、トビ賞の分だけスコアが動きます</div>' : ''}
+    <div id="${p}-tobi-fields" style="display:${on ? 'block' : 'none'};margin:${p === 's' ? 10 : 4}px 0 0 26px">
+      <div class="field"><label>トビ賞</label>
+        <select id="${p}-tobi-pts" onchange="document.getElementById('${p}-tobi-pts-cw').style.display=this.value==='custom'?'block':'none'">
+          ${[['5', '5pts'], ['10', '10pts'], ['20', '20pts'], ['30', '30pts'], ['custom', 'カスタム']].map(([k, l]) => `<option value="${k}" ${k === pk ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <div id="${p}-tobi-pts-cw" style="display:${pk === 'custom' ? 'block' : 'none'};margin-top:6px"><input type="number" id="${p}-tobi-pts-c" value="${pk === 'custom' ? v : ''}" placeholder="15"></div></div>
+      <div class="field"><label>トビ賞をもらう人</label>${seg('tobi-to', s.tobiTo === 'top' ? 'top' : 'hitter', [['hitter', '飛ばした人'], ['top', 'トップ']], 'トビ賞をもらう人')}</div>
+      <div class="field" style="margin-bottom:0"><label>飛びになる点数</label>${seg('tobi-zero', s.tobiZero ? 'le' : 'lt', [['lt', '0点未満'], ['le', '0点以下']], '飛びになる点数')}</div>
+      <div class="chips-hint" style="margin:6px 0 0">「飛ばした人」は点数を入れるときに選びます（最初はトップ）。「トップ」は自動です。</div>
+    </div>`;
+}
+function setTobiSeg(id, el) {
+  const box = document.getElementById(id); if (!box) return;
+  box.dataset.v = el.dataset.v;
+  box.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+}
+function readTobiOpt(p) {
+  const cb = document.getElementById(p + '-tobi');
+  if (!cb) return {};
+  if (!cb.checked) return { tobi: false };
+  const pv = document.getElementById(p + '-tobi-pts').value;
+  const tobiPts = Math.abs(pv === 'custom' ? Number(document.getElementById(p + '-tobi-pts-c').value) || 0 : Number(pv)) || 10;
+  return { tobi: true, tobiPts, tobiTo: document.getElementById(p + '-tobi-to').dataset.v === 'top' ? 'top' : 'hitter', tobiZero: document.getElementById(p + '-tobi-zero').dataset.v === 'le' };
+}
 // 人数に応じてウマの選択肢を差し替える（3人麻雀は「10-0-10」形式）
 function refreshUmaSelect() {
   const sel = document.getElementById('s-uma');
@@ -10236,7 +10342,11 @@ function onUmaChange() {
       grid.appendChild(div);
     });
   } else { customDiv.style.display = 'none'; }
+  const cw = document.getElementById('s-uma-cond-wrap');
+  if (cw) cw.innerHTML = v === 'cond' ? umaCondHtml('s', numPlayers, setupUmaCondSrc && setupUmaCondSrc.numPlayers === numPlayers ? setupUmaCondSrc : { numPlayers }, true) : '';
+  setupUmaCondSrc = null;
 }
+var setupUmaCondSrc = null; // マイルールから入れるときの切りかえの値（onUmaChange が1回だけ使う）
 // チップ記録のON/OFFで持ちチップの入力欄を出し分ける
 function onBonusOptChange() {
   document.getElementById('s-bonus-fields').style.display = document.getElementById('s-bonus').checked ? 'block' : 'none';
@@ -10281,7 +10391,9 @@ async function startGame() {
   const playerNames = setupMembers.map(m => clampName(m, MAX_NAME_LEN));
   const startPoints = readStart('s');
   const returnPoints = readReturn('s');
-  const uma = getUmaArray();
+  const ucS = readUmaCond('s', numPlayers);
+  const uma = ucS ? ucS.uma : getUmaArray();
+  const tobiS = readTobiOpt('s');
   // レート（G）: rate＝スコア1ptあたりのG（0＝なし）・chipRate＝チップ1枚あたりのG。欄が無いときは今までどおり 0 / 1
   const gv = readGOpt('s');
   if (gv === false) return;
@@ -10307,7 +10419,7 @@ async function startGame() {
   // 対局日: 今日以外を選んだときだけ持たせる（今日なら、打った日は入力日時からわかる）
   const dr = readDateRange('s');
   const playDate = dr.start && (dr.end || dr.start !== ymdLocal(new Date())) ? dr.start : null; // 2日以上にわたるときは今日始まりでも持たせる
-  await createGame(name, { playerNames, numPlayers, startPoints, returnPoints, uma, rate, bonusEnabled, chipRate, startChips, yakitori, chombo, chomboPenalty, teamMode, ...(teams ? { teams } : {}),
+  await createGame(name, { playerNames, numPlayers, startPoints, returnPoints, uma, ...(ucS ? { umaCond: ucS.umaCond } : {}), rate, bonusEnabled, chipRate, startChips, yakitori, chombo, chomboPenalty, ...(tobiS.tobi ? tobiS : {}), teamMode, ...(teams ? { teams } : {}),
     ...(playDate ? { playDate } : {}), ...(playDate && dr.end ? { playDateEnd: dr.end } : {}) });
 }
 
@@ -10400,12 +10512,15 @@ function cleanRule(v) {
   const raw = Array.isArray(v.uma) ? v.uma : (v.uma && typeof v.uma === 'object' ? Object.keys(v.uma).sort().map(k => v.uma[k]) : []);
   const uma = Array.from({ length: n }, (_, i) => num(raw[i], -1000, 1000, 0));
   const st = Math.round(num(v.startPoints, 100, 10000000, n === 3 ? 35000 : 25000));
+  const uc = umaCondOf({ numPlayers: n, umaCond: v.umaCond });
   return {
     name: String(v.name || '').trim().slice(0, MY_RULE_NAME_LEN) || 'マイルール',
     numPlayers: n, startPoints: st, returnPoints: Math.round(num(v.returnPoints, 100, 10000000, st)), uma,
     rate: Math.round(num(v.rate, 0, 10000000, 0)), chipRate: Math.round(num(v.chipRate, 0, 10000000, 1)),
     bonusEnabled: v.bonusEnabled === true, startChips: Math.round(num(v.startChips, 0, 100000, 20)),
     yakitori: v.yakitori === true, chombo: v.chombo === true, chomboPenalty: Math.abs(num(v.chomboPenalty, -10000, 10000, 20)),
+    ...(uc ? { umaCond: { rank: uc.rank, min: Math.round(num(uc.min, -10000000, 10000000, 0)), uma: uc.uma.map(x => num(x, -1000, 1000, 0)) } } : {}),
+    ...(v.tobi === true ? { tobi: true, tobiPts: Math.abs(num(v.tobiPts, -10000, 10000, 10)) || 10, tobiTo: v.tobiTo === 'top' ? 'top' : 'hitter', tobiZero: v.tobiZero === true } : {}),
     at: typeof v.at === 'string' ? v.at.slice(0, 40) : new Date().toISOString()
   };
 }
@@ -10440,7 +10555,8 @@ function dropMyRule(id) {
   if (currentUser) db.ref(`users/${myUid()}/rulePresets/${id}`).remove().catch(() => {});
 }
 // ウマの書き方: 決まった形はそのまま（10-30）。カスタムも上下対称なら同じ書き方（[40,15,-15,-40] → 15-40・三麻 [20,0,-20] → 20-0-20）。それ以外は +40/+10/-20/-30
-function umaLabelOf(uma, n) {
+function umaLabelOf(uma, n, cond) {
+  if (cond) return 'ウマ' + umaCondText({ numPlayers: n, uma, umaCond: cond });
   const k = umaKeyOf(uma, n);
   if (k === '0') return 'ウマなし';
   if (k !== 'custom') return 'ウマ' + k;
@@ -10453,7 +10569,7 @@ function umaLabelOf(uma, n) {
 // ＝ルールの中身が増えてもカードは2行のまま（名前と要約はそれぞれ1行・入らなければ「…」。2026-11-16 ユーザーの指定）
 function ruleSummary(r) {
   const pts = `${r.startPoints.toLocaleString()}/${r.returnPoints.toLocaleString()}点`; // 持ち点/返し点（同じでも「オカなし」とは書かない。2026-11-16 ユーザーの指定）
-  return `${pts}・${umaLabelOf(r.uma, r.numPlayers)}`;
+  return `${pts}・${umaLabelOf(r.uma, r.numPlayers, r.umaCond)}`;
 }
 function ruleOptsHtml(r) {
   const o = [];
@@ -10511,7 +10627,8 @@ async function startWithRule(r) {
   track('my_rule_start', { num_players: n });
   await createGame(todayStr(), {
     playerNames: placeholderNames(n), numPlayers: n,
-    startPoints: r.startPoints, returnPoints: r.returnPoints, uma: r.uma.slice(0, n),
+    startPoints: r.startPoints, returnPoints: r.returnPoints, uma: r.uma.slice(0, n), ...(umaCondOf(r) ? { umaCond: umaCondOf(r) } : {}),
+    ...(tobiOn(r) ? { tobi: true, tobiPts: r.tobiPts, tobiTo: r.tobiTo, tobiZero: !!r.tobiZero } : {}),
     rate, bonusEnabled: r.bonusEnabled, chipRate: rate > 0 ? r.chipRate : 1, startChips: r.startChips,
     yakitori: r.yakitori, chombo: r.chombo, chomboPenalty: r.chomboPenalty, teamMode: false
   }, { toGame: true, saveNames: false });
@@ -10520,7 +10637,8 @@ async function startWithRule(r) {
 function applyRuleToSetup(r) {
   setGameMode(r.numPlayers);
   document.getElementById('s-rule-pts').innerHTML = ruleFieldsHtml('s', r.startPoints, r.returnPoints);
-  const k = umaKeyOf(r.uma, r.numPlayers);
+  const k = umaSelKey(r);
+  setupUmaCondSrc = k === 'cond' ? r : null;
   document.getElementById('s-uma').value = k; onUmaChange();
   if (k === 'custom') r.uma.forEach((v, i) => { const el = document.getElementById('uma-c-' + i); if (el) el.value = v; });
   document.getElementById('s-bonus').checked = r.bonusEnabled;
@@ -10534,7 +10652,9 @@ function applyRuleToSetup(r) {
   document.getElementById('s-chombo-pen').value = pk;
   document.getElementById('s-chombo-pen-custom').value = pk === 'custom' ? String(r.chomboPenalty) : '';
   onChomboOptChange(); onChomboPenChange();
-  if (r.bonusEnabled || r.yakitori || r.chombo || (RATE_FEATURE && r.rate > 0)) setSetupOptions(true);
+  const tOpt = document.getElementById('s-tobi-opt');
+  if (tOpt) tOpt.innerHTML = tobiOptHtml('s', r, 14);
+  if (r.bonusEnabled || r.yakitori || r.chombo || r.tobi || (RATE_FEATURE && r.rate > 0)) setSetupOptions(true);
   showToast(`「${r.name}」のルールを入れました`);
 }
 // ゲームを作る画面の「ルール設定」の右のボタン（ログインしているときだけ）
@@ -10561,7 +10681,7 @@ function openMyRuleEdit(id, tpl) {
 }
 function renderMyRuleEdit() {
   const r = ruleDraft, n = r.numPlayers;
-  const umaKey = umaKeyOf(r.uma, n);
+  const umaKey = umaSelKey(r);
   const pk = ['0', '10', '20', '30', '50'].includes(String(r.chomboPenalty)) ? String(r.chomboPenalty) : 'custom';
   document.getElementById('form-modal-title').textContent = ruleEditId ? 'マイルールの編集' : '新しいルール';
   document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body mr-edit${n === 3 ? ' sanma' : ''}">${sheetBackMark(ruleEditId ? 'openMyRules()' : 'openMyRuleTemplates()', '戻る')}
@@ -10571,9 +10691,10 @@ function renderMyRuleEdit() {
       <button type="button" class="toggle-btn${n === 3 ? ' active' : ''}" onclick="setRuleDraftN(3)">三麻（3人麻雀）</button></div></div>
     ${ruleFieldsHtml('r', r.startPoints, r.returnPoints)}
     <div class="field"><label>ウマ</label>
-      <select id="r-uma" onchange="document.getElementById('r-uma-custom').style.display=this.value==='custom'?'block':'none'">${umaOptionsFor(n).map(([v, l]) => `<option value="${v}" ${v === umaKey ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="r-uma" onchange="onUmaSelP('r')">${umaOptionsFor(n).map(([v, l]) => `<option value="${v}" ${v === umaKey ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <div id="r-uma-custom" style="display:${umaKey === 'custom' ? 'block' : 'none'};margin-top:6px"><div class="custom-uma-grid">
-        ${Array.from({ length: n }, (_, i) => `<div class="field"><label>${i + 1}位</label><input type="number" id="r-uma-c-${i}" value="${r.uma[i] ?? 0}"></div>`).join('')}</div></div></div>
+        ${Array.from({ length: n }, (_, i) => `<div class="field"><label>${i + 1}位</label><input type="number" id="r-uma-c-${i}" value="${r.uma[i] ?? 0}"></div>`).join('')}</div></div>
+      ${umaCondHtml('r', n, r, umaKey === 'cond')}</div>
     <div class="field"><label>オプション</label>
       <label class="opt-check" style="margin-top:2px"><input type="checkbox" id="r-bonus" ${r.bonusEnabled ? 'checked' : ''} onchange="document.getElementById('r-bonus-fields').style.display=this.checked?'block':'none'"> チップあり${ico('chip', 18, 'ico-in')}</label>
       <div id="r-bonus-fields" style="display:${r.bonusEnabled ? 'block' : 'none'};margin:4px 0 0 26px"><div class="field" style="margin:0"><label>持ちチップ（枚）</label><input type="number" id="r-start-chips" value="${r.startChips}" placeholder="20"></div></div>
@@ -10584,6 +10705,7 @@ function renderMyRuleEdit() {
         <select id="r-chombo-pen" onchange="document.getElementById('r-chombo-pen-cw').style.display=this.value==='custom'?'block':'none'">
           ${[['0', '0（マークのみ）'], ['10', '−10pts'], ['20', '−20pts'], ['30', '−30pts'], ['50', '−50pts'], ['custom', 'カスタム']].map(([v, l]) => `<option value="${v}" ${v === pk ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <div id="r-chombo-pen-cw" style="display:${pk === 'custom' ? 'block' : 'none'};margin-top:6px"><input type="number" id="r-chombo-pen-c" value="${pk === 'custom' ? r.chomboPenalty : ''}" placeholder="40"></div></div></div>
+      ${tobiOptHtml('r', r)}
     </div>
     <button type="button" class="confirm-btn" onclick="saveMyRuleEdit()">${ruleEditId ? '保存する' : 'このルールを保存'}</button>
     <button class="sheet-close" onclick="${ruleEditId ? 'openMyRules()' : 'openMyRuleTemplates()'}">キャンセル</button>
@@ -10596,7 +10718,8 @@ function readMyRuleForm() {
   const gv = readGOpt('r');
   if (gv === false) return false;
   const uk = document.getElementById('r-uma').value;
-  const uma = uk === 'custom' ? Array.from({ length: n }, (_, i) => Number(document.getElementById('r-uma-c-' + i).value) || 0) : umaArrayFor(uk, n);
+  const ucR = readUmaCond('r', n);
+  const uma = ucR ? ucR.uma : uk === 'custom' ? Array.from({ length: n }, (_, i) => Number(document.getElementById('r-uma-c-' + i).value) || 0) : umaArrayFor(uk, n);
   const pv = document.getElementById('r-chombo-pen').value;
   return cleanRule({
     name: document.getElementById('r-name').value, numPlayers: n,
@@ -10605,6 +10728,7 @@ function readMyRuleForm() {
     bonusEnabled: document.getElementById('r-bonus').checked, startChips: Number(document.getElementById('r-start-chips').value) || 0,
     yakitori: document.getElementById('r-yakitori').checked, chombo: document.getElementById('r-chombo').checked,
     chomboPenalty: pv === 'custom' ? Math.abs(Number(document.getElementById('r-chombo-pen-c').value) || 0) : Number(pv),
+    ...(ucR ? { umaCond: ucR.umaCond } : {}), ...readTobiOpt('r'),
     at: ruleDraft.at
   });
 }
@@ -10614,6 +10738,7 @@ function setRuleDraftN(n) {
   const cur = readMyRuleForm() || ruleDraft;
   const t = RULE_TEMPLATES[n === 3 ? 1 : 0].r;
   ruleDraft = Object.assign({}, cur, { numPlayers: n, startPoints: t.startPoints, returnPoints: t.returnPoints, uma: t.uma.slice() });
+  delete ruleDraft.umaCond; // 切りかえのウマも人数が変わるので外す
   renderMyRuleEdit();
 }
 function saveMyRuleEdit() {
@@ -10671,15 +10796,37 @@ function rankGroups(values) {
 }
 
 // 同点は同順位とし、同点グループでウマ（順位点）とオカを均等に山分けする
+// ---- ウマを順位の点数で切りかえる（2026-11-28〜）: settings.umaCond = { rank: 何位の点数で決めるか（1〜n）, min: 境目の点数, uma: 境目以上のときのウマ }。
+// 境目より少ないときは settings.uma。同点の2人のどちらがその順位でも、点数は同じなので判定は変わらない（2026-11-28 ユーザーの判断）。
+// 旧データ互換: umaCond が無ければ今までどおり settings.uma だけ
+function numArrOf(v, n) {
+  const raw = Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : null);
+  if (!raw || raw.length < n) return null;
+  return raw.slice(0, n).map(x => Number(x) || 0);
+}
+function umaCondOf(s) {
+  const c = s && s.umaCond;
+  if (!c || typeof c !== 'object') return null;
+  const n = Number(s.numPlayers) === 3 ? 3 : 4, rank = Math.round(Number(c.rank)), min = Number(c.min), uma = numArrOf(c.uma, n);
+  if (!(rank >= 1 && rank <= n) || !Number.isFinite(min) || !uma) return null;
+  return { rank, min, uma };
+}
+function umaFor(points, settings) {
+  const c = umaCondOf(settings);
+  if (!c) return settings.uma;
+  const sorted = points.slice(0, settings.numPlayers).map(Number).sort((x, y) => y - x);
+  return sorted[c.rank - 1] >= c.min ? c.uma : settings.uma;
+}
 function calcScores(points, settings) {
   const n = settings.numPlayers;
+  const umaArr = umaFor(points, settings);
   const diffs = points.map(p => (p - settings.returnPoints) / 1000);
   const oka = (settings.returnPoints - settings.startPoints) * n / 1000; // 1位が取得
   const groups = rankGroups(points.slice(0, n));
   return points.slice(0, n).map((_, i) => {
     const g = groups[i];
     let share = 0;
-    for (let r = g.start; r <= g.end; r++) share += settings.uma[r];
+    for (let r = g.start; r <= g.end; r++) share += Number(umaArr[r]) || 0;
     share /= g.size;
     if (g.isTop) share += oka / g.size;
     return Math.round((diffs[i] + share) * 10) / 10;
@@ -10692,6 +10839,37 @@ function applyChombo(scores, chomboArr, s) {
   if (!s.chombo || !pen || !chomboArr) return scores;
   return scores.map((v, k) => Math.round((v - (chomboArr[k] ? pen : 0)) * 10) / 10);
 }
+// ---- トビ賞（2026-11-28〜）: settings.tobi / tobiPts（pts）/ tobiTo（'hitter'＝飛ばした人・'top'＝トップ）/ tobiZero（true＝0点でも飛び）。
+// 試合の r.tobi[k]＝席kが飛んだとき、飛ばした人の席（-1＝選んでいない）。選んでいない・トップ取りのときはトップ（同点のトップは山分け）へ。
+// 飛んだ人の点数で毎回判定するので、点数を直して飛びでなくなれば動かない。旧データ互換: tobi が無ければ何もしない
+function tobiOn(s) { return !!(s && s.tobi && Number(s.tobiPts) > 0); }
+function isTobiPt(p, s) { return s && s.tobiZero ? Number(p) <= 0 : Number(p) < 0; }
+function tobiFlows(points, tobiArr, s) {
+  if (!tobiOn(s) || !Array.isArray(points)) return [];
+  const n = Math.min(points.length, Number(s.numPlayers) || points.length);
+  const pts = points.slice(0, n).map(Number);
+  if (pts.some(v => !Number.isFinite(v))) return [];
+  const groups = rankGroups(pts);
+  const tops = pts.map((_, i) => i).filter(i => groups[i].isTop && !isTobiPt(pts[i], s));
+  const out = [];
+  pts.forEach((p, k) => {
+    if (!isTobiPt(p, s)) return;
+    const h = tobiArr && tobiArr[k] != null ? Number(tobiArr[k]) : -1;
+    const ok = s.tobiTo !== 'top' && Number.isInteger(h) && h >= 0 && h < n && h !== k && !isTobiPt(pts[h], s);
+    const to = ok ? [h] : tops.filter(i => i !== k);
+    if (to.length) out.push({ from: k, to });
+  });
+  return out;
+}
+function applyTobi(scores, points, tobiArr, s) {
+  const fl = tobiFlows(points, tobiArr, s);
+  if (!fl.length) return scores;
+  const v = Number(s.tobiPts), out = scores.slice();
+  fl.forEach(f => { out[f.from] -= v; f.to.forEach(j => { out[j] += v / f.to.length; }); });
+  return out.map(x => Math.round(x * 10) / 10);
+}
+// 1試合のスコア＝ウマ・オカ → チョンボの罰符 → トビ賞（保存・修正・設定の変更のどれもここを通す）
+function roundScores(r, s) { return applyTobi(applyChombo(calcScores(r.points, s), r.chombo, s), r.points, r.tobi, s); }
 // ---- 対局メンバー（可変長メンバー対応） ----
 // 各試合の参加メンバー（playerNamesへのindex配列）を返す。
 // 旧データ互換: members配列が無い旧ラウンドは「先頭numPlayers人が参加」とみなす
@@ -10789,6 +10967,7 @@ function chipTotals(g) {
   const chips = new Array(N).fill(0);
   const yaki = new Array(N).fill(0);
   const chombo = new Array(N).fill(0);
+  const tobiGet = new Array(N).fill(0); // トビ賞をもらった回数（山分けも1回）
   // 対局の終わりにまとめて入れたチップ（settings.finalChips＝席ごとの増減。試合ごとのチップ（以前の入れ方）に足す）
   if (Array.isArray(s.finalChips)) s.finalChips.forEach((v, i) => { if (i < N) chips[i] += Number(v) || 0; });
   (g.rounds || []).forEach(r => {
@@ -10798,8 +10977,10 @@ function chipTotals(g) {
       if (r.yakitori && r.yakitori[k]) yaki[m]++;
       if (r.chombo && r.chombo[k]) chombo[m]++;
     });
+    const mem = roundMembers(r, s);
+    tobiFlows(r.points, r.tobi, s).forEach(f => f.to.forEach(j => { const m = mem[j]; if (m != null && m < N) tobiGet[m]++; }));
   });
-  return { chips, yaki, chombo };
+  return { chips, yaki, chombo, tobiGet };
 }
 
 // ---- レート（G）（2026-11-11〜） ----
@@ -12248,6 +12429,12 @@ function roundRowHtml(r, idx, onclickJs, s, forImage = false, compact = false, f
   const pts = (r.points || []).slice(0, mem.length), hasPts = pts.length === mem.length && pts.every(v => v != null && v !== '');
   const rkSrc = hasPts ? pts : (r.scores || []).slice(0, mem.length);
   const rkGrp = !compact && rkSrc.length === mem.length && rkSrc.every(v => v != null && v !== '') ? rankGroups(rkSrc.map(Number)) : null;
+  // トビ賞（もらった人に「トビ賞+10」・飛んだ人に「飛び−10」）。文字なので画像にも出す
+  const tobiMk = {};
+  if (!compact && hasPts) {
+    const tv = Number(s.tobiPts), fmt = x => (Math.round(x * 10) / 10).toString();
+    tobiFlows(pts, r.tobi, s).forEach(f => { tobiMk[f.from] = (tobiMk[f.from] || '') + `<span class="tobi-mk m">飛び−${fmt(tv)}</span>`; f.to.forEach(j => { tobiMk[j] = (tobiMk[j] || '') + `<span class="tobi-mk">トビ賞+${fmt(tv / f.to.length)}</span>`; }); });
+  }
   const cells = memberDisplayOrder(s).map((i, ci) => {
     const tb = bset.has(ci) ? ' class="tb"' : '';
     const k = slotOf[i];
@@ -12263,6 +12450,7 @@ function roundRowHtml(r, idx, onclickJs, s, forImage = false, compact = false, f
     // チップ差・焼き鳥・チョンボ（記録がある試合のみ小さく表示）
     const marks = [];
     if (!compact && r.chips && r.chips[k]) marks.push(`${r.chips[k] > 0 ? '+' : ''}${r.chips[k]}枚`);
+    if (tobiMk[k]) marks.push(tobiMk[k]);
     // 焼き鳥・チョンボの印（SVGアイコン）は画像（Canvas）には描けないので画像では出さない
     if (!forImage) {
       if (r.yakitori && r.yakitori[k]) marks.push(`<span class="mk" role="img" aria-label="焼き鳥">${ico('yakitori', 12)}</span>`);
@@ -12419,7 +12607,7 @@ function deletedRoundOf(g, e) {
   if (e.round && e.pnames) {
     try {
       const m2 = remapMembers(roundMembers(e.round, { ...s, playerNames: e.pnames }), e.pnames, pn);
-      if (m2) { const r = { ...e.round, members: m2 }; r.scores = applyChombo(calcScores(r.points, s), r.chombo, s); return r; }
+      if (m2) { const r = { ...e.round, members: m2 }; r.scores = roundScores(r, s); return r; }
     } catch (x) { /* 名前と点数から組み直す */ }
   }
   const nm = e.names || null, pts = e.points || [], mem = nm ? nm.map(x => pn.indexOf(x)) : [];
@@ -12626,11 +12814,13 @@ function rankCountHtml(rounds, s, forImage = false) {
   const useChips = !!s.bonusEnabled || rounds.some(r => r.chips);
   const useYaki = !!s.yakitori || rounds.some(r => r.yakitori);
   const useChombo = !!s.chombo || rounds.some(r => r.chombo);
-  const extra = (useChips || useYaki || useChombo) ? chipTotals({ settings: s, rounds }) : null;
+  const useTobi = tobiOn(s);
+  const extra = (useChips || useYaki || useChombo || useTobi) ? chipTotals({ settings: s, rounds }) : null;
   if (useChips) statLabels.push('チップ差');
   if (useYaki) statLabels.push('焼き鳥');
   if (useChombo) statLabels.push('チョンボ');
-  const firstExtra = useChips ? 'チップ差' : useYaki ? '焼き鳥' : useChombo ? 'チョンボ' : null;
+  if (useTobi) statLabels.push('トビ賞');
+  const firstExtra = useChips ? 'チップ差' : useYaki ? '焼き鳥' : useChombo ? 'チョンボ' : useTobi ? 'トビ賞' : null;
   const scoreColor = v => v > 0 ? '#1a237e' : v < 0 ? '#c62828' : '#1a1a1a';
   const signedPt = v => `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
   const cellsOf = colOrder.map((i, k) => {
@@ -12666,6 +12856,7 @@ function rankCountHtml(rounds, s, forImage = false) {
       }
       if (useYaki) cells.push(`<td style="${extra.yaki[i] ? 'font-weight:700' : 'color:#ccc'}">${extra.yaki[i] || 0}</td>`);
       if (useChombo) cells.push(`<td style="${extra.chombo[i] ? 'font-weight:700' : 'color:#ccc'}">${extra.chombo[i] || 0}</td>`);
+      if (useTobi) cells.push(`<td style="${extra.tobiGet[i] ? 'font-weight:700' : 'color:#ccc'}">${extra.tobiGet[i] || 0}</td>`);
     }
     // チーム境目の列は全セルに縦区切り線クラスを付ける
     return bset.has(k) ? cells.map(c => c.replace('<td', '<td class="tb"')) : cells;
@@ -13349,6 +13540,7 @@ let sheetPrefill = {};  // memberIndex → 入力値（修正時のプレフィ�
 let sheetChips = {};    // memberIndex → チップ差（チップ記録が有効なグループのみ）
 let sheetYaki = {};     // memberIndex → 焼き鳥フラグ
 let sheetChombo = {};   // memberIndex → チョンボフラグ
+let sheetTobi = {};     // 飛んだ人のmemberIndex → 飛ばした人のmemberIndex（トビ賞を「飛ばした人」がもらうとき）
 let sheetTab = 'pts';   // 点数入力の「点数｜チップ」（チップありのときだけ切り替えを出す）
 // 新規入力のデフォルト参加者: 直前の試合のメンバー、なければ先頭からnumPlayers人
 function defaultParticipants(ctx) {
@@ -13409,9 +13601,12 @@ function openSheetCtx(ctx, idx) {
   sheetChips = {};
   sheetYaki = {};
   sheetChombo = {};
+  sheetTobi = {};
   sheetTab = 'pts';
   if (isEdit) {
     const r = ctx.rounds[idx];
+    const memE = roundMembers(r, s);
+    if (r.tobi) memE.forEach((m, k) => { const h = Number(r.tobi[k]); if (h >= 0 && memE[h] != null) sheetTobi[m] = memE[h]; });
     roundMembers(r, s).forEach((m, k) => {
       sheetPrefill[m] = r.points[k] / 100;
       if (r.chips && r.chips[k]) sheetChips[m] = r.chips[k];
@@ -13565,6 +13760,7 @@ function renderSheetInputs() {
       </div>` : ''}
     </div>`;
   }).join('');
+  if (tobiOn(s)) inputs.insertAdjacentHTML('beforeend', '<div id="tobi-pick" class="tobi-pick" hidden></div>');
   if (withChips) sheetOrder.forEach((_, k) => showChipDiff(k));
   setSheetTab(withChips ? sheetTab : 'pts');
   updateTotal();
@@ -13694,6 +13890,38 @@ function updateTotal() {
   }
   btn.disabled = !(pointsOk && chipsOk);
   document.getElementById('confirm-btn-top').disabled = btn.disabled;
+  renderTobiPick(values);
+}
+// 飛んだ人がいたら「飛ばしたのは？」（トビ賞を飛ばした人がもらうとき）。最初はトップを選んだ状態。トップ取りなら自動なので知らせるだけ
+function renderTobiPick(values) {
+  const box = document.getElementById('tobi-pick');
+  if (!box) return;
+  const s = sheetCtx.settings;
+  const tob = values.map((v, k) => (v != null && isTobiPt(v, s) ? k : -1)).filter(k => k >= 0);
+  if (!tob.length) { box.hidden = true; box.innerHTML = ''; return; }
+  const nm = k => esc(s.playerNames[sheetOrder[k]] || '');
+  const tv = Number(s.tobiPts);
+  if (s.tobiTo === 'top') {
+    box.hidden = false;
+    box.innerHTML = `<div class="tp-h">${tob.map(nm).join('・')}が飛びました</div><div class="tp-n">トビ賞 ${tv}pts はトップに入ります</div>`;
+    return;
+  }
+  const cand = values.map((v, k) => k).filter(k => !tob.includes(k));
+  const topK = cand.filter(k => values[k] != null).sort((a, b) => values[b] - values[a])[0];
+  box.hidden = false;
+  box.innerHTML = tob.map(k => {
+    const m = sheetOrder[k];
+    let h = sheetTobi[m];
+    if (h == null || !cand.includes(sheetOrder.indexOf(h))) { h = topK != null ? sheetOrder[topK] : sheetOrder[cand[0]]; sheetTobi[m] = h; }
+    return `<div class="tp-h">${nm(k)}が飛びました。飛ばしたのは？</div><div class="tp-chips" role="radiogroup" aria-label="${nm(k)}を飛ばした人">${cand.map(j => {
+      const on = sheetOrder[j] === h;
+      return `<button type="button" role="radio" class="tp-chip${on ? ' on' : ''}" aria-checked="${on}" onclick="setSheetTobi(${k}, ${j})">${nm(j)}</button>`;
+    }).join('')}</div>`;
+  }).join('') + `<div class="tp-n">飛んだ人から、選んだ人へ ${tv}pts が動きます</div>`;
+}
+function setSheetTobi(k, j) {
+  sheetTobi[sheetOrder[k]] = sheetOrder[j];
+  updateTotal();
 }
 function autoFill() {
   const n = sheetCtx.settings.numPlayers;
@@ -13739,6 +13967,10 @@ function submitRound() {
   }
   if (ctx.settings.chombo) {
     extras.chombo = sheetOrder.map(m => sheetChombo[m] ? 1 : 0);
+  }
+  // トビ賞を飛ばした人がもらうとき: 飛んだ人の席 → 飛ばした人の席（-1＝飛んでいない）
+  if (tobiOn(ctx.settings) && ctx.settings.tobiTo !== 'top' && points.some(p => isTobiPt(p, ctx.settings))) {
+    extras.tobi = sheetOrder.map((m, k) => (isTobiPt(points[k], ctx.settings) && sheetTobi[m] != null ? sheetOrder.indexOf(sheetTobi[m]) : -1));
   }
   // スコアは送信キューが「サーバーのそのときの設定」で計算する（設定が同時に変わっても食い違わない）
   const isEdit = editingIndex >= 0;
@@ -13918,7 +14150,7 @@ function fmtYmd(v) { const [y, m, d] = String(v).split('-').map(Number); return 
 function fmtYmdRange(st) { return st.playDate ? fmtYmd(st.playDate) + (st.playDateEnd ? '〜' + fmtYmd(st.playDateEnd) : '') : 'なし'; }
 function settingsFormHtml(name, s) {
   const n = s.numPlayers;
-  const umaKey = umaKeyOf(s.uma, n);
+  const umaKey = umaSelKey(s);
   const chomboPenKey = ['0','10','20','30','50'].includes(String(Number(s.chomboPenalty) || 0)) ? String(Number(s.chomboPenalty) || 0) : 'custom';
   const umaOpts = umaOptionsFor(n)
     .map(([v,l]) => `<option value="${v}" ${v===umaKey?'selected':''}>${l}</option>`).join('');
@@ -13932,12 +14164,13 @@ function settingsFormHtml(name, s) {
     ${editRuleSrcHtml(n)}
     <div id="e-rule-pts">${ruleFieldsHtml('e', s.startPoints, s.returnPoints)}</div>
     <div class="field"><label>ウマ</label>
-      <select id="e-uma" onchange="document.getElementById('e-uma-custom').style.display=this.value==='custom'?'block':'none'">${umaOpts}</select>
+      <select id="e-uma" onchange="onUmaSelP('e')">${umaOpts}</select>
       <div id="e-uma-custom" style="display:${umaKey==='custom'?'block':'none'};margin-top:6px">
         <div class="custom-uma-grid">
           ${Array.from({length: n}, (_, i) => `<div class="field"><label>${i+1}位</label><input type="number" id="e-uma-c-${i}" value="${s.uma[i] ?? 0}"></div>`).join('')}
         </div>
       </div>
+      <div id="e-uma-cond-wrap">${umaCondHtml('e', n, s, umaKey === 'cond')}</div>
     </div>
     <div class="field"><label>チップ</label>
       <label class="opt-check" style="margin-top:2px">
@@ -13969,6 +14202,7 @@ function settingsFormHtml(name, s) {
           </div>
         </div>
       </div>
+      <div id="e-tobi-opt">${tobiOptHtml('e', s)}</div>
     </div>
     <div class="field"><label>チーム戦</label>
       <label class="opt-check" style="margin-top:2px">
@@ -14005,7 +14239,9 @@ function applyRuleToEdit(id) {
   const r = myRules[id];
   if (!r) return;
   document.getElementById('e-rule-pts').innerHTML = ruleFieldsHtml('e', r.startPoints, r.returnPoints);
-  const k = umaKeyOf(r.uma, r.numPlayers), sel = document.getElementById('e-uma');
+  const k = umaSelKey(r), sel = document.getElementById('e-uma');
+  document.getElementById('e-uma-cond-wrap').innerHTML = umaCondHtml('e', r.numPlayers, r, k === 'cond');
+  const tw = document.getElementById('e-tobi-opt'); if (tw) tw.innerHTML = tobiOptHtml('e', r);
   sel.value = k; document.getElementById('e-uma-custom').style.display = k === 'custom' ? 'block' : 'none';
   r.uma.forEach((v, i) => { const el = document.getElementById('e-uma-c-' + i); if (el) el.value = v; });
   document.getElementById('e-bonus').checked = r.bonusEnabled;
@@ -14079,9 +14315,12 @@ async function saveGameEdit() {
   const startPoints = readStart('e');
   const returnPoints = readReturn('e');
   const umaKey = document.getElementById('e-uma').value;
+  const ucE = readUmaCond('e', n);
   let uma;
-  if (umaKey === 'custom') uma = Array.from({length: n}, (_, i) => Number(document.getElementById(`e-uma-c-${i}`).value) || 0);
+  if (ucE) uma = ucE.uma;
+  else if (umaKey === 'custom') uma = Array.from({length: n}, (_, i) => Number(document.getElementById(`e-uma-c-${i}`).value) || 0);
   else uma = umaArrayFor(umaKey, n);
+  const tobiE = readTobiOpt('e');
   const bonusEnabled = document.getElementById('e-bonus').checked;
   const startChips = Number(document.getElementById('e-start-chips').value) || 0;
   const yakitori = document.getElementById('e-yakitori').checked;
@@ -14109,6 +14348,9 @@ async function saveGameEdit() {
     'e');
   if (teams) settings.teams = teams;
   else delete settings.teams;
+  if (ucE) settings.umaCond = ucE.umaCond; else delete settings.umaCond;
+  if (tobiE.tobi) Object.assign(settings, tobiE);
+  else if (tobiE.tobi === false && settings.tobi) settings.tobi = false;
   // メンバーの削除・並び替えに合わせて、各試合のmembers indexを旧→新に振り直すための対応表
   // （対局済みメンバーは削除できないため、旧indexは必ず新indexに対応する。付け直しは送信キューがサーバーの試合に対して行う）
   const mapOldToNew = {};
@@ -17211,7 +17453,7 @@ function renderDetailBody(g) {
     <div style="font-size:13px;color:#555;line-height:2.2;${collapsedCards.settings ? 'display:none' : ''}">
       ${s.numPlayers === 3 ? '三麻' : '四麻'} ／ メンバー: ${s.playerNames.length}人<br>
       持ち点: ${s.startPoints.toLocaleString()} ／ 返し点: ${s.returnPoints.toLocaleString()}<br>
-      ウマ: ${s.uma.join(' / ')}${s.bonusEnabled ? `<br>チップ記録: 有効 ／ 持ちチップ: ${Number(s.startChips) || 0}枚` : ''}${s.yakitori ? `${s.bonusEnabled ? ' ／ ' : '<br>'}焼き鳥: 記録する` : ''}${s.chombo ? `${(s.bonusEnabled || s.yakitori) ? ' ／ ' : '<br>'}チョンボ: ${Number(s.chomboPenalty) > 0 ? '罰符 −' + Number(s.chomboPenalty) + 'pts' : 'マークのみ'}` : ''}${s.teamMode && s.teams ? `<br>チーム戦: ${normalizedTeams(s).map(t => `${esc(t.name)}（${t.members.map(m => esc(s.playerNames[m] || '')).join('・')}）`).join(' vs ')}` : ''}${gOn(s) ? `<br>レート: ${gRateLabel(s)}` : ''}
+      ウマ: ${esc(umaCondOf(s) ? umaCondText(s) : s.uma.join(' / '))}${tobiOn(s) ? `<br>トビ賞: ${esc(tobiLabel(s))}` : ''}${s.bonusEnabled ? `<br>チップ記録: 有効 ／ 持ちチップ: ${Number(s.startChips) || 0}枚` : ''}${s.yakitori ? `${s.bonusEnabled ? ' ／ ' : '<br>'}焼き鳥: 記録する` : ''}${s.chombo ? `${(s.bonusEnabled || s.yakitori) ? ' ／ ' : '<br>'}チョンボ: ${Number(s.chomboPenalty) > 0 ? '罰符 −' + Number(s.chomboPenalty) + 'pts' : 'マークのみ'}` : ''}${s.teamMode && s.teams ? `<br>チーム戦: ${normalizedTeams(s).map(t => `${esc(t.name)}（${t.members.map(m => esc(s.playerNames[m] || '')).join('・')}）`).join(' vs ')}` : ''}${gOn(s) ? `<br>レート: ${gRateLabel(s)}` : ''}
     </div></div>`;
   if (g.rounds.length > 0) {
     // まとめプレビューとCSVは画面末尾に並ぶ対（ゲーム画面と同じ並び）

@@ -170,6 +170,35 @@
             "chomboPenalty": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
             },
+            "umaCond": {
+              ".validate": "newData.hasChildren(['rank', 'min', 'uma'])",
+              "rank": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+              },
+              "min": {
+                ".validate": "newData.isNumber() && newData.val() >= -10000000 && newData.val() <= 10000000"
+              },
+              "uma": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-3]$/) && newData.isNumber() && newData.val() >= -1000 && newData.val() <= 1000"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "tobi": {
+              ".validate": "newData.isBoolean()"
+            },
+            "tobiPts": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+            },
+            "tobiTo": {
+              ".validate": "newData.isString() && (newData.val() === 'hitter' || newData.val() === 'top')"
+            },
+            "tobiZero": {
+              ".validate": "newData.isBoolean()"
+            },
             "at": {
               ".validate": "newData.isString() && newData.val().length <= 40"
             },

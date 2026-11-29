@@ -39,6 +39,7 @@
   新規作成は id・name・settings 必須（updateによる部分書き込みでの新規作成も`.write`側で拒否）／
   name≤120字・playerNames≤60字・rounds/logは最大10,000件（インデックス4桁まで）／**未知のトップレベルキーは拒否（$other: false）**
 - **セッションに新しいトップレベルキーを追加するときは、必ずdatabase.rules.jsonにも追加してコンソールに再適用する**（忘れると保存が全部失敗する）
+- **2026-11-28: マイルール（users/$uid/rulePresets/$pid）に umaCond {rank, min, uma{$i}}・tobi・tobiPts・tobiTo（'hitter'|'top'）・tobiZero を追加。コンソールへの再適用が必要**（貼るまでは、その項目を入れたマイルールはアカウントに上がらず端末の控えだけで使える）
 - **2026-10-30: 仲間ページの履歴（circles/$cid/log）の `kind` と `undo` を、アプリが書く形だけに。コンソールへの再適用が必要**
   （それまで undo は「中身がある」ことしか見ておらず、メンバーなら何でも詰め込めた）
   - kind は create・join・add_game・remove_game・bind・claim・confirm・undo・rename・merge・rename_circle・role・code・leave のどれか。**履歴の種類を増やすときはルールにも足す**（足し忘れると、その履歴だけ黙って残らない）

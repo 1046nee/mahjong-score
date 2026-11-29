@@ -81,6 +81,55 @@ function buildCases(w) {
     ['applyChombo: chombo設定なしの旧データはそのまま', () => {
       return arrEq(w.applyChombo([55, 8, -18, -45], null, {}), [55, 8, -18, -45]);
     }],
+    // ---- ウマを順位の点数で切りかえる（2026-11-28〜） ----
+    ['umaCond: 三麻で2位が40,000点以上ならウマA（62000/41000/2000 → +47/+16/-63）', () => {
+      const s = { ...S3, startPoints: 35000, returnPoints: 35000, uma: [40, -10, -30], umaCond: { rank: 2, min: 40000, uma: [20, 10, -30] } };
+      return arrEq(w.calcScores([62000, 41000, 2000], s), [47, 16, -63]);
+    }],
+    ['umaCond: 2位が40,000点未満ならウマB（70000/30000/5000 → +75/-15/-60）', () => {
+      const s = { ...S3, startPoints: 35000, returnPoints: 35000, uma: [40, -10, -30], umaCond: { rank: 2, min: 40000, uma: [20, 10, -30] } };
+      return arrEq(w.calcScores([70000, 30000, 5000], s), [75, -15, -60]);
+    }],
+    ['umaCond: 2位と3位が同点でも、その点数で判定（境目ちょうど＝以上）', () => {
+      const s = { ...S3, startPoints: 35000, returnPoints: 35000, uma: [40, -10, -30], umaCond: { rank: 2, min: 40000, uma: [20, 10, -30] } };
+      return arrEq(w.umaFor([25000, 40000, 40000], s), s.umaCond.uma);
+    }],
+    ['umaCond: 3位の点数で決める設定（四麻）', () => {
+      const s = { ...S4, uma: [30, 10, -10, -30], umaCond: { rank: 3, min: 20000, uma: [10, 5, -5, -10] } };
+      return arrEq(w.umaFor([40000, 30000, 20000, 10000], s), s.umaCond.uma) && arrEq(w.umaFor([50000, 30000, 15000, 5000], s), s.uma);
+    }],
+    ['umaCond: 無い・壊れた値は今までのウマ（旧データ互換）', () => {
+      return w.umaFor([35000, 28000, 22000, 15000], S4) === S4.uma && w.umaFor([35000, 28000, 22000, 15000], { ...S4, umaCond: { rank: 9, min: 1, uma: [1] } }) === S4.uma;
+    }],
+    // ---- トビ賞（2026-11-28〜） ----
+    ['applyTobi: 飛ばした人がもらう（3人目が飛び・2人目が飛ばした）', () => {
+      const s = { numPlayers: 3, tobi: true, tobiPts: 10, tobiTo: 'hitter' };
+      return arrEq(w.applyTobi([47, 19.6, -66.6], [62000, 44600, -1600], [-1, -1, 1], s), [47, 29.6, -76.6]);
+    }],
+    ['applyTobi: 選んでいないときはトップへ', () => {
+      const s = { numPlayers: 3, tobi: true, tobiPts: 10, tobiTo: 'hitter' };
+      return arrEq(w.applyTobi([47, 19.6, -66.6], [62000, 44600, -1600], null, s), [57, 19.6, -76.6]);
+    }],
+    ['applyTobi: トップ取りは選んだ人を無視してトップへ', () => {
+      const s = { numPlayers: 3, tobi: true, tobiPts: 10, tobiTo: 'top' };
+      return arrEq(w.applyTobi([47, 19.6, -66.6], [62000, 44600, -1600], [-1, -1, 1], s), [57, 19.6, -76.6]);
+    }],
+    ['applyTobi: 0点ちょうどは「0点以下」のときだけ飛び', () => {
+      const lt = { numPlayers: 3, tobi: true, tobiPts: 10 }, le = { ...lt, tobiZero: true };
+      return arrEq(w.applyTobi([50, 15, -65], [65000, 40000, 0], null, lt), [50, 15, -65]) && arrEq(w.applyTobi([50, 15, -65], [65000, 40000, 0], null, le), [60, 15, -75]);
+    }],
+    ['applyTobi: 2人飛び・トップ同点は山分け・合計ゼロ', () => {
+      const s = { numPlayers: 4, tobi: true, tobiPts: 10 };
+      const r = w.applyTobi([50, 50, -50, -50], [60000, 60000, -10000, -10000], null, s);
+      return arrEq(r, [60, 60, -60, -60]) && approx(r.reduce((a, b) => a + b, 0), 0);
+    }],
+    ['applyTobi: トビ賞なしの旧データはそのまま', () => {
+      return arrEq(w.applyTobi([55, 8, -18, -45], [35000, 28000, 22000, -15000], [-1, -1, -1, 0], {}), [55, 8, -18, -45]);
+    }],
+    ['roundScores: ウマの切りかえ＋トビ賞をまとめて計算', () => {
+      const s = { ...S3, startPoints: 35000, returnPoints: 35000, uma: [40, -10, -30], umaCond: { rank: 2, min: 40000, uma: [20, 10, -30] }, tobi: true, tobiPts: 10, tobiTo: 'hitter' };
+      return arrEq(w.roundScores({ points: [62000, 44600, -1600], tobi: [-1, -1, 1] }, s), [47, 29.6, -76.6]);
+    }],
     // ---- 集計と旧データ互換 ----
     ['roundMembers: members無しの旧ラウンドは先頭numPlayers人扱い', () => {
       const mem = w.roundMembers({ scores: [1, 2, 3, 4] }, { numPlayers: 4, playerNames: ['A', 'B', 'C', 'D', 'E'] });
