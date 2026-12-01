@@ -1891,10 +1891,10 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .hg-card.pos { box-shadow: inset 0 0 0 1.5px #9FA8DA; background: #F7F8FD; }
 .hg-card.neg { box-shadow: inset 0 0 0 1.5px #EF9A9A; background: #FEF8F8; }
 .hg-card.even { box-shadow: inset 0 0 0 1.5px #AEBBB8; background: #F8FAF9; } /* 五分: 青・赤の枠と同じくらいの濃さの灰色 */
-/* 対戦成績の相手ごとの欄はカードにしない（2026-12-01 ユーザーの指定）: 地・枠・角をなくし、細い線で区切った表のように並べる。勝ち越し・負け越しは数字の色で分かる */
-.hg-grid { gap: 0 !important; margin: 0 -4px; }
-.hg-grid .hg-card, .hg-grid .hg-card.pos, .hg-grid .hg-card.neg, .hg-grid .hg-card.even { background: transparent; box-shadow: none; border-radius: 0; padding: 10px 8px !important; border-bottom: 1px solid #E6ECEA; }
-.hg-grid .hg-card:not(:nth-child(3n+1)) { border-left: 1px solid #E6ECEA; }
+/* 対戦成績の相手ごとの欄は過去の試合と同じタイルの形（2026-12-01 ユーザーの指定）: 白い地・角14・影、勝ち越し＝青・負け越し＝赤・五分＝灰色の枠。色の地はやめた。勝率の横の棒も出さない */
+.hg-grid { gap: 7px; }
+.hg-grid .hg-card, .hg-grid .hg-card.pos, .hg-grid .hg-card.neg, .hg-grid .hg-card.even { background: #fff; border-radius: 14px; }
+.hg-grid .hg-card.pos { box-shadow: inset 0 0 0 1.5px #9FA8DA, var(--sh-1); } .hg-grid .hg-card.neg { box-shadow: inset 0 0 0 1.5px #EF9A9A, var(--sh-1); } .hg-grid .hg-card.even { box-shadow: inset 0 0 0 1.5px #AEBBB8, var(--sh-1); }
 .hg-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hg-name { font-size: 13px; font-weight: 800; color: #1F2A28; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hg-rec { display: flex; align-items: baseline; gap: 2px; margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -6414,7 +6414,7 @@ function h2hEmptyGridHtml(keys, nameOf, avOf) {
   if (!keys.length) return '';
   return `<div class="hg-grid hg-empty">${keys.map(k => `<div class="hg-card">
       <div class="hg-top"><span class="rv-av" style="background:${avOf(k)};width:28px;height:28px;font-size:13px">${keyAvInner(k, nameOf(k))}</span><span class="hg-name">${esc(nameOf(k))}</span></div>
-      <div class="hg-rec"><b>—</b><span>勝</span><b>—</b><span>敗</span></div><div class="hg-bar"><i style="width:50%;background:#DCE4E2"></i></div>
+      <div class="hg-rec"><b>—</b><span>勝</span><b>—</b><span>敗</span></div>
       <div class="hg-pct"><span>勝率 <b>—</b></span></div><div class="hg-meta"><span>0試合</span><span>差 <b>—</b></span></div><div class="hg-meta"><span>着順</span><span><b>—</b></span></div></div>`).join('')}</div>`;
 }
 function circleRankTabHtml(st, modeChips, noBind) {
@@ -9494,7 +9494,6 @@ function lpMatchSheet(td, kindLabel) {
   const pct = t ? Math.round(W / t * 100) : null, diff = W - L;
   lpSheet(`${a} と ${b}`, `<div class="mn-sub" style="text-align:center">これまでの対戦（${esc(kindLabel)}）</div>
     <div class="lp-vs"><span>${lpAvHtml(a, 44)}<br>${esc(a)}<b class="w">${W}</b></span><span>${lpAvHtml(b, 44)}<br>${esc(b)}<b class="l">${L}</b></span></div>
-    <div class="lp-vs-bar"><i style="width:${t ? W / t * 100 : 50}%"></i><i style="width:${t ? L / t * 100 : 50}%"></i></div>
     <div class="rs-box">${lpRow('同じ試合に出た回数', `${n}試合`)}${lpRow(`${a}の勝率`, pct == null ? '—' : pct + '%')}${lpRow('勝ち越し', diff === 0 ? '五分' : `${diff > 0 ? a : b} +${Math.abs(diff)}`)}${D ? lpRow('引き分け', `${D}回`) : ''}</div>
     ${lpLockHtml([...document.querySelectorAll('#lp-live-games .lp-live-pane .ht')].slice(0, 4).map(t => `<div class="lp-lock-row"><span>${esc(t.querySelector('.ht-name').textContent)}</span><span>${esc(t.querySelector('.ht-d').textContent)}</span></div>`).join(''), '2人の平均着順やスコアの比べ合い、いっしょに打った試合の一覧まで')}`);
 }
@@ -15401,7 +15400,6 @@ function h2hGridHtml(row, keys, nameOf, avOf, clickOf = null, lvBase = 1, innerO
     return `<div class="hg-card ${cls}${sz}${clickOf ? ' tap' : ''}"${clickOf ? ` role="button" tabindex="0" onclick="${clickOf(k)}"` : ''}>
       <div class="hg-top"><span class="rv-av" style="background:${avOf(k)};width:28px;height:28px;font-size:13px">${innerOf ? innerOf(k) : keyAvInner(k, nm)}</span><span class="hg-name">${esc(nm)}</span></div>
       <div class="hg-rec"><b class="w">${e.w}</b><span>勝</span><b class="l">${e.l}</b><span>敗</span></div>
-      <div class="hg-bar"><i style="width:${pct == null ? 50 : pct}%"></i></div>
       <div class="hg-pct"><span>勝率 <b class="${cls}">${pct == null ? '—' : pct + '%'}</b></span>${e.d ? `<span>${e.d}分</span>` : ''}</div>
       ${sz === ' sz3' ? `<div class="hg-meta"><span>試合</span><b>${e.n}</b></div><div class="hg-meta"><span>差</span><b class="${scoreCls(diff)}">${fmtScore(diff)}</b></div>`
         : `<div class="hg-meta"><span>${e.n}試合</span><span>差 <b class="${scoreCls(diff)}">${fmtScore(diff)}</b></span></div>`}
