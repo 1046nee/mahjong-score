@@ -2763,7 +2763,7 @@ button.ios-row:active { background: #F2F6F5; }
 /* 順位の4位から下: 2列の小さなカード（棒なし） */
 .lb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 /* 通算順位の行（2026-12-01 ユーザーの選択・Tremor の Delta の形）: 順位（1〜3位はメダル）・前回からの上がり下がり・顔・名前（試合数・平均着順）・指標の値＋今月の札。表彰台と2列のカードの代わり */
-.rk-list { border: 1.5px solid #DDE5E3; border-radius: 12px; overflow: hidden; margin: 2px 0 8px; background: #fff; }
+.rk-list { border: 1.5px solid #DDE5E3; border-radius: 12px; overflow: hidden; margin: 2px 0 8px; background: #fff; } .rk-list > .rl-row:first-child { border-top: 0; }
 .rl-hd, .rl-row { display: grid; grid-template-columns: 26px 24px 28px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
 .rl-hd { padding: 6px 12px 5px; background: #F7FAF9; font-size: 10px; font-weight: 800; color: #8A9896; white-space: nowrap; }
 .rl-hd span:first-child, .rl-hd span:nth-child(2) { text-align: center; } .rl-hd span:last-child { text-align: right; }
@@ -6356,7 +6356,7 @@ function rankListHtml(q, under, m, ex) {
   const row = ({ p, rank, under: u }) => {
     const v = circleMetricVal(p, m), nm = rosterName(p.key), r = rosterOf()[p.key];
     const mv = ex ? rankMoveOf(ex, p.key, rank) : null, mo = ex ? rankMonthOf(ex, p.key, m, p) : null;
-    const sub = m === 'avg' ? `スコア <b class="${scoreCls(p.score)}">${p.n ? fmtScore(p.score) : '—'}</b>` : `平均着順 <b>${p.n ? (p.rankSum / p.n).toFixed(2) : '—'}</b>`;
+    const sub = m === 'avg' ? `スコア <b class="${scoreCls(p.score)}">${p.n ? fmtScore(p.score) : '—'}</b>` : `平着 <b>${p.n ? (p.rankSum / p.n).toFixed(2) : '—'}</b>`;
     return `<button type="button" class="rl-row${p.key === my ? ' me' : ''}${u ? ' under' : ''}" onclick="openCircleMember('${jsq(p.key)}')">`
       + `<span class="rl-rk">${typeof rank === 'number' && rank <= 3 ? medalSvg(rank, 22) : rank}</span><span class="rl-mv ${mv ? mv.c : ''}">${mv ? mv.t : ''}</span>`
       + `<span class="pp-av rl-av" style="background:${avColor(p.key)}">${avInner(p.key, nm)}${r && r.uid ? `<i class="pp-ok" role="img" aria-label="確認済み">${ico('verified', 11)}</i>` : ''}</span>`
@@ -6364,7 +6364,8 @@ function rankListHtml(q, under, m, ex) {
       + `<span class="rl-r"><b class="rl-v ${clsOf(v)}">${p.n ? circleMetricHtml(v, m) : '—'}</b>${mo ? `<span class="rl-mo ${mo.c}">${esc(mo.t)}</span>` : ''}</span></button>`;
   };
   const rows = rankListRows(q, under), k = rows.findIndex(r => r.under);
-  return `<div class="rk-list"><div class="rl-hd"><span>順位</span><span>${ex && ex.prev ? '前回' : ''}</span><span></span><span>名前 ・ 試合 ・ ${m === 'avg' ? 'スコア' : '平均着順'}</span><span>${lab}${ex && ex.month.size ? ' ・ 今月' : ''}</span></div>`
+  void lab; // 見出しの行（順位・前回・名前…）は出さない（2026-12-01 ユーザーの指定。指標はすぐ上のピルでわかる）
+  return `<div class="rk-list">`
     + rows.map((r, i) => (i === k ? `<div class="rl-sep">順位なし（${RANK_MIN}試合未満）</div>` : '') + row(r)).join('') + '</div>';
 }
 // 通算順位の空の形（2026-10-08・2026-12-01 行の形に）: 名簿の人を「—」で並べる（試合があるときと同じ形）
@@ -6419,7 +6420,7 @@ function circleRankTabHtml(st, modeChips, noBind) {
   const low = under.length ? `<div class="lb-under-h">順位なし（${RANK_MIN}試合未満）</div><div class="lb-grid">${under.map(p => row(p, '—')).join('')}</div>` : '';
   // 表彰台と2列のカードは行の形に替えた（2026-12-01 ユーザーの選択）。podium・row などの部品は残してある
   void podium; void rows; void low;
-  return `<div class="card rank-card">${head}${modeChips}${circleKindSegHtml()}${chips}${none}${rankListHtml(q, under, m, rankExtras(m))}${q.length ? `<div class="h2h-note">順位は${RANK_MIN}試合以上の人だけで決めます。前回＝いちばん新しいゲームの前の順位から。</div>` : ''}</div>`;
+  return `<div class="card rank-card">${head}${modeChips}${circleKindSegHtml()}${chips}${none}${rankListHtml(q, under, m, rankExtras(m))}${q.length ? `<div class="h2h-note">順位は${RANK_MIN}試合以上の人だけで決めます。▲▼は、いちばん新しいゲームの前の順位からの上がり下がり。</div>` : ''}</div>`;
 }
 // 成績表（列＝メンバー・行＝成績項目。ゲームの「個人成績」と同じ向き）
 function circleGridHtml(st, forImage = false) {
@@ -6930,7 +6931,7 @@ function circleRankCanvas(st) {
   const { m, np, q, under, clsOf } = circleRankOrder(st);
   const rows = rankListRows(q, under), ex = rankExtras(m);
   const lab = (CIRCLE_METRICS.find(([k]) => k === m) || [0, '通算スコア'])[1];
-  const W = COMPOSE_W, P = IMG_PAD, HD = 26, ROW = 44, SEP = under.length && q.length ? 24 : 0;
+  const W = COMPOSE_W, P = IMG_PAD, HD = 0, ROW = 44, SEP = under.length && q.length ? 24 : 0;
   const H = IMG_BAND + 14 + HD + rows.length * ROW + SEP + 14 + IMG_FOOT;
   const sc = imgFitScale(W, H);
   if (!imgFitsCanvas(W, H, sc)) return IMG_TOO_LARGE;
@@ -6951,11 +6952,6 @@ function circleRankCanvas(st) {
   const x0 = P, x1 = W - P, wTot = x1 - x0, top = IMG_BAND + 14, tblH = HD + rows.length * ROW + SEP;
   const xRk = x0 + 26, xMv = x0 + 60, xAv = x0 + 96, xNm = x0 + 118, xR = x1 - 14;
   imgRoundRect(ctx, x0, top, wTot, tblH, 12); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.save(); ctx.clip();
-  ctx.fillStyle = '#F7FAF9'; ctx.fillRect(x0, top, wTot, HD);
-  ctx.fillStyle = '#8A9896'; ctx.font = imgFont(10, true); ctx.textAlign = 'center';
-  ctx.fillText('順位', xRk, top + HD / 2 + 1); if (ex.prev) ctx.fillText('前回', xMv, top + HD / 2 + 1);
-  ctx.textAlign = 'left'; ctx.fillText(`名前 ・ 試合 ・ ${m === 'avg' ? 'スコア' : '平均着順'}`, xNm, top + HD / 2 + 1);
-  ctx.textAlign = 'right'; ctx.fillText(lab + (ex.month.size ? ' ・ 今月' : ''), xR, top + HD / 2 + 1); ctx.textAlign = 'left';
   const myKey = myCircleMid();
   let y = top + HD;
   rows.forEach((r, i) => {
@@ -6966,7 +6962,7 @@ function circleRankCanvas(st) {
       y += SEP;
     }
     const p = r.p, v = circleMetricVal(p, m), nm = rosterName(p.key), cy = y + ROW / 2 + 1;
-    ctx.fillStyle = '#E6ECEA'; ctx.fillRect(x0, y, wTot, 1);
+    if (i) { ctx.fillStyle = '#E6ECEA'; ctx.fillRect(x0, y, wTot, 1); }
     if (p.key === myKey) { ctx.fillStyle = th.bg; ctx.fillRect(x0, y + 1, wTot, ROW - 1); }
     // 順位（1〜3位はメダル）
     if (typeof r.rank === 'number' && r.rank <= 3) {
@@ -6994,7 +6990,7 @@ function circleRankCanvas(st) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#1F2A28'; ctx.font = imgFont(14, true); ctx.fillText(fit(nm, xR - wR - 12 - xNm), xNm, cy - 8);
     ctx.fillStyle = '#6B7A78'; ctx.font = imgFont(11, true);
-    const sub = `${p.n}試合 ・ ` + (m === 'avg' ? `スコア ${p.n ? fmtScore(p.score) : '—'}` : `平均着順 ${p.n ? (p.rankSum / p.n).toFixed(2) : '—'}`);
+    const sub = `${p.n}試合 ・ ` + (m === 'avg' ? `スコア ${p.n ? fmtScore(p.score) : '—'}` : `平着 ${p.n ? (p.rankSum / p.n).toFixed(2) : '—'}`);
     ctx.fillText(fit(sub, xR - wR - 12 - xNm), xNm, cy + 10);
     y += ROW;
   });
