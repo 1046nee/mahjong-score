@@ -2808,6 +2808,7 @@ button.ios-row:active { background: #F2F6F5; }
 .lb-avg span { flex: none; }
 .empty-note { margin: 2px 0 10px; padding: 12px 14px; border-radius: 12px; background: #F4F7F6; font-size: 13px; color: #5F6E6B; line-height: 1.7; } /* 条件で数える試合が無いとき（表やカードは残す） */
 .rk-in-l { animation: rkInL .26s ease-out; } .rk-in-r { animation: rkInR .26s ease-out; } /* 指標を切り替えたときに中身がすべり込む */
+.rank-card { overflow: hidden; overflow: clip; } /* すべり込み・左右のスワイプで動く中身をカードの外に出さない（2026-12-01。行がカードの端まであるので、はみ出しが目立った） */
 @keyframes rkInL { from { transform: translateX(60px); opacity: .2; } to { transform: none; opacity: 1; } }
 @keyframes rkInR { from { transform: translateX(-60px); opacity: .2; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rk-in-l, .rk-in-r { animation: none; } }
