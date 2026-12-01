@@ -2257,7 +2257,9 @@ tr.rmk-del b { font-weight: 800; margin-right: 6px; } tr.rmk-del span { color: #
 .seg.tabbar button.on, .sanma .seg.tabbar button.on { color: #1F2A28; } /* 中身を切り替えるタブの選択は三麻でも黒（2026-10-08） */
 .sanma .seg.tabbar button.on, body.sanma-mode .seg.tabbar button.on { background: #ECF0F8; } /* 選んだタブの地は三麻なら青みの灰色（四麻は緑みの #EEF2F1。2026-10-09） */
 /* 滑るタブ（2026-12-01 ユーザーの指定・すべての切り替えに）: 選んだ印（.seg-ind）を押したボタンへ滑らせる。印の見た目は各切り替えの「選んだボタン」と同じ。位置は updateSegInds（JS） */
-.seg, .sk-seg, .toggle-group { position: relative; }
+.seg, .sk-seg, .toggle-group, .sp-unit, .av-seg { position: relative; }
+.sp-unit > .seg-ind { border-radius: 7px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.av-seg > .seg-ind { box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .seg-ind { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 8px; background: #fff; box-shadow: var(--sh-thumb); }
 .seg-ind.go { transition: transform .38s cubic-bezier(.3,1.25,.4,1), width .38s cubic-bezier(.3,1.25,.4,1), height .3s; }
 .has-ind > button, .has-ind > .toggle-btn { position: relative; z-index: 1; }
@@ -2341,6 +2343,12 @@ button.ios-row:active { background: #F2F6F5; }
   body.sheet-open { background-color: #0E1715; }
   body.sheet-open > .global-header-wrap, body.sheet-open > .view.active { transform: scale(.94); transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh); }
   body.sheet-open .fab { opacity: 0; pointer-events: none; }
+  #compose-modal, #csv-modal { align-items: flex-end; padding: 0; }
+  #compose-modal .sheet-box, #csv-modal .sheet-box { max-width: none; max-height: 92vh; border-radius: 20px 20px 0 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  #compose-modal .sheet-box > div:first-child, #csv-modal .sheet-box > div:first-child { position: sticky; top: 0; z-index: 3; background: #fff; padding: 12px 0 10px; }
+  .sheet-box.dw { animation: none; will-change: transform; touch-action: pan-y; }
+  .sheet-box.dw > div:first-child { padding-top: 18px !important; }
+  .sheet-box.dw > div:first-child::before { content: ""; position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: #CDD6D4; }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) { body > .global-header-wrap, body > .view { transition: none; } }
 @media (prefers-reduced-motion: reduce) { #form-modal .form-modal-box { animation: none !important; } }
@@ -9981,7 +9989,7 @@ const TOAST_MS = 4000;
 const UNDO_TOAST_MS = TOAST_MS;
 const UNDO_TOAST_SHORT_MS = 3000;
 const UNDO_TOAST_DELETE_MS = TOAST_MS; // 過去の試合の削除（端末内＋引き継ぎリストの操作なので中間の長さ）
-// 滑るタブ（2026-12-01）: .seg・.sk-seg・.toggle-group の選んだ印を、選んだボタンへ滑らせる。
+// 滑るタブ（2026-12-01）: .seg・.sk-seg・.toggle-group・.sp-unit（グラフの単位）・.av-seg の選んだ印を、選んだボタンへ滑らせる。
 // 画面を描き直して切り替えが作り直されても、同じ切り替え（id か クラス＋ボタンの字）の前の位置から滑る。
 const segIndMem = new Map();
 let segIndRaf = 0;
@@ -9989,7 +9997,7 @@ function segIndKey(c) {
   return c.id || (c.className.replace(/\b(has-ind|filt)\b/g, '').trim() + '|' + [...c.querySelectorAll(':scope > button')].map(b => b.textContent.replace(/[0-9]+/g, '').trim()).join(','));
 }
 function updateSegInds() {
-  document.querySelectorAll('.seg, .sk-seg, .toggle-group').forEach(c => {
+  document.querySelectorAll('.seg, .sk-seg, .toggle-group, .sp-unit, .av-seg').forEach(c => {
     const on = c.querySelector(':scope > button.on, :scope > .toggle-btn.active');
     let ind = c.querySelector(':scope > .seg-ind');
     if (!on) { if (ind && ind.style.opacity !== '0') ind.style.opacity = '0'; return; }
@@ -14074,18 +14082,14 @@ function submitRound() {
 //   半分のときは中身のどこをつかんでも動かせる（中身はスクロールしない）。全部のときに見出しから下へ引くと半分に戻る
 // ・開いているあいだ、後ろの画面を少し縮めて地を暗くする
 // 横に動かしているとき（表の横スクロール）は動かさない。中身を表から始めて縦に動かしても、全部のときは動かさない（2026-10-09 の決まりのまま）
-(function initSheetDrawer() {
-  const modal = document.getElementById('form-modal');
-  const box = modal && modal.querySelector('.form-modal-box');
-  if (!box) return;
-  const mq = window.matchMedia('(max-width: 600px)');
+function makeDrawer(modal, box, isSheet, close, halfOk, content) {
+  if (!modal || !box) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const EASE = 'transform .42s cubic-bezier(.32,.72,0,1)';
   let on = false, half = false, halfY = 0;
-  const isSheet = () => mq.matches && !!modal.querySelector('#form-modal-body .sheet-body');
   const setY = (y, anim) => { box.style.transition = anim && !reduce.matches ? EASE : 'none'; box.style.transform = y ? `translateY(${y}px)` : 'translateY(0)'; };
   // 半分で止めるのは人の成績のシート（.pf-sheet）だけ。結果のシートやメニューは押すボタンが下にあるので、いつも全部開く
-  const measure = () => { const tall = !!modal.querySelector('#form-modal-body .pf-sheet') && box.offsetHeight > innerHeight * 0.75; halfY = tall ? Math.max(0, box.offsetHeight - innerHeight * 0.55) : 0; return tall; };
+  const measure = () => { const tall = halfOk() && box.offsetHeight > innerHeight * 0.75; halfY = tall ? Math.max(0, box.offsetHeight - innerHeight * 0.55) : 0; return tall; };
   const goFull = () => { half = false; box.classList.remove('dw-half'); setY(0, true); };
   const goHalf = () => { half = true; box.classList.add('dw-half'); box.scrollTop = 0; setY(halfY, true); };
   const reset = () => { on = false; half = false; box.classList.remove('dw', 'dw-half'); box.style.transform = ''; box.style.transition = ''; document.body.classList.remove('sheet-open'); };
@@ -14104,10 +14108,10 @@ function submitRound() {
     if (!on) { if (modal.classList.contains('open') && isSheet()) opened(); return; }
     if (!isSheet()) { reset(); return; }
     requestAnimationFrame(() => { const tall = measure(); if (half && !tall) goFull(); else if (half) setY(halfY, true); });
-  }).observe(document.getElementById('form-modal-body'), { childList: true });
-  function closeAnim() { setY(box.offsetHeight + 40, true); setTimeout(() => { closeFormModal(); reset(); }, reduce.matches ? 0 : 260); }
+  }).observe(content || box, { childList: true });
+  function closeAnim() { setY(box.offsetHeight + 40, true); setTimeout(() => { close(); reset(); }, reduce.matches ? 0 : 260); }
   // つまみを押すと、半分 ⇄ 全部
-  box.addEventListener('click', e => { if (!on || !e.target.closest('.form-modal-box > div:first-child') || e.target.closest('button')) return; const r = box.getBoundingClientRect(); if (e.clientY - r.top > 14) return; if (half) goFull(); else if (halfY) goHalf(); });
+  box.addEventListener('click', e => { if (!on || !box.firstElementChild || !box.firstElementChild.contains(e.target) || e.target.closest('button')) return; const r = box.getBoundingClientRect(); if (e.clientY - r.top > 14) return; if (half) goFull(); else if (halfY) goHalf(); });
   let y0 = null, x0 = 0, dy = 0, lock = '', t0 = 0, py = 0, pt = 0, v = 0;
   box.addEventListener('touchstart', e => {
     if (!on) { y0 = null; return; }
@@ -14140,6 +14144,17 @@ function submitRound() {
       else if (dy > 90 || v > 0.7) closeAnim();
       else setY(0, true);
     }
+  });
+}
+(function initSheetDrawers() {
+  const mq = window.matchMedia('(max-width: 600px)');
+  const fm = document.getElementById('form-modal');
+  makeDrawer(fm, fm && fm.querySelector('.form-modal-box'), () => mq.matches && !!fm.querySelector('#form-modal-body .sheet-body'), () => closeFormModal(),
+    () => !!fm.querySelector('#form-modal-body .pf-sheet'), document.getElementById('form-modal-body'));
+  // ゲームの画面の「結果を1枚の画像にまとめる」「CSV」も下からの引き出し（2026-12-01）。点数入力は上に固定のまま（キーボードと、メンバーを選ぶと高さが変わるため）
+  [['compose-modal', () => closeComposeModal()], ['csv-modal', () => closeCsvModal()]].forEach(([id, close]) => {
+    const m = document.getElementById(id);
+    makeDrawer(m, m && m.querySelector('.sheet-box'), () => mq.matches, close, () => false, null);
   });
 })();
 // 一つ前のシートへ戻る（2026-10-08）: シートの中身に <i hidden data-back="開き直す処理" data-back-label="…"> があれば、×の左に「‹ 戻る」。
