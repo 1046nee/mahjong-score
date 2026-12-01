@@ -2517,17 +2517,15 @@ button.ios-row:active { background: #F2F6F5; }
 #form-modal:has(.sheet-body) .sheet-body > :first-child { margin-top: 0 !important; } /* 結果のシート: 見出し（2行になる長いゲーム名・右の「‹ 戻る」）に重ならないよう上に詰めない（2026-10-08） */
 .mn-group { background: #F4F7F6; border-radius: 14px; padding: 0 12px; }
 .mn-group + .mn-group { margin-top: 10px; }
-/* 枠（2026-10-09）: マイページ・仲間ページの上の成績カード、中身を選ぶタブ（成績表・対戦成績・過去の試合／順位・成績表・対戦…）、タブの中のカード: 個人は主色（四麻は緑・三麻は青＝.sanma で --pc が変わる）、
-   仲間ページは、その仲間ページの頭文字アイコンの色（--circ-frame。三麻でも同じ色）。box-shadow で描く（大きさが変わらない） */
-/* 上の成績カード・タブ・タブの中のカードの3つを同じ色で囲う（2026-10-09 ユーザー要望） */
+/* 上の成績カード・タブ・タブの中のカードの色の枠はやめた（2026-12-01 ユーザーの指定。どのページかはスクロールしても上に残る帯 #ctx-bar で分かる）。影だけ */
 #mp-stats .mc-card, #mp-pane-tabs .seg.tabbar, #view-mystats .seg.ms-tabs.tabbar,
-#mp-pane-sum .ms-card, #mp-pane-sum > .card, #mp-pane-h2h > .card, #mp-pane-hist > .card { box-shadow: 0 0 0 2px var(--pc), var(--sh-1); }
-#view-circle #circle-top .mc-card, #view-circle #circle-body > .seg.tabbar, #view-circle #circle-body > .card:not(.askme) { box-shadow: 0 0 0 2px var(--circ-frame, var(--pc)), var(--sh-1); } /* #view-circle .card（後ろにある）より強く */
+#mp-pane-sum .ms-card, #mp-pane-sum > .card, #mp-pane-h2h > .card, #mp-pane-hist > .card,
+#view-circle #circle-top .mc-card, #view-circle #circle-body > .seg.tabbar, #view-circle #circle-body > .card:not(.askme) { box-shadow: var(--sh-1); }
 /* 下のタブと、そのすぐ下のカードを1枚にする（2026-12-01 ユーザーの指定）: タブの下の角をなくし、カードの上の角をなくして間を詰める。
    枠（box-shadow の輪）は clip-path でつなぎ目の側だけ切る（切らないとつなぎ目に線が出る）。タブの下に細い線 */
 #view-circle #circle-body > .seg.tabbar, #mp-pane-tabs .seg.tabbar { border-radius: 16px 16px 0 0; clip-path: inset(-4px -4px 0 -4px); border-bottom: 1px solid #E6ECEA; }
 #view-circle #circle-body > .seg.tabbar + .card { border-radius: 0 0 16px 16px; margin-top: calc(-1 * var(--cb-gap, 16px)); clip-path: inset(0 -4px -12px -4px); }
-#mp-pane-tabs ~ .mp-pane-in > .ms-card:first-child, #mp-pane-tabs ~ .mp-pane-in > .card:first-child { border-radius: 0 0 16px 16px; margin-top: 0; clip-path: inset(0 -4px -12px -4px); }
+#mp-pane-tabs ~ .mp-pane-in > .ms-card:first-child, #mp-pane-tabs ~ .mp-pane-in > .card:first-child, #mp-pane-tabs ~ #mp-pane-hist > .hist-card { border-radius: 0 0 16px 16px; margin-top: 0; clip-path: inset(0 -4px -12px -4px); }
 /* その他の操作（たたむ）。閉じているときはメニューの1行と同じ見た目、開くと下に並ぶ */
 .mn-more { margin-top: 10px; } .mn-more + .mn-group { margin-top: 10px; }
 .mn-more > summary { list-style: none; padding: 10px 12px; background: #F4F7F6; border-radius: 14px; } /* 中身はメニューの1行（menu-btn）と同じ形 */
@@ -2652,9 +2650,6 @@ button.ios-row:active { background: #F2F6F5; }
 .pill-row { gap: 6px; margin-bottom: 14px; }
 .pill { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: #EEF2F1; color: #1F2A28; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .pill.on { background: var(--pc); color: #fff; } /* 選んだ指標は主色（三麻は青。2026-12-01 黒から変更） */
-/* カードの見出しの蛍光ペン（2026-12-01）: 字の幅だけ・主色の淡い線（三麻は青）を手書き風に少しゆがめて引く。見出しの並び・高さは変えない */
-.card-title { position: relative; z-index: 0; width: fit-content; max-width: 100%; }
-.card-title::before { content: ""; position: absolute; z-index: -1; left: -3px; right: -5px; bottom: 1px; height: 9px; background: var(--pc-line2); border-radius: 40% 60% 55% 45% / 60% 40% 60% 40%; transform: rotate(-1.2deg); pointer-events: none; }
 /* ---- 仲間ページ: 順位（表彰台＋リスト） ---- */
 .podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 8px; margin: 4px 0 8px; }
 .pd { text-align: center; cursor: pointer; min-width: 0; }
