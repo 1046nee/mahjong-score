@@ -1460,7 +1460,7 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .mo-h { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; }
 .mo-h b { font-size: 13.5px; font-weight: 900; color: #1F2A28; }
 .mo-h span { font-size: 11.5px; font-weight: 700; color: #6B7A77; }
-.mo-sec .ht-grid { gap: 7px; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } /* 月の囲みをやめて幅が20px広がった分、390pxの画面で3列に詰まらないよう1枚の最小幅を少し広げる（前と同じ2列） */
+.mo-sec .ht-grid { gap: 7px; }
 .yr-h .yr-chev { margin-left: auto; flex: none; display: inline-flex; align-self: center; color: #5F6E6B; transition: transform .15s; transform: rotate(90deg); }
 .yr-sec.closed .yr-chev { transform: rotate(0deg); }
 .yr-sec.closed .yr-body { display: none; }
@@ -1512,7 +1512,8 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .ht-year span { font-size: 12px; font-weight: 700; color: #5F6E6B; white-space: nowrap; } /* 狭い画面でも「2026年」や件数の途中で折らない（入らなければ件数ごと次の行へ） */
 .ht-year .ht-mine { margin-left: -4px; color: #177083; }
 .ht-legend + .ht-year { margin-top: 4px; }
-.ht-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.ht-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; } /* タイルはいつも横3列・全部同じ大きさ（2026-12-01 ユーザーの指定）。名前は1行でも2行分の高さを取る（.ht-name の min-height） */
+.ht-grid .ht { aspect-ratio: auto; } .ht-grid .ht-name { min-height: 2.5em; }
 /* 中身が入りきらないときは正方形より少し縦に伸びる（切って隠さない。2026-10-08: 名前の2行目・顔・+n が欠けていた） */
 .ht { aspect-ratio: 1 / 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; padding: 7px; border: 1.5px solid transparent; border-radius: 14px; background: #fff; box-shadow: var(--sh-1); text-align: left; font: inherit; color: #1F2A28; cursor: pointer; }
 .ht:active { opacity: .75; }
@@ -1890,6 +1891,10 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .hg-card.pos { box-shadow: inset 0 0 0 1.5px #9FA8DA; background: #F7F8FD; }
 .hg-card.neg { box-shadow: inset 0 0 0 1.5px #EF9A9A; background: #FEF8F8; }
 .hg-card.even { box-shadow: inset 0 0 0 1.5px #AEBBB8; background: #F8FAF9; } /* 五分: 青・赤の枠と同じくらいの濃さの灰色 */
+/* 対戦成績の相手ごとの欄はカードにしない（2026-12-01 ユーザーの指定）: 地・枠・角をなくし、細い線で区切った表のように並べる。勝ち越し・負け越しは数字の色で分かる */
+.hg-grid { gap: 0 !important; margin: 0 -4px; }
+.hg-grid .hg-card, .hg-grid .hg-card.pos, .hg-grid .hg-card.neg, .hg-grid .hg-card.even { background: transparent; box-shadow: none; border-radius: 0; padding: 10px 8px !important; border-bottom: 1px solid #E6ECEA; }
+.hg-grid .hg-card:not(:nth-child(3n+1)) { border-left: 1px solid #E6ECEA; }
 .hg-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hg-name { font-size: 13px; font-weight: 800; color: #1F2A28; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hg-rec { display: flex; align-items: baseline; gap: 2px; margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -1903,7 +1908,7 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .hg-pct b { font-size: 14px; color: #1F2A28; } .hg-pct b.pos { color: #1A237E; } .hg-pct b.neg { color: #C62828; }
 .hg-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: #5F6E6B; margin-top: 3px; white-space: nowrap; }
 .hg-meta b { color: #1F2A28; } .hg-meta b.pos { color: #1A237E; } .hg-meta b.neg { color: #C62828; }
-.hg-total { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #F5F8F7; font-size: 12px; color: #4F5C5A; margin-top: 8px; }
+.hg-total { display: flex; flex-direction: column; gap: 2px; padding: 10px 2px; border-top: 1px solid #E3E9E8; border-bottom: 1px solid #E3E9E8; /* 灰色の箱はやめて上下の線だけ（カードの中のカードにしない。2026-12-01） */ font-size: 12px; color: #4F5C5A; margin-top: 8px; }
 .hg-total b { color: #1F2A28; } .hg-total b.w { color: #1A237E; font-size: 15px; } .hg-total b.l { color: #C62828; font-size: 15px; }
 .mc-trend { display: block; }
 .mc-trend-h { display: flex; justify-content: space-between; align-items: baseline; }
@@ -2527,6 +2532,11 @@ button.ios-row:active { background: #F2F6F5; }
    枠（box-shadow の輪）は clip-path でつなぎ目の側だけ切る（切らないとつなぎ目に線が出る）。タブの下に細い線 */
 #view-circle #circle-body > .seg.tabbar, #mp-pane-tabs .seg.tabbar { border-radius: 16px 16px 0 0; clip-path: inset(-4px -4px 0 -4px); border-bottom: 1px solid #E6ECEA; }
 #view-circle #circle-body > .seg.tabbar + .card { border-radius: 0 0 16px 16px; margin-top: calc(-1 * var(--cb-gap, 16px)); clip-path: inset(0 -4px -12px -4px); }
+/* 下のタブは下線（2026-12-01 ユーザーの指定・見本A）: 選んだタブは主色の字＋下に主色の線（滑る）。淡い地の丸い箱はやめた（外の角16pxと箱の角10pxの丸みが合わず、いまいちだった） */
+#view-circle #circle-body > .seg.tabbar, #mp-pane-tabs .seg.tabbar { padding: 0 6px; gap: 0; }
+#view-circle #circle-body > .seg.tabbar button, #mp-pane-tabs .seg.tabbar button { height: 46px; border-radius: 0; background: none; }
+#view-circle #circle-body > .seg.tabbar button.on, #mp-pane-tabs .seg.tabbar button.on, .sanma #mp-pane-tabs .seg.tabbar button.on, body.sanma-mode #mp-pane-tabs .seg.tabbar button.on { color: var(--pc); background: none; }
+#view-circle #circle-body > .seg.tabbar > .seg-ind, #mp-pane-tabs .seg.tabbar > .seg-ind { top: auto !important; bottom: -1px !important; height: 3px !important; border-radius: 3px 3px 0 0; background: var(--pc) !important; box-shadow: none; }
 #mp-pane-tabs ~ .mp-pane-in > .ms-card:first-child, #mp-pane-tabs ~ .mp-pane-in > .card:first-child, #mp-pane-tabs ~ #mp-pane-hist > .hist-card { border-radius: 0 0 16px 16px; margin-top: 0; clip-path: inset(0 -4px -12px -4px); }
 /* その他の操作（たたむ）。閉じているときはメニューの1行と同じ見た目、開くと下に並ぶ */
 .mn-more { margin-top: 10px; } .mn-more + .mn-group { margin-top: 10px; }
