@@ -2779,7 +2779,7 @@ button.ios-row:active { background: #F2F6F5; }
 .rl-nm { min-width: 0; }
 .rl-nm b { display: block; font-size: 14px; line-height: 1.3; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rl-nm small { display: block; margin-top: 0; font-size: 10.5px; line-height: 1.35; font-weight: 600; color: #6B7A78; } .rl-nm small .nw { white-space: nowrap; } /* 狭いときは「試合」と「平均着順」の間で折り返す（欠けさせない） */
-.rl-nm small b { display: inline; font-size: 11px; color: #1F2A28; }
+.rl-nm small b { display: inline; font-size: 11px; color: #1F2A28; } .rl-nm small b.pos { color: #1A237E; } .rl-nm small b.neg { color: #C62828; }
 .rl-r { text-align: right; white-space: nowrap; }
 .rl-v { display: block; font-size: 16px; line-height: 1.25; font-weight: 900; font-variant-numeric: tabular-nums; }
 .rl-v.pos { color: #1A237E; } .rl-v.neg { color: #C62828; } .rl-v .pu { display: none; } /* 単位は見出しに書いてあるので省く（名前の下の平均着順を欠けさせない） */
@@ -6341,22 +6341,35 @@ function rankMoveOf(ex, key, rank) {
   if (!b) return { c: 'nw', t: '新' };
   return b > rank ? { c: 'up', t: '▲' + (b - rank) } : b < rank ? { c: 'dn', t: '▼' + (rank - b) } : { c: 'st', t: '－' };
 }
+// 通算順位の値の色（2026-12-01 ユーザーの指定）: スコア系は±で、平均着順・トップ率・ラス回避は期待値（全員が同じ強さのとき＝四麻 2.50・25%・75%／三麻 2.00・33%・67%）より良ければ青・悪ければ赤。
+// 最高点数はプラスなら青、最低点数はマイナスなら赤（それ以外は色なし）
+function rankValCls(v, m) {
+  if (!Number.isFinite(v)) return '';
+  if (SIGNED_METRICS.includes(m)) return scoreCls(v);
+  const np = circleMode === '3' ? 3 : 4, e = 1e-9;
+  if (m === 'avg') { const b = (np + 1) / 2; return v < b - e ? 'pos' : v > b + e ? 'neg' : ''; }
+  if (m === 'top') { const b = 1 / np; return v > b + e ? 'pos' : v < b - e ? 'neg' : ''; }
+  if (m === 'las') { const b = 1 - 1 / np; return v > b + e ? 'pos' : v < b - e ? 'neg' : ''; }
+  if (m === 'pmax') return v > 0 ? 'pos' : '';
+  if (m === 'pmin') return v < 0 ? 'neg' : '';
+  return '';
+}
 function rankMonthOf(ex, key, m, all) {
   const p = ex.month.get(key);
   if (!p || (all && p.n === all.n)) return null; // 今月の分だけ＝全体と同じなら出さない
   const v = circleMetricVal(p, m);
   if (!Number.isFinite(v)) return null;
-  const signed = SIGNED_METRICS.includes(m);
-  return { c: signed ? (v > 0 ? 'p' : v < 0 ? 'n' : '') : '', t: '今月 ' + circleMetricText(v, m) };
+  const k = rankValCls(v, m);
+  return { c: k === 'pos' ? 'p' : k === 'neg' ? 'n' : '', t: '今月 ' + circleMetricText(v, m) };
 }
 function rankListRows(q, under) { return q.map((p, i) => ({ p, rank: i + 1 })).concat(under.map(p => ({ p, rank: '—', under: true }))); }
 function rankListHtml(q, under, m, ex) {
-  const my = myCircleMid(), clsOf = v => SIGNED_METRICS.includes(m) ? scoreCls(v) : '';
+  const my = myCircleMid(), clsOf = v => rankValCls(v, m);
   const lab = (CIRCLE_METRICS.find(([k]) => k === m) || [0, '通算スコア'])[1];
   const row = ({ p, rank, under: u }) => {
     const v = circleMetricVal(p, m), nm = rosterName(p.key), r = rosterOf()[p.key];
     const mv = ex ? rankMoveOf(ex, p.key, rank) : null, mo = ex ? rankMonthOf(ex, p.key, m, p) : null;
-    const sub = m === 'avg' ? `スコア <b class="${scoreCls(p.score)}">${p.n ? fmtScore(p.score) : '—'}</b>` : `平着 <b>${p.n ? (p.rankSum / p.n).toFixed(2) : '—'}</b>`;
+    const sub = m === 'avg' ? `スコア <b class="${scoreCls(p.score)}">${p.n ? fmtScore(p.score) : '—'}</b>` : `平着 <b class="${p.n ? rankValCls(p.rankSum / p.n, 'avg') : ''}">${p.n ? (p.rankSum / p.n).toFixed(2) : '—'}</b>`;
     return `<button type="button" class="rl-row${p.key === my ? ' me' : ''}${u ? ' under' : ''}" onclick="openCircleMember('${jsq(p.key)}')">`
       + `<span class="rl-rk">${typeof rank === 'number' && rank <= 3 ? medalSvg(rank, 22) : rank}</span><span class="rl-mv ${mv ? mv.c : ''}">${mv ? mv.t : ''}</span>`
       + `<span class="pp-av rl-av" style="background:${avColor(p.key)}">${avInner(p.key, nm)}${r && r.uid ? `<i class="pp-ok" role="img" aria-label="確認済み">${ico('verified', 11)}</i>` : ''}</span>`
@@ -6928,7 +6941,8 @@ async function showCircleMatrixImage() {
 // 通算順位を、画面の見た目のまま（表彰台＋順位の行・選んでいる指標）で1枚の画像にする
 function circleRankCanvas(st) {
   // 画面の行と同じ形（2026-12-01）: 見出しの行・順位（1〜3位はメダル）・前回・顔・名前と試合数・平均着順（またはスコア）・指標の値・今月の札
-  const { m, np, q, under, clsOf } = circleRankOrder(st);
+  const { m, np, q, under } = circleRankOrder(st);
+  const clsOf = v => rankValCls(v, m);
   const rows = rankListRows(q, under), ex = rankExtras(m);
   const lab = (CIRCLE_METRICS.find(([k]) => k === m) || [0, '通算スコア'])[1];
   const W = COMPOSE_W, P = IMG_PAD, HD = 0, ROW = 44, SEP = under.length && q.length ? 24 : 0;
