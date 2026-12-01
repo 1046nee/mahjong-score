@@ -34,7 +34,7 @@ CHECK_JS = r"""(sel) => {
     if (!el.offsetParent) return;
     const r = el.getBoundingClientRect();
     if (!r.width) return;
-    const box = el.closest('.ht, .hg-card, .rg-row, .mc-card, .ms-pts, .card, .sheet-body, .sp-pop, .rs-box, .podium, .lb-row, .lb-cell, .pp-cell, .mp-col') || document.body;
+    const box = el.closest('.rl-row, .ht, .hg-card, .rg-row, .mc-card, .ms-pts, .card, .sheet-body, .sp-pop, .rs-box, .podium, .lb-row, .lb-cell, .pp-cell, .mp-col') || document.body;
     const b = box.getBoundingClientRect();
     const clipped = el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible';
     if (r.right > b.right + 0.5 || r.left < b.left - 0.5 || clipped) bad.push(`${el.className || el.tagName}「${el.textContent.trim().slice(0, 20)}」 right=${Math.round(r.right)} box=${Math.round(b.right)}${clipped ? ' clipped' : ''}`);
@@ -47,7 +47,7 @@ CHECK_JS = r"""(sel) => {
   return page.concat(bad);
 }"""
 # 数字や短い文を出す所（欠けてはいけない所）
-NUM_SEL = ".mp-it b, .mp-it span, .mc-grid b, .mc-head > span, .mc-head b, .lb-val, .lb-sub, .pd-val, .pd-sub, .rs-sc, .rs-n, .sp-sc, .cc-row, .ch-act, .gm-sc, .gm-res, .pp-sub2, .lc-val, .lc-sub, .lc-rk, .sp-c, .sp-meta, .ht-sc b, .cg-sc, .rg-sc, .sp-big, .sp-wsc, .sp-lsc"
+NUM_SEL = ".rl-v, .rl-mo, .rl-mv, .rl-nm small, .mp-it b, .mp-it span, .mc-grid b, .mc-head > span, .mc-head b, .lb-val, .lb-sub, .pd-val, .pd-sub, .rs-sc, .rs-n, .sp-sc, .cc-row, .ch-act, .gm-sc, .gm-res, .pp-sub2, .lc-val, .lc-sub, .lc-rk, .sp-c, .sp-meta, .ht-sc b, .cg-sc, .rg-sc, .sp-big, .sp-wsc, .sp-lsc"
 
 
 def main():

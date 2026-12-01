@@ -2762,6 +2762,31 @@ button.ios-row:active { background: #F2F6F5; }
 .pp-sub2 b { font-weight: 800; } .pp-sub2 .pp-sc { margin-left: 4px; } .pp-sub2 b.pos { color: #1A237E; } .pp-sub2 b.neg { color: #C62828; }
 /* 順位の4位から下: 2列の小さなカード（棒なし） */
 .lb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* 通算順位の行（2026-12-01 ユーザーの選択・Tremor の Delta の形）: 順位（1〜3位はメダル）・前回からの上がり下がり・顔・名前（試合数・平均着順）・指標の値＋今月の札。表彰台と2列のカードの代わり */
+.rk-list { border: 1.5px solid #DDE5E3; border-radius: 12px; overflow: hidden; margin: 2px 0 8px; background: #fff; }
+.rl-hd, .rl-row { display: grid; grid-template-columns: 26px 24px 28px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+.rl-hd { padding: 6px 12px 5px; background: #F7FAF9; font-size: 10px; font-weight: 800; color: #8A9896; white-space: nowrap; }
+.rl-hd span:first-child, .rl-hd span:nth-child(2) { text-align: center; } .rl-hd span:last-child { text-align: right; }
+.rl-hd span:nth-child(4) { overflow: hidden; text-overflow: ellipsis; }
+.rl-row { width: 100%; margin: 0; padding: 5px 12px; border: 0; border-top: 1px solid #E6ECEA; background: #fff; font: inherit; color: #1F2A28; text-align: left; cursor: pointer; }
+.rl-row:active { background: #F4F7F6; }
+.rl-row.me { background: var(--pc-bg); }
+.rl-rk { display: grid; place-items: center; font-size: 15px; font-weight: 900; color: #8A9896; font-variant-numeric: tabular-nums; }
+.rl-row.under .rl-rk { color: #AEBBB8; }
+.rl-mv { text-align: center; font-size: 11px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rl-mv.up { color: #1E9E5A; } .rl-mv.dn { color: #C92F42; } .rl-mv.st { color: #B4C0BD; } .rl-mv.nw { color: var(--pc); font-size: 10px; }
+.rl-av { width: 28px; height: 28px; font-size: 12px; }
+.rl-nm { min-width: 0; }
+.rl-nm b { display: block; font-size: 14px; line-height: 1.3; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-nm small { display: block; margin-top: 0; font-size: 10.5px; line-height: 1.35; font-weight: 600; color: #6B7A78; } .rl-nm small .nw { white-space: nowrap; } /* 狭いときは「試合」と「平均着順」の間で折り返す（欠けさせない） */
+.rl-nm small b { display: inline; font-size: 11px; color: #1F2A28; }
+.rl-r { text-align: right; white-space: nowrap; }
+.rl-v { display: block; font-size: 16px; line-height: 1.25; font-weight: 900; font-variant-numeric: tabular-nums; }
+.rl-v.pos { color: #1A237E; } .rl-v.neg { color: #C62828; } .rl-v .pu { display: none; } /* 単位は見出しに書いてあるので省く（名前の下の平均着順を欠けさせない） */
+.rl-mo { display: inline-block; margin-top: 1px; padding: 0 6px; line-height: 15px; border-radius: 99px; font-size: 10.5px; font-weight: 800; background: #EEF2F1; color: #5F6E6B; font-variant-numeric: tabular-nums; }
+.rl-mo.p { background: #E3F4EA; color: #1E7A48; } .rl-mo.n { background: #FBE7EA; color: #B0283B; }
+.rl-sep { padding: 6px 12px 5px; font-size: 11px; font-weight: 800; color: #8A9896; background: #F7FAF9; border-top: 1px solid #E6ECEA; }
+@media (max-width: 359px) { .rl-hd, .rl-row { grid-template-columns: 22px 20px 26px minmax(0, 1fr) auto; column-gap: 6px; } .rl-row { padding: 5px 10px; } .rl-hd { padding: 6px 10px 5px; } .rl-av { width: 26px; height: 26px; font-size: 11px; } .rl-v { font-size: 15px; } .rl-v .pu { display: none; } }
 .lb-avg { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 10.5px; font-weight: 700; color: #8A9AA5; } /* 平均の点線（目立たせない） */
 .lb-avg::before, .lb-avg::after { content: ''; flex: 1; border-top: 1.5px dashed #C3CECB; }
 .lb-avg span { flex: none; }
@@ -6242,7 +6267,7 @@ function circleKindSegHtml() { const h = statKindSegHtml(); return h ? `<div cla
 // 通算順位のカードを左右にスワイプすると、指標（通算スコア→平均着順→トップ率…）を切り替える（2026-10-08）。
 // 横にスクロールする所（指標のピル・表）から始めたスワイプは、そちらのスクロールに任せる
 // 指に付いて中身（表彰台・順位のカード）が左右に動き、離すと次の指標の中身がすべり込む（2026-10-08）
-const RANK_BODY_SEL = '.podium, .lb-grid, .lb-avg, .lb-under-h, .lb-none, .rank-card > .h2h-note';
+const RANK_BODY_SEL = '.podium, .lb-grid, .lb-avg, .lb-under-h, .lb-none, .rk-list, .rank-card > .h2h-note';
 (function rankSwipe() {
   let sx = 0, sy = 0, ok = false, horiz = null, els = [];
   const move = x => els.forEach(el => { el.style.transform = x ? `translateX(${x}px)` : ''; el.style.opacity = x ? String(Math.max(.35, 1 - Math.abs(x) / 260)) : ''; });
@@ -6289,15 +6314,65 @@ function shiftCircleMetric(dir, swiped = false) {
   }
   return true;
 }
-// 通算順位の空の形（2026-10-08）: 表彰台は台だけ（1〜3）、その下に名簿の人を「—」のカードで並べる（試合があるときと同じ並び）
+// ---- 通算順位の行（2026-12-01 ユーザーの選択・画面と画像で同じ中身） ----
+// 前回＝いちばん新しいゲームの前までで数えた順位からの上がり下がり（▲・▼・－・新＝前回は順位なし）。直近n戦で数えているときは出さない。
+// 今月＝今月の試合だけで数えた、選んだ指標の値（スコアは増減）。今月に試合が無い人・期間の外なら出さない
+function rankExtras(m) {
+  const n = circlePerN(), base = n ? null : periodFilter();
+  const mode = circleMode;
+  const ms = [];
+  Object.keys((circleData && circleData.games) || {}).forEach(sid => { const g = circleSess[sid]; if (!g || !g.settings || (g.settings.numPlayers === 3 ? '3' : '4') !== mode) return;
+    const ts = (g.rounds || []).map(r => roundMs(g, r)).filter(t => !base || base(t)); if (ts.length) ms.push(Math.min(...ts)); });
+  let prev = null;
+  if (!n && ms.length > 1) {
+    const cut = Math.max(...ms);
+    const st = circleStats(circleData, circleSess, mode, t => (!base || base(t)) && t < cut);
+    const { q } = circleRankOrder(st);
+    prev = new Map(q.map((p, i) => [p.key, i + 1]));
+  }
+  const d = new Date(), m0 = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  const mo = circleStats(circleData, circleSess, mode, t => (!base || base(t)) && t >= m0);
+  const month = new Map(mo.list.filter(p => p.n).map(p => [p.key, p]));
+  return { prev, month };
+}
+function rankMoveOf(ex, key, rank) {
+  if (!ex.prev || typeof rank !== 'number') return null;
+  const b = ex.prev.get(key);
+  if (!b) return { c: 'nw', t: '新' };
+  return b > rank ? { c: 'up', t: '▲' + (b - rank) } : b < rank ? { c: 'dn', t: '▼' + (rank - b) } : { c: 'st', t: '－' };
+}
+function rankMonthOf(ex, key, m, all) {
+  const p = ex.month.get(key);
+  if (!p || (all && p.n === all.n)) return null; // 今月の分だけ＝全体と同じなら出さない
+  const v = circleMetricVal(p, m);
+  if (!Number.isFinite(v)) return null;
+  const signed = SIGNED_METRICS.includes(m);
+  return { c: signed ? (v > 0 ? 'p' : v < 0 ? 'n' : '') : '', t: '今月 ' + circleMetricText(v, m) };
+}
+function rankListRows(q, under) { return q.map((p, i) => ({ p, rank: i + 1 })).concat(under.map(p => ({ p, rank: '—', under: true }))); }
+function rankListHtml(q, under, m, ex) {
+  const my = myCircleMid(), clsOf = v => SIGNED_METRICS.includes(m) ? scoreCls(v) : '';
+  const lab = (CIRCLE_METRICS.find(([k]) => k === m) || [0, '通算スコア'])[1];
+  const row = ({ p, rank, under: u }) => {
+    const v = circleMetricVal(p, m), nm = rosterName(p.key), r = rosterOf()[p.key];
+    const mv = ex ? rankMoveOf(ex, p.key, rank) : null, mo = ex ? rankMonthOf(ex, p.key, m, p) : null;
+    const sub = m === 'avg' ? `スコア <b class="${scoreCls(p.score)}">${p.n ? fmtScore(p.score) : '—'}</b>` : `平均着順 <b>${p.n ? (p.rankSum / p.n).toFixed(2) : '—'}</b>`;
+    return `<button type="button" class="rl-row${p.key === my ? ' me' : ''}${u ? ' under' : ''}" onclick="openCircleMember('${jsq(p.key)}')">`
+      + `<span class="rl-rk">${typeof rank === 'number' && rank <= 3 ? medalSvg(rank, 22) : rank}</span><span class="rl-mv ${mv ? mv.c : ''}">${mv ? mv.t : ''}</span>`
+      + `<span class="pp-av rl-av" style="background:${avColor(p.key)}">${avInner(p.key, nm)}${r && r.uid ? `<i class="pp-ok" role="img" aria-label="確認済み">${ico('verified', 11)}</i>` : ''}</span>`
+      + `<span class="rl-nm"><b>${esc(nm)}</b><small><span class="nw">${p.n}試合</span> ・ <span class="nw">${sub}</span></small></span>`
+      + `<span class="rl-r"><b class="rl-v ${clsOf(v)}">${p.n ? circleMetricHtml(v, m) : '—'}</b>${mo ? `<span class="rl-mo ${mo.c}">${esc(mo.t)}</span>` : ''}</span></button>`;
+  };
+  const rows = rankListRows(q, under), k = rows.findIndex(r => r.under);
+  return `<div class="rk-list"><div class="rl-hd"><span>順位</span><span>${ex && ex.prev ? '前回' : ''}</span><span></span><span>名前 ・ 試合 ・ ${m === 'avg' ? 'スコア' : '平均着順'}</span><span>${lab}${ex && ex.month.size ? ' ・ 今月' : ''}</span></div>`
+    + rows.map((r, i) => (i === k ? `<div class="rl-sep">順位なし（${RANK_MIN}試合未満）</div>` : '') + row(r)).join('') + '</div>';
+}
+// 通算順位の空の形（2026-10-08・2026-12-01 行の形に）: 名簿の人を「—」で並べる（試合があるときと同じ形）
 function rankEmptyBodyHtml() {
   const my = myCircleMid();
-  const podium = `<div class="podium pd-empty">${[2, 1, 3].map(i => `<div class="pd p${i}"><div class="pd-av" style="background:#E3E9E7;color:#AEBBB8">—</div><div class="pd-name" style="color:#AEBBB8">—</div><div class="pd-val" style="color:#AEBBB8">—</div><div class="pd-sub">0試合</div><div class="pd-base">${i}</div></div>`).join('')}</div>`;
   const ents = Object.entries(rosterOf()).sort((a, b) => (b[0] === my) - (a[0] === my) || (a[1].name || '').localeCompare(b[1].name || '', 'ja'));
-  const cells = ents.map(([mid, r]) => `<button type="button" class="lb-cell under${mid === my ? ' me' : ''}" onclick="openCircleMember('${jsq(mid)}')">
-      <span class="lc-top"><b class="lc-rk">—</b><span class="pp-av lc-av" style="background:${avColor(mid)}">${avInner(mid, r.name)}</span><span class="lc-nm">${esc(r.name)}</span></span>
-      <b class="lc-val" style="color:#AEBBB8">—</b><span class="lc-sub">0試合</span></button>`).join('');
-  return podium + (cells ? `<div class="lb-under-h">順位なし（${RANK_MIN}試合未満）</div><div class="lb-grid">${cells}</div>` : '');
+  const np = circleMode === '3' ? 3 : 4;
+  return rankListHtml([], ents.map(([mid]) => emptyStatP(np, { key: mid })), circleMetric, null);
 }
 // 対戦成績の空の形: 相手のカードを「—」で並べる（相手がいるときと同じ2列・3列のカード）
 function h2hEmptyGridHtml(keys, nameOf, avOf) {
@@ -6342,7 +6417,9 @@ function circleRankTabHtml(st, modeChips, noBind) {
   const rows = q.length > 3 ? `<div class="lb-grid">${q.slice(3).map((p, i) => (i === at ? avgLine : '') + row(p, i + 4)).join('')}</div>` : '';
   const none = q.length ? '' : `<div class="lb-none">${RANK_MIN}試合以上の人がまだいません。順位は${RANK_MIN}試合以上の人だけで決めます。</div>`;
   const low = under.length ? `<div class="lb-under-h">順位なし（${RANK_MIN}試合未満）</div><div class="lb-grid">${under.map(p => row(p, '—')).join('')}</div>` : '';
-  return `<div class="card rank-card">${head}${modeChips}${circleKindSegHtml()}${chips}${q.length ? podium : ''}${rows}${none}${low}${q.length ? `<div class="h2h-note">順位は${RANK_MIN}試合以上の人だけで決めます。</div>` : ''}</div>`;
+  // 表彰台と2列のカードは行の形に替えた（2026-12-01 ユーザーの選択）。podium・row などの部品は残してある
+  void podium; void rows; void low;
+  return `<div class="card rank-card">${head}${modeChips}${circleKindSegHtml()}${chips}${none}${rankListHtml(q, under, m, rankExtras(m))}${q.length ? `<div class="h2h-note">順位は${RANK_MIN}試合以上の人だけで決めます。前回＝いちばん新しいゲームの前の順位から。</div>` : ''}</div>`;
 }
 // 成績表（列＝メンバー・行＝成績項目。ゲームの「個人成績」と同じ向き）
 function circleGridHtml(st, forImage = false) {
@@ -6849,16 +6926,17 @@ async function showCircleMatrixImage() {
 
 // 通算順位を、画面の見た目のまま（表彰台＋順位の行・選んでいる指標）で1枚の画像にする
 function circleRankCanvas(st) {
-  const { m, np, q, under, maxAbs, barOf, clsOf } = circleRankOrder(st);
-  const W = COMPOSE_W, P = IMG_PAD, PODIUM = q.length ? 192 : 0, ROW = 82; // 1枚＝画面の順位のカードと同じ3行（2026-10-09）
-  const rest = q.slice(3).concat(under); // 6試合未満の人は順位の数字の代わりに「—」
-  const H = IMG_BAND + 14 + PODIUM + Math.ceil(rest.length / 2) * ROW + 14 + IMG_FOOT;
+  // 画面の行と同じ形（2026-12-01）: 見出しの行・順位（1〜3位はメダル）・前回・顔・名前と試合数・平均着順（またはスコア）・指標の値・今月の札
+  const { m, np, q, under, clsOf } = circleRankOrder(st);
+  const rows = rankListRows(q, under), ex = rankExtras(m);
+  const lab = (CIRCLE_METRICS.find(([k]) => k === m) || [0, '通算スコア'])[1];
+  const W = COMPOSE_W, P = IMG_PAD, HD = 26, ROW = 44, SEP = under.length && q.length ? 24 : 0;
+  const H = IMG_BAND + 14 + HD + rows.length * ROW + SEP + 14 + IMG_FOOT;
   const sc = imgFitScale(W, H);
   if (!imgFitsCanvas(W, H, sc)) return IMG_TOO_LARGE;
   const { c, ctx } = imgCanvas(W, H, sc);
-  const theme = np === 3 ? '#4261AA' : '#177083';
+  const th = imgThemeOf(np === 3), theme = th.pc;
   const colOf = v => { const k = clsOf(v); return k === 'neg' ? '#C62828' : k === 'pos' ? '#1A237E' : '#1F2A28'; };
-  const metricLabel = (circleMetricsFor(st).find(([k]) => k === m) || [0, ''])[1];
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = theme; ctx.fillRect(0, 0, W, IMG_BAND);
   ctx.fillStyle = '#ffffff'; ctx.font = imgFont(16, true);
@@ -6867,71 +6945,61 @@ function circleRankCanvas(st) {
   ctx.fillText(`${circleFilterText()} ・ 順位は${RANK_MIN}試合以上の${q.length}人 ・ ${fmtDate(new Date().toISOString())} 時点`, P, IMG_BAND / 2 + 11, W - P * 2 - 150);
   ctx.globalAlpha = 1;
   ctx.font = imgFont(13, true); ctx.textAlign = 'right';
-  ctx.fillText(`通算順位（${metricLabel}）`, W - P, IMG_BAND / 2);
+  ctx.fillText(`通算順位（${lab}）`, W - P, IMG_BAND / 2);
   ctx.textAlign = 'left';
   const fit = (t, w) => imgWrap(ctx, t, w, 1)[0] || '';
-  const avatar = (cx, cy, r, key, nm, fs) => {
-    ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = avColor(key); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = imgFont(fs, true); ctx.textAlign = 'center';
-    ctx.fillText(avInitial(nm), cx, cy + 1); ctx.textAlign = 'left';
-  };
-  // 表彰台（2位・1位・3位の順に並べる。台の高さは画面と同じ）
-  const top = IMG_BAND + 14, bottom = top + PODIUM;
-  const order = [1, 0, 2].filter(i => q[i]);
-  const fr = order.map(i => (i === 0 ? 1.12 : 1)), GAP = 8;
-  const unit = (W - P * 2 - GAP * (order.length - 1)) / fr.reduce((a, b) => a + b, 0);
-  let x0 = P;
-  order.forEach((i, k) => {
-    const w = unit * fr[k], cx = x0 + w / 2, p = q[i], v = circleMetricVal(p, m), nm = rosterName(p.key);
-    const baseH = [44, 34, 26][i], r = i === 0 ? 28 : 23;
-    const [bg, fg] = MEDAL[i];
-    imgRoundRect(ctx, x0, bottom - baseH, w, baseH + 6, 12); ctx.fillStyle = bg; ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(x0, bottom, w, 6);
-    ctx.fillStyle = fg; ctx.font = imgFont(17, true); ctx.textAlign = 'center';
-    ctx.fillText(String(i + 1), cx, bottom - baseH + 14);
-    // 下から: 試合数・スコア（または平均着順）の2行 → 指標の値 → 名前 → 顔（画面の表彰台と同じ並び）
-    let yy = bottom - baseH - 10;
-    ctx.font = imgFont(11, true);
-    if (m === 'score') { ctx.fillStyle = '#5F6E6B'; ctx.fillText(`平均着順 ${(p.rankSum / p.n).toFixed(2)}`, cx, yy); }
-    else { ctx.fillStyle = h2hColor(p.score); ctx.fillText(fmtScore(p.score), cx, yy); }
-    yy -= 15;
-    ctx.fillStyle = '#5F6E6B'; ctx.fillText(`${p.n}試合`, cx, yy);
-    yy -= 18;
-    ctx.fillStyle = colOf(v); ctx.font = imgFont(15, true); ctx.fillText(circleMetricText(v, m), cx, yy);
-    yy -= 19;
-    ctx.fillStyle = '#1F2A28'; ctx.font = imgFont(13, true); ctx.fillText(fit(nm, w - 6), cx, yy);
-    ctx.textAlign = 'left';
-    const cy = yy - 14 - r;
-    avatar(cx, cy, r, p.key, nm, i === 0 ? 23 : 19);
-    // メダル（右下）
-    const mx = cx + r * 0.72, my = cy + r * 0.72;
-    ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.beginPath(); ctx.arc(mx, my, 10, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
-    ctx.fillStyle = fg; ctx.font = imgFont(11, true); ctx.textAlign = 'center'; ctx.fillText(String(i + 1), mx, my + 0.5); ctx.textAlign = 'left';
-    x0 += w + GAP;
-  });
-  // 4位から下は2列。画面の順位のカードと同じ3行: 順位（または —）・顔・名前／大きな値／試合数・平均着順など。自分は淡い主色の地（2026-10-09）
-  const GAP2 = 10, cw = (W - P * 2 - GAP2) / 2, myKey = myCircleMid(), th = imgThemeOf(np === 3);
-  rest.forEach((p, k) => {
-    const v = circleMetricVal(p, m), nm = rosterName(p.key), me = p.key === myKey;
-    const x = P + (k % 2) * (cw + GAP2), y = bottom + 8 + Math.floor(k / 2) * ROW;
-    imgRoundRect(ctx, x + 0.75, y + 0.75, cw - 1.5, ROW - 9.5, 12); ctx.fillStyle = me ? th.bg : '#F4F7F6'; ctx.fill();
-    if (me) { ctx.lineWidth = 1.5; ctx.strokeStyle = th.tint; ctx.stroke(); }
-    const cy = y + 18;
-    ctx.fillStyle = k + 3 < q.length ? '#5F6E6B' : '#AEBBB8'; ctx.font = imgFont(13, true); ctx.textAlign = 'center'; ctx.fillText(k + 3 < q.length ? String(k + 4) : '—', x + 14, cy); ctx.textAlign = 'left';
-    avatar(x + 38, cy, 11, p.key, nm, 11);
-    if ((rosterOf()[p.key] || {}).uid) { // 確認済みの印（画面と同じ右下の白い丸にチェック）
-      const bx = x + 46, by = cy + 8;
-      ctx.beginPath(); ctx.arc(bx, by, 6.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
-      ctx.beginPath(); ctx.arc(bx, by, 4.6, 0, Math.PI * 2); ctx.fillStyle = th.pc; ctx.fill();
-      ctx.beginPath(); ctx.moveTo(bx - 2, by + 0.2); ctx.lineTo(bx - 0.5, by + 1.7); ctx.lineTo(bx + 2.1, by - 1.4); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1; ctx.stroke();
+  const x0 = P, x1 = W - P, wTot = x1 - x0, top = IMG_BAND + 14, tblH = HD + rows.length * ROW + SEP;
+  const xRk = x0 + 26, xMv = x0 + 60, xAv = x0 + 96, xNm = x0 + 118, xR = x1 - 14;
+  imgRoundRect(ctx, x0, top, wTot, tblH, 12); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.save(); ctx.clip();
+  ctx.fillStyle = '#F7FAF9'; ctx.fillRect(x0, top, wTot, HD);
+  ctx.fillStyle = '#8A9896'; ctx.font = imgFont(10, true); ctx.textAlign = 'center';
+  ctx.fillText('順位', xRk, top + HD / 2 + 1); if (ex.prev) ctx.fillText('前回', xMv, top + HD / 2 + 1);
+  ctx.textAlign = 'left'; ctx.fillText(`名前 ・ 試合 ・ ${m === 'avg' ? 'スコア' : '平均着順'}`, xNm, top + HD / 2 + 1);
+  ctx.textAlign = 'right'; ctx.fillText(lab + (ex.month.size ? ' ・ 今月' : ''), xR, top + HD / 2 + 1); ctx.textAlign = 'left';
+  const myKey = myCircleMid();
+  let y = top + HD;
+  rows.forEach((r, i) => {
+    if (r.under && SEP && (i === 0 || !rows[i - 1].under)) {
+      ctx.fillStyle = '#E6ECEA'; ctx.fillRect(x0, y, wTot, 1);
+      ctx.fillStyle = '#F7FAF9'; ctx.fillRect(x0, y + 1, wTot, SEP - 1);
+      ctx.fillStyle = '#8A9896'; ctx.font = imgFont(11, true); ctx.fillText(`順位なし（${RANK_MIN}試合未満）`, x0 + 12, y + SEP / 2 + 1);
+      y += SEP;
     }
-    ctx.fillStyle = me ? th.pc : '#1F2A28'; ctx.font = imgFont(13, true); ctx.fillText(fit(nm, cw - 64), x + 54, cy);
-    ctx.fillStyle = colOf(v); ctx.font = imgFont(18, true); ctx.fillText(circleMetricText(v, m), x + 10, cy + 25);
-    ctx.fillStyle = '#5F6E6B'; ctx.font = imgFont(11, true);
-    ctx.fillText(fit(rankSubText(p, m), cw - 20), x + 10, cy + 47);
+    const p = r.p, v = circleMetricVal(p, m), nm = rosterName(p.key), cy = y + ROW / 2 + 1;
+    ctx.fillStyle = '#E6ECEA'; ctx.fillRect(x0, y, wTot, 1);
+    if (p.key === myKey) { ctx.fillStyle = th.bg; ctx.fillRect(x0, y + 1, wTot, ROW - 1); }
+    // 順位（1〜3位はメダル）
+    if (typeof r.rank === 'number' && r.rank <= 3) {
+      const [bg, fg] = MEDAL[r.rank - 1];
+      ctx.beginPath(); ctx.arc(xRk, cy, 12, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+      ctx.fillStyle = fg; ctx.font = imgFont(12, true); ctx.textAlign = 'center'; ctx.fillText(String(r.rank), xRk, cy + 0.5);
+    } else { ctx.fillStyle = r.under ? '#AEBBB8' : '#8A9896'; ctx.font = imgFont(15, true); ctx.textAlign = 'center'; ctx.fillText(String(r.rank), xRk, cy); }
+    const mv = rankMoveOf(ex, p.key, r.rank);
+    if (mv) { ctx.fillStyle = { up: '#1E9E5A', dn: '#C92F42', st: '#B4C0BD', nw: theme }[mv.c]; ctx.font = imgFont(11, true); ctx.fillText(mv.t, xMv, cy); }
+    ctx.textAlign = 'left';
+    ctx.beginPath(); ctx.arc(xAv, cy, 13, 0, Math.PI * 2); ctx.fillStyle = avColor(p.key); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = imgFont(14, true); ctx.textAlign = 'center'; ctx.fillText(avInitial(nm), xAv, cy + 1); ctx.textAlign = 'left';
+    // 右: 指標の値＋今月の札
+    const mo = rankMonthOf(ex, p.key, m, p);
+    ctx.textAlign = 'right'; ctx.fillStyle = colOf(v); ctx.font = imgFont(17, true);
+    const vT = p.n ? circleMetricText(v, m) : '—';
+    ctx.fillText(vT, xR, mo ? cy - 8 : cy);
+    let wR = ctx.measureText(vT).width;
+    if (mo) {
+      ctx.font = imgFont(10.5, true); const tw = ctx.measureText(mo.t).width + 14;
+      imgRoundRect(ctx, xR - tw, cy + 3, tw, 17, 8.5); ctx.fillStyle = mo.c === 'p' ? '#E3F4EA' : mo.c === 'n' ? '#FBE7EA' : '#EEF2F1'; ctx.fill();
+      ctx.fillStyle = mo.c === 'p' ? '#1E7A48' : mo.c === 'n' ? '#B0283B' : '#5F6E6B'; ctx.fillText(mo.t, xR - 7, cy + 12);
+      wR = Math.max(wR, tw);
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1F2A28'; ctx.font = imgFont(14, true); ctx.fillText(fit(nm, xR - wR - 12 - xNm), xNm, cy - 8);
+    ctx.fillStyle = '#6B7A78'; ctx.font = imgFont(11, true);
+    const sub = `${p.n}試合 ・ ` + (m === 'avg' ? `スコア ${p.n ? fmtScore(p.score) : '—'}` : `平均着順 ${p.n ? (p.rankSum / p.n).toFixed(2) : '—'}`);
+    ctx.fillText(fit(sub, xR - wR - 12 - xNm), xNm, cy + 10);
+    y += ROW;
   });
+  ctx.restore();
+  imgRoundRect(ctx, x0 + 0.75, top + 0.75, wTot - 1.5, tblH - 1.5, 12); ctx.lineWidth = 1.5; ctx.strokeStyle = '#DDE5E3'; ctx.stroke();
   drawImgFooter(ctx, W, H);
   return c;
 }
