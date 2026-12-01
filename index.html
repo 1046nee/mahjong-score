@@ -2603,7 +2603,10 @@ button.ios-row:active { background: #F2F6F5; }
 /* 指標のピル（横スクロール） */
 .pill-row { gap: 6px; margin-bottom: 14px; }
 .pill { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: #EEF2F1; color: #1F2A28; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.pill.on { background: #1F2A28; color: #fff; } /* 選んだ指標は黒（2026-10-08） */
+.pill.on { background: var(--pc); color: #fff; } /* 選んだ指標は主色（三麻は青。2026-12-01 黒から変更） */
+/* カードの見出しの蛍光ペン（2026-12-01）: 字の幅だけ・主色の淡い線（三麻は青）を手書き風に少しゆがめて引く。見出しの並び・高さは変えない */
+.card-title { position: relative; z-index: 0; width: fit-content; max-width: 100%; }
+.card-title::before { content: ""; position: absolute; z-index: -1; left: -3px; right: -5px; bottom: 1px; height: 9px; background: var(--pc-line2); border-radius: 40% 60% 55% 45% / 60% 40% 60% 40%; transform: rotate(-1.2deg); pointer-events: none; }
 /* ---- 仲間ページ: 順位（表彰台＋リスト） ---- */
 .podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 8px; margin: 4px 0 8px; }
 .pd { text-align: center; cursor: pointer; min-width: 0; }
