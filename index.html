@@ -247,7 +247,7 @@ figure[data-team-demo] .lp-shot { background: #DBF4F9; } /* 中を上下に引�
 .lp-live-in .mc-card { margin: 0; box-shadow: 0 10px 26px rgba(47,74,134,.16); }
 /* 2〜5枚目は枠そのものがカード（自分の成績と同じ）。本番の .card の緑の線と広い余白を消す。.card.card は .card.hist-card より強くするため */
 .lp-live-in > .card.card { margin: 0; padding: 12px 14px; border: 0; border-radius: 0; box-shadow: none; }
-.lp-live-in .ht-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .lp-live-in .mo-sec { padding: 8px 6px; } /* LPのカードは幅が決まっているので、タイルは3列に固定 */
+.lp-live-in .ht-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .lp-live-in .mo-sec { padding: 0; } /* LPのカードは幅が決まっているので、タイルは3列に固定 */
 .lp-live-in .mp-sec { margin: 0; } .lp-live-in .card-head-row { min-height: 0; } /* 本番は #mp-pane-hist で余白を消しているので、id を外した複製には同じ指定を書く */ .lp-live-in .history-body { padding: 0; gap: 0; overflow: visible; } .lp-live-in .hist-viewseg { margin-bottom: 0; }
 /* 自分の成績（1枚目）だけは押せない見本（数字とグラフをLPだけで動かすため）。他はすべて本物どおり指で操作できる */
 .lp-live { cursor: default; background: transparent; box-shadow: none; } .lp-live .lp-live-in { pointer-events: none; } .lp-live .mc-trend, .lp-live .sk-seg { pointer-events: auto; } /* 合計/個人戦/チーム戦とグラフだけ触れる */
@@ -1455,12 +1455,12 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .yr-h { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 12px 2px; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
 .yr-h .ht-year { margin: 0; flex: 1; min-width: 0; }
 .yr-sec:not(.closed) .yr-body { padding-bottom: 14px; }
-.mo-sec { padding: 10px; border-radius: 14px; background: #F2F5F4; }
-.mo-sec + .mo-sec { margin-top: 10px; }
+.mo-sec { padding: 0; } /* 月ごとの灰色の囲みはやめた（カードの中のカードにしない。2026-12-01 ユーザーの指定）。月の見出しと余白だけで分ける */
+.mo-sec + .mo-sec { margin-top: 18px; }
 .mo-h { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; }
 .mo-h b { font-size: 13.5px; font-weight: 900; color: #1F2A28; }
 .mo-h span { font-size: 11.5px; font-weight: 700; color: #6B7A77; }
-.mo-sec .ht-grid { gap: 7px; }
+.mo-sec .ht-grid { gap: 7px; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } /* 月の囲みをやめて幅が20px広がった分、390pxの画面で3列に詰まらないよう1枚の最小幅を少し広げる（前と同じ2列） */
 .yr-h .yr-chev { margin-left: auto; flex: none; display: inline-flex; align-self: center; color: #5F6E6B; transition: transform .15s; transform: rotate(90deg); }
 .yr-sec.closed .yr-chev { transform: rotate(0deg); }
 .yr-sec.closed .yr-body { display: none; }
