@@ -263,8 +263,9 @@ desc: 'NAGAの使い方を実際の解析レポートで実演。雀魂の牌譜
   function catNavHtml(active) {
     const items = [['all', 'すべて', '/blog.html']].concat(Object.keys(BLOG_CATS).map(k => [k, BLOG_CATS[k].name, BLOG_CATS[k].url]));
     const count = k => BLOG_POSTS.filter(p => k === 'all' || p.cat === k).length;
-    return '<div class="cat-nav-inner">' + items.map(([k, label, url]) =>
-      `<a class="cat-tab cat-${k}${k === active ? ' on' : ''}" href="${url}"${k === active ? ' aria-current="page"' : ''}><span class="ct-n">${label}</span><span class="cnt">${count(k)}</span></a>`).join('') + '</div>';
+    const tab = ([k, label, url], i) => `<a class="cat-tab cat-${k}${k === active ? ' on' : ''}" href="${url}"${k === active ? ' aria-current="page"' : ''}>${i ? `<i class="ct-no">${String(i).padStart(2, '0')}</i>` : ''}<span class="ct-n">${label}</span><span class="cnt">${count(k)}</span></a>`;
+  // 目次の形（2026-12-02 ユーザーの指定）: 見出し「テーマ」の右に「すべて」、下に番号つきのテーマを2列（PCは4列）
+  return '<div class="cat-nav-inner cat-toc"><div class="toc-h"><span>テーマ</span>' + tab(items[0], 0) + '</div><div class="toc-g">' + items.slice(1).map((it, i) => tab(it, i + 1)).join('') + '</div></div>';
   }
   // サイドバーの1行（2026-10-27 作り直し）: 記事の絵・題名（｜の前を太く、後ろを小さく）・カテゴリの色の札・日付。
   // rank＝おすすめの順番（絵の角に番号）、isNew＝30日以内の記事に「新着」

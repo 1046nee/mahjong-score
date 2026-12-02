@@ -1021,6 +1021,27 @@ body:not(.bs-list) .post-layout > .blog-post .post-toc a { display: block; margi
 @media (max-width: 420px) { .cat-nav-inner { padding: 10px 10px 2px; justify-content: stretch; gap: 6px; } .cat-tab { padding: 4px 3px; font-size: 12px; min-height: 40px; } }
 @media (min-width: 900px) { .cat-nav-inner { grid-template-columns: repeat(9, minmax(0, 1fr)); padding: 12px 12px 4px; } }
 
+/* カテゴリは目次の形（2026-12-02 ユーザーの指定・見本1。前の色の地の札は数が多く色もばらばらで、記事より先に目に入った）:
+   白い面に「テーマ」の見出しと右に「すべて」、下に番号つきのテーマを細い線で区切って2列（PCは4列）。色は番号と選んだテーマの字・下線だけ */
+.cat-nav-inner.cat-toc { display: block; max-width: 936px; margin: 12px 12px 4px; padding: 4px 14px 6px; background: #fff; border-radius: 18px; }
+@media (min-width: 960px) { .cat-nav-inner.cat-toc { margin: 14px auto 4px; } }
+.cat-toc .toc-h { display: flex; justify-content: space-between; align-items: center; padding: 9px 0 5px; font-size: 11px; font-weight: 900; color: #6B7A77; letter-spacing: 1px; }
+.cat-toc .toc-h .cat-tab { display: inline-flex; align-items: baseline; gap: 4px; min-height: 0; padding: 2px 0; border: 0; border-radius: 0; background: none; font-size: 12.5px; font-weight: 800; letter-spacing: 0; color: #177083; }
+.cat-toc .toc-h .cat-tab:hover { background: none; color: #0F4F5C; }
+.cat-toc .toc-h .cat-tab.on, .cat-toc .toc-h .cat-tab.on:hover { background: none; color: #177083; box-shadow: inset 0 -2px 0 #177083; }
+.cat-toc .toc-h .cat-tab .cnt { font-size: 11px; color: #9AA6A4; opacity: 1; }
+.cat-toc .toc-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 18px; }
+.cat-toc .toc-g .cat-tab { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; justify-content: stretch; gap: 0; min-height: 0; padding: 10px 0; border: 0; border-top: 1px solid #EDF1F0; border-radius: 0; background: none; font-size: 13.5px; font-weight: 800; color: #1F2A28; text-align: left; }
+.cat-toc .toc-g .cat-tab:hover { background: none; color: var(--cc); }
+.cat-toc .toc-g .cat-tab.on, .cat-toc .toc-g .cat-tab.on:hover { background: none; color: var(--cc); }
+.cat-toc .toc-g .cat-tab.on .ct-n { box-shadow: inset 0 -2px 0 var(--cc); }
+.cat-toc .ct-no { font-style: normal; font-size: 11px; font-weight: 900; color: var(--cc); font-variant-numeric: tabular-nums; }
+.cat-toc .toc-g .ct-n { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-self: start; max-width: 100%; }
+.cat-toc .toc-g .cat-tab .cnt { font-size: 11px; font-weight: 700; color: #9AA6A4; opacity: 1; padding-left: 6px; }
+@media (max-width: 420px) { .cat-nav-inner.cat-toc { margin: 10px 10px 2px; padding: 2px 12px 4px; } .cat-toc .toc-g { column-gap: 14px; } .cat-toc .toc-g .cat-tab { font-size: 13px; padding: 9px 0; } }
+@media (max-width: 360px) { .cat-toc .toc-g { column-gap: 10px; } .cat-toc .toc-g .cat-tab { grid-template-columns: 20px minmax(0, 1fr) auto; font-size: 12px; } .cat-toc .toc-g .ct-n { white-space: normal; overflow: visible; line-height: 1.35; } } /* 320px で名前が…で切れないよう、小さくして入らなければ折り返す */
+@media (min-width: 900px) { .cat-toc .toc-g { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); column-gap: 22px; } }
+
 /* 記事の中の画面（スマホの縦長は細く、表は幅いっぱいに） */
 .tl-shot { max-width: 300px; margin: 16px auto; } .tl-shot.w { max-width: 420px; }
 .tl-shot img { display: block; width: 100%; height: auto; border: 1px solid #DCE6E3; border-radius: 12px; }

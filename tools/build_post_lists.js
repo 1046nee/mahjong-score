@@ -44,8 +44,9 @@ for (const p of posts) if (!fs.existsSync(path.join(root, thumb(p).slice(1)))) t
 const catNavHtml = active => {
   const items = [['all', 'すべて', '/blog.html']].concat(Object.keys(cats).map(k => [k, cats[k].name, cats[k].url]));
   const count = k => posts.filter(p => k === 'all' || p.cat === k).length;
-  return '<div class="cat-nav-inner">' + items.map(([k, label, url]) =>
-    `<a class="cat-tab cat-${k}${k === active ? ' on' : ''}" href="${url}"${k === active ? ' aria-current="page"' : ''}><span class="ct-n">${label}</span><span class="cnt">${count(k)}</span></a>`).join('') + '</div>';
+  const tab = ([k, label, url], i) => `<a class="cat-tab cat-${k}${k === active ? ' on' : ''}" href="${url}"${k === active ? ' aria-current="page"' : ''}>${i ? `<i class="ct-no">${String(i).padStart(2, '0')}</i>` : ''}<span class="ct-n">${label}</span><span class="cnt">${count(k)}</span></a>`;
+  // 目次の形（2026-12-02 ユーザーの指定）: 見出し「テーマ」の右に「すべて」、下に番号つきのテーマを2列（PCは4列）
+  return '<div class="cat-nav-inner cat-toc"><div class="toc-h"><span>テーマ</span>' + tab(items[0], 0) + '</div><div class="toc-g">' + items.slice(1).map((it, i) => tab(it, i + 1)).join('') + '</div></div>';
 };
 
 // 一覧ページ: すべて・麻雀の記事の入口（/mahjong/＝6テーマをまとめて）・カテゴリごと（2026-10-28〜。テーマのページは tools/blog_cats.py が作る）
