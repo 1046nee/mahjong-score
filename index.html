@@ -10210,8 +10210,8 @@ function gnavMoveDrop(box, from, to) {
   const b1 = r(btns[to]), [dEnd, iEnd] = fr(b1.l, b1.w, 0);
   if (from < 0 || !btns[from] || matchMedia('(prefers-reduced-motion: reduce)').matches || !drop.animate) { Object.assign(drop.style, dEnd); Object.assign(ink.style, iEnd); return; }
   const b0 = r(btns[from]), L = Math.min(b0.l, b1.l), R = Math.max(b0.l + b0.w, b1.l + b1.w), dir = b1.l > b0.l ? 1 : -1;
-  // 前の項目 → 2つの間いっぱいに伸びて少し細る → 行きすぎて少しふくらむ → 次の項目
-  const ks = [fr(b0.l, b0.w, 0), fr(L, R - L, 5), fr(b1.l - (dir > 0 ? 0 : 6), b1.w + 6, -1), [dEnd, iEnd]];
+  // 前の項目 → 2つの間いっぱいに伸びて細る（高さの半分ほどまで。2026-12-02 ユーザーの指定でもう少し細く） → 行きすぎて少しふくらむ → 次の項目
+  const ks = [fr(b0.l, b0.w, 0), fr(L, R - L, Math.round(H * .25)), fr(b1.l - (dir > 0 ? 0 : 6), b1.w + 6, -1), [dEnd, iEnd]];
   const offs = [0, .42, .76, 1], opt = { duration: 520, easing: 'cubic-bezier(.3,.7,.25,1)' };
   drop.getAnimations().concat(ink.getAnimations()).forEach(a => a.cancel());
   drop.animate(ks.map((k, n) => ({ ...k[0], offset: offs[n] })), opt);
