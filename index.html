@@ -771,7 +771,8 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .gb-rank .score-card { box-shadow: none; } .gb-rank .score-val { font-size: 22px; } .gb-n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--pc); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 900; }
 .gb-hs { margin-left: auto; font-size: 11px; font-weight: 700; color: #6B7A77; }
 /* プラス・マイナスの印（名前の前）。プラス＝紺・マイナス＝赤の小さな札＋カードの左の線（2026-12-02 ユーザーの指定） */
-.gb-rt { min-width: 16px; height: 16px; margin-right: 5px; border-radius: 4px; font-size: 10.5px; line-height: 16px; vertical-align: 1px; flex: none; }
+.gb-sheet .gb-rt { display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; min-width: 18px; height: 18px; padding: 0; margin-right: 6px; border-radius: 5px; font-size: 11px; line-height: 1; vertical-align: middle; flex: none; } /* 高さは必ず18px（どの行も同じ） */
+.gb-ln, .gb-to { display: flex; align-items: center; }
 .gb-u { font-size: 10px; vertical-align: sub; margin-left: 1px; }
 .gb-sheet .gb-thin { background: rgba(255,255,255,.6); }
 .gb-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
@@ -940,6 +941,14 @@ button.mr-row { cursor: pointer; }
 .sc-sep { flex-basis: 100%; height: 0; }
 .sc-d { font-size: 11.5px; font-weight: 700; color: #33413E; }
 .st-one { overflow-x: hidden; } .st-one table { width: 100%; table-layout: fixed; } .st-one td.st-cell { overflow-wrap: anywhere; }
+.st-one td { vertical-align: middle; }
+.st-one td.st-key { padding: 8px 4px 8px 10px !important; font-size: 11.5px; font-weight: 700; color: #4F5C5A; text-align: left; }
+.st-one td.st-cell { padding: 8px 10px !important; text-align: left; }
+.st-one td.st-cell, .st-one td.st-key { display: table-cell; }
+.st-one td.st-cell > * { vertical-align: middle; }
+.st-one td.st-cell { font-size: 12px; } .st-one td.st-cell b { font-weight: 800; color: #1F2A28; } .st-one .sc-a { color: #8A9AA5; } .st-one .sc-ar { color: #B4C0BD; margin: 0 4px; font-size: 11px; }
+.st-one td.st-cell .sc-pl + .sc-d { margin-left: 6px; } .st-one td.st-cell .sc-sep { display: block; height: 2px; }
+.st-one tr.lg-row:not(.st-last) td.st-key, .st-one tr.lg-row:not(.st-last) td.st-cell { border-bottom: .5px dashed #E3EAE8; }
 .sc-k { flex: none; min-width: 4.5em; font-size: 11px; font-weight: 700; color: #6B7A77; } .sc-a { color: #8A9AA5; } .sc-ar { color: #B4C0BD; font-size: 11px; } .sc b { font-weight: 800; color: #1F2A28; }
 .sc-pills { display: flex; flex-wrap: wrap; gap: 4px; } .sc-pill { padding: 1px 7px; border-radius: 10px; background: #F1F5F4; font-size: 11px; font-weight: 700; color: #4F5C5A; white-space: nowrap; }
 .lg-scroll { height: min(60vh, 540px); overflow: auto; background: #fff; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } /* 試合結果の表と同じく角のある表（丸い枠に入れない。2026-10-09） */
@@ -11451,10 +11460,10 @@ function gBreakSecHtml(g, kind) {
   const W = vals.map((v, i) => i).filter(i => vals[i] > 0).sort((a, b) => vals[b] - vals[a]);
   const L = vals.map((v, i) => i).filter(i => vals[i] < 0).sort((a, b) => vals[a] - vals[b]);
   const nm = i => esc(s.playerNames[i] || '');
-  const GB_COL = ['#2B5FD9', '#14A3A3', '#E0A21B', '#7C3AED', '#16A34A', '#DB2777', '#0284C7', '#B45309'];
-  const wc = i => GB_COL[W.indexOf(i) % GB_COL.length]; // 円グラフと帯は見分けやすい決まった色（顔の色は似ることがある）
+  // 円グラフと帯は順位の色（1着＝金・2着＝銀・3着＝銅・ラス＝赤。4位より下はグレーの濃淡）。名前の前の順位の印と同じ色なので、色だけの印は置かない（2026-12-02 ユーザーの指定）
+  const rkVar = (i, k) => { const r = rkOf(i); return r >= nP ? `var(--rk4${k})` : r <= 3 ? `var(--rk${r}${k})` : (k ? '#4F5C5A' : ['#8A9896', '#A6B2B0', '#C3CCCA'][r % 3]); };
+  const wc = i => rkVar(i, ''), wink = i => rkVar(i, '-ink');
   const gt = v => `<span class="gb-gt">1${sc ? 'pt' : '枚'}＝${v.toLocaleString()}G</span>`;
-  const dot = i => `<i class="gb-dot" style="background:${wc(i)}"></i>`;
   // 名前の前に順位の印（試合結果の表と同じ色。最下位はラスの色）。2026-12-02 ユーザーの指定
   const nP = vals.filter((v, i) => (s.playerNames[i] || '') !== '').length;
   const rkOf = i => 1 + vals.filter((v, j) => j !== i && (s.playerNames[j] || '') !== '' && v > vals[i]).length;
@@ -11466,17 +11475,17 @@ function gBreakSecHtml(g, kind) {
   const sec0 = `<div class="gb-sec gb-all">${gbRankHtml(ord.map(i => ({ i, v: vals[i], sub: `1${sc ? 'pt' : '枚'}＝${rateOf(i).toLocaleString()}G`, valHtml: valH(vals[i], unit, sg) })), nm)}</div>`;
   // ① 円グラフ
   let acc = 0; const C = 2 * Math.PI * 32;
-  const arcs = W.map(i => { const sh = vals[i] / P, a = `<circle cx="44" cy="44" r="32" fill="none" stroke="${wc(i)}" stroke-width="18" stroke-dasharray="${(sh * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(acc * 360 - 90).toFixed(2)} 44 44)"/>`; acc += sh; return a; }).join('');
+  const arcs = W.map(i => { const sh = vals[i] / P, a = `<circle cx="44" cy="44" r="32" fill="none" style="stroke:${wc(i)}" stroke-width="18" stroke-dasharray="${Math.max(0, sh * C - (W.length > 1 ? 1.5 : 0)).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(acc * 360 - 90).toFixed(2)} 44 44)"/>`; acc += sh; return a; }).join('');
   const sec1 = `<div class="gb-sec gb-p"><div class="gb-h"><i class="gb-n">1</i><span class="gb-k p">プラスの人</span>受け取る割合</div>
     <div class="gb-pie"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">${arcs}<text x="44" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6B7A77">合計</text><text x="44" y="49" text-anchor="middle" font-size="${f1(P).length > 5 ? 9.5 : 11}" font-weight="900" fill="#1F2A28">${f1(P)}</text><text x="44" y="59" text-anchor="middle" font-size="8" font-weight="800" fill="#6B7A77">${unit}</text></svg>
-      <div class="gb-lg">${W.map(i => `<span class="gb-ln">${dot(i)}${rt(i)}${nm(i)}<small class="pos">+${f1(vals[i])}${unit}</small></span><span class="gb-pc" style="color:${wc(i)}">${pct(vals[i] / P)}</span>`).join('')}</div></div>
+      <div class="gb-lg">${W.map(i => `<span class="gb-ln">${rt(i)}${nm(i)}<small class="pos">+${f1(vals[i])}${unit}</small></span><span class="gb-pc" style="color:${wink(i)}">${pct(vals[i] / P)}</span>`).join('')}</div></div>
     <div class="gb-fm">割合 ＝ その${unit} ÷ プラスの合計（${f1(P)}${unit}）</div></div>`;
   // ② マイナスの人ごと
   const sec2 = `<div class="gb-sec gb-m"><div class="gb-h"><i class="gb-n">2</i><span class="gb-k m">マイナスの人</span>割合で分けて、G を掛ける</div>${L.map(l => {
     const ps = pairs.filter(x => x.from === l).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to));
     return `<div class="gb-ls"><div class="gb-lh"><span class="gb-ln">${rt(l)}${nm(l)}${gt(rateOf(l))}</span><span class="gb-lv neg">${sg(vals[l])}${unit}</span></div>
       <div class="gb-thin">${ps.map(x => `<i style="width:${(x.share * 100).toFixed(2)}%;background:${wc(x.to)}"></i>`).join('')}</div>
-      ${ps.map(x => `<div class="gb-pr"><span class="gb-to">${dot(x.to)}${rt(x.to)}${nm(x.to)}</span><span>${f1(-vals[l])}${unit}${x.share < 1 ? ` × ${pct(x.share)}` : ''} × <b class="${x.low ? 'lo' : ''}">${x.rate.toLocaleString()}G</b></span><span class="gb-g">＝ ${x.g.toLocaleString()}G</span></div>`).join('')}</div>`;
+      ${ps.map(x => `<div class="gb-pr"><span class="gb-to">${rt(x.to)}${nm(x.to)}</span><span>${f1(-vals[l])}${unit}${x.share < 1 ? ` × ${pct(x.share)}` : ''} × <b class="${x.low ? 'lo' : ''}">${x.rate.toLocaleString()}G</b></span><span class="gb-g">＝ ${x.g.toLocaleString()}G</span></div>`).join('')}</div>`;
   }).join('')}<div class="gb-note">G は2人の低いほう（<span class="lo">オレンジ</span>＝相手のほうが低い）</div></div>`;
   // ③ 合計
   const all = vals.map((v, i) => i).filter(i => vals[i] !== 0).sort((a, b) => tot[b] - tot[a]);
@@ -13866,14 +13875,14 @@ function settingsLogHtml(g) {
   const md = at => { const t = Date.parse(at), d = t ? new Date(t) : null; return d ? `${d.getMonth() + 1}/${d.getDate()} ${fmtTime(at)}` : ''; };
   // 種類の札: ルール・名前・並べ替え・取消（古い記録）
   const kindOf = e => isUndoLog(e) ? ['undo', '取消'] : e.label === '試合の順番を入れ替え' ? ['set', '並べ替え'] : e.label === '名前を変更' ? ['set', '名前'] : ['set', 'ルール'];
-  // 「ウマ: 10-20 → 5-10」を 項目・前・後 に分けて、後を太く
+  // 1つの変更＝[項目, 中身]。「ウマ: 10-20 → 5-10」を 項目・前・後 に分ける
+  // あり・なしは青・赤の札で、変わった後だけ。値は変わった所だけ「前 → 後」（2026-12-02 ユーザーの指定）
+  const sh = v => v.replace(/がもらう/g, 'へ').replace(/・0点未満(で飛び)?/g, ''); // 古い記録のトビ賞の長い書き方も短く
+  const pill = v => `<span class="sc-pl ${v === 'なし' ? 'off' : 'on'}">${v}</span>`;
   const chg = c => {
     const m = /^(.+?)[:：]\s*(.+?)\s*→\s*(.+)$/.exec(c);
     if (m) {
-      // あり・なしは青・赤の札で、変わった後だけ。値は変わった所だけ「前 → 後」（2026-12-02 ユーザーの指定）
-      const sh = v => v.replace(/がもらう/g, 'へ').replace(/・0点未満(で飛び)?/g, ''); // 古い記録のトビ賞の長い書き方も短く
       const A = sh(m[2].trim()), B = sh(m[3].trim()), OF = ['あり', 'なし'];
-      const pill = v => `<span class="sc-pl ${v === 'なし' ? 'off' : 'on'}">${v}</span>`;
       let body;
       if (OF.includes(B) && (OF.includes(A) || B === 'なし')) body = pill(B);
       else if (A === 'なし') body = pill('あり') + `<span class="sc-d">${esc(B)}</span>`;
@@ -13882,20 +13891,26 @@ function settingsLogHtml(g) {
         const pairs = ap.length === bp.length && ap.length > 1 ? ap.map((x, i) => [x, bp[i]]).filter(([x, y]) => x !== y) : [[A, B]];
         body = pairs.map(([x, y]) => `<span class="sc-a">${esc(x)}</span><span class="sc-ar">→</span><b>${esc(y)}</b>`).join('<span class="sc-sep"></span>');
       }
-      return `<div class="sc"><span class="sc-k">${esc(m[1])}</span>${body}</div>`;
+      return [m[1].replace(/^名前変更$/, '名前'), body];
     }
     const r = /^試合(\d+)→(\d+)番目$/.exec(c);
-    if (r) return `<span class="sc-pill">試合${r[1]} → ${r[2]}番目</span>`;
-    return `<div class="sc">${esc(c)}</div>`;
+    if (r) return ['並べ替え', `<span class="sc-pill">試合${r[1]} → ${r[2]}番目</span>`];
+    const k = /^(メンバー追加|メンバー削除)[:：]\s*(.+)$/.exec(c);
+    if (k) { const add = k[1] === 'メンバー追加'; return ['メンバー', `<span class="sc-pl ${add ? 'on' : 'off'}">${add ? '追加' : '削除'}</span><span class="sc-d">${esc(k[2])}</span>`]; }
+    return ['', `<span class="sc-d">${esc(c)}</span>`];
   };
+  // 日時｜項目｜変わった所 の3列。1つの変更＝1行（同じ時の変更は日時のマスをまとめる）。札と値の位置が縦にそろう
   const rows = evs.map(e => {
     const [kc, kl] = kindOf(e), ch = e.changes || [];
     const label = isUndoLog(e) && !/取り消し/.test(e.label || '') ? '変更を取り消し' : (e.label || '設定を変更');
-    const body = e.label === '試合の順番を入れ替え' ? (ch.length ? `<div class="sc-pills">${ch.map(chg).join('')}</div>` : '') : ch.map(chg).join('');
-    return `<tr class="lg-row"><td class="sticky-col"><span class="lg-k ${kc}">${kl}</span><div class="lg-t">${md(e.at)}</div></td><td class="lg-wide st-cell">${body || `<b>${esc(label)}</b>`}</td></tr>`;
+    let items = ch.map(chg);
+    if (e.label === '試合の順番を入れ替え' && items.length) items = [['並べ替え', `<div class="sc-pills">${items.map(x => x[1]).join('')}</div>`]];
+    if (!items.length) items = [['', `<b>${esc(label)}</b>`]];
+    const date = `<td class="sticky-col st-date" rowspan="${items.length}"><span class="lg-k ${kc}">${kl}</span><div class="lg-t">${md(e.at)}</div></td>`;
+    return items.map(([k, b], n) => `<tr class="lg-row${n ? ' st-cont' : ''}${n === items.length - 1 ? ' st-last' : ''}">${n ? '' : date}<td class="st-key">${esc(k)}</td><td class="st-cell">${b}</td></tr>`).join('');
   }).join('');
   // 見出しと中身を1つの表にする（2つの表に分けると罫線の位置がずれることがあった）
-  return `<div class="stt-b st-one"><table class="rounds-table lg-table"><colgroup><col style="width:84px"><col></colgroup><thead><tr><th class="sticky-col">日時</th><th style="text-align:left;padding-left:10px">変わった所</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="stt-b st-one"><table class="rounds-table lg-table"><colgroup><col style="width:84px"><col style="width:76px"><col></colgroup><thead><tr><th class="sticky-col">日時</th><th style="text-align:left;padding-left:10px">項目</th><th style="text-align:left;padding-left:10px">変わった所</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function renderGame() {
   if (!activeGame) return;
