@@ -756,6 +756,23 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 
 .fab { position: fixed; bottom: 24px; right: 24px; background: #E75620; color: #fff; border: none; border-radius: 50px; padding: 14px 24px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(231,86,32,0.4); z-index: 100; }
 
+/* 下に浮かぶ帯（2026-12-02 ユーザーの指定・お試し）
+   ゲームの画面（.gnav）: 濃い帯に「順位・試合・成績・推移・対戦」（今ある中身だけ）と、右にオレンジの「＋ 点数入力」。押すとそのカードへ。いま見ているカードが白く光る
+   個人ページ・仲間ページ（.pnav）: 中身のタブ（成績表・対戦成績…）を、タブが画面の上に流れて見えなくなったら白い帯で下に出す。押すと切り替えてタブの位置へ戻る */
+.fnav { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 16px); padding: 5px; border-radius: 99px; transition: opacity .2s, transform .2s; }
+.fnav-in { display: flex; gap: 2px; min-width: 0; }
+.fnav-in:empty { display: none; }
+.fnav-in button { flex: none; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; padding: 9px 11px; border-radius: 99px; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+.gnav { background: #1F2A28; box-shadow: 0 10px 26px rgba(0,0,0,.28); }
+.gnav:has(.fnav-in:empty) { background: transparent; box-shadow: none; padding: 0; }
+.gnav .fnav-in button { color: #AEB9B7; } .gnav .fnav-in button.on { background: #fff; color: #1F2A28; }
+.fab.gnav-plus { position: static; flex: none; margin-left: 4px; padding: 9px 15px; font-size: 13px; font-weight: 800; box-shadow: none; white-space: nowrap; }
+.gnav:has(.fnav-in:empty) .fab.gnav-plus { padding: 14px 24px; font-size: 15px; box-shadow: 0 4px 16px rgba(231,86,32,.4); }
+.pnav { background: rgba(255,255,255,.97); box-shadow: 0 8px 24px rgba(16,40,36,.18), inset 0 0 0 1px #E3E9E8; opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
+.pnav.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.pnav .fnav-in button { color: #6B7A77; } .pnav .fnav-in button.on { background: var(--pc); color: #fff; }
+@media (max-width: 360px) { .fnav-in button { padding: 8px 8px; font-size: 12px; } .fab.gnav-plus { padding: 8px 11px; font-size: 12px; } }
+
 /* Confirm modal */
 .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 24px; }
 .modal-backdrop.open { display: flex; }
@@ -1909,6 +1926,22 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .hg-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: #5F6E6B; margin-top: 3px; white-space: nowrap; }
 .hg-meta b { color: #1F2A28; } .hg-meta b.pos { color: #1A237E; } .hg-meta b.neg { color: #C62828; }
 .hg-total { display: flex; flex-direction: column; gap: 2px; padding: 10px 2px; border-top: 1px solid #E3E9E8; border-bottom: 1px solid #E3E9E8; /* 灰色の箱はやめて上下の線だけ（カードの中のカードにしない。2026-12-01） */ font-size: 12px; color: #4F5C5A; margin-top: 8px; }
+/* 対戦成績の順位（h2hRankListHtml・2026-12-02）: 行＝順位・顔・名前・勝-負・勝率、下に相手ごとの札 */
+.hk-list { margin: 4px 0 6px; }
+.hk-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; padding: 10px 0; border-bottom: 1px solid #EDF1F0; }
+.hk-row.me { background: var(--pc-tint); margin: 0 -10px; padding: 10px; border-radius: 12px; border-bottom-color: transparent; }
+.hk-n { padding-top: 5px; text-align: center; font-size: 13px; font-weight: 900; color: #6B7A77; font-variant-numeric: tabular-nums; }
+.hk-tp { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hk-av { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 9px; font-weight: 800; font-style: normal; overflow: hidden; }
+.hk-av.big { width: 26px; height: 26px; font-size: 12px; }
+.hk-av img { width: 100%; height: 100%; object-fit: cover; }
+.hk-nm { min-width: 0; flex: 1; font-size: 14px; font-weight: 800; color: #1F2A28; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-wl { flex: none; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; } .hk-wl .pos { color: #1A237E; } .hk-wl .neg { color: #C62828; } .hk-wl small { margin-left: 4px; font-size: 11px; color: #6B7A77; } .hk-na { color: #A8B4B1; }
+.hk-pc { flex: none; width: 38px; text-align: right; font-size: 12px; font-weight: 900; color: #6B7A77; font-variant-numeric: tabular-nums; }
+.hk-cs { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 0 34px; }
+.hk-c { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 3px; border: 0; border-radius: 99px; font: inherit; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+button.hk-c { cursor: pointer; } button.hk-c:active { opacity: .7; }
+.hk-c.w { background: #EEF1FB; color: #1A237E; } .hk-c.l { background: #FCEDEF; color: #C62828; } .hk-c.e { background: #F1F4F3; color: #4F5C5A; }
 .hg-total b { color: #1F2A28; } .hg-total b.w { color: #1A237E; font-size: 15px; } .hg-total b.l { color: #C62828; font-size: 15px; }
 .mc-trend { display: block; }
 .mc-trend-h { display: flex; justify-content: space-between; align-items: baseline; }
@@ -2360,7 +2393,7 @@ button.ios-row:active { background: #F2F6F5; }
   body > .global-header-wrap, body > .view { transition: transform .42s cubic-bezier(.32,.72,0,1); }
   body.sheet-open { background-color: #0E1715; }
   body.sheet-open > .global-header-wrap, body.sheet-open > .view.active { transform: scale(.94); transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh); }
-  body.sheet-open .fab { opacity: 0; pointer-events: none; }
+  body.sheet-open .fab, body.sheet-open .fnav { opacity: 0; pointer-events: none; }
   #compose-modal, #csv-modal { align-items: flex-end; padding: 0; }
   #compose-modal .sheet-box, #csv-modal .sheet-box { max-width: none; max-height: 92vh; border-radius: 20px 20px 0 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
   #compose-modal .sheet-box > div:first-child, #csv-modal .sheet-box > div:first-child { position: sticky; top: 0; z-index: 3; background: #fff; padding: 12px 0 10px; }
@@ -4536,7 +4569,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button type="button" class="act-row" id="circle-add-btn" style="display:none" onclick="openAddToCircle()"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-people"/></svg></span><span class="al">仲間ページに追加する</span><small>通算成績に</small><span class="chev" aria-hidden="true">›</span></button>
     </div>
   </div>
-  <button class="fab" onclick="openSheet(-1)">＋ 点数入力</button>
+  <nav class="fnav gnav" id="game-nav" aria-label="ゲームの中を移動"><div class="fnav-in" id="game-nav-items"></div><button class="fab gnav-plus" onclick="openSheet(-1)">＋ 点数入力</button></nav>
 </div>
 
 <!-- LOGIN（ログインでできること＋Googleでログイン） -->
@@ -6556,13 +6589,7 @@ function circleH2HTabHtml(st, modeChips, noBind) {
     // いまの条件で試合が無くても、総当たり表（空）と対戦成績のカードは残す
     const ks = Object.keys(rosterOf());
     return `${ks.length > 1 ? `<div class="card">${circleCardHead('総当たり表', '', 'period')}${circleKindSegHtml()}${mxLegendHtml('')}${mxTableHtml(ks, k => rosterName(k), () => null, myCircleMid(), null)}</div>` : ''}
-      <div class="card">${circleCardHead('対戦成績', '', 'period')}${modeChips}${ks.length ? (() => {
-        // 相手がいるときと同じ形（だれから見る？・合計の箱・並び順）で中身は「—」
-        const my = myCircleMid(), f = circleFocus && rosterOf()[circleFocus] ? circleFocus : (my || ks[0]);
-        circleKeys = ks.slice().sort((a, b) => (b === my) - (a === my));
-        const who = circleKeys.map((k, i) => `<button type="button" class="who${k === f ? ' on' : ''}" onclick="circleFocus=circleKeys[${i}];renderCircle()"><span class="who-av" style="background:${avColor(k)}">${avInner(k, rosterName(k))}</span><span class="who-nm">${esc(rosterName(k))}</span></button>`).join('');
-        return `<div class="who-lb">だれから見る？</div><div class="who-row">${who}</div>${h2hEmptyBodyHtml(rosterName(f), 'renderCircle()', ks.filter(k => k !== f))}`;
-      })() : noBind}</div>`;
+      <div class="card">${circleCardHead('対戦成績', '', 'period')}${modeChips}${ks.length ? h2hRankListHtml({}, ks, k => rosterName(k), k => avColor(k), (k, nm) => avInner(k, nm), myCircleMid()) : noBind}</div>`;
   }
   const my = circleViewMid(); // 目線の人を最初に選び、先頭に
   if (!circleFocus || !st.acc[circleFocus]) circleFocus = my && st.acc[my] ? my : st.list[0].key;
@@ -6578,9 +6605,8 @@ function circleH2HTabHtml(st, modeChips, noBind) {
   // 総当たり表を上、だれから見た対戦成績を下（2026-10-02 ユーザー要望）
   return `${st.list.length > 1 ? `<div class="card">${circleCardHead('総当たり表', `<button class="btn-tint img-only" aria-label="画像にする" title="画像にする" onclick="showCircleMatrixImage()">${ico('image', 16)}</button>`, 'period')}${circleKindSegHtml()}${mxLegendHtml('マスを押すと2人の試合')}${circleMatrixHtml(st)}</div>` : ''}
     <div class="card">${circleCardHead('対戦成績', `<button class="btn-tint img-only" aria-label="画像にする" title="画像にする" onclick="showCircleH2HImage()">${ico('image', 16)}</button>`)}${modeChips}
-    <div class="who-lb">だれから見る？</div><div class="who-row">${who}</div>
-    ${keys.length ? `${h2hTotalHtml(row, rosterName(circleFocus))}${h2hSortSegHtml('renderCircle()')}${h2hGridHtml(row, h2hSortKeys(row, keys), nameOf, avOf, k => `openCircleMatchup(['${circleFocus}','${k}'])`, h2hLvBase(md => circleStatsP(md).acc[circleFocus] || {}))}` : h2hEmptyBodyHtml(rosterName(circleFocus), 'renderCircle()', Object.keys(rosterOf()).filter(k => k !== circleFocus))}
-    <div class="h2h-note">相手のカードを押すと、2人のどちらが勝ち越しているかと、いっしょに打った試合が見られます。<br>勝ち・負け＝同じ試合で相手より上・下の着順だった回数。着順は平均着順（自分/相手）、差は同じ試合での合計スコアの差。</div></div>`;
+    ${h2hRankListHtml(st.acc, st.list.map(p => p.key), nameOf, avOf, (k, nm) => avInner(k, nm), my, (a, b) => `openCircleMatchup(['${a}','${b}'])`)}
+    <div class="h2h-note">勝ち・負け＝同じ試合で相手より上・下の着順だった回数。直接対決の勝率の順に並べています。<br>相手の札を押すと、2人のどちらが勝ち越しているかと、いっしょに打った試合が見られます。</div></div>`;
 }
 // 目線（だれの成績として見るか）は2026-10-07にやめた（「対戦を見る」に置き換え）。呼んでいる所が多いので、いつも名簿のあなたを返す形で残す
 function circleViewMid() { return myCircleMid(); }
@@ -10124,6 +10150,7 @@ function queueSegInds() { if (!segIndRaf) segIndRaf = requestAnimationFrame(() =
 // いまどのページかの帯（個人のページ・仲間ページ）。名前の見出し（.pg-head）が上に隠れたら出す
 let ctxBarKey = '';
 function updateCtxBar() {
+  updateGameNav(); updatePaneNav();
   let bar = document.getElementById('ctx-bar');
   const mp = document.getElementById('view-history'), cv = document.getElementById('view-circle');
   const isMp = mp && mp.classList.contains('active'), isC = cv && cv.classList.contains('active') && typeof circleData !== 'undefined' && circleData;
@@ -10142,6 +10169,59 @@ function updateCtxBar() {
     }
   }
   bar.classList.toggle('on', show);
+}
+// 下に浮かぶ帯（2026-12-02 お試し）。updateCtxBar から呼ぶ（スクロール・描き直しのたび）
+let gnavKey = '', pnavKey = '';
+function gameNavSections() {
+  const vis = el => el && el.offsetParent && el.style.display !== 'none' ? el : null;
+  const sm = document.getElementById('score-main-body'), rw = document.getElementById('rounds-wrap');
+  return [['順位', vis(document.getElementById('team-card')) || vis(sm && sm.closest('.card'))], ['試合', vis(rw && rw.closest('.card'))], ['成績', vis(document.getElementById('rank-card'))],
+    ['推移', vis(document.getElementById('chart-card'))], ['対戦', vis(document.getElementById('mx-card')) || vis(document.getElementById('h2h-card'))]].filter(x => x[1]);
+}
+function updateGameNav() {
+  const v = document.getElementById('view-game'), box = document.getElementById('game-nav-items');
+  if (!box || !v || !v.classList.contains('active')) return;
+  const secs = gameNavSections();
+  let on = 0; const line = innerHeight * 0.35;
+  secs.forEach(([, el], i) => { if (el.getBoundingClientRect().top <= line) on = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && secs.length) on = secs.length - 1;
+  const key = secs.length < 2 ? '' : secs.map(x => x[0]).join() + '|' + on;
+  if (key === gnavKey) return;
+  gnavKey = key;
+  box.innerHTML = secs.length < 2 ? '' : secs.map(([l], i) => `<button type="button" class="${i === on ? 'on' : ''}" aria-current="${i === on}" onclick="gameNavGo(${i})">${l}</button>`).join('');
+}
+function gameNavGo(i) {
+  const sec = gameNavSections()[i]; if (!sec) return;
+  scrollTo({ top: sec[1].getBoundingClientRect().top + scrollY - 72, behavior: 'smooth' });
+}
+function paneNavTabs() {
+  const mp = document.getElementById('view-history'), cv = document.getElementById('view-circle');
+  if (mp && mp.classList.contains('active')) return { view: mp, bar: document.querySelector('#mp-pane-tabs .seg.tabbar') };
+  if (cv && cv.classList.contains('active')) return { view: cv, bar: document.querySelector('#circle-body > .seg.tabbar') };
+  return null;
+}
+function updatePaneNav() {
+  let nav = document.getElementById('pane-nav');
+  const t = paneNavTabs();
+  const bar = t && t.bar && t.bar.offsetParent ? t.bar : null;
+  const show = !!bar && bar.getBoundingClientRect().bottom < 50 && !document.querySelector('.modal-backdrop.open, .sheet.open, .img-modal.open');
+  if (!nav) { if (!show) return; nav = document.createElement('nav'); nav.id = 'pane-nav'; nav.className = 'fnav pnav'; nav.setAttribute('aria-label', '中身の切り替え'); nav.innerHTML = '<div class="fnav-in"></div>'; }
+  if (t && nav.parentNode !== t.view) { t.view.appendChild(nav); pnavKey = ''; } // 主色（三麻の青など）をそのページから受け継ぐ
+  if (show) {
+    const btns = [...bar.querySelectorAll('button')];
+    const key = btns.map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|');
+    if (key !== pnavKey) {
+      pnavKey = key;
+      nav.firstChild.innerHTML = btns.map((b, i) => `<button type="button" class="${b.classList.contains('on') ? 'on' : ''}" aria-current="${b.classList.contains('on')}" onclick="paneNavGo(${i})">${esc(b.textContent.trim())}</button>`).join('');
+    }
+  }
+  nav.classList.toggle('on', show);
+}
+function paneNavGo(i) {
+  const t = paneNavTabs(); if (!t || !t.bar) return;
+  const b = t.bar.querySelectorAll('button')[i]; if (b) b.click();
+  // 切り替えたら、中身の頭（タブのすぐ下）から読めるように戻す。上の帯（44px）の分だけ下げる
+  requestAnimationFrame(() => { const t2 = paneNavTabs(); if (t2 && t2.bar) scrollTo({ top: t2.bar.getBoundingClientRect().top + scrollY - 52 }); });
 }
 let ctxBarRaf = 0;
 addEventListener('scroll', () => { if (!ctxBarRaf) ctxBarRaf = requestAnimationFrame(() => { ctxBarRaf = 0; updateCtxBar(); }); }, { passive: true });
@@ -13250,16 +13330,11 @@ function h2hCardBodyHtml(g) {
   const f = h2hFocusOf(g);
   if (f < 0) return '';
   const played = playedFlags(g);
-  // 仲間ページの対戦成績と同じ形: だれから見る？（顔アイコン）→ 合計 → 相手ごとのカード → 総当たり表
-  const who = memberDisplayOrder(s).filter(i => played[i]).map(i =>
-    `<button type="button" class="who${i === f ? ' on' : ''}" aria-pressed="${i === f}" onclick="setH2HFocus('${jsq(g.id)}',${i})"><span class="who-av" style="background:${seatAvColor(g, i)}">${seatAvInner(g, i)}</span><span class="who-nm">${esc(names[i])}</span></button>`).join('');
   const acc = h2hAdd({}, g, m => (m < names.length ? m : null));
-  const row = acc[f] || {};
-  const keys = h2hSortedKeys(row);
-  // 総当たり表は別のカード（h2hMatrixBodyHtml。仲間ページと同じ2枚。2026-10-09）。こちらは「だれから見る？」と相手ごとのカード
-  return `<div class="who-lb" style="margin-top:0">だれから見る？</div><div class="who-row">${who}</div>
-    ${keys.length ? `${h2hTotalHtml(row, names[f])}${h2hSortSegHtml(`setH2HFocus('${jsq(g.id)}',${f})`)}${h2hGridHtml(row, h2hSortKeys(row, keys), k => names[k], k => seatAvColor(g, k), null, 1, k => seatAvInner(g, k))}` : '<div style="font-size:12px;color:#999">まだ同じ試合に出た相手がいません</div>'}
-    <div class="h2h-note">勝ち・負け＝同じ試合で相手より上・下の着順だった回数。着順は平均着順（自分/相手）、差は同じ試合での合計スコアの差。</div>`;
+  // 仲間ページと同じ形（直接対決の勝率の順・相手ごとの札。2026-12-02）。「だれから見る？」はやめた
+  const pk = memberDisplayOrder(s).filter(i => played[i] && acc[i] && Object.keys(acc[i]).length);
+  return `${pk.length ? h2hRankListHtml(acc, pk, k => names[k], k => seatAvColor(g, k), k => seatAvInner(g, k), f) : '<div style="font-size:12px;color:#999">まだ同じ試合に出た相手がいません</div>'}
+    <div class="h2h-note">勝ち・負け＝同じ試合で相手より上・下の着順だった回数。直接対決の勝率の順に並べています。</div>`;
 }
 function renderH2HCard() {
   const card = document.getElementById('h2h-card'), mx = document.getElementById('mx-card');
@@ -15412,6 +15487,29 @@ function h2hEmptyBodyHtml(name, rerender, others = null) {
   // others＝相手として並べる人（仲間ページは名簿の人。個人は相手が分からないので出さない）
   const grid = others && others.length ? h2hEmptyGridHtml(others, rosterName, avColor) : '';
   return `<div class="hg-total"><span><b>${esc(name)}</b> の直接対決の合計</span><span style="color:#8A9AA5"><b class="w" style="color:inherit">—</b>勝 <b class="l" style="color:inherit">—</b>敗・勝率 <b>—</b>・相手0人</span></div>${h2hSortSegHtml(rerender)}${grid}`;
+}
+// 対戦成績（2026-12-02 ユーザーの指定・見本4b）: 「だれから見る？」をやめ、全員を直接対決の勝率の順に並べる。
+// 1行＝順位・顔・名前・合計の勝-負・勝率、その下に相手ごとの勝-負の札（相手の顔つき・青＝勝ち越し・赤＝負け越し・灰＝五分）。押さなくても全部見える
+// acc[a][b]＝a から見た b との直接対決 {w,l,d,n}。keys＝並べる人、myKey＝自分（行を淡く塗る）、onChip(a,b)＝札を押したとき（無ければ押せない）
+function h2hRankListHtml(acc, keys, nameOf, avColorOf, avInnerOf, myKey = null, onChip = null) {
+  const tot = k => Object.values(acc[k] || {}).reduce((t, e) => ({ w: t.w + e.w, l: t.l + e.l, d: t.d + (e.d || 0) }), { w: 0, l: 0, d: 0 });
+  const rows = keys.map(k => { const t = tot(k); return { k, t, pct: t.w + t.l ? t.w / (t.w + t.l) : null }; });
+  rows.sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1) || (b.t.w - b.t.l) - (a.t.w - a.t.l) || b.t.w - a.t.w);
+  const order = rows.map(r => r.k);
+  let rank = 0;
+  return `<div class="hk-list">${rows.map((r, i) => {
+    if (r.pct != null) rank = i === 0 || rows[i - 1].pct !== r.pct || (rows[i - 1].t.w - rows[i - 1].t.l) !== (r.t.w - r.t.l) ? i + 1 : rank;
+    const nm = nameOf(r.k);
+    const chips = order.filter(o => o !== r.k && acc[r.k] && acc[r.k][o]).map(o => {
+      const e = acc[r.k][o], d = e.w - e.l, onm = nameOf(o);
+      const tag = onChip ? 'button type="button"' : 'span';
+      return `<${tag} class="hk-c ${d > 0 ? 'w' : d < 0 ? 'l' : 'e'}" title="${esc(`${nm} → ${onm}：${h2hRecordText(e)}（${e.n}試合）`)}"${onChip ? ` onclick="${onChip(r.k, o)}"` : ''}><i class="hk-av" style="background:${avColorOf(o)}">${avInnerOf(o, onm)}</i>${e.w}-${e.l}</${tag.split(' ')[0]}>`;
+    }).join('');
+    return `<div class="hk-row${r.k === myKey ? ' me' : ''}"><span class="hk-n">${r.pct == null ? '' : rank}</span><div class="hk-m">
+      <div class="hk-tp"><span class="hk-av big" style="background:${avColorOf(r.k)}">${avInnerOf(r.k, nm)}</span><b class="hk-nm">${esc(nm)}</b>
+        <span class="hk-wl">${r.pct == null ? '<span class="hk-na">—</span>' : `<span class="pos">${r.t.w}</span>-<span class="neg">${r.t.l}</span>${r.t.d ? `<small>${r.t.d}分</small>` : ''}`}</span><span class="hk-pc">${r.pct == null ? '' : Math.round(r.pct * 100) + '%'}</span></div>
+      ${chips ? `<div class="hk-cs">${chips}</div>` : ''}</div></div>`;
+  }).join('')}</div>`;
 }
 // 選んだ人の対戦の合計（全員に対して何勝何敗か）
 function h2hTotalHtml(row, name) {
