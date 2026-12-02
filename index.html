@@ -756,6 +756,42 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 
 .fab { position: fixed; bottom: 24px; right: 24px; background: #E75620; color: #fff; border: none; border-radius: 50px; padding: 14px 24px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(231,86,32,0.4); z-index: 100; }
 
+/* 人ごとのG（2026-12-02）: 設定の1人ずつの欄・Gのタブの札・内訳のシート（プラス＝青・マイナス＝赤で分ける。カードは重ねず線で区切る） */
+.ge-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px 92px; gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid #EDF1F0; }
+.ge-row.nc { grid-template-columns: minmax(0, 1fr) 92px; }
+.ge-row.ge-h { border-top: 0; padding-bottom: 0; font-size: 11px; font-weight: 800; color: #6B7A77; }
+.ge-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 700; }
+.ge-sel { height: 32px; border: 1.5px solid #D5DEDC; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 700; padding: 0 6px; min-width: 0; }
+.ge-tag { margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--pc-ink); background: var(--pc-tint); border-radius: 5px; padding: 1px 5px; vertical-align: 1px; }
+.ge-more { display: block; margin: 8px 0 0 auto; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--pc); cursor: pointer; padding: 4px 2px; }
+.gb-sheet { font-variant-numeric: tabular-nums; }
+.gb-cap { margin: 4px 0 2px; font-size: 12px; font-weight: 900; color: #6B7A77; letter-spacing: .5px; }
+.gb-sec { padding: 12px 0; border-top: 1px solid #E6ECEA; }
+.gb-cap + .gb-sec, .gb-sheet > .gb-sec:first-child { border-top: 0; padding-top: 4px; }
+.gb-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+.gb-k { font-size: 11px; font-weight: 900; border-radius: 99px; padding: 2px 9px; }
+.gb-k.p { background: #EEF1FB; color: #1A237E; } .gb-k.m { background: #FCEDEF; color: #C62828; }
+.gb-av { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 10.5px; font-weight: 800; overflow: hidden; }
+.gb-av.xs { width: 16px; height: 16px; font-size: 8.5px; } .gb-av img { width: 100%; height: 100%; object-fit: cover; }
+.gb-gt { margin-left: 6px; font-size: 10px; font-weight: 800; color: var(--pc-ink); background: var(--pc-tint); border-radius: 5px; padding: 1px 5px; }
+.gb-pie { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: center; }
+.gb-lg { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; }
+.gb-ln { min-width: 0; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-ln small { margin-left: 6px; font-size: 11px; font-weight: 800; }
+.gb-pc { font-size: 16px; font-weight: 900; text-align: right; white-space: nowrap; } .gb-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: 1px; }
+.gb-fm, .gb-note { margin-top: 8px; font-size: 11px; font-weight: 700; color: #6B7A77; }
+.gb-ls { padding: 8px 0 4px; } .gb-ls + .gb-ls { border-top: 1px dashed #E6ECEA; }
+.gb-lh { display: flex; align-items: center; gap: 8px; }
+.gb-lv { margin-left: auto; font-size: 15px; font-weight: 900; }
+.gb-thin { display: flex; gap: 2px; height: 5px; margin: 6px 0 4px 30px; border-radius: 3px; overflow: hidden; }
+.gb-pr { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-left: 30px; padding: 3px 0; font-size: 11.5px; font-weight: 700; color: #4F5C5A; }
+.gb-pr b { font-weight: 800; color: #4F5C5A; } .gb-sheet .lo { color: #B45309; }
+.gb-g { font-size: 14px; font-weight: 900; color: #1F2A28; text-align: right; }
+.gb-res { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; }
+.gb-tv { font-size: 16px; font-weight: 900; }
+.gb-none { font-size: 12px; color: #8A9896; padding: 8px 0; }
+.gb-sheet .pos { color: #1A237E; } .gb-sheet .neg { color: #C62828; }
+
 /* 点数入力の「点数｜スコア」（2026-12-02・目立たせない）: 右上の小さな文字のボタン、合うか・候補は淡い地の小さな字 */
 .sheet-mode { display: flex; justify-content: flex-end; margin: -4px 0 2px; }
 .sm-link { border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12px; font-weight: 700; color: #6B7A77; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -9193,6 +9229,7 @@ function describeSettingsChanges(base, next, membersState) {
   if (tobiLabel(a) !== tobiLabel(b)) out.push(`トビ賞: ${tobiLabel(a)} → ${tobiLabel(b)}`);
   if (!!a.teamMode !== !!b.teamMode) out.push(`チーム戦: ${onoff(a.teamMode)} → ${onoff(b.teamMode)}`);
   if (RATE_FEATURE && gRateLabel(a) !== gRateLabel(b)) out.push(`レート: ${gRateLabel(a)} → ${gRateLabel(b)}`);
+  else if (RATE_FEATURE && gEachOn(b) && fpOf(a.gEach || null) !== fpOf(b.gEach || null)) out.push('レート: 人ごとのGを変更');
   else if (RATE_FEATURE && gOn(b) && !b.bonusEnabled && (Number(a.chipRate) || 0) !== (Number(b.chipRate) || 0)) out.push(`レート（チップ1枚）: ${(Number(a.chipRate) || 0).toLocaleString()}G → ${(Number(b.chipRate) || 0).toLocaleString()}G`);
   else if (b.teamMode && fpOf(teamSig(a)) !== fpOf(teamSig(b))) out.push('チーム編成を変更');
   if (!out.length && fpOf(base) !== fpOf(next)) out.push('その他の設定を変更');
@@ -10550,6 +10587,7 @@ function setMatchType(team) {
   if (team) initSetupTeamEditor();
 }
 function renderMembers() {
+  queueMicrotask(() => renderGEach('s')); // 人ごとのGの欄もメンバーに合わせて描き直す
   document.getElementById('member-tags').innerHTML = setupMembers.map((m, i) =>
     `<span class="member-tag">${esc(m)}<button onclick="removeMember(${i})" aria-label="削除">${ico('close', 10)}</button></span>`
   ).join('');
@@ -10735,7 +10773,7 @@ async function startGame() {
   // 対局日: 今日以外を選んだときだけ持たせる（今日なら、打った日は入力日時からわかる）
   const dr = readDateRange('s');
   const playDate = dr.start && (dr.end || dr.start !== ymdLocal(new Date())) ? dr.start : null; // 2日以上にわたるときは今日始まりでも持たせる
-  await createGame(name, { playerNames, numPlayers, startPoints, returnPoints, uma, ...(ucS ? { umaCond: ucS.umaCond } : {}), rate, bonusEnabled, chipRate, startChips, yakitori, chombo, chomboPenalty, ...(tobiS.tobi ? tobiS : {}), teamMode, ...(teams ? { teams } : {}),
+  await createGame(name, { playerNames, numPlayers, startPoints, returnPoints, uma, ...(ucS ? { umaCond: ucS.umaCond } : {}), rate, ...(gv && gv.gEach ? { gEach: gv.gEach } : {}), bonusEnabled, chipRate, startChips, yakitori, chombo, chomboPenalty, ...(tobiS.tobi ? tobiS : {}), teamMode, ...(teams ? { teams } : {}),
     ...(playDate ? { playDate } : {}), ...(playDate && dr.end ? { playDateEnd: dr.end } : {}) });
 }
 
@@ -11363,8 +11401,36 @@ function metricOf(s) {
   return 'score';
 }
 // 席ごとの { sc: スコアのG, ch: チップのG, total }。スコアは合計pts×rate、チップはチップ差×chipRate（チップありのときだけ）
+// ---- 人ごとのG（2026-12-02 ユーザーの指定）: settings.gEach＝メンバーの順に { r: スコア1ptのG, c: チップ1枚のG }（無ければ全員 rate / chipRate）。
+// 通算でマイナスの人のptsを、プラスの人に「そのpts ÷ プラスの合計」の割合で分け、2人のうち低いほうのGを掛ける（自分のGより多くは動かない）。
+// どちらの側から数えても同じ割り振り（人数が増えても合う）。Gは組ごとに整数へ丸めて足すので、全員の合計はいつも0
+function gEachOn(s) { return gOn(s) && Array.isArray(s.gEach) && s.gEach.length > 0; }
+function gEachOf(s, i) {
+  const e = s && Array.isArray(s.gEach) ? s.gEach[i] : null;
+  const num = (v, d) => (v != null && Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d);
+  return { r: num(e && e.r, Number(s.rate) || 0), c: num(e && e.c, Number(s.chipRate) || 0) };
+}
+function gPairFlows(vals, rateOf) {
+  const P = vals.reduce((a, v) => a + (v > 0 ? v : 0), 0), pairs = [], tot = vals.map(() => 0);
+  if (!(P > 0)) return { pairs, tot, P };
+  vals.forEach((vl, l) => {
+    if (!(vl < 0)) return;
+    vals.forEach((vw, w) => {
+      if (!(vw > 0)) return;
+      const rl = rateOf(l), rw = rateOf(w), pts = -vl * vw / P, rate = Math.min(rl, rw), g = Math.round(pts * rate);
+      pairs.push({ from: l, to: w, pts, share: vw / P, rate, low: rw < rl, g });
+      tot[w] += g; tot[l] -= g;
+    });
+  });
+  return { pairs, tot, P };
+}
 function gTotals(g) {
   const s = g.settings;
+  if (gEachOn(s)) {
+    const sc = gPairFlows(gameTotals(g), i => gEachOf(s, i).r).tot;
+    const ch = s.bonusEnabled ? gPairFlows(chipTotals(g).chips.map(v => Number(v) || 0), i => gEachOf(s, i).c).tot : sc.map(() => 0);
+    return sc.map((v, i) => ({ sc: v, ch: ch[i] || 0, total: v + (ch[i] || 0) }));
+  }
   const r = Number(s.rate) || 0, cr = Number(s.chipRate) || 0;
   const chips = s.bonusEnabled ? chipTotals(g).chips : [];
   return gameTotals(g).map((t, i) => {
@@ -11373,9 +11439,58 @@ function gTotals(g) {
     return { sc, ch, total: sc + ch };
   });
 }
+// ---- 人ごとのGの内訳（2026-12-02 ユーザーの指定）: ①プラスの人の受け取る割合（円グラフ＋式1行）②マイナスの人のptsを割合で分けて、2人の低いほうのGを掛ける ③合計。
+// プラスの人は青、マイナスの人は赤で分ける。ptsは小数第1位、Gは組ごとに整数へ丸めて足す
+const gbGames = {};
+function gbAv(g, i, cls = '') { return `<span class="gb-av ${cls}" style="background:${seatAvColor(g, i)}">${seatAvInner(g, i)}</span>`; }
+function gBreakSecHtml(g, kind) {
+  const s = g.settings, sc = kind === 'sc', unit = sc ? 'pts' : '枚';
+  const vals = sc ? gameTotals(g) : chipTotals(g).chips.map(v => Number(v) || 0);
+  const rateOf = i => gEachOf(s, i)[sc ? 'r' : 'c'];
+  const { pairs, tot, P } = gPairFlows(vals, rateOf);
+  const f1 = v => (sc ? (Math.round(v * 10) / 10).toFixed(1) : (Math.round(v * 10) / 10).toString());
+  const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v));
+  const pct = x => (Math.round(x * 1000) / 10).toFixed(1) + '%';
+  const W = vals.map((v, i) => i).filter(i => vals[i] > 0).sort((a, b) => vals[b] - vals[a]);
+  const L = vals.map((v, i) => i).filter(i => vals[i] < 0).sort((a, b) => vals[a] - vals[b]);
+  const nm = i => esc(s.playerNames[i] || '');
+  const GB_COL = ['#2B5FD9', '#14A3A3', '#E0A21B', '#7C3AED', '#16A34A', '#DB2777', '#0284C7', '#B45309'];
+  const wc = i => GB_COL[W.indexOf(i) % GB_COL.length]; // 円グラフと帯は見分けやすい決まった色（顔の色は似ることがある）
+  const gt = (v, k) => `<span class="gb-gt">${v.toLocaleString()}G</span>`;
+  if (!W.length || !L.length) return `<div class="gb-none">${sc ? 'プラス・マイナスの人がそろうと出ます' : 'チップの増減がありません'}</div>`;
+  // ① 円グラフ
+  let acc = 0; const C = 2 * Math.PI * 32;
+  const arcs = W.map(i => { const sh = vals[i] / P, a = `<circle cx="44" cy="44" r="32" fill="none" stroke="${wc(i)}" stroke-width="18" stroke-dasharray="${(sh * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(acc * 360 - 90).toFixed(2)} 44 44)"/>`; acc += sh; return a; }).join('');
+  const sec1 = `<div class="gb-sec"><div class="gb-h"><span class="gb-k p">プラスの人</span>受け取る割合</div>
+    <div class="gb-pie"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">${arcs}<text x="44" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6B7A77">合計</text><text x="44" y="49" text-anchor="middle" font-size="${f1(P).length > 5 ? 9.5 : 11}" font-weight="900" fill="#1F2A28">${f1(P)}</text><text x="44" y="59" text-anchor="middle" font-size="8" font-weight="800" fill="#6B7A77">${unit}</text></svg>
+      <div class="gb-lg">${W.map(i => `${gbAv(g, i)}<span class="gb-ln">${nm(i)}<small class="pos">+${f1(vals[i])}${unit}</small>${gt(rateOf(i))}</span><span class="gb-pc" style="color:${wc(i)}"><i class="gb-dot" style="background:${wc(i)}"></i>${pct(vals[i] / P)}</span>`).join('')}</div></div>
+    <div class="gb-fm">割合 ＝ その${unit} ÷ プラスの合計（${f1(P)}${unit}）</div></div>`;
+  // ② マイナスの人ごと
+  const sec2 = `<div class="gb-sec"><div class="gb-h"><span class="gb-k m">マイナスの人</span>割合で分けて、G を掛ける</div>${L.map(l => {
+    const ps = pairs.filter(x => x.from === l).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to));
+    return `<div class="gb-ls"><div class="gb-lh">${gbAv(g, l)}<span class="gb-ln">${nm(l)}${gt(rateOf(l))}</span><span class="gb-lv neg">${sg(vals[l])}${unit}</span></div>
+      <div class="gb-thin">${ps.map(x => `<i style="width:${(x.share * 100).toFixed(2)}%;background:${wc(x.to)}"></i>`).join('')}</div>
+      ${ps.map(x => `<div class="gb-pr">${gbAv(g, x.to, 'xs')}<span>${f1(-vals[l])}${unit} × ${pct(x.share)} ＝ ${f1(x.pts)}${unit} × <b class="${x.low ? 'lo' : ''}">${x.rate.toLocaleString()}G</b></span><span class="gb-g">${x.g.toLocaleString()}G</span></div>`).join('')}</div>`;
+  }).join('')}<div class="gb-note">G は2人の低いほう（<span class="lo">オレンジ</span>＝相手のほうが低い）</div></div>`;
+  // ③ 合計
+  const all = vals.map((v, i) => i).filter(i => vals[i] !== 0).sort((a, b) => tot[b] - tot[a]);
+  const sec3 = `<div class="gb-sec"><div class="gb-h">合計</div>${all.map(i => `<div class="gb-res">${gbAv(g, i)}<span class="gb-ln">${nm(i)}<small class="${vals[i] > 0 ? 'pos' : 'neg'}">${sg(vals[i])}${unit}</small></span><span class="gb-tv ${tot[i] > 0 ? 'pos' : tot[i] < 0 ? 'neg' : ''}">${gNum(tot[i])}G</span></div>`).join('')}
+    <div class="gb-note">${sc ? 'pts は小数第1位まで表示。' : ''}G は組ごとに整数に丸めて足しています</div></div>`;
+  return sec1 + sec2 + sec3;
+}
+function openGBreakdown(id) {
+  const g = (activeGame && activeGame.id === id) ? activeGame : gbGames[id];
+  if (!g || !gEachOn(g.settings)) return;
+  const chips = g.settings.bonusEnabled;
+  document.getElementById('form-modal-title').textContent = 'G の内訳';
+  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body gb-sheet">${chips ? '<div class="gb-cap">スコア</div>' : ''}${gBreakSecHtml(g, 'sc')}${chips ? `<div class="gb-cap">チップ</div>${gBreakSecHtml(g, 'ch')}` : ''}
+    <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
+  document.getElementById('form-modal').classList.add('open');
+}
 function gNum(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString(); }
 function gRateLabel(s) {
   if (!gOn(s)) return 'なし';
+  if (gEachOn(s)) return '人ごと';
   return `スコア1pt＝${Number(s.rate).toLocaleString()}G${s.bonusEnabled ? `・チップ1枚＝${(Number(s.chipRate) || 0).toLocaleString()}G` : ''}`;
 }
 // ゲームを作る画面（p='s'）と設定の変更（p='e'）で同じ欄。値はタブで選ぶ（カスタムは数字を入れる）
@@ -11396,6 +11511,7 @@ function pickG(p, key, v) {
 }
 function gOptHtml(p, s) {
   if (!RATE_FEATURE) return '';
+  gEachSeed(p, s); queueMicrotask(() => renderGEach(p));
   const on = gOn(s);
   const rate = Number(s && s.rate) > 0 ? Number(s.rate) : G_RATE_DEF;
   const chip = on ? (Number(s.chipRate) || 0) : (s && Number(s.chipRate) > 1 ? Number(s.chipRate) : G_CHIP_OPTS[0]);
@@ -11407,7 +11523,48 @@ function gOptHtml(p, s) {
       ${gSegHtml(p, 'rate', 'スコア 1ptあたり', G_RATE_OPTS, rate)}
       ${gSegHtml(p, 'chip', 'チップ 1枚あたり', G_CHIP_OPTS, chip)}
       <div class="chips-hint" style="margin-top:6px;margin-bottom:0">チップの分は「チップあり」のときだけ足します。</div>
+      <label class="opt-check" style="margin-top:12px"><input type="checkbox" id="${p}-g-each" ${gEachOn(s || {}) ? 'checked' : ''} onchange="renderGEach('${p}')"> 人ごとに変える</label>
+      <div id="${p}-g-each-box"></div>
     </div>`;
+}
+// 人ごとのG（設定の欄）: 名前 → { r, c }。最初の値は上で選んでいるG。保存するときにメンバーの順に並べる
+const gEachState = { s: {}, e: {} };
+function gEachSeed(p, s) {
+  gEachState[p] = {};
+  if (s && Array.isArray(s.gEach) && Array.isArray(s.playerNames)) s.playerNames.forEach((nm, i) => { if (s.gEach[i]) gEachState[p][nm] = gEachOf(s, i); });
+}
+function gEachNames(p) { return p === 's' ? (typeof setupMembers !== 'undefined' ? setupMembers.slice() : []) : (editMembersState || []).map(m => m.name); }
+function gTopVal(p, key) { const el = document.getElementById(`${p}-g-${key}`); return el ? Math.max(0, Math.round(Number(el.value) || 0)) : 0; }
+function gEachSelHtml(p, i, k, val, opts) {
+  const o = opts.includes(val) ? opts : opts.concat([val]).sort((a, b) => a - b);
+  return `<select class="ge-sel" aria-label="${k === 'r' ? 'スコア' : 'チップ'}のG" onchange="setGEach('${p}',${i},'${k}',this)">${o.map(v => `<option value="${v}"${v === val ? ' selected' : ''}>${v.toLocaleString()}G</option>`).join('')}<option value="c">ほかの値…</option></select>`;
+}
+function renderGEach(p) {
+  const box = document.getElementById(p + '-g-each-box'), cb = document.getElementById(p + '-g-each');
+  if (!box || !cb) return;
+  if (!cb.checked) { box.innerHTML = ''; return; }
+  const st = gEachState[p] || (gEachState[p] = {}), r0 = gTopVal(p, 'rate') || G_RATE_DEF, c0 = gTopVal(p, 'chip');
+  const bon = document.getElementById(p + '-bonus'), withChip = !bon || bon.checked;
+  const names = gEachNames(p);
+  if (!names.length) { box.innerHTML = '<div class="chips-hint">メンバーを入れると、ここで1人ずつ選べます。</div>'; return; }
+  box.innerHTML = `<div class="chips-hint" style="margin:4px 0 2px">2人の間では、低いほうのGで計算します。</div>
+    <div class="ge-row ge-h${withChip ? '' : ' nc'}"><span></span><span>スコア</span>${withChip ? '<span>チップ</span>' : ''}</div>` + names.map((nm, i) => {
+      const v = st[nm] || (st[nm] = { r: r0, c: c0 });
+      return `<div class="ge-row${withChip ? '' : ' nc'}"><span class="ge-nm">${esc(nm)}</span>${gEachSelHtml(p, i, 'r', v.r, G_RATE_OPTS)}${withChip ? gEachSelHtml(p, i, 'c', v.c, G_CHIP_OPTS) : ''}</div>`;
+    }).join('');
+}
+function setGEach(p, i, k, el) {
+  const nm = gEachNames(p)[i], st = gEachState[p] || (gEachState[p] = {});
+  if (nm == null) return;
+  const cur = st[nm] || (st[nm] = { r: gTopVal(p, 'rate') || G_RATE_DEF, c: gTopVal(p, 'chip') });
+  if (el.value === 'c') {
+    const v = prompt('G を入れてください（0以上の整数）', String(cur[k]));
+    const n = Math.round(Number(v));
+    if (v != null && Number.isFinite(n) && n >= (k === 'r' ? 1 : 0)) cur[k] = n;
+    renderGEach(p);
+    return;
+  }
+  cur[k] = Number(el.value);
 }
 // 欄から読む。null＝欄が無い（RATE_FEATURE が false）
 function readGOpt(p) {
@@ -11419,7 +11576,9 @@ function readGOpt(p) {
   }
   const rate = cb.checked ? Math.max(0, Math.round(Number(document.getElementById(p + '-g-rate').value) || 0)) : 0;
   const chipRate = Math.max(0, Math.round(Number(document.getElementById(p + '-g-chip').value) || 0));
-  return { rate, chipRate };
+  const ec = document.getElementById(p + '-g-each');
+  const gEach = rate > 0 && ec && ec.checked ? gEachNames(p).map(nm => { const v = (gEachState[p] || {})[nm] || {}; return { r: Math.max(1, Math.round(Number(v.r ?? rate) || rate)), c: Math.max(0, Math.round(Number(v.c ?? chipRate) || 0)) }; }) : null;
+  return { rate, chipRate, gEach };
 }
 
 // ---- 総合順位カード（ゲーム画面・結果詳細で共用） ----
@@ -11471,7 +11630,7 @@ function scoreCardsListHtml(g) {
     return `<div class="score-card${more}">
       ${hasRounds ? rankBadgeHtml(grp.start, grp.size > 1, grp.isLast) : '<div class="rank-badge" style="color:#ccc"><span class="rank-num" style="font-size:13px">—</span></div>'}
       <div class="score-info">
-        <div class="score-name">${teamDotHtml(s, p.mi)}${esc(s.playerNames[p.mi])}</div>
+        <div class="score-name">${teamDotHtml(s, p.mi)}${esc(s.playerNames[p.mi])}${gMode && gEachOn(s) ? `<span class="ge-tag">${gEachOf(s, p.mi).r.toLocaleString()}G</span>` : ''}</div>
         ${sub}
       </div>
       ${valHtml}
@@ -11502,6 +11661,7 @@ function scoreMainHtml(g) {
   if (collapsed) return html;
   if (seg) html += `<div class="metric-row">${seg}</div>`;
   html += `<div class="score-cards score-swap">${scoreCardsListHtml(g)}</div>`;
+  if (metricOf(s) === 'g' && gEachOn(s)) { gbGames[g.id || ''] = g; html += `<button type="button" class="ge-more" onclick="openGBreakdown('${jsq(g.id || '')}')">内訳を見る ›</button>`; }
   return html;
 }
 
@@ -14653,6 +14813,7 @@ let editMembersState = null;
 // 設定の編集を開いた時点のゲーム名・設定（変更点の履歴づくりと、他の人の変更とぶつかったかの判定に使う）
 let editBase = null;
 function renderEditMembers() {
+  queueMicrotask(() => renderGEach('e'));
   const wrap = document.getElementById('e-members');
   if (!wrap) return;
   const played = participatedSet(activeGame);
@@ -14925,6 +15086,7 @@ async function saveGameEdit() {
     'e');
   if (teams) settings.teams = teams;
   else delete settings.teams;
+  if (gv && gv.gEach) settings.gEach = gv.gEach; else if (gv) delete settings.gEach; // 人ごとのG（メンバーの今の順。並べ替え・削除にもついていく）
   if (ucE) settings.umaCond = ucE.umaCond; else delete settings.umaCond;
   if (tobiE.tobi) Object.assign(settings, tobiE);
   else if (tobiE.tobi === false && settings.tobi) settings.tobi = false;

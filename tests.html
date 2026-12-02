@@ -200,6 +200,18 @@ function scCases(w) {
       arrEq(w.roundScores({ sc, points: [70000, 33000, 10000, -13000], chombo: [1, 0, 0, 0] }, { ...S(25000, [0, 0, 0, 0]), chombo: true, chomboPenalty: 20 }), sc)],
     ['scAllowed: 順位の点数で変わるウマ・トビ賞のときはスコアで入れられない', () =>
       w.scAllowed(S(30000, [20, 10, -10, -20])) && !w.scAllowed({ ...S(30000, [20, 10, -10, -20]), tobi: true, tobiPts: 10 })],
+    ['gPairFlows: 人ごとのG。マイナスのptsをプラスの割合で分け、2人の低いほうのGを掛ける（合計はいつも0）', () => {
+      const rates = [10, 50, 100, 100], { pairs, tot } = w.gPairFlows([-100, 40, -60, 120], i => rates[i]);
+      const amt = (f, t) => (pairs.find(x => x.from === f && x.to === t) || {}).g;
+      return amt(0, 1) === 250 && amt(0, 3) === 750 && amt(2, 1) === 750 && amt(2, 3) === 4500 && arrEq(tot, [-1000, 1000, -5250, 5250]);
+    }],
+    ['gTotals: gEach があれば人ごと、無ければ今までどおり（合計pts×rate）', () => {
+      const base = { numPlayers: 4, playerNames: ['A', 'B', 'C', 'D'], rate: 50, chipRate: 100 };
+      const rounds = [{ scores: [-100, 40, -60, 120], members: [0, 1, 2, 3] }];
+      const each = w.gTotals({ settings: { ...base, gEach: [{ r: 10, c: 100 }, { r: 50, c: 100 }, { r: 100, c: 100 }, { r: 100, c: 100 }] }, rounds }).map(x => x.total);
+      const flat = w.gTotals({ settings: base, rounds }).map(x => x.total);
+      return arrEq(each, [-1000, 1000, -5250, 5250]) && arrEq(flat, [-5000, 2000, -3000, 6000]);
+    }],
     ['applyOp settings: スコアの試合と合わないウマ・オカへの変更は反映しない／合えば点数を戻し直す', () => {
       const st = S(30000, [20, 10, -10, -20]);
       const g = { name: 'x', settings: st, rounds: [{ id: 'r1', members: [0, 1, 2, 3], sc, points: [35000, 28000, 25000, 12000], scores: sc }], log: [] };
