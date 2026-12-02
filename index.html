@@ -756,19 +756,16 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 
 .fab { position: fixed; bottom: 24px; right: 24px; background: #E75620; color: #fff; border: none; border-radius: 50px; padding: 14px 24px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(231,86,32,0.4); z-index: 100; }
 
-/* 点数入力の「点数｜スコア」（2026-12-02）・スコアのときの成り立つかの知らせと候補 */
-.sheet-mode { margin: 0 0 6px; }
-.sheet-mode-note { margin: 0 2px 8px; font-size: 11.5px; color: #5F6E6B; line-height: 1.5; }
+/* 点数入力の「点数｜スコア」（2026-12-02・目立たせない）: 右上の小さな文字のボタン、合うか・候補は淡い地の小さな字 */
+.sheet-mode { display: flex; justify-content: flex-end; margin: -4px 0 2px; }
+.sm-link { border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12px; font-weight: 700; color: #6B7A77; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pt-input.sc { width: 112px; padding-right: 8px; } .pt-input.sc input { padding: 10px 4px 10px 8px; -moz-appearance: textfield; } .pt-input.sc input::-webkit-outer-spin-button, .pt-input.sc input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } .pt-input.sc .pt-suffix { font-size: 12px; } /* -123.4 まで欠けずに入るよう、上下の矢印を消して少し広く */
-.sc-fit { margin: 10px 0 2px; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.5; }
-.sc-fit.ok { background: var(--pc-tint); color: var(--pc-ink); }
-.sc-fit.ng { background: #FFF4EC; color: #7A3A12; }
-.scf-h { font-weight: 800; }
-.scf-s { margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #6B7A77; }
-.scf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.scf-c { border: 1.5px solid var(--pc); background: #fff; color: var(--pc); border-radius: 99px; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-.scf-none { display: block; width: 100%; margin-top: 10px; padding: 9px 12px; border: 0; border-radius: 12px; background: #fff; color: #1F2A28; font: inherit; font-size: 13px; font-weight: 800; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px #E3E9E8; }
-.scf-none small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: #6B7A77; }
+.sc-fit { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; font-size: 11.5px; line-height: 1.5; color: #5F6E6B; background: #F4F7F6; }
+.sc-fit.ng { background: #FBF6F1; }
+.scf-h { font-weight: 700; color: #8A4B1E; }
+.scf-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.scf-c { border: 1px solid #CFDAD7; background: #fff; color: #1F2A28; border-radius: 99px; padding: 4px 10px; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.scf-c.none { color: #6B7A77; }
 .rno-sc { margin-top: 1px; font-size: 9px; font-weight: 700; color: #8A9896; }
 
 /* 下に浮かぶ帯（2026-12-02 ユーザーの指定・お試し）
@@ -8921,11 +8918,11 @@ function confirmEndGame() {
   const s = g.settings || {}, list = gameScList(g, s);
   const cand = !scEndAsked[g.id] && list.length && list.length === g.rounds.length && scNoUmaOka(s) ? scRuleCands(list, s).find(t => !scNoUmaOka(t)) : null;
   if (!cand) return confirmEndGameMain();
-  document.getElementById('confirm-modal-title').textContent = 'ウマ・オカの確認';
-  document.getElementById('confirm-modal-desc').textContent = `入れたスコアは「${scRuleLabel(cand)}」で成り立ちます。このウマ・オカにしますか？（しないときは、ウマなし・オカなしで残ります）`;
+  document.getElementById('confirm-modal-title').textContent = 'ウマ・オカ';
+  document.getElementById('confirm-modal-desc').textContent = `スコアは「${scShortLabel(cand)}」で合います。このウマ・オカにしますか？`;
   const ok = document.getElementById('confirm-modal-ok'), cancel = document.getElementById('confirm-modal-cancel');
-  ok.textContent = 'このウマ・オカにする';
-  cancel.textContent = 'このままにする';
+  ok.textContent = 'する';
+  cancel.textContent = 'しない';
   cancel.onclick = () => { closeConfirmModal(); scEndAsked[g.id] = 1; confirmEndGameMain(); };
   ok.onclick = async () => {
     closeConfirmModal(); scEndAsked[g.id] = 1;
@@ -11213,6 +11210,12 @@ function scFits(sc, s) {
 // ゲームのスコアで入れた試合（skip＝修正中の試合は除く）
 function gameScList(g, s, skip = -1) { return ((g && g.rounds) || []).map((r, i) => (i === skip ? null : scOf(r, s))).filter(Boolean); }
 function scNoUmaOka(s) { return (numArrOf(s.uma, Number(s.numPlayers) || 4) || []).every(v => !v) && Number(s.returnPoints) === Number(s.startPoints); }
+// 短い呼び名（シートの候補・知らせ用）: 30000返し・ウマ10-20／オカなし・ウマ5-15／ウマ・オカなし
+function scShortLabel(s) {
+  const n = Number(s.numPlayers) || 4, k = umaKeyOf(numArrOf(s.uma, n) || [], n), oka = Number(s.returnPoints) !== Number(s.startPoints);
+  if (!oka && k === '0') return 'ウマ・オカなし';
+  return `${oka ? Number(s.returnPoints) + '返し' : 'オカなし'}・${k === '0' ? 'ウマなし' : 'ウマ' + k}`;
+}
 function scRuleLabel(s) {
   const n = Number(s.numPlayers) || 4, k = umaKeyOf(numArrOf(s.uma, n) || [], n), oka = Number(s.returnPoints) !== Number(s.startPoints);
   if (!oka && k === '0') return 'ウマなし・オカなし';
@@ -14157,8 +14160,8 @@ function renderSheetInputs() {
   if (sheetMode === 'sc' && !scAllowed(s)) sheetMode = 'pt';
   const scM = sheetMode === 'sc';
   const withChombo = !!s.chombo && !scM; // スコアで入れるときは罰符も込みのスコアなのでチョンボは出さない
-  const modeSeg = scAllowed(s) ? `<div class="seg sm sheet-mode" role="tablist" aria-label="入れ方">${[['pt', '点数'], ['sc', 'スコア']].map(([k, l]) =>
-    `<button type="button" role="tab" class="${sheetMode === k ? 'on' : ''}" aria-selected="${sheetMode === k}" onclick="setSheetMode('${k}')">${l}</button>`).join('')}</div>${scM ? '<div class="sheet-mode-note">ウマ・オカ込みのスコア（pts）を入れます。昔の結果をあとから入れるときに</div>' : ''}` : '';
+  // 「点数｜スコア」は目立たせない（2026-12-02 ユーザーの指定）: 入力欄の右上の小さな文字のボタン
+  const modeSeg = scAllowed(s) ? `<div class="sheet-mode"><button type="button" class="sm-link" onclick="setSheetMode('${scM ? 'pt' : 'sc'}')">${scM ? '点数で入れる' : 'スコアで入れる'}</button></div>` : '';
   // 列順は左から 焼き鳥｜チョンボ｜チップ｜点数（すべて固定幅・右詰。名前が残り幅を使う）
   // オプションが1つでも有効なら文字の列見出しを1行入れる（見出しは文字、ボタンは絵文字のまま）
   const colLabel = 'font-size:11px;letter-spacing:-.5px;color:#5F6E6B;font-weight:600;text-align:center;flex-shrink:0;white-space:nowrap';
@@ -14386,13 +14389,12 @@ function updateTotalSc() {
     else {
       const list = gameScList(sheetCtx.game, s, editingIndex).concat([values]);
       fit = list.every(sc => scFits(sc, s));
-      if (fit) { box.hidden = false; box.className = 'sc-fit ok'; box.innerHTML = `<div class="scf-h">ウマ・オカは「${esc(scRuleLabel(s))}」で計算します</div>`; }
+      if (fit) { box.hidden = false; box.className = 'sc-fit ok'; box.innerHTML = `ウマ・オカ: ${esc(scShortLabel(s))}`; }
       else {
         scCandCache = scRuleCands(list, s).filter(t => !scNoUmaOka(t)).slice(0, 4);
         box.hidden = false; box.className = 'sc-fit ng';
-        box.innerHTML = `<div class="scf-h">今のウマ・オカ（${esc(scRuleLabel(s))}）では、このスコアになりません</div>
-          ${scCandCache.length ? `<div class="scf-s">もしかして、このウマ・オカ？</div><div class="scf-chips">${scCandCache.map((t, i) => `<button type="button" class="scf-c" onclick="applyScRule(${i})">${esc(scRuleLabel(t))}</button>`).join('')}</div>` : ''}
-          <button type="button" class="scf-none" onclick="applyScRule(-1)">ウマ・オカを気にしない<small>ひとまずウマなし・オカなしで計算します。対局の終わりに、成り立つウマ・オカがあれば聞きます</small></button>`;
+        box.innerHTML = `<div class="scf-h">今のウマ・オカでは合いません</div>
+          <div class="scf-chips">${scCandCache.map((t, i) => `<button type="button" class="scf-c" onclick="applyScRule(${i})">${esc(scShortLabel(t))}</button>`).join('')}<button type="button" class="scf-c none" onclick="applyScRule(-1)">ウマ・オカなしで計算</button></div>`;
       }
     }
   }
@@ -14409,7 +14411,7 @@ function applyScRule(i) {
   enqueueOp({ id: newOpId(), sid: ctx.sid, at: new Date().toISOString(), kind: 'settings', baseFp: fpOf({ name: g.name, settings: s }), name: g.name, settings: t, memberMap,
     changes: [`ウマ・オカ: ${scRuleLabel(t)}（スコアの入力から）`] });
   ctx.settings = t;
-  showToast(`ウマ・オカを「${scRuleLabel(t)}」にしました`);
+  showToast(`ウマ・オカ: ${scShortLabel(t)}`);
   updateTotal();
 }
 // 設定の編集で、スコアで入れた試合と合わない設定にしようとしたら止める（文言を返す。問題なければ ''）
