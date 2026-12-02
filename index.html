@@ -797,8 +797,9 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .gb-sheet .pos { color: #1A237E; } .gb-sheet .neg { color: #C62828; }
 
 /* 点数入力の「点数｜スコア」（2026-12-02・目立たせない）: 右上の小さな文字のボタン、合うか・候補は淡い地の小さな字 */
-.sheet-mode { display: flex; justify-content: flex-end; margin: -4px 0 2px; }
-.sm-link { border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 12px; font-weight: 700; color: #6B7A77; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sm-sw { display: inline-flex; padding: 2px; border-radius: 8px; background: #EEF2F1; }
+.sm-sw button { border: 0; background: none; padding: 2px 8px; border-radius: 6px; font: inherit; font-size: 11px; font-weight: 700; color: #6B7A77; letter-spacing: 0; cursor: pointer; }
+.sm-sw button.on { background: #fff; color: #1F2A28; box-shadow: 0 1px 2px rgba(16,40,36,.12); }
 .pt-input.sc { width: 112px; padding-right: 8px; } .pt-input.sc input { padding: 10px 4px 10px 8px; -moz-appearance: textfield; } .pt-input.sc input::-webkit-outer-spin-button, .pt-input.sc input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } .pt-input.sc .pt-suffix { font-size: 12px; } /* -123.4 まで欠けずに入るよう、上下の矢印を消して少し広く */
 .sc-fit { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; font-size: 11.5px; line-height: 1.5; color: #5F6E6B; background: #F4F7F6; }
 .sc-fit.ng { background: #FBF6F1; }
@@ -1142,7 +1143,7 @@ button.mr-row { cursor: pointer; }
 .tobi-pick .tp-chip { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #DDE4E2; background: #fff; font-size: 14px; font-weight: 700; color: #1F2A28; cursor: pointer; }
 .tobi-pick .tp-chip.on { border-color: var(--pc); background: var(--pc); color: #fff; }
 .tobi-pick .tp-n { font-size: 11.5px; color: #6B5A5D; line-height: 1.5; }
-.tobi-mk { color: #177083; font-weight: 700; } .tobi-mk.m { color: #C62828; }
+.tobi-mk { color: #177083; font-weight: 700; white-space: nowrap; } .tobi-mk.m { color: #C62828; } .tobi-mk .ico { vertical-align: -2px; margin-right: 1px; }
 .uma-cond { margin-top: 10px; border: 1.5px solid var(--pc-line); background: var(--pc-bg); border-radius: 10px; padding: 10px 12px; }
 .uma-cond .uc-h { font-size: 13px; font-weight: 800; color: var(--pc); margin-bottom: 8px; }
 .uma-cond .uc-l { display: block; font-size: 12px; font-weight: 700; color: #5B6866; margin-bottom: 4px; }
@@ -3066,6 +3067,7 @@ button.ios-row:active { background: #F2F6F5; }
   <symbol id="i-dice" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="8" fill="#fff" stroke="var(--i1)" stroke-width="4"/><g fill="var(--i1)"><circle cx="16" cy="16" r="3.6"/><circle cx="32" cy="32" r="3.6"/><circle cx="16" cy="32" r="3.6"/><circle cx="32" cy="16" r="3.6"/></g><circle cx="24" cy="24" r="3.6" fill="var(--i4)"/></symbol>
   <symbol id="i-chip" viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="14" ry="6" fill="var(--i1)"/><ellipse cx="24" cy="25" rx="14" ry="6" fill="var(--i2)"/><ellipse cx="24" cy="18" rx="14" ry="6" fill="#fff" stroke="var(--i2)" stroke-width="3"/><ellipse cx="24" cy="18" rx="7" ry="2.8" fill="none" stroke="var(--i4)" stroke-width="3"/></symbol>
   <symbol id="i-yakitori" viewBox="0 0 48 48"><path d="M8 40 L40 8" stroke="var(--i2)" stroke-width="4.2" stroke-linecap="round"/><circle cx="31" cy="17" r="6.5" fill="var(--i1)"/><circle cx="22" cy="26" r="6.5" fill="var(--i1)"/><circle cx="13" cy="35" r="5.5" fill="var(--i4)"/></symbol>
+  <symbol id="i-tobi" viewBox="0 0 48 48"><path d="M6 30H16M9 38H19M4 22H12" stroke="var(--i2)" stroke-width="3.6" stroke-linecap="round"/><rect x="15" y="17" width="30" height="9" rx="4.5" transform="rotate(-32 30 21.5)" fill="var(--i1)"/><circle cx="30" cy="21.5" r="2.6" fill="#fff"/></symbol>
   <symbol id="i-chombo" viewBox="0 0 48 48"><rect x="7" y="5" width="26" height="36" rx="5" fill="#fff" stroke="var(--i1)" stroke-width="4"/><circle cx="20" cy="23" r="5" fill="var(--i2)"/><circle cx="35" cy="35" r="10.5" fill="var(--ic-neg)" stroke="#fff" stroke-width="3"/><path d="M30 35H40" stroke="#fff" stroke-width="4" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 48 48"><path d="M11 25L20 34L37 15" fill="none" stroke="var(--i1)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-verified" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="var(--i1)"/><path d="M14 24.5L21 31.5L34 17.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -10658,7 +10660,7 @@ function readOpts(p) {
 function tobiOptHtml(p, s, top) {
   const on = !!s.tobi, v = Number(s.tobiPts) || 10, pk = ['5', '10', '20', '30'].includes(String(v)) ? String(v) : 'custom';
   const seg = (id, val, items, label) => `<div class="seg sm tb-seg" id="${p}-${id}" data-v="${val}" role="tablist" aria-label="${label}">${items.map(([k, l]) => `<button type="button" role="tab" data-v="${k}" class="${k === val ? 'on' : ''}" aria-selected="${k === val}" onclick="setTobiSeg('${p}-${id}', this)">${l}</button>`).join('')}</div>`;
-  return `<div class="opt-item"><label class="opt-check"><input type="checkbox" id="${p}-tobi" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-tobi-fields').style.display=this.checked?'block':'none'"> トビ賞</label></div>
+  return `<div class="opt-item"><label class="opt-check"><input type="checkbox" id="${p}-tobi" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-tobi-fields').style.display=this.checked?'block':'none'"> トビ賞${ico('tobi', 18, 'ico-in')}</label></div>
     <div class="opt-hint">飛んだ人のスコアを動かす</div>
     <div id="${p}-tobi-fields" class="opt-fields" style="display:${on ? 'block' : 'none'}">
       <div class="field"><label>トビ賞</label>
@@ -10921,6 +10923,7 @@ function ruleOptsHtml(r) {
   if (RATE_FEATURE && r.rate > 0) o.push(['G', 'レートあり（G）']);
   if (r.yakitori) o.push(['yakitori', '焼き鳥あり']);
   if (r.chombo) o.push(['chombo', 'チョンボあり']);
+  if (tobiOn(r)) o.push(['tobi', 'トビ賞あり']);
   if (!o.length) return '';
   return `<span class="mr-ops" aria-label="${o.map(x => x[1]).join('・')}">${o.map(([k, l]) => k === 'G' ? `<b class="mr-g" title="${l}">G</b>` : `<span title="${l}">${ico(k, 14)}</span>`).join('')}</span>`;
 }
@@ -12998,7 +13001,9 @@ function roundRowHtml(r, idx, onclickJs, s, forImage = false, compact = false, f
   const isSc = r.sc != null;
   if (!compact && hasPts && !isSc) {
     const tv = Number(s.tobiPts), fmt = x => (Math.round(x * 10) / 10).toString();
-    tobiFlows(pts, r.tobi, s).forEach(f => { tobiMk[f.from] = (tobiMk[f.from] || '') + `<span class="tobi-mk m">飛び−${fmt(tv)}</span>`; f.to.forEach(j => { tobiMk[j] = (tobiMk[j] || '') + `<span class="tobi-mk">トビ賞+${fmt(tv / f.to.length)}</span>`; }); });
+    // 印はアイコン＋数字（画像は SVG を描けないので文字のまま）。2026-12-02 ユーザーの指定
+    const mk = (cls, lab, txt) => forImage ? `<span class="tobi-mk${cls}">${lab}${txt}</span>` : `<span class="tobi-mk${cls}" role="img" aria-label="${lab}${txt}">${ico('tobi', 12)}${txt}</span>`;
+    tobiFlows(pts, r.tobi, s).forEach(f => { tobiMk[f.from] = (tobiMk[f.from] || '') + mk(' m', '飛び', `−${fmt(tv)}`); f.to.forEach(j => { tobiMk[j] = (tobiMk[j] || '') + mk('', 'トビ賞', `+${fmt(tv / f.to.length)}`); }); });
   }
   const cells = memberDisplayOrder(s).map((i, ci) => {
     const tb = bset.has(ci) ? ' class="tb"' : '';
@@ -14294,23 +14299,23 @@ function renderSheetInputs() {
   if (sheetMode === 'sc' && !scAllowed(s)) sheetMode = 'pt';
   const scM = sheetMode === 'sc';
   const withChombo = !!s.chombo && !scM; // スコアで入れるときは罰符も込みのスコアなのでチョンボは出さない
-  // 「点数｜スコア」は目立たせない（2026-12-02 ユーザーの指定）: 入力欄の右上の小さな文字のボタン
-  const modeSeg = scAllowed(s) ? `<div class="sheet-mode"><button type="button" class="sm-link" onclick="setSheetMode('${scM ? 'pt' : 'sc'}')">${scM ? '点数で入れる' : 'スコアで入れる'}</button></div>` : '';
+  // 「点数｜スコア」は目立たせない（2026-12-02 ユーザーの指定）: 自分の行は作らず、入力欄の列見出しを小さな切り替えにする
+  const modeSw = scAllowed(s) ? `<span class="sm-sw" role="tablist" aria-label="入れるもの">${[['pt', '点数'], ['sc', 'スコア']].map(([k, l]) => `<button type="button" role="tab" class="${(k === 'sc') === scM ? 'on' : ''}" aria-selected="${(k === 'sc') === scM}" onclick="setSheetMode('${k}')">${l}</button>`).join('')}</span>` : '';
   // 列順は左から 焼き鳥｜チョンボ｜チップ｜点数（すべて固定幅・右詰。名前が残り幅を使う）
   // オプションが1つでも有効なら文字の列見出しを1行入れる（見出しは文字、ボタンは絵文字のまま）
   const colLabel = 'font-size:11px;letter-spacing:-.5px;color:#5F6E6B;font-weight:600;text-align:center;flex-shrink:0;white-space:nowrap';
   const tabs = withChips ? `<div class="seg sm sheet-tab" role="tablist" aria-label="入力するもの">
       <button type="button" role="tab" data-t="pts" onclick="setSheetTab('pts')">点数</button>
       <button type="button" role="tab" data-t="chips" onclick="setSheetTab('chips')">${ico('chip', 16)}チップ<span class="tab-dot" hidden></span></button></div>` : '';
-  const header = (withYaki || withChombo)
+  const header = (withYaki || withChombo || modeSw)
     ? `<div class="sheet-row sheet-hdr" style="margin-bottom:-4px">
         <label></label>
         ${withYaki ? `<div style="width:42px;${colLabel}">焼き鳥</div>` : ''}
         ${withChombo ? `<div style="width:42px;${colLabel}">チョンボ</div>` : ''}
-        <div style="width:104px;${colLabel}">${scM ? 'スコア' : '点数'}</div>
+        <div style="width:104px;${colLabel}">${modeSw || (scM ? 'スコア' : '点数')}</div>
       </div>`
     : '';
-  inputs.innerHTML = modeSeg + tabs + header + sheetOrder.map((m, k) => {
+  inputs.innerHTML = tabs + header + sheetOrder.map((m, k) => {
     // チップは「現在のチップ数」のみ入力。直前までの持ちチップ（自動参照）を初期値にする
     const cur = withChips ? chipBaseline(m) + (sheetChips[m] != null ? Number(sheetChips[m]) || 0 : 0) : 0;
     return `<div class="sheet-row">
