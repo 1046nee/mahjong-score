@@ -770,6 +770,10 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .gb-sec.gb-p { background: #EEF2FB; } .gb-sec.gb-m { background: #FCF0F1; } .gb-sec.gb-all, .gb-sec.gb-sum { background: #E4F3EC; }
 .gb-rank .score-card { box-shadow: none; } .gb-rank .score-val { font-size: 22px; } .gb-n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--pc); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 900; }
 .gb-hs { margin-left: auto; font-size: 11px; font-weight: 700; color: #6B7A77; }
+/* プラス・マイナスの印（名前の前）。プラス＝紺・マイナス＝赤の小さな札＋カードの左の線（2026-12-02 ユーザーの指定） */
+.gb-pm { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 6px; border-radius: 5px; color: #fff; font-size: 13px; font-weight: 900; line-height: 1; vertical-align: 1px; }
+.gb-pm.p { background: #1A237E; } .gb-pm.m { background: #C62828; }
+.gb-rank .score-card.gb-win { box-shadow: inset 3px 0 0 #1A237E; } .gb-rank .score-card.gb-lose { box-shadow: inset 3px 0 0 #C62828; }
 .gb-u { font-size: 10px; vertical-align: sub; margin-left: 1px; }
 .gb-sheet .gb-thin { background: rgba(255,255,255,.6); }
 .gb-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
@@ -11428,7 +11432,8 @@ function gbRankHtml(list, nm) {
   const L = list.slice().sort((a, b) => b.v - a.v);
   return `<div class="score-cards gb-rank">${L.map((x, k) => {
     const st = L.findIndex(y => y.v === x.v), tie = L.filter(y => y.v === x.v).length > 1, last = L[L.length - 1].v === x.v && L.length > 1;
-    return `<div class="score-card">${rankBadgeHtml(st, tie, last)}<div class="score-info"><div class="score-name">${nm(x.i)}</div>${x.sub ? `<div class="score-bonus">${x.sub}</div>` : ''}</div>${x.valHtml}</div>`;
+    const pm = x.pm > 0 ? '<b class="gb-pm p" role="img" aria-label="プラス">＋</b>' : x.pm < 0 ? '<b class="gb-pm m" role="img" aria-label="マイナス">−</b>' : '';
+    return `<div class="score-card${x.pm > 0 ? ' gb-win' : x.pm < 0 ? ' gb-lose' : ''}">${rankBadgeHtml(st, tie, last)}<div class="score-info"><div class="score-name">${pm}${nm(x.i)}</div>${x.sub ? `<div class="score-bonus">${x.sub}</div>` : ''}</div>${x.valHtml}</div>`;
   }).join('')}</div>`;
 }
 function gBreakSecHtml(g, kind) {
@@ -11450,7 +11455,7 @@ function gBreakSecHtml(g, kind) {
   // ⓪ 全員のスコアとG（成績表と同じ明るい見出しの表）
   const ord = vals.map((v, i) => i).filter(i => (s.playerNames[i] || '') !== '').sort((a, b) => vals[b] - vals[a]);
   const valH = (v, u, f) => `<div class="score-val ${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${f(v)}<span class="gb-u">${u}</span></div>`;
-  const sec0 = `<div class="gb-sec gb-all">${gbRankHtml(ord.map(i => ({ i, v: vals[i], sub: `1${sc ? 'pt' : '枚'}＝${rateOf(i).toLocaleString()}G`, valHtml: valH(vals[i], unit, sg) })), nm)}</div>`;
+  const sec0 = `<div class="gb-sec gb-all">${gbRankHtml(ord.map(i => ({ i, v: vals[i], pm: vals[i], sub: `1${sc ? 'pt' : '枚'}＝${rateOf(i).toLocaleString()}G`, valHtml: valH(vals[i], unit, sg) })), nm)}</div>`;
   // ① 円グラフ
   let acc = 0; const C = 2 * Math.PI * 32;
   const arcs = W.map(i => { const sh = vals[i] / P, a = `<circle cx="44" cy="44" r="32" fill="none" stroke="${wc(i)}" stroke-width="18" stroke-dasharray="${(sh * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(acc * 360 - 90).toFixed(2)} 44 44)"/>`; acc += sh; return a; }).join('');
@@ -11461,7 +11466,7 @@ function gBreakSecHtml(g, kind) {
   // ② マイナスの人ごと
   const sec2 = `<div class="gb-sec gb-m"><div class="gb-h"><i class="gb-n">2</i><span class="gb-k m">マイナスの人</span>割合で分けて、G を掛ける</div>${L.map(l => {
     const ps = pairs.filter(x => x.from === l).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to));
-    return `<div class="gb-ls"><div class="gb-lh"><span class="gb-ln">${nm(l)}${gt(rateOf(l))}</span><span class="gb-lv neg">${sg(vals[l])}${unit}</span></div>
+    return `<div class="gb-ls"><div class="gb-lh"><span class="gb-ln"><b class="gb-pm m" aria-hidden="true">−</b>${nm(l)}${gt(rateOf(l))}</span><span class="gb-lv neg">${sg(vals[l])}${unit}</span></div>
       <div class="gb-thin">${ps.map(x => `<i style="width:${(x.share * 100).toFixed(2)}%;background:${wc(x.to)}"></i>`).join('')}</div>
       ${ps.map(x => `<div class="gb-pr"><span class="gb-to">${dot(x.to)}${nm(x.to)}</span><span>${f1(-vals[l])}${unit}${x.share < 1 ? ` × ${pct(x.share)}` : ''} × <b class="${x.low ? 'lo' : ''}">${x.rate.toLocaleString()}G</b></span><span class="gb-g">＝ ${x.g.toLocaleString()}G</span></div>`).join('')}</div>`;
   }).join('')}<div class="gb-note">G は2人の低いほう（<span class="lo">オレンジ</span>＝相手のほうが低い）</div></div>`;
@@ -11470,7 +11475,7 @@ function gBreakSecHtml(g, kind) {
   // ③ ②で出したGを人ごとに足す（もらう人は＋、払う人は−）
   const parts = i => { const xs = pairs.filter(x => x.to === i).sort((a, b) => L.indexOf(a.from) - L.indexOf(b.from)).map(x => x.g).concat(pairs.filter(x => x.from === i).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to)).map(x => -x.g)).filter(v => v);
     return xs.length ? xs.map((v, k) => (k ? (v < 0 ? ' − ' : ' ＋ ') : (v < 0 ? '−' : '')) + Math.abs(v).toLocaleString() + 'G').join('') : '0G'; };
-  const sec3 = `<div class="gb-sec gb-sum"><div class="gb-h"><i class="gb-n">3</i>全員のG<small class="gb-hs">②のGを足す</small></div>${gbRankHtml(all.map(i => ({ i, v: tot[i], sub: parts(i), valHtml: valH(tot[i], 'G', gNum) })), nm)}
+  const sec3 = `<div class="gb-sec gb-sum"><div class="gb-h"><i class="gb-n">3</i>全員のG<small class="gb-hs">②のGを足す</small></div>${gbRankHtml(all.map(i => ({ i, v: tot[i], pm: vals[i], sub: parts(i), valHtml: valH(tot[i], 'G', gNum) })), nm)}
     <div class="gb-note">G は組ごとに整数に丸めて足しています</div></div>`;
   return sec0 + sec1 + sec2 + sec3;
 }
