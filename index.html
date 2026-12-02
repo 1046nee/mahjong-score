@@ -756,6 +756,21 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 
 .fab { position: fixed; bottom: 24px; right: 24px; background: #E75620; color: #fff; border: none; border-radius: 50px; padding: 14px 24px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(231,86,32,0.4); z-index: 100; }
 
+/* 点数入力の「点数｜スコア」（2026-12-02）・スコアのときの成り立つかの知らせと候補 */
+.sheet-mode { margin: 0 0 6px; }
+.sheet-mode-note { margin: 0 2px 8px; font-size: 11.5px; color: #5F6E6B; line-height: 1.5; }
+.pt-input.sc { width: 112px; padding-right: 8px; } .pt-input.sc input { padding: 10px 4px 10px 8px; -moz-appearance: textfield; } .pt-input.sc input::-webkit-outer-spin-button, .pt-input.sc input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } .pt-input.sc .pt-suffix { font-size: 12px; } /* -123.4 まで欠けずに入るよう、上下の矢印を消して少し広く */
+.sc-fit { margin: 10px 0 2px; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.5; }
+.sc-fit.ok { background: var(--pc-tint); color: var(--pc-ink); }
+.sc-fit.ng { background: #FFF4EC; color: #7A3A12; }
+.scf-h { font-weight: 800; }
+.scf-s { margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #6B7A77; }
+.scf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.scf-c { border: 1.5px solid var(--pc); background: #fff; color: var(--pc); border-radius: 99px; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.scf-none { display: block; width: 100%; margin-top: 10px; padding: 9px 12px; border: 0; border-radius: 12px; background: #fff; color: #1F2A28; font: inherit; font-size: 13px; font-weight: 800; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px #E3E9E8; }
+.scf-none small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: #6B7A77; }
+.rno-sc { margin-top: 1px; font-size: 9px; font-weight: 700; color: #8A9896; }
+
 /* 下に浮かぶ帯（2026-12-02 ユーザーの指定・お試し）
    ゲームの画面（.gnav）: 濃い帯に「順位・試合・成績・推移・対戦」（今ある中身だけ）と、右にオレンジの「＋ 点数入力」。押すとそのカードへ。いま見ているカードが白く光る
    選んでいる所の白い地（.gnav-drop）は、選ぶ所が変わると水滴のように伸びてから縮んで次の項目へ移る（gnavMoveDrop）。
@@ -4741,7 +4756,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="modal-title" id="confirm-modal-title">確認</div>
     <div class="modal-desc" id="confirm-modal-desc"></div>
     <div class="modal-btns">
-      <button class="modal-cancel" onclick="closeConfirmModal()">キャンセル</button>
+      <button class="modal-cancel" id="confirm-modal-cancel" onclick="closeConfirmModal()">キャンセル</button>
       <button class="modal-danger" id="confirm-modal-ok">削除する</button>
     </div>
   </div>
@@ -8578,12 +8593,13 @@ function fpOf(v) { const c = canonVal(v); return JSON.stringify(c === undefined 
 function normGame(v, key) {
   const arr = x => x ? (Array.isArray(x) ? x : Object.values(x)).filter(Boolean) : [];
   const g = { ...v, rounds: arr(v.rounds), log: arr(v.log) };
+  if (g.settings) g.rounds = g.rounds.map(r => { const sc = scOf(r, g.settings); return sc ? { ...r, points: scPoints(sc, g.settings) } : r; }); // スコアで入れた試合の点数は、いつも今のウマ・オカから
   if (key && normSessionId(key) === key) g.id = key;
   return g;
 }
 // 試合の「中身」＝人が入力した部分（スコアは設定から計算し直すので含めない）
 function roundCore(r) {
-  return { at: r.at, points: r.points, members: r.members, chips: r.chips, yakitori: r.yakitori, chombo: r.chombo, tobi: r.tobi };
+  return { at: r.at, points: r.points, members: r.members, chips: r.chips, yakitori: r.yakitori, chombo: r.chombo, tobi: r.tobi, sc: r.sc };
 }
 // 修正・削除の対象を指す目印: 新しい試合はid、それより前の試合は入力日時at。
 // あわせて「そのとき画面で見えていた中身」の指紋を持ち、他の人が先に変えていたら上書きしない
@@ -8676,8 +8692,12 @@ function applyOp(game, op) {
     if (g.rounds.some(r => roundMembers(r, s).some(m => map[m] == null))) {
       return conflict('削除したメンバーの試合がそのあいだに入力されていたため、設定の変更を反映できませんでした');
     }
+    if (g.rounds.some(r => { const sc = scOf(r, op.settings); return sc && !scFits(sc, op.settings); })) {
+      return conflict('スコアで入れた試合と合わないため、このウマ・オカには変えられませんでした');
+    }
     g.rounds = g.rounds.map(r => {
       const nr = { ...r, members: roundMembers(r, s).map(m => map[m]) };
+      const sc = scOf(nr, op.settings); if (sc) nr.points = scPoints(sc, op.settings); // スコアで入れた試合は、新しいウマ・オカで点数を戻し直す
       nr.scores = rescore(nr, op.settings);
       return nr;
     });
@@ -8892,7 +8912,34 @@ async function saveChipSheet() {
     setGameEnded(true);
   } else showToast('チップを保存しました');
 }
+const scEndAsked = {};
+// 対局の終了（2026-12-02）: 全部の試合をスコアで入れて、ウマなし・オカなしで計算しているゲームは、成り立つウマ・オカがあれば採用するか先に聞く。
+// 採用しなければウマなし・オカなしのまま。成り立つものが無ければ聞かない（ウマなし・オカなしとみなす）
 function confirmEndGame() {
+  const g = activeGame;
+  if (!g) return;
+  const s = g.settings || {}, list = gameScList(g, s);
+  const cand = !scEndAsked[g.id] && list.length && list.length === g.rounds.length && scNoUmaOka(s) ? scRuleCands(list, s).find(t => !scNoUmaOka(t)) : null;
+  if (!cand) return confirmEndGameMain();
+  document.getElementById('confirm-modal-title').textContent = 'ウマ・オカの確認';
+  document.getElementById('confirm-modal-desc').textContent = `入れたスコアは「${scRuleLabel(cand)}」で成り立ちます。このウマ・オカにしますか？（しないときは、ウマなし・オカなしで残ります）`;
+  const ok = document.getElementById('confirm-modal-ok'), cancel = document.getElementById('confirm-modal-cancel');
+  ok.textContent = 'このウマ・オカにする';
+  cancel.textContent = 'このままにする';
+  cancel.onclick = () => { closeConfirmModal(); scEndAsked[g.id] = 1; confirmEndGameMain(); };
+  ok.onclick = async () => {
+    closeConfirmModal(); scEndAsked[g.id] = 1;
+    const memberMap = {}; (s.playerNames || []).forEach((_, k) => { memberMap[k] = k; });
+    enqueueOp({ id: newOpId(), sid: g.id, at: new Date().toISOString(), kind: 'settings', baseFp: fpOf({ name: g.name, settings: s }), name: g.name, settings: cand, memberMap,
+      changes: [`ウマ・オカ: ${scRuleLabel(cand)}（対局の終わりに、スコアから）`] });
+    showLoading(true);
+    for (let i = 0; i < 40 && outbox.some(o => o.sid === g.id && !o.failed); i++) await new Promise(r => setTimeout(r, 250));
+    showLoading(false);
+    confirmEndGameMain();
+  };
+  document.getElementById('confirm-modal').classList.add('open');
+}
+function confirmEndGameMain() {
   if (!activeGame) return;
   document.getElementById('confirm-modal-title').textContent = '対局を終了';
   document.getElementById('confirm-modal-desc').textContent =
@@ -11141,7 +11188,51 @@ function applyTobi(scores, points, tobiArr, s) {
   return out.map(x => Math.round(x * 10) / 10);
 }
 // 1試合のスコア＝ウマ・オカ → チョンボの罰符 → トビ賞（保存・修正・設定の変更のどれもここを通す）
-function roundScores(r, s) { return applyTobi(applyChombo(calcScores(r.points, s), r.chombo, s), r.points, r.tobi, s); }
+function roundScores(r, s) { const sc = scOf(r, s); if (sc) return sc.map(v => Math.round(v * 10) / 10); return applyTobi(applyChombo(calcScores(r.points, s), r.chombo, s), r.points, r.tobi, s); }
+// ---- スコアで入れた試合（2026-12-02〜）: r.sc＝入れたスコア（pts・席の順。これが正）。r.points＝今のウマ・オカで戻した点数（表示・成績用。設定を変えたら戻し直す）
+// ウマ・オカが決まれば点数は1通りに戻せる: 点数＝(スコア−ウマ−オカ)×1000＋返し点。戻した点数で計算し直して同じスコアになれば「成り立つ」（順位の入れ替わりが無い）。
+// 順位の点数で変わるウマ・トビ賞のときはスコアで入れられない（ユーザーの判断）。旧データ互換: sc が無ければ今までどおり点数から
+function scOf(r, s) { return r && r.sc != null && s ? numArrOf(r.sc, Number(s.numPlayers) || 4) : null; }
+function scAllowed(s) { return !!s && !umaCondOf(s) && !tobiOn(s); }
+function scPoints(sc, s) {
+  const n = Number(s.numPlayers) || sc.length, uma = numArrOf(s.uma, n) || new Array(n).fill(0);
+  const ret = Number(s.returnPoints), oka = (ret - Number(s.startPoints)) * n / 1000;
+  const groups = rankGroups(sc.slice(0, n));
+  return sc.slice(0, n).map((v, i) => {
+    const g = groups[i]; let share = 0;
+    for (let k = g.start; k <= g.end; k++) share += Number(uma[k]) || 0;
+    share /= g.size; if (g.isTop) share += oka / g.size;
+    return Math.round(((v - share) * 1000 + ret) / 100) * 100;
+  });
+}
+function scFits(sc, s) {
+  if (!scAllowed(s)) return false;
+  const c = calcScores(scPoints(sc, s), s);
+  return c.every((v, i) => Math.abs(v - sc[i]) < 0.05);
+}
+// ゲームのスコアで入れた試合（skip＝修正中の試合は除く）
+function gameScList(g, s, skip = -1) { return ((g && g.rounds) || []).map((r, i) => (i === skip ? null : scOf(r, s))).filter(Boolean); }
+function scNoUmaOka(s) { return (numArrOf(s.uma, Number(s.numPlayers) || 4) || []).every(v => !v) && Number(s.returnPoints) === Number(s.startPoints); }
+function scRuleLabel(s) {
+  const n = Number(s.numPlayers) || 4, k = umaKeyOf(numArrOf(s.uma, n) || [], n), oka = Number(s.returnPoints) !== Number(s.startPoints);
+  if (!oka && k === '0') return 'ウマなし・オカなし';
+  return `${oka ? `${Number(s.startPoints).toLocaleString()}点持ち・${Number(s.returnPoints).toLocaleString()}点返し` : 'オカなし'}・${k === '0' ? 'ウマなし' : 'ウマ' + k}`;
+}
+// スコアで成り立つウマ・オカの候補（ユーザーの指定の順）。四麻: 25000点持ち30000点返し（オカあり）・ウマなしで成り立てば、ウマ 10-30→10-20→5-15→5-10→なし の成り立つもの。
+// 成り立たなければ25000点返し（オカなし）で同じ。三麻はウマなし・オカなしだけ。いちばん目が採用の第一候補
+function scRuleCands(list, s) {
+  const n = Number(s.numPlayers) || 4;
+  const base = { ...s }; delete base.umaCond;
+  if (n === 3) { const t = { ...base, uma: [0, 0, 0], returnPoints: Number(s.startPoints) }; return list.every(sc => scFits(sc, t)) ? [t] : []; }
+  const out = [];
+  for (const ret of [30000, 25000]) {
+    const mk = k => ({ ...base, startPoints: 25000, returnPoints: ret, uma: umaArrayFor(k, 4) });
+    if (!list.every(sc => scFits(sc, mk('0')))) continue;
+    ['10-30', '10-20', '5-15', '5-10'].forEach(k => { const t = mk(k); if (list.every(sc => scFits(sc, t))) out.push(t); });
+    out.push(mk('0'));
+  }
+  return out;
+}
 // ---- 対局メンバー（可変長メンバー対応） ----
 // 各試合の参加メンバー（playerNamesへのindex配列）を返す。
 // 旧データ互換: members配列が無い旧ラウンドは「先頭numPlayers人が参加」とみなす
@@ -12767,7 +12858,8 @@ function roundRowHtml(r, idx, onclickJs, s, forImage = false, compact = false, f
   const rkGrp = !compact && rkSrc.length === mem.length && rkSrc.every(v => v != null && v !== '') ? rankGroups(rkSrc.map(Number)) : null;
   // トビ賞（もらった人に「トビ賞+10」・飛んだ人に「飛び−10」）。文字なので画像にも出す
   const tobiMk = {};
-  if (!compact && hasPts) {
+  const isSc = r.sc != null;
+  if (!compact && hasPts && !isSc) {
     const tv = Number(s.tobiPts), fmt = x => (Math.round(x * 10) / 10).toString();
     tobiFlows(pts, r.tobi, s).forEach(f => { tobiMk[f.from] = (tobiMk[f.from] || '') + `<span class="tobi-mk m">飛び−${fmt(tv)}</span>`; f.to.forEach(j => { tobiMk[j] = (tobiMk[j] || '') + `<span class="tobi-mk">トビ賞+${fmt(tv / f.to.length)}</span>`; }); });
   }
@@ -12779,7 +12871,7 @@ function roundRowHtml(r, idx, onclickJs, s, forImage = false, compact = false, f
     const st = sc > 0 ? 'color:#1a237e;font-weight:700' : sc < 0 ? 'color:#c62828;font-weight:700' : 'font-weight:700';
     const rk = rkGrp && rkGrp[k] ? rkGrp[k].start + 1 : null;
     const tag = rk ? `<span class="rk-tag ${rkCls(rk, mem.length)}">${rk}</span>` : '';
-    const hasRaw = !compact && r.points && r.points[k] != null;
+    const hasRaw = !compact && !isSc && r.points && r.points[k] != null; // スコアで入れた試合の点数はウマ・オカから戻した値なので出さない
     const raw = (hasRaw || tag)
       ? `<div class="rk-line${hasRaw && r.points[k].toLocaleString().length >= 7 ? ' lng' : ''}" style="font-size:9px;color:#c0c4cc;font-weight:400;margin-top:1px">${tag}${hasRaw ? `<span>${r.points[k].toLocaleString()}</span>` : ''}</div>`
       : '';
@@ -12801,7 +12893,8 @@ function roundRowHtml(r, idx, onclickJs, s, forImage = false, compact = false, f
   const histOn = !forImage && from && from.hist;
   const markTag = (t, cls) => `<div class="rno-mk ${cls}">${t}</div>`; // 札は押せない（行のどこを押しても同じシート。2026-10-09）
   const editedMark = ((!compact && r.edited) ? (histOn ? markTag('修正', 'ed') : '<div style="font-size:9px;color:#c0c4cc;margin-top:1px">修正</div>') : '')
-    + (from && from.restored ? markTag('復元', 'rs') : ''); // 札は「削除」と同じ2文字（修正・復元）
+    + (from && from.restored ? markTag('復元', 'rs') : '') // 札は「削除」と同じ2文字（修正・復元）
+    + (!compact && isSc ? '<div class="rno-sc">スコア</div>' : ''); // スコアで入れた試合
   // 送信キューに残っている試合（電波待ち）。画像には出さない
   const pendMark = (!forImage && isPendingRound(r)) ? '<div class="pend-mark">未送信</div>' : '';
   // 試合番号は個人成績の項目列と同じ体裁（.sticky-col: 12px・600・左詰め・標準色）
@@ -13834,6 +13927,7 @@ function undeleteRound(where, delOp, pos, no) {
 }
 function closeConfirmModal() {
   document.getElementById('confirm-modal').classList.remove('open');
+  const c = document.getElementById('confirm-modal-cancel'); if (c) { c.textContent = 'キャンセル'; c.onclick = closeConfirmModal; } // ウマ・オカの確認で変えた分を戻す
 }
 function deleteRound(idx, where = 'game') {
   const g = roundWhereGame(where);
@@ -13872,6 +13966,8 @@ let sheetChips = {};    // memberIndex → チップ差（チップ記録が有�
 let sheetYaki = {};     // memberIndex → 焼き鳥フラグ
 let sheetChombo = {};   // memberIndex → チョンボフラグ
 let sheetTobi = {};     // 飛んだ人のmemberIndex → 飛ばした人のmemberIndex（トビ賞を「飛ばした人」がもらうとき）
+let sheetMode = 'pt'; // 点数入力の「点数｜スコア」（スコア＝ウマ・オカ込みの pts を直接入れる。2026-12-02）
+let scCandCache = [];
 let sheetTab = 'pts';   // 点数入力の「点数｜チップ」（チップありのときだけ切り替えを出す）
 // 新規入力のデフォルト参加者: 直前の試合のメンバー、なければ先頭からnumPlayers人
 function defaultParticipants(ctx) {
@@ -13934,12 +14030,14 @@ function openSheetCtx(ctx, idx) {
   sheetChombo = {};
   sheetTobi = {};
   sheetTab = 'pts';
+  sheetMode = 'pt';
   if (isEdit) {
     const r = ctx.rounds[idx];
     const memE = roundMembers(r, s);
+    const scE = scOf(r, s); if (scE) sheetMode = 'sc'; // スコアで入れた試合はスコアで直す
     if (r.tobi) memE.forEach((m, k) => { const h = Number(r.tobi[k]); if (h >= 0 && memE[h] != null) sheetTobi[m] = memE[h]; });
     roundMembers(r, s).forEach((m, k) => {
-      sheetPrefill[m] = r.points[k] / 100;
+      sheetPrefill[m] = scE ? scE[k] : r.points[k] / 100;
       if (r.chips && r.chips[k]) sheetChips[m] = r.chips[k];
       if (r.yakitori && r.yakitori[k]) sheetYaki[m] = true;
       if (r.chombo && r.chombo[k]) sheetChombo[m] = true;
@@ -14056,7 +14154,11 @@ function renderSheetInputs() {
   sheetOrder = sheetSelected.slice();
   const withChips = !!s.bonusEnabled; // チップは点数入力で、試合が終わったときの枚数を入れる（2026-11-11〜。−／＋か直接入力）
   const withYaki = !!s.yakitori;
-  const withChombo = !!s.chombo;
+  if (sheetMode === 'sc' && !scAllowed(s)) sheetMode = 'pt';
+  const scM = sheetMode === 'sc';
+  const withChombo = !!s.chombo && !scM; // スコアで入れるときは罰符も込みのスコアなのでチョンボは出さない
+  const modeSeg = scAllowed(s) ? `<div class="seg sm sheet-mode" role="tablist" aria-label="入れ方">${[['pt', '点数'], ['sc', 'スコア']].map(([k, l]) =>
+    `<button type="button" role="tab" class="${sheetMode === k ? 'on' : ''}" aria-selected="${sheetMode === k}" onclick="setSheetMode('${k}')">${l}</button>`).join('')}</div>${scM ? '<div class="sheet-mode-note">ウマ・オカ込みのスコア（pts）を入れます。昔の結果をあとから入れるときに</div>' : ''}` : '';
   // 列順は左から 焼き鳥｜チョンボ｜チップ｜点数（すべて固定幅・右詰。名前が残り幅を使う）
   // オプションが1つでも有効なら文字の列見出しを1行入れる（見出しは文字、ボタンは絵文字のまま）
   const colLabel = 'font-size:11px;letter-spacing:-.5px;color:#5F6E6B;font-weight:600;text-align:center;flex-shrink:0;white-space:nowrap';
@@ -14068,21 +14170,25 @@ function renderSheetInputs() {
         <label></label>
         ${withYaki ? `<div style="width:42px;${colLabel}">焼き鳥</div>` : ''}
         ${withChombo ? `<div style="width:42px;${colLabel}">チョンボ</div>` : ''}
-        <div style="width:104px;${colLabel}">点数</div>
+        <div style="width:104px;${colLabel}">${scM ? 'スコア' : '点数'}</div>
       </div>`
     : '';
-  inputs.innerHTML = tabs + header + sheetOrder.map((m, k) => {
+  inputs.innerHTML = modeSeg + tabs + header + sheetOrder.map((m, k) => {
     // チップは「現在のチップ数」のみ入力。直前までの持ちチップ（自動参照）を初期値にする
     const cur = withChips ? chipBaseline(m) + (sheetChips[m] != null ? Number(sheetChips[m]) || 0 : 0) : 0;
     return `<div class="sheet-row">
       <label>${teamDotHtml(s, m)}${esc(s.playerNames[m])}</label>
       ${withYaki ? `<button type="button" class="yaki-btn${sheetYaki[m] ? ' on' : ''}" id="yi-${k}" onclick="toggleSheetYaki(${k})" aria-label="焼き鳥" aria-pressed="${!!sheetYaki[m]}">${ico('yakitori', 22)}</button>` : ''}
       ${withChombo ? `<button type="button" class="yaki-btn chombo${sheetChombo[m] ? ' on' : ''}" id="pi-${k}" onclick="toggleSheetChombo(${k})" aria-label="チョンボ" aria-pressed="${!!sheetChombo[m]}">${ico('chombo', 22)}</button>` : ''}
-      <div class="pt-input">
+      ${scM ? `<div class="pt-input sc">
+        <input type="number" id="si-${k}" placeholder="0.0" step="0.1" inputmode="decimal" oninput="updateTotal()" aria-label="${esc(s.playerNames[m])}のスコア"
+          value="${sheetPrefill[m] != null ? sheetPrefill[m] : ''}">
+        <span class="pt-suffix">pts</span>
+      </div>` : `<div class="pt-input">
         <input type="number" id="si-${k}" placeholder="${s.startPoints / 100}" step="1" onkeydown="blockNonInt(event)" oninput="updateTotal()"
           value="${sheetPrefill[m] != null ? sheetPrefill[m] : ''}">
         <span class="pt-suffix">00</span>
-      </div>${withChips ? `
+      </div>`}${withChips ? `
       <span class="cr-diff" id="cd-${k}"></span>
       <div class="chip-step">
         <button type="button" class="cs-b" onclick="stepChip(${k}, -1)" aria-label="${esc(s.playerNames[m])}のチップを1枚減らす">−</button>
@@ -14092,6 +14198,7 @@ function renderSheetInputs() {
     </div>`;
   }).join('');
   if (tobiOn(s)) inputs.insertAdjacentHTML('beforeend', '<div id="tobi-pick" class="tobi-pick" hidden></div>');
+  if (scM) inputs.insertAdjacentHTML('beforeend', '<div id="sc-fit" class="sc-fit" hidden></div>');
   if (withChips) sheetOrder.forEach((_, k) => showChipDiff(k));
   setSheetTab(withChips ? sheetTab : 'pts');
   updateTotal();
@@ -14171,6 +14278,7 @@ function updateTotal() {
   const s = sheetCtx.settings;
   const n = s.numPlayers;
   if (sheetOrder.length !== n) return; // メンバー未確定時は何もしない
+  if (sheetMode === 'sc') return updateTotalSc();
   const expected = s.startPoints * n;
   const values = Array.from({length: n}, (_, i) => {
     const el = document.getElementById('si-' + i);
@@ -14193,6 +14301,10 @@ function updateTotal() {
     el.textContent = `入力合計: ${filled.toLocaleString()}`;
     el.className = 'total-check ng';
   }
+  sheetTail(pointsOk, values);
+}
+function sheetTail(pointsOk, values) {
+  const s = sheetCtx.settings, btn = document.getElementById('confirm-btn');
   // チップの整合性チェック: チップは参加者間でやり取りするだけなので、合計枚数は変わらないはず。
   // 合計が合わない入力は完了をブロックする（空欄は変化なし=基準値のまま扱い）
   const chipEl = document.getElementById('chip-check');
@@ -14250,6 +14362,63 @@ function renderTobiPick(values) {
     }).join('')}</div>`;
   }).join('') + `<div class="tp-n">飛んだ人から、選んだ人へ ${tv}pts が動きます</div>`;
 }
+// ---- スコアで入れる（2026-12-02 ユーザーの指定）
+function setSheetMode(m) {
+  if (sheetMode === m) return;
+  sheetMode = m; sheetPrefill = {}; // 点数とスコアは数字の意味が違うので、入れかけの値は消す
+  renderSheetInputs();
+}
+function sheetScValues() { return sheetOrder.map((_, i) => { const el = document.getElementById('si-' + i); return !el || el.value === '' || !Number.isFinite(Number(el.value)) ? null : Math.round(Number(el.value) * 10) / 10; }); }
+// 全員の合計が0か、今のウマ・オカで成り立つか。成り立たなければ候補（もしかしてこのウマ・オカ？）と「気にしない」（ウマなし・オカなしで計算）を出す
+function updateTotalSc() {
+  const s = sheetCtx.settings, n = s.numPlayers, values = sheetScValues();
+  const empty = values.filter(v => v == null).length, sum = Math.round(values.reduce((a, v) => a + (v || 0), 0) * 10) / 10;
+  document.getElementById('auto-btn').disabled = empty !== 1;
+  const el = document.getElementById('total-check');
+  let ok = false;
+  if (empty === n) { el.textContent = 'スコアを入力してください（全員の合計が0）'; el.className = 'total-check ng'; }
+  else if (!empty && Math.abs(sum) < 0.05) { el.textContent = 'スコアの合計: 0'; el.className = 'total-check ok'; ok = true; }
+  else { el.textContent = `スコアの合計: ${sum > 0 ? '+' : ''}${sum.toFixed(1)}（全員で0になるように）`; el.className = 'total-check ng'; }
+  const box = document.getElementById('sc-fit');
+  let fit = true;
+  if (box) {
+    if (!ok) { box.hidden = true; box.innerHTML = ''; }
+    else {
+      const list = gameScList(sheetCtx.game, s, editingIndex).concat([values]);
+      fit = list.every(sc => scFits(sc, s));
+      if (fit) { box.hidden = false; box.className = 'sc-fit ok'; box.innerHTML = `<div class="scf-h">ウマ・オカは「${esc(scRuleLabel(s))}」で計算します</div>`; }
+      else {
+        scCandCache = scRuleCands(list, s).filter(t => !scNoUmaOka(t)).slice(0, 4);
+        box.hidden = false; box.className = 'sc-fit ng';
+        box.innerHTML = `<div class="scf-h">今のウマ・オカ（${esc(scRuleLabel(s))}）では、このスコアになりません</div>
+          ${scCandCache.length ? `<div class="scf-s">もしかして、このウマ・オカ？</div><div class="scf-chips">${scCandCache.map((t, i) => `<button type="button" class="scf-c" onclick="applyScRule(${i})">${esc(scRuleLabel(t))}</button>`).join('')}</div>` : ''}
+          <button type="button" class="scf-none" onclick="applyScRule(-1)">ウマ・オカを気にしない<small>ひとまずウマなし・オカなしで計算します。対局の終わりに、成り立つウマ・オカがあれば聞きます</small></button>`;
+      }
+    }
+  }
+  sheetTail(ok && fit, values.map(() => null)); // スコアのときはトビ賞が無い（選べない）
+}
+// 候補（i）か、気にしない（-1＝ウマなし・オカなし）をゲームの設定にする。送るのは設定の変更と同じ op
+function applyScRule(i) {
+  const ctx = sheetCtx, s = ctx.settings, g = ctx.game || {};
+  let t;
+  if (i < 0) { t = { ...s, uma: new Array(Number(s.numPlayers) || 4).fill(0), returnPoints: Number(s.startPoints) }; delete t.umaCond; }
+  else t = scCandCache[i];
+  if (!t) return;
+  const memberMap = {}; (s.playerNames || []).forEach((_, k) => { memberMap[k] = k; });
+  enqueueOp({ id: newOpId(), sid: ctx.sid, at: new Date().toISOString(), kind: 'settings', baseFp: fpOf({ name: g.name, settings: s }), name: g.name, settings: t, memberMap,
+    changes: [`ウマ・オカ: ${scRuleLabel(t)}（スコアの入力から）`] });
+  ctx.settings = t;
+  showToast(`ウマ・オカを「${scRuleLabel(t)}」にしました`);
+  updateTotal();
+}
+// 設定の編集で、スコアで入れた試合と合わない設定にしようとしたら止める（文言を返す。問題なければ ''）
+function scSettingsBad(g, settings) {
+  const list = gameScList(g, settings);
+  if (!list.length) return '';
+  if (!scAllowed(settings)) return 'スコアで入れた試合があるので、順位の点数で変わるウマ・トビ賞は選べません';
+  return list.every(sc => scFits(sc, settings)) ? '' : 'スコアで入れた試合と合わないので、このウマ・オカにはできません';
+}
 function setSheetTobi(k, j) {
   sheetTobi[sheetOrder[k]] = sheetOrder[j];
   updateTotal();
@@ -14258,6 +14427,12 @@ function autoFill() {
   const n = sheetCtx.settings.numPlayers;
   // 対局メンバーが揃うまで入力欄自体が無い（未選択で開く仕様）。ボタンはdisabledだが念のため弾く
   if (sheetOrder.length !== n) return;
+  if (sheetMode === 'sc') {
+    const v = sheetScValues(), e = v.indexOf(null);
+    if (e < 0 || v.filter(x => x == null).length !== 1) return;
+    document.getElementById('si-' + e).value = (Math.round(-v.reduce((a, x) => a + (x || 0), 0) * 10) / 10).toFixed(1);
+    updateTotal(); return;
+  }
   const expected = sheetCtx.settings.startPoints * n;
   let filledSum = 0, emptyIdx = -1;
   for (let i = 0; i < n; i++) {
@@ -14281,7 +14456,11 @@ function submitRound() {
       if (ti >= 0) seen.add(ti);
     }
   }
-  const points = Array.from({length: n}, (_, i) => (Number(document.getElementById('si-'+i).value) || 0) * 100);
+  const scIn = sheetMode === 'sc' && scAllowed(ctx.settings) ? sheetScValues() : null; // スコアで入れた試合: スコアを正として持ち、点数は今のウマ・オカで戻す
+  if (scIn && scIn.some(v => v == null)) { showToast('スコアを入力してください'); return; }
+  if (scIn && Math.abs(scIn.reduce((x, v) => x + v, 0)) >= 0.05) { showToast('スコアの合計が0になるように入れてください'); return; }
+  if (scIn && !gameScList(ctx.game, ctx.settings, editingIndex).concat([scIn]).every(sc => scFits(sc, ctx.settings))) { showToast('今のウマ・オカでは、このスコアになりません。候補を選ぶか「気にしない」を押してください', 5000); return; }
+  const points = scIn ? scPoints(scIn, ctx.settings) : Array.from({length: n}, (_, i) => (Number(document.getElementById('si-'+i).value) || 0) * 100);
   const members = sheetOrder.slice(); // この試合の参加メンバー（playerNamesへのindex）
   const now = new Date().toISOString();
   const extras = {}; // チップ差・焼き鳥・チョンボ（有効なグループのみ保存）
@@ -14296,7 +14475,7 @@ function submitRound() {
   if (ctx.settings.yakitori) {
     extras.yakitori = sheetOrder.map(m => sheetYaki[m] ? 1 : 0);
   }
-  if (ctx.settings.chombo) {
+  if (ctx.settings.chombo && !scIn) {
     extras.chombo = sheetOrder.map(m => sheetChombo[m] ? 1 : 0);
   }
   // トビ賞を飛ばした人がもらうとき: 飛んだ人の席 → 飛ばした人の席（-1＝飛んでいない）
@@ -14329,6 +14508,7 @@ function submitRound() {
     showToast(`1つのゲームに記録できるのは${MAX_ROUNDS}試合までです`); return;
   }
   const round = { points, members, ...extras };
+  if (scIn) round.sc = scIn;
   if (!isEdit) round.at = now;
   const op = { id: newOpId(), sid: ctx.sid, at: now, kind: isEdit ? 'edit' : 'add', round,
     names: ctx.settings.playerNames.slice() }; // 入力したときのメンバー表（途中でメンバーが変わっても追えるように）
@@ -14759,6 +14939,7 @@ async function saveGameEdit() {
     return;
   }
   const next = { name, settings };
+  { const bad = scSettingsBad(activeGame, settings); if (bad) { showToast(bad, 5000); return; } }
   if (fpOf(base) === fpOf(next)) { closeFormModal(); showToast('変更はありませんでした'); return; }
   const changes = describeSettingsChanges(base, next, editMembersState);
   closeFormModal();

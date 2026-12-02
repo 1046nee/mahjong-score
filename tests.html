@@ -171,12 +171,43 @@ function buildCases(w) {
       const { chips, yaki } = w.chipTotals(g);
       return arrEq(chips, [2, 0, 0, -2]) && arrEq(yaki, [0, 0, 0, 2]);
     }],
+    // ---- スコアで入れた試合（2026-12-02）: スコアから点数を戻す・成り立つか・候補・設定の変更 ----
+    ...scCases(w),
     // ---- 送信キュー（applyOp）: 点数が消えない・二重にならない・他の人の入力を上書きしない ----
     ...opCases(w),
     // ---- 対戦成績（h2hAdd）: 同じ試合に出た2人の勝ち負け・着順・スコア差 ----
     ...h2hCases(w),
     // ---- 仲間ページ: URLの取り出し・名前の自動結びつけ・通算 ----
     ...circleCases(w),
+  ];
+}
+
+function scCases(w) {
+  const S = (ret, uma) => ({ numPlayers: 4, playerNames: ['A', 'B', 'C', 'D'], startPoints: 25000, returnPoints: ret, uma });
+  const sc = [45, 8, -15, -38];
+  return [
+    ['scPoints/scFits: 30000点返し・ウマ10-20なら 35000/28000/25000/12000 に戻り成り立つ。ウマ10-30は順位が入れ替わるので成り立たない', () =>
+      arrEq(w.scPoints(sc, S(30000, [20, 10, -10, -20])), [35000, 28000, 25000, 12000]) && w.scFits(sc, S(30000, [20, 10, -10, -20])) && !w.scFits(sc, S(30000, [30, 10, -10, -30]))],
+    ['scRuleCands: オカありウマなしで成り立てば、成り立つウマを大きい順（10-30は外れ、10-20が先頭）', () => {
+      const c = w.scRuleCands([sc], S(30000, [30, 10, -10, -30]));
+      return c.length > 0 && c[0].returnPoints === 30000 && arrEq(c[0].uma, [20, 10, -10, -20]);
+    }],
+    ['scRuleCands: 三麻はウマなし・オカなしだけ', () => {
+      const c = w.scRuleCands([[20, -5, -15]], { numPlayers: 3, startPoints: 35000, returnPoints: 40000, uma: [10, 0, -10] });
+      return c.length === 1 && c[0].returnPoints === 35000 && arrEq(c[0].uma, [0, 0, 0]);
+    }],
+    ['roundScores: スコアで入れた試合は入れたスコアのまま（チョンボ・設定で変わらない）', () =>
+      arrEq(w.roundScores({ sc, points: [70000, 33000, 10000, -13000], chombo: [1, 0, 0, 0] }, { ...S(25000, [0, 0, 0, 0]), chombo: true, chomboPenalty: 20 }), sc)],
+    ['scAllowed: 順位の点数で変わるウマ・トビ賞のときはスコアで入れられない', () =>
+      w.scAllowed(S(30000, [20, 10, -10, -20])) && !w.scAllowed({ ...S(30000, [20, 10, -10, -20]), tobi: true, tobiPts: 10 })],
+    ['applyOp settings: スコアの試合と合わないウマ・オカへの変更は反映しない／合えば点数を戻し直す', () => {
+      const st = S(30000, [20, 10, -10, -20]);
+      const g = { name: 'x', settings: st, rounds: [{ id: 'r1', members: [0, 1, 2, 3], sc, points: [35000, 28000, 25000, 12000], scores: sc }], log: [] };
+      const mm = { 0: 0, 1: 1, 2: 2, 3: 3 }, base = w.fpOf({ name: 'x', settings: st });
+      const bad = w.applyOp(g, { id: 'o1', kind: 'settings', baseFp: base, name: 'x', settings: S(30000, [30, 10, -10, -30]), memberMap: mm });
+      const ok = w.applyOp(g, { id: 'o2', kind: 'settings', baseFp: base, name: 'x', settings: S(30000, [10, 5, -5, -10]), memberMap: mm });
+      return bad.status === 'conflict' && ok.status === 'apply' && arrEq(ok.game.rounds[0].points, [45000, 33000, 20000, 2000]) && arrEq(ok.game.rounds[0].scores, sc);
+    }],
   ];
 }
 
