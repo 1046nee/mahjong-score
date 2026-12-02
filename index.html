@@ -800,7 +800,7 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .sm-sw { display: inline-flex; padding: 2px; border-radius: 8px; background: #EEF2F1; }
 .sm-sw button { border: 0; background: none; padding: 2px 8px; border-radius: 6px; font: inherit; font-size: 11px; font-weight: 700; color: #6B7A77; letter-spacing: 0; cursor: pointer; }
 .sm-sw button.on { background: #fff; color: #1F2A28; box-shadow: 0 1px 2px rgba(16,40,36,.12); }
-.pt-input.sc { width: 112px; padding-right: 8px; } .pt-input.sc input { padding: 10px 4px 10px 8px; -moz-appearance: textfield; } .pt-input.sc input::-webkit-outer-spin-button, .pt-input.sc input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } .pt-input.sc .pt-suffix { font-size: 12px; } /* -123.4 まで欠けずに入るよう、上下の矢印を消して少し広く */
+.pt-input.sc { width: 112px; padding-right: 8px; } .pt-input.sc input { padding: 0 4px 0 8px; -moz-appearance: textfield; } .pt-input.sc input::-webkit-outer-spin-button, .pt-input.sc input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } .pt-input.sc .pt-suffix { font-size: 12px; } /* -123.4 まで欠けずに入るよう、上下の矢印を消して少し広く */
 .sc-fit { margin: 8px 0 0; padding: 7px 10px; border-radius: 10px; font-size: 11.5px; line-height: 1.5; color: #5F6E6B; background: #F4F7F6; }
 .sc-fit.ng { background: #FBF6F1; }
 .scf-h { font-weight: 700; color: #8A4B1E; }
@@ -1093,8 +1093,8 @@ button.mr-row { cursor: pointer; }
 .sheet-row input { flex: 1; border: 1.5px solid #ddd; border-radius: 8px; padding: 10px; font-size: 16px; text-align: right; outline: none; }
 .sheet-row input:focus { border-color: var(--pc); }
 /* 点数入力: 下2桁（00）は固定表示し、百の位以上だけ入力する */
-.pt-input { flex: none; width: 104px; display: flex; align-items: center; border: 1.5px solid #ddd; border-radius: 8px; padding-right: 10px; transition: border-color 0.2s; background: #fff; }
-.pt-input input { flex: 1; border: none; outline: none; padding: 10px; font-size: 16px; text-align: right; min-width: 0; background: transparent; }
+.pt-input { flex: none; width: 104px; height: 42px; box-sizing: border-box; display: flex; align-items: center; border: 1.5px solid #ddd; border-radius: 8px; padding-right: 10px; transition: border-color 0.2s; background: #fff; }
+.pt-input input { flex: 1; align-self: stretch; border: none; outline: none; padding: 0 10px; font-size: 16px; text-align: right; min-width: 0; background: transparent; }
 .pt-input .pt-suffix { color: #aaa; font-size: 16px; font-weight: 600; margin-left: 1px; }
 .pt-input:focus-within { border-color: var(--pc); }
 .sheet.sanma .pt-input:focus-within { border-color: #4261AA; }
@@ -1410,6 +1410,9 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .auto-btn.sub { background: #fff; color: var(--pc); border-color: var(--pc); font-size: 14px; padding: 11px; }
 .sanma .auto-btn.sub, .sanma-mode .auto-btn.sub { color: #4261AA; border-color: #4261AA; }
 .total-check { text-align: center; font-size: 13px; margin-bottom: 16px; padding: 8px; border-radius: 8px; font-weight: 600; }
+/* 点数のチェックとチップのチェックは横1行（2026-12-02 ユーザーの指定）。入らなければ折り返す */
+.chk-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.chk-row .total-check { flex: 1 1 auto; margin-bottom: 0; white-space: nowrap; }
 .total-check.ok { background: #e8f5e9; color: #2e7d32; }
 /* 合っているときのチェックの印（文字の✓は端末で字形が違うので mask で描く。色は文字色） */
 .total-check.ok::before { content: ''; display: inline-block; width: 14px; height: 14px; margin: 0 5px -2px 0; background: currentColor;
@@ -4736,8 +4739,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="sheet-inputs" id="sheet-inputs"></div>
     <button class="auto-btn" id="auto-btn" onclick="autoFill()" disabled>残り1人を自動入力</button>
-    <div class="total-check ng" id="chip-check" style="display:none;margin-bottom:8px"></div>
-    <div class="total-check ng" id="total-check">点数を入力してください</div>
+    <div class="chk-row"><div class="total-check ng" id="total-check">点数を入力してください</div><div class="total-check ng" id="chip-check" style="display:none"></div></div>
     <button class="confirm-btn" id="confirm-btn" onclick="submitRound()" disabled>入力完了</button>
     <button class="modal-cancel" id="sheet-cancel" style="width:100%;margin-top:8px" onclick="closeSheet()">キャンセル</button>
   </div>
@@ -11525,7 +11527,7 @@ function renderGEach(p) {
   const names = gEachNames(p);
   if (!names.length) { box.innerHTML = '<div class="chips-hint">メンバーを入れると、ここで1人ずつ選べます。</div>'; return; }
   box.innerHTML = `<div class="chips-hint" style="margin:4px 0 2px">2人の間では、低いほうのGで計算します。</div>
-    <div class="ge-row ge-h${withChip ? '' : ' nc'}"><span></span><span>スコア 1ptsあたり</span>${withChip ? '<span>チップ 1枚あたり</span>' : ''}</div>` + names.map((nm, i) => {
+    <div class="ge-row ge-h${withChip ? '' : ' nc'}"><span></span><span>スコア 1ptあたり</span>${withChip ? '<span>チップ 1枚あたり</span>' : ''}</div>` + names.map((nm, i) => {
       const v = st[nm] || (st[nm] = { r: r0, c: c0 });
       return `<div class="ge-row${withChip ? '' : ' nc'}"><span class="ge-nm">${esc(nm)}</span>${gEachSelHtml(p, i, 'r', v.r, G_RATE_OPTS)}${withChip ? gEachSelHtml(p, i, 'c', v.c, G_CHIP_OPTS) : ''}</div>`;
     }).join('');
@@ -14464,10 +14466,10 @@ function sheetTail(pointsOk, values) {
     if (dot) dot.hidden = chipsOk;
     chipEl.style.display = 'block';
     if (chipsOk) {
-      chipEl.textContent = `チップ合計: ${entered.toLocaleString()}枚`;
+      chipEl.textContent = `チップ ${entered.toLocaleString()}枚`;
       chipEl.className = 'total-check ok';
     } else {
-      chipEl.textContent = `チップ合計: ${entered.toLocaleString()}枚 — 参加者の合計が${expectedChips.toLocaleString()}枚になるよう入力してください`;
+      chipEl.textContent = `チップ ${entered.toLocaleString()}/${expectedChips.toLocaleString()}枚`;
       chipEl.className = 'total-check ng';
     }
   } else {
@@ -14518,9 +14520,9 @@ function updateTotalSc() {
   document.getElementById('auto-btn').disabled = empty !== 1;
   const el = document.getElementById('total-check');
   let ok = false;
-  if (empty === n) { el.textContent = 'スコアを入力してください（全員の合計が0）'; el.className = 'total-check ng'; }
+  if (empty === n) { el.textContent = 'スコアを入力してください'; el.className = 'total-check ng'; }
   else if (!empty && Math.abs(sum) < 0.05) { el.textContent = 'スコアの合計: 0'; el.className = 'total-check ok'; ok = true; }
-  else { el.textContent = `スコアの合計: ${sum > 0 ? '+' : ''}${sum.toFixed(1)}（全員で0になるように）`; el.className = 'total-check ng'; }
+  else { el.textContent = `スコアの合計: ${sum > 0 ? '+' : ''}${sum.toFixed(1)}（0にする）`; el.className = 'total-check ng'; }
   const box = document.getElementById('sc-fit');
   let fit = true;
   if (box) {
