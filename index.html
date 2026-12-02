@@ -785,8 +785,21 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .gb-ln small { margin-left: 6px; font-size: 11px; font-weight: 800; }
 .gb-pc { font-size: 16px; font-weight: 900; text-align: right; white-space: nowrap; } .gb-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 1px; }
 .gb-fm, .gb-note { margin-top: 8px; font-size: 11px; font-weight: 700; color: #6B7A77; }
-.gb-ls { padding: 12px 0 10px; border-top: 2px solid #E2A9B1; } /* マイナスの人ごとに上下を線ではっきり区切る（2026-12-02 ユーザーの指定） */
-.gb-m .gb-h + .gb-ls { margin-top: 4px; } .gb-m .gb-note { margin-top: 0; padding-top: 8px; border-top: 2px solid #E2A9B1; }
+/* ② マイナスの人ごと: 見出しの帯に色（左に赤の太線）、中の行は左の点線でつなぐ（2026-12-02 ユーザーの指定） */
+.gb-ls { padding: 0; margin-top: 12px; }
+.gb-m .gb-lh { padding: 6px 10px 6px 8px; border-radius: 8px; border-left: 4px solid #C92F42; background: #F6D3D8; }
+.gb-ls > .gb-thin, .gb-ls > .gb-pr { margin-left: 10px; padding-left: 10px; border-left: 2px dotted #E2A9B1; }
+.gb-ls > .gb-thin { margin-top: 0; padding-top: 8px; height: 5px; box-sizing: content-box; background: none; }
+.gb-ls > .gb-thin i { border-radius: 2px; }
+.gb-m .gb-note { margin-top: 10px; }
+/* スコアとチップは見た目で分ける: タブと帯の色（スコア＝主色・チップ＝琥珀）。①②③の番号の色もそろえる */
+.gb-tabs { display: flex; gap: 6px; margin: 2px 0 10px; }
+.gb-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border: 1.5px solid #DDE4E2; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; font-weight: 800; color: #6B7A77; cursor: pointer; }
+.gb-tabs button.on.k-sc { background: var(--pc); border-color: var(--pc); color: #fff; } .gb-tabs button.on.k-ch { background: #9A6B12; border-color: #9A6B12; color: #fff; }
+.gb-tabs button small { font-size: 11px; font-weight: 700; opacity: .8; }
+.gb-ban { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; color: #fff; }
+.gb-ban.k-sc { background: var(--pc); } .gb-ban.k-ch { background: #9A6B12; } .gb-ban small { margin-left: auto; font-size: 11px; font-weight: 700; opacity: .85; }
+.gb-pane.k-ch .gb-n { background: #9A6B12; } .gb-pane[hidden] { display: none !important; } /* .sc は設定の履歴の行のクラスなので k- を付ける */
 .gb-lh { display: flex; align-items: center; gap: 8px; }
 .gb-lv { margin-left: auto; font-size: 15px; font-weight: 900; }
 .gb-thin { display: flex; gap: 2px; height: 5px; margin: 6px 0 4px; border-radius: 3px; overflow: hidden; }
@@ -11480,7 +11493,7 @@ function gBreakSecHtml(g, kind) {
   const sec1 = `<div class="gb-sec gb-p"><div class="gb-h"><i class="gb-n">1</i><span class="gb-k p">プラスの人</span>受け取る割合</div>
     <div class="gb-pie"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">${arcs}<text x="44" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6B7A77">合計</text><text x="44" y="49" text-anchor="middle" font-size="${f1(P).length > 5 ? 9.5 : 11}" font-weight="900" fill="#1F2A28">${f1(P)}</text><text x="44" y="59" text-anchor="middle" font-size="8" font-weight="800" fill="#6B7A77">${unit}</text></svg>
       <div class="gb-lg">${W.map(i => `<span class="gb-ln">${rt(i)}${nm(i)}<small class="pos">+${f1(vals[i])}${unit}</small></span><span class="gb-pc" style="color:${wink(i)}">${pct(vals[i] / P)}</span>`).join('')}</div></div>
-    <div class="gb-fm">割合 ＝ その${unit} ÷ プラスの合計（${f1(P)}${unit}）</div></div>`;
+    <div class="gb-fm">割合 ＝ その${sc ? 'pts' : '枚数'} ÷ プラスの合計（${f1(P)}${unit}）</div></div>`;
   // ② マイナスの人ごと
   const sec2 = `<div class="gb-sec gb-m"><div class="gb-h"><i class="gb-n">2</i><span class="gb-k m">マイナスの人</span>割合で分けて、G を掛ける</div>${L.map(l => {
     const ps = pairs.filter(x => x.from === l).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to));
@@ -11502,9 +11515,16 @@ function openGBreakdown(id) {
   if (!g || !gEachOn(g.settings)) return;
   const chips = g.settings.bonusEnabled;
   document.getElementById('form-modal-title').textContent = 'G の内訳';
-  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body gb-sheet">${chips ? '<div class="gb-cap">スコア</div>' : ''}${gBreakSecHtml(g, 'sc')}${chips ? `<div class="gb-cap">チップ</div>${gBreakSecHtml(g, 'ch')}` : ''}
+  // チップもあるときは「スコア｜チップ」のタブで1つずつ見せる。いま見ている方は色の帯でもわかる（スコア＝主色・チップ＝琥珀）
+  const ban = k => chips ? `<div class="gb-ban k-${k}">${k === 'sc' ? 'スコア（pts）から出すG' : `${ico('chip', 16)}チップ（枚）から出すG`}<small>${k === 'sc' ? '1ptあたりのG' : '1枚あたりのG'}</small></div>` : '';
+  const tabs = chips ? `<div class="gb-tabs" role="tablist">${[['sc', 'スコア', 'pts'], ['ch', 'チップ', '枚']].map(([k, l, u], i) => `<button type="button" role="tab" class="k-${k}${i ? '' : ' on'}" aria-selected="${!i}" onclick="gbTab('${k}')">${k === 'ch' ? ico('chip', 16) : ''}${l}<small>${u}</small></button>`).join('')}</div>` : '';
+  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body gb-sheet">${tabs}<div class="gb-pane k-sc">${ban('sc')}${gBreakSecHtml(g, 'sc')}</div>${chips ? `<div class="gb-pane k-ch" hidden>${ban('ch')}${gBreakSecHtml(g, 'ch')}</div>` : ''}
     <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
   document.getElementById('form-modal').classList.add('open');
+}
+function gbTab(k) {
+  document.querySelectorAll('.gb-tabs button').forEach(b => { const on = b.classList.contains('k-' + k); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.gb-pane').forEach(p => { p.hidden = !p.classList.contains('k-' + k); });
 }
 function gNum(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString(); }
 function gRateLabel(s) {
