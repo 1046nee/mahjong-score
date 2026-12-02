@@ -768,7 +768,9 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .gb-cap { margin: 4px 0 2px; font-size: 12px; font-weight: 900; color: #6B7A77; letter-spacing: .5px; }
 .gb-sec { padding: 12px; margin-top: 8px; border-radius: 12px; background: #F1F8F5; }
 .gb-sec.gb-p { background: #EEF2FB; } .gb-sec.gb-m { background: #FCF0F1; } .gb-sec.gb-all, .gb-sec.gb-sum { background: #E4F3EC; }
-.gb-rank .score-card { box-shadow: none; } .gb-rank .score-val { font-size: 22px; } .gb-u { font-size: 10px; vertical-align: sub; margin-left: 1px; }
+.gb-rank .score-card { box-shadow: none; } .gb-rank .score-val { font-size: 22px; } .gb-n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--pc); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 900; }
+.gb-hs { margin-left: auto; font-size: 11px; font-weight: 700; color: #6B7A77; }
+.gb-u { font-size: 10px; vertical-align: sub; margin-left: 1px; }
 .gb-sheet .gb-thin { background: rgba(255,255,255,.6); }
 .gb-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
 .gb-k { font-size: 11px; font-weight: 900; border-radius: 99px; padding: 2px 9px; }
@@ -11452,12 +11454,12 @@ function gBreakSecHtml(g, kind) {
   // ① 円グラフ
   let acc = 0; const C = 2 * Math.PI * 32;
   const arcs = W.map(i => { const sh = vals[i] / P, a = `<circle cx="44" cy="44" r="32" fill="none" stroke="${wc(i)}" stroke-width="18" stroke-dasharray="${(sh * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(acc * 360 - 90).toFixed(2)} 44 44)"/>`; acc += sh; return a; }).join('');
-  const sec1 = `<div class="gb-sec gb-p"><div class="gb-h"><span class="gb-k p">プラスの人</span>受け取る割合</div>
+  const sec1 = `<div class="gb-sec gb-p"><div class="gb-h"><i class="gb-n">1</i><span class="gb-k p">プラスの人</span>受け取る割合</div>
     <div class="gb-pie"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">${arcs}<text x="44" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6B7A77">合計</text><text x="44" y="49" text-anchor="middle" font-size="${f1(P).length > 5 ? 9.5 : 11}" font-weight="900" fill="#1F2A28">${f1(P)}</text><text x="44" y="59" text-anchor="middle" font-size="8" font-weight="800" fill="#6B7A77">${unit}</text></svg>
       <div class="gb-lg">${W.map(i => `<span class="gb-ln">${dot(i)}${nm(i)}<small class="pos">+${f1(vals[i])}${unit}</small></span><span class="gb-pc" style="color:${wc(i)}">${pct(vals[i] / P)}</span>`).join('')}</div></div>
     <div class="gb-fm">割合 ＝ その${unit} ÷ プラスの合計（${f1(P)}${unit}）</div></div>`;
   // ② マイナスの人ごと
-  const sec2 = `<div class="gb-sec gb-m"><div class="gb-h"><span class="gb-k m">マイナスの人</span>割合で分けて、G を掛ける</div>${L.map(l => {
+  const sec2 = `<div class="gb-sec gb-m"><div class="gb-h"><i class="gb-n">2</i><span class="gb-k m">マイナスの人</span>割合で分けて、G を掛ける</div>${L.map(l => {
     const ps = pairs.filter(x => x.from === l).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to));
     return `<div class="gb-ls"><div class="gb-lh"><span class="gb-ln">${nm(l)}${gt(rateOf(l))}</span><span class="gb-lv neg">${sg(vals[l])}${unit}</span></div>
       <div class="gb-thin">${ps.map(x => `<i style="width:${(x.share * 100).toFixed(2)}%;background:${wc(x.to)}"></i>`).join('')}</div>
@@ -11465,7 +11467,10 @@ function gBreakSecHtml(g, kind) {
   }).join('')}<div class="gb-note">G は2人の低いほう（<span class="lo">オレンジ</span>＝相手のほうが低い）</div></div>`;
   // ③ 合計
   const all = vals.map((v, i) => i).filter(i => vals[i] !== 0).sort((a, b) => tot[b] - tot[a]);
-  const sec3 = `<div class="gb-sec gb-sum"><div class="gb-h">合計</div>${gbRankHtml(all.map(i => ({ i, v: tot[i], sub: `${sc ? 'スコア' : 'チップ'} ${sg(vals[i])}${unit}`, valHtml: valH(tot[i], 'G', gNum) })), nm)}
+  // ③ ②で出したGを人ごとに足す（もらう人は＋、払う人は−）
+  const parts = i => { const xs = pairs.filter(x => x.to === i).sort((a, b) => L.indexOf(a.from) - L.indexOf(b.from)).map(x => x.g).concat(pairs.filter(x => x.from === i).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to)).map(x => -x.g)).filter(v => v);
+    return xs.length ? xs.map((v, k) => (k ? (v < 0 ? ' − ' : ' ＋ ') : (v < 0 ? '−' : '')) + Math.abs(v).toLocaleString() + 'G').join('') : '0G'; };
+  const sec3 = `<div class="gb-sec gb-sum"><div class="gb-h"><i class="gb-n">3</i>全員のG<small class="gb-hs">②のGを足す</small></div>${gbRankHtml(all.map(i => ({ i, v: tot[i], sub: parts(i), valHtml: valH(tot[i], 'G', gNum) })), nm)}
     <div class="gb-note">G は組ごとに整数に丸めて足しています</div></div>`;
   return sec0 + sec1 + sec2 + sec3;
 }
