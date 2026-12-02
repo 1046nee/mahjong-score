@@ -78,6 +78,15 @@ function buildCases(w) {
     ['applyChombo: マークのみ（罰符0）はスコアに影響しない', () => {
       return arrEq(w.applyChombo([55, 8, -18, -45], [1, 0, 0, 0], { chombo: true, chomboPenalty: 0 }), [55, 8, -18, -45]);
     }],
+    ['applyYakitori: 焼き鳥の人だけ罰符を引く／罰符のキーが無い旧データはマークだけ', () => {
+      return arrEq(w.applyYakitori([55, 8, -18, -45], [0, 1, 0, 1], { yakitori: true, yakitoriPenalty: 10 }), [55, -2, -18, -55])
+        && arrEq(w.applyYakitori([55, 8, -18, -45], [0, 1, 0, 1], { yakitori: true }), [55, 8, -18, -45])
+        && arrEq(w.applyYakitori([55, 8, -18, -45], [0, 1, 0, 1], { yakitori: false, yakitoriPenalty: 10 }), [55, 8, -18, -45]);
+    }],
+    ['roundScores: 焼き鳥とチョンボの罰符を両方引く', () => {
+      const s = { numPlayers: 4, startPoints: 25000, returnPoints: 25000, uma: [0, 0, 0, 0], yakitori: true, yakitoriPenalty: 10, chombo: true, chomboPenalty: 20 };
+      return arrEq(w.roundScores({ points: [40000, 30000, 20000, 10000], yakitori: [0, 0, 1, 1], chombo: [0, 0, 0, 1] }, s), [15, 5, -15, -45]);
+    }],
     ['applyChombo: chombo設定なしの旧データはそのまま', () => {
       return arrEq(w.applyChombo([55, 8, -18, -45], null, {}), [55, 8, -18, -45]);
     }],

@@ -164,6 +164,9 @@
             "yakitori": {
               ".validate": "newData.isBoolean()"
             },
+            "yakitoriPenalty": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+            },
             "chombo": {
               ".validate": "newData.isBoolean()"
             },

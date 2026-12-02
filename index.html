@@ -1383,6 +1383,14 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 /* チェックボックス付きオプション行 */
 .opt-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; font-weight: 600; color: #333; }
 .opt-check input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--pc); }
+/* オプションの1件（3画面で同じ）: 1行目＝チェックと名前・右に値（チェックを外すと見えなくなるだけで高さは変わらない）、2行目＝短い説明 */
+.opt-item { display: flex; align-items: center; gap: 8px; min-height: 34px; margin-top: 8px; }
+#s-opts > .opt-item:first-child, #e-opts > .opt-item:first-child { margin-top: 0; }
+.opt-item .opt-check { flex: 1; min-width: 0; white-space: nowrap; }
+.opt-side { display: inline-flex; align-items: center; gap: 3px; flex: none; font-size: 13px; font-weight: 700; color: #4F5C5A; white-space: nowrap; }
+.opt-num { width: 58px !important; height: 34px; padding: 0 8px !important; text-align: right; font-size: 15px !important; font-weight: 700; }
+.opt-hint { margin: 1px 0 0 26px; font-size: 11px; color: #6B7A77; line-height: 1.5; }
+.opt-fields { margin: 8px 0 0 26px; }
 /* まとめ画像のセット選び（2026-11-04） */
 .cp-list { display: flex; flex-direction: column; border-top: 1px solid #E6ECEA; }
 .cp-row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid #E6ECEA; cursor: pointer; }
@@ -4470,45 +4478,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button type="button" class="card-collapse" id="setup-options-toggle" onclick="toggleSetupOptions()" aria-label="表示切替">▸</button>
       </div>
       <div id="setup-options-body" style="display:none;margin-top:12px">
-      <label class="opt-check" style="margin-top:2px">
-        <input type="checkbox" id="s-bonus" onchange="onBonusOptChange()"> チップあり<svg class="ico ico-in" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-chip"/></svg>
-      </label>
-      <div class="chips-hint" style="margin:6px 0 0 26px">点数入力の「チップ」で、試合ごとに一人ひとりの枚数を入れます（マイナスも入れられます）。</div>
-      <div id="s-bonus-fields" style="display:none;margin:10px 0 0 26px">
-        <div class="field" style="margin-bottom:0">
-          <label>持ちチップ（枚）</label>
-          <input type="number" id="s-start-chips" value="20">
-        </div>
-      </div>
-      <div id="s-g-opt"></div>
-      <label class="opt-check" style="margin-top:14px">
-        <input type="checkbox" id="s-yakitori"> 焼き鳥あり<svg class="ico ico-in" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-yakitori"/></svg>
-      </label>
-      <div class="chips-hint" style="margin:6px 0 0 26px">1試合で一度もアガれなかった人に<svg class="ico ico-in" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-yakitori"/></svg>のマークがつきます（スコアには影響しません）</div>
-      <label class="opt-check" style="margin-top:14px">
-        <input type="checkbox" id="s-chombo" onchange="onChomboOptChange()"> チョンボあり<svg class="ico ico-in" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-chombo"/></svg>
-      </label>
-      <div class="chips-hint" style="margin:6px 0 0 26px">チョンボした人に<svg class="ico ico-in" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-chombo"/></svg>のマークがつきます。罰符の分だけスコアが下がります</div>
-      <div id="s-chombo-fields" style="display:none;margin:10px 0 0 26px">
-        <div class="field">
-          <label>チョンボ罰符</label>
-          <select id="s-chombo-pen" onchange="onChomboPenChange()">
-            <option value="0">0（マークのみ）</option>
-            <option value="10">−10pts</option>
-            <option value="20" selected>−20pts</option>
-            <option value="30">−30pts</option>
-            <option value="50">−50pts</option>
-            <option value="custom">カスタム</option>
-          </select>
-        </div>
-        <div id="chombo-pen-custom" style="display:none;margin-top:8px">
-          <div class="field">
-            <label>カスタム罰符（pts）</label>
-            <input type="number" id="s-chombo-pen-custom" placeholder="40">
-          </div>
-        </div>
-      </div>
-      <div id="s-tobi-opt"></div>
+      <div id="s-opts"></div>
       </div>
     </div>
   </div>
@@ -9211,7 +9181,7 @@ function describeSettingsChanges(base, next, membersState) {
   const out = [];
   const num = v => (Number(v) || 0).toLocaleString();
   const onoff = v => (v ? 'あり' : 'なし');
-  const penStr = p => (Number(p) > 0 ? `罰符 −${Number(p)}pts` : 'マークのみ');
+  const penStr = p => (Number(p) > 0 ? `−${Number(p)}pts` : 'マークのみ');
   const teamSig = st => (st.teams ? normalizedTeams(st).map(t => ({ name: t.name, members: t.members.map(m => (st.playerNames || [])[m]) })) : []);
   if ((base.name || '') !== (next.name || '')) out.push(`ゲーム名: ${base.name || ''} → ${next.name || ''}`);
   if ((a.playDate || '') !== (b.playDate || '') || (a.playDateEnd || '') !== (b.playDateEnd || '')) out.push(`対局日: ${fmtYmdRange(a)} → ${fmtYmdRange(b)}`);
@@ -9234,6 +9204,7 @@ function describeSettingsChanges(base, next, membersState) {
   if (!!a.bonusEnabled !== !!b.bonusEnabled) out.push(`チップ記録: ${onoff(a.bonusEnabled)} → ${onoff(b.bonusEnabled)}`);
   if (b.bonusEnabled && (Number(a.startChips) || 0) !== (Number(b.startChips) || 0)) out.push(`持ちチップ: ${Number(a.startChips) || 0}枚 → ${Number(b.startChips) || 0}枚`);
   if (!!a.yakitori !== !!b.yakitori) out.push(`焼き鳥: ${onoff(a.yakitori)} → ${onoff(b.yakitori)}`);
+  if (b.yakitori && a.yakitori && (Number(a.yakitoriPenalty) || 0) !== (Number(b.yakitoriPenalty) || 0)) out.push(`焼き鳥: ${penStr(a.yakitoriPenalty)} → ${penStr(b.yakitoriPenalty)}`);
   if (!!a.chombo !== !!b.chombo) out.push(`チョンボ: ${onoff(a.chombo)} → ${onoff(b.chombo)}`);
   else if (b.chombo && (Number(a.chomboPenalty) || 0) !== (Number(b.chomboPenalty) || 0)) out.push(`チョンボ: ${penStr(a.chomboPenalty)} → ${penStr(b.chomboPenalty)}`);
   if (tobiLabel(a) !== tobiLabel(b)) out.push(`トビ賞: ${tobiLabel(a)} → ${tobiLabel(b)}`);
@@ -10429,18 +10400,7 @@ function initSetupForm() {
   document.getElementById('mode-3').classList.remove('active');
   refreshUmaSelect();
   document.getElementById('s-rule-pts').innerHTML = ruleFieldsHtml('s', 25000, 30000);
-  document.getElementById('s-bonus').checked = false;
-  document.getElementById('s-yakitori').checked = false;
-  document.getElementById('s-chombo').checked = false;
-  document.getElementById('s-chombo-pen').value = '20'; // デフォルト: −20pts
-  document.getElementById('s-chombo-pen-custom').value = '';
-  onChomboOptChange(); onChomboPenChange();
-  document.getElementById('s-start-chips').value = '20'; // チップ数の初期値は20
-  onBonusOptChange();
-  const gOpt = document.getElementById('s-g-opt');
-  if (gOpt) gOpt.innerHTML = gOptHtml('s', {});
-  const tOpt = document.getElementById('s-tobi-opt');
-  if (tOpt) tOpt.innerHTML = tobiOptHtml('s', {}, 14);
+  document.getElementById('s-opts').innerHTML = optsHtml('s', {});
   setupTeams = null;
   setMatchType(false);
   renderMembers();
@@ -10661,19 +10621,53 @@ function onUmaSelP(p) {
   const cd = document.getElementById(p + '-uma-cond'); if (cd) cd.hidden = v !== 'cond';
 }
 // ---- 設定の部品: トビ賞 ----
+// ---- オプションの欄（ゲームを作る・設定の編集・マイルールで同じ部品。2026-12-02 文字を減らして3画面をそろえた） ----
+// 1行目＝チェック・名前・アイコン、右に値（チェックを外すと見えなくするだけで場所は残す＝ずれない）。2行目＝短い説明
+const YAKI_PEN_DEF = 10, CHOMBO_PEN_DEF = 20;
+function penNum(v, d) { const k = Math.abs(Number(v)); return Number.isFinite(k) ? Math.min(10000, Math.round(k * 10) / 10) : d; }
+function optRowHtml(p, key, label, icon, on, side, hint) {
+  return `<div class="opt-item"><label class="opt-check"><input type="checkbox" id="${p}-${key}" ${on ? 'checked' : ''} onchange="optToggle('${p}','${key}')"> ${label}${icon ? ico(icon, 18, 'ico-in') : ''}</label>${side ? `<span class="opt-side" id="${p}-${key}-fields" style="visibility:${on ? 'visible' : 'hidden'}">${side}</span>` : ''}</div>
+    <div class="opt-hint">${hint}</div>`;
+}
+function optsHtml(p, s) {
+  s = s || {};
+  const num = (id, v, unit, pre) => `${pre || ''}<input type="number" class="opt-num" id="${p}-${id}" value="${v}" min="0" step="1" inputmode="decimal">${unit}`;
+  const yp = s.yakitori ? penNum(s.yakitoriPenalty, 0) : penNum(s.yakitoriPenalty != null ? s.yakitoriPenalty : YAKI_PEN_DEF, YAKI_PEN_DEF);
+  const cp = penNum(s.chomboPenalty != null ? s.chomboPenalty : CHOMBO_PEN_DEF, CHOMBO_PEN_DEF);
+  return optRowHtml(p, 'bonus', 'チップ', 'chip', !!s.bonusEnabled, num('start-chips', s.startChips != null ? Number(s.startChips) || 0 : 20, '枚', '持ち '), '試合ごとに枚数の増減を記録')
+    + `<div id="${p}-g-opt">${gOptHtml(p, s)}</div>`
+    + optRowHtml(p, 'yakitori', '焼き鳥', 'yakitori', !!s.yakitori, num('yakitori-pen', yp, 'pts', '−'), 'アガれなかった人のスコアから引く')
+    + optRowHtml(p, 'chombo', 'チョンボ', 'chombo', !!s.chombo, num('chombo-pen', cp, 'pts', '−'), 'チョンボした人のスコアから引く')
+    + `<div id="${p}-tobi-opt">${tobiOptHtml(p, s)}</div>`;
+}
+function optToggle(p, key) {
+  const cb = document.getElementById(`${p}-${key}`), f = document.getElementById(`${p}-${key}-fields`);
+  if (cb && f) f.style.visibility = cb.checked ? 'visible' : 'hidden';
+  if (key === 'bonus' && typeof renderGEach === 'function') renderGEach(p);
+}
+// 欄から読む（欄が無ければ null）
+function readOpts(p) {
+  const cb = k => { const e = document.getElementById(`${p}-${k}`); return !!(e && e.checked); };
+  const val = id => { const e = document.getElementById(`${p}-${id}`); return e ? e.value : ''; };
+  if (!document.getElementById(`${p}-bonus`)) return null;
+  const yakitori = cb('yakitori');
+  return { bonusEnabled: cb('bonus'), startChips: Math.max(0, Math.round(Number(val('start-chips')) || 0)),
+    yakitori, yakitoriPenalty: yakitori ? penNum(val('yakitori-pen'), 0) : 0,
+    chombo: cb('chombo'), chomboPenalty: penNum(val('chombo-pen'), 0) };
+}
 function tobiOptHtml(p, s, top) {
   const on = !!s.tobi, v = Number(s.tobiPts) || 10, pk = ['5', '10', '20', '30'].includes(String(v)) ? String(v) : 'custom';
   const seg = (id, val, items, label) => `<div class="seg sm tb-seg" id="${p}-${id}" data-v="${val}" role="tablist" aria-label="${label}">${items.map(([k, l]) => `<button type="button" role="tab" data-v="${k}" class="${k === val ? 'on' : ''}" aria-selected="${k === val}" onclick="setTobiSeg('${p}-${id}', this)">${l}</button>`).join('')}</div>`;
-  return `<label class="opt-check" style="margin-top:${top || 8}px"><input type="checkbox" id="${p}-tobi" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-tobi-fields').style.display=this.checked?'block':'none'"> トビ賞あり</label>
-    ${p === 's' ? '<div class="chips-hint" style="margin:6px 0 0 26px">点数がマイナスになった人（飛んだ人）から、トビ賞の分だけスコアが動きます</div>' : ''}
-    <div id="${p}-tobi-fields" style="display:${on ? 'block' : 'none'};margin:${p === 's' ? 10 : 4}px 0 0 26px">
+  return `<div class="opt-item"><label class="opt-check"><input type="checkbox" id="${p}-tobi" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-tobi-fields').style.display=this.checked?'block':'none'"> トビ賞</label></div>
+    <div class="opt-hint">飛んだ人のスコアを動かす</div>
+    <div id="${p}-tobi-fields" class="opt-fields" style="display:${on ? 'block' : 'none'}">
       <div class="field"><label>トビ賞</label>
         <select id="${p}-tobi-pts" onchange="document.getElementById('${p}-tobi-pts-cw').style.display=this.value==='custom'?'block':'none'">
           ${[['5', '5pts'], ['10', '10pts'], ['20', '20pts'], ['30', '30pts'], ['custom', 'カスタム']].map(([k, l]) => `<option value="${k}" ${k === pk ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <div id="${p}-tobi-pts-cw" style="display:${pk === 'custom' ? 'block' : 'none'};margin-top:6px"><input type="number" id="${p}-tobi-pts-c" value="${pk === 'custom' ? v : ''}" placeholder="15"></div></div>
       <div class="field"><label>トビ賞をもらう人</label>${seg('tobi-to', s.tobiTo === 'top' ? 'top' : 'hitter', [['hitter', '飛ばした人'], ['top', 'トップ']], 'トビ賞をもらう人')}</div>
       <div class="field" style="margin-bottom:0"><label>飛びになる点数</label>${seg('tobi-zero', s.tobiZero ? 'le' : 'lt', [['lt', '0点未満'], ['le', '0点以下']], '飛びになる点数')}</div>
-      <div class="chips-hint" style="margin:6px 0 0">「飛ばした人」は点数を入れるときに選びます（最初はトップ）。「トップ」は自動です。</div>
+      <div class="chips-hint" style="margin:6px 0 0">飛ばした人は点数を入れるときに選びます</div>
     </div>`;
 }
 function setTobiSeg(id, el) {
@@ -10711,17 +10705,9 @@ function onUmaChange() {
   setupUmaCondSrc = null;
 }
 var setupUmaCondSrc = null; // マイルールから入れるときの切りかえの値（onUmaChange が1回だけ使う）
-// チップ記録のON/OFFで持ちチップの入力欄を出し分ける
-function onBonusOptChange() {
-  document.getElementById('s-bonus-fields').style.display = document.getElementById('s-bonus').checked ? 'block' : 'none';
-}
-// チョンボの罰符入力欄の出し分け
-function onChomboOptChange() {
-  document.getElementById('s-chombo-fields').style.display = document.getElementById('s-chombo').checked ? 'block' : 'none';
-}
-function onChomboPenChange() {
-  document.getElementById('chombo-pen-custom').style.display = document.getElementById('s-chombo-pen').value === 'custom' ? 'block' : 'none';
-}
+// 旧い呼び名（撮影用の tools/shoot_*.py が呼ぶ）
+function onBonusOptChange() { optToggle('s', 'bonus'); }
+function onChomboOptChange() { optToggle('s', 'chombo'); }
 let setupTeams = null;
 function initSetupTeamEditor() {
   // 再初期化（メンバー追加・作成時）で入力中のチーム名が消えないよう、先にDOMから取り込む
@@ -10763,14 +10749,7 @@ async function startGame() {
   if (gv === false) return;
   const rate = gv ? gv.rate : 0;
   const chipRate = gv && gv.rate > 0 ? gv.chipRate : 1;
-  const bonusEnabled = document.getElementById('s-bonus').checked;
-  const startChips = Number(document.getElementById('s-start-chips').value) || 0;
-  const yakitori = document.getElementById('s-yakitori').checked;
-  const chombo = document.getElementById('s-chombo').checked;
-  const chomboPenVal = document.getElementById('s-chombo-pen').value;
-  const chomboPenalty = chomboPenVal === 'custom'
-    ? Math.abs(Number(document.getElementById('s-chombo-pen-custom').value) || 0)
-    : Number(chomboPenVal); // 0=マークのみ
+  const { bonusEnabled, startChips, yakitori, yakitoriPenalty, chombo, chomboPenalty } = readOpts('s');
   // チーム戦（フェーズ3）: 全員がいずれかのチームに所属していることを保証してから保存
   const teamMode = setupTeamMode;
   let teams = null;
@@ -10783,7 +10762,7 @@ async function startGame() {
   // 対局日: 今日以外を選んだときだけ持たせる（今日なら、打った日は入力日時からわかる）
   const dr = readDateRange('s');
   const playDate = dr.start && (dr.end || dr.start !== ymdLocal(new Date())) ? dr.start : null; // 2日以上にわたるときは今日始まりでも持たせる
-  await createGame(name, { playerNames, numPlayers, startPoints, returnPoints, uma, ...(ucS ? { umaCond: ucS.umaCond } : {}), rate, ...(gv && gv.gEach ? { gEach: gv.gEach } : {}), bonusEnabled, chipRate, startChips, yakitori, chombo, chomboPenalty, ...(tobiS.tobi ? tobiS : {}), teamMode, ...(teams ? { teams } : {}),
+  await createGame(name, { playerNames, numPlayers, startPoints, returnPoints, uma, ...(ucS ? { umaCond: ucS.umaCond } : {}), rate, ...(gv && gv.gEach ? { gEach: gv.gEach } : {}), bonusEnabled, chipRate, startChips, yakitori, yakitoriPenalty, chombo, chomboPenalty, ...(tobiS.tobi ? tobiS : {}), teamMode, ...(teams ? { teams } : {}),
     ...(playDate ? { playDate } : {}), ...(playDate && dr.end ? { playDateEnd: dr.end } : {}) });
 }
 
@@ -10882,7 +10861,8 @@ function cleanRule(v) {
     numPlayers: n, startPoints: st, returnPoints: Math.round(num(v.returnPoints, 100, 10000000, st)), uma,
     rate: Math.round(num(v.rate, 0, 10000000, 0)), chipRate: Math.round(num(v.chipRate, 0, 10000000, 1)),
     bonusEnabled: v.bonusEnabled === true, startChips: Math.round(num(v.startChips, 0, 100000, 20)),
-    yakitori: v.yakitori === true, chombo: v.chombo === true, chomboPenalty: Math.abs(num(v.chomboPenalty, -10000, 10000, 20)),
+    yakitori: v.yakitori === true, ...(v.yakitori === true && penNum(v.yakitoriPenalty, 0) > 0 ? { yakitoriPenalty: penNum(v.yakitoriPenalty, 0) } : {}),
+    chombo: v.chombo === true, chomboPenalty: Math.abs(num(v.chomboPenalty, -10000, 10000, 20)),
     ...(uc ? { umaCond: { rank: uc.rank, min: Math.round(num(uc.min, -10000000, 10000000, 0)), uma: uc.uma.map(x => num(x, -1000, 1000, 0)) } } : {}),
     ...(v.tobi === true ? { tobi: true, tobiPts: Math.abs(num(v.tobiPts, -10000, 10000, 10)) || 10, tobiTo: v.tobiTo === 'top' ? 'top' : 'hitter', tobiZero: v.tobiZero === true } : {}),
     at: typeof v.at === 'string' ? v.at.slice(0, 40) : new Date().toISOString()
@@ -10994,7 +10974,7 @@ async function startWithRule(r) {
     startPoints: r.startPoints, returnPoints: r.returnPoints, uma: r.uma.slice(0, n), ...(umaCondOf(r) ? { umaCond: umaCondOf(r) } : {}),
     ...(tobiOn(r) ? { tobi: true, tobiPts: r.tobiPts, tobiTo: r.tobiTo, tobiZero: !!r.tobiZero } : {}),
     rate, bonusEnabled: r.bonusEnabled, chipRate: rate > 0 ? r.chipRate : 1, startChips: r.startChips,
-    yakitori: r.yakitori, chombo: r.chombo, chomboPenalty: r.chomboPenalty, teamMode: false
+    yakitori: r.yakitori, yakitoriPenalty: r.yakitori ? penNum(r.yakitoriPenalty, 0) : 0, chombo: r.chombo, chomboPenalty: r.chomboPenalty, teamMode: false
   }, { toGame: true, saveNames: false });
 }
 // ゲームを作る画面の欄に入れる（メンバー名・ゲーム名・対局日はそのまま）
@@ -11005,19 +10985,7 @@ function applyRuleToSetup(r) {
   setupUmaCondSrc = k === 'cond' ? r : null;
   document.getElementById('s-uma').value = k; onUmaChange();
   if (k === 'custom') r.uma.forEach((v, i) => { const el = document.getElementById('uma-c-' + i); if (el) el.value = v; });
-  document.getElementById('s-bonus').checked = r.bonusEnabled;
-  document.getElementById('s-start-chips').value = String(r.startChips);
-  onBonusOptChange();
-  const gOpt = document.getElementById('s-g-opt');
-  if (gOpt) gOpt.innerHTML = gOptHtml('s', r);
-  document.getElementById('s-yakitori').checked = r.yakitori;
-  document.getElementById('s-chombo').checked = r.chombo;
-  const pk = ['0', '10', '20', '30', '50'].includes(String(r.chomboPenalty)) ? String(r.chomboPenalty) : 'custom';
-  document.getElementById('s-chombo-pen').value = pk;
-  document.getElementById('s-chombo-pen-custom').value = pk === 'custom' ? String(r.chomboPenalty) : '';
-  onChomboOptChange(); onChomboPenChange();
-  const tOpt = document.getElementById('s-tobi-opt');
-  if (tOpt) tOpt.innerHTML = tobiOptHtml('s', r, 14);
+  document.getElementById('s-opts').innerHTML = optsHtml('s', r);
   if (r.bonusEnabled || r.yakitori || r.chombo || r.tobi || (RATE_FEATURE && r.rate > 0)) setSetupOptions(true);
   showToast(`「${r.name}」のルールを入れました`);
 }
@@ -11046,7 +11014,6 @@ function openMyRuleEdit(id, tpl) {
 function renderMyRuleEdit() {
   const r = ruleDraft, n = r.numPlayers;
   const umaKey = umaSelKey(r);
-  const pk = ['0', '10', '20', '30', '50'].includes(String(r.chomboPenalty)) ? String(r.chomboPenalty) : 'custom';
   document.getElementById('form-modal-title').textContent = ruleEditId ? 'マイルールの編集' : '新しいルール';
   document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body mr-edit${n === 3 ? ' sanma' : ''}">${sheetBackMark(ruleEditId ? 'openMyRules()' : 'openMyRuleTemplates()', '戻る')}
     <div class="field"><label>ルールの名前</label><input type="text" id="r-name" value="${esc(r.name)}" maxlength="${MY_RULE_NAME_LEN}" placeholder="例: 金曜日の四麻"></div>
@@ -11060,16 +11027,7 @@ function renderMyRuleEdit() {
         ${Array.from({ length: n }, (_, i) => `<div class="field"><label>${i + 1}位</label><input type="number" id="r-uma-c-${i}" value="${r.uma[i] ?? 0}"></div>`).join('')}</div></div>
       ${umaCondHtml('r', n, r, umaKey === 'cond')}</div>
     <div class="field"><label>オプション</label>
-      <label class="opt-check" style="margin-top:2px"><input type="checkbox" id="r-bonus" ${r.bonusEnabled ? 'checked' : ''} onchange="document.getElementById('r-bonus-fields').style.display=this.checked?'block':'none'"> チップあり${ico('chip', 18, 'ico-in')}</label>
-      <div id="r-bonus-fields" style="display:${r.bonusEnabled ? 'block' : 'none'};margin:4px 0 0 26px"><div class="field" style="margin:0"><label>持ちチップ（枚）</label><input type="number" id="r-start-chips" value="${r.startChips}" placeholder="20"></div></div>
-      ${gOptHtml('r', r)}
-      <label class="opt-check" style="margin-top:8px"><input type="checkbox" id="r-yakitori" ${r.yakitori ? 'checked' : ''}> 焼き鳥あり${ico('yakitori', 18, 'ico-in')}</label>
-      <label class="opt-check" style="margin-top:8px"><input type="checkbox" id="r-chombo" ${r.chombo ? 'checked' : ''} onchange="document.getElementById('r-chombo-fields').style.display=this.checked?'block':'none'"> チョンボあり${ico('chombo', 18, 'ico-in')}</label>
-      <div id="r-chombo-fields" style="display:${r.chombo ? 'block' : 'none'};margin:4px 0 0 26px"><div class="field" style="margin-bottom:0"><label>チョンボ罰符</label>
-        <select id="r-chombo-pen" onchange="document.getElementById('r-chombo-pen-cw').style.display=this.value==='custom'?'block':'none'">
-          ${[['0', '0（マークのみ）'], ['10', '−10pts'], ['20', '−20pts'], ['30', '−30pts'], ['50', '−50pts'], ['custom', 'カスタム']].map(([v, l]) => `<option value="${v}" ${v === pk ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        <div id="r-chombo-pen-cw" style="display:${pk === 'custom' ? 'block' : 'none'};margin-top:6px"><input type="number" id="r-chombo-pen-c" value="${pk === 'custom' ? r.chomboPenalty : ''}" placeholder="40"></div></div></div>
-      ${tobiOptHtml('r', r)}
+      ${optsHtml('r', r)}
     </div>
     <button type="button" class="confirm-btn" onclick="saveMyRuleEdit()">${ruleEditId ? '保存する' : 'このルールを保存'}</button>
     <button class="sheet-close" onclick="${ruleEditId ? 'openMyRules()' : 'openMyRuleTemplates()'}">キャンセル</button>
@@ -11084,14 +11042,12 @@ function readMyRuleForm() {
   const uk = document.getElementById('r-uma').value;
   const ucR = readUmaCond('r', n);
   const uma = ucR ? ucR.uma : uk === 'custom' ? Array.from({ length: n }, (_, i) => Number(document.getElementById('r-uma-c-' + i).value) || 0) : umaArrayFor(uk, n);
-  const pv = document.getElementById('r-chombo-pen').value;
+  const o = readOpts('r');
   return cleanRule({
     name: document.getElementById('r-name').value, numPlayers: n,
     startPoints: readStart('r'), returnPoints: readReturn('r'), uma,
     rate: gv ? gv.rate : 0, chipRate: gv ? gv.chipRate : 1,
-    bonusEnabled: document.getElementById('r-bonus').checked, startChips: Number(document.getElementById('r-start-chips').value) || 0,
-    yakitori: document.getElementById('r-yakitori').checked, chombo: document.getElementById('r-chombo').checked,
-    chomboPenalty: pv === 'custom' ? Math.abs(Number(document.getElementById('r-chombo-pen-c').value) || 0) : Number(pv),
+    ...o,
     ...(ucR ? { umaCond: ucR.umaCond } : {}), ...readTobiOpt('r'),
     at: ruleDraft.at
   });
@@ -11233,7 +11189,13 @@ function applyTobi(scores, points, tobiArr, s) {
   return out.map(x => Math.round(x * 10) / 10);
 }
 // 1試合のスコア＝ウマ・オカ → チョンボの罰符 → トビ賞（保存・修正・設定の変更のどれもここを通す）
-function roundScores(r, s) { const sc = scOf(r, s); if (sc) return sc.map(v => Math.round(v * 10) / 10); return applyTobi(applyChombo(calcScores(r.points, s), r.chombo, s), r.points, r.tobi, s); }
+// 焼き鳥の罰符（2026-12-02〜）: settings.yakitoriPenalty（pts）。キーが無い旧データは0＝マークだけ（スコアは変わらない）
+function applyYakitori(scores, yakiArr, s) {
+  const pen = Number(s.yakitoriPenalty) || 0;
+  if (!s.yakitori || !pen || !yakiArr) return scores;
+  return scores.map((v, k) => Math.round((v - (yakiArr[k] ? pen : 0)) * 10) / 10);
+}
+function roundScores(r, s) { const sc = scOf(r, s); if (sc) return sc.map(v => Math.round(v * 10) / 10); return applyTobi(applyYakitori(applyChombo(calcScores(r.points, s), r.chombo, s), r.yakitori, s), r.points, r.tobi, s); }
 // ---- スコアで入れた試合（2026-12-02〜）: r.sc＝入れたスコア（pts・席の順。これが正）。r.points＝今のウマ・オカで戻した点数（表示・成績用。設定を変えたら戻し直す）
 // ウマ・オカが決まれば点数は1通りに戻せる: 点数＝(スコア−ウマ−オカ)×1000＋返し点。戻した点数で計算し直して同じスコアになれば「成り立つ」（順位の入れ替わりが無い）。
 // 順位の点数で変わるウマ・トビ賞のときはスコアで入れられない（ユーザーの判断）。旧データ互換: sc が無ければ今までどおり点数から
@@ -11528,14 +11490,13 @@ function gOptHtml(p, s) {
   const on = gOn(s);
   const rate = Number(s && s.rate) > 0 ? Number(s.rate) : G_RATE_DEF;
   const chip = on ? (Number(s.chipRate) || 0) : (s && Number(s.chipRate) > 1 ? Number(s.chipRate) : G_CHIP_OPTS[0]);
-  return `<label class="opt-check" style="margin-top:14px">
-      <input type="checkbox" id="${p}-g" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-g-fields').style.display=this.checked?'block':'none'"> レートあり（G）
-    </label>
-    <div class="chips-hint" style="margin:6px 0 0 26px">スコアとチップを「G」という同じ単位にそろえて、総合順位の「G」で合わせた順位を見られます。</div>
-    <div id="${p}-g-fields" style="display:${on ? 'block' : 'none'};margin:10px 0 0 26px">
+  return `<div class="opt-item"><label class="opt-check">
+      <input type="checkbox" id="${p}-g" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-g-fields').style.display=this.checked?'block':'none'"> レート（G）
+    </label></div>
+    <div class="opt-hint">スコアとチップをGにそろえて順位を出す</div>
+    <div id="${p}-g-fields" class="opt-fields" style="display:${on ? 'block' : 'none'}">
       ${gSegHtml(p, 'rate', 'スコア 1ptあたり', G_RATE_OPTS, rate)}
       ${gSegHtml(p, 'chip', 'チップ 1枚あたり', G_CHIP_OPTS, chip)}
-      <div class="chips-hint" style="margin-top:6px;margin-bottom:0">チップの分は「チップあり」のときだけ足します。</div>
       <label class="opt-check" style="margin-top:12px"><input type="checkbox" id="${p}-g-each" ${gEachOn(s || {}) ? 'checked' : ''} onchange="renderGEach('${p}')"> 人ごとに変える</label>
       <div id="${p}-g-each-box"></div>
     </div>`;
@@ -14902,7 +14863,6 @@ function fmtYmdRange(st) { return st.playDate ? fmtYmd(st.playDate) + (st.playDa
 function settingsFormHtml(name, s) {
   const n = s.numPlayers;
   const umaKey = umaSelKey(s);
-  const chomboPenKey = ['0','10','20','30','50'].includes(String(Number(s.chomboPenalty) || 0)) ? String(Number(s.chomboPenalty) || 0) : 'custom';
   const umaOpts = umaOptionsFor(n)
     .map(([v,l]) => `<option value="${v}" ${v===umaKey?'selected':''}>${l}</option>`).join('');
   return `
@@ -14923,37 +14883,8 @@ function settingsFormHtml(name, s) {
       </div>
       <div id="e-uma-cond-wrap">${umaCondHtml('e', n, s, umaKey === 'cond')}</div>
     </div>
-    <div class="field"><label>チップ</label>
-      <label class="opt-check" style="margin-top:2px">
-        <input type="checkbox" id="e-bonus" ${s.bonusEnabled ? 'checked' : ''}
-          onchange="document.getElementById('e-bonus-fields').style.display=this.checked?'block':'none'"> チップあり${ico('chip', 18, 'ico-in')}
-      </label>
-      <div id="e-bonus-fields" style="display:${s.bonusEnabled ? 'block' : 'none'};margin:4px 0 0 26px">
-        <div class="field" style="margin:0"><label>持ちチップ（枚）</label>
-          <input type="number" id="e-start-chips" value="${s.startChips != null ? s.startChips : 20}" placeholder="20">
-        </div>
-        <div class="chips-hint" style="margin-top:6px;margin-bottom:0">チップは点数入力の「チップ」で、試合ごとに入れます。</div>
-      </div>
-      <div id="e-g-opt">${gOptHtml('e', s)}</div>
-      <label class="opt-check" style="margin-top:8px">
-        <input type="checkbox" id="e-yakitori" ${s.yakitori ? 'checked' : ''}> 焼き鳥あり${ico('yakitori', 18, 'ico-in')}（マークのみ・スコアに影響なし）
-      </label>
-      <label class="opt-check" style="margin-top:8px">
-        <input type="checkbox" id="e-chombo" ${s.chombo ? 'checked' : ''}
-          onchange="document.getElementById('e-chombo-fields').style.display=this.checked?'block':'none'"> チョンボあり${ico('chombo', 18, 'ico-in')}（合計スコアからマイナス）
-      </label>
-      <div id="e-chombo-fields" style="display:${s.chombo ? 'block' : 'none'};margin:4px 0 0 26px">
-        <div class="field" style="margin-bottom:0"><label>チョンボ罰符</label>
-          <select id="e-chombo-pen" onchange="document.getElementById('e-chombo-pen-custom-wrap').style.display=this.value==='custom'?'block':'none'">
-            ${[['0','0（マークのみ）'],['10','−10pts'],['20','−20pts'],['30','−30pts'],['50','−50pts'],['custom','カスタム']]
-              .map(([v,l]) => `<option value="${v}" ${v === chomboPenKey ? 'selected' : ''}>${l}</option>`).join('')}
-          </select>
-          <div id="e-chombo-pen-custom-wrap" style="display:${chomboPenKey === 'custom' ? 'block' : 'none'};margin-top:6px">
-            <input type="number" id="e-chombo-pen-c" value="${chomboPenKey === 'custom' ? Number(s.chomboPenalty) : ''}" placeholder="40">
-          </div>
-        </div>
-      </div>
-      <div id="e-tobi-opt">${tobiOptHtml('e', s)}</div>
+    <div class="field"><label>オプション</label>
+      <div id="e-opts">${optsHtml('e', s)}</div>
     </div>
     <div class="field"><label>チーム戦</label>
       <label class="opt-check" style="margin-top:2px">
@@ -14992,20 +14923,9 @@ function applyRuleToEdit(id) {
   document.getElementById('e-rule-pts').innerHTML = ruleFieldsHtml('e', r.startPoints, r.returnPoints);
   const k = umaSelKey(r), sel = document.getElementById('e-uma');
   document.getElementById('e-uma-cond-wrap').innerHTML = umaCondHtml('e', r.numPlayers, r, k === 'cond');
-  const tw = document.getElementById('e-tobi-opt'); if (tw) tw.innerHTML = tobiOptHtml('e', r);
   sel.value = k; document.getElementById('e-uma-custom').style.display = k === 'custom' ? 'block' : 'none';
   r.uma.forEach((v, i) => { const el = document.getElementById('e-uma-c-' + i); if (el) el.value = v; });
-  document.getElementById('e-bonus').checked = r.bonusEnabled;
-  document.getElementById('e-bonus-fields').style.display = r.bonusEnabled ? 'block' : 'none';
-  document.getElementById('e-start-chips').value = String(r.startChips);
-  const g = document.getElementById('e-g-opt'); if (g) g.innerHTML = gOptHtml('e', r);
-  document.getElementById('e-yakitori').checked = r.yakitori;
-  document.getElementById('e-chombo').checked = r.chombo;
-  document.getElementById('e-chombo-fields').style.display = r.chombo ? 'block' : 'none';
-  const pk = ['0', '10', '20', '30', '50'].includes(String(r.chomboPenalty)) ? String(r.chomboPenalty) : 'custom';
-  document.getElementById('e-chombo-pen').value = pk;
-  document.getElementById('e-chombo-pen-custom-wrap').style.display = pk === 'custom' ? 'block' : 'none';
-  document.getElementById('e-chombo-pen-c').value = pk === 'custom' ? String(r.chomboPenalty) : '';
+  const eo = document.getElementById('e-opts'); if (eo) eo.innerHTML = optsHtml('e', r);
   document.querySelectorAll('#e-myrules .er-pick').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   showToast(`「${r.name}」のルールを入れました。保存するとこのゲームに使います`, 3500);
 }
@@ -15072,14 +14992,7 @@ async function saveGameEdit() {
   else if (umaKey === 'custom') uma = Array.from({length: n}, (_, i) => Number(document.getElementById(`e-uma-c-${i}`).value) || 0);
   else uma = umaArrayFor(umaKey, n);
   const tobiE = readTobiOpt('e');
-  const bonusEnabled = document.getElementById('e-bonus').checked;
-  const startChips = Number(document.getElementById('e-start-chips').value) || 0;
-  const yakitori = document.getElementById('e-yakitori').checked;
-  const chombo = document.getElementById('e-chombo').checked;
-  const ePenVal = document.getElementById('e-chombo-pen').value;
-  const chomboPenalty = ePenVal === 'custom'
-    ? Math.abs(Number(document.getElementById('e-chombo-pen-c').value) || 0)
-    : Number(ePenVal);
+  const { bonusEnabled, startChips, yakitori, yakitoriPenalty, chombo, chomboPenalty } = readOpts('e');
   // チーム戦: 有効時は全員所属＋空チームなしを保証。無効化しても編成は保持し、再度ONにしたとき復元する
   const teamMode = document.getElementById('e-team').checked;
   let teams = null;
@@ -15095,7 +15008,7 @@ async function saveGameEdit() {
   const gv = readGOpt('e');
   if (gv === false) return;
   const gKeys = gv ? (gv.rate > 0 ? { rate: gv.rate, chipRate: gv.chipRate } : { rate: 0 }) : {};
-  const settings = applyEditDate({ ...s, playerNames, startPoints, returnPoints, uma, bonusEnabled, startChips, yakitori, chombo, chomboPenalty, teamMode, ...gKeys },
+  const settings = applyEditDate({ ...s, playerNames, startPoints, returnPoints, uma, bonusEnabled, startChips, yakitori, yakitoriPenalty, chombo, chomboPenalty, teamMode, ...gKeys },
     'e');
   if (teams) settings.teams = teams;
   else delete settings.teams;
@@ -18228,7 +18141,7 @@ function renderDetailBody(g) {
     <div style="font-size:13px;color:#555;line-height:2.2;${collapsedCards.settings ? 'display:none' : ''}">
       ${s.numPlayers === 3 ? '三麻' : '四麻'} ／ メンバー: ${s.playerNames.length}人<br>
       持ち点: ${s.startPoints.toLocaleString()} ／ 返し点: ${s.returnPoints.toLocaleString()}<br>
-      ウマ: ${esc(umaCondOf(s) ? umaCondText(s) : s.uma.join(' / '))}${tobiOn(s) ? `<br>トビ賞: ${esc(tobiLabel(s))}` : ''}${s.bonusEnabled ? `<br>チップ記録: 有効 ／ 持ちチップ: ${Number(s.startChips) || 0}枚` : ''}${s.yakitori ? `${s.bonusEnabled ? ' ／ ' : '<br>'}焼き鳥: 記録する` : ''}${s.chombo ? `${(s.bonusEnabled || s.yakitori) ? ' ／ ' : '<br>'}チョンボ: ${Number(s.chomboPenalty) > 0 ? '罰符 −' + Number(s.chomboPenalty) + 'pts' : 'マークのみ'}` : ''}${s.teamMode && s.teams ? `<br>チーム戦: ${normalizedTeams(s).map(t => `${esc(t.name)}（${t.members.map(m => esc(s.playerNames[m] || '')).join('・')}）`).join(' vs ')}` : ''}${gOn(s) ? `<br>レート: ${gRateLabel(s)}` : ''}
+      ウマ: ${esc(umaCondOf(s) ? umaCondText(s) : s.uma.join(' / '))}${tobiOn(s) ? `<br>トビ賞: ${esc(tobiLabel(s))}` : ''}${s.bonusEnabled ? `<br>チップ記録: 有効 ／ 持ちチップ: ${Number(s.startChips) || 0}枚` : ''}${s.yakitori ? `${s.bonusEnabled ? ' ／ ' : '<br>'}焼き鳥: ${Number(s.yakitoriPenalty) > 0 ? '−' + Number(s.yakitoriPenalty) + 'pts' : 'マークのみ'}` : ''}${s.chombo ? `${(s.bonusEnabled || s.yakitori) ? ' ／ ' : '<br>'}チョンボ: ${Number(s.chomboPenalty) > 0 ? '−' + Number(s.chomboPenalty) + 'pts' : 'マークのみ'}` : ''}${s.teamMode && s.teams ? `<br>チーム戦: ${normalizedTeams(s).map(t => `${esc(t.name)}（${t.members.map(m => esc(s.playerNames[m] || '')).join('・')}）`).join(' vs ')}` : ''}${gOn(s) ? `<br>レート: ${gRateLabel(s)}` : ''}
     </div></div>`;
   if (g.rounds.length > 0) {
     // まとめプレビューとCSVは画面末尾に並ぶ対（ゲーム画面と同じ並び）
