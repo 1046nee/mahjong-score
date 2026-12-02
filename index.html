@@ -764,56 +764,46 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .ge-sel { height: 32px; border: 1.5px solid #D5DEDC; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 700; padding: 0 6px; min-width: 0; }
 .ge-tag { margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--pc-ink); background: var(--pc-tint); border-radius: 5px; padding: 1px 5px; vertical-align: 1px; }
 .ge-more { display: block; margin: 8px 0 0 auto; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--pc); cursor: pointer; padding: 4px 2px; }
-.gb-sheet { font-variant-numeric: tabular-nums; }
-.gb-cap { margin: 4px 0 2px; font-size: 12px; font-weight: 900; color: #6B7A77; letter-spacing: .5px; }
-.gb-sec { padding: 12px; margin-top: 8px; border-radius: 12px; background: #F1F8F5; }
-.gb-sec.gb-p { background: #EEF2FB; } .gb-sec.gb-m { background: #FCF0F1; } .gb-sec.gb-all, .gb-sec.gb-sum { background: #E4F3EC; }
-.gb-rank .score-card { box-shadow: none; } .gb-rank .score-val { font-size: 22px; } .gb-n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--pc); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 900; }
-.gb-hs { margin-left: auto; font-size: 11px; font-weight: 700; color: #6B7A77; }
-/* プラス・マイナスの印（名前の前）。プラス＝紺・マイナス＝赤の小さな札＋カードの左の線（2026-12-02 ユーザーの指定） */
-.gb-sheet .gb-rt { display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; min-width: 18px; height: 18px; padding: 0; margin-right: 6px; border-radius: 5px; font-size: 11px; line-height: 1; vertical-align: middle; flex: none; } /* 高さは必ず18px（どの行も同じ） */
-.gb-ln, .gb-to { display: flex; align-items: center; }
-.gb-u { font-size: 10px; vertical-align: sub; margin-left: 1px; }
-.gb-sheet .gb-thin { background: rgba(255,255,255,.6); }
-.gb-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; }
-.gb-k { font-size: 11px; font-weight: 900; border-radius: 99px; padding: 2px 9px; }
-.gb-k.p { background: #EEF1FB; color: #1A237E; } .gb-k.m { background: #FCEDEF; color: #C62828; }
-.gb-gt { margin-left: 6px; font-size: 10px; font-weight: 800; color: var(--pc-ink); background: var(--pc-tint); border-radius: 5px; padding: 1px 5px; }
-.gb-pie { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: center; }
-.gb-lg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; }
-.gb-ln { min-width: 0; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gb-ln small { margin-left: 6px; font-size: 11px; font-weight: 800; }
-.gb-pc { font-size: 16px; font-weight: 900; text-align: right; white-space: nowrap; } .gb-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: 1px; }
-.gb-fm, .gb-note { margin-top: 8px; font-size: 11px; font-weight: 700; color: #6B7A77; }
-/* ② マイナスの人ごと: 見出しの帯に色（左に赤の太線）、中の行は左の点線でつなぐ（2026-12-02 ユーザーの指定） */
-.gb-ls { padding: 0; margin-top: 12px; }
-.gb-m .gb-lh { padding: 6px 10px 6px 8px; border-radius: 8px; border-left: 4px solid #C92F42; background: #F6D3D8; }
-.gb-ls > .gb-thin, .gb-ls > .gb-pr { margin-left: 10px; padding-left: 10px; border-left: 2px dotted #E2A9B1; }
-.gb-ls > .gb-thin { margin-top: 0; padding-top: 8px; height: 5px; box-sizing: content-box; background: none; }
-.gb-ls > .gb-thin i { border-radius: 2px; }
-.gb-m .gb-note { margin-top: 10px; }
-/* スコアとチップは見た目で分ける: タブと帯の色（スコア＝主色・チップ＝琥珀）。①②③の番号の色もそろえる */
-.gb-tabs { display: flex; gap: 6px; margin: 2px 0 10px; }
+.gb-sheet { font-variant-numeric: tabular-nums; --gbc: var(--pc); }
+/* G の内訳（2026-12-02 ユーザーの指定で色をしぼった）: かたまりは地の色を塗らず線で分け、③の結果だけ枠で目立たせる。
+   ①②③の番号・③の枠・タブはテーマ色（スコア＝主色・チップ＝藍 #5B57A6）。円グラフ・帯・順位の印だけ着順の色 */
+.gb-pane.k-ch { --gbc: #5B57A6; } .gb-pane[hidden] { display: none !important; } /* .sc は設定の履歴の行のクラスなので k- を付ける */
+.gb-tabs { display: flex; gap: 6px; margin: 2px 0 6px; }
 .gb-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border: 1.5px solid #DDE4E2; border-radius: 10px; background: #fff; font: inherit; font-size: 14px; font-weight: 800; color: #6B7A77; cursor: pointer; }
-.gb-tabs button.on.k-sc { background: var(--pc); border-color: var(--pc); color: #fff; } .gb-tabs button.on.k-ch { background: #9A6B12; border-color: #9A6B12; color: #fff; }
+.gb-tabs button.on.k-sc { background: var(--pc); border-color: var(--pc); color: #fff; } .gb-tabs button.on.k-ch { background: #5B57A6; border-color: #5B57A6; color: #fff; }
 .gb-tabs button small { font-size: 11px; font-weight: 700; opacity: .8; }
-.gb-ban { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; color: #fff; }
-.gb-ban.k-sc { background: var(--pc); } .gb-ban.k-ch { background: #9A6B12; } .gb-ban small { margin-left: auto; font-size: 11px; font-weight: 700; opacity: .85; }
-.gb-pane.k-ch .gb-n { background: #9A6B12; } .gb-pane[hidden] { display: none !important; } /* .sc は設定の履歴の行のクラスなので k- を付ける */
-.gb-lh { display: flex; align-items: center; gap: 8px; }
-.gb-lv { margin-left: auto; font-size: 15px; font-weight: 900; }
-.gb-thin { display: flex; gap: 2px; height: 5px; margin: 6px 0 4px; border-radius: 3px; overflow: hidden; }
-.gb-pr { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-left: 0; padding: 3px 0; font-size: 11.5px; font-weight: 700; color: #4F5C5A; }
-.gb-pr b { font-weight: 800; color: #4F5C5A; } .gb-sheet .lo { color: #B45309; }
-.gb-g { font-size: 14px; font-weight: 900; color: #1F2A28; text-align: right; }
-.gb-res { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; }
-.gb-tv { font-size: 16px; font-weight: 900; }
-.gb-tb { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.gb-tb th { background: #F4F7F6; color: #1F2A28; font-size: 12px; font-weight: 700; padding: 5px 8px; border-bottom: .5px solid #D5DEDB; text-align: right; }
-.gb-tb td { padding: 6px 8px; font-size: 14px; font-weight: 700; border-bottom: .5px solid #EEF2F1; text-align: right; white-space: nowrap; }
-.gb-tb th:first-child, .gb-tb td:first-child { text-align: left; } .gb-tb td:first-child { font-weight: 800; max-width: 8em; overflow: hidden; text-overflow: ellipsis; }
-.gb-tb td:last-child { font-size: 12.5px; color: #4F5C5A; }
-.gb-to { display: flex; align-items: center; min-width: 0; font-weight: 800; color: #1F2A28; white-space: nowrap; overflow: hidden; }
+.gb-sec { padding: 14px 0 12px; border-top: 1px solid #E6ECEA; }
+.gb-sec.gb-all { margin-top: 6px; padding: 10px; border: 0; border-radius: 12px; background: #F4F7F6; }
+.gb-sec.gb-all + .gb-sec { border-top: 0; }
+.gb-sec.gb-sum { margin-top: 4px; padding: 12px; border: 2px solid var(--gbc); border-radius: 14px; }
+.gb-arrow { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0 6px; font-size: 11.5px; font-weight: 800; color: var(--gbc); }
+.gb-arrow svg { width: 14px; height: 14px; }
+.gb-rank .score-card { box-shadow: none; border: 1px solid #E6ECEA; } .gb-all .gb-rank .score-card { border: 0; } .gb-rank .score-val { font-size: 22px; } .gb-u { font-size: 10px; vertical-align: sub; margin-left: 1px; }
+.gb-h { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+.gb-h b { display: block; font-size: 14px; font-weight: 900; color: #1F2A28; } .gb-h small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 700; color: #6B7A77; line-height: 1.45; }
+.gb-n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--gbc); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900; }
+.gb-sheet .gb-rt { display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; min-width: 18px; height: 18px; padding: 0; margin-right: 6px; border-radius: 5px; font-size: 11px; line-height: 1; vertical-align: middle; flex: none; } /* 高さは必ず18px */
+.gb-ln { display: flex; align-items: center; min-width: 0; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.gb-ln small { margin-left: 6px; font-size: 11px; font-weight: 800; }
+.gb-pie { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: center; }
+.gb-lg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.gb-pc { font-size: 16px; font-weight: 900; text-align: right; white-space: nowrap; }
+.gb-fm, .gb-note { margin-top: 8px; font-size: 11px; font-weight: 700; color: #6B7A77; }
+/* ② マイナスの人ごとのかたまり: 見出しの帯（薄赤）と白い中身を1つの枠でくるむ */
+.gb-ls { margin-top: 10px; border: 1px solid #EED3D7; border-radius: 10px; overflow: hidden; }
+.gb-lh { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #FBEDEF; font-size: 13px; font-weight: 800; }
+.gb-lh .gb-lv { font-size: 15px; font-weight: 900; } .gb-lh .gb-lt { font-size: 11.5px; font-weight: 700; color: #6B7A77; }
+.gb-lb { padding: 8px 10px 4px; }
+.gb-thin { display: flex; gap: 2px; height: 5px; margin-bottom: 6px; border-radius: 3px; overflow: hidden; }
+.gb-pr { padding: 6px 0; } .gb-pr + .gb-pr { border-top: 1px solid #F1F4F3; }
+.gb-pr .gb-p1 { display: flex; align-items: center; gap: 6px; }
+.gb-pr .gb-p1 .gb-ln { flex: 1; } .gb-pr .gb-p1 .gb-ln small { color: #6B7A77; font-weight: 700; }
+.gb-g { font-size: 16px; font-weight: 900; color: var(--rk1-ink, #1A237E); white-space: nowrap; } .gb-g { color: #1A237E; }
+.gb-pr .gb-p2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 3px 0 0 24px; font-size: 11.5px; font-weight: 700; color: #4F5C5A; }
+/* G の候補: 2人のGを並べ、使う方（低いほう）を塗り、使わない方は薄く線を引く */
+.gb-gc { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 6px; border: 1.5px solid #D5DEDC; color: #9AA6A4; font-size: 11px; font-weight: 800; text-decoration: line-through; }
+.gb-gc.on { border-color: var(--gbc); background: var(--gbc); color: #fff; text-decoration: none; }
+.gb-gc i { font-style: normal; font-weight: 700; opacity: .85; max-width: 4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gb-none { font-size: 12px; color: #8A9896; padding: 8px 0; }
 .gb-sheet .pos { color: #1A237E; } .gb-sheet .neg { color: #C62828; }
 
@@ -11477,7 +11467,6 @@ function gBreakSecHtml(g, kind) {
   // 円グラフと帯は順位の色（1着＝金・2着＝銀・3着＝銅・ラス＝赤。4位より下はグレーの濃淡）。名前の前の順位の印と同じ色なので、色だけの印は置かない（2026-12-02 ユーザーの指定）
   const rkVar = (i, k) => { const r = rkOf(i); return r >= nP ? `var(--rk4${k})` : r <= 3 ? `var(--rk${r}${k})` : (k ? '#4F5C5A' : ['#8A9896', '#A6B2B0', '#C3CCCA'][r % 3]); };
   const wc = i => rkVar(i, ''), wink = i => rkVar(i, '-ink');
-  const gt = v => `<span class="gb-gt">1${sc ? 'pt' : '枚'}＝${v.toLocaleString()}G</span>`;
   // 名前の前に順位の印（試合結果の表と同じ色。最下位はラスの色）。2026-12-02 ユーザーの指定
   const nP = vals.filter((v, i) => (s.playerNames[i] || '') !== '').length;
   const rkOf = i => 1 + vals.filter((v, j) => j !== i && (s.playerNames[j] || '') !== '' && v > vals[i]).length;
@@ -11490,23 +11479,28 @@ function gBreakSecHtml(g, kind) {
   // ① 円グラフ
   let acc = 0; const C = 2 * Math.PI * 32;
   const arcs = W.map(i => { const sh = vals[i] / P, a = `<circle cx="44" cy="44" r="32" fill="none" style="stroke:${wc(i)}" stroke-width="18" stroke-dasharray="${Math.max(0, sh * C - (W.length > 1 ? 1.5 : 0)).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(acc * 360 - 90).toFixed(2)} 44 44)"/>`; acc += sh; return a; }).join('');
-  const sec1 = `<div class="gb-sec gb-p"><div class="gb-h"><i class="gb-n">1</i><span class="gb-k p">プラスの人</span>受け取る割合</div>
+  const head = (n, t, sub) => `<div class="gb-h"><i class="gb-n">${n}</i><div><b>${t}</b><small>${sub}</small></div></div>`;
+  const U = sc ? 'pts' : '枚数';
+  const sec1 = `<div class="gb-sec">${head(1, '分ける割合を決める', `プラスの人の${U}の比で、マイナスの分の分け方を決めます`)}
     <div class="gb-pie"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">${arcs}<text x="44" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6B7A77">合計</text><text x="44" y="49" text-anchor="middle" font-size="${f1(P).length > 5 ? 9.5 : 11}" font-weight="900" fill="#1F2A28">${f1(P)}</text><text x="44" y="59" text-anchor="middle" font-size="8" font-weight="800" fill="#6B7A77">${unit}</text></svg>
       <div class="gb-lg">${W.map(i => `<span class="gb-ln">${rt(i)}${nm(i)}<small class="pos">+${f1(vals[i])}${unit}</small></span><span class="gb-pc" style="color:${wink(i)}">${pct(vals[i] / P)}</span>`).join('')}</div></div>
-    <div class="gb-fm">割合 ＝ その${sc ? 'pts' : '枚数'} ÷ プラスの合計（${f1(P)}${unit}）</div></div>`;
-  // ② マイナスの人ごと
-  const sec2 = `<div class="gb-sec gb-m"><div class="gb-h"><i class="gb-n">2</i><span class="gb-k m">マイナスの人</span>割合で分けて、G を掛ける</div>${L.map(l => {
+    <div class="gb-fm">割合 ＝ その人の${U} ÷ プラスの合計（${f1(P)}${unit}）</div></div>`;
+  // ② 受け渡すGを決める: マイナスの人ごとに、①の割合で分けた分 × G（2人のGを並べ、使う低いほうを塗る）
+  const gc = (i, on) => `<span class="gb-gc${on ? ' on' : ''}"><i>${nm(i)}</i>${rateOf(i).toLocaleString()}G</span>`;
+  const sec2 = `<div class="gb-sec">${head(2, '受け渡すGを決める', 'マイナスの分を①の割合で分けてGを掛け、渡す額を決めます')}${L.map(l => {
     const ps = pairs.filter(x => x.from === l).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to));
-    return `<div class="gb-ls"><div class="gb-lh"><span class="gb-ln">${rt(l)}${nm(l)}${gt(rateOf(l))}</span><span class="gb-lv neg">${sg(vals[l])}${unit}</span></div>
-      <div class="gb-thin">${ps.map(x => `<i style="width:${(x.share * 100).toFixed(2)}%;background:${wc(x.to)}"></i>`).join('')}</div>
-      ${ps.map(x => `<div class="gb-pr"><span class="gb-to">${rt(x.to)}${nm(x.to)}</span><span>${f1(-vals[l])}${unit}${x.share < 1 ? ` × ${pct(x.share)}` : ''} × <b class="${x.low ? 'lo' : ''}">${x.rate.toLocaleString()}G</b></span><span class="gb-g">＝ ${x.g.toLocaleString()}G</span></div>`).join('')}</div>`;
-  }).join('')}<div class="gb-note">G は2人の低いほう（<span class="lo">オレンジ</span>＝相手のほうが低い）</div></div>`;
-  // ③ 合計
+    return `<div class="gb-ls"><div class="gb-lh">${rt(l)}${nm(l)}<span class="gb-lv neg">${sg(vals[l])}${unit}</span><span class="gb-lt">を分ける</span></div>
+      <div class="gb-lb"><div class="gb-thin">${ps.map(x => `<i style="width:${(x.share * 100).toFixed(2)}%;background:${wc(x.to)}"></i>`).join('')}</div>
+      ${ps.map(x => { const wLow = rateOf(x.to) <= rateOf(l);
+        return `<div class="gb-pr"><div class="gb-p1"><span class="gb-ln">${rt(x.to)}${nm(x.to)}<small>へ</small></span><span class="gb-g">${x.g.toLocaleString()}G</span></div>
+        <div class="gb-p2">${f1(-vals[l])}${unit}${x.share < 1 ? ` × ${pct(x.share)}` : ''} ×${gc(x.to, wLow)}${gc(l, !wLow)}</div></div>`; }).join('')}</div></div>`;
+  }).join('')}<div class="gb-note">G は2人の低いほう（塗った方）を使います</div></div>`;
+  // ③ 結果: ②で決めたGを人ごとに足す（もらう人は＋、払う人は−）
   const all = vals.map((v, i) => i).filter(i => vals[i] !== 0).sort((a, b) => tot[b] - tot[a]);
-  // ③ ②で出したGを人ごとに足す（もらう人は＋、払う人は−）
   const parts = i => { const xs = pairs.filter(x => x.to === i).sort((a, b) => L.indexOf(a.from) - L.indexOf(b.from)).map(x => x.g).concat(pairs.filter(x => x.from === i).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to)).map(x => -x.g)).filter(v => v);
     return xs.length ? xs.map((v, k) => (k ? (v < 0 ? ' − ' : ' ＋ ') : (v < 0 ? '−' : '')) + Math.abs(v).toLocaleString() + 'G').join('') : '0G'; };
-  const sec3 = `<div class="gb-sec gb-sum"><div class="gb-h"><i class="gb-n">3</i>全員のG<small class="gb-hs">②のGを足す</small></div>${gbRankHtml(all.map(i => ({ i, v: tot[i], sub: parts(i), valHtml: valH(tot[i], 'G', gNum) })), nm)}
+  const arrow = `<div class="gb-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>②のGを人ごとに足すと</div>`;
+  const sec3 = `${arrow}<div class="gb-sec gb-sum">${head(3, '結果', '①②の計算から出た、全員のG')}${gbRankHtml(all.map(i => ({ i, v: tot[i], sub: parts(i), valHtml: valH(tot[i], 'G', gNum) })), nm)}
     <div class="gb-note">G は組ごとに整数に丸めて足しています</div></div>`;
   return sec0 + sec1 + sec2 + sec3;
 }
@@ -11515,10 +11509,9 @@ function openGBreakdown(id) {
   if (!g || !gEachOn(g.settings)) return;
   const chips = g.settings.bonusEnabled;
   document.getElementById('form-modal-title').textContent = 'G の内訳';
-  // チップもあるときは「スコア｜チップ」のタブで1つずつ見せる。いま見ている方は色の帯でもわかる（スコア＝主色・チップ＝琥珀）
-  const ban = k => chips ? `<div class="gb-ban k-${k}">${k === 'sc' ? 'スコア（pts）から出すG' : `${ico('chip', 16)}チップ（枚）から出すG`}<small>${k === 'sc' ? '1ptあたりのG' : '1枚あたりのG'}</small></div>` : '';
+  // チップもあるときは「スコア｜チップ」のタブで1つずつ見せる。タブ・番号・③の枠の色で分ける（スコア＝主色・チップ＝藍）
   const tabs = chips ? `<div class="gb-tabs" role="tablist">${[['sc', 'スコア', 'pts'], ['ch', 'チップ', '枚']].map(([k, l, u], i) => `<button type="button" role="tab" class="k-${k}${i ? '' : ' on'}" aria-selected="${!i}" onclick="gbTab('${k}')">${k === 'ch' ? ico('chip', 16) : ''}${l}<small>${u}</small></button>`).join('')}</div>` : '';
-  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body gb-sheet">${tabs}<div class="gb-pane k-sc">${ban('sc')}${gBreakSecHtml(g, 'sc')}</div>${chips ? `<div class="gb-pane k-ch" hidden>${ban('ch')}${gBreakSecHtml(g, 'ch')}</div>` : ''}
+  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body gb-sheet">${tabs}<div class="gb-pane k-sc">${gBreakSecHtml(g, 'sc')}</div>${chips ? `<div class="gb-pane k-ch" hidden>${gBreakSecHtml(g, 'ch')}</div>` : ''}
     <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
   document.getElementById('form-modal').classList.add('open');
 }
