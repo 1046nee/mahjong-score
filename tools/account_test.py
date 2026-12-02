@@ -507,6 +507,8 @@ def main():
                         and "ホーム画面に追加" not in pg.evaluate("document.getElementById('mp-me').innerText")))
         # 過去の試合の行を押すと、画面を移らずに結果のシート（総合順位・試合ごとのスコア）。閉じればマイページのまま
         pg.evaluate("window.scrollTo(0, 300)")
+        # ページの位置。結果のシートを開いているあいだは後ろのページを止めて scrollY が0になるので、止めたときの位置を読む（2026-12-02）
+        PAGE_Y = "typeof pageScrollY === 'function' ? pageScrollY() : window.scrollY"
         y0 = pg.evaluate("window.scrollY")
         pg.evaluate("appState.games.forEach(g => { g._lk = g.lockAt; g.lockAt = Date.now() - 1000; })")  # 記録が確定した試合は「詳しく見る」（確定前は「ゲームを見る」＝試合の画面。2026-10-09）
         pg.evaluate("histView = 'new'; renderHistoryList()")  # 既定はタイル（2026-10-07）。ここからは一覧の行を押して確かめる
@@ -523,7 +525,7 @@ def main():
         pg.evaluate("document.getElementById('header-back').click()")
         pg.wait_for_timeout(300)
         results.append(("[10a7] 結果のシートの「詳しく見る」→ 戻るで、マイページの見ていた位置に戻る（ホームに戻らない）", True,
-                        in_detail and pg.evaluate("document.getElementById('view-history').classList.contains('active')") and abs(pg.evaluate("window.scrollY") - y0) < 4))
+                        in_detail and pg.evaluate("document.getElementById('view-history').classList.contains('active')") and abs(pg.evaluate(PAGE_Y) - y0) < 4))
         pg.evaluate("appState.games.forEach(g => { g.lockAt = g._lk; delete g._lk; if (g.lockAt == null) delete g.lockAt; })")  # 確定前に戻す（「ゲームを見る」で試合の画面へ）
         # 試合の画面 → 戻るでも、ホームではなくマイページの元の位置へ
         # 結果のシートには点数の入力の入口を置かない（2026-10-09）。試合の画面は一覧の「…」の「ゲームを見る」から
@@ -534,7 +536,7 @@ def main():
         pg.evaluate("document.getElementById('header-back').click()")
         pg.wait_for_timeout(300)
         results.append(("[10a8] 過去の試合の「…」から試合の画面を開いて戻ると、ホームではなくマイページの見ていた位置に戻る", True,
-                        pg.evaluate("document.getElementById('view-history').classList.contains('active') && !activeGame") and abs(pg.evaluate("window.scrollY") - y0) < 4))
+                        pg.evaluate("document.getElementById('view-history').classList.contains('active') && !activeGame") and abs(pg.evaluate(PAGE_Y) - y0) < 4))
         # 端末（ブラウザ）の「戻る」でも同じ
         # 結果のシートには点数の入力の入口を置かない（2026-10-09）。試合の画面は一覧の「…」の「ゲームを見る」から
         pg.evaluate("document.querySelector('#history-body .gr').click()")
@@ -544,7 +546,7 @@ def main():
         pg.go_back()
         pg.wait_for_timeout(400)
         results.append(("[10a9] 試合の画面で端末の「戻る」を押しても、マイページの見ていた位置に戻る（試合の画面の後始末もする）", True,
-                        pg.evaluate("document.getElementById('view-history').classList.contains('active') && !activeGame && !sessionRef") and abs(pg.evaluate("window.scrollY") - y0) < 4))
+                        pg.evaluate("document.getElementById('view-history').classList.contains('active') && !activeGame && !sessionRef") and abs(pg.evaluate(PAGE_Y) - y0) < 4))
         pg.evaluate("appState.games.forEach(g => { g._lk = g.lockAt; g.lockAt = Date.now() - 1000; })")  # 記録が確定した試合は「詳しく見る」（確定前は「ゲームを見る」＝試合の画面。2026-10-09）
         # 推移の点のカード → 試合 → 結果の画面 → 詳しく見る → 戻る で、カードと結果の画面まで開き直す
         pg.evaluate("window.scrollTo(0, 0); document.querySelector('#mp-stats .sp-hit').dispatchEvent(new MouseEvent('click', { bubbles: true }))")

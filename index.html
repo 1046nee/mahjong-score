@@ -758,20 +758,23 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 
 /* 下に浮かぶ帯（2026-12-02 ユーザーの指定・お試し）
    ゲームの画面（.gnav）: 濃い帯に「順位・試合・成績・推移・対戦」（今ある中身だけ）と、右にオレンジの「＋ 点数入力」。押すとそのカードへ。いま見ているカードが白く光る
-   個人ページ・仲間ページ（.pnav）: 中身のタブ（成績表・対戦成績…）を、タブが画面の上に流れて見えなくなったら白い帯で下に出す。押すと切り替えてタブの位置へ戻る */
+   選んでいる所の白い地（.gnav-drop）は、選ぶ所が変わると水滴のように伸びてから縮んで次の項目へ移る（gnavMoveDrop）。
+   個人ページ・仲間ページの帯も試したが、いらないとのことでやめた（2026-12-02） */
 .fnav { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 16px); padding: 5px; border-radius: 99px; transition: opacity .2s, transform .2s; }
 .fnav-in { display: flex; gap: 2px; min-width: 0; }
 .fnav-in:empty { display: none; }
 .fnav-in button { flex: none; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; padding: 9px 11px; border-radius: 99px; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
-.gnav { background: #1F2A28; box-shadow: 0 10px 26px rgba(0,0,0,.28); }
+.gnav { background: rgba(31,42,40,.66); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 10px 26px rgba(0,0,0,.22), inset 0 0 0 1px rgba(255,255,255,.12); } /* 半透明（下の画面が透けて見える。2026-12-02 ユーザーの指定） */
 .gnav:has(.fnav-in:empty) { background: transparent; box-shadow: none; padding: 0; }
-.gnav .fnav-in button { color: #AEB9B7; } .gnav .fnav-in button.on { background: #fff; color: #1F2A28; }
+.fnav-in { position: relative; }
+.gnav .fnav-in button { color: #E4EBE9; }
+/* 水滴（白い地）は字の上に重ね、中に濃い字の写し（.gnav-ink）を持つ。水滴がかぶった所だけ字が濃く見える（伸びている途中も読める） */
+.gnav-drop { font-style: normal; position: absolute; z-index: 1; top: 0; left: 0; width: 0; height: 100%; overflow: hidden; border-radius: 99px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); pointer-events: none; }
+.gnav-ink { position: absolute; top: 0; left: 0; display: flex; gap: 2px; align-items: center; height: 100%; }
+.gnav-ink span { flex: none; padding: 9px 11px; font-size: 12.5px; font-weight: 800; color: #1F2A28; white-space: nowrap; }
 .fab.gnav-plus { position: static; flex: none; margin-left: 4px; padding: 9px 15px; font-size: 13px; font-weight: 800; box-shadow: none; white-space: nowrap; }
 .gnav:has(.fnav-in:empty) .fab.gnav-plus { padding: 14px 24px; font-size: 15px; box-shadow: 0 4px 16px rgba(231,86,32,.4); }
-.pnav { background: rgba(255,255,255,.97); box-shadow: 0 8px 24px rgba(16,40,36,.18), inset 0 0 0 1px #E3E9E8; opacity: 0; transform: translate(-50%, 14px); pointer-events: none; }
-.pnav.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-.pnav .fnav-in button { color: #6B7A77; } .pnav .fnav-in button.on { background: var(--pc); color: #fff; }
-@media (max-width: 360px) { .fnav-in button { padding: 8px 8px; font-size: 12px; } .fab.gnav-plus { padding: 8px 11px; font-size: 12px; } }
+@media (max-width: 360px) { .fnav-in button, .gnav-ink span { padding: 8px 8px; font-size: 12px; } .fab.gnav-plus { padding: 8px 11px; font-size: 12px; } }
 
 /* Confirm modal */
 .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; align-items: center; justify-content: center; padding: 24px; }
@@ -2390,6 +2393,8 @@ button.ios-row:active { background: #F2F6F5; }
   #form-modal .form-modal-box.dw > div:first-child { padding-top: 18px !important; }
   #form-modal .form-modal-box.dw > div:first-child::before { content: ""; position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: #CDD6D4; }
   #form-modal .form-modal-box.dw-half { overflow: hidden; }
+  #form-modal:has(.pf-sheet) .form-modal-box.dw { height: calc(100svh - 44px); max-height: calc(100svh - 44px); } /* メンバーの成績・対戦の2人などは、押したらほぼ全画面（過去の試合のページのように。2026-12-02 ユーザーの指定） */
+  body.sheet-lock { position: fixed; left: 0; right: 0; overflow: hidden; } /* 開いているあいだ後ろのページを止める（top は開いたときのスクロールの分だけ上げる） */
   body > .global-header-wrap, body > .view { transition: transform .42s cubic-bezier(.32,.72,0,1); }
   body.sheet-open { background-color: #0E1715; }
   body.sheet-open > .global-header-wrap, body.sheet-open > .view.active { transform: scale(.94); transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh); }
@@ -9174,7 +9179,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 function activeViewName() { const v = document.querySelector('.view.active'); return v ? v.id.replace(/^view-/, '') : null; }
 function showView(name, skipHistory = false, restore = false) {
   if (appUpdatePending) setTimeout(applyAppUpdate, 300); // 新しい版を待っていれば、切り替えたあと安全なら読み込み直す
-  { const cur = activeViewName(); if (cur && cur !== name) viewScroll[cur] = window.scrollY; }
+  { const cur = activeViewName(); if (cur && cur !== name) viewScroll[cur] = pageScrollY(); }
   // 過去の試合・自分の成績はアカウントに残す機能＝ログインが必要（ブラウザだけに残る履歴は画面に出さない）
   if (loginAvailable()) {
     if ((name === 'history' || name === 'mystats') && !currentUser) name = 'login';
@@ -10150,7 +10155,7 @@ function queueSegInds() { if (!segIndRaf) segIndRaf = requestAnimationFrame(() =
 // いまどのページかの帯（個人のページ・仲間ページ）。名前の見出し（.pg-head）が上に隠れたら出す
 let ctxBarKey = '';
 function updateCtxBar() {
-  updateGameNav(); updatePaneNav();
+  updateGameNav();
   let bar = document.getElementById('ctx-bar');
   const mp = document.getElementById('view-history'), cv = document.getElementById('view-circle');
   const isMp = mp && mp.classList.contains('active'), isC = cv && cv.classList.contains('active') && typeof circleData !== 'undefined' && circleData;
@@ -10171,7 +10176,7 @@ function updateCtxBar() {
   bar.classList.toggle('on', show);
 }
 // 下に浮かぶ帯（2026-12-02 お試し）。updateCtxBar から呼ぶ（スクロール・描き直しのたび）
-let gnavKey = '', pnavKey = '';
+let gnavList = '', gnavOn = -1, gnavLock = null;
 function gameNavSections() {
   const vis = el => el && el.offsetParent && el.style.display !== 'none' ? el : null;
   const sm = document.getElementById('score-main-body'), rw = document.getElementById('rounds-wrap');
@@ -10185,43 +10190,38 @@ function updateGameNav() {
   let on = 0; const line = innerHeight * 0.35;
   secs.forEach(([, el], i) => { if (el.getBoundingClientRect().top <= line) on = i; });
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && secs.length) on = secs.length - 1;
-  const key = secs.length < 2 ? '' : secs.map(x => x[0]).join() + '|' + on;
-  if (key === gnavKey) return;
-  gnavKey = key;
-  box.innerHTML = secs.length < 2 ? '' : secs.map(([l], i) => `<button type="button" class="${i === on ? 'on' : ''}" aria-current="${i === on}" onclick="gameNavGo(${i})">${l}</button>`).join('');
+  if (gnavLock && Date.now() < gnavLock.until) on = gnavLock.i; // 押した直後は、スクロールの途中の項目を通らずにまっすぐ移る
+  const list = secs.length < 2 ? '' : secs.map(x => x[0]).join();
+  if (list !== gnavList) {
+    gnavList = list; gnavOn = -1;
+    box.innerHTML = list ? secs.map(([l], i) => `<button type="button" onclick="gameNavGo(${i})">${l}</button>`).join('') + `<i class="gnav-drop" aria-hidden="true"><span class="gnav-ink">${secs.map(([l]) => `<span>${l}</span>`).join('')}</span></i>` : '';
+  }
+  if (!list || on === gnavOn) return;
+  const prev = gnavOn; gnavOn = on;
+  box.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === on); b.setAttribute('aria-current', i === on); });
+  gnavMoveDrop(box, prev, on);
+}
+// 水滴の動き（2026-12-02 ユーザーの指定）: 前の項目から次の項目まで一度横に伸び（少し平たくなる）、次の項目の大きさに縮んで落ち着く
+function gnavMoveDrop(box, from, to) {
+  const drop = box.querySelector('.gnav-drop'), ink = drop && drop.firstChild, btns = box.querySelectorAll('button');
+  if (!drop || !btns[to]) return;
+  const r = b => ({ l: b.offsetLeft, w: b.offsetWidth }), H = box.offsetHeight;
+  const fr = (l, w, t) => [{ left: l + 'px', width: w + 'px', top: t + 'px', height: (H - t * 2) + 'px' }, { left: -l + 'px', top: -t + 'px' }];
+  const b1 = r(btns[to]), [dEnd, iEnd] = fr(b1.l, b1.w, 0);
+  if (from < 0 || !btns[from] || matchMedia('(prefers-reduced-motion: reduce)').matches || !drop.animate) { Object.assign(drop.style, dEnd); Object.assign(ink.style, iEnd); return; }
+  const b0 = r(btns[from]), L = Math.min(b0.l, b1.l), R = Math.max(b0.l + b0.w, b1.l + b1.w), dir = b1.l > b0.l ? 1 : -1;
+  // 前の項目 → 2つの間いっぱいに伸びて少し細る → 行きすぎて少しふくらむ → 次の項目
+  const ks = [fr(b0.l, b0.w, 0), fr(L, R - L, 5), fr(b1.l - (dir > 0 ? 0 : 6), b1.w + 6, -1), [dEnd, iEnd]];
+  const offs = [0, .42, .76, 1], opt = { duration: 520, easing: 'cubic-bezier(.3,.7,.25,1)' };
+  drop.getAnimations().concat(ink.getAnimations()).forEach(a => a.cancel());
+  drop.animate(ks.map((k, n) => ({ ...k[0], offset: offs[n] })), opt);
+  ink.animate(ks.map((k, n) => ({ ...k[1], offset: offs[n] })), opt);
+  Object.assign(drop.style, dEnd); Object.assign(ink.style, iEnd);
 }
 function gameNavGo(i) {
   const sec = gameNavSections()[i]; if (!sec) return;
+  gnavLock = { i, until: Date.now() + 900 }; updateGameNav();
   scrollTo({ top: sec[1].getBoundingClientRect().top + scrollY - 72, behavior: 'smooth' });
-}
-function paneNavTabs() {
-  const mp = document.getElementById('view-history'), cv = document.getElementById('view-circle');
-  if (mp && mp.classList.contains('active')) return { view: mp, bar: document.querySelector('#mp-pane-tabs .seg.tabbar') };
-  if (cv && cv.classList.contains('active')) return { view: cv, bar: document.querySelector('#circle-body > .seg.tabbar') };
-  return null;
-}
-function updatePaneNav() {
-  let nav = document.getElementById('pane-nav');
-  const t = paneNavTabs();
-  const bar = t && t.bar && t.bar.offsetParent ? t.bar : null;
-  const show = !!bar && bar.getBoundingClientRect().bottom < 50 && !document.querySelector('.modal-backdrop.open, .sheet.open, .img-modal.open');
-  if (!nav) { if (!show) return; nav = document.createElement('nav'); nav.id = 'pane-nav'; nav.className = 'fnav pnav'; nav.setAttribute('aria-label', '中身の切り替え'); nav.innerHTML = '<div class="fnav-in"></div>'; }
-  if (t && nav.parentNode !== t.view) { t.view.appendChild(nav); pnavKey = ''; } // 主色（三麻の青など）をそのページから受け継ぐ
-  if (show) {
-    const btns = [...bar.querySelectorAll('button')];
-    const key = btns.map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|');
-    if (key !== pnavKey) {
-      pnavKey = key;
-      nav.firstChild.innerHTML = btns.map((b, i) => `<button type="button" class="${b.classList.contains('on') ? 'on' : ''}" aria-current="${b.classList.contains('on')}" onclick="paneNavGo(${i})">${esc(b.textContent.trim())}</button>`).join('');
-    }
-  }
-  nav.classList.toggle('on', show);
-}
-function paneNavGo(i) {
-  const t = paneNavTabs(); if (!t || !t.bar) return;
-  const b = t.bar.querySelectorAll('button')[i]; if (b) b.click();
-  // 切り替えたら、中身の頭（タブのすぐ下）から読めるように戻す。上の帯（44px）の分だけ下げる
-  requestAnimationFrame(() => { const t2 = paneNavTabs(); if (t2 && t2.bar) scrollTo({ top: t2.bar.getBoundingClientRect().top + scrollY - 52 }); });
 }
 let ctxBarRaf = 0;
 addEventListener('scroll', () => { if (!ctxBarRaf) ctxBarRaf = requestAnimationFrame(() => { ctxBarRaf = 0; updateCtxBar(); }); }, { passive: true });
@@ -14349,6 +14349,9 @@ function submitRound() {
 //   半分のときは中身のどこをつかんでも動かせる（中身はスクロールしない）。全部のときに見出しから下へ引くと半分に戻る
 // ・開いているあいだ、後ろの画面を少し縮めて地を暗くする
 // 横に動かしているとき（表の横スクロール）は動かさない。中身を表から始めて縦に動かしても、全部のときは動かさない（2026-10-09 の決まりのまま）
+// シートを開いて後ろのページを止めているあいだは scrollY が0になる。ページの本当の位置は止めたときの値（画面の切り替えで覚える位置など）
+let pageLockY = null;
+function pageScrollY() { return pageLockY != null ? pageLockY : window.scrollY; }
 function makeDrawer(modal, box, isSheet, close, halfOk, content) {
   if (!modal || !box) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -14359,10 +14362,15 @@ function makeDrawer(modal, box, isSheet, close, halfOk, content) {
   const measure = () => { const tall = halfOk() && box.offsetHeight > innerHeight * 0.75; halfY = tall ? Math.max(0, box.offsetHeight - innerHeight * 0.55) : 0; return tall; };
   const goFull = () => { half = false; box.classList.remove('dw-half'); setY(0, true); };
   const goHalf = () => { half = true; box.classList.add('dw-half'); box.scrollTop = 0; setY(halfY, true); };
-  const reset = () => { on = false; half = false; box.classList.remove('dw', 'dw-half'); box.style.transform = ''; box.style.transition = ''; document.body.classList.remove('sheet-open'); };
+  // 開いているあいだ後ろのページを止める（2026-12-02）: シートの中をスクロールしたりつまみを動かしたとき、iPhone で後ろのページまで動いていた。
+  // body を固定して、開いた位置の分だけ上にずらしておき、閉じたら元の位置に戻す（シートが重なって開いたときは最初の1回だけ）
+  let lockView = null;
+  const lockPage = () => { if (document.body.classList.contains('sheet-lock')) return; pageLockY = scrollY; lockView = document.querySelector('.view.active'); document.body.style.top = -pageLockY + 'px'; document.body.classList.add('sheet-lock'); };
+  const unlockPage = () => { if (pageLockY == null) return; document.body.classList.remove('sheet-lock'); document.body.style.top = ''; if (document.querySelector('.view.active') === lockView) scrollTo(0, pageLockY); pageLockY = null; }; // シートから別の画面へ移ったときは戻さない（移った画面の頭から）
+  const reset = () => { on = false; half = false; box.classList.remove('dw', 'dw-half'); box.style.transform = ''; box.style.transition = ''; document.body.classList.remove('sheet-open'); unlockPage(); };
   function opened() {
     on = true; box.classList.add('dw');
-    document.body.style.setProperty('--sheet-sy', scrollY + 'px'); document.body.classList.add('sheet-open');
+    document.body.style.setProperty('--sheet-sy', scrollY + 'px'); document.body.classList.add('sheet-open'); lockPage();
     setY(innerHeight, false);
     requestAnimationFrame(() => requestAnimationFrame(() => { if (measure()) goHalf(); else goFull(); }));
   }
@@ -14391,13 +14399,14 @@ function makeDrawer(modal, box, isSheet, close, halfOk, content) {
     const ddy = e.touches[0].clientY - y0, ddx = e.touches[0].clientX - x0;
     if (!lock && (Math.abs(ddx) > 6 || Math.abs(ddy) > 6)) lock = Math.abs(ddx) > Math.abs(ddy) ? 'x' : 'y';
     if (lock !== 'y') return;
+    if (e.cancelable) e.preventDefault(); // つまみ・見出しを動かしているあいだは、ページもシートの中身もスクロールさせない
     dy = ddy;
     const now = Date.now(), cy = e.touches[0].clientY; if (now > pt) { v = (cy - py) / (now - pt); py = cy; pt = now; } // 速さ（px/ms・最後に動いた分）
     const base = half ? halfY : 0;
     let y = base + dy;
     if (y < 0) y = -Math.min(24, Math.sqrt(-y) * 3); // 上に引きすぎたら少しだけ（ゴムのように）
     setY(y, false);
-  }, { passive: true });
+  }, { passive: false });
   box.addEventListener('touchend', () => {
     if (y0 == null) return;
     y0 = null;
@@ -14417,7 +14426,7 @@ function makeDrawer(modal, box, isSheet, close, halfOk, content) {
   const mq = window.matchMedia('(max-width: 600px)');
   const fm = document.getElementById('form-modal');
   makeDrawer(fm, fm && fm.querySelector('.form-modal-box'), () => mq.matches && !!fm.querySelector('#form-modal-body .sheet-body'), () => closeFormModal(),
-    () => !!fm.querySelector('#form-modal-body .pf-sheet'), document.getElementById('form-modal-body'));
+    () => false, document.getElementById('form-modal-body')); // 半分で止めるのは2026-12-02にやめた（半開きは微妙。人の成績のシートはほぼ全画面で開く）
   // ゲームの画面の「結果を1枚の画像にまとめる」「CSV」も下からの引き出し（2026-12-01）。点数入力は上に固定のまま（キーボードと、メンバーを選ぶと高さが変わるため）
   [['compose-modal', () => closeComposeModal()], ['csv-modal', () => closeCsvModal()]].forEach(([id, close]) => {
     const m = document.getElementById(id);
