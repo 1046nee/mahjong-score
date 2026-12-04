@@ -145,27 +145,27 @@ def finish(pg, code, body, mask):
     else: ax, ay = (xs.min() + xs.max() + 1) / 12, (ys.min() + ys.max() + 1) / 12
     cx, cy = VW / 2, VH / 2
     sx, sy = INSET
-    if code[0] == "p" and code[:2] != "p1":
-        # 筒子は、輪の並びの高さを本物の写真に合わせる（表の面 35mm の約9割＝31.5mm。幅は 23.5mm まで）。縦横同じ倍率
-        hu = (ys.max() - ys.min() + 1) / 6; wu = (xs.max() - xs.min() + 1) / 6
-        k = min(PIN_H_MM / (hu * FACE_MM[1] / VH), PIN_W_MAX / (wu * FACE_MM[0] / VW))
-        sx = sy = k
+    if code[0] == "p" or (code[0] == "s" and code[:2] != "s1"):
+        sx = sy = 1.0                                              # 筒子・索子は、写真で測った mm で描いてある
+    elif code[:2] == "s1":                                         # 一索は、写真で高さ約26.5mm
+        hu = (ys.max() - ys.min() + 1) / 6; sx = sy = 26.5 / (hu * FACE_MM[1] / VH)
     g = f'<g transform="translate({cx} {cy}) scale({sx} {sy}) translate({-ax:.3f} {-ay:.3f})">{body}</g>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="600" height="810" style="display:block;background:{"#fff" if mask else BG}">{g}</svg>'
 
 # 筒子の並び（表の面の真ん中が 0・面の幅100×高さ135 の座標）。本物の牌は輪が大きく、輪と輪の間がせまい（2026-12-04 ユーザーの指摘
 #   「筒子の丸の半径と距離感があってない。近づけるか径を大きくして、満な感じに」）。輪の絵は二筒の輪1つを はんこ にして置く
-PIN_LAYOUT = {   # 半径, [(x, y, 赤)]。輪どうしは くっつくか ほんの少し重なる（間隔＝半径の約1.95倍）。4つ並ぶ所は真ん中に小さなひし形のすき間
-    # ユーザーが撮った本物の牌の写真に合わせた（2026-12-04）。二〜五筒は小さい牌の絵との重なりで決めた値
-    2: (33.5, [(0.0, -39.1, 0), (0.0, 39.1, 0)]),
-    3: (24.0, [(-29.0, -46.7, 0), (0.0, 0.0, 1), (29.0, 46.7, 0)]),
-    4: (25.5, [(-27.8, -47.0, 0), (27.8, -47.0, 0), (-27.8, 47.0, 0), (27.8, 47.0, 0)]),
-    5: (24.7, [(-26.9, -46.4, 0), (26.9, -46.4, 0), (0.0, 0.0, 1), (-26.9, 46.4, 0), (26.9, 46.4, 0)]),
-    6: (19.0, [(-18.6, -47.0, 0), (18.6, -47.0, 0), (-18.6, 4.5, 1), (18.6, 4.5, 1), (-18.6, 41.7, 1), (18.6, 41.7, 1)]),
-    7: (17.9, [(-31.4, -51.5, 0), (0.0, -37.0, 0), (31.4, -22.4, 0), (-17.7, 10.1, 1), (17.7, 10.1, 1), (-17.7, 45.4, 1), (17.7, 45.4, 1)]),
-    8: (16.8, [(-16.6, -49.7, 0), (16.6, -49.7, 0), (-16.6, -16.6, 0), (16.6, -16.6, 0), (-16.6, 16.6, 0), (16.6, 16.6, 0), (-16.6, 49.7, 0), (16.6, 49.7, 0)]),
-    9: (17.3, [(-34.1, -46.2, 0), (0.0, -46.2, 0), (34.1, -46.2, 0), (-34.1, 0.0, 1), (0.0, 0.0, 1), (34.1, 0.0, 1), (-34.1, 46.2, 0), (0.0, 46.2, 0), (34.1, 46.2, 0)]),
+PIN_LAYOUT = {   # 直径（mm）, [(x, y, 赤)]（mm・表の面の真ん中が 0）。ユーザーが渡した本物の牌の写真で測った（2026-12-04）:
+    # 筒子の絵の高さは約26mm（萬子・索子と同じくらい）、三筒・九筒の幅は約22.5mm、一筒は直径約20mm
+    2: (12.0, [(0, -7.2, 0), (0, 7.2, 0)]),
+    3: (9.3, [(-6.6, -8.5, 0), (0, 0, 1), (6.6, 8.5, 0)]),
+    4: (10.5, [(-5.6, -7.9, 0), (5.6, -7.9, 0), (-5.6, 7.9, 0), (5.6, 7.9, 0)]),
+    5: (9.0, [(-6.75, -8.65, 0), (6.75, -8.65, 0), (0, 0, 1), (-6.75, 8.65, 0), (6.75, 8.65, 0)]),
+    6: (8.4, [(-4.25, -8.95, 0), (4.25, -8.95, 0), (-4.25, 0.35, 1), (4.25, 0.35, 1), (-4.25, 8.75, 1), (4.25, 8.75, 1)]),
+    7: (7.6, [(-7.2, -9.35, 0), (0, -7.0, 0), (7.2, -4.65, 0), (-3.8, 2.15, 1), (3.8, 2.15, 1), (-3.8, 9.75, 1), (3.8, 9.75, 1)]),
+    8: (7.0, [(x, y, 0) for y in (-9.65, -3.2, 3.2, 9.65) for x in (-3.5, 3.5)]),
+    9: (7.1, [(x, y, 1 if y == 0 else 0) for y in (-9.6, 0, 9.6) for x in (-7.7, 0, 7.7)]),
 }
+U = 100 / 24.6           # 1mm あたりの絵の単位（絵の広さ 100×135 ＝ 24.6×33.2mm）
 PIN_R = 1.0      # 本物の写真どおり、輪はくっつくか少し重なる（2026-12-04 ユーザーの指摘「丸が重なっていない部分が多い」）
 PIN_IN = 108 / 131         # 外の黒い輪の内側の半径（二筒の輪の形から）
 PIN_GRAY_D, PIN_GRAY_L, PIN_RED_D, PIN_RED_L = "#26292E", "#9CA1A8", "#5E1C19", "#C99896"   # 輪の中の色（写真: 黒の筒子＝暗い地に灰色の模様、赤の筒子＝暗い赤の地に赤みのある明るい模様）
@@ -196,29 +196,61 @@ def pin_stamp():
 #   (角度［上が90°］, 中心からの距離, 長さ, 太さ)。長さ・太さ・距離は輪の半径に対する割合
 PIN_SLOTS = [(90 + 72 * k, .46, .42, .22) for k in range(5)]   # 正五角形の並び: 72°ごとに同じ形の穴が5つ（2026-12-04 ユーザーの指摘「5角形みたいな対称系」）
 def pin_circle(X, Y, R, red, mask):
-    """輪1つの中（外の黒い輪は pins_body が先に全部描く）"""
+    """輪1つの中（外の黒い輪は pins_body が先に全部描く）: 細い明るい輪 → 暗い地 → 輪に沿って曲がった5つの穴（正五角形の並び）→ 真ん中の明るい小さな輪と暗い点"""
     K = "#000"
     if mask: dark = lite = K
     else: dark, lite = (PIN_RED_D, PIN_RED_L) if red else (PIN_GRAY_D, PIN_GRAY_L)
     o = f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.77:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.05:.2f}"/>'
     o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.745:.2f}" fill="{dark}"/>'
-    for ang, dist, ln, th in PIN_SLOTS:
-        rad = math.radians(ang); px, py = X + R * dist * math.cos(rad), Y - R * dist * math.sin(rad)
-        rot = 90 - ang                                  # 輪の向き（接線）に沿って長くする
-        o += (f'<rect x="{px - R*ln/2:.2f}" y="{py - R*th/2:.2f}" width="{R*ln:.2f}" height="{R*th:.2f}" rx="{R*th/2:.2f}" '
-              f'transform="rotate({rot} {px:.2f} {py:.2f})" fill="{lite}"/>')
+    rm, th, half = R * PIN_ARC_R, R * PIN_ARC_T, math.radians(PIN_ARC_SPAN / 2)
+    for k_ in range(5):
+        a = math.radians(90 + 72 * k_)
+        x1, y1 = X + rm * math.cos(a + half), Y - rm * math.sin(a + half)
+        x2, y2 = X + rm * math.cos(a - half), Y - rm * math.sin(a - half)
+        o += f'<path d="M{x1:.2f} {y1:.2f} A{rm:.2f} {rm:.2f} 0 0 1 {x2:.2f} {y2:.2f}" fill="none" stroke="{lite}" stroke-width="{th:.2f}" stroke-linecap="round"/>'
     o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.19:.2f}" fill="{lite}"/>'
     o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.12:.2f}" fill="{dark}"/>'
     return o
 
+PIN_ARC_R, PIN_ARC_T, PIN_ARC_SPAN = .47, .22, 44     # 穴の弧: 中心からの距離・太さ（半径に対する割合）・角度（度）
+
+def pin1_body(mask):
+    """一筒（ユーザーが撮った写真からなぞった）: 外の黒い輪 → 黒い帯の中に明るい鉤形の模様 → 細い明るい輪 → ピンクの花びらの円 → 真ん中の暗い赤の車輪"""
+    K = "#000"
+    ink, lite, pink, dred = (K, K, K, K) if mask else (INK, PIN_GRAY_L, PIN_RED_L, PIN_RED_D)
+    X, Y, R = VW / 2, VH / 2, 10.0 * U
+    o = f'<circle cx="{X}" cy="{Y}" r="{R:.2f}" fill="{ink}"/>'
+    o += f'<circle cx="{X}" cy="{Y}" r="{R*.9:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.025:.2f}"/>'
+    n = 18
+    for k_ in range(n):                                       # 鉤形の模様（外向きに開いた C の形）
+        a = 2 * math.pi * k_ / n; rr = R * .74
+        cx_, cy_ = X + rr * math.cos(a), Y + rr * math.sin(a)
+        r1 = R * .07; t = math.degrees(a)
+        o += (f'<path transform="rotate({t:.1f} {cx_:.2f} {cy_:.2f})" d="M{cx_ + r1:.2f} {cy_ - r1:.2f} A{r1:.2f} {r1:.2f} 0 1 0 {cx_ + r1:.2f} {cy_ + r1:.2f}" '
+              f'fill="none" stroke="{lite}" stroke-width="{R*.045:.2f}" stroke-linecap="round"/>')
+    o += f'<circle cx="{X}" cy="{Y}" r="{R*.585:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.025:.2f}"/>'
+    o += f'<circle cx="{X}" cy="{Y}" r="{R*.55:.2f}" fill="{dred}"/>'
+    m = 20
+    for k_ in range(m):                                       # 花びら
+        a = 360 * k_ / m; rr = R * .38
+        px, py = X + rr * math.cos(math.radians(a)), Y + rr * math.sin(math.radians(a))
+        o += f'<ellipse cx="{px:.2f}" cy="{py:.2f}" rx="{R*.15:.2f}" ry="{R*.055:.2f}" transform="rotate({a:.1f} {px:.2f} {py:.2f})" fill="{pink}"/>'
+    o += f'<circle cx="{X}" cy="{Y}" r="{R*.24:.2f}" fill="{pink}"/>'
+    o += f'<circle cx="{X}" cy="{Y}" r="{R*.2:.2f}" fill="none" stroke="{dred}" stroke-width="{R*.035:.2f}"/>'
+    for k_ in range(5):                                       # 車輪の輻
+        a = math.radians(-90 + 72 * k_)
+        o += f'<line x1="{X}" y1="{Y}" x2="{X + R*.2*math.cos(a):.2f}" y2="{Y + R*.2*math.sin(a):.2f}" stroke="{dred}" stroke-width="{R*.035:.2f}"/>'
+    o += f'<circle cx="{X}" cy="{Y}" r="{R*.05:.2f}" fill="{dred}"/>'
+    return o
+
 def pins_body(code, mask):
-    """筒子: 輪を1つずつ描く。重なる所は、あとの輪が前の輪の上に乗る（本物の写真の七筒など）"""
+    """筒子: 先に全部の黒い外の輪を描き、あとで中を描く（重なった黒い輪が一つにつながる）。大きさと場所は mm で決める"""
     n = int(code[1]); allred = code.endswith("r")
-    rr, L = PIN_LAYOUT[n]
-    # 先に全部の黒い外の輪を描き、あとで中を描く。重なった所は黒い輪が一つにつながる（ユーザーが撮った写真の七筒・八筒）
+    d_mm, L = PIN_LAYOUT[n]; R = d_mm / 2 * U
     ink = "#000" if mask else INK
-    o = "".join(f'<circle cx="{VW/2 + x:.2f}" cy="{VH/2 + y:.2f}" r="{rr*PIN_R:.2f}" fill="{ink}"/>' for x, y, _ in L)
-    return o + "".join(pin_circle(VW / 2 + x, VH / 2 + y, rr * PIN_R, red or allred, mask) for x, y, red in L)
+    P = [(VW / 2 + x * U, VH / 2 + y * U, red or allred) for x, y, red in L]
+    o = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{R:.2f}" fill="{ink}"/>' for x, y, _ in P)
+    return o + "".join(pin_circle(x, y, R, red, mask) for x, y, red in P)
 
 def fit(sb, tb, code):
     sx0, sy0, sx1, sy1 = sb
@@ -265,7 +297,46 @@ def even_out(plans):
                 for i in its: i[2], i[3] = kx * f_, ky * f_
 
 PLANS = {}
+# 索子（ユーザーが撮った写真からなぞった）: 黒い太い縁の骨の形。上の頭は左右にふくらみ、中に上が広く下が細い明るい溝。
+#   真ん中の節に明るい横線2本。下に細長い明るい溝。明るい所は牌の地（彫らない）。大きさは写真で 幅約20mm・高さ約27mm
+SOU_LAYOUT = {   # [(x, y, 長さ, 傾き°, 赤)]（mm）
+    2: [(0, -6.5, 12, 0, 0), (0, 6.5, 12, 0, 0)],
+    3: [(0, -6.5, 12, 0, 0), (-7.3, 6.5, 12, 0, 0), (7.3, 6.5, 12, 0, 0)],
+    4: [(x, y, 12, 0, 0) for y in (-6.5, 6.5) for x in (-7.3, 7.3)],
+    5: [(x, y, 12, 0, 0) for y in (-6.5, 6.5) for x in (-7.4, 7.4)] + [(0, 0, 12, 0, 1)],
+    6: [(x, y, 12, 0, 0) for y in (-6.5, 6.5) for x in (-7.2, 0, 7.2)],
+    7: [(0, -9.2, 8.6, 0, 1)] + [(x, y, 8.6, 0, 0) for y in (0.0, 9.0) for x in (-6.6, 0, 6.6)],
+    8: [(x, y, 11.5, 0, 0) for y in (-6.6, 6.6) for x in (-8.8, 8.8)] + [(-3.6, -6.6, 11.8, -13, 0), (3.6, -6.6, 11.8, 13, 0), (-3.6, 6.6, 11.8, 13, 0), (3.6, 6.6, 11.8, -13, 0)],
+    9: [(x, y, 8.6, 0, 1 if x == 0 else 0) for y in (-9.0, 0.0, 9.0) for x in (-7.0, 0, 7.0)],
+}
+def stick(cx, cy, L, ang, col, mask, n8=False):
+    """竹1本（mm）。cx, cy は中心、L は長さ"""
+    W = min(5.2, .44 * L + .2) * (.8 if n8 else 1)          # 太さ（写真: 長さ12mm で約5mm）。八索は4本並ぶので細く
+    ink = "#000" if mask else col; hole = "#fff" if mask else BG
+    u = lambda v: v * U
+    hw, hl = W / 2, L / 2; cap = L * .2; node = L * .15; neck = W * .66
+    lr = W * .29                                           # 頭の左右のふくらみ（骨の端の形）
+    sil = (f'<rect x="{u(-neck/2):.2f}" y="{u(-hl+lr*.6):.2f}" width="{u(neck):.2f}" height="{u(L-lr*1.2):.2f}"/>'
+           + "".join(f'<circle cx="{u(sx_*(hw-lr)):.2f}" cy="{u(sy_*(hl-lr)):.2f}" r="{u(lr):.2f}"/>' for sx_ in (-1, 1) for sy_ in (-1, 1))
+           + f'<rect x="{u(-hw+lr*.3):.2f}" y="{u(-hl):.2f}" width="{u(W-lr*.6):.2f}" height="{u(cap):.2f}" rx="{u(lr*.8):.2f}"/>'
+           + f'<rect x="{u(-hw+lr*.3):.2f}" y="{u(hl-cap):.2f}" width="{u(W-lr*.6):.2f}" height="{u(cap):.2f}" rx="{u(lr*.8):.2f}"/>'
+           + f'<rect x="{u(-hw*.92):.2f}" y="{u(-node/2):.2f}" width="{u(W*.92):.2f}" height="{u(node):.2f}" rx="{u(node*.45):.2f}"/>')
+    t = W * .17                                            # 明るい溝の太さ
+    y0, y1 = -hl + cap * .42, -node / 2 - L * .05           # 上の溝: 頭の中から節の上まで、上が広く下が細い
+    holes = (f'<path d="M{u(-W*.16):.2f} {u(y0):.2f} Q0 {u(y0 - t*.6):.2f} {u(W*.16):.2f} {u(y0):.2f} L{u(t*.32):.2f} {u(y1):.2f} L{u(-t*.32):.2f} {u(y1):.2f} Z"/>'
+             f'<rect x="{u(-W*.27):.2f}" y="{u(-node*.26 - t*.22):.2f}" width="{u(W*.54):.2f}" height="{u(t*.44):.2f}" rx="{u(t*.22):.2f}"/>'
+             f'<rect x="{u(-W*.27):.2f}" y="{u(node*.26 - t*.22):.2f}" width="{u(W*.54):.2f}" height="{u(t*.44):.2f}" rx="{u(t*.22):.2f}"/>'
+             f'<path d="M{u(-t*.32):.2f} {u(node/2 + L*.05):.2f} L{u(t*.32):.2f} {u(node/2 + L*.05):.2f} L{u(t*.5):.2f} {u(hl - cap*.42):.2f} Q0 {u(hl - cap*.42 + t*.5):.2f} {u(-t*.5):.2f} {u(hl - cap*.42):.2f} Z"/>')
+    return (f'<g transform="translate({VW/2 + u(cx):.2f} {VH/2 + u(cy):.2f}) rotate({ang})">'
+            f'<g fill="{ink}">{sil}</g><g fill="{hole}">{holes}</g></g>')
+
+def sou_body(code, mask):
+    n = int(code[1]); allred = code.endswith("r")
+    return "".join(stick(x, y, L, a, RED if (r or allred) else INK, mask, n == 8) for x, y, L, a, r in SOU_LAYOUT[n])
+
 def compose(pg, code, mask=False):
+    if code[0] == "s" and code[:2] != "s1": return finish(pg, code, sou_body(code, mask), mask)
+    if code[:2] == "p1": return finish(pg, code, pin1_body(mask), mask)
     if code[0] == "p" and code[:2] != "p1": return finish(pg, code, pins_body(code, mask), mask)
     if code == "z5": return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="600" height="810" style="display:block;background:{"#fff" if mask else BG}"></svg>'
     d, org, (w, h), items = PLANS.get(code) or plan(pg, code)
