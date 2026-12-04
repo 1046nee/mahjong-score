@@ -33,7 +33,7 @@ def pmat(name, col, rough=.4, metal=0.0, coat=0.0, sss=0.0, spec=.5):
 TW, TL, TT = .026, .035, .021          # 幅・高さ・厚み（m）。本物の大きさ
 BACK_RATIO = .36                        # 背の色の層の厚み（本物は 1/3 ほど）
 R = .0022                               # 辺と角の丸み（本物は角がしっかり丸い）
-BACKS = {"blue": "#1F6FD0", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
+BACKS = {"yellow": "#EDBB10", "blue": "#1F6FD0", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
 BACK_COL = BACKS.get(arg("--back", "blue"), arg("--back", "blue"))
 DEPTH = .00045                          # 彫りの深さ
 GRID = float(arg("--grid", ".00008"))   # 表の面の細かさ（彫りの形を、面の形そのものにする）
@@ -290,8 +290,8 @@ if SHOT == "set":           # 全種類を3列に立てる（見本の写真と�
             ["z1", "z2", "z3", "z4", "z5", "z6", "z7"]]
     for r_, row in enumerate(rows):
         x0 = -.135 + (.10 if r_ == 3 else 0) + r_ * .012
-        for i, c in enumerate(row): stand(c, x0 + i * (TW + .004), r_ * .05, -8)
-    camera((.10, -.42, .30), (.01, .06, .0), 40)
+        for i, c in enumerate(row): stand(c, x0 + i * (TW + .004), r_ * .075, -6)
+    camera((.08, -.36, .36), (.0, .10, .0), 42); sc.camera.data.dof.use_dof = False
 elif SHOT == "tiles":
     studio(); ground()
     row = ["m1", "m5r", "m9", "p1", "p5", "s1", "s8", "z1", "z5", "z6", "z7"]

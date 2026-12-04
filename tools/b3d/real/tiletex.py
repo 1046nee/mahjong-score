@@ -9,7 +9,8 @@ FD = os.environ.get("TILE_FONT_DIR", os.path.join(os.path.dirname(os.path.abspat
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 W, H = 100, 135                                   # 表の面（26×35mm）
 INK, RED, GRN, BG = "#1A1B1D", "#C0242C", "#16402B", "#FFFDF6"   # 索子は黒に近い深緑
-BR = "#5A2E1C"                                    # 孔雀の尾羽
+BR = "#5A2E1C"
+PINK = "#2E3540"                                  # 筒子の黒は少し灰色がかった黒                                    # 孔雀の尾羽
 FONT = "Tile"
 
 def pin(cx, cy, r, col):
@@ -113,7 +114,7 @@ def face(code):
     if s == "m": return text(KAN[n-1], 50, 32, 40, RED if red else INK, .01) + text("萬", 50, 88, 60, RED, .01)
     if s == "p":
         if n == 1: return pin1()
-        rr, L = PIN[n]; return "".join(pin(x, y, rr, RED if red else c) for x, y, c in L)
+        rr, L = PIN[n]; return "".join(pin(x, y, rr, RED if red else (PINK if c == INK else c)) for x, y, c in L)
     if s == "s": return bird() if n == 1 else sou(n, red)
     if s == "z":
         if n == 5: return ""
