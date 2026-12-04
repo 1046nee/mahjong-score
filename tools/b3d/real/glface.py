@@ -356,8 +356,42 @@ def stick(cx, cy, L, ang, col, mask, n8=False, marks=None):
     return (f'<g transform="translate({VW/2 + u(cx):.2f} {VH/2 + u(cy):.2f}) rotate({ang})">'
             f'<g fill="{ink}">{sil}</g><g fill="{hole}">{holes}</g></g>')
 
+def sou8_inner(cy, flip, col, mask):
+    """八索の内側: 外の竹の下の方から真ん中の頂点へ上がる2本の斜めの竹。頂点は白い線がつながって Y の形（上の組は棒が上・腕が下、下の組は上下逆）。
+    ユーザーの写真からなぞった（2026-12-04）。flip=1 は下の組（上下を反転）"""
+    ink = "#000" if mask else col; hole = "#fff" if mask else BG
+    u = lambda v: v * U
+    P = lambda x, y: (VW / 2 + u(x), VH / 2 + u(cy + flip * y))
+    ex, ey, ax_, ay_ = 5.3, 3.3, 0.0, -0.9                  # 外の端・頂点（組の中心から mm。上の組の向き）
+    sw = 3.2                                                # 斜めの竹の太さ
+    o = ""
+    for sx in (-1, 1):
+        (x1, y1), (x2, y2) = P(sx * ex, ey), P(ax_, ay_)
+        o += f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{ink}" stroke-width="{u(sw):.2f}" stroke-linecap="round"/>'
+        mx, my = P(sx * ex * .55, ey + (ay_ - ey) * .45)
+        o += f'<circle cx="{mx:.2f}" cy="{my:.2f}" r="{u(sw*.62):.2f}" fill="{ink}"/>'      # 節のふくらみ
+    (bx, by), (tx, ty) = P(0, ay_), P(0, ay_ - 1.8)
+    o += f'<line x1="{bx:.2f}" y1="{by:.2f}" x2="{tx:.2f}" y2="{ty:.2f}" stroke="{ink}" stroke-width="{u(sw*.95):.2f}" stroke-linecap="round"/>'   # 頂点の上のこぶ
+    o += f'<circle cx="{bx:.2f}" cy="{by:.2f}" r="{u(sw*.62):.2f}" fill="{ink}"/>'
+    # 白: 頂点の Y（棒と2本の腕）、斜めの竹の節の楕円、外寄りの細い溝
+    w = u(.55)
+    for sx in (-1, 1):
+        (x1, y1), (x2, y2) = P(0, ay_), P(sx * ex * .32, ay_ + (ey - ay_) * .32)
+        o += f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{hole}" stroke-width="{w:.2f}" stroke-linecap="round"/>'
+        mx, my = P(sx * ex * .55, ey + (ay_ - ey) * .45)
+        o += f'<circle cx="{mx:.2f}" cy="{my:.2f}" r="{u(.36):.2f}" fill="{hole}"/>'
+        (x1, y1), (x2, y2) = P(sx * ex * .7, ey + (ay_ - ey) * .3), P(sx * ex * .93, ey + (ay_ - ey) * .07)
+        o += f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{hole}" stroke-width="{w:.2f}" stroke-linecap="round"/>'
+    (x1, y1), (x2, y2) = P(0, ay_), P(0, ay_ - 1.6)
+    o += f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{hole}" stroke-width="{w:.2f}" stroke-linecap="round"/>'
+    return o
+
 def sou_body(code, mask):
     n = int(code[1]); allred = code.endswith("r")
+    if n == 8:
+        col = RED if allred else SOU_GRN
+        o = "".join(stick(x, y, 12.9, 0, col, mask, True) for y in (-7.7, 7.7) for x in (-6.9, 6.9))
+        return o + sou8_inner(-7.7, 1, col, mask) + sou8_inner(7.7, -1, col, mask)
     return "".join(stick(x, y, L, a, RED if (r or allred) else SOU_GRN, mask, n == 8) for x, y, L, a, r in SOU_LAYOUT[n])
 
 def compose(pg, code, mask=False):
