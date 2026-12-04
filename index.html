@@ -11485,7 +11485,7 @@ function gBreakSecHtml(g, kind) {
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v));
   const pct = x => (Math.round(x * 1000) / 10).toFixed(1) + '%';
   const W = vals.map((v, i) => i).filter(i => vals[i] > 0).sort((a, b) => vals[b] - vals[a]);
-  const L = vals.map((v, i) => i).filter(i => vals[i] < 0).sort((a, b) => vals[a] - vals[b]);
+  const L = vals.map((v, i) => i).filter(i => vals[i] < 0).sort((a, b) => vals[b] - vals[a]); // 順位の順（マイナスの小さい人から。2026-12-04 ユーザーの指定）
   const nm = i => esc(s.playerNames[i] || '');
   // 円グラフと帯は順位の色（1着＝金・2着＝銀・3着＝銅・ラス＝赤。4位より下はグレーの濃淡）。名前の前の順位の印と同じ色なので、色だけの印は置かない（2026-12-02 ユーザーの指定）
   const rkVar = (i, k) => { const r = rkOf(i); return r >= nP ? `var(--rk4${k})` : r <= 3 ? `var(--rk${r}${k})` : (k ? '#4F5C5A' : ['#8A9896', '#A6B2B0', '#C3CCCA'][r % 3]); };
