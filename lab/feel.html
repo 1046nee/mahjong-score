@@ -103,7 +103,23 @@ button { font: inherit; }
 .coin.new { animation: cdrop .3s cubic-bezier(.3,1.4,.5,1); }
 @keyframes cdrop { from { transform: translateY(-40px); opacity: 0; } }
 .stl { text-align: center; font-size: 12px; font-weight: 800; color: var(--sub); }
+/* 7 バッジケース（額・フェルト・金属の縁と色のエナメル） */
+.bcase { padding: 10px; border-radius: 6px; background: linear-gradient(145deg, #2E2E2E, #141414); box-shadow: 0 6px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12); }
+.bmat { padding: 10px; background: #F7F5EF; box-shadow: inset 0 2px 4px rgba(0,0,0,.18); }
+.bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; padding: 12px 8px 14px; border-radius: 2px;
+  background: radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 4px 4px, radial-gradient(rgba(0,0,0,.25) 1px, transparent 1px) 2px 2px / 5px 5px, linear-gradient(180deg, #3B3D3C, #2C2E2D); box-shadow: inset 0 3px 8px rgba(0,0,0,.55); }
+.btitle { text-align: center; font-family: Georgia, serif; letter-spacing: .4em; font-size: 12px; font-weight: 700; color: #C9A646; padding: 6px 0 8px; background: #2C2E2D; text-shadow: 0 1px 0 #000; }
+.bg { position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.bg svg { width: 100%; max-width: 66px; height: auto; filter: drop-shadow(0 3px 2px rgba(0,0,0,.55)); transition: transform .15s; }
+.bg:active svg { transform: scale(.94); }
+.bg small { margin-top: 3px; font-size: 8.5px; font-weight: 800; color: #D8D2C2; letter-spacing: .02em; text-align: center; line-height: 1.2; }
+.bg.lock svg { filter: drop-shadow(0 1px 0 rgba(255,255,255,.08)) brightness(.35) saturate(0); opacity: .75; } .bg.lock small { color: #7E8380; }
+.bg .bsh { animation: bsh .8s ease-out; }
+@keyframes bsh { 0% { transform: translateX(-60px); opacity: .9; } 100% { transform: translateX(70px); opacity: 0; } }
+.binfo { margin-top: 10px; min-height: 40px; padding: 8px 10px; border-radius: 10px; background: var(--bg); font-size: 12px; line-height: 1.5; }
+.binfo b { font-size: 13.5px; }
 </style>
+<script src="/assets/fun.js"></script>
 </head>
 <body>
 <main>
@@ -153,29 +169,29 @@ button { font: inherit; }
 
   <div class="card">
     <h2><i>6</i>サイコロ（ゲーム画面）</h2>
-    <p class="hint">起家を決めるときなどに。押すとサイコロが転がってコツコツ、止まると合計が出ます（麻雀のサイコロらしく1の目は赤）。</p>
-    <div class="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
-    <div class="dsum" id="dsum">&nbsp;</div>
-    <button class="btn" id="roll" style="width:100%;margin-top:8px">サイコロをふる</button>
+    <p class="hint">東家の人がふります。合計の目から、ふった人から見て「自分・右の人・対面・左の人」のだれかをすぐ出します。仮親を決めたあとの2回目もそのままふれます。</p>
+    <div class="row" style="margin-bottom:6px"><button class="btn" id="dz4">四麻</button><button class="btn" id="dz3">三麻</button></div>
+    <div id="dicebox"></div>
   </div>
 
   <div class="card">
-    <h2><i>7</i>実績バッジ（マイページ）</h2>
-    <p class="hint">「初トップ」「通算100試合」などを集めるバッジ。指でなぞると傾いて、ホログラムのように光が動きます。まだのものは灰色。</p>
-    <div class="badges" id="badges"></div>
+    <h2><i>7</i>実績バッジ（個人ページ・案）</h2>
+    <p class="hint">額に入れたバッジケースの案です。形・色・柄を1つずつ変えています。押すと名前と条件が出て、光が走ります。まだ取っていないものは影だけ。項目は相談して決めます。</p>
+    <div class="bcase"><div class="bmat"><div class="btitle">BADGES</div><div class="bgrid" id="bgrid"></div></div></div>
+    <div class="binfo" id="binfo">バッジを押すと、ここに条件が出ます</div>
   </div>
 
   <div class="card">
-    <h2><i>8</i>トロフィー（ゲームを終えたとき）</h2>
-    <p class="hint">対局を終えたとき、1位の人にトロフィーが落ちてきて、紙吹雪が舞います。</p>
-    <div class="stage" id="stage"></div>
+    <h2><i>8</i>表彰台とトロフィー（対局を終えたとき）</h2>
+    <p class="hint">3位・2位・1位の順に台に乗り、1位にはトロフィーが落ちてきて、紙吹雪が舞います。</p>
+    <div id="podbox"></div>
     <button class="btn" id="fin" style="width:100%;margin-top:8px">対局を終える</button>
   </div>
 
   <div class="card">
     <h2><i>9</i>チップの山（ゲーム画面のチップ）</h2>
-    <p class="hint">持っているチップの枚数を山で見せます。押すと1枚積まれてカチッ。</p>
-    <div class="chips" id="chips"></div>
+    <p class="hint">枚数に合わせて、下が広い山にじゃらじゃら積もります。押すと1枚ふえます（アプリでは押すと揺れるだけ）。</p>
+    <div id="pilebox"></div>
   </div>
   <div class="log" id="log"></div>
 </main>
@@ -286,62 +302,80 @@ document.querySelectorAll('#medals .mw').forEach(mw => {
   });
 });
 
-// 6 サイコロ
-const PIPS = { 1: [[12, 12]], 2: [[7, 7], [17, 17]], 3: [[6.5, 6.5], [12, 12], [17.5, 17.5]], 4: [[7, 7], [17, 7], [7, 17], [17, 17]], 5: [[6.5, 6.5], [17.5, 6.5], [12, 12], [6.5, 17.5], [17.5, 17.5]], 6: [[7, 6], [17, 6], [7, 12], [17, 12], [7, 18], [17, 18]] };
-const face = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 4 : 2.3}" fill="${n === 1 ? '#C92F42' : '#1F2A28'}"/>`).join('')}</svg>`;
-$('d1').innerHTML = face(1); $('d2').innerHTML = face(1);
-$('roll').addEventListener('click', () => {
-  const d = [$('d1'), $('d2')]; d.forEach(x => { x.classList.remove('land'); x.classList.add('roll'); }); $('dsum').innerHTML = '&nbsp;';
-  let k = 0; const steps = 12;
-  (function f() {
-    d.forEach(x => { x.innerHTML = face(1 + Math.floor(Math.random() * 6)); });
-    tick1(1500 + k * 60);
-    if (++k < steps) return setTimeout(f, 50 + k * 14);
-    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
-    d[0].innerHTML = face(a); d[1].innerHTML = face(b); d.forEach(x => { x.classList.remove('roll'); void x.offsetWidth; x.classList.add('land'); });
-    haptic(2, 80, 2400); $('dsum').innerHTML = `合計 <b>${a + b}</b>`;
-  })();
-});
-// 7 実績バッジ
-const ICON = {
-  crown: '<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="#fff"/></svg>',
-  hundred: '<svg viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="-apple-system,sans-serif">100</text></svg>',
-  fire: '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 2 2 3 3 4 0-3 0-5 0-8z" fill="#fff"/></svg>',
-  lock: '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2" fill="#fff"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#fff" stroke-width="2"/></svg>'
+// 6・8・9 は /assets/fun.js（アプリと同じ部品）
+window.hapticOnce = () => tick1();
+function diceDemo(three) { $('dicebox').innerHTML = Fun.diceHtml(three); Fun.bindDice($('dicebox')); }
+diceDemo(false); $('dz4').addEventListener('click', () => diceDemo(false)); $('dz3').addEventListener('click', () => diceDemo(true));
+// 7 実績バッジ（案）: 形・地の色・柄。縁は金・銀・銅の金属
+const MET = { g: ['#7A5600', '#F3D36B', '#FFF4C2', '#C99512'], s: ['#4E5A62', '#D3DAE0', '#FFFFFF', '#9AA5AD'], b: ['#5E3214', '#E9B48A', '#FBD7B4', '#B86A2E'] };
+const star = (cx, cy, R, r, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI * i / n - Math.PI / 2, d = i % 2 ? r : R; return `${(cx + d * Math.cos(a)).toFixed(1)},${(cy + d * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const gear = (n = 10) => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI * i / n, d = i % 2 ? 42 : 48; return `${(50 + d * Math.cos(a)).toFixed(1)},${(50 + d * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const SHAPE = {
+  shield: '<path d="M50 4L90 17V47C90 72 72 88 50 97C28 88 10 72 10 47V17Z"/>',
+  hex: '<polygon points="50,3 91,26 91,74 50,97 9,74 9,26"/>',
+  star: `<polygon points="${star(50, 53, 49, 24)}" stroke-linejoin="round"/>`,
+  gear: `<polygon points="${gear()}"/>`,
+  diamond: '<polygon points="50,2 96,50 50,98 4,50"/>',
+  drop: '<path d="M50 3C62 25 86 42 86 64A36 36 0 0 1 14 64C14 42 38 25 50 3Z"/>',
+  tile: '<rect x="16" y="3" width="68" height="94" rx="12"/>',
+  oct: '<polygon points="30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30"/>',
+  round: '<circle cx="50" cy="50" r="47"/>',
+  wing: '<path d="M50 14C40 4 18 4 6 14C16 18 20 26 20 34C8 36 4 44 6 52C14 50 20 52 24 58C22 76 34 92 50 97C66 92 78 76 76 58C80 52 86 50 94 52C96 44 92 36 80 34C80 26 84 18 94 14C82 4 60 4 50 14Z"/>'
 };
-const BADGES = [['c1', 'crown', '初トップ', '2026/11/3'], ['c2', 'hundred', '通算100試合', '2026/12/1'], ['c3', 'fire', '3連続トップ', '2026/12/4'], ['lock', 'lock', 'ラス回避10回', 'あと3回'], ['lock', 'lock', '役満', '—'], ['lock', 'lock', '通算+1000', 'あと+212']];
-$('badges').innerHTML = BADGES.map(([c, ic, t, d]) => `<div class="bd ${c}">${ICON[ic]}<b>${t}</b><small>${d}</small></div>`).join('');
-document.querySelectorAll('.bd').forEach(b => {
-  const move = e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    b.style.setProperty('--px', (x * 100) + '%'); b.style.setProperty('--py', (y * 100) + '%'); b.style.setProperty('--rx', ((x - .5) * 24) + 'deg'); b.style.setProperty('--ry', ((.5 - y) * 24) + 'deg'); b.style.setProperty('--ang', (x * 360) + 'deg'); };
-  b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); move(e); tick1(b.classList.contains('lock') ? 1200 : 2600); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
-  b.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') move(e); });
-  b.addEventListener('pointerup', () => { ['--rx', '--ry'].forEach(k => b.style.setProperty(k, '0deg')); });
-});
-// 8 トロフィーと紙吹雪
-const TROPHY = `<svg class="trophy" viewBox="0 0 110 130" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#B8860B"/><stop offset=".45" stop-color="#F3D36B"/><stop offset="1" stop-color="#C99512"/></linearGradient><clipPath id="tc"><path d="M30 10h50v30a25 25 0 0 1-50 0z"/></clipPath></defs>
-  <path d="M30 18H16a12 12 0 0 0 14 22M80 18h14a12 12 0 0 1-14 22" fill="none" stroke="#C99512" stroke-width="6"/>
-  <path d="M30 10h50v30a25 25 0 0 1-50 0z" fill="url(#tg)"/><rect class="tglint" x="40" y="6" width="10" height="70" fill="#fff" opacity=".8" clip-path="url(#tc)" transform="rotate(20 45 40)"/>
-  <rect x="49" y="64" width="12" height="18" fill="#C99512"/><rect x="34" y="82" width="42" height="10" rx="3" fill="#B8860B"/><rect x="28" y="92" width="54" height="22" rx="4" fill="#5C3A00"/>
-  <text x="55" y="107" text-anchor="middle" font-size="10" font-weight="900" fill="#F3D36B" font-family="-apple-system,sans-serif">たろう</text>
-  <text x="55" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#7A5600" font-family="Georgia,serif">1</text></svg>`;
-$('fin').addEventListener('click', () => {
-  const st = $('stage'); st.innerHTML = TROPHY; const t = st.querySelector('.trophy'); void t.offsetWidth; t.classList.add('in');
-  const C = ['#D4A017', '#177083', '#6E8CA8', '#4261AA', '#C92F42', '#9AA5AD'];
-  for (let i = 0; i < 40; i++) { const c = document.createElement('i'); c.className = 'cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = C[i % C.length];
-    c.style.setProperty('--dx', ((Math.random() - .5) * 80) + 'px'); c.style.setProperty('--rot', (Math.random() * 720) + 'deg'); c.style.animationDuration = (1.4 + Math.random()) + 's'; c.style.animationDelay = (Math.random() * .4) + 's'; st.appendChild(c); }
-  setTimeout(() => haptic(3, 80, 2400), 650); log('対局を終えた');
-});
-// 9 チップの山
-const STK = [['たろう', 7, '#D4A017', '#9A7410'], ['はなこ', 4, '#177083', '#0F4F5D'], ['けんじ', 2, '#4261AA', '#2C4580']];
-$('chips').innerHTML = STK.map(([n], i) => `<div><div class="stk" id="stk${i}"></div><div class="stl" id="stl${i}">${n}</div></div>`).join('');
-function drawStack(i, fresh) {
-  const [n, cnt, c, d] = STK[i], el = $('stk' + i);
-  el.innerHTML = Array.from({ length: cnt }, (_, k) => `<span class="coin${fresh && k === cnt - 1 ? ' new' : ''}" style="bottom:${k * 7}px;--c:${c};--d:${d};z-index:${k}"></span>`).join('');
-  el.style.height = (cnt * 7 + 14) + 'px';
-  $('stl' + i).textContent = `${n} ${cnt}枚`;
+const MOTIF = {
+  crown: c => `<path d="M26 64L22 36L38 48L50 30L62 48L78 36L74 64Z" fill="${c}"/><rect x="26" y="66" width="48" height="7" rx="2" fill="${c}"/>`,
+  n100: c => `<text x="50" y="62" text-anchor="middle" font-size="30" font-weight="900" font-family="Georgia,serif" fill="${c}">100</text>`,
+  flame: c => `<path d="M50 24C54 36 68 40 66 58A16 16 0 0 1 34 58C34 48 42 44 42 34C48 40 48 44 50 48C52 40 50 32 50 24Z" fill="${c}"/>`,
+  east: c => `<text x="50" y="66" text-anchor="middle" font-size="42" font-weight="900" font-family="'Hiragino Mincho ProN','Yu Mincho',serif" fill="${c}">東</text>`,
+  dice: c => `<rect x="30" y="30" width="40" height="40" rx="8" fill="none" stroke="${c}" stroke-width="5"/><circle cx="41" cy="41" r="4" fill="${c}"/><circle cx="59" cy="59" r="4" fill="${c}"/><circle cx="50" cy="50" r="4" fill="${c}"/>`,
+  stick: c => `<rect x="20" y="44" width="60" height="12" rx="6" fill="${c}"/><circle cx="50" cy="50" r="3.5" fill="#C92F42"/>`,
+  chip: c => `<ellipse cx="50" cy="56" rx="22" ry="9" fill="none" stroke="${c}" stroke-width="5"/><ellipse cx="50" cy="46" rx="22" ry="9" fill="${c}"/>`,
+  shieldchk: c => `<path d="M34 50L46 62L68 38" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  mountain: c => `<path d="M20 70L40 38L50 52L60 34L82 70Z" fill="${c}"/><path d="M40 38L45 46L35 46Z M60 34L66 44L54 44Z" fill="#fff" opacity=".7"/>`,
+  cal: c => `<rect x="28" y="32" width="44" height="40" rx="5" fill="none" stroke="${c}" stroke-width="5"/><rect x="28" y="32" width="44" height="10" fill="${c}"/><text x="50" y="66" text-anchor="middle" font-size="18" font-weight="900" fill="${c}" font-family="-apple-system,sans-serif">31</text>`,
+  three: c => `<text x="50" y="66" text-anchor="middle" font-size="40" font-weight="900" font-family="Georgia,serif" fill="${c}">3</text><path d="M30 30h40" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+  sun: c => `<circle cx="50" cy="50" r="12" fill="${c}"/>${Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4; return `<path d="M${50 + 18 * Math.cos(a)} ${50 + 18 * Math.sin(a)}L${50 + 27 * Math.cos(a)} ${50 + 27 * Math.sin(a)}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`; }).join('')}`
+};
+let bid = 0;
+const scaled = (shape, k) => SHAPE[shape].replace(/^<(\w+)/, `<$1 transform="translate(50 50) scale(${k}) translate(-50 -50)"`); // clipPath の中は図形そのものに transform を付ける
+function badgeSvg(shape, metal, enamel, motif) {
+  const [d, m, h, b] = MET[metal], id = 'bd' + (++bid);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${h}"/><stop offset=".3" stop-color="${m}"/><stop offset=".65" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient>
+    <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${enamel[0]}"/><stop offset="1" stop-color="${enamel[1]}"/></linearGradient>
+    <clipPath id="${id}c">${scaled(shape, .8)}</clipPath></defs>
+    <g fill="url(#${id}m)">${SHAPE[shape]}</g>
+    <g transform="translate(50 50) scale(.86) translate(-50 -50)" fill="${d}" opacity=".55">${SHAPE[shape]}</g>
+    <g transform="translate(50 50) scale(.8) translate(-50 -50)" fill="url(#${id}e)">${SHAPE[shape]}</g>
+    <g clip-path="url(#${id}c)"><g transform="translate(1.2 1.6)" opacity=".45">${MOTIF[motif]('#000')}</g>${MOTIF[motif](`url(#${id}m)`)}
+      <ellipse cx="34" cy="20" rx="40" ry="16" fill="#fff" opacity=".22" transform="rotate(-20 34 20)"/><rect class="bsh" x="20" y="-10" width="10" height="130" fill="#fff" opacity="0" transform="rotate(25 50 50)"/></g></svg>`;
 }
-STK.forEach((_, i) => { drawStack(i); $('stk' + i).addEventListener('click', () => { if (STK[i][1] >= 18) STK[i][1] = 0; STK[i][1]++; drawStack(i, true); tick1(2400 + STK[i][1] * 40); }); });
+const BLIST = [
+  ['round', 'g', ['#D23A4C', '#8E1F2E'], 'crown', '初トップ', '初めて1着をとった', 1],
+  ['hex', 's', ['#2A8FA3', '#14505D'], 'n100', '100試合', '通算100試合を打った', 1],
+  ['drop', 's', ['#E6B422', '#9A7410'], 'flame', '3連続トップ', '3試合続けて1着', 1],
+  ['tile', 's', ['#F7F4EC', '#D9D2C2'], 'east', '東', '四麻で通算10試合', 1],
+  ['shield', 'b', ['#3F6FD1', '#1F3F7A'], 'shieldchk', 'ラス回避', '10試合続けてラスなし', 0],
+  ['star', 'g', ['#7C4DCC', '#40237A'], 'mountain', '大勝ち', '1試合で+60pts以上', 0],
+  ['gear', 's', ['#4E9A5B', '#245F33'], 'chip', 'チップ王', '1日でチップ+10枚', 0],
+  ['diamond', 'b', ['#2BB3B3', '#0F6E70'], 'dice', '起家', 'サイコロで起家を決めた', 0],
+  ['oct', 'g', ['#22313A', '#0B1216'], 'stick', '点棒', '1試合で素点50,000点以上', 0],
+  ['wing', 's', ['#E06A9A', '#9B2C5B'], 'sun', '皆勤', '仲間ページの1日の試合に全部出た', 0],
+  ['shield', 'g', ['#1E6B5B', '#0F3D33'], 'cal', '月10試合', '1か月に10試合', 0],
+  ['hex', 'b', ['#4261AA', '#263F7A'], 'three', '三麻', '三麻で通算10試合', 0]
+];
+$('bgrid').innerHTML = BLIST.map(([sh, me, en, mo, t, d, got], k) => `<div class="bg${got ? '' : ' lock'}" data-k="${k}">${badgeSvg(sh, me, en, mo)}<small>${got ? t : '？'}</small></div>`).join('');
+document.querySelectorAll('.bg').forEach(b => b.addEventListener('click', () => {
+  const [, , , , t, d, got] = BLIST[+b.dataset.k];
+  $('binfo').innerHTML = `<b>${t}</b>　${d}${got ? '（取得済み）' : '（まだ）'}`;
+  const r = b.querySelector('.bsh'); if (r && got) { r.style.opacity = ''; r.classList.remove('bsh'); void r.getBBox(); r.classList.add('bsh'); }
+  tick1(got ? 2600 : 1200);
+}));
+const POD = [{ rank: 1, name: 'たろう', scoreText: '+62.0pts', color: '#E0A21B' }, { rank: 2, name: 'はなこ', scoreText: '+10.0pts', color: '#2B5FD9' }, { rank: 3, name: 'けんじ', scoreText: '−22.0pts', neg: true, color: '#14A3A3' }];
+$('podbox').innerHTML = Fun.podiumHtml(POD);
+$('fin').addEventListener('click', () => { $('podbox').innerHTML = Fun.podiumHtml(POD); Fun.celebrate($('podbox')); log('対局を終えた'); });
+$('pilebox').innerHTML = Fun.pilesHtml([{ name: 'たろう', count: 27, seed: 1 }, { name: 'はなこ', count: 14, seed: 2 }, { name: 'けんじ', count: 6, seed: 3 }]);
+Fun.bindPiles($('pilebox'), true);
 </script>
 </body>
 </html>

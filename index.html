@@ -1041,6 +1041,7 @@ button.mr-row { cursor: pointer; }
 .rank-badge.rank-3 { color: #b46a3c; }
 .rank-badge.rank-last { color: #546e7a; }
 .rank-medal { display: block; line-height: 0; margin: 0 auto; }
+.chip-piles { margin: 2px 0 8px; } .dice-btn svg { display: block; }
 /* メダルを押すと回る（厚みが見える）・光る（2026-12-04） */
 .rank-medal[data-r] { position: relative; width: 26px; height: 26px; perspective: 300px; cursor: pointer; }
 .rank-medal .md-m { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -8898,6 +8899,7 @@ function gameStateHtml(g, withButton) {
   if (isGameEnded(g)) {
     if (!withButton) return '';
     return `<div class="gs-acts">${g.settings && g.settings.bonusEnabled && Array.isArray(g.settings.finalChips) ? '<button type="button" class="gs-btn" onclick="openChipSheet()">チップを直す</button>' : ''}
+      ${(g.rounds || []).length ? '<button type="button" class="gs-btn" onclick="openPodium()">表彰台を見る</button>' : ''}
       <button type="button" class="gs-btn" onclick="confirmReopenGame()">再開する（続きを入力する）</button></div>`;
   }
   return '';
@@ -9038,6 +9040,7 @@ async function setGameEnded(ended) {
     }, undefined, false);
     if (res.committed) {
       if (!ended) showToast('対局を再開しました'); // 終えたときは案内を出さない
+      else setTimeout(() => openPodium(), 400); // 終えたら表彰台（2026-12-04）
       track(ended ? 'game_end' : 'game_reopen');
     } else if (why === 'locked') lockedToast();
     else if (why === 'same') showToast(ended ? 'すでに終了しています' : 'すでに再開しています');
@@ -11655,7 +11658,7 @@ function scoreCardsListHtml(g) {
   const vals = activeIdx.map(i => gMode ? gt[i].total : chipsMode ? startChips + (chips[i] || 0) : totals[i]);
   const groups = rankGroups(vals);
   const ranked = activeIdx.map((mi, k) => ({ v: vals[k], mi, k })).sort((a, b) => b.v - a.v);
-  let html = ranked.map(p => {
+  let html = (chipsMode && hasRounds ? chipPilesHtml(g, ranked) : '') + ranked.map(p => {
     const grp = groups[p.k];
     let valHtml, sub = '';
     if (gMode) {
@@ -11702,7 +11705,7 @@ function scoreMainHtml(g) {
   const seg = (!collapsed && hasRounds && (s.bonusEnabled || gOn(s))) ? metricToggleHtml(s) : '';
   let html = `<div class="rk-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:${collapsed ? '0' : '8px'}">
     <div style="display:flex;align-items:center;gap:8px;min-width:0"><div class="card-title" style="margin-bottom:0;flex-shrink:0">総合順位</div></div>
-    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${(collapsed || !hasRounds) ? '' : `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(${g === activeGame ? 'activeGame' : 'detailGame'},'score')">${ico('image', 15)}</button>`}${collapseBtnHtml('score')}</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${g === activeGame && !isGameEnded(g) && !isGameLocked(g) ? `<button class="edit-tab img-only dice-btn" aria-label="サイコロ" title="サイコロ" onclick="openDice()"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="#C92F42"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor"/></svg></button>` : ''}${(collapsed || !hasRounds) ? '' : `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(${g === activeGame ? 'activeGame' : 'detailGame'},'score')">${ico('image', 15)}</button>`}${collapseBtnHtml('score')}</div>
   </div>`;
   if (collapsed) return html;
   if (seg) html += `<div class="metric-row">${seg}</div>`;
@@ -18419,6 +18422,48 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest(SWITCH_SEL);
   if (!b || b.disabled || b.closest('#form-modal-body .no-tick')) return;
   hapticOnce(); uiClick();
+});
+// ---- 楽しくなる部品（/assets/fun.js・使うときに読み込む。2026-12-04）: サイコロ・表彰台とトロフィー・チップの山 ----
+let funP = null;
+function loadFun() {
+  if (window.Fun) return Promise.resolve(window.Fun);
+  return funP || (funP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/fun.js'; sc.onload = () => ok(window.Fun); sc.onerror = () => { funP = null; ng(); }; document.head.appendChild(sc); }));
+}
+// サイコロ（ゲーム画面の総合順位の右上）。東家がふり、合計の目から「自分・右の人・対面・左の人」。2回目もそのままふれる
+async function openDice() {
+  const g = activeGame; if (!g) return;
+  let F; try { F = await loadFun(); } catch (e) { showToast('読み込めませんでした。電波を確かめてください'); return; }
+  document.getElementById('form-modal-title').textContent = 'サイコロ';
+  const body = document.getElementById('form-modal-body');
+  body.innerHTML = `<div class="sheet-body">${F.diceHtml(Number(g.settings.numPlayers) === 3)}<button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
+  F.bindDice(body);
+  document.getElementById('form-modal').classList.add('open');
+}
+// 表彰台: 対局を終えたとき（と、終えた試合の「表彰台」ボタン）。3位までを台に乗せ、1位にトロフィー
+async function openPodium(g) {
+  g = g || activeGame; if (!g || !(g.rounds || []).length) return;
+  let F; try { F = await loadFun(); } catch (e) { return; }
+  const s = g.settings, totals = gameTotals(g), played = playedFlags(g);
+  const idx = totals.map((_, i) => i).filter(i => played[i]).sort((a, b) => totals[b] - totals[a]);
+  const vals = idx.map(i => totals[i]), top = [];
+  idx.forEach((i, k) => { const r = 1 + vals.filter(v => v > vals[k]).length; if (r <= 3) top.push({ rank: r, name: s.playerNames[i] || '', scoreText: `${totals[i] > 0 ? '+' : totals[i] < 0 ? '−' : ''}${Math.abs(totals[i]).toFixed(1)}pts`, neg: totals[i] < 0, color: seatAvColor(g, i), avHtml: seatAvInner(g, i) }); });
+  const byRank = {}; top.forEach(t => { if (!byRank[t.rank]) byRank[t.rank] = t; }); // 同点は1人だけ台に（名前は台の下の総合順位で）
+  document.getElementById('form-modal-title').textContent = '表彰台';
+  const body = document.getElementById('form-modal-body');
+  body.innerHTML = `<div class="sheet-body">${F.podiumHtml(Object.values(byRank))}<button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
+  document.getElementById('form-modal').classList.add('open');
+  setTimeout(() => F.celebrate(body), 250);
+}
+// チップの山（総合順位を「チップ」で見ているとき・6人まで）。押すと揺れる（数は変わらない）
+function chipPilesHtml(g, ranked) {
+  if (!window.Fun) { loadFun().then(() => { if (activeGame === g) renderGame(); }).catch(() => {}); return ''; }
+  if (ranked.length > 6 || ranked.length < 2) return '';
+  return `<div class="chip-piles">${window.Fun.pilesHtml(ranked.map(p => ({ name: g.settings.playerNames[p.mi] || '', count: Math.max(0, p.v), seed: p.mi + 1 })))}</div>`;
+}
+document.addEventListener('click', e => {
+  const pile = e.target.closest && e.target.closest('.chip-piles .fx-pile');
+  if (!pile) return;
+  const h = pile.querySelector('.fx-heap'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); haptic(3, 60);
 });
 document.addEventListener('click', e => {
   const h = e.target.closest && e.target.closest('.rank-medal[data-r]');
