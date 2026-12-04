@@ -346,6 +346,11 @@ def stick(cx, cy, L, ang, col, mask, n8=False, marks=None):
     for (yc, lr, wd, sg) in ((-hl + lt, lt, wt, -1), (hl - lb, lb, wb, 1)):
         sil += "".join(f'<circle cx="{u(sx_*(wd/2-lr)):.2f}" cy="{u(yc):.2f}" r="{u(lr):.2f}"/>' for sx_ in (-1, 1))
         sil += f'<rect x="{u(-wd/2+lr):.2f}" y="{u(yc-lr):.2f}" width="{u(wd-2*lr):.2f}" height="{u(lr*2):.2f}"/>'
+    # 端の形（本物の写真）: 上の端はゆるい三角形に出っ張り、下の端はゆるい三角形にへこむ
+    pk = W * .09                                              # ゆるい三角形（低く広い）
+    sil += f'<path d="M{u(-wt*.42):.2f} {u(-hl+lt*.6):.2f} Q{u(-wt*.2):.2f} {u(-hl-pk*.55):.2f} 0 {u(-hl-pk):.2f} Q{u(wt*.2):.2f} {u(-hl-pk*.55):.2f} {u(wt*.42):.2f} {u(-hl+lt*.6):.2f} Z"/>'
+    notch_bg = "#fff" if mask else BG
+    notch = (f'<path d="M{u(-wb*.4):.2f} {u(hl+.4):.2f} L{u(-wb*.4):.2f} {u(hl):.2f} Q{u(-wb*.2):.2f} {u(hl-pk*.45):.2f} 0 {u(hl-pk):.2f} Q{u(wb*.2):.2f} {u(hl-pk*.45):.2f} {u(wb*.4):.2f} {u(hl):.2f} L{u(wb*.4):.2f} {u(hl+.4):.2f} Z" fill="{notch_bg}"/>')
     rw = W * .19                                             # 白い溝（細い）
     node = W * .55                                           # 節の高さ（つなぎ目は短い）
     holes = f'<rect x="{u(-rw/2):.2f}" y="{u(-hl + lt*1.0):.2f}" width="{u(rw):.2f}" height="{u(hl - lt*1.0 - node/2):.2f}" rx="{u(rw/2):.2f}"/>'
@@ -354,7 +359,7 @@ def stick(cx, cy, L, ang, col, mask, n8=False, marks=None):
     for yy in ((-node * .15, node * .15) if marks == 2 else (0,)):
         holes += f'<ellipse cx="0" cy="{u(yy):.2f}" rx="{u(mw/2):.2f}" ry="{u(mt/2):.2f}"/>'
     return (f'<g transform="translate({VW/2 + u(cx):.2f} {VH/2 + u(cy):.2f}) rotate({ang})">'
-            f'<g fill="{ink}">{sil}</g><g fill="{hole}">{holes}</g></g>')
+            f'<g fill="{ink}">{sil}</g>{notch}<g fill="{hole}">{holes}</g></g>')
 
 def sou8_inner(cy, flip, col, mask):
     """八索の内側: 外の竹の下の方から真ん中の頂点へ上がる2本の斜めの竹。頂点は白い線がつながって Y の形（上の組は棒が上・腕が下、下の組は上下逆）。
