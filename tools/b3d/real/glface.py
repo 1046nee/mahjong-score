@@ -6,7 +6,7 @@
   こっちの方が近い。細かさに加えて、各デザインのサイズ感や位置関係を反映」）。黒い所と赤い所を別々に測って合わせる
   （萬子の数字と萬・六筒の上と下など）。輪や字がゆがまないよう、縦横の倍率の差はスートごとに上限を決める
 ・フォントは1色なので、牌の枠を取りのぞき、赤い所を場所で切り出して色をつける"""
-import os, sys, io, re
+import os, sys, io, re, math
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -158,7 +158,7 @@ PIN_LAYOUT = {   # 半径, [(x, y, 赤)]。小さい牌の絵（u_real_mdl）に
 }
 PIN_R = 1.0      # 本物の写真どおり、輪はくっつくか少し重なる（2026-12-04 ユーザーの指摘「丸が重なっていない部分が多い」）
 PIN_IN = 108 / 131         # 外の黒い輪の内側の半径（二筒の輪の形から）
-PIN_NAVY, PIN_RED = "#33406A", "#8A2218"   # 輪の中の色（本物の写真）
+PIN_GRAY, PIN_GRAY_L, PIN_RED, PIN_RED_L = "#7B8189", "#C9CDD3", "#B5555B", "#E9B9BB"   # 輪の中の色・楕円の色（本物の写真: 灰色／赤みのある色）
 _stamp = None
 def pin_stamp():
     """二筒の上の輪の形（半径1・中心0の座標にした path）"""
@@ -181,21 +181,28 @@ def pin_stamp():
     cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0) / 2
     _stamp = (" ".join(p_ for p_, _ in top), cx, cy, r); return _stamp
 
+def pin_circle(X, Y, R, red, mask):
+    """筒子の輪1つ: 太い黒の外の輪 → 中を塗る → 放射状の細長い楕円6つ（明るい色・黒い縁）→ 真ん中の小さな輪と点。
+    本物の写真の形（2026-12-04 ユーザーの指摘「丸の中のデザインをこんな感じに」）。赤の筒子は中が赤みのある色"""
+    K = "#000"
+    if mask: ink = fill = pet = K
+    else: ink, fill, pet = INK, (PIN_RED if red else PIN_GRAY), (PIN_RED_L if red else PIN_GRAY_L)
+    o = f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R:.2f}" fill="{ink}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.78:.2f}" fill="{fill}"/>'
+    for a in range(6):
+        ang = 90 + a * 60; rad = math.radians(ang)
+        px, py = X + R * .47 * math.cos(rad), Y + R * .47 * math.sin(rad)
+        o += f'<ellipse cx="{px:.2f}" cy="{py:.2f}" rx="{R*.19:.2f}" ry="{R*.085:.2f}" transform="rotate({ang} {px:.2f} {py:.2f})" fill="{pet}" stroke="{ink}" stroke-width="{R*.045:.2f}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.17:.2f}" fill="{ink}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.105:.2f}" fill="{pet}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.05:.2f}" fill="{ink}"/>'
+    return o
+
 def pins_body(code, mask):
-    """筒子: 輪を1つずつ「黒い円 → 中を塗る（黒の筒子は紺・赤の筒子は暗い赤）→ 模様を黒で重ねる」で描く。
-    重なる所は、あとの輪が前の輪の上に乗る（本物の写真の七筒など。2026-12-04 ユーザーの指摘「中も赤色や紺色をしっかり塗る」）"""
+    """筒子: 輪を1つずつ描く。重なる所は、あとの輪が前の輪の上に乗る（本物の写真の七筒など）"""
     n = int(code[1]); allred = code.endswith("r")
-    d, cx, cy, r0 = pin_stamp(); rr, L = PIN_LAYOUT[n]; k = rr * PIN_R / r0
-    out = ""
-    for x, y, red in L:
-        red = red or allred
-        X, Y = VW / 2 + x, VH / 2 + y
-        ink = "#000" if mask else INK
-        fill = "#000" if mask else (PIN_RED if red else PIN_NAVY)
-        out += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{r0*k:.2f}" fill="{ink}"/>'
-        out += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{r0*k*PIN_IN:.2f}" fill="{fill}"/>'
-        out += f'<path transform="translate({X:.2f} {Y:.2f}) scale({k:.5f} {-k:.5f}) translate({-cx:.2f} {-cy:.2f})" d="{d}" fill="{ink}"/>'
-    return out
+    rr, L = PIN_LAYOUT[n]
+    return "".join(pin_circle(VW / 2 + x, VH / 2 + y, rr * PIN_R, red or allred, mask) for x, y, red in L)
 
 def fit(sb, tb, code):
     sx0, sy0, sx1, sy1 = sb
