@@ -11494,16 +11494,18 @@ function gBreakSecHtml(g, kind) {
   const arcs = W.map(i => { const sh = vals[i] / P, a = `<circle cx="44" cy="44" r="32" fill="none" style="stroke:${wc(i)}" stroke-width="18" stroke-dasharray="${Math.max(0, sh * C - (W.length > 1 ? 1.5 : 0)).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(acc * 360 - 90).toFixed(2)} 44 44)"/>`; acc += sh; return a; }).join('');
   const head = (n, t, sub) => `<div class="gb-h"><i class="gb-n">${n}</i><div><b>${t}</b><small>${sub}</small></div></div>`;
   const U = sc ? 'pts' : '枚数';
-  const sec1 = `<div class="gb-sec">${head(1, '分ける割合を決める', `プラスの人の${U}の比で、マイナスの分の分け方を決めます`)}
+  // プラスの人が1人なら分ける必要がないので、①（割合）を飛ばし、「分ける」とは書かない（2026-12-04 ユーザーの指定）
+  const one = W.length === 1, nPay = one ? 1 : 2, nRes = one ? 2 : 3;
+  const sec1 = one ? '' : `<div class="gb-sec">${head(1, '分ける割合を決める', `プラスの人の${U}の比で、マイナスの分の分け方を決めます`)}
     <div class="gb-pie"><svg viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">${arcs}<text x="44" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6B7A77">合計</text><text x="44" y="49" text-anchor="middle" font-size="${f1(P).length > 5 ? 9.5 : 11}" font-weight="900" fill="#1F2A28">${f1(P)}</text><text x="44" y="59" text-anchor="middle" font-size="8" font-weight="800" fill="#6B7A77">${unit}</text></svg>
       <div class="gb-lg">${W.map(i => `<span class="gb-ln">${rt(i)}${nm(i)}<small class="pos">+${f1(vals[i])}${unit}</small></span><span class="gb-pc" style="color:${wink(i)}">${pct(vals[i] / P)}</span>`).join('')}</div></div>
     <div class="gb-fm">割合 ＝ その人の${U} ÷ プラスの合計（${f1(P)}${unit}）</div></div>`;
   // ② 受け渡すGを決める: マイナスの人ごとに、①の割合で分けた分 × G（2人のGを並べ、使う低いほうを塗る）
   const gc = (i, on) => `<span class="gb-gc${on ? ' on' : ''}"><i>${nm(i)}</i>${rateOf(i).toLocaleString()}G</span>`;
-  const sec2 = `<div class="gb-sec">${head(2, '受け渡すGを決める', 'マイナスの分を①の割合で分け、Gを掛けて渡す額に')}${L.map(l => {
+  const sec2 = `<div class="gb-sec">${head(nPay, '受け渡すGを決める', one ? `マイナスの${U}にGを掛けて、${nm(W[0])}へ渡す額に` : 'マイナスの分を①の割合で分け、Gを掛けて渡す額に')}${L.map(l => {
     const ps = pairs.filter(x => x.from === l).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to));
-    return `<div class="gb-ls"><div class="gb-lh">${rt(l)}${nm(l)}<span class="gb-lv neg">${sg(vals[l])}${unit}</span><span class="gb-lt">を分ける</span></div>
-      <div class="gb-lb"><div class="gb-thin">${ps.map(x => `<i style="width:${(x.share * 100).toFixed(2)}%;background:${wc(x.to)}"></i>`).join('')}</div>
+    return `<div class="gb-ls"><div class="gb-lh">${rt(l)}${nm(l)}<span class="gb-lv neg">${sg(vals[l])}${unit}</span>${one ? '' : '<span class="gb-lt">を分ける</span>'}</div>
+      <div class="gb-lb">${one ? '' : `<div class="gb-thin">${ps.map(x => `<i style="width:${(x.share * 100).toFixed(2)}%;background:${wc(x.to)}"></i>`).join('')}</div>`}
       ${ps.map(x => { const wLow = rateOf(x.to) <= rateOf(l);
         return `<div class="gb-pr"><div class="gb-p1"><span class="gb-ln">${rt(x.to)}${nm(x.to)}<small>へ渡す</small></span><span class="gb-g">${x.g.toLocaleString()}G</span></div>
         <div class="gb-p2">${f1(-vals[l])}${unit}${x.share < 1 ? ` × ${pct(x.share)}` : ''} ×${gc(x.to, wLow)}${gc(l, !wLow)}</div></div>`; }).join('')}</div></div>`;
@@ -11512,8 +11514,8 @@ function gBreakSecHtml(g, kind) {
   const all = vals.map((v, i) => i).filter(i => vals[i] !== 0).sort((a, b) => tot[b] - tot[a]);
   const parts = i => { const xs = pairs.filter(x => x.to === i).sort((a, b) => L.indexOf(a.from) - L.indexOf(b.from)).map(x => x.g).concat(pairs.filter(x => x.from === i).sort((a, b) => W.indexOf(a.to) - W.indexOf(b.to)).map(x => -x.g)).filter(v => v);
     return xs.length ? xs.map((v, k) => (k ? (v < 0 ? ' − ' : ' ＋ ') : (v < 0 ? '−' : '')) + Math.abs(v).toLocaleString() + 'G').join('') : '0G'; };
-  const arrow = `<div class="gb-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>②のGを人ごとに足すと</div>`;
-  const sec3 = `${arrow}<div class="gb-sec gb-sum">${head(3, '結果', '①②の計算から出た、全員のG')}${gbRankHtml(all.map(i => ({ i, v: tot[i], sub: parts(i), valHtml: valH(tot[i], 'G', gNum) })), nm)}
+  const arrow = `<div class="gb-arrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${one ? '①' : '②'}のGを人ごとに足すと</div>`;
+  const sec3 = `${arrow}<div class="gb-sec gb-sum">${head(nRes, '結果', one ? '①の計算から出た、全員のG' : '①②の計算から出た、全員のG')}${gbRankHtml(all.map(i => ({ i, v: tot[i], sub: parts(i), valHtml: valH(tot[i], 'G', gNum) })), nm)}
     <div class="gb-note">G は組ごとに整数に丸めて足しています</div></div>`;
   return sec0 + sec1 + sec2 + sec3;
 }
@@ -18398,6 +18400,26 @@ function rankReveal() {
   cards.reverse().forEach((c, k) => { c.classList.remove('rk-in'); void c.offsetWidth; c.style.animationDelay = (k * 0.12) + 's'; c.classList.add('rk-in'); });
   setTimeout(() => { const h = cards[cards.length - 1].querySelector('.rank-medal[data-r]'); if (h) medalSpin(h); }, cards.length * 120 + 250);
 }
+// 切り替え（スコア｜チップ・四麻｜三麻・年｜月・タブ・チェックなど）を押したら、コツッと小さな音（2026-12-04 ユーザーの指定）。
+// 音は短く小さく、iPhone はマナーモードでは鳴らさない（audioSession を ambient に）
+const SWITCH_SEL = '.seg button, .sk-seg button, .hist-viewseg button, .ret-seg button, .av-seg button, .toggle-btn, .pill, .gb-tabs button, .sm-sw button, [role="tab"], #game-nav-items button, input[type="checkbox"], input[type="radio"]';
+let uiAudio = null;
+function uiClick() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient';
+    uiAudio = uiAudio || new (window.AudioContext || window.webkitAudioContext)();
+    if (uiAudio.state === 'suspended') uiAudio.resume();
+    const t = uiAudio.currentTime, o = uiAudio.createOscillator(), g = uiAudio.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.03);
+    g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    o.connect(g).connect(uiAudio.destination); o.start(t); o.stop(t + 0.05);
+  } catch (e) {}
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest(SWITCH_SEL);
+  if (!b || b.disabled || b.closest('#form-modal-body .no-tick')) return;
+  hapticOnce(); uiClick();
+});
 document.addEventListener('click', e => {
   const h = e.target.closest && e.target.closest('.rank-medal[data-r]');
   if (!h) return;

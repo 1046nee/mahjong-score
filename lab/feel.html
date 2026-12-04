@@ -64,6 +64,45 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) { .rk.in, .total.ok, .mw.glint .shine::after, .spark { animation-duration: .01s; } }
 .chk { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--bg); font-size: 12px; line-height: 1.5; }
 .chk input { flex: none; width: 51px; height: 31px; }
+/* 6 サイコロ */
+.dice { display: flex; justify-content: center; gap: 18px; padding: 10px 0 4px; }
+.die { width: 64px; height: 64px; border-radius: 14px; background: linear-gradient(145deg, #fff, #E9EEEC); box-shadow: inset 0 -3px 0 rgba(0,0,0,.08), 0 4px 8px rgba(0,0,0,.12); display: grid; place-items: center; }
+.die svg { width: 52px; height: 52px; }
+.die.roll { animation: roll .12s linear infinite; }
+@keyframes roll { 0% { transform: rotate(0) translateY(0); } 50% { transform: rotate(12deg) translateY(-6px); } 100% { transform: rotate(0) translateY(0); } }
+.die.land { animation: land .35s cubic-bezier(.2,1.6,.4,1); }
+@keyframes land { 0% { transform: scale(1.15) rotate(-8deg); } 100% { transform: none; } }
+.dsum { text-align: center; font-size: 14px; font-weight: 800; color: var(--sub); min-height: 22px; }
+.dsum b { font-size: 22px; color: var(--ink); }
+/* 7 実績バッジ（ホログラムのように、指の位置で光が動く） */
+.badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bd { position: relative; aspect-ratio: 1; border-radius: 22px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; overflow: hidden; touch-action: none; cursor: pointer;
+  transform: perspective(500px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)); transition: transform .15s; box-shadow: 0 6px 14px rgba(0,0,0,.15); }
+.bd::after { content: ""; position: absolute; inset: 0; background: conic-gradient(from var(--ang, 0deg) at var(--px, 50%) var(--py, 50%), rgba(255,0,128,.0), rgba(255,220,120,.45), rgba(120,255,220,.45), rgba(140,160,255,.45), rgba(255,0,128,.0)); mix-blend-mode: overlay; opacity: .9; pointer-events: none; }
+.bd::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at var(--px, 30%) var(--py, 20%), rgba(255,255,255,.55), transparent 45%); pointer-events: none; }
+.bd b { position: relative; font-size: 13px; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,.25); } .bd small { position: relative; font-size: 10px; opacity: .9; }
+.bd svg { position: relative; width: 34px; height: 34px; }
+.bd.c1 { background: linear-gradient(140deg, #E9BE3A, #B8860B); } .bd.c2 { background: linear-gradient(140deg, #2A8FA3, #177083); } .bd.c3 { background: linear-gradient(140deg, #6C7FD1, #4261AA); }
+.bd.lock { background: linear-gradient(140deg, #C9D2D0, #A9B4B2); } .bd.lock::after { opacity: .25; }
+.bd.pop { animation: pop .35s; }
+/* 8 トロフィーと紙吹雪 */
+.stage { position: relative; height: 170px; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 50% 110%, #FBF1D3, #fff 60%); }
+.trophy { position: absolute; left: 50%; top: 18px; width: 110px; margin-left: -55px; opacity: 0; }
+.trophy.in { animation: drop .8s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes drop { 0% { opacity: 0; transform: translateY(-120px) scale(.6) rotate(-10deg); } 100% { opacity: 1; transform: none; } }
+.trophy .tglint { opacity: 0; } .trophy.in .tglint { animation: tg 1s .8s ease-out; }
+@keyframes tg { 0% { opacity: .9; transform: translateX(-40px); } 100% { opacity: 0; transform: translateX(60px); } }
+.cf { position: absolute; top: -10px; width: 7px; height: 11px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translate(var(--dx), 200px) rotate(var(--rot)); opacity: .2; } }
+/* 9 チップの山 */
+.chips { display: flex; justify-content: center; align-items: flex-end; gap: 26px; min-height: 90px; padding-bottom: 6px; }
+.stk { position: relative; width: 56px; cursor: pointer; }
+.coin { position: absolute; left: 0; width: 56px; height: 14px; border-radius: 50%; }
+.coin::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), inset 0 0 0 5px var(--c), inset 0 0 0 6px rgba(255,255,255,.5); }
+.coin::after { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 7px; border-radius: 0 0 28px 28px / 0 0 7px 7px; background: var(--d); z-index: -1; }
+.coin.new { animation: cdrop .3s cubic-bezier(.3,1.4,.5,1); }
+@keyframes cdrop { from { transform: translateY(-40px); opacity: 0; } }
+.stl { text-align: center; font-size: 12px; font-weight: 800; color: var(--sub); }
 </style>
 </head>
 <body>
@@ -110,6 +149,33 @@ button { font: inherit; }
     <h2><i>5</i>メダル</h2>
     <p class="hint">押すと回って光ります（回るあいだカチカチ）。指で左右に引っぱると、その分だけ回ります。</p>
     <div class="medals" id="medals"></div>
+  </div>
+
+  <div class="card">
+    <h2><i>6</i>サイコロ（ゲーム画面）</h2>
+    <p class="hint">起家を決めるときなどに。押すとサイコロが転がってコツコツ、止まると合計が出ます（麻雀のサイコロらしく1の目は赤）。</p>
+    <div class="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+    <div class="dsum" id="dsum">&nbsp;</div>
+    <button class="btn" id="roll" style="width:100%;margin-top:8px">サイコロをふる</button>
+  </div>
+
+  <div class="card">
+    <h2><i>7</i>実績バッジ（マイページ）</h2>
+    <p class="hint">「初トップ」「通算100試合」などを集めるバッジ。指でなぞると傾いて、ホログラムのように光が動きます。まだのものは灰色。</p>
+    <div class="badges" id="badges"></div>
+  </div>
+
+  <div class="card">
+    <h2><i>8</i>トロフィー（ゲームを終えたとき）</h2>
+    <p class="hint">対局を終えたとき、1位の人にトロフィーが落ちてきて、紙吹雪が舞います。</p>
+    <div class="stage" id="stage"></div>
+    <button class="btn" id="fin" style="width:100%;margin-top:8px">対局を終える</button>
+  </div>
+
+  <div class="card">
+    <h2><i>9</i>チップの山（ゲーム画面のチップ）</h2>
+    <p class="hint">持っているチップの枚数を山で見せます。押すと1枚積まれてカチッ。</p>
+    <div class="chips" id="chips"></div>
   </div>
   <div class="log" id="log"></div>
 </main>
@@ -219,6 +285,63 @@ document.querySelectorAll('#medals .mw').forEach(mw => {
     else { const a = Math.round((m._a || 0) / 360) * 360; m.style.transition = 'transform .35s ease-out'; m.style.transform = `rotateY(${a}deg)`; m._a = a; setTimeout(() => { m.style.transition = ''; }, 360); }
   });
 });
+
+// 6 サイコロ
+const PIPS = { 1: [[12, 12]], 2: [[7, 7], [17, 17]], 3: [[6.5, 6.5], [12, 12], [17.5, 17.5]], 4: [[7, 7], [17, 7], [7, 17], [17, 17]], 5: [[6.5, 6.5], [17.5, 6.5], [12, 12], [6.5, 17.5], [17.5, 17.5]], 6: [[7, 6], [17, 6], [7, 12], [17, 12], [7, 18], [17, 18]] };
+const face = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 4 : 2.3}" fill="${n === 1 ? '#C92F42' : '#1F2A28'}"/>`).join('')}</svg>`;
+$('d1').innerHTML = face(1); $('d2').innerHTML = face(1);
+$('roll').addEventListener('click', () => {
+  const d = [$('d1'), $('d2')]; d.forEach(x => { x.classList.remove('land'); x.classList.add('roll'); }); $('dsum').innerHTML = '&nbsp;';
+  let k = 0; const steps = 12;
+  (function f() {
+    d.forEach(x => { x.innerHTML = face(1 + Math.floor(Math.random() * 6)); });
+    tick1(1500 + k * 60);
+    if (++k < steps) return setTimeout(f, 50 + k * 14);
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    d[0].innerHTML = face(a); d[1].innerHTML = face(b); d.forEach(x => { x.classList.remove('roll'); void x.offsetWidth; x.classList.add('land'); });
+    haptic(2, 80, 2400); $('dsum').innerHTML = `合計 <b>${a + b}</b>`;
+  })();
+});
+// 7 実績バッジ
+const ICON = {
+  crown: '<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="#fff"/></svg>',
+  hundred: '<svg viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="-apple-system,sans-serif">100</text></svg>',
+  fire: '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 2 2 3 3 4 0-3 0-5 0-8z" fill="#fff"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2" fill="#fff"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="#fff" stroke-width="2"/></svg>'
+};
+const BADGES = [['c1', 'crown', '初トップ', '2026/11/3'], ['c2', 'hundred', '通算100試合', '2026/12/1'], ['c3', 'fire', '3連続トップ', '2026/12/4'], ['lock', 'lock', 'ラス回避10回', 'あと3回'], ['lock', 'lock', '役満', '—'], ['lock', 'lock', '通算+1000', 'あと+212']];
+$('badges').innerHTML = BADGES.map(([c, ic, t, d]) => `<div class="bd ${c}">${ICON[ic]}<b>${t}</b><small>${d}</small></div>`).join('');
+document.querySelectorAll('.bd').forEach(b => {
+  const move = e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    b.style.setProperty('--px', (x * 100) + '%'); b.style.setProperty('--py', (y * 100) + '%'); b.style.setProperty('--rx', ((x - .5) * 24) + 'deg'); b.style.setProperty('--ry', ((.5 - y) * 24) + 'deg'); b.style.setProperty('--ang', (x * 360) + 'deg'); };
+  b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); move(e); tick1(b.classList.contains('lock') ? 1200 : 2600); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
+  b.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') move(e); });
+  b.addEventListener('pointerup', () => { ['--rx', '--ry'].forEach(k => b.style.setProperty(k, '0deg')); });
+});
+// 8 トロフィーと紙吹雪
+const TROPHY = `<svg class="trophy" viewBox="0 0 110 130" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#B8860B"/><stop offset=".45" stop-color="#F3D36B"/><stop offset="1" stop-color="#C99512"/></linearGradient><clipPath id="tc"><path d="M30 10h50v30a25 25 0 0 1-50 0z"/></clipPath></defs>
+  <path d="M30 18H16a12 12 0 0 0 14 22M80 18h14a12 12 0 0 1-14 22" fill="none" stroke="#C99512" stroke-width="6"/>
+  <path d="M30 10h50v30a25 25 0 0 1-50 0z" fill="url(#tg)"/><rect class="tglint" x="40" y="6" width="10" height="70" fill="#fff" opacity=".8" clip-path="url(#tc)" transform="rotate(20 45 40)"/>
+  <rect x="49" y="64" width="12" height="18" fill="#C99512"/><rect x="34" y="82" width="42" height="10" rx="3" fill="#B8860B"/><rect x="28" y="92" width="54" height="22" rx="4" fill="#5C3A00"/>
+  <text x="55" y="107" text-anchor="middle" font-size="10" font-weight="900" fill="#F3D36B" font-family="-apple-system,sans-serif">たろう</text>
+  <text x="55" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#7A5600" font-family="Georgia,serif">1</text></svg>`;
+$('fin').addEventListener('click', () => {
+  const st = $('stage'); st.innerHTML = TROPHY; const t = st.querySelector('.trophy'); void t.offsetWidth; t.classList.add('in');
+  const C = ['#D4A017', '#177083', '#6E8CA8', '#4261AA', '#C92F42', '#9AA5AD'];
+  for (let i = 0; i < 40; i++) { const c = document.createElement('i'); c.className = 'cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = C[i % C.length];
+    c.style.setProperty('--dx', ((Math.random() - .5) * 80) + 'px'); c.style.setProperty('--rot', (Math.random() * 720) + 'deg'); c.style.animationDuration = (1.4 + Math.random()) + 's'; c.style.animationDelay = (Math.random() * .4) + 's'; st.appendChild(c); }
+  setTimeout(() => haptic(3, 80, 2400), 650); log('対局を終えた');
+});
+// 9 チップの山
+const STK = [['たろう', 7, '#D4A017', '#9A7410'], ['はなこ', 4, '#177083', '#0F4F5D'], ['けんじ', 2, '#4261AA', '#2C4580']];
+$('chips').innerHTML = STK.map(([n], i) => `<div><div class="stk" id="stk${i}"></div><div class="stl" id="stl${i}">${n}</div></div>`).join('');
+function drawStack(i, fresh) {
+  const [n, cnt, c, d] = STK[i], el = $('stk' + i);
+  el.innerHTML = Array.from({ length: cnt }, (_, k) => `<span class="coin${fresh && k === cnt - 1 ? ' new' : ''}" style="bottom:${k * 7}px;--c:${c};--d:${d};z-index:${k}"></span>`).join('');
+  el.style.height = (cnt * 7 + 14) + 'px';
+  $('stl' + i).textContent = `${n} ${cnt}枚`;
+}
+STK.forEach((_, i) => { drawStack(i); $('stk' + i).addEventListener('click', () => { if (STK[i][1] >= 18) STK[i][1] = 0; STK[i][1]++; drawStack(i, true); tick1(2400 + STK[i][1] * 40); }); });
 </script>
 </body>
 </html>
