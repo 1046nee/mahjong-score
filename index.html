@@ -1041,7 +1041,14 @@ button.mr-row { cursor: pointer; }
 .rank-badge.rank-3 { color: #b46a3c; }
 .rank-badge.rank-last { color: #546e7a; }
 .rank-medal { display: block; line-height: 0; margin: 0 auto; }
-.chip-piles { margin: 2px 0 8px; } .dice-btn svg { display: block; }
+.chip-piles { margin: 2px 0 8px; }
+/* スコア推移を触ったときの値の箱 */
+.ch-box { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ch-tip { position: absolute; top: 2px; z-index: 5; min-width: 128px; max-width: 62%; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.96); box-shadow: 0 4px 14px rgba(0,0,0,.16); font-size: 11.5px; pointer-events: none; }
+.ch-tt { font-size: 10.5px; font-weight: 800; color: #6B7A77; margin-bottom: 2px; }
+.ch-tr { display: flex; align-items: center; gap: 5px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.ch-tr .ch-rk { width: 12px; text-align: right; font-size: 10px; font-weight: 800; color: #8A9896; } .ch-tr i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.ch-tr .ch-nm { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ch-tr b { font-weight: 900; } .ch-tr b.pos { color: #1A237E; } .ch-tr b.neg { color: #C62828; } .dice-btn svg { display: block; }
 /* メダルを押すと回る（厚みが見える）・光る（2026-12-04） */
 .rank-medal[data-r] { position: relative; width: 26px; height: 26px; perspective: 300px; cursor: pointer; }
 .rank-medal .md-m { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -12966,6 +12973,32 @@ function chartXTicks(R, maxLabels) {
   }
   return ticks;
 }
+const chartStore = {}; let chartSeq = 0;
+// スコア推移を触ったところの試合の値（指を動かすと追いかける）。線の上の点と、全員の値を順位の順に並べた箱
+function chartTipAt(box, clientX) {
+  const d = chartStore[box.dataset.ch]; if (!d) return;
+  const svg = box.querySelector('.ch-svg'), r = svg.getBoundingClientRect(), k = r.width / d.W;
+  const x = (clientX - r.left) / k, i = Math.max(0, Math.min(d.R, Math.round((x - d.left) / ((d.W - d.left - d.right) / d.R))));
+  if (box._i === i) return; box._i = i; hapticOnce();
+  const hl = svg.querySelector('.ch-hl'); hl.style.display = '';
+  const X = d.px(i); hl.querySelector('line').setAttribute('x1', X); hl.querySelector('line').setAttribute('x2', X);
+  hl.querySelectorAll('circle').forEach((c, j) => { c.setAttribute('cx', X); c.setAttribute('cy', d.py(d.lines[j].values[i])); });
+  const rows = d.lines.map(l => ({ l, v: l.values[i] })).sort((a, b) => b.v - a.v);
+  const tip = box.querySelector('.ch-tip');
+  tip.innerHTML = `<div class="ch-tt">${i === 0 ? 'はじめ' : `${i}試合目まで`}</div>` + rows.map(o => `<div class="ch-tr"><span class="ch-rk">${1 + rows.filter(x => x.v > o.v).length}</span><i style="background:${o.l.color}"></i><span class="ch-nm">${esc(o.l.label)}</span><b class="${o.v > 0 ? 'pos' : o.v < 0 ? 'neg' : ''}">${o.v > 0 ? '+' : ''}${o.v.toFixed(1)}</b></div>`).join('');
+  tip.hidden = false;
+  const bw = box.clientWidth, tw = tip.offsetWidth, px = X * k;
+  tip.style.left = Math.max(0, Math.min(bw - tw, px < bw / 2 ? px + 12 : px - tw - 12)) + 'px';
+}
+function chartTipHide(box) { box._i = null; const t = box.querySelector('.ch-tip'), hl = box.querySelector('.ch-hl'); if (t) t.hidden = true; if (hl) hl.style.display = 'none'; }
+document.addEventListener('pointerdown', e => {
+  const box = e.target.closest && e.target.closest('.ch-box');
+  document.querySelectorAll('.ch-box').forEach(b => { if (b !== box) chartTipHide(b); });
+  if (!box) return;
+  box._drag = true; chartTipAt(box, e.clientX);
+});
+document.addEventListener('pointermove', e => { const box = e.target.closest && e.target.closest('.ch-box'); if (box && (box._drag || e.pointerType === 'mouse')) chartTipAt(box, e.clientX); });
+document.addEventListener('pointerup', () => document.querySelectorAll('.ch-box').forEach(b => { b._drag = false; }));
 function chartHtml(rounds, s, indiv = false) {
   const d = chartData(rounds, s, indiv);
   if (!d) return '';
@@ -12975,7 +13008,11 @@ function chartHtml(rounds, s, indiv = false) {
   const px = i => left + (W - left - right) * (i / R);
   const py = v => top + (H - top - bottom) * ((max - v) / (max - min));
 
-  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">`;
+  // 触ると、その試合の全員の値を順位の順に出す（chartTip。2026-12-04 ユーザーの指定）
+  if (chartSeq % 40 === 0) Object.keys(chartStore).forEach(k => { if (!document.querySelector(`.ch-box[data-ch="${k}"]`)) delete chartStore[k]; }); // 描き直して消えたグラフの控えを捨てる
+  const cid = 'ch' + (++chartSeq);
+  chartStore[cid] = { lines, R, W, left, right, px, py };
+  let svg = `<div class="ch-box" data-ch="${cid}"><svg class="ch-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;touch-action:pan-y">`;
   gridVals.forEach(v => {
     const y = py(v);
     const strong = v === 0;
@@ -12991,7 +13028,8 @@ function chartHtml(rounds, s, indiv = false) {
     const pts = l.values.map((v, x) => `${px(x)},${py(v)}`).join(' ');
     svg += `<polyline points="${pts}" fill="none" stroke="${l.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   });
-  svg += '</svg>';
+  svg += `<g class="ch-hl" style="display:none"><line y1="${top}" y2="${H - bottom}" stroke="#1F2A28" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 3"/>${lines.map(l => `<circle r="4.5" fill="#fff" stroke="${l.color}" stroke-width="2.5"/>`).join('')}</g>`;
+  svg += '</svg><div class="ch-tip" hidden></div></div>';
 
   const legend = '<div class="chart-legend">' + lines.map(l =>
     `<span><span class="legend-dot" style="background:${l.color}"></span>${esc(l.label)}</span>`
