@@ -56,7 +56,7 @@
 @keyframes fxGl { 0% { opacity: .95; transform: translateX(-46px); } 100% { opacity: 0; transform: translateX(70px); } }
 .fx-cf { position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px; animation: fxFall linear forwards; z-index: 3; }
 .fx-cf i { position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: fxFlip .5s linear infinite; }
-@keyframes fxFall { to { transform: translate(var(--dx), 400px) rotate(var(--rot)); } }
+@keyframes fxFall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
 @keyframes fxFlip { 50% { transform: rotateX(80deg); filter: brightness(.75); } }
 /* チップの山 */
 .fx-piles { display: flex; justify-content: center; align-items: flex-end; gap: 4px; padding: 4px 0 0; }
@@ -70,6 +70,70 @@
 .fx-pl { max-width: 100%; text-align: center; font-size: 12px; font-weight: 800; color: #4F5C5A; line-height: 1.25; }
 .fx-pl span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fx-pl b { font-size: 16px; color: #1F2A28; font-variant-numeric: tabular-nums; }
+
+/* 表彰式（画面いっぱいの舞台） */
+.fx-show { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; overflow: hidden; color: #fff;
+  background: radial-gradient(ellipse at 50% 105%, #3A2A0E 0%, #17130A 35%, #07090C 75%); opacity: 0; transition: opacity .35s; }
+.fx-show.on { opacity: 1; }
+.fx-beam { position: absolute; top: -10%; width: 46%; height: 110%; pointer-events: none; mix-blend-mode: screen; opacity: .55;
+  background: linear-gradient(180deg, rgba(255,240,200,.55), rgba(255,240,200,0) 85%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(2px); }
+.fx-beam.l { left: -6%; transform-origin: 50% 0; animation: fxSwayL 5s ease-in-out infinite alternate; }
+.fx-beam.r { right: -6%; transform-origin: 50% 0; animation: fxSwayR 5.6s ease-in-out infinite alternate; }
+@keyframes fxSwayL { from { transform: rotate(-24deg); } to { transform: rotate(-6deg); } }
+@keyframes fxSwayR { from { transform: rotate(24deg); } to { transform: rotate(6deg); } }
+.fx-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #FFE9A8; animation: fxTw 2.4s ease-in-out infinite; }
+@keyframes fxTw { 0%, 100% { opacity: .1; transform: scale(.6); } 50% { opacity: .9; transform: scale(1.2); } }
+.fx-head { position: relative; z-index: 2; margin-top: max(26px, env(safe-area-inset-top)); text-align: center; }
+.fx-head small { display: block; font-size: 11px; letter-spacing: .5em; color: #C9A646; font-weight: 800; }
+.fx-head b { display: block; margin-top: 4px; font-size: 20px; font-weight: 900; letter-spacing: .06em; text-shadow: 0 2px 10px rgba(212,160,23,.5); }
+.fx-head span { display: block; margin-top: 2px; font-size: 12px; color: #B9B3A0; max-width: 80vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-drum { position: relative; z-index: 2; margin-top: 18px; height: 22px; font-size: 13px; font-weight: 800; letter-spacing: .3em; color: #E8D9A8; }
+.fx-show .fx-stage { position: relative; z-index: 2; width: min(100%, 460px); flex: 1; min-height: 340px; background: none; border-radius: 0; height: auto; }
+.fx-show .fx-pod { bottom: 18px; }
+.fx-floor { position: absolute; left: 4%; right: 4%; bottom: 0; height: 36px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,215,120,.35), transparent 70%); }
+.fx-show .fx-nm { color: #fff; } .fx-show .fx-sc { color: #9FB4FF; } .fx-show .fx-sc.neg { color: #FF8A8A; }
+/* 台: 大理石の白・上の面・影。数字は金属のプレートに彫る */
+.fx-show .fx-blk { border-radius: 3px 3px 0 0; overflow: visible;
+  background: repeating-linear-gradient(115deg, rgba(120,120,110,.06) 0 2px, transparent 2px 23px), repeating-linear-gradient(35deg, rgba(150,150,140,.05) 0 1px, transparent 1px 37px), linear-gradient(90deg, #CFCDC6, #F4F2EC 18%, #FFFFFF 50%, #EEECE5 82%, #C4C1B8);
+  box-shadow: inset 0 -14px 18px rgba(0,0,0,.18), 0 10px 20px rgba(0,0,0,.45); }
+.fx-show .fx-blk::before { top: -9px; height: 10px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #FFFFFF, #E2DFD6); transform: perspective(60px) rotateX(38deg); transform-origin: bottom; box-shadow: none; }
+.fx-show .fx-p1 .fx-blk { background: repeating-linear-gradient(115deg, rgba(150,110,20,.07) 0 2px, transparent 2px 23px), linear-gradient(90deg, #C9B27A, #F4E7C1 18%, #FFF8E2 50%, #F1E2B5 82%, #BFA463); }
+.fx-show .fx-p1 .fx-blk::before { background: linear-gradient(180deg, #FFF9E6, #E9D9A6); }
+.fx-plate { width: 56%; max-width: 54px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.fx-tro { position: relative; width: 90px; height: 124px; margin-bottom: 2px; opacity: 0; perspective: 420px; }
+.fx-tro.in { animation: fxDrop .9s cubic-bezier(.2,1.4,.4,1) forwards; }
+.fx-tro .fx-cup { position: absolute; left: 0; top: 0; width: 90px; animation: fxSpin 4.5s linear infinite; transform-style: preserve-3d; }
+@keyframes fxSpin { to { transform: rotateY(360deg); } }
+.fx-tro .fx-base { position: absolute; left: 15px; top: 76px; width: 60px; }
+.fx-tro::after { content: ""; position: absolute; left: 10px; right: 10px; top: 20px; height: 50px; border-radius: 50%; background: radial-gradient(rgba(255,230,140,.6), transparent 70%); filter: blur(6px); z-index: -1; animation: fxTw 2.2s ease-in-out infinite; }
+.fx-go { position: relative; z-index: 2; width: min(88%, 380px); height: 54px; margin: 10px 0 max(22px, env(safe-area-inset-bottom)); border: 0; border-radius: 16px; overflow: hidden; cursor: pointer;
+  background: linear-gradient(180deg, #F6D77A, #D4A017 55%, #B8860B); color: #3B2C00; font: inherit; font-size: 17px; font-weight: 900; letter-spacing: .08em; box-shadow: 0 6px 18px rgba(212,160,23,.45), inset 0 1px 0 rgba(255,255,255,.6); opacity: 0; transform: translateY(16px); transition: opacity .4s, transform .4s; }
+.fx-go.in { opacity: 1; transform: none; }
+.fx-go::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); transform: skewX(-20deg); animation: fxShine 2.6s ease-in-out infinite; }
+@keyframes fxShine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+.fx-x { position: absolute; z-index: 3; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 18px; cursor: pointer; }
+
+/* 実績バッジのケース（額・フェルト・金属の縁とエナメル） */
+.fx-case { padding: 10px; border-radius: 6px; background: linear-gradient(145deg, #2E2E2E, #141414); box-shadow: 0 6px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12); }
+.fx-mat { padding: 8px; background: #F7F5EF; box-shadow: inset 0 2px 4px rgba(0,0,0,.18); }
+.fx-felt { padding: 4px 8px 12px; background: radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 4px 4px, radial-gradient(rgba(0,0,0,.25) 1px, transparent 1px) 2px 2px / 5px 5px, linear-gradient(180deg, #3B3D3C, #2C2E2D); box-shadow: inset 0 3px 8px rgba(0,0,0,.55); }
+.fx-ctitle { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 10px 0 2px; font-family: Georgia, serif; letter-spacing: .35em; font-size: 12px; font-weight: 700; color: #C9A646; text-shadow: 0 1px 0 #000; }
+.fx-ctitle small { font-family: -apple-system, sans-serif; letter-spacing: 0; font-size: 11px; color: #B9B3A0; }
+.fx-cat { margin-top: 12px; }
+.fx-cat h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 800; color: #E8DFC4; letter-spacing: .06em; }
+.fx-cat h4::before, .fx-cat h4::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,166,70,.6), transparent); }
+.fx-cat h4 small { color: #9A947F; font-weight: 700; letter-spacing: 0; }
+.fx-bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+@media (min-width: 560px) { .fx-bgrid { grid-template-columns: repeat(6, 1fr); } }
+.fx-bdg { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; }
+.fx-bdg svg { width: 100%; max-width: 64px; height: auto; filter: drop-shadow(0 3px 2px rgba(0,0,0,.55)); transition: transform .15s; }
+.fx-bdg:active svg { transform: scale(.94); }
+.fx-bdg small { margin-top: 3px; max-width: 100%; font-size: 9px; font-weight: 800; color: #D8D2C2; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.fx-bdg.lock svg { filter: drop-shadow(0 1px 0 rgba(255,255,255,.08)) brightness(.32) saturate(0); opacity: .8; } .fx-bdg.lock small { color: #7E8380; }
+.fx-bdg .fx-bsh { opacity: 0; } .fx-bdg.shine .fx-bsh { animation: fxBsh .8s ease-out; }
+@keyframes fxBsh { 0% { transform: translateX(-60px); opacity: .9; } 100% { transform: translateX(70px); opacity: 0; } }
+.fx-binfo { min-height: 38px; margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: #F4F7F6; font-size: 12px; line-height: 1.5; color: #33413E; }
+.fx-binfo b { font-size: 13.5px; color: #1F2A28; margin-right: 6px; }
 @media (prefers-reduced-motion: reduce) { .fx-cube { transition-duration: .01s; } .fx-col.in, .fx-trophy.in, .fx-cf { animation-duration: .01s; } }
 `;
   function css() { if (document.getElementById('fx-css')) return; const st = document.createElement('style'); st.id = 'fx-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -180,6 +244,120 @@
     }, 200 + 3 * 320);
   }
 
+
+  // ---------- 表彰式（画面いっぱい）: 暗い舞台・スポットライト・ドラムロール → 3位・2位・1位 → 回るトロフィー ----------
+  const PLATE = { 1: ['#7A5600', '#F3D36B', '#FFF4C2', '#C99512'], 2: ['#4E5A62', '#D3DAE0', '#FFFFFF', '#9AA5AD'], 3: ['#5E3214', '#E9B48A', '#FBD7B4', '#B86A2E'] };
+  function plateSvg(r) {
+    const [d, m, h, b] = PLATE[r], id = 'fxpl' + (++gid);
+    return `<svg class="fx-plate" viewBox="0 0 60 44" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${h}"/><stop offset=".35" stop-color="${m}"/><stop offset=".7" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
+      <rect x="1" y="1" width="58" height="42" rx="6" fill="url(#${id})"/><rect x="4" y="4" width="52" height="36" rx="4" fill="none" stroke="${d}" stroke-opacity=".5" stroke-width="1.2"/><rect x="4.8" y="4.8" width="50.4" height="34.4" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8"/>
+      <g font-family="Georgia,'Times New Roman',serif" font-size="30" font-weight="700" text-anchor="middle"><text x="30.8" y="34.2" fill="#fff" fill-opacity=".55">${r}</text><text x="30" y="33" fill="${d}">${r}</text></g>
+      <circle cx="9" cy="22" r="1.6" fill="${d}" opacity=".6"/><circle cx="51" cy="22" r="1.6" fill="${d}" opacity=".6"/></svg>`;
+  }
+  function cupSvg() {
+    const id = 'fxcu' + (++gid);
+    return `<svg class="fx-cup" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#7A5600"/><stop offset=".18" stop-color="#D9A520"/><stop offset=".4" stop-color="#FFF0B3"/><stop offset=".55" stop-color="#E8B92F"/><stop offset=".85" stop-color="#A97A06"/><stop offset="1" stop-color="#6E4D00"/></linearGradient></defs>
+      <path d="M31 16H15c-2 17 7 29 20 31M89 16h16c2 17-7 29-20 31" fill="none" stroke="url(#${id})" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M30 8h60v34c0 20-13 34-30 34S30 62 30 42z" fill="url(#${id})"/><ellipse cx="60" cy="8" rx="30" ry="4.2" fill="#FFF3C4"/><ellipse cx="60" cy="8.4" rx="25" ry="2.6" fill="#9A7410" opacity=".55"/>
+      <path d="M60 24l3.5 7 7.7 1.1-5.6 5.4 1.3 7.6L60 41.5l-6.9 3.6 1.3-7.6-5.6-5.4 7.7-1.1z" fill="#FFF7D6" opacity=".7"/>
+      <path d="M53 75h14l-2 14h-10z" fill="url(#${id})"/></svg>`;
+  }
+  function baseSvg(name) {
+    const id = 'fxba' + (++gid);
+    return `<svg class="fx-base" viewBox="0 0 60 46" aria-hidden="true"><defs><linearGradient id="${id}a" x1="0" x2="1"><stop offset="0" stop-color="#8A6200"/><stop offset=".45" stop-color="#FFF0B3"/><stop offset="1" stop-color="#9A7410"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F3E"/><stop offset="1" stop-color="#0E1110"/></linearGradient></defs>
+      <rect x="14" y="0" width="32" height="7" rx="2" fill="url(#${id}a)"/><rect x="2" y="7" width="56" height="36" rx="4" fill="url(#${id}b)"/><rect x="2" y="7" width="56" height="3" fill="#fff" opacity=".14"/>
+      <rect x="9" y="16" width="42" height="17" rx="2" fill="url(#${id}a)"/><text x="30" y="28.5" text-anchor="middle" font-size="9" font-weight="900" fill="#4A3300" font-family="-apple-system,sans-serif">${esc(String(name).slice(0, 6))}</text></svg>`;
+  }
+  function showPodium(top, opt) {
+    css(); opt = opt || {};
+    const old = document.querySelector('.fx-show'); if (old) old.remove();
+    const by = r => top.find(t => t.rank === r), H = { 1: 112, 2: 84, 3: 62 };
+    const col = r => { const t = by(r); if (!t) return `<div class="fx-col" style="visibility:hidden"></div>`;
+      return `<div class="fx-col fx-p${r}" data-r="${r}">${r === 1 ? `<div class="fx-tro">${cupSvg()}${baseSvg(t.name)}</div>` : ''}<div class="fx-av" style="background:${t.color || '#8A9896'}">${t.avHtml || esc(String(t.name).slice(0, 1))}</div><div class="fx-nm">${esc(t.name)}</div><div class="fx-sc${t.neg ? ' neg' : ''}">${esc(t.scoreText || '')}</div><div class="fx-blk" style="height:${H[r]}px">${plateSvg(r)}</div></div>`; };
+    const el = document.createElement('div'); el.className = 'fx-show'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '表彰台');
+    el.innerHTML = `<div class="fx-beam l"></div><div class="fx-beam r"></div>${Array.from({ length: 26 }, () => `<i class="fx-star" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 60).toFixed(1)}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s"></i>`).join('')}
+      <button type="button" class="fx-x" aria-label="閉じる">×</button>
+      <div class="fx-head"><small>RESULT</small><b>対局おつかれさまでした</b>${opt.title ? `<span>${esc(opt.title)}</span>` : ''}</div>
+      <div class="fx-drum">&nbsp;</div>
+      <div class="fx-stage"><div class="fx-floor"></div><div class="fx-pod">${col(2)}${col(1)}${col(3)}</div></div>
+      <button type="button" class="fx-go">おつかれさまでした！</button>`;
+    document.body.appendChild(el);
+    const close = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 350); if (opt.onClose) opt.onClose(); };
+    el.querySelector('.fx-x').addEventListener('click', close); el.querySelector('.fx-go').addEventListener('click', close);
+    requestAnimationFrame(() => el.classList.add('on'));
+    // ドラムロール（だんだん速く）→ 3位・2位・1位
+    const drum = el.querySelector('.fx-drum'); let t = 0;
+    [0, 260, 480, 660, 800, 910, 1000, 1070, 1120].forEach((ms, k) => setTimeout(() => { drum.textContent = '・'.repeat((k % 3) + 1); tick(); }, 300 + ms));
+    t = 1550;
+    const cols = [...el.querySelectorAll('.fx-col[data-r]')];
+    [3, 2, 1].forEach((r, k) => { const c = cols.find(x => x.dataset.r == r); if (c) setTimeout(() => { c.classList.add('in'); drum.textContent = r === 1 ? '' : ''; ticks(r === 1 ? 1 : 1); }, t + k * 520); });
+    setTimeout(() => {
+      const tr = el.querySelector('.fx-tro'); if (tr) tr.classList.add('in'); ticks(3, 90);
+      const st = el.querySelector('.fx-stage'), C = ['#D4A017', '#F3D36B', '#FFFFFF', '#9FB4FF', '#C92F42', '#9AA5AD'];
+      for (let i = 0; i < 70; i++) { const c = document.createElement('span'); c.className = 'fx-cf'; c.style.left = (Math.random() * 100) + '%'; c.style.background = C[i % C.length];
+        c.style.setProperty('--dx', ((Math.random() - .5) * 100) + 'px'); c.style.setProperty('--rot', (Math.random() * 540) + 'deg'); c.style.animationDuration = (2.2 + Math.random() * 1.6) + 's'; c.style.animationDelay = (Math.random() * .7) + 's';
+        c.innerHTML = '<i></i>'; st.appendChild(c); setTimeout(() => c.remove(), 4800); }
+      setTimeout(() => el.querySelector('.fx-go').classList.add('in'), 700);
+    }, t + 3 * 520);
+    return el;
+  }
+
+
+  // ---------- 実績バッジ ----------
+  // 縁の金属（段階が上がるほど 銅→銀→金→プラチナ）と、カテゴリーごとの形・柄・エナメルの色
+  const MET = { b: ['#5E3214', '#E9B48A', '#FBD7B4', '#B86A2E'], s: ['#4E5A62', '#D3DAE0', '#FFFFFF', '#9AA5AD'], g: ['#7A5600', '#F3D36B', '#FFF4C2', '#C99512'], p: ['#4A5B7A', '#E8F1FF', '#FFFFFF', '#B7C8E8'] };
+  const star = (cx, cy, R, r, n) => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI * i / n - Math.PI / 2, d = i % 2 ? r : R; return `${(cx + d * Math.cos(a)).toFixed(1)},${(cy + d * Math.sin(a)).toFixed(1)}`; }).join(' ');
+  const gear = n => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI * i / n, d = i % 2 ? 42 : 48; return `${(50 + d * Math.cos(a)).toFixed(1)},${(50 + d * Math.sin(a)).toFixed(1)}`; }).join(' ');
+  const SHAPE = {
+    round: '<circle cx="50" cy="50" r="47"/>', hex: '<polygon points="50,3 91,26 91,74 50,97 9,74 9,26"/>',
+    drop: '<path d="M50 3C62 25 86 42 86 64A36 36 0 0 1 14 64C14 42 38 25 50 3Z"/>', shield: '<path d="M50 4L90 17V47C90 72 72 88 50 97C28 88 10 72 10 47V17Z"/>',
+    star: `<polygon points="${star(50, 53, 49, 25, 5)}"/>`, gear: `<polygon points="${gear(10)}"/>`, oct: '<polygon points="30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30"/>',
+    diamond: '<polygon points="50,2 96,50 50,98 4,50"/>', tile: '<rect x="15" y="3" width="70" height="94" rx="12"/>',
+    wing: '<path d="M50 14C40 4 18 4 6 14C16 18 20 26 20 34C8 36 4 44 6 52C14 50 20 52 24 58C22 76 34 92 50 97C66 92 78 76 76 58C80 52 86 50 94 52C96 44 92 36 80 34C80 26 84 18 94 14C82 4 60 4 50 14Z"/>'
+  };
+  const MOTIF = {
+    crown: c => `<path d="M28 56L24 32L39 43L50 26L61 43L76 32L72 56Z" fill="${c}"/>`,
+    flame: c => `<path d="M50 18C54 30 68 34 66 50A16 16 0 0 1 34 50C34 40 42 37 42 28C48 34 48 38 50 42C52 34 50 26 50 18Z" fill="${c}"/>`,
+    tile: c => `<rect x="36" y="22" width="28" height="36" rx="4" fill="none" stroke="${c}" stroke-width="4"/><circle cx="50" cy="40" r="6" fill="none" stroke="${c}" stroke-width="3.5"/>`,
+    check: c => `<path d="M34 40L46 52L68 28" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+    stick: c => `<rect x="22" y="34" width="56" height="11" rx="5.5" fill="${c}"/><circle cx="50" cy="39.5" r="3.2" fill="#C92F42"/>`,
+    down: c => `<path d="M50 22V50M38 40L50 52L62 40" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+    cal: c => `<rect x="30" y="22" width="40" height="34" rx="5" fill="none" stroke="${c}" stroke-width="4.5"/><rect x="30" y="22" width="40" height="9" fill="${c}"/>`,
+    cloud: c => `<path d="M34 44a9 9 0 0 1 3-17 12 12 0 0 1 23-2 9 9 0 0 1 6 19z" fill="${c}"/><path d="M40 50l-3 7M50 50l-3 7M60 50l-3 7" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`,
+    up: c => `<path d="M30 54L44 40L52 47L70 28M58 28H70V40" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+  };
+  function badgeSvg(shape, metal, enamel, motif, label) {
+    const [d, m, h, b] = MET[metal], id = 'fxb' + (++gid);
+    const sc = k => SHAPE[shape].replace(/^<(\w+)/, `<$1 transform="translate(50 50) scale(${k}) translate(-50 -50)"`);
+    const fs = String(label).length >= 5 ? 11 : String(label).length >= 4 ? 13 : 15;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+      <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${h}"/><stop offset=".3" stop-color="${m}"/><stop offset=".65" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient>
+      <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${enamel[0]}"/><stop offset="1" stop-color="${enamel[1]}"/></linearGradient>
+      <clipPath id="${id}c">${sc(.8)}</clipPath></defs>
+      <g fill="url(#${id}m)">${SHAPE[shape]}</g><g fill="${d}" opacity=".55">${sc(.86)}</g><g fill="url(#${id}e)">${sc(.8)}</g>
+      <g clip-path="url(#${id}c)"><g transform="translate(1.2 1.6)" opacity=".45">${MOTIF[motif]('#000')}</g>${MOTIF[motif](`url(#${id}m)`)}
+        <ellipse cx="34" cy="18" rx="40" ry="15" fill="#fff" opacity=".2" transform="rotate(-20 34 18)"/><rect class="fx-bsh" x="20" y="-10" width="10" height="130" fill="#fff" transform="rotate(25 50 50)"/></g>
+      <path d="M18 64h64l-5 8 5 8H18l5-8z" fill="url(#${id}m)"/><path d="M18 64h64l-5 8 5 8H18l5-8z" fill="none" stroke="${d}" stroke-opacity=".6" stroke-width="1"/>
+      <text x="50" y="${76.5 - (15 - fs) * 0.25}" text-anchor="middle" font-size="${fs}" font-weight="900" font-family="-apple-system,BlinkMacSystemFont,sans-serif" fill="${d}">${esc(label)}</text></svg>`;
+  }
+  // cats＝[{name, shape, enamel:[上,下], motif, items:[{short, label, got(日付の文字 or ''), need}]}]
+  function badgeCaseHtml(cats, title) {
+    css();
+    const all = cats.reduce((a, c) => a + c.items.length, 0), got = cats.reduce((a, c) => a + c.items.filter(x => x.got).length, 0);
+    const tier = (k, n) => { if (k === n - 1 && n >= 4) return 'p'; const q = n > 1 ? k / (n - 1) : 0; return q < 1 / 3 ? 'b' : q < 2 / 3 ? 's' : 'g'; }; // 銅→銀→金、いちばん上はプラチナ
+    return `<div class="fx-case"><div class="fx-mat"><div class="fx-felt"><div class="fx-ctitle">BADGES<small>${esc(title || '')} ${got}/${all}</small></div>`
+      + cats.map(c => `<div class="fx-cat"><h4>${esc(c.name)}<small>${c.items.filter(x => x.got).length}/${c.items.length}</small></h4><div class="fx-bgrid">${c.items.map((x, k) =>
+        `<button type="button" class="fx-bdg${x.got ? '' : ' lock'}" data-info="${esc(`<b>${esc(x.label)}</b>${x.got ? `${esc(x.got)} に達成` : esc(x.need || 'まだ')}`)}">${badgeSvg(c.shape, tier(k, c.items.length), c.enamel, c.motif, x.short)}<small>${esc(x.cap || x.label)}</small></button>`).join('')}</div></div>`).join('')
+      + `</div></div></div><div class="fx-binfo" data-role="binfo">バッジを押すと、条件と達成した日が出ます</div>`;
+  }
+  function bindBadges(root) {
+    root.querySelectorAll('.fx-bdg').forEach(b => b.addEventListener('click', () => {
+      const info = root.querySelector('[data-role="binfo"]'); if (info) info.innerHTML = b.dataset.info;
+      if (!b.classList.contains('lock')) { b.classList.remove('shine'); void b.offsetWidth; b.classList.add('shine'); }
+      tick();
+    }));
+  }
+
   // ---------- チップの山 ----------
   const CHIP = [['#C92F42', '#8E1F2E'], ['#2F5DB0', '#1F3F7A'], ['#D4A017', '#9A7410'], ['#177083', '#0F4F5D'], ['#F4F1EA', '#BDB6A6']];
   function chipSvg(c, d, stripe) {
@@ -227,5 +405,5 @@
     }));
   }
 
-  window.Fun = { css, diceHtml, bindDice, seatOf, podiumHtml, celebrate, trophySvg, pilesHtml, bindPiles };
+  window.Fun = { css, diceHtml, bindDice, seatOf, podiumHtml, celebrate, trophySvg, showPodium, pilesHtml, bindPiles, badgeSvg, badgeCaseHtml, bindBadges };
 })();

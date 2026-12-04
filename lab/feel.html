@@ -373,7 +373,7 @@ document.querySelectorAll('.bg').forEach(b => b.addEventListener('click', () => 
 }));
 const POD = [{ rank: 1, name: 'たろう', scoreText: '+62.0pts', color: '#E0A21B' }, { rank: 2, name: 'はなこ', scoreText: '+10.0pts', color: '#2B5FD9' }, { rank: 3, name: 'けんじ', scoreText: '−22.0pts', neg: true, color: '#14A3A3' }];
 $('podbox').innerHTML = Fun.podiumHtml(POD);
-$('fin').addEventListener('click', () => { $('podbox').innerHTML = Fun.podiumHtml(POD); Fun.celebrate($('podbox')); log('対局を終えた'); });
+$('fin').addEventListener('click', () => { Fun.showPodium(POD, { title: '金曜会 12月' }); log('対局を終えた'); });
 $('pilebox').innerHTML = Fun.pilesHtml([{ name: 'たろう', count: 27, seed: 1 }, { name: 'はなこ', count: 14, seed: 2 }, { name: 'けんじ', count: 6, seed: 3 }]);
 Fun.bindPiles($('pilebox'), true);
 </script>

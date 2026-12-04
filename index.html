@@ -17711,7 +17711,61 @@ function renderHistory() {
   refreshHistoryGames();
 }
 // 点数の欄の下の［過去の試合｜相手｜くらべる］。既定は過去の試合。くらべる（個人と仲間ページの成績の表）は、くらべる相手がいるときだけ
-let mpPane = null; // 'hist' | 'h2h' | 'sum'（成績表）。null＝成績表（成績が無ければ過去の試合）
+let mpPane = null; // 'hist' | 'h2h' | 'sum'（成績表）| 'badge'（バッジ）。null＝成績表（成績が無ければ過去の試合）
+// ---- 実績バッジ（2026-12-04 ユーザーの指定）: 個人ページの「バッジ」。四麻・三麻で別々。期間に関係なく全部の試合から ----
+const BADGE_CATS = [
+  { k: 'top', name: 'トップ回数', shape: 'round', enamel: ['#D23A4C', '#8E1F2E'], motif: 'crown', ns: [1, 10, 50, 100, 200, 300, 500, 1000], short: n => n === 1 ? '初' : String(n), cap: n => n === 1 ? '初トップ' : `${n}回`, label: n => n === 1 ? '初トップ' : `トップ${n}回`, cur: v => `今 ${v.tops}回` },
+  { k: 'tstk', name: '連続トップ', shape: 'drop', enamel: ['#E6B422', '#9A7410'], motif: 'flame', ns: [2, 3, 4, 5, 6, 7, 8, 9, 10], short: n => `${n}連`, cap: n => `${n}連続`, label: n => `${n}連続トップ`, cur: v => `最高 ${v.tstk}連続` },
+  { k: 'games', name: '試合数', shape: 'hex', enamel: ['#2A8FA3', '#14505D'], motif: 'tile', ns: [10, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000], short: n => String(n), cap: n => `${n.toLocaleString()}試合`, label: n => `${n.toLocaleString()}試合達成`, cur: v => `今 ${v.games.toLocaleString()}試合` },
+  { k: 'nolast', name: 'ラスなし連続', shape: 'shield', enamel: ['#3F6FD1', '#1F3F7A'], motif: 'check', ns: [5, 10, 15, 20, 25, 30], short: n => String(n), cap: n => `${n}試合`, label: n => `${n}試合つづけてラスなし`, cur: v => `最高 ${v.nolast}試合` },
+  { k: 'high', name: '1試合の高い点数', shape: 'star', enamel: ['#7C4DCC', '#40237A'], motif: 'stick', ns: [50000, 60000, 70000, 80000, 90000, 100000], short: n => `${n / 10000}万`, cap: n => `${n / 10000}万点以上`, label: n => `1試合で${n.toLocaleString()}点以上`, cur: v => v.ptMax == null ? 'まだ点数の記録なし' : `最高 ${v.ptMax.toLocaleString()}点` },
+  { k: 'low', name: '1試合の低い点数', shape: 'gear', enamel: ['#5B6470', '#2B3138'], motif: 'down', ns: [10000, 20000, 30000, 40000, 50000], short: n => `-${n / 10000}万`, cap: n => `-${n / 10000}万点以下`, label: n => `1試合で-${n.toLocaleString()}点以下`, cur: v => v.ptMin == null ? 'まだ点数の記録なし' : `最低 ${v.ptMin.toLocaleString()}点` },
+  { k: 'month', name: '1か月の試合数', shape: 'oct', enamel: ['#4E9A5B', '#245F33'], motif: 'cal', ns: [10, 20, 30, 50, 100], short: n => String(n), cap: n => `${n}試合`, label: n => `1か月に${n}試合`, cur: v => `最高 ${v.month}試合` },
+  { k: 'lstk', name: '連続ラス', shape: 'diamond', enamel: ['#6B7E94', '#34414F'], motif: 'cloud', ns: [5, 6, 7, 8, 9, 10], short: n => `${n}連`, cap: n => `${n}連続`, label: n => `${n}連続ラス`, cur: v => `最高 ${v.lstk}連続` },
+  { k: 'gplus', name: 'ゲーム連続プラス', shape: 'wing', enamel: ['#E06A9A', '#9B2C5B'], motif: 'up', ns: [3, 5, 10], short: n => `${n}連`, cap: n => `${n}ゲーム`, label: n => `${n}ゲーム連続プラス`, cur: v => `最高 ${v.gplus}ゲーム` }
+];
+// 自分の試合を古い順に並べて、それぞれの条件に初めて届いた時を記録する
+function badgeProgress(np) {
+  const rows = [], gsum = {};
+  (appState.games || []).forEach(g => {
+    const s = g.settings || {}; if ((Number(s.numPlayers) === 3 ? 3 : 4) !== np) return;
+    const t = tagOf(g.id); if (t.role === 'watch' || t.me == null || t.me >= (s.playerNames || []).length) return;
+    (g.rounds || []).forEach(r => {
+      const mem = roundMembers(r, s), k = mem.indexOf(t.me); if (k < 0 || !r.scores || r.scores[k] == null) return;
+      const grp = rankGroups((r.points || r.scores).slice(0, mem.length))[k], tm = roundMs(g, r), sc = Number(r.scores[k]) || 0;
+      rows.push({ t: tm, top: grp.start === 0, last: !!grp.isLast, pt: r.points && r.points[k] != null ? Number(r.points[k]) : null });
+      const gs = gsum[g.id] || (gsum[g.id] = { t: tm, v: 0 }); gs.v += sc; if (tm < gs.t) gs.t = tm;
+    });
+  });
+  rows.sort((a, b) => a.t - b.t);
+  const got = {}, hit = (c, n, t) => { const k = c + n; if (!(k in got)) got[k] = t; };
+  const v = { tops: 0, tstk: 0, games: 0, nolast: 0, ptMax: null, ptMin: null, month: 0, lstk: 0, gplus: 0 };
+  let ts = 0, nl = 0, ls = 0; const mon = {};
+  const def = k => BADGE_CATS.find(c => c.k === k).ns;
+  rows.forEach(x => {
+    v.games++; def('games').forEach(n => { if (v.games >= n) hit('games', n, x.t); });
+    if (x.top) { v.tops++; ts++; } else ts = 0;
+    def('top').forEach(n => { if (v.tops >= n) hit('top', n, x.t); }); v.tstk = Math.max(v.tstk, ts); def('tstk').forEach(n => { if (ts >= n) hit('tstk', n, x.t); });
+    if (x.last) { ls++; nl = 0; } else { nl++; ls = 0; }
+    v.nolast = Math.max(v.nolast, nl); def('nolast').forEach(n => { if (nl >= n) hit('nolast', n, x.t); });
+    v.lstk = Math.max(v.lstk, ls); def('lstk').forEach(n => { if (ls >= n) hit('lstk', n, x.t); });
+    if (x.pt != null) {
+      v.ptMax = v.ptMax == null ? x.pt : Math.max(v.ptMax, x.pt); v.ptMin = v.ptMin == null ? x.pt : Math.min(v.ptMin, x.pt);
+      def('high').forEach(n => { if (x.pt >= n) hit('high', n, x.t); }); def('low').forEach(n => { if (x.pt <= -n) hit('low', n, x.t); });
+    }
+    const d = new Date(x.t), ym = d.getFullYear() * 12 + d.getMonth(); mon[ym] = (mon[ym] || 0) + 1; v.month = Math.max(v.month, mon[ym]);
+    def('month').forEach(n => { if (mon[ym] >= n) hit('month', n, x.t); });
+  });
+  let gp = 0; Object.values(gsum).sort((a, b) => a.t - b.t).forEach(x => { if (x.v > 0) gp++; else gp = 0; v.gplus = Math.max(v.gplus, gp); def('gplus').forEach(n => { if (gp >= n) hit('gplus', n, x.t); }); });
+  return { got, v };
+}
+function badgePaneHtml(np) {
+  if (!window.Fun) { loadFun().then(() => renderMpPanes(collectMyStats())).catch(() => {}); return '<div class="lg-empty">読み込み中…</div>'; }
+  const { got, v } = badgeProgress(np), ymd = t => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+  const cats = BADGE_CATS.map(c => ({ name: c.name, shape: c.shape, enamel: c.enamel, motif: c.motif,
+    items: c.ns.map(n => ({ short: c.short(n), cap: c.cap(n), label: c.label(n), got: got[c.k + n] != null ? ymd(got[c.k + n]) : '', need: `まだ（${c.cur(v)}）` })) }));
+  return `<div class="badge-pane">${window.Fun.badgeCaseHtml(cats, np === 3 ? '三麻' : '四麻')}</div>`;
+}
 function curMpPane(st, cmp) {
   if (mpSelecting) return 'hist';
   if (mpPane === 'sum' && !cmp) return 'hist';
@@ -17729,14 +17783,15 @@ function renderMpPanes(st) {
   msScope = 'all'; // くらべる表の「個人」を選んだ列にする
   const cmp = msCompareHtml(mpMode); // 成績が無くても表は出す（タブを消さない。2026-10-08）
   const pane = curMpPane(st, cmp);
-  const tabs = (cmp ? [['sum', '成績表']] : []).concat([['h2h', '対戦成績'], ['hist', '過去の試合']]); // 左から 成績表・対戦成績・過去の試合（2026-10-08）
+  const tabs = (cmp ? [['sum', '成績表']] : []).concat([['h2h', '対戦成績'], ['hist', '過去の試合'], ['badge', 'バッジ']]); // 左から 成績表・対戦成績・過去の試合（2026-10-08）・バッジ（2026-12-04）
   document.getElementById('mp-pane-tabs').innerHTML = `<div class="seg ms-tabs tabbar" role="tablist" aria-label="自分の成績の表示">${tabs.map(([k, l]) =>
     `<button type="button" role="tab" class="${pane === k ? 'on' : ''}" aria-selected="${pane === k}" onclick="setMpPane('${jsq(k)}')">${l}</button>`).join('')}</div>`;
   // 過去の試合のすぐ上の1行: 小さい期間のピル（上の期間と同じもの）＋「＋ 追加」「まとめて送る」（2026-10-07 縦に長くしないよう1行に）
   // カードの上に、上と同じ「期間＋四麻｜三麻」（2026-10-07）
   const hc = histModeCounts();
   document.getElementById('mp-pane-filt').innerHTML = mpFiltersHtml(modeSegHtml({ 4: st.modes[4] ? st.modes[4].games : hc[4] ? 0.5 : 0, 3: st.modes[3] ? st.modes[3].games : hc[3] ? 0.5 : 0 }, 'renderHistory()'));
-  document.getElementById('mp-pane-sum').innerHTML = pane === 'sum' ? cmp : '';
+  document.getElementById('mp-pane-sum').innerHTML = pane === 'sum' ? cmp : pane === 'badge' ? badgePaneHtml(mpMode === 3 ? 3 : 4) : '';
+  if (pane === 'badge' && window.Fun) window.Fun.bindBadges(document.getElementById('mp-pane-sum'));
   document.getElementById('mp-pane-h2h').innerHTML = pane === 'h2h' ? myH2HCardHtml('renderMpPanes(collectMyStats())') : '';
   document.getElementById('mp-pane-hist').style.display = pane === 'hist' ? '' : 'none';
 }
@@ -18497,11 +18552,7 @@ async function openPodium(g) {
   const vals = idx.map(i => totals[i]), top = [];
   idx.forEach((i, k) => { const r = 1 + vals.filter(v => v > vals[k]).length; if (r <= 3) top.push({ rank: r, name: s.playerNames[i] || '', scoreText: `${totals[i] > 0 ? '+' : totals[i] < 0 ? '−' : ''}${Math.abs(totals[i]).toFixed(1)}pts`, neg: totals[i] < 0, color: seatAvColor(g, i), avHtml: seatAvInner(g, i) }); });
   const byRank = {}; top.forEach(t => { if (!byRank[t.rank]) byRank[t.rank] = t; }); // 同点は1人だけ台に（名前は台の下の総合順位で）
-  document.getElementById('form-modal-title').textContent = '表彰台';
-  const body = document.getElementById('form-modal-body');
-  body.innerHTML = `<div class="sheet-body">${F.podiumHtml(Object.values(byRank))}<button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
-  document.getElementById('form-modal').classList.add('open');
-  setTimeout(() => F.celebrate(body), 250);
+  F.showPodium(Object.values(byRank), { title: g.name || '' }); // 画面いっぱいの表彰式（暗い舞台・スポットライト・回るトロフィー）
 }
 // チップの山（総合順位を「チップ」で見ているとき・6人まで）。押すと揺れる（数は変わらない）
 function chipPilesHtml(g, ranked) {
