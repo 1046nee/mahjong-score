@@ -35,7 +35,7 @@ BACK_RATIO = .42                        # 背の色の層の厚み（本物は 1
 R = .0026                               # 辺と角の丸み。角が取れて柔らかく見える大きさ（2026-12-04 ユーザーの指摘「もう少し丸みを帯びて柔らかい」「角が取れている感じ」）
 BACKS = {"yellow": "#F2B700", "blue": "#3A5BC7", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
 BACK_COL = BACKS.get(arg("--back", "blue"), arg("--back", "blue"))
-DEPTH = .00028                          # 彫りの深さ
+DEPTH = .0006                           # 彫りの深さ（2026-12-04 ユーザーの指摘「彫りを深く」で 0.28mm → 0.6mm）
 GRID = float(arg("--grid", ".00008"))   # 表の面の細かさ（彫りの形を、面の形そのものにする）
 IVORY = "#F7F6F1"
 _mats = {}
@@ -84,7 +84,7 @@ def _height(code):
     import numpy as np
     im = bpy.data.images.load(os.path.join(TEX, code + "_h.png")); w, h = im.size
     a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, 0]
-    for _ in range(6):                                   # 彫りの縁をなめらかに（塗料が丸くふくらんで見える）
+    for _ in range(2):                                   # 彫りの縁を少しだけなめらかに（6回だと壁がゆるい坂になり、彫りが浅く見えた）
         a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
     bpy.data.images.remove(im)
     return a
