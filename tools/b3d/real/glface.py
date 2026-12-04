@@ -131,17 +131,26 @@ RATIO = {"p": 1.08, "m": 1.3, "s": 1.35, "z": 1.2}       # 縦横の倍率の差
 # 本物の牌は角が丸いので、絵は思ったより内側に彫られている（2026-12-04 ユーザーの指摘）。絵全体を真ん中へ寄せる倍率
 INSET = (.84, .86)                       # 本物の写真では、絵は表の面に広がっている（一度 .79・.81 まで縮めて戻した。2026-12-04）
 Z_DOWN = 1.5
+FACE_MM = (24.6, 33.2)   # この絵を貼る広さ（real3d.py の DW, DL と同じにする）
+PIN_H_MM, PIN_W_MAX = 31.5, 23.5   # 筒子の絵の高さ・幅の上限（mm。本物の写真）
 STROKE = 9          # 字の縁取りの太さ（フォントの単位。枠の幅は約520）
 Z_SCALE = 1.07      # 字牌の字を少し大きく（本物の写真）
 def finish(pg, code, body, mask):
     """絵のまとまりを表の面の真ん中に置き、内側へ寄せる。筒子・索子・萬子は絵の外形の真ん中、字牌は字の重心（墨の多い所）を真ん中にする"""
-    im = png(pg, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="{VW*6}" height="{VH*6}" style="display:block;background:#fff">{body.replace(INK, "#000").replace(RED, "#000")}</svg>')
-    a = np.array(im.convert("L")) < 128; ys, xs = np.where(a)
+    M_ = 40                                                           # 測るときは まわりを広くとる（大きな絵が切れて、小さく測っていた）
+    im = png(pg, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-M_} {-M_} {VW + 2*M_} {VH + 2*M_}" width="{(VW+2*M_)*6}" height="{(VH+2*M_)*6}" style="display:block;background:#fff">{body.replace(INK, "#000").replace(RED, "#000")}</svg>')
+    a = np.array(im.convert("L")) < 128; ys, xs = np.where(a); xs = xs - M_ * 6; ys = ys - M_ * 6
     if code[0] == "z": ax, ay = xs.mean() / 6, (ys.min() + ys.max() + 1) / 12 - Z_DOWN / INSET[1]   # 横は字の重心、縦は外形の真ん中から少し下げる（重心だと 中 の長い縦線で下がりすぎた）
     elif code[0] == "m": ax, ay = VW / 2, VH / 2                       # 萬子は even_out でそろえた場所のまま
     else: ax, ay = (xs.min() + xs.max() + 1) / 12, (ys.min() + ys.max() + 1) / 12
     cx, cy = VW / 2, VH / 2
-    g = f'<g transform="translate({cx} {cy}) scale({INSET[0]} {INSET[1]}) translate({-ax:.3f} {-ay:.3f})">{body}</g>'
+    sx, sy = INSET
+    if code[0] == "p" and code[:2] != "p1":
+        # 筒子は、輪の並びの高さを本物の写真に合わせる（表の面 35mm の約9割＝31.5mm。幅は 23.5mm まで）。縦横同じ倍率
+        hu = (ys.max() - ys.min() + 1) / 6; wu = (xs.max() - xs.min() + 1) / 6
+        k = min(PIN_H_MM / (hu * FACE_MM[1] / VH), PIN_W_MAX / (wu * FACE_MM[0] / VW))
+        sx = sy = k
+    g = f'<g transform="translate({cx} {cy}) scale({sx} {sy}) translate({-ax:.3f} {-ay:.3f})">{body}</g>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="600" height="810" style="display:block;background:{"#fff" if mask else BG}">{g}</svg>'
 
 # 筒子の並び（表の面の真ん中が 0・面の幅100×高さ135 の座標）。本物の牌は輪が大きく、輪と輪の間がせまい（2026-12-04 ユーザーの指摘
