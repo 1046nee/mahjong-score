@@ -33,18 +33,18 @@ def pmat(name, col, rough=.4, metal=0.0, coat=0.0, sss=0.0, spec=.5):
 TW, TL, TT = .026, .035, .021          # 幅・高さ・厚み（m）。本物の大きさ
 BACK_RATIO = .36                        # 背の色の層の厚み（本物は 1/3 ほど）
 R = .0022                               # 辺と角の丸み（本物は角がしっかり丸い）
-BACKS = {"yellow": "#EDBB10", "blue": "#1F6FD0", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
+BACKS = {"yellow": "#E9A800", "blue": "#1F6FD0", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
 BACK_COL = BACKS.get(arg("--back", "blue"), arg("--back", "blue"))
 DEPTH = .00045                          # 彫りの深さ
 GRID = float(arg("--grid", ".00008"))   # 表の面の細かさ（彫りの形を、面の形そのものにする）
-IVORY = "#F4F1E8"
+IVORY = "#F7F6F1"
 _mats = {}
 def ivory():
     if "ivory" not in _mats: _mats["ivory"] = pmat("ivory", IVORY, .22, coat=.8, sss=.3)
     return _mats["ivory"]
 def backm(col=None):
     col = col or BACK_COL
-    if col not in _mats: _mats[col] = pmat("back" + col, col, .25, coat=.9, sss=.15)
+    if col not in _mats: _mats[col] = pmat("back" + col, col, .25, coat=.6, sss=.0)     # 透けを入れると色が淡くなった
     return _mats[col]
 
 def face_mat(code):
@@ -255,7 +255,7 @@ def studio(bg=(.03, .035, .04)):
         em.node_tree.links.new(en.outputs[0], nn["Material Output"].inputs[0]); p.data.materials.append(em)
         p.visible_camera = False; p.visible_shadow = False
 
-def ground(col="#1E7A3C", rough=.9):
+def ground(col="#0A5640", rough=.9):
     """卓のマット（細かいむらのある布）"""
     bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0)); p = bpy.context.active_object
     m = pmat("felt", col, rough); N = m.node_tree.nodes; L = m.node_tree.links; b = N["Principled BSDF"]
@@ -302,7 +302,7 @@ elif SHOT == "tiles":
 elif SHOT == "close":
     studio(); ground()
     for i, c in enumerate(["m5r", "p1", "s1", "z7"]): stand(c, (i - 1.5) * (TW + .0008), 0, 0)
-    tile("back", (.01, -.045, TT), (180, 0, 8)); tile("back", (.04, -.042, TT), (180, 0, -5), BACKS["orange"])
+    tile("back", (.01, -.045, TT), (180, 0, 8)); tile("back", (.04, -.042, TT), (180, 0, -5))
     camera((.05, -.19, .08), (0, -.01, .016), 70); sc.camera.data.dof.aperture_fstop = 16
 elif SHOT == "dice":
     studio(); ground()
