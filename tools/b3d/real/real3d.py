@@ -32,7 +32,7 @@ def pmat(name, col, rough=.4, metal=0.0, coat=0.0, sss=0.0, spec=.5):
 # ---------------- 牌 ----------------
 TW, TL, TT = .026, .035, .021          # 幅・高さ・厚み（m）。本物の大きさ
 BACK_RATIO = .42                        # 背の色の層の厚み（本物は 1/3 ほど）
-R = .0022                               # 辺と角の丸み（本物は角がしっかり丸い）
+R = .0013                               # 辺と角の丸み（本物の写真では思ったより小さい。2026-12-04 ユーザーの指摘）
 BACKS = {"yellow": "#F2B700", "blue": "#3A5BC7", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
 BACK_COL = BACKS.get(arg("--back", "blue"), arg("--back", "blue"))
 DEPTH = .00028                          # 彫りの深さ

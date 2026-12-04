@@ -129,12 +129,13 @@ def ref_boxes(code):
 RATIO = {"p": 1.08, "m": 1.3, "s": 1.35, "z": 1.2}       # 縦横の倍率の差の上限（輪はほぼ同じ倍率）
 
 # 本物の牌は角が丸いので、絵は思ったより内側に彫られている（2026-12-04 ユーザーの指摘）。絵全体を真ん中へ寄せる倍率
-INSET = (.79, .81)                       # 2026-12-04 ユーザーの指摘で もう一段縮めた（.84・.86 → .79・.81）
+INSET = (.84, .86)                       # 本物の写真では、絵は表の面に広がっている（一度 .79・.81 まで縮めて戻した。2026-12-04）
+Z_DOWN = 3.5
 def finish(pg, code, body, mask):
     """絵のまとまりを表の面の真ん中に置き、内側へ寄せる。筒子・索子・萬子は絵の外形の真ん中、字牌は字の重心（墨の多い所）を真ん中にする"""
     im = png(pg, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="{VW*6}" height="{VH*6}" style="display:block;background:#fff">{body.replace(INK, "#000").replace(RED, "#000")}</svg>')
     a = np.array(im.convert("L")) < 128; ys, xs = np.where(a)
-    if code[0] == "z": ax, ay = xs.mean() / 6, ys.mean() / 6
+    if code[0] == "z": ax, ay = xs.mean() / 6, ys.mean() / 6 - Z_DOWN / INSET[1]   # 重心を真ん中にすると上に寄って見えたので、少し下げる
     elif code[0] == "m": ax, ay = VW / 2, VH / 2                       # 萬子は even_out でそろえた場所のまま
     else: ax, ay = (xs.min() + xs.max() + 1) / 12, (ys.min() + ys.max() + 1) / 12
     cx, cy = VW / 2, VH / 2
@@ -149,11 +150,13 @@ PIN_LAYOUT = {   # 半径, [(x, y, 赤)]。小さい牌の絵（u_real_mdl）に
     4: (25.5, [(-27.8, -47.0, 0), (27.8, -47.0, 0), (-27.8, 47.0, 0), (27.8, 47.0, 0)]),
     5: (24.7, [(-26.9, -46.4, 0), (26.9, -46.4, 0), (0.0, 0.0, 1), (-26.9, 46.4, 0), (26.9, 46.4, 0)]),
     6: (21.8, [(-20.8, -48.8, 0), (20.8, -48.8, 0), (-20.8, 3.7, 1), (20.8, 3.7, 1), (-20.8, 50.0, 1), (20.8, 50.0, 1)]),
-    7: (17.5, [(-33.0, -50.0, 0), (0.0, -39.0, 0), (33.0, -28.0, 0), (-18.0, 8.0, 1), (18.0, 8.0, 1), (-18.0, 45.0, 1), (18.0, 45.0, 1)]),  # 輪が重ならない大きさ（ななめの3つは くっつく所まで）
-    8: (16.6, [(x, y, 0) for y in (-49.8, -16.6, 16.6, 49.8) for x in (-19.0, 19.0)]),
-    9: (18.0, [(x, y, 1 if y == 0 else 0) for y in (-46.0, 0.0, 46.0) for x in (-36.0, 0.0, 36.0)]),
+    7: (23.4, [(-31.3, -50.4, 0), (0.0, -39.9, 0), (31.3, -29.4, 0), (-17.1, 6.3, 1), (17.1, 6.3, 1), (-17.1, 43.1, 1), (17.1, 43.1, 1)]),  # 見本どおり輪を少し重ねる
+    8: (20.1, [(x, y, 0) for y in (-50.0, -16.7, 16.7, 50.0) for x in (-19.5, 19.5)]),
+    9: (20.4, [(x, y, 1 if y == 0 else 0) for y in (-49.4, 0.0, 49.4) for x in (-36.0, 0.0, 36.0)]),
 }
-PIN_R = .96      # 輪の場所はそのまま。輪と輪のあいだは、ほんの少しだけ空ける（2026-12-04 ユーザーが見せた画面のイメージ「筒子にはあまり隙間がない」）
+PIN_R = 1.0      # 本物の写真どおり、輪はくっつくか少し重なる（2026-12-04 ユーザーの指摘「丸が重なっていない部分が多い」）
+PIN_IN = 108 / 131         # 外の黒い輪の内側の半径（二筒の輪の形から）
+PIN_NAVY, PIN_RED = "#33406A", "#8A2218"   # 輪の中の色（本物の写真）
 _stamp = None
 def pin_stamp():
     """二筒の上の輪の形（半径1・中心0の座標にした path）"""
@@ -177,12 +180,19 @@ def pin_stamp():
     _stamp = (" ".join(p_ for p_, _ in top), cx, cy, r); return _stamp
 
 def pins_body(code, mask):
+    """筒子: 輪を1つずつ「黒い円 → 中を塗る（黒の筒子は紺・赤の筒子は暗い赤）→ 模様を黒で重ねる」で描く。
+    重なる所は、あとの輪が前の輪の上に乗る（本物の写真の七筒など。2026-12-04 ユーザーの指摘「中も赤色や紺色をしっかり塗る」）"""
     n = int(code[1]); allred = code.endswith("r")
     d, cx, cy, r0 = pin_stamp(); rr, L = PIN_LAYOUT[n]; k = rr * PIN_R / r0
     out = ""
     for x, y, red in L:
-        col = "#000" if mask else (RED if (red or allred) else INK)
-        out += f'<path transform="translate({VW/2 + x:.2f} {VH/2 + y:.2f}) scale({k:.5f} {-k:.5f}) translate({-cx:.2f} {-cy:.2f})" d="{d}" fill="{col}"/>'
+        red = red or allred
+        X, Y = VW / 2 + x, VH / 2 + y
+        ink = "#000" if mask else INK
+        fill = "#000" if mask else (PIN_RED if red else PIN_NAVY)
+        out += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{r0*k:.2f}" fill="{ink}"/>'
+        out += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{r0*k*PIN_IN:.2f}" fill="{fill}"/>'
+        out += f'<path transform="translate({X:.2f} {Y:.2f}) scale({k:.5f} {-k:.5f}) translate({-cx:.2f} {-cy:.2f})" d="{d}" fill="{ink}"/>'
     return out
 
 def fit(sb, tb, code):
@@ -247,7 +257,7 @@ def hexrgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)])
 def paint(img, code):
     """色の絵を仕上げる。筒子は 外の輪＝黒・中＝灰色（赤の筒子は中が暗い赤）。本物の牌の写真と同じ（2026-12-04）"""
     a = np.array(img.convert("RGB")).astype(int)
-    if code[0] != "p" or code == "p1": return img
+    if code[0] != "p" or code == "p1" or True: return img     # 筒子の中の色は pins_body で塗る
     from scipy import ndimage
     ink = a.min(2) < 200
     redp = (a[:, :, 0] - a[:, :, 1]) > 60
