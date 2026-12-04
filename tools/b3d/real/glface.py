@@ -159,7 +159,7 @@ PIN_LAYOUT = {   # 半径, [(x, y, 赤)]。輪どうしは くっつくか ほ�
 }
 PIN_R = 1.0      # 本物の写真どおり、輪はくっつくか少し重なる（2026-12-04 ユーザーの指摘「丸が重なっていない部分が多い」）
 PIN_IN = 108 / 131         # 外の黒い輪の内側の半径（二筒の輪の形から）
-PIN_GRAY_D, PIN_GRAY_L, PIN_RED_D, PIN_RED_L = "#3C4046", "#A4A9AF", "#7A2420", "#D9A3A0"   # 輪の中の色（写真: 黒の筒子＝暗い地に灰色の模様、赤の筒子＝暗い赤の地に赤みのある明るい模様）
+PIN_GRAY_D, PIN_GRAY_L, PIN_RED_D, PIN_RED_L = "#26292E", "#9CA1A8", "#5E1C19", "#C99896"   # 輪の中の色（写真: 黒の筒子＝暗い地に灰色の模様、赤の筒子＝暗い赤の地に赤みのある明るい模様）
 _stamp = None
 def pin_stamp():
     """二筒の上の輪の形（半径1・中心0の座標にした path）"""
@@ -185,21 +185,21 @@ def pin_stamp():
 # 筒子の輪の中の模様（ユーザーが撮った本物の牌の写真からなぞった。2026-12-04）: 外の太い黒の輪 → すぐ内側に細い明るい輪 →
 #   暗い地に、輪の向きに沿って長い角の丸い穴が5つ（上に横長の1つ、左右の少し上に1つずつ、下の左右に1つずつ。上下で形が違う）→ 真ん中に明るい小さな輪と暗い点
 #   (角度［上が90°］, 中心からの距離, 長さ, 太さ)。長さ・太さ・距離は輪の半径に対する割合
-PIN_SLOTS = [(90, .36, .52, .18), (18, .49, .35, .19), (162, .49, .35, .19), (-54, .46, .36, .2), (-126, .46, .36, .2)]
+PIN_SLOTS = [(90, .42, .46, .21), (6, .48, .42, .23), (174, .48, .42, .23), (-48, .46, .40, .23), (-132, .46, .40, .23)]   # 左右対称（写真から測った）
 def pin_circle(X, Y, R, red, mask):
     """輪1つの中（外の黒い輪は pins_body が先に全部描く）"""
     K = "#000"
     if mask: dark = lite = K
     else: dark, lite = (PIN_RED_D, PIN_RED_L) if red else (PIN_GRAY_D, PIN_GRAY_L)
-    o = f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.83:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.05:.2f}"/>'
-    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.805:.2f}" fill="{dark}"/>'
+    o = f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.77:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.05:.2f}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.745:.2f}" fill="{dark}"/>'
     for ang, dist, ln, th in PIN_SLOTS:
         rad = math.radians(ang); px, py = X + R * dist * math.cos(rad), Y - R * dist * math.sin(rad)
         rot = 90 - ang                                  # 輪の向き（接線）に沿って長くする
         o += (f'<rect x="{px - R*ln/2:.2f}" y="{py - R*th/2:.2f}" width="{R*ln:.2f}" height="{R*th:.2f}" rx="{R*th/2:.2f}" '
               f'transform="rotate({rot} {px:.2f} {py:.2f})" fill="{lite}"/>')
-    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.17:.2f}" fill="{lite}"/>'
-    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.105:.2f}" fill="{dark}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.19:.2f}" fill="{lite}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.12:.2f}" fill="{dark}"/>'
     return o
 
 def pins_body(code, mask):
