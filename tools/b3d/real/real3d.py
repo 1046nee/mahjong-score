@@ -70,8 +70,9 @@ def face_mat(code):
     ti = N.new("ShaderNodeTexImage"); ti.image = bpy.data.images.load(os.path.join(TEX, code + ".png")); ti.extension = "EXTEND"
     th = N.new("ShaderNodeTexImage"); th.image = bpy.data.images.load(os.path.join(TEX, code + "_h.png")); th.image.colorspace_settings.name = "Non-Color"; th.extension = "EXTEND"
     L.new(uv.outputs["UV"], ti.inputs["Vector"]); L.new(uv.outputs["UV"], th.inputs["Vector"])
-    mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"
-    L.new(th.outputs["Color"], mix.inputs["Factor"]); L.new(ti.outputs["Color"], mix.inputs[6]); mix.inputs[7].default_value = hexc(IVORY)
+    # 色の絵に象牙の色をかける（白い所＝象牙、赤みのある白＝少し赤い象牙、塗料＝そのまま暗い色）
+    mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs["Factor"].default_value = 1.0
+    L.new(ti.outputs["Color"], mix.inputs[6]); mix.inputs[7].default_value = hexc(IVORY)
     L.new(mix.outputs[2], b.inputs["Base Color"])
     rr = N.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = .08; rr.inputs["To Max"].default_value = .2   # 塗料はつやがある（本物の写真で、字のふちに光が走る）
     L.new(th.outputs["Color"], rr.inputs["Value"]); L.new(rr.outputs["Result"], b.inputs["Roughness"])

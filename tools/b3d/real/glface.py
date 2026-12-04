@@ -179,7 +179,7 @@ PIN_LAYOUT = {   # 半径（絵の単位）, [(x, y, 赤)]。輪どうしは く
 U = 100 / 24.6           # 1mm あたりの絵の単位（絵の広さ 100×135 ＝ 24.6×33.2mm）
 PIN_R = 1.0      # 本物の写真どおり、輪はくっつくか少し重なる（2026-12-04 ユーザーの指摘「丸が重なっていない部分が多い」）
 PIN_IN = 108 / 131         # 外の黒い輪の内側の半径（二筒の輪の形から）
-PIN_GRAY_D, PIN_GRAY_L, PIN_RED_D, PIN_RED_L = "#26292E", "#9CA1A8", "#5E1C19", "#C99896"   # 輪の中の色（写真: 黒の筒子＝暗い地に灰色の模様、赤の筒子＝暗い赤の地に赤みのある明るい模様）
+PIN_GRAY_D, PIN_GRAY_L, PIN_RED_D, PIN_RED_L = "#26292E", "#FFFFFF", "#5E1C19", "#F3D2CD"   # 明るい所は彫らない（出っ張る）。黒の筒子は牌の地の白、赤の筒子は少し赤みのある白（本物の写真）
 _stamp = None
 def pin_stamp():
     """二筒の上の輪の形（半径1・中心0の座標にした path）"""
@@ -326,7 +326,7 @@ def stick(cx, cy, L, ang, col, mask, n8=False, marks=None):
     つなぎ目の白い印は短い（長い竹は2本・短い竹は1本）。上下に縦長の細い白い溝"""
     W = (5.3 if L > 11 else 4.3) * (.85 if n8 else 1)       # 太さ（写真: 長い竹 5.3mm・短い竹 4.3mm）。八索は少し細く
     if marks is None: marks = 2 if L > 11 else 1
-    ink = "#000" if mask else col; hole = "#fff" if mask else BG
+    ink = "#000" if mask else col; hole = "#fff" if mask else (PIN_RED_L if col == RED else BG)   # 赤い竹の中は少し赤みのある白
     u = lambda v: v * U
     hl = L / 2
     lt, lb = W * .22, W * .27                                # 上の端・下の端の左右のふくらみ（下が大きい）
@@ -346,16 +346,13 @@ def stick(cx, cy, L, ang, col, mask, n8=False, marks=None):
     for (yc, lr, wd, sg) in ((-hl + lt, lt, wt, -1), (hl - lb, lb, wb, 1)):
         sil += "".join(f'<circle cx="{u(sx_*(wd/2-lr)):.2f}" cy="{u(yc):.2f}" r="{u(lr):.2f}"/>' for sx_ in (-1, 1))
         sil += f'<rect x="{u(-wd/2+lr):.2f}" y="{u(yc-lr):.2f}" width="{u(wd-2*lr):.2f}" height="{u(lr*2):.2f}"/>'
-    rw = W * .17                                             # 白い溝（細い）
+    rw = W * .19                                             # 白い溝（細い）
     node = W * .55                                           # 節の高さ（つなぎ目は短い）
     holes = f'<rect x="{u(-rw/2):.2f}" y="{u(-hl + lt*1.0):.2f}" width="{u(rw):.2f}" height="{u(hl - lt*1.0 - node/2):.2f}" rx="{u(rw/2):.2f}"/>'
     holes += f'<rect x="{u(-rw/2):.2f}" y="{u(node/2):.2f}" width="{u(rw):.2f}" height="{u(hl - lb*1.15 - node/2):.2f}" rx="{u(rw/2):.2f}"/>'
-    mw, mt = W * .26, W * .085                               # つなぎ目の白い印（短い横線）
-    if marks == 2:
-        for yy in (-node * .2, node * .2):
-            holes += f'<rect x="{u(-mw/2):.2f}" y="{u(yy - mt/2):.2f}" width="{u(mw):.2f}" height="{u(mt):.2f}" rx="{u(mt/2):.2f}"/>'
-    else:
-        holes += f'<rect x="{u(-mw/2):.2f}" y="{u(-mt/2):.2f}" width="{u(mw):.2f}" height="{u(mt):.2f}" rx="{u(mt/2):.2f}"/>'
+    mw, mt = (W * .21, W * .13) if marks == 2 else (W * .15, W * .15)   # つなぎ目の白い印は丸みのある小さな楕円（短い竹は小さな丸1つ。本物の写真）
+    for yy in ((-node * .15, node * .15) if marks == 2 else (0,)):
+        holes += f'<ellipse cx="0" cy="{u(yy):.2f}" rx="{u(mw/2):.2f}" ry="{u(mt/2):.2f}"/>'
     return (f'<g transform="translate({VW/2 + u(cx):.2f} {VH/2 + u(cy):.2f}) rotate({ang})">'
             f'<g fill="{ink}">{sil}</g><g fill="{hole}">{holes}</g></g>')
 
