@@ -763,7 +763,7 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .ge-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 700; }
 .ge-sel { height: 32px; border: 1.5px solid #D5DEDC; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 700; padding: 0 6px; min-width: 0; }
 .ge-tag { margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--pc-ink); background: var(--pc-tint); border-radius: 5px; padding: 1px 5px; vertical-align: 1px; }
-.ge-more { display: block; margin: 8px 0 0 auto; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--pc); cursor: pointer; padding: 4px 2px; }
+.ge-more { display: block; margin: 0 auto 0 0; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--pc); cursor: pointer; padding: 4px 2px; }
 .gb-sheet { font-variant-numeric: tabular-nums; --gbc: var(--pc); }
 /* G の内訳（2026-12-02 ユーザーの指定で色をしぼった）: かたまりは地の色を塗らず線で分け、③の結果だけ枠で目立たせる。
    ①②③の番号・③の枠・タブはテーマ色（スコア＝主色・チップ＝藍 #5B57A6）。円グラフ・帯・順位の印だけ着順の色 */
@@ -1041,7 +1041,8 @@ button.mr-row { cursor: pointer; }
 .rank-badge.rank-3 { color: #b46a3c; }
 .rank-badge.rank-last { color: #546e7a; }
 .rank-medal { display: block; line-height: 0; margin: 0 auto; }
-.chip-piles { margin: 2px 0 8px; }
+#score-main-body .score-bonus { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 下の1行は折り返さない（行の高さを変えない） */
+.sc-heap { flex: none; width: 42px; margin-right: 4px; cursor: pointer; } .sc-heap .fx-heap { width: 42px; }
 /* スコア推移を触ったときの値の箱 */
 .ch-box { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ch-tip { position: absolute; top: 2px; z-index: 5; min-width: 128px; max-width: 62%; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.96); box-shadow: 0 4px 14px rgba(0,0,0,.16); font-size: 11.5px; pointer-events: none; }
@@ -1213,7 +1214,7 @@ button.mr-row { cursor: pointer; }
 .sanma .mini-toggle button.on { background: #4261AA; }
 .metric-label { font-size: 11px; color: #999; font-weight: 600; margin-bottom: 8px; }
 .metric-seg { margin: 0; }
-.seg.xs.metric-seg { padding: 2px; } .metric-row { display: flex; justify-content: flex-end; margin: 0 0 8px; } .metric-row .seg.xs.metric-seg { margin: 0; } /* 見出しの下の行のいちばん右（.seg.xs の下の余白14pxを打ち消す） */ .seg.xs.metric-seg button { min-width: 0; height: 22px; padding: 0 9px; font-size: 12px; } /* 全体で26px＝見出しの右の「画像」と同じ高さ */
+.seg.xs.metric-seg { padding: 2px; } .metric-row { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 8px; } .metric-row .seg.xs.metric-seg { margin: 0; } /* 見出しの下の行のいちばん右（.seg.xs の下の余白14pxを打ち消す） */ .seg.xs.metric-seg button { min-width: 0; height: 22px; padding: 0 9px; font-size: 12px; } /* 全体で26px＝見出しの右の「画像」と同じ高さ */
 /* 元に戻すの確認の画面（2026-10-09） */
 .ud-src { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 10px 12px; border-radius: 12px; background: #F4F7F6; font-size: 12.5px; color: #4F5C5A; line-height: 1.5; }
 .ud-src-l { width: 100%; font-size: 11px; font-weight: 800; color: #7A6A9A; } .ud-src-t { font-weight: 700; color: #6B7A77; } .ud-src b { font-size: 15px; font-weight: 900; color: #1F2A28; }
@@ -11665,7 +11666,7 @@ function scoreCardsListHtml(g) {
   const vals = activeIdx.map(i => gMode ? gt[i].total : chipsMode ? startChips + (chips[i] || 0) : totals[i]);
   const groups = rankGroups(vals);
   const ranked = activeIdx.map((mi, k) => ({ v: vals[k], mi, k })).sort((a, b) => b.v - a.v);
-  let html = (chipsMode && hasRounds ? chipPilesHtml(g, ranked) : '') + ranked.map(p => {
+  let html = ranked.map(p => {
     const grp = groups[p.k];
     let valHtml, sub = '';
     if (gMode) {
@@ -11676,7 +11677,7 @@ function scoreCardsListHtml(g) {
     } else if (chipsMode) {
       const diff = chips[p.mi] || 0;
       const cls = diff > 0 ? 'pos' : diff < 0 ? 'neg' : '';
-      valHtml = `<div class="score-val ${cls}">${p.v.toLocaleString()}<span style="font-size:10px;vertical-align:sub;margin-left:1px">枚</span></div>`;
+      valHtml = (hasRounds ? chipHeapMini(g, p.mi, p.v) : '') + `<div class="score-val ${cls}">${p.v.toLocaleString()}<span style="font-size:10px;vertical-align:sub;margin-left:1px">枚</span></div>`;
       sub = `<div class="score-bonus">チップ差 ${diff > 0 ? '+' : ''}${diff}枚</div>`;
     } else {
       const cls = p.v >= 0 ? 'pos' : 'neg';
@@ -11715,9 +11716,11 @@ function scoreMainHtml(g) {
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${g === activeGame && !isGameEnded(g) && !isGameLocked(g) ? `<button class="edit-tab img-only dice-btn" aria-label="サイコロ" title="サイコロ" onclick="openDice()"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="#C92F42"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor"/></svg></button>` : ''}${(collapsed || !hasRounds) ? '' : `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(${g === activeGame ? 'activeGame' : 'detailGame'},'score')">${ico('image', 15)}</button>`}${collapseBtnHtml('score')}</div>
   </div>`;
   if (collapsed) return html;
-  if (seg) html += `<div class="metric-row">${seg}</div>`;
+  // 「内訳」は切り替えの行の左に置く（カードの下に足すと、Gにしたときだけカードが大きくなる。2026-12-04 ユーザーの指定）
+  const geMore = metricOf(s) === 'g' && gEachOn(s) ? (gbGames[g.id || ''] = g, `<button type="button" class="ge-more" onclick="openGBreakdown('${jsq(g.id || '')}')">内訳 ›</button>`) : '';
+  if (seg) html += `<div class="metric-row">${geMore}${seg}</div>`;
   html += `<div class="score-cards score-swap">${scoreCardsListHtml(g)}</div>`;
-  if (metricOf(s) === 'g' && gEachOn(s)) { gbGames[g.id || ''] = g; html += `<button type="button" class="ge-more" onclick="openGBreakdown('${jsq(g.id || '')}')">内訳を見る ›</button>`; }
+
   return html;
 }
 
@@ -18504,16 +18507,16 @@ async function openPodium(g) {
   setTimeout(() => F.celebrate(body), 250);
 }
 // チップの山（総合順位を「チップ」で見ているとき・6人まで）。押すと揺れる（数は変わらない）
-function chipPilesHtml(g, ranked) {
+// チップの山は、総合順位の各行の右（数字の左）に小さく入れる（上に帯で足すとカードが大きくなる。2026-12-04 ユーザーの指定）
+function chipHeapMini(g, mi, count) {
   if (!window.Fun) { loadFun().then(() => { if (activeGame === g) renderGame(); }).catch(() => {}); return ''; }
-  if (ranked.length > 6 || ranked.length < 2) return '';
-  return `<div class="chip-piles">${window.Fun.pilesHtml(ranked.map(p => ({ name: g.settings.playerNames[p.mi] || '', count: Math.max(0, p.v), seed: p.mi + 1 })))}</div>`;
+  return `<span class="sc-heap" title="${count}枚">${window.Fun.heapHtml(Math.max(0, count), mi + 1)}</span>`;
 }
 document.addEventListener('click', e => {
-  const pile = e.target.closest && e.target.closest('.chip-piles .fx-pile');
-  if (!pile) return;
+  const pile = e.target.closest && e.target.closest('.sc-heap');
+  if (!pile) return; e.stopPropagation();
   const h = pile.querySelector('.fx-heap'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); haptic(3, 60);
-});
+}, true);
 document.addEventListener('click', e => {
   const h = e.target.closest && e.target.closest('.rank-medal[data-r]');
   if (!h) return;

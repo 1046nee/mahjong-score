@@ -218,6 +218,8 @@
     css();
     return `<div class="fx-piles">${piles.map((p, i) => `<div class="fx-pile" data-i="${i}" data-seed="${p.seed}" data-count="${p.count}"><div class="fx-heap">${pileInner(p.count, p.seed)}</div><div class="fx-pl"><span>${esc(p.name)}</span><b>${p.count}</b>枚</div></div>`).join('')}</div>`;
   }
+  // 山だけ（総合順位の行の中に小さく入れる用）
+  function heapHtml(count, seed) { css(); return `<div class="fx-heap">${pileInner(count, seed)}</div>`; }
   // 押すと「じゃらっ」と揺れる。add＝true なら1枚ふえる（見本用）
   function bindPiles(root, add) {
     root.querySelectorAll('.fx-pile').forEach(el => el.addEventListener('click', () => {
@@ -227,5 +229,5 @@
     }));
   }
 
-  window.Fun = { css, diceHtml, bindDice, seatOf, podiumHtml, celebrate, trophySvg, pilesHtml, bindPiles };
+  window.Fun = { css, diceHtml, bindDice, seatOf, podiumHtml, celebrate, trophySvg, pilesHtml, bindPiles, heapHtml };
 })();
