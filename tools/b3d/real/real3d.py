@@ -9,7 +9,7 @@ def arg(k, d=None):
 SHOT = arg("--shot", "hero"); OUT = arg("--out", os.path.join(HERE, "out.png"))
 SW, SH = map(int, arg("--size", "800x600").split("x")); SAMPLES = int(arg("--samples", "64"))
 FRAME, FRAMES = int(arg("--frame", "0")), int(arg("--frames", "1"))
-TEX = os.path.join(HERE, "tex")
+TEX = arg("--tex", os.path.join(HERE, "tex"))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -30,85 +30,117 @@ def pmat(name, col, rough=.4, metal=0.0, coat=0.0, sss=0.0, spec=.5):
     return m
 
 # ---------------- 牌 ----------------
-TW, TL, TT = .026, .035, .020          # 幅・高さ・厚み（m）。本物の大きさ
-BACK_RATIO = .42                        # 背の色の層の厚み
-R = .0016                               # 角の丸み
-BACK_COL = arg("--back", "#177083")
-IVORY = "#F2EEE3"
+TW, TL, TT = .026, .035, .021          # 幅・高さ・厚み（m）。本物の大きさ
+BACK_RATIO = .36                        # 背の色の層の厚み（本物は 1/3 ほど）
+R = .0022                               # 辺と角の丸み（本物は角がしっかり丸い）
+BACKS = {"blue": "#1F6FD0", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
+BACK_COL = BACKS.get(arg("--back", "blue"), arg("--back", "blue"))
+DEPTH = .00045                          # 彫りの深さ
+GRID = float(arg("--grid", ".00008"))   # 表の面の細かさ（彫りの形を、面の形そのものにする）
+IVORY = "#F4F1E8"
 _mats = {}
 def ivory():
-    if "ivory" not in _mats: _mats["ivory"] = pmat("ivory", IVORY, .28, coat=.6, sss=.25)
+    if "ivory" not in _mats: _mats["ivory"] = pmat("ivory", IVORY, .22, coat=.8, sss=.3)
     return _mats["ivory"]
-def backm():
-    if "back" not in _mats: _mats["back"] = pmat("back", BACK_COL, .3, coat=.7, sss=.1)
-    return _mats["back"]
+def backm(col=None):
+    col = col or BACK_COL
+    if col not in _mats: _mats[col] = pmat("back" + col, col, .25, coat=.9, sss=.15)
+    return _mats[col]
 
 def face_mat(code):
-    """表の絵: 色の絵と、彫り（くぼみ）の形。彫った所に色が入っている"""
+    """表の絵: 彫った所に塗料の色が入る。地は象牙"""
     m = bpy.data.materials.new("face_" + code); m.use_nodes = True
     nt = m.node_tree; N = nt.nodes; L = nt.links
     b = N["Principled BSDF"]
-    b.inputs["Roughness"].default_value = .28; b.inputs["Coat Weight"].default_value = .6; b.inputs["Coat Roughness"].default_value = .08
-    b.inputs["Subsurface Weight"].default_value = .2; b.inputs["Subsurface Radius"].default_value = (.002, .0016, .0012)
+    b.inputs["Coat Weight"].default_value = .8; b.inputs["Coat Roughness"].default_value = .06
+    b.inputs["Subsurface Weight"].default_value = .3; b.inputs["Subsurface Radius"].default_value = (.002, .0016, .0012)
     uv = N.new("ShaderNodeTexCoord")
     ti = N.new("ShaderNodeTexImage"); ti.image = bpy.data.images.load(os.path.join(TEX, code + ".png")); ti.extension = "EXTEND"
     th = N.new("ShaderNodeTexImage"); th.image = bpy.data.images.load(os.path.join(TEX, code + "_h.png")); th.image.colorspace_settings.name = "Non-Color"; th.extension = "EXTEND"
     L.new(uv.outputs["UV"], ti.inputs["Vector"]); L.new(uv.outputs["UV"], th.inputs["Vector"])
-    # 地の色は象牙に合わせる（絵の地 #FFFDF6 → 象牙）
     mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"
-    L.new(th.outputs["Color"], mix.inputs["Factor"])
-    L.new(ti.outputs["Color"], mix.inputs[6]); mix.inputs[7].default_value = hexc(IVORY)
+    L.new(th.outputs["Color"], mix.inputs["Factor"]); L.new(ti.outputs["Color"], mix.inputs[6]); mix.inputs[7].default_value = hexc(IVORY)
     L.new(mix.outputs[2], b.inputs["Base Color"])
-    # 彫った所は塗料なので少しつやを変える
-    rr = N.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = .42; rr.inputs["To Max"].default_value = .28
+    rr = N.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = .45; rr.inputs["To Max"].default_value = .2   # 塗料は少しつやが少ない
     L.new(th.outputs["Color"], rr.inputs["Value"]); L.new(rr.outputs["Result"], b.inputs["Roughness"])
-    blur = N.new("ShaderNodeBump"); blur.inputs["Strength"].default_value = .9; blur.inputs["Distance"].default_value = .0007
-    L.new(th.outputs["Color"], blur.inputs["Height"]); L.new(blur.outputs["Normal"], b.inputs["Normal"])
+    # 塗料の所は光が中に入らない（象牙の透けが字ににじむと、字が細く淡く見えた）
+    ss = N.new("ShaderNodeMath"); ss.operation = "MULTIPLY"; ss.inputs[1].default_value = .3
+    L.new(th.outputs["Color"], ss.inputs[0]); L.new(ss.outputs[0], b.inputs["Subsurface Weight"])
+    cw = N.new("ShaderNodeMapRange"); cw.inputs["To Min"].default_value = .25; cw.inputs["To Max"].default_value = .8
+    L.new(th.outputs["Color"], cw.inputs["Value"]); L.new(cw.outputs["Result"], b.inputs["Coat Weight"])
     return m
 
+def _height(code):
+    """彫りの形（1＝表面・0＝彫った所）。少しぼかして、彫りの壁にゆるい傾きをつける"""
+    import numpy as np
+    im = bpy.data.images.load(os.path.join(TEX, code + "_h.png")); w, h = im.size
+    a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, 0]
+    for _ in range(2):
+        a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
+    bpy.data.images.remove(im)
+    return a
+
 _mesh = {}
-def tile_mesh(code):
-    if code in _mesh: return _mesh[code]
+def body_mesh(col):
+    """表の平らな所を抜いた、角の丸い箱（象牙＋背の色）"""
+    key = "body" + col
+    if key in _mesh: return _mesh[key]
     hw, hl = TW / 2, TL / 2; zb = TT * BACK_RATIO
-    V = [(-hw, -hl, 0), (hw, -hl, 0), (hw, hl, 0), (-hw, hl, 0),
-         (-hw, -hl, zb), (hw, -hl, zb), (hw, hl, zb), (-hw, hl, zb),
-         (-hw, -hl, TT), (hw, -hl, TT), (hw, hl, TT), (-hw, hl, TT)]
-    F = [(3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7),
-         (4, 5, 9, 8), (5, 6, 10, 9), (6, 7, 11, 10), (7, 4, 8, 11), (8, 9, 10, 11)]
-    me = bpy.data.meshes.new("tile_" + code); me.from_pydata(V, [], F)
-    me.materials.append(backm()); me.materials.append(ivory()); me.materials.append(face_mat(code) if code != "back" else ivory())
-    bm = bmesh.new(); bm.from_mesh(me)
-    for i, f in enumerate(bm.faces): f.material_index = 0 if i < 5 else (1 if i < 9 else 2)
-    ed = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(45)]
-    bmesh.ops.bevel(bm, geom=ed, offset=R, offset_type="OFFSET", segments=5, profile=.5, affect="EDGES", clamp_overlap=True)
-    for f in bm.faces:
-        cz = f.calc_center_median().z
-        if cz < zb - 1e-6: f.material_index = 0
-        elif f.normal.z > .999 and cz > TT - 1e-5: f.material_index = 2
-        else: f.material_index = 1
-    uvl = bm.loops.layers.uv.new("UV")
-    for f in bm.faces:
-        for l in f.loops:
-            x, y, _ = l.vert.co
-            l[uvl].uv = ((x + hw) / TW, (y + hl) / TL)
-    bm.normal_update()
-    vn = []
-    for v in bm.verts:
-        n = Vector((0, 0, 0))
-        for f in v.link_faces: n += f.normal * f.calc_area() ** 2
-        vn.append(n.normalized())
-    bm.to_mesh(me); bm.free(); me.shade_smooth(); me.normals_split_custom_set_from_vertices(vn)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    for v in bm.verts: v.co = Vector((v.co.x * TW, v.co.y * TL, (v.co.z + .5) * TT))
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=R, offset_type="OFFSET", segments=8, profile=.5, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.bevel(bm, geom=bm.verts[:], offset=0, segments=1, affect="VERTICES") if False else None
+    # 背の色の層との境目に辺を入れる
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, zb), plane_no=(0, 0, 1))
+    top = [f for f in bm.faces if f.normal.z > .9999 and f.calc_center_median().z > TT - 1e-6]
+    bmesh.ops.delete(bm, geom=top, context="FACES_ONLY")
+    for f in bm.faces: f.material_index = 0 if f.calc_center_median().z < zb else 1
+    me = bpy.data.meshes.new(key); bm.to_mesh(me); bm.free()
+    me.materials.append(backm(col)); me.materials.append(ivory())
+    for p in me.polygons: p.use_smooth = True
+    _mesh[key] = me; return me
+
+def face_mesh(code):
+    """表の平らな所: 細かい格子。彫った所はへこませる"""
+    if code in _mesh: return _mesh[code]
+    import numpy as np
+    fw, fl = TW - 2 * R + .00004, TL - 2 * R + .00004
+    nx, ny = int(fw / GRID) + 1, int(fl / GRID) + 1
+    xs = np.linspace(-fw / 2, fw / 2, nx); ys = np.linspace(-fl / 2, fl / 2, ny)
+    X, Y = np.meshgrid(xs, ys)
+    if code == "back" or code == "z5":
+        Z = np.full_like(X, TT)
+    else:
+        a = _height(code); h, w = a.shape
+        u = (X + TW / 2) / TW; v = (Y + TL / 2) / TL               # 絵は表の面ぜんぶ（丸みの所も含む）に合わせる
+        px = np.clip((u * (w - 1)).astype(int), 0, w - 1); py = np.clip((v * (h - 1)).astype(int), 0, h - 1)
+        Z = TT - DEPTH * (1 - a[py, px])
+    verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
+    idx = np.arange(nx * ny).reshape(ny, nx)
+    quads = np.stack([idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()], 1)
+    me = bpy.data.meshes.new("face_" + code)
+    me.vertices.add(len(verts)); me.vertices.foreach_set("co", verts.ravel().astype(np.float32))
+    me.loops.add(quads.size); me.loops.foreach_set("vertex_index", quads.ravel().astype(np.int32))
+    me.polygons.add(len(quads)); me.polygons.foreach_set("loop_start", (np.arange(len(quads)) * 4).astype(np.int32))
+    me.update(calc_edges=True)
+    uv = me.uv_layers.new(name="UV")
+    uvs = np.stack([(verts[:, 0] + TW / 2) / TW, (verts[:, 1] + TL / 2) / TL], 1)[quads.ravel()]
+    uv.data.foreach_set("uv", uvs.ravel().astype(np.float32))
+    me.materials.append(face_mat(code) if code not in ("back", "z5") else ivory())
+    me.shade_smooth()
     _mesh[code] = me; return me
 
-def tile(code, loc, rot=(0, 0, 0)):
-    o = add(bpy.data.objects.new("t_" + code, tile_mesh(code)))
-    o.location = loc; o.rotation_euler = Euler(tuple(math.radians(a) for a in rot)); return o
+def tile(code, loc, rot=(0, 0, 0), col=None):
+    root = add(bpy.data.objects.new("t_" + code, None))
+    b = add(bpy.data.objects.new("tb", body_mesh(col or BACK_COL))); b.parent = root
+    f = add(bpy.data.objects.new("tf", face_mesh(code))); f.parent = root
+    root.location = loc; root.rotation_euler = Euler(tuple(math.radians(a) for a in rot)); return root
 
-def stand(code, x, y, rz=0, z=0):
+def stand(code, x, y, rz=0, z=0, col=None):
     """立てた牌（表が -Y＝手前）"""
-    o = tile(code, (0, 0, 0), (90, 0, rz)); o.location = (x, y, z + TL / 2)
-    # 回転後の原点は底面の中心。手前に TT 分ずらす
-    o.location = (x - math.sin(math.radians(rz)) * 0, y + TT * math.cos(math.radians(rz)), z + TL / 2)
+    o = tile(code, (0, 0, 0), (90, 0, rz), col)
+    o.location = (x, y + TT * math.cos(math.radians(rz)), z + TL / 2)
     return o
 
 # ---------------- サイコロ ----------------
@@ -223,9 +255,16 @@ def studio(bg=(.03, .035, .04)):
         em.node_tree.links.new(en.outputs[0], nn["Material Output"].inputs[0]); p.data.materials.append(em)
         p.visible_camera = False; p.visible_shadow = False
 
-def ground(col="#0A4A52", rough=.7):
+def ground(col="#1E7A3C", rough=.9):
+    """卓のマット（細かいむらのある布）"""
     bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0)); p = bpy.context.active_object
-    p.data.materials.append(pmat("felt", col, rough)); return p
+    m = pmat("felt", col, rough); N = m.node_tree.nodes; L = m.node_tree.links; b = N["Principled BSDF"]
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2600; nz.inputs["Detail"].default_value = 8
+    ramp = N.new("ShaderNodeMix"); ramp.data_type = "RGBA"; ramp.inputs[6].default_value = hexc(col); ramp.inputs[7].default_value = tuple(c * .72 for c in hexc(col)[:3]) + (1,)
+    L.new(nz.outputs["Fac"], ramp.inputs["Factor"]); L.new(ramp.outputs[2], b.inputs["Base Color"])
+    bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = .35; L.new(nz.outputs["Fac"], bump.inputs["Height"]); L.new(bump.outputs["Normal"], b.inputs["Normal"])
+    b.inputs["Coat Weight"].default_value = 0
+    p.data.materials.append(m); return p
 
 def camera(loc, look, lens=60):
     c = bpy.data.cameras.new("cam"); c.lens = lens; o = add(bpy.data.objects.new("cam", c)); o.location = loc
@@ -236,14 +275,24 @@ def camera(loc, look, lens=60):
 def render():
     sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = SW, SH; sc.render.resolution_percentage = 100
-    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"
     sc.render.film_transparent = "--alpha" in sys.argv
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA" if sc.render.film_transparent else "RGB"
     sc.render.filepath = OUT; bpy.ops.render.render(write_still=True)
 
 # ---------------- 場面 ----------------
 spin = 360.0 * FRAME / max(1, FRAMES)
-if SHOT == "tiles":
+if SHOT == "set":           # 全種類を3列に立てる（見本の写真と同じ並べ方）
+    studio(); ground()
+    rows = [["p%d" % n for n in range(1, 10)] + ["p5r"],
+            ["s%d" % n for n in range(1, 10)] + ["s5r"],
+            ["m%d" % n for n in range(1, 10)] + ["m5r"],
+            ["z1", "z2", "z3", "z4", "z5", "z6", "z7"]]
+    for r_, row in enumerate(rows):
+        x0 = -.135 + (.10 if r_ == 3 else 0) + r_ * .012
+        for i, c in enumerate(row): stand(c, x0 + i * (TW + .004), r_ * .05, -8)
+    camera((.10, -.42, .30), (.01, .06, .0), 40)
+elif SHOT == "tiles":
     studio(); ground()
     row = ["m1", "m5r", "m9", "p1", "p5", "s1", "s8", "z1", "z5", "z6", "z7"]
     for i, c in enumerate(row):
@@ -252,8 +301,9 @@ if SHOT == "tiles":
     camera((.09, -.50, .16), (0, -.02, .018), 55)
 elif SHOT == "close":
     studio(); ground()
-    for i, c in enumerate(["m5r", "p1", "s1", "z6"]): stand(c, (i - 1.5) * (TW + .0006), 0, 0)
-    camera((.05, -.16, .07), (0, 0, .018), 85)
+    for i, c in enumerate(["m5r", "p1", "s1", "z7"]): stand(c, (i - 1.5) * (TW + .0008), 0, 0)
+    tile("back", (.01, -.045, TT), (180, 0, 8)); tile("back", (.04, -.042, TT), (180, 0, -5), BACKS["orange"])
+    camera((.05, -.19, .08), (0, -.01, .016), 70); sc.camera.data.dof.aperture_fstop = 16
 elif SHOT == "dice":
     studio(); ground()
     die((-.012, 0, .008), (0, 0, 20)); die((.014, .006, .008), (90, 0, -15))
