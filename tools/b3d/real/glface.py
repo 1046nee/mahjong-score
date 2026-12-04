@@ -158,7 +158,7 @@ PIN_LAYOUT = {   # 半径, [(x, y, 赤)]。小さい牌の絵（u_real_mdl）に
 }
 PIN_R = 1.0      # 本物の写真どおり、輪はくっつくか少し重なる（2026-12-04 ユーザーの指摘「丸が重なっていない部分が多い」）
 PIN_IN = 108 / 131         # 外の黒い輪の内側の半径（二筒の輪の形から）
-PIN_GRAY, PIN_GRAY_L, PIN_RED, PIN_RED_L = "#7B8189", "#C9CDD3", "#B5555B", "#E9B9BB"   # 輪の中の色・楕円の色（本物の写真: 灰色／赤みのある色）
+PIN_GRAY_L, PIN_RED_D, PIN_RED_L = "#8E949B", "#5A1B19", "#C6908D"   # 輪の中の色（写真: 黒の筒子＝暗い地に灰色の模様、赤の筒子＝暗い赤の地に赤みのある明るい模様）
 _stamp = None
 def pin_stamp():
     """二筒の上の輪の形（半径1・中心0の座標にした path）"""
@@ -181,21 +181,24 @@ def pin_stamp():
     cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0) / 2
     _stamp = (" ".join(p_ for p_, _ in top), cx, cy, r); return _stamp
 
+# 筒子の輪の中の模様（ユーザーが撮った本物の牌の写真からなぞった。2026-12-04）: 外の太い黒の輪 → すぐ内側に細い明るい輪 →
+#   暗い地に、輪の向きに沿って長い角の丸い穴が5つ（上に横長の1つ、左右の少し上に1つずつ、下の左右に1つずつ。上下で形が違う）→ 真ん中に明るい小さな輪と暗い点
+#   (角度［上が90°］, 中心からの距離, 長さ, 太さ)。長さ・太さ・距離は輪の半径に対する割合
+PIN_SLOTS = [(90, .33, .50, .17), (18, .45, .33, .18), (162, .45, .33, .18), (-54, .42, .34, .19), (-126, .42, .34, .19)]
 def pin_circle(X, Y, R, red, mask):
-    """筒子の輪1つ: 太い黒の外の輪 → 中を塗る → 放射状の細長い楕円6つ（明るい色・黒い縁）→ 真ん中の小さな輪と点。
-    本物の写真の形（2026-12-04 ユーザーの指摘「丸の中のデザインをこんな感じに」）。赤の筒子は中が赤みのある色"""
     K = "#000"
-    if mask: ink = fill = pet = K
-    else: ink, fill, pet = INK, (PIN_RED if red else PIN_GRAY), (PIN_RED_L if red else PIN_GRAY_L)
-    o = f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R:.2f}" fill="{ink}"/>'
-    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.78:.2f}" fill="{fill}"/>'
-    for a in range(6):
-        ang = 90 + a * 60; rad = math.radians(ang)
-        px, py = X + R * .47 * math.cos(rad), Y + R * .47 * math.sin(rad)
-        o += f'<ellipse cx="{px:.2f}" cy="{py:.2f}" rx="{R*.19:.2f}" ry="{R*.085:.2f}" transform="rotate({ang} {px:.2f} {py:.2f})" fill="{pet}" stroke="{ink}" stroke-width="{R*.045:.2f}"/>'
-    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.17:.2f}" fill="{ink}"/>'
-    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.105:.2f}" fill="{pet}"/>'
-    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.05:.2f}" fill="{ink}"/>'
+    if mask: dark = lite = K
+    else: dark, lite = (PIN_RED_D, PIN_RED_L) if red else (INK, PIN_GRAY_L)
+    o = f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R:.2f}" fill="{K if mask else INK}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.76:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.055:.2f}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.73:.2f}" fill="{dark}"/>'
+    for ang, dist, ln, th in PIN_SLOTS:
+        rad = math.radians(ang); px, py = X + R * dist * math.cos(rad), Y - R * dist * math.sin(rad)
+        rot = 90 - ang                                  # 輪の向き（接線）に沿って長くする
+        o += (f'<rect x="{px - R*ln/2:.2f}" y="{py - R*th/2:.2f}" width="{R*ln:.2f}" height="{R*th:.2f}" rx="{R*th/2:.2f}" '
+              f'transform="rotate({rot} {px:.2f} {py:.2f})" fill="{lite}"/>')
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.17:.2f}" fill="{lite}"/>'
+    o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.105:.2f}" fill="{dark}"/>'
     return o
 
 def pins_body(code, mask):
