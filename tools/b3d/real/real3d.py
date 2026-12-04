@@ -122,7 +122,7 @@ def face_mesh(code):
         Z = np.full_like(X, TT)
     else:
         a = _height(code); h, w = a.shape
-        u = (X + TW / 2) / TW; v = (Y + TL / 2) / TL               # 絵は表の面ぜんぶ（丸みの所も含む）に合わせる
+        u = (X + fw / 2) / fw; v = (Y + fl / 2) / fl               # 絵は表の平らな所に合わせる（丸みを大きくしたら、牌の幅いっぱいに貼った絵の端が丸みの所で切れた）
         px = np.clip((u * (w - 1)).astype(int), 0, w - 1); py = np.clip((v * (h - 1)).astype(int), 0, h - 1)
         Z = TT - DEPTH * (1 - a[py, px])
     verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
@@ -134,7 +134,7 @@ def face_mesh(code):
     me.polygons.add(len(quads)); me.polygons.foreach_set("loop_start", (np.arange(len(quads)) * 4).astype(np.int32))
     me.update(calc_edges=True)
     uv = me.uv_layers.new(name="UV")
-    uvs = np.stack([(verts[:, 0] + TW / 2) / TW, (verts[:, 1] + TL / 2) / TL], 1)[quads.ravel()]
+    uvs = np.stack([(verts[:, 0] + fw / 2) / fw, (verts[:, 1] + fl / 2) / fl], 1)[quads.ravel()]
     uv.data.foreach_set("uv", uvs.ravel().astype(np.float32))
     me.materials.append(face_mat(code) if code not in ("back", "z5") else ivory())
     me.shade_smooth()
