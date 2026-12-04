@@ -61,7 +61,7 @@ def red_regions(code):
         return {1: [("circle", .5, .5, .2)], 3: [("circle", .5, .5, .17)], 5: [("circle", .5, .5, .17)],
                 6: [("rect", 0, .36, 1, 1)], 7: [("rect", 0, .49, 1, 1)], 9: [("rect", 0, .36, 1, .64)]}.get(n, [])
     if s == "s":
-        return {1: [("rect", 0, .8, 1, 1)], 5: [("rect", .37, .24, .63, .76)], 7: [("rect", 0, 0, 1, .3)],
+        return {1: [("rect", .3, .79, .7, 1)], 5: [("rect", .37, .24, .63, .76)], 7: [("rect", 0, 0, 1, .3)],
                 9: [("rect", .37, 0, .63, 1)]}.get(n, [])
     return []
 
@@ -77,7 +77,7 @@ def groups(code):
     regs = red_regions(code)
     # 筒子・索子は、フォントの並び（輪と輪・竹と竹の間隔）をそのまま使い、全体だけを合わせる（黒と赤を別々に合わせると間隔がそろわなかった）
     if code[0] == "m": return [("ink", "ink"), ("red", "red")]           # 萬子は赤5も、数字と萬に分けてほかの萬子とそろえる
-    if not regs or code.endswith("r"): return [("all", None)]
+    if not regs or code.endswith("r") or code == "s1": return [("all", None)]   # 一索は足だけ別に合わせると位置がずれる
     return [("ink", "ink"), ("red", "red")]
 
 def layer(d, org, size, code, part, col_ink, col_red, mid):
@@ -93,7 +93,7 @@ def layer(d, org, size, code, part, col_ink, col_red, mid):
         body = f'<g fill="{col_ink}">{path}</g>'
         if code == "s1":                                   # 一索の上の尾羽（目玉の輪のある扇）は茶色（本物の写真）
             br = col_ink if col_ink == "#000" else S1_BROWN
-            body += f'<mask id="mb{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes([("rect", 0, 0, 1, .44)], w, h, "#fff")}</mask><g fill="{br}" mask="url(#mb{mid})">{path}</g>'
+            body += f'<mask id="mb{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes([("circle", .5, .3, .4)], w, h, "#fff")}</mask><g fill="{br}" mask="url(#mb{mid})">{path}</g>'
         if regs: body += f'<mask id="mr{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes(regs, w, h, "#fff")}</mask><g fill="{col_red}" mask="url(#mr{mid})">{path}</g>'
         return body
     if part == "red":
