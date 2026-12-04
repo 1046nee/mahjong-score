@@ -189,7 +189,7 @@ def die(loc, rot=(0, 0, 0), size=.016, name="die"):
         for a, b in P[n]:
             c = nrm * (s / 2 + rr * .62) + u * a * sp + v * b * sp
             bpy.ops.mesh.primitive_uv_sphere_add(radius=rr, location=c, segments=24, ring_count=12)
-            p = bpy.context.active_object; p.data.materials.append(red if n in (1, 4) else blk); cut.append(p)
+            p = bpy.context.active_object; p.data.materials.append(red if n == 1 else blk); cut.append(p)      # 赤は1の目だけ（2026-12-04 ユーザーの指摘）
     bpy.ops.object.select_all(action="DESELECT")
     for p in cut: p.select_set(True)
     bpy.context.view_layer.objects.active = cut[0]; bpy.ops.object.join(); pip = bpy.context.active_object
@@ -376,6 +376,15 @@ elif SHOT == "sprite":       # 牌1枚（透明の背景）
     o = tile(code, (0, 0, 0), (0, 0, 0)); o.location = (0, 0, -TT / 2)
     pv = bpy.data.objects.new("pv", None); add(pv); o.parent = pv; pv.rotation_euler = Euler((math.radians(rx), math.radians(ry), math.radians(rz)))
     c = camera((0, 0, .5), (0, 0, 0), 50); c.data.type = "ORTHO"; c.data.ortho_scale = .052; c.data.dof.use_dof = False
+elif SHOT == "dieglb":      # サイコロを glTF（.glb）で書き出す（ブラウザで three.js が回す）
+    o = die((0, 0, 0), (0, 0, 0), size=1.0)
+    for m_ in o.data.materials:
+        b_ = m_.node_tree.nodes["Principled BSDF"]
+        b_.inputs["Subsurface Weight"].default_value = 0; b_.inputs["Coat Weight"].default_value = 0
+    bpy.ops.object.select_all(action="DESELECT"); o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_apply=True,
+                              export_draco_mesh_compression_enable=False, export_normals=True)
+    print("done", OUT); sys.exit(0)
 elif SHOT == "dieface":     # サイコロの面を正面から
     studio((0, 0, 0)); n = int(arg("--face", "1"))
     rot = {1: (90, 0, 0), 6: (-90, 0, 0), 2: (0, 0, 0), 5: (0, 0, 180), 3: (0, 0, -90), 4: (0, 0, 90)}[n]
