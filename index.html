@@ -12978,7 +12978,7 @@ const chartStore = {}; let chartSeq = 0;
 function chartTipAt(box, clientX) {
   const d = chartStore[box.dataset.ch]; if (!d) return;
   const svg = box.querySelector('.ch-svg'), r = svg.getBoundingClientRect(), k = r.width / d.W;
-  const x = (clientX - r.left) / k, i = Math.max(0, Math.min(d.R, Math.round((x - d.left) / ((d.W - d.left - d.right) / d.R))));
+  const x = (clientX - r.left) / k, i = Math.max(0, Math.min(d.R, Math.round((x - d.left) / ((d.W - d.left - d.right) / d.Rd))));
   if (box._i === i) return; box._i = i; hapticOnce();
   const hl = svg.querySelector('.ch-hl'); hl.style.display = '';
   const X = d.px(i); hl.querySelector('line').setAttribute('x1', X); hl.querySelector('line').setAttribute('x2', X);
@@ -12999,19 +12999,30 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('pointermove', e => { const box = e.target.closest && e.target.closest('.ch-box'); if (box && (box._drag || e.pointerType === 'mouse')) chartTipAt(box, e.clientX); });
 document.addEventListener('pointerup', () => document.querySelectorAll('.ch-box').forEach(b => { b._drag = false; }));
+// グラフの横幅（SVGの単位＝おおよその画面のpx）。カードの中の幅から決める（340〜900）
+function chartWidth() { const vw = Math.min(document.documentElement.clientWidth || 390, 960); return Math.max(340, Math.min(900, Math.round(vw - 60))); }
+let chartWNow = 0;
+window.addEventListener('resize', () => { clearTimeout(window._chRs); window._chRs = setTimeout(() => {
+  const w = chartWidth(); if (Math.abs(w - chartWNow) < 30) return; chartWNow = w;
+  if (activeGame && activeViewName() === 'game') renderGame();
+}, 250); });
 function chartHtml(rounds, s, indiv = false) {
+  chartWNow = chartWidth();
   const d = chartData(rounds, s, indiv);
   if (!d) return '';
   const { lines, min, max, R, gridVals } = d;
 
-  const W = 340, H = 200, left = 42, right = 12, top = 10, bottom = 24;
-  const px = i => left + (W - left - right) * (i / R);
+  // 横幅は画面に合わせる（PC・スマホの横向きでは横に広く描いて、高さはそのまま。2026-12-04 ユーザーの指定）。
+  // 試合が少ないうちは横軸を「4試合分」（広い画面ではそれより多く）とって、0→1試合目の線が伸びすぎないように
+  const W = chartWidth(), H = 200, left = 42, right = 12, top = 10, bottom = 24;
+  const Rd = Math.max(R, Math.round(4 * W / 340));
+  const px = i => left + (W - left - right) * (i / Rd);
   const py = v => top + (H - top - bottom) * ((max - v) / (max - min));
 
   // 触ると、その試合の全員の値を順位の順に出す（chartTip。2026-12-04 ユーザーの指定）
   if (chartSeq % 40 === 0) Object.keys(chartStore).forEach(k => { if (!document.querySelector(`.ch-box[data-ch="${k}"]`)) delete chartStore[k]; }); // 描き直して消えたグラフの控えを捨てる
   const cid = 'ch' + (++chartSeq);
-  chartStore[cid] = { lines, R, W, left, right, px, py };
+  chartStore[cid] = { lines, R, Rd, W, left, right, px, py };
   let svg = `<div class="ch-box" data-ch="${cid}"><svg class="ch-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;touch-action:pan-y">`;
   gridVals.forEach(v => {
     const y = py(v);
@@ -13019,9 +13030,9 @@ function chartHtml(rounds, s, indiv = false) {
     svg += `<line x1="${left}" y1="${y}" x2="${W-right}" y2="${y}" stroke="${strong ? '#bbb' : '#e5e5e5'}" stroke-width="${strong ? 1.5 : 1}"/>`;
     svg += `<text x="${left-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#999">${v > 0 ? '+' : ''}${v}</text>`;
   });
-  // X軸ラベル（試合番号）。画面は幅が狭いので最大12個まで
-  chartXTicks(R, 12).forEach(i => {
-    svg += `<text x="${px(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#999">${i}</text>`;
+  // X軸ラベル（試合番号）。幅340で最大12個（広い画面はその分ふやす）。試合がまだ無い所の番号も薄く出す
+  chartXTicks(Rd, Math.round(12 * W / 340)).forEach(i => {
+    svg += `<text x="${px(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="${i > R ? '#CDD5D3' : '#999'}">${i}</text>`;
   });
   // 折れ線のみ（各試合の位置に打つデータマーカーは出さない＝線の形だけを見せる）
   lines.forEach(l => {
@@ -17229,7 +17240,7 @@ function miniSparkHtml(h, np = 4, endVal = null, V = sparkVisOf(sparkRowW)) {
   let min = Math.floor(lo0 / step) * step, max = Math.ceil(hi0 / step) * step;
   if (max === min) max = min + step;
   const span = max - min;
-  const x = i => PL + (Wp - PL - PR) * i / Math.max(1, n);
+  const x = i => PL + (Wp - PL - PR) * i / Math.max(1, n, Math.round(4 * V / 270)); // 点が少ないうちは4つ分（広い画面ではそれより多く）の幅で並べ、線が伸びすぎないように（2026-12-04）
   const y = v => T + (H - T - B) * (1 - (v - min) / span);
   const lab = v => { const r = Math.round(v); return (r > 0 ? '+' : '') + r.toLocaleString(); };
   const ticks = [];
