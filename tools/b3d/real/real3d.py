@@ -32,11 +32,14 @@ def pmat(name, col, rough=.4, metal=0.0, coat=0.0, sss=0.0, spec=.5):
 # ---------------- 牌 ----------------
 TW, TL, TT = .026, .035, .021          # 幅・高さ・厚み（m）。本物の大きさ
 BACK_RATIO = .42                        # 背の色の層の厚み（本物は 1/3 ほど）
-R = .0026                               # 辺と角の丸み。角が取れて柔らかく見える大きさ（2026-12-04 ユーザーの指摘「もう少し丸みを帯びて柔らかい」「角が取れている感じ」）
+R = .0010                               # 辺の丸み（表の縁・側面の縁）。本物は大きなカーブではなく、縁が少しだけ自然に丸い（2026-12-04 ユーザーの写真）
+R_CORNER = .0022                        # 表から見た四隅（厚みの向きの辺）の丸み。角が取れて見える
+DW, DL = .026 - .0052, .035 - .0052     # 表の絵を貼る広さ（この大きさで絵の大きさをユーザーと決めた。丸みを変えても絵の大きさは変えない）
 BACKS = {"yellow": "#F2B700", "blue": "#3A5BC7", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
 BACK_COL = BACKS.get(arg("--back", "blue"), arg("--back", "blue"))
-DEPTH = .0006                           # 彫りの深さ（2026-12-04 ユーザーの指摘「彫りを深く」で 0.28mm → 0.6mm）
-GRID = float(arg("--grid", ".00008"))   # 表の面の細かさ（彫りの形を、面の形そのものにする）
+DEPTH_REACH = .00045                    # 縁からこの距離で一番深くなる（これより細い線は浅い）
+DEPTH = .0008                           # 一番深い所（太い線）。2026-12-04 ユーザーの指摘「もっと深く」
+GRID = float(arg("--grid", ".00006"))   # 表の面の細かさ（彫りの形を、面の形そのものにする）
 IVORY = "#F7F6F1"
 _mats = {}
 def ivory():
@@ -80,14 +83,19 @@ def face_mat(code):
     return m
 
 def _height(code):
-    """彫りの形（1＝表面・0＝彫った所）。少しぼかして、彫りの壁にゆるい傾きをつける"""
+    """彫りの深さ（m）。線の縁からの距離で深さを決める: 細い所は浅く、太い所は深く、底は丸い（本物の写真。2026-12-04 ユーザーの指摘
+    「細い部分と太い部分で彫りのカーブが異なる。自然に」）"""
     import numpy as np
+    from scipy import ndimage
     im = bpy.data.images.load(os.path.join(TEX, code + "_h.png")); w, h = im.size
     a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, 0]
-    for _ in range(2):                                   # 彫りの縁を少しだけなめらかに（6回だと壁がゆるい坂になり、彫りが浅く見えた）
-        a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
     bpy.data.images.remove(im)
-    return a
+    ink = a < .5
+    dist = ndimage.distance_transform_edt(ink) * (DW / w)          # 縁からの距離（m）
+    t = np.clip(dist / DEPTH_REACH, 0, 1)
+    dep = DEPTH * np.sqrt(1 - (1 - t) ** 2)                          # 縁から丸く下がり、太い所は底が平らに近い
+    dep = ndimage.gaussian_filter(dep, .7)                           # ぎざぎざを消す程度
+    return dep
 
 _mesh = {}
 def body_mesh(col):
@@ -98,8 +106,10 @@ def body_mesh(col):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1)
     for v in bm.verts: v.co = Vector((v.co.x * TW, v.co.y * TL, (v.co.z + .5) * TT))
-    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=R, offset_type="OFFSET", segments=12, profile=.5, affect="EDGES", clamp_overlap=True)
-    bmesh.ops.bevel(bm, geom=bm.verts[:], offset=0, segments=1, affect="VERTICES") if False else None
+    vz = [e for e in bm.edges if abs((e.verts[0].co - e.verts[1].co).normalized().z) > .99]
+    bmesh.ops.bevel(bm, geom=vz, offset=R_CORNER, offset_type="OFFSET", segments=10, profile=.5, affect="EDGES", clamp_overlap=True)
+    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(30)]
+    bmesh.ops.bevel(bm, geom=sharp, offset=R, offset_type="OFFSET", segments=8, profile=.5, affect="EDGES", clamp_overlap=True)
     # 背の色の層との境目に辺を入れる
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, zb), plane_no=(0, 0, 1))
     top = [f for f in bm.faces if f.normal.z > .9999 and f.calc_center_median().z > TT - 1e-6]
@@ -115,26 +125,32 @@ def face_mesh(code):
     if code in _mesh: return _mesh[code]
     import numpy as np
     fw, fl = TW - 2 * R + .00004, TL - 2 * R + .00004
+    rc = R_CORNER - R + .00002                                       # 平らな所の四隅の丸み
     nx, ny = int(fw / GRID) + 1, int(fl / GRID) + 1
     xs = np.linspace(-fw / 2, fw / 2, nx); ys = np.linspace(-fl / 2, fl / 2, ny)
     X, Y = np.meshgrid(xs, ys)
     if code == "back" or code == "z5":
         Z = np.full_like(X, TT)
     else:
-        a = _height(code); h, w = a.shape
-        u = (X + fw / 2) / fw; v = (Y + fl / 2) / fl               # 絵は表の平らな所に合わせる（丸みを大きくしたら、牌の幅いっぱいに貼った絵の端が丸みの所で切れた）
+        dep = _height(code); h, w = dep.shape
+        u = (X + DW / 2) / DW; v = (Y + DL / 2) / DL               # 絵は決めた広さ DW×DL に貼る
+        inside = (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
         px = np.clip((u * (w - 1)).astype(int), 0, w - 1); py = np.clip((v * (h - 1)).astype(int), 0, h - 1)
-        Z = TT - DEPTH * (1 - a[py, px])
+        Z = TT - np.where(inside, dep[py, px], 0)
     verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
     idx = np.arange(nx * ny).reshape(ny, nx)
     quads = np.stack([idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()], 1)
+    # 四隅の丸みの外の格子は捨てる
+    ax_, ay_ = np.abs(verts[:, 0]) - (fw / 2 - rc), np.abs(verts[:, 1]) - (fl / 2 - rc)
+    out_ = (ax_ > 0) & (ay_ > 0) & (ax_ ** 2 + ay_ ** 2 > rc ** 2)
+    quads = quads[~out_[quads].any(1)]
     me = bpy.data.meshes.new("face_" + code)
     me.vertices.add(len(verts)); me.vertices.foreach_set("co", verts.ravel().astype(np.float32))
     me.loops.add(quads.size); me.loops.foreach_set("vertex_index", quads.ravel().astype(np.int32))
     me.polygons.add(len(quads)); me.polygons.foreach_set("loop_start", (np.arange(len(quads)) * 4).astype(np.int32))
     me.update(calc_edges=True)
     uv = me.uv_layers.new(name="UV")
-    uvs = np.stack([(verts[:, 0] + fw / 2) / fw, (verts[:, 1] + fl / 2) / fl], 1)[quads.ravel()]
+    uvs = np.stack([(verts[:, 0] + DW / 2) / DW, (verts[:, 1] + DL / 2) / DL], 1)[quads.ravel()]
     uv.data.foreach_set("uv", uvs.ravel().astype(np.float32))
     me.materials.append(face_mat(code) if code not in ("back", "z5") else ivory())
     me.shade_smooth()
