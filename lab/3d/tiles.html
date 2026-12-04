@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>牌の3Dモデル</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0B3B33; color: #fff; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; overflow: hidden; }
+#cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.bar { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 0 12px; }
+.bar button { border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; }
+.bar button.on { background: #fff; color: #0B3B33; }
+.hint { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 12px; color: #BFD9D2; }
+</style></head><body>
+<canvas id="cv"></canvas>
+<div class="bar" id="bar"></div>
+<div class="hint" id="hint">読みこみ中…</div>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#0B3B33');
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: '#17705F', roughness: .95 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const key = new THREE.DirectionalLight(0xfff4e6, 2.0); key.position.set(4, 10, 8); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); key.shadow.radius = 4; scene.add(key);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x1d4a40, .45));
+
+const cam = new THREE.PerspectiveCamera(30, 1, .1, 200);
+const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true; ctl.target.set(0, .7, 0); ctl.maxPolarAngle = Math.PI * .49;
+function fit() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
+  const d = w / h < 1 ? 44 : 21; cam.position.set(0, d * .9, d * .9); cam.updateProjectionMatrix(); }
+addEventListener('resize', fit); fit();
+
+// 並べ方（見本の写真と同じ）: 筒子・索子・萬子・字牌
+const ROWS = [['p1','p2','p3','p4','p5','p6','p7','p8','p9','p5r'], ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s5r'],
+  ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m5r'], ['z1','z2','z3','z4','z5','z6','z7','back']];
+const S = 40;                         // 牌は m 単位（幅 0.026）→ 40 倍して 1.04
+const backs = [];
+const loader = new GLTFLoader(); let left = ROWS.flat().length;
+ROWS.forEach((row, r) => row.forEach((code, i) => loader.load(`tiles/${code}.glb`, g => {
+  const t = g.scene; t.scale.setScalar(S);
+  t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true;
+    if (o.material.color && o.material.color.r > .8 && o.material.color.b < .3) backs.push(o.material); } });
+  if (code === 'back') t.rotation.x = -Math.PI / 2;           // 裏向きに立てる
+  else t.rotation.x = Math.PI / 2;                             // 表を手前に立てる（表は +Y → +Z）
+  t.position.set((i - (row.length - 1) / 2) * 1.12, 0.7, (r - 1.5) * -3.4);
+  if (code === 'back') t.position.y = 0.7;
+  scene.add(t);
+  if (--left === 0) document.getElementById('hint').textContent = 'ドラッグで回す・ピンチで寄る';
+})));
+
+const BACK = { 黄: '#F2B700', 青: '#3A5BC7', オレンジ: '#F28300', 緑: '#177083' };
+const bar = document.getElementById('bar');
+Object.entries(BACK).forEach(([n, c], k) => { const b = document.createElement('button'); b.textContent = '背: ' + n; if (!k) b.className = 'on';
+  b.onclick = () => { backs.forEach(m => m.color.set(c).convertSRGBToLinear && m.color.set(c)); bar.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+  bar.appendChild(b); });
+
+(function tick() { ctl.update(); renderer.render(scene, cam); requestAnimationFrame(tick); })();
+</script></body></html>

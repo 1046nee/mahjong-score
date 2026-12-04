@@ -308,7 +308,81 @@ def render():
 
 # ---------------- 場面 ----------------
 spin = 360.0 * FRAME / max(1, FRAMES)
-if SHOT == "set":           # 全種類を3列に立てる（見本の写真と同じ並べ方）
+if SHOT == "tileglb":        # 全部の牌を glTF（.glb）に書き出す（ブラウザ用）。--outdir に <code>.glb
+    #   本体は角の丸い箱（形のまま）。表は平らな面に「色の絵」と「凹凸の陰影（ノーマルマップ）」を貼る（彫りを形のまま入れると重すぎる）
+    import numpy as np
+    from PIL import Image
+    OUTD = arg("--outdir", HERE); os.makedirs(OUTD, exist_ok=True)
+    PXMM = float(arg("--pxmm", "24"))                      # 絵の細かさ（1mm あたりの画素）
+    fw, fl = TW - 2 * R + .00004, TL - 2 * R + .00004
+    rc = R_CORNER - R + .00002
+    Wp, Hp = int(fw * 1000 * PXMM), int(fl * 1000 * PXMM)
+    ivc = np.array(hexc(IVORY)[:3]) ** (1 / 2.2)          # 象牙の色（sRGB）
+    def plane_img(code):
+        """表の平らな所（fw×fl）ぶんの色の絵とノーマルマップ"""
+        col = np.ones((Hp, Wp, 3)) * ivc; nrm = np.zeros((Hp, Wp, 3)); nrm[:, :, 2] = 1
+        if code not in ("back", "z5"):
+            dw, dl = int(DW * 1000 * PXMM), int(DL * 1000 * PXMM)
+            ox, oy = (Wp - dw) // 2, (Hp - dl) // 2
+            t = np.array(Image.open(os.path.join(TEX, code + ".png")).convert("RGB").resize((dw, dl), Image.LANCZOS)) / 255.
+            dep = _height(code)                                        # 彫りの深さ（m）。絵と同じ向き（下の行が上）
+            dep = np.array(Image.fromarray(dep.astype(np.float32)).resize((dw, dl), Image.BILINEAR))[::-1]
+            big_c = np.ones((Hp + 2 * dl, Wp + 2 * dw, 3)) * ivc; big_d = np.zeros((Hp + 2 * dl, Wp + 2 * dw))
+            big_c[dl + oy:dl + oy + dl, dw + ox:dw + ox + dw] = t * ivc       # 地の白に象牙の色をかける
+            big_d[dl + oy:dl + oy + dl, dw + ox:dw + ox + dw] = dep
+            col = big_c[dl:dl + Hp, dw:dw + Wp]; d = big_d[dl:dl + Hp, dw:dw + Wp]
+            px = 1 / (PXMM * 1000)
+            h = -d
+            gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px)
+            gy = -(np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * px)          # 画像の上が +v
+            n = np.dstack([-gx, -gy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True); nrm = n
+        ci = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8))
+        ni = Image.fromarray(((nrm * .5 + .5) * 255).astype(np.uint8))
+        return ci, ni
+    def face_plane(code, ci, ni):
+        g = .0011
+        nx, ny = int(fw / g) + 1, int(fl / g) + 1
+        xs = np.linspace(-fw / 2, fw / 2, nx); ys = np.linspace(-fl / 2, fl / 2, ny); X, Y = np.meshgrid(xs, ys)
+        verts = np.stack([X.ravel(), Y.ravel(), np.full(X.size, TT)], 1)
+        ax_, ay_ = np.abs(verts[:, 0]) - (fw / 2 - rc), np.abs(verts[:, 1]) - (fl / 2 - rc)
+        cut = (ax_ > 0) & (ay_ > 0) & (ax_ ** 2 + ay_ ** 2 > rc ** 2)
+        k = rc / np.maximum(np.hypot(ax_, ay_), 1e-9)                     # 角の外の点は丸みの線の上へ寄せる
+        verts[cut, 0] = np.sign(verts[cut, 0]) * (fw / 2 - rc + ax_[cut] * k[cut]); verts[cut, 1] = np.sign(verts[cut, 1]) * (fl / 2 - rc + ay_[cut] * k[cut])
+        idx = np.arange(nx * ny).reshape(ny, nx)
+        quads = np.stack([idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()], 1)
+        me = bpy.data.meshes.new("face_" + code)
+        me.vertices.add(len(verts)); me.vertices.foreach_set("co", verts.ravel().astype(np.float32))
+        me.loops.add(quads.size); me.loops.foreach_set("vertex_index", quads.ravel().astype(np.int32))
+        me.polygons.add(len(quads)); me.polygons.foreach_set("loop_start", (np.arange(len(quads)) * 4).astype(np.int32))
+        me.update(calc_edges=True)
+        uv = me.uv_layers.new(name="UV")
+        uvs = np.stack([(verts[:, 0] + fw / 2) / fw, (verts[:, 1] + fl / 2) / fl], 1)[quads.ravel()]
+        uv.data.foreach_set("uv", uvs.ravel().astype(np.float32))
+        m = bpy.data.materials.new("face_" + code); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; b = N["Principled BSDF"]
+        b.inputs["Roughness"].default_value = .25
+        tmpd = os.path.join(OUTD, "_tmp"); os.makedirs(tmpd, exist_ok=True)
+        cp, np_ = os.path.join(tmpd, code + "_c.png"), os.path.join(tmpd, code + "_n.png"); ci.save(cp); ni.save(np_)
+        ti = N.new("ShaderNodeTexImage"); ti.image = bpy.data.images.load(cp); L.new(ti.outputs["Color"], b.inputs["Base Color"])
+        tn = N.new("ShaderNodeTexImage"); tn.image = bpy.data.images.load(np_); tn.image.colorspace_settings.name = "Non-Color"
+        nm = N.new("ShaderNodeNormalMap"); L.new(tn.outputs["Color"], nm.inputs["Color"]); L.new(nm.outputs["Normal"], b.inputs["Normal"])
+        me.materials.append(m)
+        for p_ in me.polygons: p_.use_smooth = True
+        return me
+    codes = (arg("--codes") or ",".join([f"{s_}{n}" for s_ in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)] + ["m5r", "p5r", "s5r", "back"])).split(",")
+    for m_ in (backm(), ivory()):                                # glTF では透けとコートを使わない
+        bb = m_.node_tree.nodes["Principled BSDF"]; bb.inputs["Subsurface Weight"].default_value = 0; bb.inputs["Coat Weight"].default_value = 0
+    body = bpy.data.objects.new("body", body_mesh(BACK_COL)); add(body)
+    for code in codes:
+        ci, ni = plane_img(code)
+        f = bpy.data.objects.new("face", face_plane(code, ci, ni)); add(f)
+        bpy.ops.object.select_all(action="DESELECT"); body.select_set(True); f.select_set(True)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(OUTD, code + ".glb"), export_format="GLB", use_selection=True,
+                                  export_image_format="WEBP", export_image_quality=88, export_normals=True)
+        bpy.data.objects.remove(f)
+        print("glb", code, flush=True)
+    import shutil; shutil.rmtree(os.path.join(OUTD, "_tmp"), ignore_errors=True)
+    sys.exit(0)
+elif SHOT == "set":           # 全種類を3列に立てる（見本の写真と同じ並べ方）
     studio(); ground()
     rows = [["p%d" % n for n in range(1, 10)] + ["p5r"],
             ["s%d" % n for n in range(1, 10)] + ["s5r"],
