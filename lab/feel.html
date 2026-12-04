@@ -43,15 +43,14 @@ button { font: inherit; }
 .rk b { font-size: 15px; } .rk .v { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .pos { color: #1A237E; } .neg { color: #C62828; }
 .rk.top { background: #FBF1D3; }
-/* メダル（リボンは動かさず、コインだけ回る） */
+/* メダル（面はアプリと同じ平らな絵。回すと厚みが見える） */
 .medals { display: flex; justify-content: space-around; align-items: flex-start; padding: 4px 0; }
 .mwrap { display: flex; flex-direction: column; align-items: center; }
-.ribbon { width: 44px; height: 38px; margin-bottom: -8px; position: relative; z-index: 0; }
 .mw { position: relative; width: 92px; height: 92px; perspective: 600px; cursor: pointer; touch-action: none; z-index: 1; }
 .mw .m { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.mw .mf { position: absolute; inset: 0; backface-visibility: hidden; filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); }
+.mw .mf { position: absolute; inset: 0; backface-visibility: hidden; }
 .mw .mf.back { transform: rotateY(180deg) translateZ(6.3px); }
-.mw .mz { position: absolute; inset: 2%; border-radius: 50%; }
+.mw .mz { position: absolute; inset: 4.5%; border-radius: 50%; }
 .mw svg { width: 100%; height: 100%; display: block; }
 .mw .shine { position: absolute; inset: 9%; border-radius: 50%; overflow: hidden; pointer-events: none; }
 .mw .shine::after { content: ""; position: absolute; top: -20%; left: -60%; width: 40%; height: 140%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); transform: rotate(20deg) translateX(-100%); opacity: 0; }
@@ -169,46 +168,15 @@ let dv = 0;
 function step(d) { const v = Math.max(-99, Math.min(99, dv + d)); if (v === dv) return; const cross = (dv < 0) !== (v < 0) || v === 0; dv = v; const el = $('dv'); el.textContent = v > 0 ? '+' + v : v; el.parentNode.classList.remove('bump'); void el.offsetWidth; el.parentNode.classList.add('bump'); tick1(cross ? 2800 : 1900); }
 $('dm').addEventListener('click', () => step(-1)); $('dp').addEventListener('click', () => step(1));
 
-// メダルのSVG（金・銀・銅）: 金属の照り返し・ギザギザの縁・月桂樹・浮き出した数字・つや
-const METAL = {
-  1: { hi: '#FFF4C2', mid: '#E2B33A', base: '#C99512', dark: '#7A5600', ink: '#5A3F00' },
-  2: { hi: '#FFFFFF', mid: '#D3DAE0', base: '#A9B4BD', dark: '#5D6973', ink: '#3A444C' },
-  3: { hi: '#FBD7B4', mid: '#D99158', base: '#B86A2E', dark: '#6E3A14', ink: '#4D2709' }
-};
-let medalSeq = 0;
-function laurel(c) { // 左右に6枚ずつの葉。下から上へ、円に沿って並べる（角度は上を0度・時計回り）
-  let h = '';
-  for (let k = 0; k < 6; k++) for (const side of [-1, 1]) {
-    const th = side < 0 ? 205 + k * 18 : 155 - k * 18, t = th * Math.PI / 180;
-    const x = (50 + 32.5 * Math.sin(t)).toFixed(1), y = (50 - 32.5 * Math.cos(t)).toFixed(1), rot = (th + 90 + side * 28).toFixed(0);
-    h += `<ellipse cx="${x}" cy="${y}" rx="2.3" ry="5" transform="rotate(${rot} ${x} ${y})" fill="${c}"/>`;
-  }
-  return h;
-}
+// メダルの面はアプリと同じ平らな絵（丸・内側の白い輪・数字）。edge＝厚みの色（少し濃く）
+const METAL = { 1: { bg: '#D4A017', fg: '#3B2C00', edge: '#A87E0C', base: '#BC8E12' }, 2: { bg: '#9AA5AD', fg: '#1F2A28', edge: '#6F7A82', base: '#858F97' }, 3: { bg: '#C97B3F', fg: '#2E1A0A', edge: '#94562A', base: '#AE6934' } };
 function medalFace(r) {
-  const m = METAL[r], id = 'md' + (++medalSeq);
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
-    <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.hi}"/><stop offset=".35" stop-color="${m.mid}"/><stop offset=".6" stop-color="${m.base}"/><stop offset=".8" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.dark}"/></linearGradient>
-    <radialGradient id="${id}b" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="${m.hi}"/><stop offset=".55" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.base}"/></radialGradient>
-    <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <clipPath id="${id}d"><circle cx="50" cy="50" r="40"/></clipPath></defs>
-    <circle cx="50" cy="50" r="48" fill="url(#${id}a)"/>
-    <circle cx="50" cy="50" r="46" fill="none" stroke="${m.dark}" stroke-opacity=".45" stroke-width="3" stroke-dasharray="1.1 1.3"/>
-    <circle cx="50" cy="50" r="41.5" fill="none" stroke="${m.dark}" stroke-opacity=".5" stroke-width="1.6"/>
-    <circle cx="50" cy="50" r="40" fill="url(#${id}b)"/>
-    <circle cx="50" cy="50" r="37" fill="none" stroke="${m.hi}" stroke-opacity=".7" stroke-width=".9"/>
-    <g opacity=".85">${laurel(m.dark)}</g>
-    <path d="M50 22.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="${m.dark}" opacity=".7"/>
-    <g font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="34" text-anchor="middle">
-      <text x="51" y="63.5" fill="${m.dark}" opacity=".55">${r}</text>
-      <text x="49.2" y="61.8" fill="${m.hi}">${r}</text>
-      <text x="50" y="62.6" fill="${m.ink}" opacity=".88">${r}</text></g>
-    <ellipse cx="38" cy="30" rx="26" ry="15" fill="url(#${id}c)" clip-path="url(#${id}d)" transform="rotate(-25 38 30)"/>
-  </svg>`;
+  const m = METAL[r];
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${m.bg}"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><text x="12" y="16.2" text-anchor="middle" font-size="12" font-weight="800" fill="${m.fg}" font-family="-apple-system,BlinkMacSystemFont,sans-serif">${r}</text></svg>`;
 }
 // 厚み: 前の面・後ろの面のあいだに、縁の色の円を何枚か重ねる（回したときに厚みが見える）
 function medalSvg(r) {
-  const m = METAL[r], edge = Array.from({ length: 6 }, (_, k) => `<span class="mz" style="transform:translateZ(${-(k + 1) * 0.9}px);background:${k % 2 ? m.dark : m.base}"></span>`).join('');
+  const m = METAL[r], edge = Array.from({ length: 6 }, (_, k) => `<span class="mz" style="transform:translateZ(${-(k + 1) * 0.9}px);background:${k % 2 ? m.edge : m.base}"></span>`).join('');
   return `<span class="mf">${medalFace(r)}</span>${edge}<span class="mf back">${medalFace(r)}</span>`;
 }
 
@@ -236,9 +204,7 @@ function spin(el, deg, ms, withTicks = true) {
 function sparks(mw) {
   for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.className = 'spark'; const a = Math.PI * 2 * i / 10, d = 46 + Math.random() * 14; s.style.setProperty('--x', Math.cos(a) * d + 'px'); s.style.setProperty('--y', Math.sin(a) * d + 'px'); mw.appendChild(s); setTimeout(() => s.remove(), 700); }
 }
-const RIB = { 1: ['#177083', '#E4F3EC'], 2: ['#4261AA', '#EAF0FB'], 3: ['#C92F42', '#FBE4E7'] };
-const ribbon = r => `<svg class="ribbon" viewBox="0 0 44 38" aria-hidden="true"><path d="M4 0h16l8 30-8 8z" fill="${RIB[r][0]}"/><path d="M24 0h16l-12 38-6-8z" fill="${RIB[r][0]}" opacity=".85"/><path d="M10 0h4l7 26-3 3z" fill="${RIB[r][1]}" opacity=".9"/><path d="M30 0h4l-9 30-2-3z" fill="${RIB[r][1]}" opacity=".8"/></svg>`;
-$('medals').innerHTML = [1, 2, 3].map(r => `<div class="mwrap">${ribbon(r)}<div class="mw" data-r="${r}"><span class="m">${medalSvg(r)}</span><span class="shine"></span></div><div class="mlab">${r}位</div></div>`).join('');
+$('medals').innerHTML = [1, 2, 3].map(r => `<div class="mwrap"><div class="mw" data-r="${r}"><span class="m">${medalSvg(r)}</span><span class="shine"></span></div><div class="mlab">${r}位</div></div>`).join('');
 document.querySelectorAll('#medals .mw').forEach(mw => {
   const m = mw.querySelector('.m'); let down = null, moved = false, a0 = 0, lastQ = 0;
   mw.addEventListener('pointerdown', e => { down = e.clientX; moved = false; a0 = m._a || 0; lastQ = Math.floor(a0 / 45); mw.setPointerCapture(e.pointerId); });
