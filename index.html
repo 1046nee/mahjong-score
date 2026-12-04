@@ -1041,6 +1041,17 @@ button.mr-row { cursor: pointer; }
 .rank-badge.rank-3 { color: #b46a3c; }
 .rank-badge.rank-last { color: #546e7a; }
 .rank-medal { display: block; line-height: 0; margin: 0 auto; }
+/* メダルを押すと回る（厚みが見える）・光る（2026-12-04） */
+.rank-medal[data-r] { position: relative; width: 26px; height: 26px; perspective: 300px; cursor: pointer; }
+.rank-medal .md-m { position: absolute; inset: 0; transform-style: preserve-3d; }
+.rank-medal .md-f { position: absolute; inset: 0; backface-visibility: hidden; } .rank-medal .md-b { transform: rotateY(180deg) translateZ(2.4px); }
+.rank-medal .md-z { position: absolute; inset: 4.5%; border-radius: 50%; }
+.rank-medal .md-sh { position: absolute; inset: 8%; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.rank-medal .md-sh::after { content: ""; position: absolute; top: -20%; left: -60%; width: 45%; height: 140%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); opacity: 0; transform: rotate(20deg) translateX(-100%); }
+.rank-medal.md-glint .md-sh::after { animation: mdGlint .7s ease-out; }
+@keyframes mdGlint { 0% { opacity: 1; transform: rotate(20deg) translateX(-40%); } 100% { opacity: 0; transform: rotate(20deg) translateX(420%); } }
+#score-main-body .score-card.rk-in { animation: rkIn .42s cubic-bezier(.2,1.4,.4,1) backwards; }
+@keyframes rkIn { from { opacity: 0; transform: translateY(12px); } }
 .rank-badge .rank-medal + .rank-num, .sanma .rank-badge .rank-medal + .rank-num { color: #4F5C5A; }
 .rank-num { font-size: 9.5px; font-weight: 800; display: block; white-space: nowrap; line-height: 1.2; letter-spacing: -.02em; margin: 0 -6px; }
 
@@ -12881,7 +12892,7 @@ async function runComposeSet(g, p) {
 // .rank-N のクラスと .rank-num の文字は画像（imgRankingRows）が読むので残す。メダルの数字はSVGの中なので .rank-num には混ざらない
 function rankBadgeHtml(rank, isTie, isLast) {
   const label = `${rank + 1}位${isTie ? 'タイ' : ''}`;
-  return `<div class="rank-badge${rank < 3 ? ' rank-' + (rank + 1) : ''}"><span class="rank-medal">${medalSvg(rank + 1, 26)}</span><span class="rank-num">${label}</span></div>`;
+  return `<div class="rank-badge${rank < 3 ? ' rank-' + (rank + 1) : ''}"><span class="rank-medal" data-r="${rank + 1}" role="button" aria-label="${rank + 1}位のメダル">${medalSvg(rank + 1, 26)}</span><span class="rank-num">${label}</span></div>`;
 }
 
 // ---- スコア推移グラフ（SVG） ----
@@ -14222,6 +14233,7 @@ function defaultParticipants(ctx) {
   return Array.from({ length: Math.min(n, N) }, (_, i) => i);
 }
 function openSheetCtx(ctx, idx) {
+  sheetAllOk = true; // 開いた時点ですでに合っている（修正）ときは鳴らさない。いったん合わなくなってから合ったら鳴らす
   // 新規入力のときだけ上限をみる（既存試合の修正・削除は上限に関係なくできる）
   if (idx < 0 && (ctx.rounds || []).length >= MAX_ROUNDS) {
     showToast(`1つのゲームに記録できるのは${MAX_ROUNDS}試合までです。新しいゲームを作ってください`);
@@ -14400,11 +14412,11 @@ function renderSheetInputs() {
       ${withYaki ? `<button type="button" class="yaki-btn${sheetYaki[m] ? ' on' : ''}" id="yi-${k}" onclick="toggleSheetYaki(${k})" aria-label="焼き鳥" aria-pressed="${!!sheetYaki[m]}">${ico('yakitori', 22)}</button>` : ''}
       ${withChombo ? `<button type="button" class="yaki-btn chombo${sheetChombo[m] ? ' on' : ''}" id="pi-${k}" onclick="toggleSheetChombo(${k})" aria-label="チョンボ" aria-pressed="${!!sheetChombo[m]}">${ico('chombo', 22)}</button>` : ''}
       ${scM ? `<div class="pt-input sc">
-        <input type="number" id="si-${k}" placeholder="0.0" step="0.1" inputmode="decimal" oninput="updateTotal()" aria-label="${esc(s.playerNames[m])}のスコア"
+        <input type="number" id="si-${k}" placeholder="0.0" step="0.1" inputmode="decimal" oninput="updateTotal()" onchange="sheetInputTick()" aria-label="${esc(s.playerNames[m])}のスコア"
           value="${sheetPrefill[m] != null ? sheetPrefill[m] : ''}">
         <span class="pt-suffix">pts</span>
       </div>` : `<div class="pt-input">
-        <input type="number" id="si-${k}" placeholder="${s.startPoints / 100}" step="1" onkeydown="blockNonInt(event)" oninput="updateTotal()"
+        <input type="number" id="si-${k}" placeholder="${s.startPoints / 100}" step="1" onkeydown="blockNonInt(event)" oninput="updateTotal()" onchange="sheetInputTick()"
           value="${sheetPrefill[m] != null ? sheetPrefill[m] : ''}">
         <span class="pt-suffix">00</span>
       </div>`}${withChips ? `
@@ -14461,6 +14473,7 @@ function stepChip(k, d) {
   const el = document.getElementById('ce-' + k);
   if (!el) return;
   el.value = String((Math.round(Number(el.value)) || 0) + d);
+  hapticOnce();
   onChipEndInput(k);
 }
 // この試合での増減（＋2・−1）。0なら出さない
@@ -14522,6 +14535,8 @@ function updateTotal() {
   }
   sheetTail(pointsOk, values);
 }
+let sheetAllOk = false, sheetOkAt = 0;
+function sheetInputTick() { if (Date.now() - sheetOkAt > 400) haptic(1); } // 1人分を入れて欄を離れたら1回（合った瞬間の2回と重ねない）
 function sheetTail(pointsOk, values) {
   const s = sheetCtx.settings, btn = document.getElementById('confirm-btn');
   // チップの整合性チェック: チップは参加者間でやり取りするだけなので、合計枚数は変わらないはず。
@@ -14551,6 +14566,8 @@ function sheetTail(pointsOk, values) {
     chipEl.style.display = 'none';
   }
   btn.disabled = !(pointsOk && chipsOk);
+  // 合計が合った瞬間に2回コツッ（手ざわり。2026-12-04）
+  if (pointsOk && chipsOk && !sheetAllOk) { sheetAllOk = true; sheetOkAt = Date.now(); haptic(2, 90); } else if (!(pointsOk && chipsOk)) sheetAllOk = false;
   document.getElementById('confirm-btn-top').disabled = btn.disabled;
   renderTobiPick(values);
 }
@@ -14733,6 +14750,7 @@ function submitRound() {
   const eno = isEdit ? roundSerialAt(ctx.game, editingIndex) : null;
   if (isEdit) { op.target = roundTarget(orig); op.label = `試合${eno}の修正`; }
   closeSheet();
+  hapticOnce(); if (!isEdit) setTimeout(rankReveal, 380); // 手ざわり: 入力完了でコツッ、総合順位を下から出す（2026-12-04）
   // ここで入力は確定（端末の送信キューに入る）。送信は裏で続け、送れないあいだは画面上部の帯で知らせる
   ctx.submit(op);
   if (isEdit) showToast('修正しました');
@@ -18340,12 +18358,61 @@ function ico(name, size = 20, cls = '') {
 // 数字は濃い字（金の上の白は2.4:1で読みにくい）。横に「n位」の文字が並ぶピルでは withNum=false にする。
 // SVGの <text> は textContent に入るので、画像を作る表のセルには入れないこと
 const MEDAL = [['#D4A017', '#3B2C00'], ['#9AA5AD', '#1F2A28'], ['#C97B3F', '#2E1A0A']];
+// ---- 手ざわり（2026-12-04 ユーザーの指定。いつもオン）: iPhone（iOS 18〜の Safari）は label の中にスイッチを作って押し、すぐ外すと本体が振動する。
+// Android は振動の機能。押した操作の中でしか振動しない（あとから自動では鳴らない）。見本: lab/feel.html
+const HAPTIC_VIB = typeof navigator.vibrate === 'function';
+function hapticOnce() {
+  try {
+    if (HAPTIC_VIB) { navigator.vibrate(10); return; }
+    const l = document.createElement('label'), i = document.createElement('input');
+    l.setAttribute('aria-hidden', 'true'); l.style.display = 'none'; i.type = 'checkbox'; i.setAttribute('switch', '');
+    l.addEventListener('click', e => e.stopPropagation()); // 画面の「外を押したら閉じる」などに届かないように
+    l.appendChild(i); document.head.appendChild(l); l.click(); l.remove();
+  } catch (e) {}
+}
+function haptic(n = 1, gap = 70) { for (let k = 0; k < n; k++) setTimeout(hapticOnce, k * gap); }
+// メダル: 押すと回って光る（四分の一回転ごとにコツッ）。回すと横から厚みが見える（面の絵を前後に置き、あいだに縁の色の円を重ねる）
+const MEDAL_EDGE = ['#A87E0C', '#6F7A82', '#94562A'];
+function medalSpin(holder) {
+  if (!holder || holder.classList.contains('md-run')) return;
+  const svg = holder.querySelector('svg.medal'); if (!svg) return;
+  const r = Number(holder.dataset.r) || 1;
+  if (!holder.querySelector('.md-m')) {
+    const face = svg.outerHTML, edge = Array.from({ length: 4 }, (_, k) => `<span class="md-z" style="transform:translateZ(${-(k + 1) * 0.6}px);background:${MEDAL_EDGE[r - 1] || '#8A9896'}"></span>`).join('');
+    holder.innerHTML = `<span class="md-m"><span class="md-f">${face}</span>${edge}<span class="md-f md-b">${face}</span></span><span class="md-sh"></span>`;
+  }
+  const m = holder.querySelector('.md-m'), t0 = performance.now(), ms = 1100; let lastQ = 0;
+  holder.classList.add('md-run', 'md-glint'); haptic(1);
+  (function f(t) {
+    const p = Math.min(1, (t - t0) / ms), a = 720 * (1 - Math.pow(1 - p, 3));
+    m.style.transform = `rotateY(${a}deg)`;
+    const q = Math.floor(a / 90); if (q !== lastQ) { lastQ = q; hapticOnce(); }
+    if (p < 1) requestAnimationFrame(f); else { m.style.transform = ''; holder.classList.remove('md-run', 'md-glint'); }
+  })(t0);
+}
+// 点数を入れたあと、総合順位を下から1人ずつ出す（1位は最後に光る）。自動のテストでは動かさない
+function rankReveal() {
+  if (navigator.webdriver || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const cards = [...document.querySelectorAll('#score-main-body .score-card')].filter(c => c.offsetParent && !c.classList.contains('rk-hide'));
+  if (cards.length < 2) return;
+  cards.reverse().forEach((c, k) => { c.classList.remove('rk-in'); void c.offsetWidth; c.style.animationDelay = (k * 0.12) + 's'; c.classList.add('rk-in'); });
+  setTimeout(() => { const h = cards[cards.length - 1].querySelector('.rank-medal[data-r]'); if (h) medalSpin(h); }, cards.length * 120 + 250);
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest && e.target.closest('.rank-medal[data-r]');
+  if (!h) return;
+  e.stopPropagation(); medalSpin(h);
+}, true);
 function medalSvg(rank, size = 22, withNum = true) {
   const [bg, fg] = MEDAL[rank - 1] || ['#E3E9E8', '#4F5C5A'];
   const fs = rank >= 10 ? 8.5 : 12, ty = rank >= 10 ? 15 : 16.2; // 2けたは内側の輪に収まる大きさ（2026-11-11）
   return `<svg class="medal" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="${bg}"/>`
+    + `<path d="M3.6 15.6A9.2 9.2 0 0 0 20.4 15.6C16.3 18.4 7.7 18.4 3.6 15.6Z" fill="#000" opacity=".1"/>` // 下の影（丸み）
     + `<circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>`
-    + (withNum ? `<text x="12" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${fg}" font-family="-apple-system,BlinkMacSystemFont,sans-serif">${rank}</text>` : '')
+    // 数字は少しへこませる（右下に白い光・左上に暗い影）
+    + (withNum ? `<g text-anchor="middle" font-size="${fs}" font-weight="800" font-family="-apple-system,BlinkMacSystemFont,sans-serif"><text x="12.45" y="${ty + 0.5}" fill="#fff" fill-opacity=".55">${rank}</text><text x="11.7" y="${ty - 0.35}" fill="#000" fill-opacity=".28">${rank}</text><text x="12" y="${ty}" fill="${fg}">${rank}</text></g>` : '')
+    // つや（上の明るい弧と小さな光）
+    + `<path d="M2.7 10.4A9.4 9.4 0 0 1 21.3 10.4C17.2 7.2 6.8 7.2 2.7 10.4Z" fill="#fff" opacity=".3"/><ellipse cx="7.6" cy="6.6" rx="2.1" ry="1" transform="rotate(-35 7.6 6.6)" fill="#fff" opacity=".55"/>`
     + `</svg>`;
 }
 function esc(s) {

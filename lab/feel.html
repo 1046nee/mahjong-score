@@ -170,9 +170,9 @@ $('dm').addEventListener('click', () => step(-1)); $('dp').addEventListener('cli
 
 // メダルの面はアプリと同じ平らな絵（丸・内側の白い輪・数字）。edge＝厚みの色（少し濃く）
 const METAL = { 1: { bg: '#D4A017', fg: '#3B2C00', edge: '#A87E0C', base: '#BC8E12' }, 2: { bg: '#9AA5AD', fg: '#1F2A28', edge: '#6F7A82', base: '#858F97' }, 3: { bg: '#C97B3F', fg: '#2E1A0A', edge: '#94562A', base: '#AE6934' } };
-function medalFace(r) {
-  const m = METAL[r];
-  return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${m.bg}"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><text x="12" y="16.2" text-anchor="middle" font-size="12" font-weight="800" fill="${m.fg}" font-family="-apple-system,BlinkMacSystemFont,sans-serif">${r}</text></svg>`;
+function medalFace(r) { // アプリの medalSvg と同じ絵（つや・数字は少しへこむ）
+  const m = METAL[r], ty = 16.2;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${m.bg}"/><path d="M3.6 15.6A9.2 9.2 0 0 0 20.4 15.6C16.3 18.4 7.7 18.4 3.6 15.6Z" fill="#000" opacity=".1"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g text-anchor="middle" font-size="12" font-weight="800" font-family="-apple-system,BlinkMacSystemFont,sans-serif"><text x="12.45" y="${ty + 0.5}" fill="#fff" fill-opacity=".55">${r}</text><text x="11.7" y="${ty - 0.35}" fill="#000" fill-opacity=".28">${r}</text><text x="12" y="${ty}" fill="${m.fg}">${r}</text></g><path d="M2.7 10.4A9.4 9.4 0 0 1 21.3 10.4C17.2 7.2 6.8 7.2 2.7 10.4Z" fill="#fff" opacity=".3"/><ellipse cx="7.6" cy="6.6" rx="2.1" ry="1" transform="rotate(-35 7.6 6.6)" fill="#fff" opacity=".55"/></svg>`;
 }
 // 厚み: 前の面・後ろの面のあいだに、縁の色の円を何枚か重ねる（回したときに厚みが見える）
 function medalSvg(r) {
