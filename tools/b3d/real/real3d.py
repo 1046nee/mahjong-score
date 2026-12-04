@@ -31,11 +31,11 @@ def pmat(name, col, rough=.4, metal=0.0, coat=0.0, sss=0.0, spec=.5):
 
 # ---------------- 牌 ----------------
 TW, TL, TT = .026, .035, .021          # 幅・高さ・厚み（m）。本物の大きさ
-BACK_RATIO = .36                        # 背の色の層の厚み（本物は 1/3 ほど）
+BACK_RATIO = .42                        # 背の色の層の厚み（本物は 1/3 ほど）
 R = .0022                               # 辺と角の丸み（本物は角がしっかり丸い）
-BACKS = {"yellow": "#E9A800", "blue": "#1F6FD0", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
+BACKS = {"yellow": "#F2B700", "blue": "#3A5BC7", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
 BACK_COL = BACKS.get(arg("--back", "blue"), arg("--back", "blue"))
-DEPTH = .00045                          # 彫りの深さ
+DEPTH = .00028                          # 彫りの深さ
 GRID = float(arg("--grid", ".00008"))   # 表の面の細かさ（彫りの形を、面の形そのものにする）
 IVORY = "#F7F6F1"
 _mats = {}
@@ -44,7 +44,16 @@ def ivory():
     return _mats["ivory"]
 def backm(col=None):
     col = col or BACK_COL
-    if col not in _mats: _mats[col] = pmat("back" + col, col, .25, coat=.6, sss=.0)     # 透けを入れると色が淡くなった
+    if col not in _mats:
+        m = pmat("back" + col, col, .25, coat=.6, sss=.0)     # 透けを入れると色が淡くなった
+        # 背の細い縦の筋（本物の牌の写真）。物の座標の x で細かい波を作り、凹凸にする
+        N = m.node_tree.nodes; L = m.node_tree.links; b = N["Principled BSDF"]
+        tc = N.new("ShaderNodeTexCoord"); wv = N.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; wv.bands_direction = "X"
+        wv.inputs["Scale"].default_value = 1800; wv.inputs["Distortion"].default_value = 1.5; wv.inputs["Detail"].default_value = 2
+        L.new(tc.outputs["Object"], wv.inputs["Vector"])
+        bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .45; bp.inputs["Distance"].default_value = .0001
+        L.new(wv.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], b.inputs["Normal"])
+        _mats[col] = m
     return _mats[col]
 
 def face_mat(code):
@@ -61,12 +70,12 @@ def face_mat(code):
     mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"
     L.new(th.outputs["Color"], mix.inputs["Factor"]); L.new(ti.outputs["Color"], mix.inputs[6]); mix.inputs[7].default_value = hexc(IVORY)
     L.new(mix.outputs[2], b.inputs["Base Color"])
-    rr = N.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = .45; rr.inputs["To Max"].default_value = .2   # 塗料は少しつやが少ない
+    rr = N.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = .08; rr.inputs["To Max"].default_value = .2   # 塗料はつやがある（本物の写真で、字のふちに光が走る）
     L.new(th.outputs["Color"], rr.inputs["Value"]); L.new(rr.outputs["Result"], b.inputs["Roughness"])
     # 塗料の所は光が中に入らない（象牙の透けが字ににじむと、字が細く淡く見えた）
     ss = N.new("ShaderNodeMath"); ss.operation = "MULTIPLY"; ss.inputs[1].default_value = .3
     L.new(th.outputs["Color"], ss.inputs[0]); L.new(ss.outputs[0], b.inputs["Subsurface Weight"])
-    cw = N.new("ShaderNodeMapRange"); cw.inputs["To Min"].default_value = .25; cw.inputs["To Max"].default_value = .8
+    cw = N.new("ShaderNodeMapRange"); cw.inputs["To Min"].default_value = 1.0; cw.inputs["To Max"].default_value = .8
     L.new(th.outputs["Color"], cw.inputs["Value"]); L.new(cw.outputs["Result"], b.inputs["Coat Weight"])
     return m
 
@@ -75,7 +84,7 @@ def _height(code):
     import numpy as np
     im = bpy.data.images.load(os.path.join(TEX, code + "_h.png")); w, h = im.size
     a = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, 0]
-    for _ in range(2):
+    for _ in range(6):                                   # 彫りの縁をなめらかに（塗料が丸くふくらんで見える）
         a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
     bpy.data.images.remove(im)
     return a
@@ -275,7 +284,7 @@ def camera(loc, look, lens=60):
 def render():
     sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = SW, SH; sc.render.resolution_percentage = 100
-    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"
+    sc.view_settings.view_transform = arg("--view", "Standard"); sc.view_settings.look = "None"; sc.view_settings.exposure = float(arg("--exposure", "-1.1"))   # AgX は色を淡くした
     sc.render.film_transparent = "--alpha" in sys.argv
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA" if sc.render.film_transparent else "RGB"
     sc.render.filepath = OUT; bpy.ops.render.render(write_still=True)
@@ -301,9 +310,10 @@ elif SHOT == "tiles":
     camera((.09, -.50, .16), (0, -.02, .018), 55)
 elif SHOT == "close":
     studio(); ground()
-    for i, c in enumerate(["m5r", "p1", "s1", "z7"]): stand(c, (i - 1.5) * (TW + .0008), 0, 0)
-    tile("back", (.01, -.045, TT), (180, 0, 8)); tile("back", (.04, -.042, TT), (180, 0, -5))
-    camera((.05, -.19, .08), (0, -.01, .016), 70); sc.camera.data.dof.aperture_fstop = 16
+    cl = arg("--codes", "m5r,p1,s1,z7").split(",")
+    for i, c in enumerate(cl): stand(c, (i - (len(cl) - 1) / 2) * (TW + .0008), 0, 0)
+    tile("back", (.03, -.07, TT), (180, 0, 8)); tile("back", (.062, -.066, TT), (180, 0, -5))
+    camera((.05, -.25, .10), (0, -.012, .016), 62); sc.camera.data.dof.aperture_fstop = 16
 elif SHOT == "dice":
     studio(); ground()
     die((-.012, 0, .008), (0, 0, 20)); die((.014, .006, .008), (90, 0, -15))

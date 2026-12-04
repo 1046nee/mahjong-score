@@ -1,39 +1,58 @@
 # -*- coding: utf-8 -*-
 """牌の表の絵（色の絵 <code>.png ＋ 彫りの形 <code>_h.png）を、牌のフォント GL-MahjongTile から作る。
-  <bpyの入ったpython> glface.py <GL-MahjongTile.ttf> <out> [codes...]
-GL-MahjongTile（(C) Gutenberg Labo・自由に使ってよい・商用可・改変可。http://gutenberg.osdn.jp/）は1色なので、
-牌の枠を取りのぞき、形の場所で色を分ける（萬＝赤・中＝赤・赤の筒子／索子の場所＝赤・ほかは黒）。2026-12-04 ユーザーがこのフォントを渡した"""
-import os, sys
+  <bpyの入ったpython> glface.py <GL-MahjongTile.ttf> <out> [--ref <小さい牌の絵のフォルダ>] [codes...]
+・形の細かさは GL-MahjongTile（(C) Gutenberg Labo・自由に使ってよい・商用可・改変可。http://gutenberg.osdn.jp/）から（2026-12-04 ユーザーが渡した）
+・絵の大きさと場所は、--ref の小さい牌の絵（30×40。ユーザーが渡した u_real_mdl）に合わせる（ユーザーの指定「イラストの大きさは
+  こっちの方が近い。細かさに加えて、各デザインのサイズ感や位置関係を反映」）。黒い所と赤い所を別々に測って合わせる
+  （萬子の数字と萬・六筒の上と下など）。輪や字がゆがまないよう、縦横の倍率の差はスートごとに上限を決める
+・フォントは1色なので、牌の枠を取りのぞき、赤い所を場所で切り出して色をつける"""
+import os, sys, io
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.boundsPen import BoundsPen
 from playwright.sync_api import sync_playwright
+from PIL import Image
+import numpy as np
 
-FONT, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
-INK, RED, BG = "#141517", "#C2232B", "#FFFFFF"           # 見本の写真の色（黒・赤）。地は白（3Dでは象牙の色に置きかわる）
+args = sys.argv[1:]
+REF = None
+if "--ref" in args: k = args.index("--ref"); REF = args[k + 1]; del args[k:k + 2]
+FONT, OUT = args[0], args[1]; os.makedirs(OUT, exist_ok=True)
+INK, RED, GRAY, BG = "#121314", "#8C2216", "#7D8187", "#FFFFFF"   # 本物の牌の写真の色: つやのある黒・れんが色の赤・筒子の中の灰色           # 見本の写真の色（黒・赤）。地は白（3Dでは象牙の色に置きかわる）
+VW, VH = 100, 135                                        # 表の面（26×35mm）
 KEY = {**{f"z{i}": str(i) for i in range(1, 8)},
        **{f"m{i+1}": k for i, k in enumerate("qwertyuio")},
        **{f"s{i+1}": k for i, k in enumerate("asdfghjkl")},
        **{f"p{i+1}": k for i, k in enumerate("zxcvbnm,.")}}
 for s in "mps": KEY[f"{s}5r"] = KEY[f"{s}5"]
+def ref_name(code):
+    if code.endswith("r"): return code[0] + "e"
+    return ("j" if code[0] == "z" else code[0]) + code[1]
 
 f = TTFont(FONT); gs = f.getGlyphSet(); cmap = f.getBestCmap()
 
-def contours(ch):
-    """字の形を、輪郭ごとに分ける（[(SVGのpath, (x0,y0,x1,y1))]）"""
+def glyph(ch):
+    """枠を除いた字の形（SVG の path）と、枠の内側の大きさ。座標は枠の内側の左上が 0・y は下向き"""
     rp = RecordingPen(); gs[cmap[ord(ch)]].draw(rp)
-    out, cur = [], []
-    for op, args in rp.value:
-        cur.append((op, args))
+    cs, cur = [], []
+    for op, a in rp.value:
+        cur.append((op, a))
         if op in ("closePath", "endPath"):
             sp = SVGPathPen(gs); bp = BoundsPen(gs)
-            for o, a in cur: getattr(sp, o)(*a); getattr(bp, o)(*a)
-            if bp.bounds: out.append((sp.getCommands(), bp.bounds))
+            for o, aa in cur: getattr(sp, o)(*aa); getattr(bp, o)(*aa)
+            if bp.bounds: cs.append((sp.getCommands(), bp.bounds))
             cur = []
-    return out
+    area = lambda b: (b[2] - b[0]) * (b[3] - b[1])
+    big = max(area(b) for _, b in cs)
+    frame = [b for _, b in cs if area(b) > big * .8]
+    x0, y0, x1, y1 = min(frame, key=area)
+    d = " ".join(p for p, b in cs if area(b) <= big * .8)
+    BODY[d] = [(p, b) for p, b in cs if area(b) <= big * .8]
+    return d, (x0, y1), (x1 - x0, y1 - y0)
+BODY = {}
 
-# 赤くする所（枠の内側を 0〜1 とした場所。y は下向き）。見本の写真の色: 字と輪と竹は黒、萬・中・赤の輪と竹は赤
+# 赤くする所（枠の内側を 0〜1。y は下向き）
 def red_regions(code):
     s, n = code[0], int(code[1]) if code[1].isdigit() else 0
     if code.endswith("r") or code == "z7": return [("rect", 0, 0, 1, 1)]
@@ -46,36 +65,210 @@ def red_regions(code):
                 9: [("rect", .37, 0, .63, 1)]}.get(n, [])
     return []
 
-def svg_for(code, mask=False):
-    cs = contours(KEY[code])
-    area = lambda b: (b[2] - b[0]) * (b[3] - b[1])
-    cs.sort(key=lambda c: -area(c[1]))
-    outer = cs[0][1]; frame = [c for c in cs if area(c[1]) > area(outer) * .8]
-    x0, y0, x1, y1 = min((c[1] for c in frame), key=area)               # 枠の内側
-    body = " ".join(d for d, b in cs if area(b) <= area(outer) * .8)
-    w, h = x1 - x0, y1 - y0
-    vw, vh = 100, 135; m = 5                                             # 表の面（26×35mm）に余白をとって入れる
-    sc = min((vw - 2 * m) / w, (vh - 2 * m) / h)
-    bx, by = (vw - w * sc) / 2, (vh - h * sc) / 2; bw, bh = w * sc, h * sc
-    g = f'transform="translate({bx - x0 * sc:.3f} {by + y1 * sc:.3f}) scale({sc:.5f} {-sc:.5f})"'
-    clip = ""
-    for r in red_regions(code):
-        if r[0] == "rect": clip += f'<rect x="{bx + r[1] * bw:.2f}" y="{by + r[2] * bh:.2f}" width="{(r[3] - r[1]) * bw:.2f}" height="{(r[4] - r[2]) * bh:.2f}"/>'
-        else: clip += f'<circle cx="{bx + r[1] * bw:.2f}" cy="{by + r[2] * bh:.2f}" r="{r[3] * bw:.2f}"/>'
-    col = "#000" if mask else INK
-    out = f'<path {g} d="{body}" fill="{col}"/>'
-    if clip and not mask: out += f'<clipPath id="r">{clip}</clipPath><g clip-path="url(#r)"><path {g} d="{body}" fill="{RED}"/></g>'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vw} {vh}" width="600" height="810" style="display:block;background:{"#fff" if mask else BG}">{out}</svg>')
+def shapes(regs, w, h, fill):
+    o = ""
+    for r in regs:
+        if r[0] == "rect": o += f'<rect x="{r[1]*w:.2f}" y="{r[2]*h:.2f}" width="{(r[3]-r[1])*w:.2f}" height="{(r[4]-r[2])*h:.2f}" fill="{fill}"/>'
+        else: o += f'<circle cx="{r[1]*w:.2f}" cy="{r[2]*h:.2f}" r="{r[3]*w:.2f}" fill="{fill}"/>'
+    return o
 
-codes = sys.argv[3:] or [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)] + ["m5r", "p5r", "s5r"]
+def groups(code):
+    """別々に大きさを合わせるまとまり: ink（黒）と red（赤）。輪の中に赤がある牌・1色の牌は1つ"""
+    regs = red_regions(code)
+    # 筒子・索子は、フォントの並び（輪と輪・竹と竹の間隔）をそのまま使い、全体だけを合わせる（黒と赤を別々に合わせると間隔がそろわなかった）
+    if code[0] == "m": return [("ink", "ink"), ("red", "red")]           # 萬子は赤5も、数字と萬に分けてほかの萬子とそろえる
+    if not regs or code.endswith("r"): return [("all", None)]
+    return [("ink", "ink"), ("red", "red")]
+
+def layer(d, org, size, code, part, col_ink, col_red, mid):
+    """1つのまとまりを、枠の内側の座標で描く（mask で黒の所・赤の所だけにする）"""
+    (ox, oy), (w, h) = org, size
+    path = f'<path transform="translate({-ox:.2f} {oy:.2f}) scale(1 -1)" d="{d}"/>'
+    regs = red_regions(code)
+    if code[0] == "m" and part in ("ink", "red"):
+        # 萬子は、輪郭ごとに数字と萬を分ける（線で切ると、萬の上の先が黒い点になった）
+        sel = [p_ for p_, b in BODY[d] if ((oy - (b[1] + b[3]) / 2) / h > .44) == (part == "red")]
+        return f'<g fill="{col_red if (part == "red" or code.endswith("r")) else col_ink}"><path transform="translate({-ox:.2f} {oy:.2f}) scale(1 -1)" d="{" ".join(sel)}"/></g>'
+    if part == "all":
+        body = f'<g fill="{col_ink}">{path}</g>'
+        if regs: body += f'<mask id="mr{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes(regs, w, h, "#fff")}</mask><g fill="{col_red}" mask="url(#mr{mid})">{path}</g>'
+        return body
+    if part == "red":
+        return f'<mask id="mr{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes(regs, w, h, "#fff")}</mask><g fill="{col_red}" mask="url(#mr{mid})">{path}</g>'
+    return f'<mask id="mi{mid}"><rect width="{w}" height="{h}" fill="#fff"/>{shapes(regs, w, h, "#000")}</mask><g fill="{col_ink}" mask="url(#mi{mid})">{path}</g>'
+
+def png(pg, svg):
+    pg.set_content(f'<body style="margin:0">{svg}</body>'); return Image.open(io.BytesIO(pg.locator("svg").screenshot()))
+
+def bbox_of(img, test):
+    a = np.array(img.convert("RGB")).astype(int); m = test(a)
+    ys, xs = np.where(m)
+    if not len(xs): return None
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+REDP = lambda a: (a[:, :, 0] > 70) & (a[:, :, 0] - np.maximum(a[:, :, 1], a[:, :, 2]) > 35)   # 小さい絵の赤は暗くにじんでいる
+DARK = lambda a: ~REDP(a) & (a.max(2) < 140)
+ANY = lambda a: a.min(2) < 170
+
+def ref_boxes(code):
+    """小さい牌の絵で、黒・赤・全体の絵の場所（表の面の座標 0〜VW, 0〜VH）"""
+    im = Image.open(os.path.join(REF, ref_name(code) + ".png")).convert("RGB")
+    a = np.array(im)[1:39, 1:29]                     # 縁を除いた表の面（28×38）
+    fx, fy = VW / a.shape[1], VH / a.shape[0]
+    # 黒と赤は、色ではなく場所で分ける（小さい絵の赤は暗くにじみ、萬の縁が黒に数えられて数字が大きくなりすぎた）
+    H_, W_ = a.shape[:2]; yy, xx = np.mgrid[0:H_, 0:W_]; u, v = (xx + .5) / W_, (yy + .5) / H_
+    inr = np.zeros((H_, W_), bool)
+    for r in ([("rect", 0, .44, 1, 1)] if code[0] == "m" else red_regions(code)):
+        inr |= ((u >= r[1]) & (u <= r[3]) & (v >= r[2]) & (v <= r[4])) if r[0] == "rect" else (((u - r[1]) ** 2 + ((v - r[2]) * H_ / W_) ** 2) <= r[3] ** 2)
+    anyp = ANY(a); out = {}
+    for k, m in (("ink", anyp & ~inr), ("red", anyp & inr), ("all", anyp)):
+        ys, xs = np.where(m)
+        if len(xs) > 3: out[k] = (xs.min() * fx, ys.min() * fy, (xs.max() + 1) * fx, (ys.max() + 1) * fy)
+    return out
+
+RATIO = {"p": 1.08, "m": 1.3, "s": 1.35, "z": 1.2}       # 縦横の倍率の差の上限（輪はほぼ同じ倍率）
+
+# 本物の牌は角が丸いので、絵は思ったより内側に彫られている（2026-12-04 ユーザーの指摘）。絵全体を真ん中へ寄せる倍率
+INSET = (.84, .86)
+def finish(pg, code, body, mask):
+    """絵のまとまりを表の面の真ん中に置き、内側へ寄せる。筒子・索子・萬子は絵の外形の真ん中、字牌は字の重心（墨の多い所）を真ん中にする"""
+    im = png(pg, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="{VW*6}" height="{VH*6}" style="display:block;background:#fff">{body.replace(INK, "#000").replace(RED, "#000")}</svg>')
+    a = np.array(im.convert("L")) < 128; ys, xs = np.where(a)
+    if code[0] == "z": ax, ay = xs.mean() / 6, ys.mean() / 6
+    elif code[0] == "m": ax, ay = VW / 2, VH / 2                       # 萬子は even_out でそろえた場所のまま
+    else: ax, ay = (xs.min() + xs.max() + 1) / 12, (ys.min() + ys.max() + 1) / 12
+    cx, cy = VW / 2, VH / 2
+    g = f'<g transform="translate({cx} {cy}) scale({INSET[0]} {INSET[1]}) translate({-ax:.3f} {-ay:.3f})">{body}</g>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="600" height="810" style="display:block;background:{"#fff" if mask else BG}">{g}</svg>'
+
+# 筒子の並び（表の面の真ん中が 0・面の幅100×高さ135 の座標）。本物の牌は輪が大きく、輪と輪の間がせまい（2026-12-04 ユーザーの指摘
+#   「筒子の丸の半径と距離感があってない。近づけるか径を大きくして、満な感じに」）。輪の絵は二筒の輪1つを はんこ にして置く
+PIN_LAYOUT = {   # 半径, [(x, y, 赤)]。小さい牌の絵（u_real_mdl）に、輪の半径・縦横の間隔を重なりがいちばん大きくなるよう合わせた値（2026-12-04）
+    2: (33.5, [(0.0, -39.1, 0), (0.0, 39.1, 0)]),
+    3: (24.0, [(-29.0, -46.7, 0), (0.0, 0.0, 1), (29.0, 46.7, 0)]),
+    4: (25.5, [(-27.8, -47.0, 0), (27.8, -47.0, 0), (-27.8, 47.0, 0), (27.8, 47.0, 0)]),
+    5: (24.7, [(-26.9, -46.4, 0), (26.9, -46.4, 0), (0.0, 0.0, 1), (-26.9, 46.4, 0), (26.9, 46.4, 0)]),
+    6: (21.8, [(-20.8, -48.8, 0), (20.8, -48.8, 0), (-20.8, 3.7, 1), (20.8, 3.7, 1), (-20.8, 50.0, 1), (20.8, 50.0, 1)]),
+    7: (17.5, [(-33.0, -50.0, 0), (0.0, -39.0, 0), (33.0, -28.0, 0), (-18.0, 8.0, 1), (18.0, 8.0, 1), (-18.0, 45.0, 1), (18.0, 45.0, 1)]),  # 輪が重ならない大きさ（ななめの3つは くっつく所まで）
+    8: (16.6, [(x, y, 0) for y in (-49.8, -16.6, 16.6, 49.8) for x in (-19.0, 19.0)]),
+    9: (18.0, [(x, y, 1 if y == 0 else 0) for y in (-46.0, 0.0, 46.0) for x in (-36.0, 0.0, 36.0)]),
+}
+_stamp = None
+def pin_stamp():
+    """二筒の上の輪の形（半径1・中心0の座標にした path）"""
+    global _stamp
+    if _stamp: return _stamp
+    rp = RecordingPen(); gs[cmap[ord(KEY["p2"])]].draw(rp)
+    cs, cur = [], []
+    for op, a_ in rp.value:
+        cur.append((op, a_))
+        if op in ("closePath", "endPath"):
+            sp = SVGPathPen(gs); bp = BoundsPen(gs)
+            for o, aa in cur: getattr(sp, o)(*aa); getattr(bp, o)(*aa)
+            if bp.bounds: cs.append((sp.getCommands(), bp.bounds))
+            cur = []
+    area = lambda b: (b[2] - b[0]) * (b[3] - b[1]); big = max(area(b) for _, b in cs)
+    body = [(p_, b) for p_, b in cs if area(b) <= big * .8]
+    ymid = (min(b[1] for _, b in body) + max(b[3] for _, b in body)) / 2
+    top = [(p_, b) for p_, b in body if (b[1] + b[3]) / 2 > ymid]
+    x0 = min(b[0] for _, b in top); x1 = max(b[2] for _, b in top); y0 = min(b[1] for _, b in top); y1 = max(b[3] for _, b in top)
+    cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, max(x1 - x0, y1 - y0) / 2
+    _stamp = (" ".join(p_ for p_, _ in top), cx, cy, r); return _stamp
+
+def pins_body(code, mask):
+    n = int(code[1]); allred = code.endswith("r")
+    d, cx, cy, r0 = pin_stamp(); rr, L = PIN_LAYOUT[n]; k = rr / r0
+    out = ""
+    for x, y, red in L:
+        col = "#000" if mask else (RED if (red or allred) else INK)
+        out += f'<path transform="translate({VW/2 + x:.2f} {VH/2 + y:.2f}) scale({k:.5f} {-k:.5f}) translate({-cx:.2f} {-cy:.2f})" d="{d}" fill="{col}"/>'
+    return out
+
+def fit(sb, tb, code):
+    sx0, sy0, sx1, sy1 = sb
+    kx, ky = (tb[2] - tb[0]) / (sx1 - sx0), (tb[3] - tb[1]) / (sy1 - sy0)
+    k = (kx * ky) ** .5; r = RATIO[code[0]] ** .5
+    return [min(max(kx, k / r), k * r), min(max(ky, k / r), k * r), (tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2]
+
+def plan(pg, code):
+    """絵の置き方: [(まとまり, 元の外形, x倍率, y倍率, 置く中心x, 置く中心y)]"""
+    d, org, (w, h) = glyph(KEY[code]); S = 600 / w
+    refb = ref_boxes(code) if REF else {}
+    def src(part):
+        im = png(pg, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w*S:.0f}" height="{h*S:.0f}" style="display:block;background:#fff">{layer(d, org, (w, h), code, part, "#000", "#000", "m")}</svg>')
+        b = bbox_of(im, lambda a: a.min(2) < 128); return tuple(v / S for v in b) if b else None
+    parts = [p_ for p_, _ in groups(code)]
+    if any(refb.get(p_) is None for p_ in parts): parts = ["all"]      # 見本でその色が見つからない時は、全体を1つで合わせる
+    items = []
+    for p_ in parts:
+        sb = src(p_)
+        if sb: items.append([p_, sb] + fit(sb, refb.get(p_) or (5, 5, VW - 5, VH - 5), code))
+    return d, org, (w, h), items
+
+def even_out(plans):
+    """同じ種類の牌どうしで、大きさと場所をそろえる（2026-12-04 ユーザーの指摘「同じカテゴリーの牌と比べて違和感がないか」）
+    萬子: 萬は9枚とも同じ大きさ・同じ場所。数字は同じ倍率で、上の段の同じ高さ。字牌・索子: 同じ倍率（場所は finish で真ん中）"""
+    med = lambda v: float(np.median(v))
+    cats = {"m": [c for c in plans if c[0] == "m"], "z": [c for c in plans if c[0] == "z"],
+            "s": [c for c in plans if c[0] == "s" and c[:2] != "s1"]}
+    for cat, cs in cats.items():
+        if not cs: continue
+        byp = {}
+        for c in cs:
+            for it in plans[c][3]: byp.setdefault(it[0], []).append(it)
+        for p_, its in byp.items():
+            kx, ky = med([i[2] for i in its]), med([i[3] for i in its])
+            if cat == "m":
+                k = (kx * ky) ** .5 if p_ == "ink" else None
+                cx, cy = VW / 2, med([i[5] for i in its])
+                for i in its:
+                    i[2], i[3] = (k, k) if k else (kx, ky)
+                    i[4], i[5] = cx, cy
+            else:
+                for i in its: i[2], i[3] = kx, ky
+
+PLANS = {}
+def compose(pg, code, mask=False):
+    if code[0] == "p" and code[:2] != "p1": return finish(pg, code, pins_body(code, mask), mask)
+    if code == "z5": return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="600" height="810" style="display:block;background:{"#fff" if mask else BG}"></svg>'
+    d, org, (w, h), items = PLANS.get(code) or plan(pg, code)
+    ci, cr = ("#000", "#000") if mask else (INK, RED)
+    body = ""
+    for gi, (part, sb, kx, ky, tcx, tcy) in enumerate(items):
+        scx, scy = (sb[0] + sb[2]) / 2, (sb[1] + sb[3]) / 2
+        body += f'<g transform="translate({tcx - scx*kx:.3f} {tcy - scy*ky:.3f}) scale({kx:.5f} {ky:.5f})">{layer(d, org, (w, h), code, part, ci, cr, f"g{gi}")}</g>'
+    return finish(pg, code, body, mask)
+
+codes = args[2:] or [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)] + ["m5r", "p5r", "s5r"]
+
+def hexrgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)])
+
+def paint(img, code):
+    """色の絵を仕上げる。筒子は 外の輪＝黒・中＝灰色（赤の筒子は中が暗い赤）。本物の牌の写真と同じ（2026-12-04）"""
+    a = np.array(img.convert("RGB")).astype(int)
+    if code[0] != "p" or code == "p1": return img
+    from scipy import ndimage
+    ink = a.min(2) < 200
+    redp = (a[:, :, 0] - a[:, :, 1]) > 60
+    sil = ndimage.binary_fill_holes(ink)
+    dist = ndimage.distance_transform_edt(sil)
+    rad = np.percentile(dist[sil], 99.5)                     # 輪の半径のめやす
+    ring = dist < rad * .2
+    out = a.copy()
+    inner = ink & ~ring
+    out[inner & ~redp] = hexrgb(GRAY); out[inner & redp] = hexrgb(RED)
+    out[ink & ring] = hexrgb(INK)
+    return Image.fromarray(out.astype(np.uint8))
+
 with sync_playwright() as p:
-    br = p.chromium.launch(); pg = br.new_page(viewport={"width": 800, "height": 1000})
+    br = p.chromium.launch(); pg = br.new_page(viewport={"width": 1400, "height": 1400})
+    allc = [f"{s_}{n}" for s_ in "ms" for n in range(1, 10)] + [f"z{n}" for n in (1, 2, 3, 4, 6, 7)] + ["m5r", "s5r"]
+    for c in allc: PLANS[c] = plan(pg, c)             # そろえるため、同じ種類の全部の牌を先に測る
+    even_out(PLANS)
     for c in codes:
         for kind, mask in (("", False), ("_h", True)):
-            if c == "z5":
-                svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 135" width="600" height="810" style="display:block;background:{"#fff" if mask else BG}"></svg>'
-            else:
-                svg = svg_for(c, mask)
-            pg.set_content(svg); pg.locator("svg").screenshot(path=os.path.join(OUT, c + kind + ".png"))
+            im = png(pg, compose(pg, c, mask))
+            if not mask: im = paint(im, c)
+            im.save(os.path.join(OUT, c + kind + ".png"))
     br.close()
 print("ok", len(codes))
