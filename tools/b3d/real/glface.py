@@ -133,6 +133,7 @@ INSET = (.84, .86)                       # 本物の写真では、絵は表の�
 Z_DOWN = 1.5
 FACE_MM = (24.6, 33.2)   # この絵を貼る広さ（real3d.py の DW, DL と同じにする）
 PIN_H_MM, PIN_W_MAX = 29.0, 21.6   # 萬子と大きさをそろえるため少し縮めた（2026-12-04 ユーザーの指摘）
+SOU_GRN = "#14382A"   # 索子の竹の色（本物の写真: 黒に近い深い緑）
 SOU_H_MM, SOU_W_MAX = 30.0, 22.0   # 索子の絵の高さ・幅の上限（mm。本物の写真で、竹は筒子とほぼ同じ高さまで並ぶ）   # 筒子の絵の高さ・幅の上限（mm。本物の写真）
 STROKE = 9          # 字の縁取りの太さ（フォントの単位。枠の幅は約520）
 Z_SCALE = 1.07      # 字牌の字を少し大きく（本物の写真）
@@ -206,7 +207,7 @@ PIN_SLOTS = [(90 + 72 * k, .46, .42, .22) for k in range(5)]   # 正五角形の
 def pin_circle(X, Y, R, red, mask):
     """輪1つの中（外の黒い輪は pins_body が先に全部描く）: 細い明るい輪 → 暗い地 → 輪に沿って曲がった5つの穴（正五角形の並び）→ 真ん中の明るい小さな輪と暗い点"""
     K = "#000"
-    if mask: dark = lite = K
+    if mask: dark, lite = K, "#fff"                         # 明るい所は彫らない（出っ張って見える。本物の写真）
     else: dark, lite = (PIN_RED_D, PIN_RED_L) if red else (PIN_GRAY_D, PIN_GRAY_L)
     o = f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.77:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.05:.2f}"/>'
     o += f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{R*.745:.2f}" fill="{dark}"/>'
@@ -225,7 +226,7 @@ PIN_ARC_R, PIN_ARC_T, PIN_ARC_SPAN = .47, .21, 24     # 穴は短い（2026-12-0
 def pin1_body(mask):
     """一筒（ユーザーが撮った写真からなぞった）: 外の黒い輪 → 黒い帯の中に明るい鉤形の模様 → 細い明るい輪 → ピンクの花びらの円 → 真ん中の暗い赤の車輪"""
     K = "#000"
-    ink, lite, pink, dred = (K, K, K, K) if mask else (INK, PIN_GRAY_L, PIN_RED_L, PIN_RED_D)
+    ink, lite, pink, dred = (K, "#fff", K, K) if mask else (INK, PIN_GRAY_L, PIN_RED_L, PIN_RED_D)
     X, Y, R = VW / 2, VH / 2, 10.0 * U
     o = f'<circle cx="{X}" cy="{Y}" r="{R:.2f}" fill="{ink}"/>'
     o += f'<circle cx="{X}" cy="{Y}" r="{R*.9:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.025:.2f}"/>'
@@ -329,7 +330,7 @@ def stick(cx, cy, L, ang, col, mask, n8=False):
            + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(-hl):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>'
            + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(hl-cap):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>'
            + f'<rect x="{u(-hw*.86):.2f}" y="{u(-node/2):.2f}" width="{u(W*.86):.2f}" height="{u(node):.2f}" rx="{u(node*.45):.2f}"/>')
-    t = W * .13                                            # 白い筋の太さ
+    t = W * .085                                           # 白い筋の太さ（白は少なめ。本物の写真）
     holes = ""
     for sg in (-1, 1):                                     # 上半分・下半分の縦の白い筋（上下同じ形）
         a_, b_ = node / 2 + L * .05, hl - cap * .55
@@ -342,7 +343,7 @@ def stick(cx, cy, L, ang, col, mask, n8=False):
 
 def sou_body(code, mask):
     n = int(code[1]); allred = code.endswith("r")
-    return "".join(stick(x, y, L, a, RED if (r or allred) else INK, mask, n == 8) for x, y, L, a, r in SOU_LAYOUT[n])
+    return "".join(stick(x, y, L, a, RED if (r or allred) else SOU_GRN, mask, n == 8) for x, y, L, a, r in SOU_LAYOUT[n])
 
 def compose(pg, code, mask=False):
     if code[0] == "s" and code[:2] != "s1": return finish(pg, code, sou_body(code, mask), mask)
