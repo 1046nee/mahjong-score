@@ -6,7 +6,7 @@
   こっちの方が近い。細かさに加えて、各デザインのサイズ感や位置関係を反映」）。黒い所と赤い所を別々に測って合わせる
   （萬子の数字と萬・六筒の上と下など）。輪や字がゆがまないよう、縦横の倍率の差はスートごとに上限を決める
 ・フォントは1色なので、牌の枠を取りのぞき、赤い所を場所で切り出して色をつける"""
-import os, sys, io
+import os, sys, io, re
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -130,12 +130,14 @@ RATIO = {"p": 1.08, "m": 1.3, "s": 1.35, "z": 1.2}       # 縦横の倍率の差
 
 # 本物の牌は角が丸いので、絵は思ったより内側に彫られている（2026-12-04 ユーザーの指摘）。絵全体を真ん中へ寄せる倍率
 INSET = (.84, .86)                       # 本物の写真では、絵は表の面に広がっている（一度 .79・.81 まで縮めて戻した。2026-12-04）
-Z_DOWN = 3.5
+Z_DOWN = 1.5
+STROKE = 9          # 字の縁取りの太さ（フォントの単位。枠の幅は約520）
+Z_SCALE = 1.07      # 字牌の字を少し大きく（本物の写真）
 def finish(pg, code, body, mask):
     """絵のまとまりを表の面の真ん中に置き、内側へ寄せる。筒子・索子・萬子は絵の外形の真ん中、字牌は字の重心（墨の多い所）を真ん中にする"""
     im = png(pg, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="{VW*6}" height="{VH*6}" style="display:block;background:#fff">{body.replace(INK, "#000").replace(RED, "#000")}</svg>')
     a = np.array(im.convert("L")) < 128; ys, xs = np.where(a)
-    if code[0] == "z": ax, ay = xs.mean() / 6, ys.mean() / 6 - Z_DOWN / INSET[1]   # 重心を真ん中にすると上に寄って見えたので、少し下げる
+    if code[0] == "z": ax, ay = xs.mean() / 6, (ys.min() + ys.max() + 1) / 12 - Z_DOWN / INSET[1]   # 横は字の重心、縦は外形の真ん中から少し下げる（重心だと 中 の長い縦線で下がりすぎた）
     elif code[0] == "m": ax, ay = VW / 2, VH / 2                       # 萬子は even_out でそろえた場所のまま
     else: ax, ay = (xs.min() + xs.max() + 1) / 12, (ys.min() + ys.max() + 1) / 12
     cx, cy = VW / 2, VH / 2
@@ -236,7 +238,8 @@ def even_out(plans):
                     i[2], i[3] = (k, k) if k else (kx, ky)
                     i[4], i[5] = cx, cy
             else:
-                for i in its: i[2], i[3] = kx, ky
+                f_ = Z_SCALE if cat == "z" else 1.0
+                for i in its: i[2], i[3] = kx * f_, ky * f_
 
 PLANS = {}
 def compose(pg, code, mask=False):
@@ -247,7 +250,10 @@ def compose(pg, code, mask=False):
     body = ""
     for gi, (part, sb, kx, ky, tcx, tcy) in enumerate(items):
         scx, scy = (sb[0] + sb[2]) / 2, (sb[1] + sb[3]) / 2
-        body += f'<g transform="translate({tcx - scx*kx:.3f} {tcy - scy*ky:.3f}) scale({kx:.5f} {ky:.5f})">{layer(d, org, (w, h), code, part, ci, cr, f"g{gi}")}</g>'
+        lay = layer(d, org, (w, h), code, part, ci, cr, f"g{gi}")
+        if code[0] in "mz":                                # 本物の牌の字は線が太い（2026-12-04 写真）。同じ色の縁取りで太くする
+            lay = re.sub(r'<g fill="(#[0-9A-Fa-f]+)"', lambda m_: f'<g fill="{m_.group(1)}" stroke="{m_.group(1)}" stroke-width="{STROKE}" stroke-linejoin="round"', lay)
+        body += f'<g transform="translate({tcx - scx*kx:.3f} {tcy - scy*ky:.3f}) scale({kx:.5f} {ky:.5f})">{lay}</g>'
     return finish(pg, code, body, mask)
 
 codes = args[2:] or [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)] + ["m5r", "p5r", "s5r"]

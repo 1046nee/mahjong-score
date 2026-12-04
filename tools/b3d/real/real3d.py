@@ -32,7 +32,7 @@ def pmat(name, col, rough=.4, metal=0.0, coat=0.0, sss=0.0, spec=.5):
 # ---------------- 牌 ----------------
 TW, TL, TT = .026, .035, .021          # 幅・高さ・厚み（m）。本物の大きさ
 BACK_RATIO = .42                        # 背の色の層の厚み（本物は 1/3 ほど）
-R = .0013                               # 辺と角の丸み（本物の写真では思ったより小さい。2026-12-04 ユーザーの指摘）
+R = .0026                               # 辺と角の丸み。角が取れて柔らかく見える大きさ（2026-12-04 ユーザーの指摘「もう少し丸みを帯びて柔らかい」「角が取れている感じ」）
 BACKS = {"yellow": "#F2B700", "blue": "#3A5BC7", "orange": "#F28300", "navy": "#2A5DB5", "green": "#177083"}
 BACK_COL = BACKS.get(arg("--back", "blue"), arg("--back", "blue"))
 DEPTH = .00028                          # 彫りの深さ
@@ -98,7 +98,7 @@ def body_mesh(col):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1)
     for v in bm.verts: v.co = Vector((v.co.x * TW, v.co.y * TL, (v.co.z + .5) * TT))
-    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=R, offset_type="OFFSET", segments=8, profile=.5, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=R, offset_type="OFFSET", segments=12, profile=.5, affect="EDGES", clamp_overlap=True)
     bmesh.ops.bevel(bm, geom=bm.verts[:], offset=0, segments=1, affect="VERTICES") if False else None
     # 背の色の層との境目に辺を入れる
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, zb), plane_no=(0, 0, 1))
