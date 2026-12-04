@@ -61,7 +61,7 @@ def red_regions(code):
         return {1: [("circle", .5, .5, .2)], 3: [("circle", .5, .5, .17)], 5: [("circle", .5, .5, .17)],
                 6: [("rect", 0, .36, 1, 1)], 7: [("rect", 0, .49, 1, 1)], 9: [("rect", 0, .36, 1, .64)]}.get(n, [])
     if s == "s":
-        return {1: [("rect", 0, .86, 1, 1)], 5: [("rect", .37, .3, .63, .7)], 7: [("rect", 0, 0, 1, .3)],
+        return {1: [("rect", 0, .86, 1, 1)], 5: [("rect", .37, .24, .63, .76)], 7: [("rect", 0, 0, 1, .3)],
                 9: [("rect", .37, 0, .63, 1)]}.get(n, [])
     return []
 
@@ -129,7 +129,7 @@ def ref_boxes(code):
 RATIO = {"p": 1.08, "m": 1.3, "s": 1.35, "z": 1.2}       # 縦横の倍率の差の上限（輪はほぼ同じ倍率）
 
 # 本物の牌は角が丸いので、絵は思ったより内側に彫られている（2026-12-04 ユーザーの指摘）。絵全体を真ん中へ寄せる倍率
-INSET = (.84, .86)
+INSET = (.79, .81)                       # 2026-12-04 ユーザーの指摘で もう一段縮めた（.84・.86 → .79・.81）
 def finish(pg, code, body, mask):
     """絵のまとまりを表の面の真ん中に置き、内側へ寄せる。筒子・索子・萬子は絵の外形の真ん中、字牌は字の重心（墨の多い所）を真ん中にする"""
     im = png(pg, f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" width="{VW*6}" height="{VH*6}" style="display:block;background:#fff">{body.replace(INK, "#000").replace(RED, "#000")}</svg>')
