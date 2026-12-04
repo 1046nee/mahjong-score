@@ -320,36 +320,42 @@ SOU_LAYOUT = {   # [(x, y, 長さ, 傾き°, 赤)]（mm・表の面の真ん中�
     8: [(x, y, 12.9, 0, 0) for y in (-7.7, 7.7) for x in (-6.9, 6.9)] + [(-2.7, -7.7, 9.4, 28, 0), (2.7, -7.7, 9.4, -28, 0), (-2.7, 7.7, 9.4, -28, 0), (2.7, 7.7, 9.4, 28, 0)],   # 上は内側の2本が山（|/\\|）・下は谷（|\\/|）
     9: [(x, y, 8.4, 0, 1 if x == 0 else 0) for y in (-9.85, 0.0, 9.85) for x in (-6.0, 0, 6.0)],
 }
-def stick(cx, cy, L, ang, col, mask, n8=False):
-    """竹1本（mm）。cx, cy は中心、L は長さ"""
+def stick(cx, cy, L, ang, col, mask, n8=False, marks=None):
+    """竹1本（mm）。cx, cy は中心、L は長さ。ユーザーの写真（28mm牌）からなぞった形（2026-12-04）:
+    左右対称だが上下は違う（下の端が広く張り出し、上の端は小さめ）。真ん中の節は丸くふくらみ、
+    つなぎ目の白い印は短い（長い竹は2本・短い竹は1本）。上下に縦長の細い白い溝"""
     W = (5.3 if L > 11 else 4.3) * (.85 if n8 else 1)       # 太さ（写真: 長い竹 5.3mm・短い竹 4.3mm）。八索は少し細く
+    if marks is None: marks = 2 if L > 11 else 1
     ink = "#000" if mask else col; hole = "#fff" if mask else BG
     u = lambda v: v * U
-    hw, hl = W / 2, L / 2; cap = L * .17; node = L * .13; neck = W * .7
-    lr = W * .27                                           # 両端の頭の左右のふくらみ（骨の端の形・上下同じ）
-    # 胴の外形: 長さに沿った半幅を、首の細さ＋節のふくらみ＋縁の波打ちで決め、なめらかな線でつなぐ（本物の写真）
-    def half(yv):
-        z = abs(yv) / hl                                   # 0＝節・1＝端
-        w_ = W * .33                                                        # 首
-        w_ += W * .17 * math.exp(-((z - .08) / .15) ** 2)                   # 節のふくらみ（なめらかな丸み）
-        w_ += W * .06 * math.exp(-((z - .55) / .1) ** 2)                    # 節と頭のあいだの小さな波
-        w_ -= W * .04 * math.exp(-((z - .33) / .07) ** 2) + W * .04 * math.exp(-((z - .78) / .07) ** 2)   # くびれ
+    hl = L / 2
+    lt, lb = W * .22, W * .27                                # 上の端・下の端の左右のふくらみ（下が大きい）
+    wt, wb = W * .84, W * 1.0                                # 上の端・下の端の幅
+    def half(yv):                                            # yv: 上が負
+        z = abs(yv) / hl
+        w_ = W * .32                                         # 首
+        w_ += W * .19 * math.exp(-(z / .2) ** 2)             # 節のふくらみ（端と同じくらいの幅まで丸く）
+        w_ -= W * .035 * math.exp(-((z - .42) / .1) ** 2)    # くびれ（縁の波）
+        if yv > 0: w_ += W * .05 * max(0, z - .55) / .45     # 下へ行くほど少し太く
         return w_
-    ys_ = [-hl + lr * .6 + (L - lr * 1.2) * k_ / 60 for k_ in range(61)]
+    top0, bot0 = -hl + lt * 1.2, hl - lb * 1.2
+    ys_ = [top0 + (bot0 - top0) * k_ / 80 for k_ in range(81)]
     pts = [(half(y_), y_) for y_ in ys_]
     d_ = "M" + " L".join(f"{u(x_):.2f} {u(y_):.2f}" for x_, y_ in pts) + " L" + " L".join(f"{u(-x_):.2f} {u(y_):.2f}" for x_, y_ in reversed(pts)) + " Z"
-    sil = (f'<path d="{d_}"/>'
-           + "".join(f'<circle cx="{u(sx_*(hw-lr)):.2f}" cy="{u(sy_*(hl-lr)):.2f}" r="{u(lr):.2f}"/>' for sx_ in (-1, 1) for sy_ in (-1, 1))
-           + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(-hl):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>'
-           + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(hl-cap):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>')
-    t = W * .06                                            # 節の白い横線の太さ（白は少なめ。本物の写真）
-    holes = ""
-    for sg in (-1, 1):                                     # 上半分・下半分に、縦に長い白い溝（本物の写真: 竹は太い縁取りで、中は白い）
-        a_, b_ = node / 2 + L * .03, hl - cap * .3
-        rw = W * .14                                       # 白い溝は細く（写真: 緑の方が多い。2026-12-04 ユーザーの指摘）
-        holes += f'<rect x="{u(-rw/2):.2f}" y="{u(min(sg*a_, sg*b_)):.2f}" width="{u(rw):.2f}" height="{u(b_-a_):.2f}" rx="{u(rw/2):.2f}"/>'
-    holes += (f'<rect x="{u(-W*.24):.2f}" y="{u(-node*.24 - t*.35):.2f}" width="{u(W*.48):.2f}" height="{u(t*.7):.2f}" rx="{u(t*.35):.2f}"/>'
-              f'<rect x="{u(-W*.24):.2f}" y="{u(node*.24 - t*.35):.2f}" width="{u(W*.48):.2f}" height="{u(t*.7):.2f}" rx="{u(t*.35):.2f}"/>')
+    sil = f'<path d="{d_}"/>'
+    for (yc, lr, wd, sg) in ((-hl + lt, lt, wt, -1), (hl - lb, lb, wb, 1)):
+        sil += "".join(f'<circle cx="{u(sx_*(wd/2-lr)):.2f}" cy="{u(yc):.2f}" r="{u(lr):.2f}"/>' for sx_ in (-1, 1))
+        sil += f'<rect x="{u(-wd/2+lr):.2f}" y="{u(yc-lr):.2f}" width="{u(wd-2*lr):.2f}" height="{u(lr*2):.2f}"/>'
+    rw = W * .17                                             # 白い溝（細い）
+    node = W * .55                                           # 節の高さ（つなぎ目は短い）
+    holes = f'<rect x="{u(-rw/2):.2f}" y="{u(-hl + lt*1.0):.2f}" width="{u(rw):.2f}" height="{u(hl - lt*1.0 - node/2):.2f}" rx="{u(rw/2):.2f}"/>'
+    holes += f'<rect x="{u(-rw/2):.2f}" y="{u(node/2):.2f}" width="{u(rw):.2f}" height="{u(hl - lb*1.15 - node/2):.2f}" rx="{u(rw/2):.2f}"/>'
+    mw, mt = W * .26, W * .085                               # つなぎ目の白い印（短い横線）
+    if marks == 2:
+        for yy in (-node * .2, node * .2):
+            holes += f'<rect x="{u(-mw/2):.2f}" y="{u(yy - mt/2):.2f}" width="{u(mw):.2f}" height="{u(mt):.2f}" rx="{u(mt/2):.2f}"/>'
+    else:
+        holes += f'<rect x="{u(-mw/2):.2f}" y="{u(-mt/2):.2f}" width="{u(mw):.2f}" height="{u(mt):.2f}" rx="{u(mt/2):.2f}"/>'
     return (f'<g transform="translate({VW/2 + u(cx):.2f} {VH/2 + u(cy):.2f}) rotate({ang})">'
             f'<g fill="{ink}">{sil}</g><g fill="{hole}">{holes}</g></g>')
 
