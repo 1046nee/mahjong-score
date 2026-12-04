@@ -153,6 +153,7 @@ PIN_LAYOUT = {   # 半径, [(x, y, 赤)]。小さい牌の絵（u_real_mdl）に
     8: (16.6, [(x, y, 0) for y in (-49.8, -16.6, 16.6, 49.8) for x in (-19.0, 19.0)]),
     9: (18.0, [(x, y, 1 if y == 0 else 0) for y in (-46.0, 0.0, 46.0) for x in (-36.0, 0.0, 36.0)]),
 }
+PIN_R = .84      # 輪の場所はそのまま、半径だけ小さくして輪と輪のあいだにすき間を作る（2026-12-04 ユーザーが見せた画面のイメージ）
 _stamp = None
 def pin_stamp():
     """二筒の上の輪の形（半径1・中心0の座標にした path）"""
@@ -177,7 +178,7 @@ def pin_stamp():
 
 def pins_body(code, mask):
     n = int(code[1]); allred = code.endswith("r")
-    d, cx, cy, r0 = pin_stamp(); rr, L = PIN_LAYOUT[n]; k = rr / r0
+    d, cx, cy, r0 = pin_stamp(); rr, L = PIN_LAYOUT[n]; k = rr * PIN_R / r0
     out = ""
     for x, y, red in L:
         col = "#000" if mask else (RED if (red or allred) else INK)
