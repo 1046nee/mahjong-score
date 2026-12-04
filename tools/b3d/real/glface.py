@@ -61,7 +61,7 @@ def red_regions(code):
         return {1: [("circle", .5, .5, .2)], 3: [("circle", .5, .5, .17)], 5: [("circle", .5, .5, .17)],
                 6: [("rect", 0, .36, 1, 1)], 7: [("rect", 0, .49, 1, 1)], 9: [("rect", 0, .36, 1, .64)]}.get(n, [])
     if s == "s":
-        return {1: [("rect", 0, .86, 1, 1)], 5: [("rect", .37, .24, .63, .76)], 7: [("rect", 0, 0, 1, .3)],
+        return {1: [("rect", 0, .8, 1, 1)], 5: [("rect", .37, .24, .63, .76)], 7: [("rect", 0, 0, 1, .3)],
                 9: [("rect", .37, 0, .63, 1)]}.get(n, [])
     return []
 
@@ -91,11 +91,17 @@ def layer(d, org, size, code, part, col_ink, col_red, mid):
         return f'<g fill="{col_red if (part == "red" or code.endswith("r")) else col_ink}"><path transform="translate({-ox:.2f} {oy:.2f}) scale(1 -1)" d="{" ".join(sel)}"/></g>'
     if part == "all":
         body = f'<g fill="{col_ink}">{path}</g>'
+        if code == "s1":                                   # 一索の上の尾羽（目玉の輪のある扇）は茶色（本物の写真）
+            br = col_ink if col_ink == "#000" else S1_BROWN
+            body += f'<mask id="mb{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes([("rect", 0, 0, 1, .44)], w, h, "#fff")}</mask><g fill="{br}" mask="url(#mb{mid})">{path}</g>'
         if regs: body += f'<mask id="mr{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes(regs, w, h, "#fff")}</mask><g fill="{col_red}" mask="url(#mr{mid})">{path}</g>'
         return body
     if part == "red":
         return f'<mask id="mr{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes(regs, w, h, "#fff")}</mask><g fill="{col_red}" mask="url(#mr{mid})">{path}</g>'
-    return f'<mask id="mi{mid}"><rect width="{w}" height="{h}" fill="#fff"/>{shapes(regs, w, h, "#000")}</mask><g fill="{col_ink}" mask="url(#mi{mid})">{path}</g>'
+    out_ = f'<mask id="mi{mid}"><rect width="{w}" height="{h}" fill="#fff"/>{shapes(regs, w, h, "#000")}</mask><g fill="{col_ink}" mask="url(#mi{mid})">{path}</g>'
+    if code == "s1" and col_ink != "#000":                 # 一索の上の尾羽（目玉の輪のある扇）は茶色（本物の写真）
+        out_ += f'<mask id="mb{mid}"><rect width="{w}" height="{h}" fill="#000"/>{shapes([("circle", .5, .3, .4)], w, h, "#fff")}</mask><g fill="{S1_BROWN}" mask="url(#mb{mid})">{path}</g>'
+    return out_
 
 def png(pg, svg):
     pg.set_content(f'<body style="margin:0">{svg}</body>'); return Image.open(io.BytesIO(pg.locator("svg").screenshot()))
@@ -133,6 +139,7 @@ INSET = (.84, .86)                       # 本物の写真では、絵は表の�
 Z_DOWN = 1.5
 FACE_MM = (24.6, 33.2)   # この絵を貼る広さ（real3d.py の DW, DL と同じにする）
 PIN_H_MM, PIN_W_MAX = 29.0, 21.6   # 萬子と大きさをそろえるため少し縮めた（2026-12-04 ユーザーの指摘）
+S1_BROWN = "#6B2A17"   # 一索の尾羽の茶色（写真）
 SOU_GRN = "#14382A"   # 索子の竹の色（本物の写真: 黒に近い深い緑）
 SOU_H_MM, SOU_W_MAX = 30.0, 22.0   # 索子の絵の高さ・幅の上限（mm。本物の写真で、竹は筒子とほぼ同じ高さまで並ぶ）   # 筒子の絵の高さ・幅の上限（mm。本物の写真）
 STROKE = 9          # 字の縁取りの太さ（フォントの単位。枠の幅は約520）
@@ -228,7 +235,7 @@ PIN_ARC_R, PIN_ARC_T, PIN_ARC_SPAN = .47, .21, 24     # 穴は短い（2026-12-0
 def pin1_body(mask):
     """一筒（ユーザーが撮った写真からなぞった）: 外の黒い輪 → 黒い帯の中に明るい鉤形の模様 → 細い明るい輪 → ピンクの花びらの円 → 真ん中の暗い赤の車輪"""
     K = "#000"
-    ink, lite, pink, dred = (K, "#fff", K, K) if mask else (INK, PIN_GRAY_L, PIN_RED_L, PIN_RED_D)
+    ink, lite, pink, dred = (K, "#fff", "#fff", K) if mask else (INK, PIN_GRAY_L, PIN_RED_L, PIN_RED_D)
     X, Y, R = VW / 2, VH / 2, 10.0 * U
     o = f'<circle cx="{X}" cy="{Y}" r="{R:.2f}" fill="{ink}"/>'
     o += f'<circle cx="{X}" cy="{Y}" r="{R*.9:.2f}" fill="none" stroke="{lite}" stroke-width="{R*.025:.2f}"/>'
