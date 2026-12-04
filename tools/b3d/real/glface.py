@@ -327,16 +327,26 @@ def stick(cx, cy, L, ang, col, mask, n8=False):
     u = lambda v: v * U
     hw, hl = W / 2, L / 2; cap = L * .17; node = L * .13; neck = W * .7
     lr = W * .27                                           # 両端の頭の左右のふくらみ（骨の端の形・上下同じ）
-    sil = (f'<rect x="{u(-neck/2):.2f}" y="{u(-hl+lr*.6):.2f}" width="{u(neck):.2f}" height="{u(L-lr*1.2):.2f}"/>'
+    # 胴の外形: 長さに沿った半幅を、首の細さ＋節のふくらみ＋縁の波打ちで決め、なめらかな線でつなぐ（本物の写真）
+    def half(yv):
+        z = abs(yv) / hl                                   # 0＝節・1＝端
+        w_ = W * .33                                                        # 首
+        w_ += W * .17 * math.exp(-((z - .08) / .15) ** 2)                   # 節のふくらみ（なめらかな丸み）
+        w_ += W * .06 * math.exp(-((z - .55) / .1) ** 2)                    # 節と頭のあいだの小さな波
+        w_ -= W * .04 * math.exp(-((z - .33) / .07) ** 2) + W * .04 * math.exp(-((z - .78) / .07) ** 2)   # くびれ
+        return w_
+    ys_ = [-hl + lr * .6 + (L - lr * 1.2) * k_ / 60 for k_ in range(61)]
+    pts = [(half(y_), y_) for y_ in ys_]
+    d_ = "M" + " L".join(f"{u(x_):.2f} {u(y_):.2f}" for x_, y_ in pts) + " L" + " L".join(f"{u(-x_):.2f} {u(y_):.2f}" for x_, y_ in reversed(pts)) + " Z"
+    sil = (f'<path d="{d_}"/>'
            + "".join(f'<circle cx="{u(sx_*(hw-lr)):.2f}" cy="{u(sy_*(hl-lr)):.2f}" r="{u(lr):.2f}"/>' for sx_ in (-1, 1) for sy_ in (-1, 1))
            + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(-hl):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>'
-           + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(hl-cap):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>'
-           + f'<rect x="{u(-hw*.86):.2f}" y="{u(-node/2):.2f}" width="{u(W*.86):.2f}" height="{u(node):.2f}" rx="{u(node*.45):.2f}"/>')
-    t = W * .085                                           # 白い筋の太さ（白は少なめ。本物の写真）
+           + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(hl-cap):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>')
+    t = W * .06                                            # 節の白い横線の太さ（白は少なめ。本物の写真）
     holes = ""
     for sg in (-1, 1):                                     # 上半分・下半分に、縦に長い白い溝（本物の写真: 竹は太い縁取りで、中は白い）
         a_, b_ = node / 2 + L * .03, hl - cap * .3
-        rw = W * .3
+        rw = W * .14                                       # 白い溝は細く（写真: 緑の方が多い。2026-12-04 ユーザーの指摘）
         holes += f'<rect x="{u(-rw/2):.2f}" y="{u(min(sg*a_, sg*b_)):.2f}" width="{u(rw):.2f}" height="{u(b_-a_):.2f}" rx="{u(rw/2):.2f}"/>'
     holes += (f'<rect x="{u(-W*.24):.2f}" y="{u(-node*.24 - t*.35):.2f}" width="{u(W*.48):.2f}" height="{u(t*.7):.2f}" rx="{u(t*.35):.2f}"/>'
               f'<rect x="{u(-W*.24):.2f}" y="{u(node*.24 - t*.35):.2f}" width="{u(W*.48):.2f}" height="{u(t*.7):.2f}" rx="{u(t*.35):.2f}"/>')
