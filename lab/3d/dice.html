@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>サイコロの見本</title>
+<style>
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; font-family: -apple-system, "Hiragino Sans", sans-serif;
+  background: radial-gradient(ellipse 80% 60% at 50% 45%, #1E7A86 0%, #0E4A53 60%, #08292E 100%); color: #fff; }
+.tray { display: flex; gap: 46px; perspective: 600px; padding: 40px 0 30px; }
+.die { --s: 76px; position: relative; width: var(--s); height: var(--s); transform-style: preserve-3d; transition: transform 1.3s cubic-bezier(.2,.75,.25,1); }
+.die i { position: absolute; inset: 0; background-size: 100% 100%; border-radius: 16%; background-color: #E9E6DE; backface-visibility: hidden; }
+/* 角が丸いので、中に一回り小さい白い箱を入れて、すきまから向こうが見えないようにする */
+.die b { position: absolute; inset: 4%; background: #DCD8CE; transform-style: preserve-3d; }
+.die b::before, .die b::after { content: ""; position: absolute; inset: 0; background: #DCD8CE; }
+.die b::before { transform: rotateY(90deg); } .die b::after { transform: rotateX(90deg); }
+.f1 { transform: translateZ(calc(var(--s)/2)); } .f6 { transform: rotateY(180deg) translateZ(calc(var(--s)/2)); }
+.f2 { transform: rotateX(-90deg) translateZ(calc(var(--s)/2)); } .f5 { transform: rotateX(90deg) translateZ(calc(var(--s)/2)); }
+.f3 { transform: rotateY(90deg) translateZ(calc(var(--s)/2)); } .f4 { transform: rotateY(-90deg) translateZ(calc(var(--s)/2)); }
+.shadow { position: absolute; left: 8%; right: 8%; bottom: -26px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.35); filter: blur(5px); transform: translateZ(-60px); }
+.wrap { position: relative; transform-style: preserve-3d; transform: rotateX(18deg); }
+button { padding: 13px 34px; border: 0; border-radius: 999px; background: #E75620; color: #fff; font-weight: 900; font-size: 15px; }
+.sum { font-size: 14px; color: #CFE7EA; min-height: 1.4em; }
+</style></head><body>
+<div class="tray"><div class="wrap"><div class="die" id="d0"></div><div class="shadow"></div></div><div class="wrap"><div class="die" id="d1"></div><div class="shadow"></div></div></div>
+<div class="sum" id="sum">ふってみてください</div>
+<button type="button" id="go">サイコロをふる</button>
+<script>
+const SHOW = { 1: [0, 0], 6: [0, 180], 2: [90, 0], 5: [-90, 0], 3: [0, -90], 4: [0, 90] };
+const dice = [0, 1].map(k => { const d = document.getElementById('d' + k);
+  d.innerHTML = '<b></b>' + [1, 2, 3, 4, 5, 6].map(n => `<i class="f${n}" style="background-image:url(die${n}.webp)"></i>`).join('');
+  d.style.transform = k ? 'rotateX(-20deg) rotateY(-28deg)' : 'rotateX(-18deg) rotateY(24deg)'; return { d, rx: 0, ry: 0 }; });
+document.getElementById('go').onclick = () => {
+  let sum = 0;
+  dice.forEach((o, k) => { const n = 1 + Math.floor(Math.random() * 6); sum += n; const [x, y] = SHOW[n];
+    o.rx += 720 + (k ? 360 : 0); o.ry += 720;
+    const tx = Math.ceil(o.rx / 360) * 360 + x - 16, ty = Math.ceil(o.ry / 360) * 360 + y + (k ? -22 : 20);
+    o.rx = tx; o.ry = ty; o.d.style.transform = `rotateX(${tx}deg) rotateY(${ty}deg)`; });
+  document.getElementById('sum').textContent = '…';
+  setTimeout(() => document.getElementById('sum').textContent = `合計 ${sum}`, 1300);
+};
+</script></body></html>
