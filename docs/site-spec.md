@@ -11,6 +11,7 @@
   冒頭に使い方3ステップの絵と分類へのリンク、共有の分類に「共有URLと見るだけのリンク」の絵（2026-10-27〜）
 - `contact.html` — お問い合わせ（Googleフォームをiframeでサイト内に埋め込み＋受付内容・返信目安・運営者情報。広告枠は置かない）
 - `terms.html` / `privacy.html` — 規約・PP（AdSense必須文言含む。広告枠は置かない）
+- `lab/feel.html` — 手ざわり（振動・音・動き）を試すだけの見本（2026-12-04〜。noindex・どこからもリンクしない・sitemapに入れない）。iPhone は見えない `<input type="checkbox" switch>` の label を押して振動させる（iOS 18〜の Safari。押した操作の中でしか振動しない）、Android は navigator.vibrate。気に入ったものだけ index.html に入れる
 - `404.html` — カスタム404（noindex。blog-site.jsは読み込む）
 - `tests.html` — 計算ロジックの単体テスト（noindex・**本番には配信しない**＝firebase.json の ignore。手元のサーバーで開く → docs/app-spec.md）
 - `sitemap.xml` / `robots.txt` — **新ページを追加したらsitemap.xmlに`<url>`を1件追加**（`<lastmod>`付き。既存ページも大きく更新したらlastmodを更新）
