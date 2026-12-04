@@ -132,7 +132,7 @@ RATIO = {"p": 1.08, "m": 1.3, "s": 1.35, "z": 1.2}       # 縦横の倍率の差
 INSET = (.84, .86)                       # 本物の写真では、絵は表の面に広がっている（一度 .79・.81 まで縮めて戻した。2026-12-04）
 Z_DOWN = 1.5
 FACE_MM = (24.6, 33.2)   # この絵を貼る広さ（real3d.py の DW, DL と同じにする）
-PIN_H_MM, PIN_W_MAX = 31.5, 23.5
+PIN_H_MM, PIN_W_MAX = 29.0, 21.6   # 萬子と大きさをそろえるため少し縮めた（2026-12-04 ユーザーの指摘）
 SOU_H_MM, SOU_W_MAX = 30.0, 22.0   # 索子の絵の高さ・幅の上限（mm。本物の写真で、竹は筒子とほぼ同じ高さまで並ぶ）   # 筒子の絵の高さ・幅の上限（mm。本物の写真）
 STROKE = 9          # 字の縁取りの太さ（フォントの単位。枠の幅は約520）
 Z_SCALE = 1.07      # 字牌の字を少し大きく（本物の写真）
@@ -314,27 +314,29 @@ SOU_LAYOUT = {   # [(x, y, 長さ, 傾き°, 赤)]（mm）
     5: [(x, y, 12, 0, 0) for y in (-6.5, 6.5) for x in (-7.4, 7.4)] + [(0, 0, 12, 0, 1)],
     6: [(x, y, 12, 0, 0) for y in (-6.5, 6.5) for x in (-7.2, 0, 7.2)],
     7: [(0, -9.2, 8.6, 0, 1)] + [(x, y, 8.6, 0, 0) for y in (0.0, 9.0) for x in (-6.6, 0, 6.6)],
-    8: [(x, y, 11.5, 0, 0) for y in (-6.6, 6.6) for x in (-8.8, 8.8)] + [(-3.6, -6.6, 11.8, -13, 0), (3.6, -6.6, 11.8, 13, 0), (-3.6, 6.6, 11.8, 13, 0), (3.6, 6.6, 11.8, -13, 0)],
+    8: [(x, y, 11.5, 0, 0) for y in (-6.6, 6.6) for x in (-7.6, 7.6)] + [(-3.0, -6.6, 9.6, 28, 0), (3.0, -6.6, 9.6, -28, 0), (-3.0, 6.6, 9.6, -28, 0), (3.0, 6.6, 9.6, 28, 0)],   # 上は内側の2本が山（|/\|）・下は谷（|\/|）。写真から
     9: [(x, y, 8.6, 0, 1 if x == 0 else 0) for y in (-9.0, 0.0, 9.0) for x in (-7.0, 0, 7.0)],
 }
 def stick(cx, cy, L, ang, col, mask, n8=False):
     """竹1本（mm）。cx, cy は中心、L は長さ"""
-    W = min(4.3, .36 * L + .2) * (.85 if n8 else 1)          # 太さ（写真: 長さ12mm で約5mm）。八索は4本並ぶので細く
+    W = min(4.8, .4 * L) * (.85 if n8 else 1)          # 太さ（写真: 長さ12mm で約5mm）。八索は4本並ぶので細く
     ink = "#000" if mask else col; hole = "#fff" if mask else BG
     u = lambda v: v * U
-    hw, hl = W / 2, L / 2; cap = L * .2; node = L * .15; neck = W * .66
-    lr = W * .29                                           # 頭の左右のふくらみ（骨の端の形）
+    hw, hl = W / 2, L / 2; cap = L * .17; node = L * .13; neck = W * .5
+    lr = W * .27                                           # 両端の頭の左右のふくらみ（骨の端の形・上下同じ）
     sil = (f'<rect x="{u(-neck/2):.2f}" y="{u(-hl+lr*.6):.2f}" width="{u(neck):.2f}" height="{u(L-lr*1.2):.2f}"/>'
            + "".join(f'<circle cx="{u(sx_*(hw-lr)):.2f}" cy="{u(sy_*(hl-lr)):.2f}" r="{u(lr):.2f}"/>' for sx_ in (-1, 1) for sy_ in (-1, 1))
-           + f'<rect x="{u(-hw+lr*.3):.2f}" y="{u(-hl):.2f}" width="{u(W-lr*.6):.2f}" height="{u(cap):.2f}" rx="{u(lr*.8):.2f}"/>'
-           + f'<rect x="{u(-hw+lr*.3):.2f}" y="{u(hl-cap):.2f}" width="{u(W-lr*.6):.2f}" height="{u(cap):.2f}" rx="{u(lr*.8):.2f}"/>'
-           + f'<rect x="{u(-hw*.92):.2f}" y="{u(-node/2):.2f}" width="{u(W*.92):.2f}" height="{u(node):.2f}" rx="{u(node*.45):.2f}"/>')
-    t = W * .17                                            # 明るい溝の太さ
-    y0, y1 = -hl + cap * .42, -node / 2 - L * .05           # 上の溝: 頭の中から節の上まで、上が広く下が細い
-    holes = (f'<path d="M{u(-W*.16):.2f} {u(y0):.2f} Q0 {u(y0 - t*.6):.2f} {u(W*.16):.2f} {u(y0):.2f} L{u(t*.32):.2f} {u(y1):.2f} L{u(-t*.32):.2f} {u(y1):.2f} Z"/>'
-             f'<rect x="{u(-W*.27):.2f}" y="{u(-node*.26 - t*.22):.2f}" width="{u(W*.54):.2f}" height="{u(t*.44):.2f}" rx="{u(t*.22):.2f}"/>'
-             f'<rect x="{u(-W*.27):.2f}" y="{u(node*.26 - t*.22):.2f}" width="{u(W*.54):.2f}" height="{u(t*.44):.2f}" rx="{u(t*.22):.2f}"/>'
-             f'<path d="M{u(-t*.32):.2f} {u(node/2 + L*.05):.2f} L{u(t*.32):.2f} {u(node/2 + L*.05):.2f} L{u(t*.5):.2f} {u(hl - cap*.42):.2f} Q0 {u(hl - cap*.42 + t*.5):.2f} {u(-t*.5):.2f} {u(hl - cap*.42):.2f} Z"/>')
+           + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(-hl):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>'
+           + f'<rect x="{u(-hw+lr*.4):.2f}" y="{u(hl-cap):.2f}" width="{u(W-lr*.8):.2f}" height="{u(cap):.2f}" rx="{u(lr*.7):.2f}"/>'
+           + f'<rect x="{u(-hw*.86):.2f}" y="{u(-node/2):.2f}" width="{u(W*.86):.2f}" height="{u(node):.2f}" rx="{u(node*.45):.2f}"/>')
+    t = W * .13                                            # 白い筋の太さ
+    holes = ""
+    for sg in (-1, 1):                                     # 上半分・下半分の縦の白い筋（上下同じ形）
+        a_, b_ = node / 2 + L * .05, hl - cap * .55
+        holes += f'<rect x="{u(-t/2):.2f}" y="{u(min(sg*a_, sg*b_)):.2f}" width="{u(t):.2f}" height="{u(b_-a_):.2f}" rx="{u(t/2):.2f}"/>'
+        holes += f'<rect x="{u(-W*.2):.2f}" y="{u(sg*(hl - cap*.5) - t*.35):.2f}" width="{u(W*.4):.2f}" height="{u(t*.7):.2f}" rx="{u(t*.35):.2f}"/>'
+    holes += (f'<rect x="{u(-W*.24):.2f}" y="{u(-node*.24 - t*.35):.2f}" width="{u(W*.48):.2f}" height="{u(t*.7):.2f}" rx="{u(t*.35):.2f}"/>'
+              f'<rect x="{u(-W*.24):.2f}" y="{u(node*.24 - t*.35):.2f}" width="{u(W*.48):.2f}" height="{u(t*.7):.2f}" rx="{u(t*.35):.2f}"/>')
     return (f'<g transform="translate({VW/2 + u(cx):.2f} {VH/2 + u(cy):.2f}) rotate({ang})">'
             f'<g fill="{ink}">{sil}</g><g fill="{hole}">{holes}</g></g>')
 
