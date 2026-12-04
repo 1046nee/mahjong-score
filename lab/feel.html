@@ -29,18 +29,13 @@ button { font: inherit; }
 .total { margin-top: 10px; height: 38px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: #ffebee; color: #c62828; transition: background .2s, color .2s; }
 .total.ok { background: #e8f5e9; color: #2e7d32; animation: pop .35s; }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
-/* ダイヤル（横に回す目盛り） */
-.dial { position: relative; height: 70px; overflow-x: scroll; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 12px; background: linear-gradient(90deg, #fff, var(--bg) 20%, var(--bg) 80%, #fff); touch-action: pan-x; }
-.dial::-webkit-scrollbar { display: none; }
-.dial-in { display: flex; padding: 0 calc(50% - 18px); }
-.tickc { flex: none; width: 36px; height: 70px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 8px; font-size: 11px; font-weight: 800; color: var(--sub); }
-.tickc::before { content: ""; width: 2px; height: 18px; margin-bottom: 6px; background: #C3CCCA; border-radius: 1px; }
-.tickc.big::before { height: 28px; background: #8A9896; }
-.dial-cursor { position: absolute; left: 50%; top: 6px; width: 3px; height: 40px; margin-left: -1.5px; background: var(--pc); border-radius: 2px; pointer-events: none; }
-.dial-val { text-align: center; font-size: 30px; font-weight: 900; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+/* 矢印のボタン */
+.step { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sb { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--pc); background: #fff; color: var(--pc); font-size: 28px; font-weight: 900; cursor: pointer; transition: transform .08s; }
+.sb:active { transform: scale(.9); background: var(--pc-tint); }
+.dial-val { flex: 1; text-align: center; font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .dial-val small { font-size: 13px; color: var(--sub); margin-left: 2px; }
-.drag { position: relative; height: 70px; border-radius: 12px; background: var(--bg); overflow: hidden; touch-action: none; cursor: grab; }
-.drag-in { position: absolute; top: 0; left: 0; display: flex; will-change: transform; }
+.dial-val.bump { animation: pop .2s; }
 /* 順位の発表 */
 .rk { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; height: 52px; padding: 0 12px; margin-top: 6px; border-radius: 12px; background: var(--bg); opacity: 0; transform: translateY(12px); }
 .rk.in { animation: rin .45s cubic-bezier(.2,1.4,.4,1) forwards; }
@@ -48,22 +43,28 @@ button { font: inherit; }
 .rk b { font-size: 15px; } .rk .v { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .pos { color: #1A237E; } .neg { color: #C62828; }
 .rk.top { background: #FBF1D3; }
-/* メダル */
-.medals { display: flex; justify-content: space-around; align-items: center; padding: 10px 0 4px; }
-.mw { position: relative; width: 88px; height: 88px; perspective: 500px; cursor: pointer; touch-action: none; }
+/* メダル（リボンは動かさず、コインだけ回る） */
+.medals { display: flex; justify-content: space-around; align-items: flex-start; padding: 4px 0; }
+.mwrap { display: flex; flex-direction: column; align-items: center; }
+.ribbon { width: 44px; height: 38px; margin-bottom: -8px; position: relative; z-index: 0; }
+.mw { position: relative; width: 92px; height: 92px; perspective: 600px; cursor: pointer; touch-action: none; z-index: 1; }
 .mw .m { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.mw svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.18)); }
-.mw .shine { position: absolute; inset: 4px; border-radius: 50%; overflow: hidden; pointer-events: none; }
-.mw .shine::after { content: ""; position: absolute; top: -20%; left: -60%; width: 40%; height: 140%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); transform: rotate(20deg) translateX(-100%); opacity: 0; }
+.mw .mf { position: absolute; inset: 0; backface-visibility: hidden; filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); }
+.mw .mf.back { transform: rotateY(180deg) translateZ(6.3px); }
+.mw .mz { position: absolute; inset: 2%; border-radius: 50%; }
+.mw svg { width: 100%; height: 100%; display: block; }
+.mw .shine { position: absolute; inset: 9%; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.mw .shine::after { content: ""; position: absolute; top: -20%; left: -60%; width: 40%; height: 140%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); transform: rotate(20deg) translateX(-100%); opacity: 0; }
 .mw.glint .shine::after { animation: glint .7s ease-out; }
 @keyframes glint { 0% { opacity: 1; transform: rotate(20deg) translateX(-40%); } 100% { opacity: 0; transform: rotate(20deg) translateX(420%); } }
-.spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #FFE28A; pointer-events: none; left: 41px; top: 41px; animation: spark .6s ease-out forwards; }
+.spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #FFE28A; box-shadow: 0 0 6px #FFE28A; pointer-events: none; left: 43px; top: 43px; animation: spark .6s ease-out forwards; }
 @keyframes spark { to { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; } }
+.rk .mw { width: 34px; height: 34px; } .rk .mw .mf { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25)); } .rk .mw .mf.back { transform: rotateY(180deg) translateZ(3px); }
 .mlab { text-align: center; font-size: 11px; color: var(--sub); margin-top: 4px; }
 .log { margin-top: 12px; font-size: 11px; color: var(--sub); min-height: 1.5em; }
 @media (prefers-reduced-motion: reduce) { .rk.in, .total.ok, .mw.glint .shine::after, .spark { animation-duration: .01s; } }
-/* iPhone の手ごたえ用の見えないスイッチ（iOS 18〜は切り替えたときに本体が小さく振動する） */
-#hx-wrap { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.chk { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--bg); font-size: 12px; line-height: 1.5; }
+.chk input { flex: none; width: 51px; height: 31px; }
 </style>
 </head>
 <body>
@@ -73,6 +74,7 @@ button { font: inherit; }
   <div class="card">
     <div class="sw"><label><input type="checkbox" id="opt-hx" checked> 振動</label><label><input type="checkbox" id="opt-snd"> 音</label></div>
     <div class="env" id="env"></div>
+    <label class="chk"><input type="checkbox" switch> <span><b>まずこのスイッチを指で切り替えてみてください。</b>ここで振動しなければ、iPhoneの「設定 › サウンドと触覚 › システムの触覚」がオフか、iOS 18より前か、Safari以外（LINEの中など）で開いています。</span></label>
   </div>
 
   <div class="card">
@@ -93,13 +95,9 @@ button { font: inherit; }
   </div>
 
   <div class="card">
-    <h2><i>3</i>ダイヤル</h2>
-    <p class="hint">A：横にスクロールして回す（目盛りで止まるたびにコツッ）。B：指で引っぱって回す。どちらが気持ちいいか比べてください。</p>
-    <div class="dial-val"><span id="dv">0</span><small>枚</small></div>
-    <div style="font-size:11px;font-weight:800;color:var(--sub);margin:4px 0">A スクロール</div>
-    <div class="dial" id="dial"><div class="dial-in" id="dial-in"></div><div class="dial-cursor"></div></div>
-    <div style="font-size:11px;font-weight:800;color:var(--sub);margin:10px 0 4px">B 引っぱる</div>
-    <div class="drag" id="drag"><div class="drag-in" id="drag-in"></div><div class="dial-cursor"></div></div>
+    <h2><i>3</i>矢印のボタン</h2>
+    <p class="hint">チップの枚数を −／＋ で変えます。押すたびにコツッ。0をまたぐときだけ音が変わります。</p>
+    <div class="step"><button class="sb" id="dm" aria-label="1枚へらす">−</button><div class="dial-val"><span id="dv">0</span><small>枚</small></div><button class="sb" id="dp" aria-label="1枚ふやす">＋</button></div>
   </div>
 
   <div class="card">
@@ -116,7 +114,6 @@ button { font: inherit; }
   </div>
   <div class="log" id="log"></div>
 </main>
-<div id="hx-wrap"><input type="checkbox" switch id="hx"><label for="hx" id="hxl">hx</label></div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -137,7 +134,14 @@ function click(freq = 2200, len = 0.012, vol = 0.25) {
   } catch (e) {}
 }
 function tick1(f) {
-  if ($('opt-hx').checked) { if (canVib) navigator.vibrate(10); else $('hxl').click(); }
+  if ($('opt-hx').checked) {
+    if (canVib) navigator.vibrate(10);
+    else { // iOS 18〜: label の中にスイッチを入れて、label を押して、すぐ外す（毎回作り直す）
+      const l = document.createElement('label'), i = document.createElement('input');
+      l.setAttribute('aria-hidden', 'true'); l.style.display = 'none'; i.type = 'checkbox'; i.setAttribute('switch', '');
+      l.appendChild(i); document.head.appendChild(l); l.click(); l.remove();
+    }
+  }
   click(f);
 }
 // n回。間は gap ミリ秒（iPhone は押した直後しか振動できないので、間は短めに）
@@ -160,39 +164,59 @@ function total() {
 names.forEach((_, i) => $('p' + i).addEventListener('change', () => { if (total()) { haptic(2, 90, 2600); log('合計が合った'); } else { haptic(1); } }));
 names.forEach((_, i) => $('p' + i).addEventListener('input', total));
 
-// 3 ダイヤル
-const MIN = -20, MAX = 20, W = 36;
-const ticks = Array.from({ length: MAX - MIN + 1 }, (_, k) => MIN + k).map(v => `<div class="tickc${v % 5 === 0 ? ' big' : ''}">${v % 5 === 0 ? (v > 0 ? '+' + v : v) : ''}</div>`).join('');
-$('dial-in').innerHTML = ticks;
-const dial = $('dial'); let dv = 0;
-function setDV(v) { if (v === dv) return; dv = v; $('dv').textContent = v > 0 ? '+' + v : v; tick1(1800 + Math.abs(v) * 40); }
-requestAnimationFrame(() => { dial.scrollLeft = (0 - MIN) * W; });
-dial.addEventListener('scroll', () => { setDV(Math.max(MIN, Math.min(MAX, Math.round(dial.scrollLeft / W) + MIN))); }, { passive: true });
-// B 引っぱる（指を置いているあいだ、目盛りをまたぐたびにコツッ）
-const drag = $('drag'), din = $('drag-in'); din.innerHTML = ticks;
-let off = 0, sx = 0, so = 0, dragging = false;
-const center = () => drag.clientWidth / 2 - W / 2;
-function place() { din.style.transform = `translateX(${center() - (off - MIN) * W}px)`; }
-requestAnimationFrame(place);
-drag.addEventListener('pointerdown', e => { dragging = true; sx = e.clientX; so = off; drag.setPointerCapture(e.pointerId); tick1(); });
-drag.addEventListener('pointermove', e => { if (!dragging) return; const v = Math.max(MIN, Math.min(MAX, Math.round(so - (e.clientX - sx) / W))); if (v !== off) { off = v; setDV(v); place(); } });
-drag.addEventListener('pointerup', () => { dragging = false; });
-drag.addEventListener('pointercancel', () => { dragging = false; });
+// 3 矢印のボタン
+let dv = 0;
+function step(d) { const v = Math.max(-99, Math.min(99, dv + d)); if (v === dv) return; const cross = (dv < 0) !== (v < 0) || v === 0; dv = v; const el = $('dv'); el.textContent = v > 0 ? '+' + v : v; el.parentNode.classList.remove('bump'); void el.offsetWidth; el.parentNode.classList.add('bump'); tick1(cross ? 2800 : 1900); }
+$('dm').addEventListener('click', () => step(-1)); $('dp').addEventListener('click', () => step(1));
 
-// メダルのSVG（アプリと同じ色）
-const MEDAL = [['#D4A017', '#3B2C00', '#F3D36B'], ['#9AA5AD', '#1F2A28', '#D6DDE2'], ['#C97B3F', '#2E1A0A', '#E9B48A']];
+// メダルのSVG（金・銀・銅）: 金属の照り返し・ギザギザの縁・月桂樹・浮き出した数字・つや
+const METAL = {
+  1: { hi: '#FFF4C2', mid: '#E2B33A', base: '#C99512', dark: '#7A5600', ink: '#5A3F00' },
+  2: { hi: '#FFFFFF', mid: '#D3DAE0', base: '#A9B4BD', dark: '#5D6973', ink: '#3A444C' },
+  3: { hi: '#FBD7B4', mid: '#D99158', base: '#B86A2E', dark: '#6E3A14', ink: '#4D2709' }
+};
+let medalSeq = 0;
+function laurel(c) { // 左右に6枚ずつの葉。下から上へ、円に沿って並べる（角度は上を0度・時計回り）
+  let h = '';
+  for (let k = 0; k < 6; k++) for (const side of [-1, 1]) {
+    const th = side < 0 ? 205 + k * 18 : 155 - k * 18, t = th * Math.PI / 180;
+    const x = (50 + 32.5 * Math.sin(t)).toFixed(1), y = (50 - 32.5 * Math.cos(t)).toFixed(1), rot = (th + 90 + side * 28).toFixed(0);
+    h += `<ellipse cx="${x}" cy="${y}" rx="2.3" ry="5" transform="rotate(${rot} ${x} ${y})" fill="${c}"/>`;
+  }
+  return h;
+}
+function medalFace(r) {
+  const m = METAL[r], id = 'md' + (++medalSeq);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.hi}"/><stop offset=".35" stop-color="${m.mid}"/><stop offset=".6" stop-color="${m.base}"/><stop offset=".8" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.dark}"/></linearGradient>
+    <radialGradient id="${id}b" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="${m.hi}"/><stop offset=".55" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.base}"/></radialGradient>
+    <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="${id}d"><circle cx="50" cy="50" r="40"/></clipPath></defs>
+    <circle cx="50" cy="50" r="48" fill="url(#${id}a)"/>
+    <circle cx="50" cy="50" r="46" fill="none" stroke="${m.dark}" stroke-opacity=".45" stroke-width="3" stroke-dasharray="1.1 1.3"/>
+    <circle cx="50" cy="50" r="41.5" fill="none" stroke="${m.dark}" stroke-opacity=".5" stroke-width="1.6"/>
+    <circle cx="50" cy="50" r="40" fill="url(#${id}b)"/>
+    <circle cx="50" cy="50" r="37" fill="none" stroke="${m.hi}" stroke-opacity=".7" stroke-width=".9"/>
+    <g opacity=".85">${laurel(m.dark)}</g>
+    <path d="M50 22.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="${m.dark}" opacity=".7"/>
+    <g font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="34" text-anchor="middle">
+      <text x="51" y="63.5" fill="${m.dark}" opacity=".55">${r}</text>
+      <text x="49.2" y="61.8" fill="${m.hi}">${r}</text>
+      <text x="50" y="62.6" fill="${m.ink}" opacity=".88">${r}</text></g>
+    <ellipse cx="38" cy="30" rx="26" ry="15" fill="url(#${id}c)" clip-path="url(#${id}d)" transform="rotate(-25 38 30)"/>
+  </svg>`;
+}
+// 厚み: 前の面・後ろの面のあいだに、縁の色の円を何枚か重ねる（回したときに厚みが見える）
 function medalSvg(r) {
-  const [bg, fg, hi] = MEDAL[r - 1];
-  return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="g${r}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${bg}"/></radialGradient></defs>
-    <circle cx="12" cy="12" r="11" fill="url(#g${r})"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>
-    <text x="12" y="16.2" text-anchor="middle" font-size="12" font-weight="800" fill="${fg}" font-family="-apple-system,BlinkMacSystemFont,sans-serif">${r}</text></svg>`;
+  const m = METAL[r], edge = Array.from({ length: 6 }, (_, k) => `<span class="mz" style="transform:translateZ(${-(k + 1) * 0.9}px);background:${k % 2 ? m.dark : m.base}"></span>`).join('');
+  return `<span class="mf">${medalFace(r)}</span>${edge}<span class="mf back">${medalFace(r)}</span>`;
 }
 
 // 4 順位の発表
 const RES = [['たろう', 42.3], ['はなこ', 12.0], ['けんじ', -18.9], ['みさき', -35.4]];
 $('reveal').addEventListener('click', () => {
   const box = $('ranks');
-  box.innerHTML = RES.map(([n, v], i) => `<div class="rk${i === 0 ? ' top' : ''}" id="rk${i}">${i < 3 ? `<span class="mw" style="width:30px;height:30px"><span class="m">${medalSvg(i + 1)}</span><span class="shine"></span></span>` : '<b style="text-align:center;color:var(--rk4)">4</b>'}<b>${n}</b><span class="v ${v > 0 ? 'pos' : 'neg'}">${v > 0 ? '+' : ''}${v.toFixed(1)}</span></div>`).join('');
+  box.innerHTML = RES.map(([n, v], i) => `<div class="rk${i === 0 ? ' top' : ''}" id="rk${i}">${i < 3 ? `<span class="mw"><span class="m">${medalSvg(i + 1)}</span><span class="shine"></span></span>` : '<b style="text-align:center;color:var(--rk4)">4</b>'}<b>${n}</b><span class="v ${v > 0 ? 'pos' : 'neg'}">${v > 0 ? '+' : ''}${v.toFixed(1)}</span></div>`).join('');
   [3, 2, 1].forEach((i, k) => setTimeout(() => { $('rk' + i).classList.add('in'); tick1(1600 + k * 200); }, k * 380));
   setTimeout(() => { const r = $('rk0'); r.classList.add('in'); haptic(3, 70, 2400); const mw = r.querySelector('.mw'); mw.classList.add('glint'); spin(mw.querySelector('.m'), 360, 700, false); }, 3 * 380 + 450);
   log('順位の発表');
@@ -212,7 +236,9 @@ function spin(el, deg, ms, withTicks = true) {
 function sparks(mw) {
   for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.className = 'spark'; const a = Math.PI * 2 * i / 10, d = 46 + Math.random() * 14; s.style.setProperty('--x', Math.cos(a) * d + 'px'); s.style.setProperty('--y', Math.sin(a) * d + 'px'); mw.appendChild(s); setTimeout(() => s.remove(), 700); }
 }
-$('medals').innerHTML = [1, 2, 3].map(r => `<div><div class="mw" data-r="${r}"><span class="m">${medalSvg(r)}</span><span class="shine"></span></div><div class="mlab">${r}位</div></div>`).join('');
+const RIB = { 1: ['#177083', '#E4F3EC'], 2: ['#4261AA', '#EAF0FB'], 3: ['#C92F42', '#FBE4E7'] };
+const ribbon = r => `<svg class="ribbon" viewBox="0 0 44 38" aria-hidden="true"><path d="M4 0h16l8 30-8 8z" fill="${RIB[r][0]}"/><path d="M24 0h16l-12 38-6-8z" fill="${RIB[r][0]}" opacity=".85"/><path d="M10 0h4l7 26-3 3z" fill="${RIB[r][1]}" opacity=".9"/><path d="M30 0h4l-9 30-2-3z" fill="${RIB[r][1]}" opacity=".8"/></svg>`;
+$('medals').innerHTML = [1, 2, 3].map(r => `<div class="mwrap">${ribbon(r)}<div class="mw" data-r="${r}"><span class="m">${medalSvg(r)}</span><span class="shine"></span></div><div class="mlab">${r}位</div></div>`).join('');
 document.querySelectorAll('#medals .mw').forEach(mw => {
   const m = mw.querySelector('.m'); let down = null, moved = false, a0 = 0, lastQ = 0;
   mw.addEventListener('pointerdown', e => { down = e.clientX; moved = false; a0 = m._a || 0; lastQ = Math.floor(a0 / 45); mw.setPointerCapture(e.pointerId); });
