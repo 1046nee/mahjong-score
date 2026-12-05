@@ -13,14 +13,14 @@ h1 { margin: 6px 0 2px; font-size: 20px; font-weight: 900; }
 .cat h2 small { font-size: 11px; color: var(--sub); font-weight: 700; }
 .next { margin: -2px 0 10px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--sub); }
 .bar { flex: 1; height: 6px; border-radius: 999px; background: #E1DDD3; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--g); border-radius: 999px; }
-.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 6px; }
+.grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px 6px; }
 .slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; padding: 0; font: inherit; color: inherit; perspective: 400px; }
 .slot .t { position: relative; width: 100%; aspect-ratio: 4 / 5; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,1.4,.4,1); }
 .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .slot .bk { transform: rotateY(180deg); }
 .slot.lock .t { transform: rotateY(180deg); }
 .slot.lock .bk { filter: grayscale(1) brightness(1.15) opacity(.35); }
-.slot .cap { font-size: 10px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+.slot .cap { font-size: 8.5px; letter-spacing: -.02em; font-weight: 800; color: var(--sub); white-space: nowrap; }
 .slot.got .cap { color: var(--ink); }
 .lockic { position: absolute; right: 4%; bottom: 22%; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
 .slot.ready .t { animation: wob 1.6s ease-in-out infinite; }
@@ -56,21 +56,21 @@ h1 { margin: 6px 0 2px; font-size: 20px; font-weight: 900; }
   <div id="cats"></div>
 </div>
 <div class="tray"><div class="h">手牌 <span id="cnt"></span></div><div class="hand" id="hand"></div></div>
-<div class="view" id="view"><div class="tip">ドラッグで回す</div><canvas id="cv"></canvas><div class="info"><b id="vn"></b><span id="vd"></span></div><button class="close" id="vc" type="button">とじる</button></div>
+<div class="view" id="view"><div class="tip">上下左右にドラッグで回す</div><canvas id="cv"></canvas><div class="info"><b id="vn"></b><span id="vd"></span></div><button class="close" id="vc" type="button">とじる</button></div>
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
 // カテゴリーごとに牌の種類を決める: トップ回数＝萬子・試合数＝筒子・連続ラスなし＝索子・隠し＝字牌
-const CATS = [
-  { name: 'トップ回数', unit: '回', now: 37, tiers: [1, 10, 50, 100, 200, 300, 500, 1000], suit: 'm' },
-  { name: '試合数', unit: '試合', now: 200, tiers: [10, 50, 100, 200, 300, 500, 1000, 2000, 3000], suit: 'p' },
-  { name: '連続ラスなし', unit: '連続', now: 12, tiers: [5, 10, 15, 20, 25, 30], suit: 's' },
+const CATS = [   // 萬子・筒子・索子は、数が増えるほど近づく9段階（一〜九）。字牌は条件がひみつ
+  { name: 'トップ回数', unit: '回', now: 37, tiers: [1, 10, 30, 50, 100, 200, 300, 500, 1000], suit: 'm' },
+  { name: '試合数', unit: '試合', now: 200, tiers: [10, 30, 50, 100, 200, 300, 500, 1000, 2000], suit: 'p' },
+  { name: 'ラスなしの回数', unit: '回', now: 126, tiers: [10, 30, 50, 100, 200, 300, 500, 1000, 2000], suit: 's' },
   { name: '隠し', unit: '', hidden: true, items: [
     { code: 'z7', cap: '7万点', name: '1試合で70,000点以上', got: '2026.11.21' }, { code: 'z1' }, { code: 'z2' }, { code: 'z3' }, { code: 'z4' }, { code: 'z5' }, { code: 'z6' } ] },
 ];
-const READY = 'p4';   // 達成したが、まだ受け取っていない牌（タップで受け取る）
-const GOT = { m1: '2026.08.02', m2: '2026.09.19', p1: '2026.07.10', p2: '2026.08.30', p3: '2026.10.24', s1: '2026.08.09', s2: '2026.10.03', z7: '2026.11.21' };
+const READY = 'p5';   // 達成したが、まだ受け取っていない牌（タップで受け取る）
+const GOT = { m1: '2026.08.02', m2: '2026.09.19', m3: '2026.11.07', p1: '2026.07.10', p2: '2026.08.01', p3: '2026.08.30', p4: '2026.10.24', s1: '2026.08.09', s2: '2026.09.12', s3: '2026.10.03', s4: '2026.11.28', z7: '2026.11.21' };
 const img = c => `tiles-img/${c}.webp`;
 const LOCK = '<svg width="10" height="10" viewBox="0 0 24 24"><path fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 const cats = document.getElementById('cats');
@@ -126,16 +126,18 @@ async function open3d(it) {
     const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(2, 3, 4); sc.add(l);
     const cam = new THREE.PerspectiveCamera(30, 1, .01, 10); cam.position.set(0, 0, 3.2);
     const piv = new THREE.Group(); sc.add(piv);
-    V = window.V = { THREE, r, sc, cam, piv, loader: new GLTFLoader(), vx: 0, rx: 0, ry: 0, drag: null };
+    V = window.V = { THREE, r, sc, cam, piv, loader: new GLTFLoader(), vx: 0, vy: 0, rx: 0, ry: 0, drag: null };
     const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = Math.max(4.6, 3.1 / cam.aspect); cam.updateProjectionMatrix(); };   // 幅にも収まる距離
     addEventListener('resize', fit); V.fit = fit;
     cv.addEventListener('pointerdown', e => { V.drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', e => { if (!V.drag) return; const dx = e.clientX - V.drag[0], dy = e.clientY - V.drag[1]; V.drag = [e.clientX, e.clientY]; V.vx = dx * .012; V.ry += dx * .012; V.rx = Math.max(-.8, Math.min(.8, V.rx + dy * .01)); });
+    cv.addEventListener('pointermove', e => { if (!V.drag) return; const dx = e.clientX - V.drag[0], dy = e.clientY - V.drag[1]; V.drag = [e.clientX, e.clientY]; V.vx = dx * .012; V.vy = dy * .012; V.ry += dx * .012; V.rx += dy * .012; });   // 縦にも横にも、ぐるっと回せる
     cv.addEventListener('pointerup', () => V.drag = null);
-    const tick = () => { if (!V.drag) { V.ry += V.vx; V.vx = V.vx * .96 + .004 * .04; V.rx *= .95; }   // はなすと少しずつ止まり、ゆっくり回り続ける
+    V.piv.rotation.order = 'XYZ';
+    const tick = () => { if (!V.drag) { V.ry += V.vx; V.rx += V.vy; V.vx = V.vx * .96 + .004 * .04; V.vy *= .96;
+        if (Math.abs(V.vy) < .002) { const t = Math.round(V.rx / Math.PI) * Math.PI; V.rx += (t - V.rx) * .06; } }   // 縦は止まるとき、表か裏が正面に来るよう戻す   // はなすと少しずつ止まり、ゆっくり回り続ける
       V.piv.rotation.set(V.rx, V.ry, 0); V.r.render(V.sc, V.cam); requestAnimationFrame(tick); }; tick();
   }
-  V.fit(); V.piv.clear(); V.vx = .035; V.ry = 0; V.rx = 0;
+  V.fit(); V.piv.clear(); V.vx = .035; V.vy = 0; V.ry = 0; V.rx = 0;
   V.loader.load(`tiles/${it.code}.glb`, g => { const t = g.scene; t.scale.setScalar(40); t.rotation.x = Math.PI / 2; t.position.set(0, 0, -.42); V.piv.add(t); });
 }
 document.getElementById('vc').onclick = () => document.getElementById('view').classList.remove('on');
