@@ -39,7 +39,7 @@ def laurel(r, side):
     return o
 DESIGNS = {
     # 封ろうの中（押した面の上で浮き出る所）
-    "seal_mark": lambda: '<circle r="62" fill="none" stroke="#fff" stroke-width="2"/><circle r="45" fill="none" stroke="#fff" stroke-width="1.4"/>' + ring_text(50, "MAJASCO ★ SCORE RECORD ★ MAJASCO ★ SCORE RECORD ★", 10.5, .6) + f'<g transform="scale(.62) translate(0 -2)">{MARK}</g>' + '<text x="0" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="7" letter-spacing="1" fill="#fff">EST. 2026</text>',
+    "seal_mark": lambda: '<circle r="62" fill="none" stroke="#fff" stroke-width="2"/><circle r="45" fill="none" stroke="#fff" stroke-width="1.4"/>' + ring_text(50, "MAJASCO ★ SCORE RECORD ★ MAJASCO ★ SCORE RECORD ★", 10.5, .6) + f'<g transform="scale(.86) translate(0 -4)">{MARK}</g>' + '<text x="0" y="41" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="6" letter-spacing="1" fill="#fff">EST. 2026</text>',
     "seal_mono": lambda: '<circle r="62" fill="none" stroke="#fff" stroke-width="2"/>' + ring_text(52, "★RECORDED BY MAJASCO★RECORDED BY MAJASCO", 10) + '<text x="0" y="22" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="74" fill="#fff">M</text>' + laurel(48, 1) + laurel(48, -1),
     # メダルの面
     "medal_a": lambda: "",            # 今の形（数字だけ）
@@ -88,9 +88,13 @@ R = np.hypot(X, Y); TH = np.arctan2(Y, X)
 rng = np.random.default_rng(int(arg("--seed", "3")))
 if KIND == "seal":
     # ふちの形: 不ぞろいに広がったろう（大きな波＋小さなこぶ）
-    edge = .86 + .035 * np.sin(5 * TH + 1.1) + .025 * np.sin(8 * TH + .4) + .018 * np.sin(13 * TH + 2.3) + .012 * np.sin(21 * TH)
-    for k in range(5):                                     # ところどころ大きく流れ出たふくらみ
-        a0 = rng.uniform(0, 2 * np.pi); edge += .05 * np.exp(-((np.angle(np.exp(1j * (TH - a0)))) / .22) ** 2)
+    # ふちの形は種ごとにちがう（写真: ほぼ丸いが、ゆるいでこぼこ・少しつぶれた所・小さなはみ出し）
+    edge = np.full_like(R, .87 + rng.uniform(-.015, .015))
+    for f in range(2, 14):
+        edge += rng.uniform(0, .022 / (1 + f * .28)) * np.sin(f * TH + rng.uniform(0, 6.28))
+    edge += rng.uniform(.0, .03) * np.cos(2 * (TH - rng.uniform(0, 3.14)))            # 少し楕円
+    for k in range(rng.integers(1, 4)):                                                # 小さなはみ出し
+        a0 = rng.uniform(0, 2 * np.pi); edge += rng.uniform(.015, .04) * np.exp(-((np.angle(np.exp(1j * (TH - a0)))) / rng.uniform(.12, .3)) ** 2)
     t = np.clip((edge - R) / .14, 0, 1)                   # ふちから内へ 0→1
     H = .10 * np.sin(t * np.pi / 2) ** .7                 # ふちは丸く盛り上がる
     ri = .70                                              # 押したくぼみの半径
@@ -148,6 +152,18 @@ COL = {  # 封ろう: パールのような光沢のあるろう（写真）。�
 m = bpy.data.materials.new("m"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
 b.inputs["Base Color"].default_value = hexc(COL[0]); b.inputs["Metallic"].default_value = COL[1]; b.inputs["Roughness"].default_value = COL[2]
 if KIND == "seal": b.inputs["Coat Weight"].default_value = .25; b.inputs["Coat Roughness"].default_value = .3
+if KIND == "medal" and MAT in ("gold", "silver", "bronze", "iron"):
+    nt = m.node_tree; Nn = nt.nodes; Ln = nt.links
+    ao = Nn.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = .08
+    nz = Nn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 14; nz.inputs["Detail"].default_value = 8
+    dark = tuple(c * (.32 if MAT != "silver" else .45) for c in hexc(COL[0])[:3]) + (1,)
+    mx = Nn.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[6].default_value = dark; mx.inputs[7].default_value = hexc(COL[0])
+    pw = Nn.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 2.2
+    Ln.new(ao.outputs["AO"], pw.inputs[0]); Ln.new(pw.outputs[0], mx.inputs["Factor"])       # くぼみほど暗い（さび・くすみ）
+    mx2 = Nn.new("ShaderNodeMix"); mx2.data_type = "RGBA"; mx2.blend_type = "MULTIPLY"; mx2.inputs["Factor"].default_value = .35
+    Ln.new(mx.outputs[2], mx2.inputs[6]); Ln.new(nz.outputs["Color"], mx2.inputs[7]); Ln.new(mx2.outputs[2], b.inputs["Base Color"])
+    rr = Nn.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = .38; rr.inputs["To Max"].default_value = .6
+    Ln.new(nz.outputs["Fac"], rr.inputs["Value"]); Ln.new(rr.outputs["Result"], b.inputs["Roughness"])   # つや消し・むら
 me.materials.append(m)
 for ob in sc.collection.objects:
     if ob.type == 'MESH' and ob is not o and not ob.data.materials: ob.data.materials.append(m)

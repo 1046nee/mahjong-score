@@ -126,7 +126,7 @@ const els = T.map((x, k) => {
       <div class="sheen"></div></div>
     <div class="side paper back"><div class="main"><div class="lbl">RULE</div>
       <dl class="rule"><dt>持ち点</dt><dd>${x.m.split('・')[2]}</dd><dt>ウマ</dt><dd>10-20</dd><dt>オカ</dt><dd>あり</dd><dt>飛び</dt><dd>あり</dd><dt>チップ</dt><dd>なし</dd></dl>
-      <img class="seal" src="seal_${{t4:'green',t3:'blue',team:'purple'}[x.k]}.webp" alt=""></div>
+      <img class="seal" src="seal_${{t4:'green',t3:'blue',team:'purple'}[x.k]}_${{t4:1,t3:2,team:3}[x.k] + (k % 2) * 3}.webp" alt=""></div>
       <div class="stub"><div class="lbl">No.${x.no}</div><div class="bars"></div></div><div class="sheen"></div></div></div>`;
   e.onclick = () => { if (Math.abs(dragY) < 6 && k === cur) { e.classList.toggle('flipped'); tilt(last[0], last[1]); if (navigator.vibrate) navigator.vibrate(8); } };
   stack.appendChild(e); const d = document.createElement('i'); dots.appendChild(d); return e;

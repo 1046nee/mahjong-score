@@ -47,6 +47,7 @@ h1 { margin: 6px 0 2px; font-size: 20px; font-weight: 900; }
 .view .info b { display: block; font-size: 18px; font-weight: 900; }
 .view .info span { font-size: 12px; color: #A9C6BF; }
 .view .close { margin: 10px 0 max(22px, env(safe-area-inset-bottom)); border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; border-radius: 999px; padding: 10px 28px; font-size: 14px; font-weight: 800; }
+.view .zbtn { display: flex; gap: 10px; } .view .zbtn button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font-size: 20px; font-weight: 700; }
 .view .tip { position: absolute; top: max(16px, env(safe-area-inset-top)); font-size: 12px; color: #A9C6BF; }
 .cf { position: fixed; z-index: 30; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; }
 </style></head><body>
@@ -56,7 +57,7 @@ h1 { margin: 6px 0 2px; font-size: 20px; font-weight: 900; }
   <div id="cats"></div>
 </div>
 <div class="tray"><div class="h">手牌 <span id="cnt"></span></div><div class="hand" id="hand"></div></div>
-<div class="view" id="view"><div class="tip">上下左右にドラッグで回す</div><canvas id="cv"></canvas><div class="info"><b id="vn"></b><span id="vd"></span></div><button class="close" id="vc" type="button">とじる</button></div>
+<div class="view" id="view"><div class="tip">指でどの向きにも回す・2本指で大きさを変える</div><canvas id="cv"></canvas><div class="info"><b id="vn"></b><span id="vd"></span></div><div class="zbtn"><button id="zout" type="button" aria-label="小さく">−</button><button id="zin" type="button" aria-label="大きく">＋</button></div><button class="close" id="vc" type="button">とじる</button></div>
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -65,12 +66,12 @@ h1 { margin: 6px 0 2px; font-size: 20px; font-weight: 900; }
 const CATS = [   // 萬子・筒子・索子は、数が増えるほど近づく9段階（一〜九）。字牌は条件がひみつ
   { name: 'トップ回数', unit: '回', now: 37, tiers: [1, 10, 30, 50, 100, 200, 300, 500, 1000], suit: 'm' },
   { name: '試合数', unit: '試合', now: 200, tiers: [10, 30, 50, 100, 200, 300, 500, 1000, 2000], suit: 'p' },
-  { name: 'ラスなしの回数', unit: '回', now: 126, tiers: [10, 30, 50, 100, 200, 300, 500, 1000, 2000], suit: 's' },
+  { name: 'ゲーム数（遊んだ日）', unit: '日', now: 23, tiers: [1, 3, 5, 10, 20, 30, 50, 100, 200], suit: 's' },
   { name: '隠し', unit: '', hidden: true, items: [
     { code: 'z7', cap: '7万点', name: '1試合で70,000点以上', got: '2026.11.21' }, { code: 'z1' }, { code: 'z2' }, { code: 'z3' }, { code: 'z4' }, { code: 'z5' }, { code: 'z6' } ] },
 ];
 const READY = 'p5';   // 達成したが、まだ受け取っていない牌（タップで受け取る）
-const GOT = { m1: '2026.08.02', m2: '2026.09.19', m3: '2026.11.07', p1: '2026.07.10', p2: '2026.08.01', p3: '2026.08.30', p4: '2026.10.24', s1: '2026.08.09', s2: '2026.09.12', s3: '2026.10.03', s4: '2026.11.28', z7: '2026.11.21' };
+const GOT = { m1: '2026.08.02', m2: '2026.09.19', m3: '2026.11.07', p1: '2026.07.10', p2: '2026.08.01', p3: '2026.08.30', p4: '2026.10.24', s1: '2026.07.10', s2: '2026.07.31', s3: '2026.08.21', s4: '2026.09.25', s5: '2026.11.14', z7: '2026.11.21' };
 const img = c => `tiles-img/${c}.webp`;
 const LOCK = '<svg width="10" height="10" viewBox="0 0 24 24"><path fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 const cats = document.getElementById('cats');
@@ -126,19 +127,39 @@ async function open3d(it) {
     const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(2, 3, 4); sc.add(l);
     const cam = new THREE.PerspectiveCamera(30, 1, .01, 10); cam.position.set(0, 0, 3.2);
     const piv = new THREE.Group(); sc.add(piv);
-    V = window.V = { THREE, r, sc, cam, piv, loader: new GLTFLoader(), vx: 0, vy: 0, rx: 0, ry: 0, drag: null };
-    const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = Math.max(4.6, 3.1 / cam.aspect); cam.updateProjectionMatrix(); };   // 幅にも収まる距離
+    // 回し方: 指を動かした向きを軸にして、どの向きにもくるくる回る（トラックボール）。はなすと慣性で回り、少しずつ止まる。
+    // 2本指のピンチ・ホイール・下の ＋− で大きさを変えられる（小さくもできる）
+    V = window.V = { THREE, r, sc, cam, piv, loader: new GLTFLoader(), w: new THREE.Vector3(), q: new THREE.Quaternion(), zoom: 1, ptrs: new Map(), pinch: 0, idle: 0 };
+    const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; V.base = Math.max(4.6, 3.1 / cam.aspect); cam.updateProjectionMatrix(); };
     addEventListener('resize', fit); V.fit = fit;
-    cv.addEventListener('pointerdown', e => { V.drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', e => { if (!V.drag) return; const dx = e.clientX - V.drag[0], dy = e.clientY - V.drag[1]; V.drag = [e.clientX, e.clientY]; V.vx = dx * .012; V.vy = dy * .012; V.ry += dx * .012; V.rx += dy * .012; });   // 縦にも横にも、ぐるっと回せる
-    cv.addEventListener('pointerup', () => V.drag = null);
-    V.piv.rotation.order = 'XYZ';
-    const tick = () => { if (!V.drag) { V.ry += V.vx; V.rx += V.vy; V.vx = V.vx * .96 + .004 * .04; V.vy *= .96;
-        if (Math.abs(V.vy) < .002) { const t = Math.round(V.rx / Math.PI) * Math.PI; V.rx += (t - V.rx) * .06; } }   // 縦は止まるとき、表か裏が正面に来るよう戻す   // はなすと少しずつ止まり、ゆっくり回り続ける
-      V.piv.rotation.set(V.rx, V.ry, 0); V.r.render(V.sc, V.cam); requestAnimationFrame(tick); }; tick();
+    const spin = (dx, dy) => {                       // 指の動き（画面のピクセル）→ 回転の速さ（ベクトル）
+      const ax = new THREE.Vector3(dy, dx, 0); const ang = ax.length() * .011; if (ang < 1e-6) return;
+      V.w.copy(ax.normalize().multiplyScalar(ang));
+      V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, ang)); V.idle = 0; };
+    cv.addEventListener('pointerdown', e => { V.ptrs.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); V.w.set(0, 0, 0);
+      if (V.ptrs.size === 2) { const [a, b] = [...V.ptrs.values()]; V.pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    cv.addEventListener('pointermove', e => { const p = V.ptrs.get(e.pointerId); if (!p) return;
+      if (V.ptrs.size === 2) { V.ptrs.set(e.pointerId, [e.clientX, e.clientY]); const [a, b] = [...V.ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (V.pinch) V.zoom = Math.min(2.2, Math.max(.35, V.zoom * d / V.pinch)); V.pinch = d; return; }
+      spin(e.clientX - p[0], e.clientY - p[1]); V.ptrs.set(e.pointerId, [e.clientX, e.clientY]); });
+    const up = e => { V.ptrs.delete(e.pointerId); if (V.ptrs.size < 2) V.pinch = 0; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { e.preventDefault(); V.zoom = Math.min(2.2, Math.max(.35, V.zoom * Math.exp(-e.deltaY * .0015))); }, { passive: false });
+    cv.addEventListener('dblclick', () => { V.zoom = 1; V.piv.quaternion.identity(); });
+    const tick = () => {
+      if (!V.ptrs.size) {
+        const a = V.w.length(); if (a > 1e-5) V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V.w.clone().normalize(), a));
+        V.w.multiplyScalar(.965); V.idle++;
+        if (V.idle > 90 && a < .004) V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .004));   // 止まったら、ゆっくり横に回る
+      }
+      const z = V.base / V.zoom; V.cam.position.z += (z - V.cam.position.z) * .2;
+      V.r.render(V.sc, V.cam); requestAnimationFrame(tick); }; tick();
+    document.getElementById('zin').onclick = () => V.zoom = Math.min(2.2, V.zoom * 1.25);
+    document.getElementById('zout').onclick = () => V.zoom = Math.max(.35, V.zoom / 1.25);
   }
-  V.fit(); V.piv.clear(); V.vx = .035; V.vy = 0; V.ry = 0; V.rx = 0;
-  V.loader.load(`tiles/${it.code}.glb`, g => { const t = g.scene; t.scale.setScalar(40); t.rotation.x = Math.PI / 2; t.position.set(0, 0, -.42); V.piv.add(t); });
+  V.fit(); V.piv.clear(); V.piv.quaternion.identity(); V.zoom = 1; V.w.set(0, .035, 0); V.idle = 0; V.cam.position.z = V.base;
+  V.loader.load(`tiles/${it.code}.glb`, g => { const t = g.scene; t.scale.setScalar(40); t.rotation.x = Math.PI / 2; t.updateMatrixWorld(true);
+    const c = new V.THREE.Box3().setFromObject(t).getCenter(new V.THREE.Vector3()); t.position.sub(c); V.piv.add(t); });   // 牌の真ん中を回る中心に
 }
 document.getElementById('vc').onclick = () => document.getElementById('view').classList.remove('on');
 </script></body></html>
