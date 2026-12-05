@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>メダルと封ろうの案</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #F4F1EA; color: #1D2421; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.wrap { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 20px; margin: 0 0 4px; } p.lead { margin: 0 0 18px; font-size: 12px; color: #7A8682; font-weight: 600; }
+h2 { font-size: 15px; margin: 22px 0 8px; display: flex; gap: 8px; align-items: baseline; } h2 small { font-size: 11px; color: #7A8682; font-weight: 700; }
+.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.row img { width: 100%; display: block; filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); transition: transform .5s cubic-bezier(.3,1.5,.4,1); cursor: pointer; }
+.row img:active { transform: scale(.92); }
+.row img.spin { animation: spin .9s cubic-bezier(.2,.8,.2,1); }
+@keyframes spin { 0% { transform: rotateY(0) } 100% { transform: rotateY(720deg) } }
+.inline { margin-top: 10px; background: #fff; border-radius: 12px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; font-size: 14px; font-weight: 800; }
+.inline img { width: 28px; height: 28px; }
+.seals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seals img { width: 100%; display: block; filter: drop-shadow(0 5px 6px rgba(0,0,0,.25)); }
+.seals span { display: block; text-align: center; font-size: 11px; font-weight: 800; color: #7A8682; }
+</style></head><body><div class="wrap">
+<h1>メダルと封ろうの案</h1><p class="lead">Blender で浮き彫りにして書き出したもの。メダルはタップで回ります</p>
+<div id="medals"></div>
+<h2>封ろう<small>四麻・三麻・チーム戦</small></h2>
+<div class="seals"><div><img src="seal_green.webp" alt=""><span>四麻</span></div><div><img src="seal_blue.webp" alt=""><span>三麻</span></div><div><img src="seal_purple.webp" alt=""><span>チーム戦</span></div></div>
+</div>
+<script>
+const D = { a: ['A 今の形', '縁と数字を厚く・数字は丸く盛り上がる'], b: ['B 月桂樹', '数字のまわりに葉の輪'], c: ['C 牌', '牌の形の台に数字を彫る'], d: ['D まじゃすこ', 'マークと英字の輪'] };
+document.getElementById('medals').innerHTML = Object.entries(D).map(([k, [t, s]]) => `<h2>${t}<small>${s}</small></h2>
+  <div class="row">${['gold', 'silver', 'bronze'].map(m => `<img src="medal_${k}_${m}.webp" alt="">`).join('')}</div>
+  <div class="inline">小さく出した時 <img src="medal_${k}_gold.webp" alt="">たろう +62.3pts <img src="medal_${k}_silver.webp" alt=""><img src="medal_${k}_bronze.webp" alt=""></div>`).join('');
+document.querySelectorAll('.row img').forEach(i => i.onclick = () => { i.classList.remove('spin'); i.offsetWidth; i.classList.add('spin'); if (navigator.vibrate) navigator.vibrate(8); });
+</script></body></html>

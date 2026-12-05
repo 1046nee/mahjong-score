@@ -8,9 +8,10 @@ html, body { margin: 0; height: 100%; background: #0E1715; color: #fff; font-fam
 body { background: radial-gradient(ellipse 90% 60% at 50% 40%, #173A36, #0E1715 70%); }
 .head { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .1em; color: #CFE3DE; }
 .head small { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #84A09A; }
-.stage { position: fixed; inset: 0; display: grid; place-items: center; perspective: 900px; }
-.stack { position: relative; width: min(92vw, 380px); height: 210px; transform-style: preserve-3d; }
-.tk { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s; cursor: pointer; }
+.stage { position: fixed; inset: 0; display: grid; place-items: center; }
+.stack { position: relative; width: min(92vw, 380px); height: 210px; transform-style: flat; }   /* 束は平らに重ねる（回るチケットがうしろのチケットに食いこまない） */
+.tk { position: absolute; inset: 0; transform-style: preserve-3d; perspective: 900px; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s, filter .4s; cursor: pointer; }
+.tk.under { pointer-events: none; }
 .tk .flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.9,.25,1); }
 .tk.flipped .flip { transform: rotateY(180deg); }
 .side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 10px; overflow: hidden; color: var(--ink);
@@ -54,7 +55,7 @@ body { background: radial-gradient(ellipse 90% 60% at 50% 40%, #173A36, #0E1715 
 .back .main { padding: 16px; }
 .rule { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 8px; font-size: 11px; }
 .rule dt { color: var(--sub); font-weight: 700; } .rule dd { margin: 0; font-weight: 800; }
-.seal { position: absolute; right: 12px; bottom: 10px; width: 78px; height: 78px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.28)); transform: rotate(-12deg); }
+.seal { position: absolute; right: 6px; bottom: -4px; width: 120px; height: 120px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); transform: rotate(-12deg); }
 .stamp { display: none; position: absolute; right: 18px; bottom: 16px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(178,58,74,.7); color: rgba(178,58,74,.8);
   display: grid; place-items: center; font-size: 11px; font-weight: 900; transform: rotate(-14deg); letter-spacing: .05em; text-align: center; line-height: 1.2; }
 .nav { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -125,7 +126,7 @@ const els = T.map((x, k) => {
       <div class="sheen"></div></div>
     <div class="side paper back"><div class="main"><div class="lbl">RULE</div>
       <dl class="rule"><dt>持ち点</dt><dd>${x.m.split('・')[2]}</dd><dt>ウマ</dt><dd>10-20</dd><dt>オカ</dt><dd>あり</dd><dt>飛び</dt><dd>あり</dd><dt>チップ</dt><dd>なし</dd></dl>
-      ${SEAL}</div>
+      <img class="seal" src="seal_${{t4:'green',t3:'blue',team:'purple'}[x.k]}.webp" alt=""></div>
       <div class="stub"><div class="lbl">No.${x.no}</div><div class="bars"></div></div><div class="sheen"></div></div></div>`;
   e.onclick = () => { if (Math.abs(dragY) < 6 && k === cur) { e.classList.toggle('flipped'); tilt(last[0], last[1]); if (navigator.vibrate) navigator.vibrate(8); } };
   stack.appendChild(e); const d = document.createElement('i'); dots.appendChild(d); return e;
@@ -133,18 +134,19 @@ const els = T.map((x, k) => {
 let cur = 0, dragY = 0;
 function layout() {
   els.forEach((e, k) => { const i = (k - cur + els.length) % els.length;
-    e.style.zIndex = 10 - i; e.style.opacity = i > 3 ? 0 : 1 - i * .18;
-    e.style.transform = `translateY(${i * -16}px) translateZ(${i * -40}px) scale(${1 - i * .05})`; e.dataset.i = i; });
+    e.style.zIndex = 10 - i; e.style.opacity = i > 3 ? 0 : 1;                   // うしろのチケットも不透明（透けない）
+    e.style.filter = i ? `brightness(${1 - i * .13})` : 'none'; e.classList.toggle('under', i > 0);
+    e.style.transform = `translateY(${i * -14}px) scale(${1 - i * .05})`; e.dataset.i = i; });
   [...dots.children].forEach((d, k) => d.classList.toggle('on', k === cur));
 }
 function go(dir) {
   const top = els[cur]; top.classList.remove('flipped'); top.querySelector('.flip').style.transform = '';
   if (dir > 0) {   // いちばん上のチケットが上へ抜けていき、束の一番うしろへ回る。うしろの3枚が1段ずつ前に出る
-    top.style.transform = 'translateY(-320px) rotateX(24deg) rotateZ(-4deg)'; top.style.opacity = 0;
+    top.style.zIndex = 30; top.style.transform = 'translateY(-340px) rotateZ(-5deg)'; top.style.opacity = 0;   // 上へ抜ける（束の上を通る）
     setTimeout(() => { cur = (cur + 1) % els.length; layout(); }, 260);
   } else {         // 一番うしろのチケットが上から降りてきて、いちばん上に重なる
     const prev = els[(cur - 1 + els.length) % els.length];
-    prev.style.transition = 'none'; prev.style.zIndex = 20; prev.style.opacity = 0; prev.style.transform = 'translateY(-320px) rotateX(24deg)';
+    prev.style.transition = 'none'; prev.style.zIndex = 30; prev.style.opacity = 0; prev.style.filter = 'none'; prev.style.transform = 'translateY(-340px) rotateZ(-5deg)';
     prev.offsetWidth; prev.style.transition = ''; cur = (cur - 1 + els.length) % els.length; layout();
   }
   if (navigator.vibrate) navigator.vibrate(6); return; }
@@ -153,7 +155,7 @@ layout();
 let sy = null;
 stack.addEventListener('pointerdown', e => { sy = e.clientY; dragY = 0; });
 addEventListener('pointermove', e => { if (sy == null) return; dragY = e.clientY - sy;
-  els[cur].style.transform = `translateY(${dragY * .6}px) rotateX(${-dragY * .08}deg)`; });
+  els[cur].style.transform = `translateY(${dragY * .6}px) rotateZ(${dragY * .015}deg)`; });
 addEventListener('pointerup', () => { if (sy == null) return; sy = null;
   if (Math.abs(dragY) > 50) go(dragY < 0 ? 1 : -1); else layout(); setTimeout(() => dragY = 0, 0); });
 // 傾き（指の位置かスマホの傾き）で、カードを少し傾けて光を走らせる
