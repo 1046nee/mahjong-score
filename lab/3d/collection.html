@@ -136,6 +136,7 @@ async function open3d(it) {
     const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(2, 3, 4); sc.add(l);
     const cam = new THREE.PerspectiveCamera(30, 1, .01, 10); cam.position.set(0, 0, 3.2);
     const piv = new THREE.Group(); sc.add(piv);
+    // 回すたびに回転の大きさを1に戻す（誤差がたまると牌がつぶれて薄く見えた。2026-12-05）
     // 回し方: 指を動かした向きを軸にして、どの向きにもくるくる回る（トラックボール）。はなすと慣性で回り、少しずつ止まる。
     // 2本指のピンチ・ホイール・下の ＋− で大きさを変えられる（小さくもできる）
     V = window.V = { THREE, r, sc, cam, piv, loader: new GLTFLoader(), w: new THREE.Vector3(), q: new THREE.Quaternion(), zoom: 1, ptrs: new Map(), pinch: 0, idle: 0 };
@@ -144,7 +145,7 @@ async function open3d(it) {
     const spin = (dx, dy) => {                       // 指の動き（画面のピクセル）→ 回転の速さ（ベクトル）
       const ax = new THREE.Vector3(dy, dx, 0); const ang = ax.length() * .011; if (ang < 1e-6) return;
       V.w.copy(ax.normalize().multiplyScalar(ang));
-      V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, ang)); V.idle = 0; };
+      V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, ang)).normalize(); V.idle = 0; };
     cv.addEventListener('pointerdown', e => { V.ptrs.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); V.w.set(0, 0, 0);
       if (V.ptrs.size === 2) { const [a, b] = [...V.ptrs.values()]; V.pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
     cv.addEventListener('pointermove', e => { const p = V.ptrs.get(e.pointerId); if (!p) return;
@@ -157,9 +158,9 @@ async function open3d(it) {
     cv.addEventListener('dblclick', () => { V.zoom = 1; V.piv.quaternion.identity(); });
     const tick = () => {
       if (!V.ptrs.size) {
-        const a = V.w.length(); if (a > 1e-5) V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V.w.clone().normalize(), a));
+        const a = V.w.length(); if (a > 1e-5) V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V.w.clone().normalize(), a)).normalize();
         V.w.multiplyScalar(.965); V.idle++;
-        if (V.idle > 90 && a < .004) V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .004));   // 止まったら、ゆっくり横に回る
+        if (V.idle > 90 && a < .004) V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .004)).normalize();   // 止まったら、ゆっくり横に回る
       }
       const z = V.base / V.zoom; V.cam.position.z += (z - V.cam.position.z) * .2;
       V.r.render(V.sc, V.cam); requestAnimationFrame(tick); }; tick();
