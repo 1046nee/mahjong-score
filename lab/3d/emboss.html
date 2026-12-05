@@ -7,7 +7,7 @@ body { margin: 0; background: #F4F1EA; color: #1D2421; font-family: -apple-syste
 .wrap { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
 h1 { font-size: 20px; margin: 0 0 4px; } p.lead { margin: 0 0 18px; font-size: 12px; color: #7A8682; font-weight: 600; }
 h2 { font-size: 15px; margin: 22px 0 8px; display: flex; gap: 8px; align-items: baseline; } h2 small { font-size: 11px; color: #7A8682; font-weight: 700; }
-.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 8px; }
 .row img { width: 100%; display: block; filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); transition: transform .5s cubic-bezier(.3,1.5,.4,1); cursor: pointer; }
 .row img:active { transform: scale(.92); }
 .row img.spin { animation: spin .9s cubic-bezier(.2,.8,.2,1); }
@@ -24,9 +24,9 @@ h2 { font-size: 15px; margin: 22px 0 8px; display: flex; gap: 8px; align-items: 
 <div class="seals"><div><img src="seal_green_1.webp" alt=""><span>四麻</span></div><div><img src="seal_blue_2.webp" alt=""><span>三麻</span></div><div><img src="seal_purple_3.webp" alt=""><span>チーム戦</span></div><div><img src="seal_green_4.webp" alt=""><span>四麻</span></div><div><img src="seal_blue_5.webp" alt=""><span>三麻</span></div><div><img src="seal_purple_6.webp" alt=""><span>チーム戦</span></div></div>
 </div>
 <script>
-const D = { a: ['A 今の形', '縁と数字を厚く・数字は丸く盛り上がる'], b: ['B 月桂樹', '数字のまわりに葉の輪'], c: ['C 牌', '牌の形の台に数字を彫る'], d: ['D まじゃすこ', 'マークと英字の輪'] };
+const D = { a: ['A 今の形（採用）', '縁と数字を厚く・数字は丸く盛り上がる'], b: ['B 月桂樹', '数字のまわりに葉の輪'], c: ['C 牌', '牌の形の台に数字を彫る'], d: ['D まじゃすこ', 'マークと英字の輪'] };
 document.getElementById('medals').innerHTML = Object.entries(D).map(([k, [t, s]]) => `<h2>${t}<small>${s}</small></h2>
-  <div class="row">${['gold', 'silver', 'bronze'].map(m => `<img src="medal_${k}_${m}.webp" alt="">`).join('')}</div>
+  <div class="row">${['gold', 'silver', 'bronze'].concat(k === 'a' ? ['red'] : []).map(m => `<img src="medal_${k}_${m}.webp" alt="">`).join('')}</div>
   <div class="inline">小さく出した時 <img src="medal_${k}_gold.webp" alt="">たろう +62.3pts <img src="medal_${k}_silver.webp" alt=""><img src="medal_${k}_bronze.webp" alt=""></div>`).join('');
 document.querySelectorAll('.row img').forEach(i => i.onclick = () => { i.classList.remove('spin'); i.offsetWidth; i.classList.add('spin'); if (navigator.vibrate) navigator.vibrate(8); });
 </script></body></html>

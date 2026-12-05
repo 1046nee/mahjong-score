@@ -147,12 +147,12 @@ o.rotation_euler = (math.radians(-TILT), 0, 0)
 COL = {  # 封ろう: パールのような光沢のあるろう（写真）。メダル: 金属
     "green": ("#14574F", .45, .3), "blue": ("#26407F", .45, .3), "purple": ("#5E2A68", .45, .3), "red": ("#8C1F1E", .35, .25),
     "goldwax": ("#C9962A", .55, .28), "silverwax": ("#A9ADB3", .55, .28), "bronzewax": ("#8E6A3A", .55, .28),
-    "gold": ("#D9A030", 1.0, .22), "silver": ("#C3C8CF", 1.0, .2), "bronze": ("#A8612F", 1.0, .27), "iron": ("#6C7076", 1.0, .3),
+    "gold": ("#D9A030", 1.0, .22), "silver": ("#C3C8CF", 1.0, .2), "bronze": ("#A8612F", 1.0, .27), "iron": ("#6C7076", 1.0, .3), "redmetal": ("#B0303D", .85, .3),
 }[MAT]
 m = bpy.data.materials.new("m"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
 b.inputs["Base Color"].default_value = hexc(COL[0]); b.inputs["Metallic"].default_value = COL[1]; b.inputs["Roughness"].default_value = COL[2]
 if KIND == "seal": b.inputs["Coat Weight"].default_value = .25; b.inputs["Coat Roughness"].default_value = .3
-if KIND == "medal" and MAT in ("gold", "silver", "bronze", "iron"):
+if KIND == "medal" and MAT in ("gold", "silver", "bronze", "iron", "redmetal"):
     nt = m.node_tree; Nn = nt.nodes; Ln = nt.links
     ao = Nn.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = .08
     nz = Nn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 14; nz.inputs["Detail"].default_value = 8
