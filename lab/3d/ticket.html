@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>対局チケットの見本</title>
+<style>
+:root { --g: #177083; --ink: #1D2421; --paper: #F7F4EC; --sub: #7A8682; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #0E1715; color: #fff; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; overflow: hidden; }
+body { background: radial-gradient(ellipse 90% 60% at 50% 40%, #173A36, #0E1715 70%); }
+.head { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .1em; color: #CFE3DE; }
+.head small { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0; color: #84A09A; }
+.stage { position: fixed; inset: 0; display: grid; place-items: center; perspective: 900px; }
+.stack { position: relative; width: min(92vw, 380px); height: 210px; transform-style: preserve-3d; }
+.tk { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s; cursor: pointer; }
+.tk .flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,.9,.25,1); }
+.tk.flipped .flip { transform: rotateY(180deg); }
+.side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 10px; overflow: hidden; color: var(--ink);
+  background: var(--paper); box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25); display: flex;
+  /* 切り取り線の丸い切りかけ */
+  -webkit-mask: radial-gradient(circle 9px at calc(100% - 92px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - 92px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 9px at calc(100% - 92px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - 92px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat; }
+.back { transform: rotateY(180deg); }
+.paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 1px, transparent 1px 3px); }
+.main { flex: 1; position: relative; padding: 14px 14px 12px 16px; display: flex; flex-direction: column; min-width: 0; }
+.stub { width: 92px; flex: none; position: relative; border-left: 2px dashed rgba(29,36,33,.25); padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.lbl { font-size: 9px; font-weight: 800; letter-spacing: .18em; color: var(--g); }
+.row1 { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+.date { font-size: 30px; font-weight: 900; letter-spacing: -.01em; font-variant-numeric: tabular-nums; line-height: 1; }
+.dow { font-size: 11px; font-weight: 800; color: var(--sub); }
+.ttl { margin-top: 4px; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 64px; }
+.meta { font-size: 10px; color: var(--sub); font-weight: 600; }
+.win { margin-top: auto; display: flex; align-items: center; gap: 8px; }
+.win b { font-size: 17px; font-weight: 900; }
+.win span { font-size: 13px; font-weight: 800; color: #2C6F48; font-variant-numeric: tabular-nums; }
+.others { margin-top: 6px; display: flex; gap: 10px; font-size: 10px; font-weight: 700; color: var(--sub); }
+.others i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; }
+.others .neg { color: #B23A4A; }
+.tile { position: absolute; right: 8px; top: 8px; width: 58px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); transform: rotate(8deg); }
+.stub .big { font-size: 30px; font-weight: 900; line-height: 1; }
+.stub .big small { display: block; margin-top: 3px; font-size: 10px; font-weight: 800; color: var(--sub); letter-spacing: .1em; }
+.bars { height: 26px; width: 70px; background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 3px, var(--ink) 3px 5px, transparent 5px 6px, var(--ink) 6px 7px, transparent 7px 10px); opacity: .85; }
+.no { font-size: 8px; font-weight: 700; color: var(--sub); letter-spacing: .08em; }
+/* 箔の帯（傾けると光が走る） */
+.foil { position: absolute; left: 0; right: 0; top: 50px; height: 22px; opacity: .9; mix-blend-mode: multiply;
+  background: linear-gradient(105deg, #C9A646 0%, #F3E3A6 var(--fx, 40%), #B8922C 70%, #EAD58E 100%); }
+.sheen { position: absolute; inset: 0; pointer-events: none; border-radius: 10px; mix-blend-mode: soft-light;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.85) var(--sx, 45%), transparent 70%); opacity: var(--so, .35); }
+.medal { width: 26px; height: 26px; flex: none; }
+/* 裏 */
+.back .main { padding: 16px; }
+.rule { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 8px; font-size: 11px; }
+.rule dt { color: var(--sub); font-weight: 700; } .rule dd { margin: 0; font-weight: 800; }
+.stamp { position: absolute; right: 18px; bottom: 16px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(178,58,74,.7); color: rgba(178,58,74,.8);
+  display: grid; place-items: center; font-size: 11px; font-weight: 900; transform: rotate(-14deg); letter-spacing: .05em; text-align: center; line-height: 1.2; }
+.nav { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.dots { display: flex; gap: 6px; } .dots i { width: 6px; height: 6px; border-radius: 50%; background: #3E5651; } .dots i.on { background: #CFE3DE; }
+.hint { font-size: 12px; color: #84A09A; }
+.tiltbtn { border: 1px solid #3E5651; background: transparent; color: #CFE3DE; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .tk, .tk .flip { transition-duration: .01s; } }
+</style></head><body>
+<div class="head">対局チケット<small>試合が終わると1枚出る見本</small></div>
+<div class="stage"><div class="stack" id="stack"></div></div>
+<div class="nav"><div class="dots" id="dots"></div><div class="hint">上下にスワイプでめくる・タップで裏返す</div><button class="tiltbtn" id="tilt" type="button">傾けて光らせる</button></div>
+<script>
+const MEDAL = ['#D4A017', '#6E8CA8', '#B4C0BD', '#C92F42'];
+const medal = r => `<svg class="medal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="${MEDAL[r-1]}"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><text x="12" y="16.2" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${r}</text><path d="M2.7 10.4A9.4 9.4 0 0 1 21.3 10.4C17.2 7.2 6.8 7.2 2.7 10.4Z" fill="#fff" opacity=".3"/></svg>`;
+// 見本のデータ（架空）
+const T = [
+  { d: '12.05', w: 'FRI', t: '金曜の部 第3戦', m: '四麻・半荘・25,000点持ち', p: [['たろう', 62.3], ['みさき', 21.4], ['けんじ', -35.1], ['ゆうき', -48.6]], tile: 'z7', no: '0042' },
+  { d: '12.05', w: 'FRI', t: '金曜の部 第2戦', m: '四麻・半荘・25,000点持ち', p: [['みさき', 48.0], ['たろう', 12.9], ['ゆうき', -20.5], ['けんじ', -40.4]], tile: 'p1', no: '0041' },
+  { d: '11.28', w: 'FRI', t: '同期会', m: '三麻・半荘・35,000点持ち', p: [['けんじ', 55.2], ['たろう', -8.1], ['みさき', -47.1]], tile: 's1', no: '0037' },
+  { d: '11.21', w: 'FRI', t: '金曜の部 第1戦', m: '四麻・東風・25,000点持ち', p: [['ゆうき', 41.7], ['みさき', 9.0], ['たろう', -16.3], ['けんじ', -34.4]], tile: 'm1', no: '0033' },
+];
+const fmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + 'pts';
+const stack = document.getElementById('stack'), dots = document.getElementById('dots');
+const els = T.map((x, k) => {
+  const e = document.createElement('div'); e.className = 'tk';
+  const [w, ...rest] = x.p;
+  e.innerHTML = `<div class="flip">
+    <div class="side paper"><div class="main"><div class="lbl">MAJASCO MATCH TICKET</div>
+      <div class="row1"><div class="date">${x.d}</div><div class="dow">${x.w}</div></div>
+      <div class="ttl">${x.t}</div><div class="meta">${x.m}</div>
+      <img class="tile" src="tiles-img/${x.tile}.webp" alt="">
+      <div class="win">${medal(1)}<b>${w[0]}</b><span>${fmt(w[1])}</span></div>
+      <div class="others">${rest.map((o, i) => `<i class="${o[1] < 0 ? 'neg' : ''}">${i + 2}位 ${o[0]} ${fmt(o[1])}</i>`).join('')}</div></div>
+      <div class="stub"><div class="foil"></div><div class="lbl" style="margin-top:2px">1ST</div><div class="big" style="margin-top:26px">${medal(1).replace('class="medal"', 'class="medal" style="width:40px;height:40px"')}<small>${w[0]}</small></div><div><div class="bars"></div><div class="no">No.${x.no}</div></div></div>
+      <div class="sheen"></div></div>
+    <div class="side paper back"><div class="main"><div class="lbl">RULE</div>
+      <dl class="rule"><dt>持ち点</dt><dd>${x.m.split('・')[2]}</dd><dt>ウマ</dt><dd>10-20</dd><dt>オカ</dt><dd>あり</dd><dt>飛び</dt><dd>あり</dd><dt>チップ</dt><dd>なし</dd></dl>
+      <div class="stamp">まじゃすこ<br>記録済</div></div>
+      <div class="stub"><div class="lbl">No.${x.no}</div><div class="bars"></div></div><div class="sheen"></div></div></div>`;
+  e.onclick = () => { if (Math.abs(dragY) < 6 && k === cur) { e.classList.toggle('flipped'); tilt(last[0], last[1]); if (navigator.vibrate) navigator.vibrate(8); } };
+  stack.appendChild(e); const d = document.createElement('i'); dots.appendChild(d); return e;
+});
+let cur = 0, dragY = 0;
+function layout() {
+  els.forEach((e, k) => { const i = (k - cur + els.length) % els.length;
+    e.style.zIndex = 10 - i; e.style.opacity = i > 3 ? 0 : 1 - i * .18;
+    e.style.transform = `translateY(${i * -16}px) translateZ(${i * -40}px) scale(${1 - i * .05})`; e.dataset.i = i; });
+  [...dots.children].forEach((d, k) => d.classList.toggle('on', k === cur));
+}
+function go(dir) { els[cur].classList.remove('flipped'); els[cur].querySelector('.flip').style.transform = ''; cur = (cur + dir + els.length) % els.length; layout(); if (navigator.vibrate) navigator.vibrate(6); }
+layout();
+// スワイプでめくる
+let sy = null;
+stack.addEventListener('pointerdown', e => { sy = e.clientY; dragY = 0; });
+addEventListener('pointermove', e => { if (sy == null) return; dragY = e.clientY - sy;
+  els[cur].style.transform = `translateY(${dragY * .6}px) rotateX(${-dragY * .08}deg)`; });
+addEventListener('pointerup', () => { if (sy == null) return; sy = null;
+  if (Math.abs(dragY) > 50) go(dragY < 0 ? 1 : -1); else layout(); setTimeout(() => dragY = 0, 0); });
+// 傾き（指の位置かスマホの傾き）で、カードを少し傾けて光を走らせる
+let last = [0, 0];
+function tilt(nx, ny) {   // -1〜1
+  const e = els[cur]; if (sy != null) return; last = [nx, ny];
+  e.querySelector('.flip').style.transform = (e.classList.contains('flipped') ? 'rotateY(180deg) ' : '') + `rotateX(${-ny * 10}deg) rotateY(${nx * 12}deg)`;
+  e.querySelectorAll('.sheen').forEach(s => { s.style.setProperty('--sx', (50 + nx * 40) + '%'); s.style.setProperty('--so', .25 + Math.abs(nx) * .5); });
+  e.querySelectorAll('.foil').forEach(f => f.style.setProperty('--fx', (40 + nx * 45 + ny * 20) + '%'));
+}
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tilt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
+function onOri(ev) { tilt(Math.max(-1, Math.min(1, (ev.gamma || 0) / 25)), Math.max(-1, Math.min(1, ((ev.beta || 45) - 45) / 25))); }
+document.getElementById('tilt').onclick = async () => {
+  try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) { if (await DeviceOrientationEvent.requestPermission() !== 'granted') return; }
+    addEventListener('deviceorientation', onOri); document.getElementById('tilt').style.display = 'none'; } catch (e) {}
+};
+// 何もしないときも、ゆっくり光が行き来する
+let t0 = performance.now(); (function idle(ms) { if (sy == null && !window._ori) { const k = Math.sin((ms - t0) / 1600); if (matchMedia('(hover: none)').matches) tilt(k * .5, 0); } requestAnimationFrame(idle); })(t0);
+addEventListener('deviceorientation', () => window._ori = true, { once: true });
+</script></body></html>

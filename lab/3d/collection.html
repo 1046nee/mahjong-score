@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>牌のコレクションの見本</title>
+<style>
+:root { --g: #177083; --ink: #1D2421; --sub: #7A8682; --bg: #F4F1EA; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.wrap { max-width: 460px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 190px; }
+h1 { margin: 6px 0 2px; font-size: 20px; font-weight: 900; }
+.lead { margin: 0 0 14px; font-size: 12px; color: var(--sub); font-weight: 600; }
+.cat { margin-top: 18px; }
+.cat h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 14px; font-weight: 900; }
+.cat h2 small { font-size: 11px; color: var(--sub); font-weight: 700; }
+.next { margin: -2px 0 10px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--sub); }
+.bar { flex: 1; height: 6px; border-radius: 999px; background: #E1DDD3; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--g); border-radius: 999px; }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 6px; }
+.slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; padding: 0; font: inherit; color: inherit; perspective: 400px; }
+.slot .t { position: relative; width: 100%; aspect-ratio: 4 / 5; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,1.4,.4,1); }
+.slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.slot .bk { transform: rotateY(180deg); }
+.slot.lock .t { transform: rotateY(180deg); }
+.slot.lock .bk { filter: grayscale(1) brightness(1.15) opacity(.35); }
+.slot .cap { font-size: 10px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+.slot.got .cap { color: var(--ink); }
+.lockic { position: absolute; right: 4%; bottom: 22%; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+.slot.ready .t { animation: wob 1.6s ease-in-out infinite; }
+.slot.ready .bk { filter: none; }
+.slot.ready .cap { color: #E75620; }
+.slot.ready::after { content: ""; position: absolute; inset: -4px -2px 14px; border-radius: 12px; box-shadow: 0 0 0 2px rgba(231,86,32,.5), 0 0 18px rgba(231,86,32,.35); animation: pulse 1.6s ease-in-out infinite; pointer-events: none; }
+@keyframes wob { 0%, 100% { transform: rotateY(180deg) rotate(-3deg); } 50% { transform: rotateY(180deg) rotate(3deg) translateY(-3px); } }
+@keyframes pulse { 50% { opacity: .35; } }
+.hid .bk { filter: brightness(.25) opacity(.45) !important; }
+.q { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+/* 手牌のトレイ */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #1F6F64, #145248); color: #fff; padding: 12px 12px max(14px, env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
+.tray .h { max-width: 460px; margin: 0 auto 8px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
+.tray .h span { color: #BFE3D8; font-weight: 700; }
+.hand { max-width: 460px; margin: 0 auto; display: grid; grid-template-columns: repeat(14, 1fr); gap: 2px; align-items: end; }
+.hand div { aspect-ratio: 4 / 5; border-radius: 3px; background: rgba(255,255,255,.08); border: 1px dashed rgba(255,255,255,.25); }
+.hand img { width: 100%; display: block; animation: drop .5s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes drop { from { transform: translateY(-30px) scale(.7); opacity: 0; } }
+/* 3Dで見る */
+.view { position: fixed; inset: 0; z-index: 20; background: rgba(12,22,20,.97); display: none; flex-direction: column; align-items: center; color: #fff; }
+.view.on { display: flex; }
+.view canvas { width: 100%; flex: 1; touch-action: none; display: block; }
+.view .info { text-align: center; padding: 0 16px 8px; }
+.view .info b { display: block; font-size: 18px; font-weight: 900; }
+.view .info span { font-size: 12px; color: #A9C6BF; }
+.view .close { margin: 10px 0 max(22px, env(safe-area-inset-bottom)); border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; border-radius: 999px; padding: 10px 28px; font-size: 14px; font-weight: 800; }
+.view .tip { position: absolute; top: max(16px, env(safe-area-inset-top)); font-size: 12px; color: #A9C6BF; }
+.cf { position: fixed; z-index: 30; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; }
+</style></head><body>
+<div class="wrap">
+  <h1>牌のコレクション</h1>
+  <p class="lead">目標を達成すると牌が1枚手に入ります。14枚で手牌がそろう（見本・架空のデータ）</p>
+  <div id="cats"></div>
+</div>
+<div class="tray"><div class="h">手牌 <span id="cnt"></span></div><div class="hand" id="hand"></div></div>
+<div class="view" id="view"><div class="tip">ドラッグで回す</div><canvas id="cv"></canvas><div class="info"><b id="vn"></b><span id="vd"></span></div><button class="close" id="vc" type="button">とじる</button></div>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+// カテゴリーごとに牌の種類を決める: トップ回数＝萬子・試合数＝筒子・連続ラスなし＝索子・隠し＝字牌
+const CATS = [
+  { name: 'トップ回数', unit: '回', now: 37, tiers: [1, 10, 50, 100, 200, 300, 500, 1000], suit: 'm' },
+  { name: '試合数', unit: '試合', now: 200, tiers: [10, 50, 100, 200, 300, 500, 1000, 2000, 3000], suit: 'p' },
+  { name: '連続ラスなし', unit: '連続', now: 12, tiers: [5, 10, 15, 20, 25, 30], suit: 's' },
+  { name: '隠し', unit: '', hidden: true, items: [
+    { code: 'z7', cap: '7万点', name: '1試合で70,000点以上', got: '2026.11.21' }, { code: 'z1' }, { code: 'z2' }, { code: 'z3' }, { code: 'z4' }, { code: 'z5' }, { code: 'z6' } ] },
+];
+const READY = 'p4';   // 達成したが、まだ受け取っていない牌（タップで受け取る）
+const GOT = { m1: '2026.08.02', m2: '2026.09.19', p1: '2026.07.10', p2: '2026.08.30', p3: '2026.10.24', s1: '2026.08.09', s2: '2026.10.03', z7: '2026.11.21' };
+const img = c => `tiles-img/${c}.webp`;
+const LOCK = '<svg width="10" height="10" viewBox="0 0 24 24"><path fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
+const cats = document.getElementById('cats');
+const slots = {};
+CATS.forEach(c => {
+  const sec = document.createElement('div'); sec.className = 'cat';
+  let html = `<h2>${c.name}<small>${c.hidden ? '条件はひみつ' : `いま ${c.now}${c.unit}`}</small></h2>`;
+  if (!c.hidden) {
+    const nx = c.tiers.find(t => t > c.now); const pv = [...c.tiers].reverse().find(t => t <= c.now) || 0;
+    if (nx) html += `<div class="next">次は ${nx}${c.unit}<div class="bar"><i style="width:${(c.now - pv) / (nx - pv) * 100}%"></i></div>あと${nx - c.now}</div>`;
+  }
+  html += '<div class="grid"></div>'; sec.innerHTML = html; cats.appendChild(sec);
+  const grid = sec.querySelector('.grid');
+  const items = c.hidden ? c.items : c.tiers.map((t, i) => ({ code: c.suit + (i + 1), cap: `${t}${c.unit === '回' && t === 1 ? '回目' : c.unit}`, name: c.suit === "m" && t === 1 ? "初トップ" : `${c.name} ${t}${c.unit}` }));
+  items.forEach(it => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (c.hidden ? ' hid' : '');
+    const got = GOT[it.code], ready = it.code === READY;
+    b.classList.add(got ? 'got' : 'lock'); if (ready) b.classList.add('ready');
+    b.innerHTML = `<div class="t"><img src="${img(it.code)}" alt=""><img class="bk" src="${img('back')}" alt="">${!got && c.hidden ? '<div class="q" style="transform:rotateY(180deg)">？</div>' : ''}</div>`
+      + `<div class="cap">${ready ? '受け取る' : (c.hidden && !got ? '？？？' : it.cap)}</div>` + (!got && !ready ? `<div class="lockic">${LOCK}</div>` : '');
+    b.onclick = () => { if (b.classList.contains('ready')) receive(b, it); else if (b.classList.contains('got')) open3d(it); else { b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 260 }); if (navigator.vibrate) navigator.vibrate([6, 30, 6]); } };
+    grid.appendChild(b); slots[it.code] = { b, it };
+  });
+});
+// 手牌のトレイ
+function tray() {
+  const got = Object.keys(GOT); const hand = document.getElementById('hand'); hand.innerHTML = '';
+  for (let i = 0; i < 14; i++) { const d = document.createElement('div'); if (got[i]) { d.style.border = '0'; d.style.background = 'none'; d.innerHTML = `<img src="${img(got[i])}" alt="">`; } hand.appendChild(d); }
+  document.getElementById('cnt').textContent = `${Math.min(14, got.length)} / 14枚` + (got.length >= 14 ? '　アガリ！' : `　あと${14 - got.length}枚`);
+}
+tray();
+// 受け取る: 裏から表へ返して、紙吹雪
+function receive(b, it) {
+  b.classList.remove('ready', 'lock'); b.classList.add('got'); b.querySelector('.cap').textContent = it.cap;
+  GOT[it.code] = '2026.12.05'; if (navigator.vibrate) navigator.vibrate([10, 40, 10, 40, 30]);
+  const r = b.getBoundingClientRect(), C = ['#177083', '#D4A017', '#E75620', '#4261AA', '#C92F42', '#fff'];
+  for (let k = 0; k < 28; k++) { const e = document.createElement('div'); e.className = 'cf'; e.style.background = C[k % C.length];
+    e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.top + r.height / 3) + 'px'; document.body.appendChild(e);
+    const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 110;
+    e.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px, ${Math.sin(a) * v + 140}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => e.remove(); }
+  setTimeout(tray, 500);
+}
+// 3Dで見る（開いたときだけ three.js と牌のモデルを読む）
+let V = null;
+async function open3d(it) {
+  const view = document.getElementById('view'); view.classList.add('on');
+  document.getElementById('vn').textContent = it.name || it.cap; document.getElementById('vd').textContent = `${GOT[it.code]} に達成`;
+  if (!V) {
+    const THREE = await import('three'); const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+    const cv = document.getElementById('cv'); const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+    const sc = new THREE.Scene(); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+    const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(2, 3, 4); sc.add(l);
+    const cam = new THREE.PerspectiveCamera(30, 1, .01, 10); cam.position.set(0, 0, 3.2);
+    const piv = new THREE.Group(); sc.add(piv);
+    V = window.V = { THREE, r, sc, cam, piv, loader: new GLTFLoader(), vx: 0, rx: 0, ry: 0, drag: null };
+    const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = Math.max(4.6, 3.1 / cam.aspect); cam.updateProjectionMatrix(); };   // 幅にも収まる距離
+    addEventListener('resize', fit); V.fit = fit;
+    cv.addEventListener('pointerdown', e => { V.drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (!V.drag) return; const dx = e.clientX - V.drag[0], dy = e.clientY - V.drag[1]; V.drag = [e.clientX, e.clientY]; V.vx = dx * .012; V.ry += dx * .012; V.rx = Math.max(-.8, Math.min(.8, V.rx + dy * .01)); });
+    cv.addEventListener('pointerup', () => V.drag = null);
+    const tick = () => { if (!V.drag) { V.ry += V.vx; V.vx = V.vx * .96 + .004 * .04; V.rx *= .95; }   // はなすと少しずつ止まり、ゆっくり回り続ける
+      V.piv.rotation.set(V.rx, V.ry, 0); V.r.render(V.sc, V.cam); requestAnimationFrame(tick); }; tick();
+  }
+  V.fit(); V.piv.clear(); V.vx = .035; V.ry = 0; V.rx = 0;
+  V.loader.load(`tiles/${it.code}.glb`, g => { const t = g.scene; t.scale.setScalar(40); t.rotation.x = Math.PI / 2; t.position.set(0, 0, -.42); V.piv.add(t); });
+}
+document.getElementById('vc').onclick = () => document.getElementById('view').classList.remove('on');
+</script></body></html>

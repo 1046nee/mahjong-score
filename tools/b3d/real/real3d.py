@@ -445,6 +445,18 @@ elif SHOT == "podium":
         bpy.ops.object.shade_auto_smooth(angle=math.radians(30))
     if "--alpha" not in sys.argv: ground("#121417", .3)
     camera((0, -2.3, .75), (0, 0, .11), 50); sc.camera.data.dof.use_dof = False
+elif SHOT == "sprites":      # 牌の小さな絵をまとめて（透明の背景・少し傾けて立てる）。--outdir に <code>.png
+    studio((.42, .40, .37)); OUTD = arg("--outdir", HERE); os.makedirs(OUTD, exist_ok=True)
+    c = camera((0, 0, .5), (0, 0, 0), 50); c.data.type = "ORTHO"; c.data.ortho_scale = .046; c.data.dof.use_dof = False
+    pv = bpy.data.objects.new("pv", None); add(pv); pv.rotation_euler = Euler((math.radians(-14), math.radians(-12), 0))
+    codes = (arg("--codes") or ",".join([f"{s_}{n}" for s_ in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)] + ["m5r", "p5r", "s5r", "back"])).split(",")
+    sc.render.film_transparent = True
+    for code in codes:
+        o = tile(code, (0, 0, 0), (180, 0, 0) if code == "back" else (0, 0, 0)); o.location = (0, 0, TT / 2 if code == "back" else -TT / 2); o.parent = pv
+        OUT = os.path.join(OUTD, code + ".png"); render(); print("sprite", code, flush=True)
+        for ch in list(o.children): bpy.data.objects.remove(ch)
+        bpy.data.objects.remove(o)
+    sys.exit(0)
 elif SHOT == "sprite":       # 牌1枚（透明の背景）
     studio((0, 0, 0)); code = arg("--code", "z7"); rx, ry, rz = map(float, arg("--rot", "0,0,0").split(","))
     o = tile(code, (0, 0, 0), (0, 0, 0)); o.location = (0, 0, -TT / 2)
