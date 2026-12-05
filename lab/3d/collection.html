@@ -13,13 +13,16 @@ h1 { margin: 6px 0 2px; font-size: 20px; font-weight: 900; }
 .cat h2 small { font-size: 11px; color: var(--sub); font-weight: 700; }
 .next { margin: -2px 0 10px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--sub); }
 .bar { flex: 1; height: 6px; border-radius: 999px; background: #E1DDD3; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--g); border-radius: 999px; }
-.grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px 6px; }
+.grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 10px 6px; }
 .slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; padding: 0; font: inherit; color: inherit; perspective: 400px; }
 .slot .t { position: relative; width: 100%; aspect-ratio: 4 / 5; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,1.4,.4,1); }
 .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .slot .bk { transform: rotateY(180deg); }
 .slot.lock .t { transform: rotateY(180deg); }
 .slot.lock .bk { filter: grayscale(1) brightness(1.15) opacity(.35); }
+.grid.fx { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px 8px; }
+.grid.fx .lockic { bottom: 34%; }
+.grid.fx .cap { white-space: normal; text-align: center; line-height: 1.25; min-height: 2.5em; }
 .slot .cap { font-size: 8.5px; letter-spacing: -.02em; font-weight: 800; color: var(--sub); white-space: nowrap; }
 .slot.got .cap { color: var(--ink); }
 .lockic { position: absolute; right: 4%; bottom: 22%; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
@@ -63,35 +66,41 @@ h1 { margin: 6px 0 2px; font-size: 20px; font-weight: 900; }
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
 // カテゴリーごとに牌の種類を決める: トップ回数＝萬子・試合数＝筒子・連続ラスなし＝索子・隠し＝字牌
-const CATS = [   // 萬子・筒子・索子は、数が増えるほど近づく9段階（一〜九）。字牌は条件がひみつ
-  { name: 'トップ回数', unit: '回', now: 37, tiers: [1, 10, 30, 50, 100, 200, 300, 500, 1000], suit: 'm' },
-  { name: '試合数', unit: '試合', now: 200, tiers: [10, 30, 50, 100, 200, 300, 500, 1000, 2000], suit: 'p' },
+const CATS = [   // 萬子・筒子・索子は、数が増えるほど近づく9段階（一〜九）。字牌は1つずつ決まった条件
+  { name: '試合数', unit: '試合', now: 200, tiers: [10, 30, 50, 100, 200, 300, 500, 1000, 2000], suit: 'm' },
+  { name: 'トップ回数', unit: '回', now: 37, tiers: [1, 10, 30, 50, 100, 200, 300, 500, 1000], suit: 'p' },
   { name: 'ゲーム数（遊んだ日）', unit: '日', now: 23, tiers: [1, 3, 5, 10, 20, 30, 50, 100, 200], suit: 's' },
-  { name: '隠し', unit: '', hidden: true, items: [
-    { code: 'z7', cap: '7万点', name: '1試合で70,000点以上', got: '2026.11.21' }, { code: 'z1' }, { code: 'z2' }, { code: 'z3' }, { code: 'z4' }, { code: 'z5' }, { code: 'z6' } ] },
+  { name: '字牌', unit: '', fixed: true, items: [
+    { code: 'z1', cap: '2連続<br>トップ', name: '2試合続けてトップ' },
+    { code: 'z2', cap: '10連続<br>ラスなし', name: '10試合続けてラスなし' },
+    { code: 'z3', cap: '1か月<br>10試合', name: '1か月で10試合' },
+    { code: 'z4', cap: '3ゲーム<br>連続プラス', name: '3ゲーム続けて合計プラス' },
+    { code: 'z5', cap: '三麻<br>10試合', name: '三麻で10試合' },
+    { code: 'z6', cap: 'チーム戦<br>トップ', name: 'チーム戦でトップ' },
+    { code: 'z7', cap: '1試合<br>7万点', name: '1試合で70,000点以上' } ] },
 ];
-const READY = 'p5';   // 達成したが、まだ受け取っていない牌（タップで受け取る）
-const GOT = { m1: '2026.08.02', m2: '2026.09.19', m3: '2026.11.07', p1: '2026.07.10', p2: '2026.08.01', p3: '2026.08.30', p4: '2026.10.24', s1: '2026.07.10', s2: '2026.07.31', s3: '2026.08.21', s4: '2026.09.25', s5: '2026.11.14', z7: '2026.11.21' };
+const READY = 'm5';   // 達成したが、まだ受け取っていない牌（タップで受け取る）
+const GOT = { p1: '2026.08.02', p2: '2026.09.19', p3: '2026.11.07', m1: '2026.07.10', m2: '2026.08.01', m3: '2026.08.30', m4: '2026.10.24', z1: '2026.09.05', s1: '2026.07.10', s2: '2026.07.31', s3: '2026.08.21', s4: '2026.09.25', z7: '2026.11.21' };
 const img = c => `tiles-img/${c}.webp`;
 const LOCK = '<svg width="10" height="10" viewBox="0 0 24 24"><path fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 const cats = document.getElementById('cats');
 const slots = {};
 CATS.forEach(c => {
   const sec = document.createElement('div'); sec.className = 'cat';
-  let html = `<h2>${c.name}<small>${c.hidden ? '条件はひみつ' : `いま ${c.now}${c.unit}`}</small></h2>`;
-  if (!c.hidden) {
+  let html = `<h2>${c.name}<small>${c.fixed ? 'それぞれの条件で1枚' : `いま ${c.now}${c.unit}`}</small></h2>`;
+  if (!c.fixed) {
     const nx = c.tiers.find(t => t > c.now); const pv = [...c.tiers].reverse().find(t => t <= c.now) || 0;
     if (nx) html += `<div class="next">次は ${nx}${c.unit}<div class="bar"><i style="width:${(c.now - pv) / (nx - pv) * 100}%"></i></div>あと${nx - c.now}</div>`;
   }
   html += '<div class="grid"></div>'; sec.innerHTML = html; cats.appendChild(sec);
-  const grid = sec.querySelector('.grid');
-  const items = c.hidden ? c.items : c.tiers.map((t, i) => ({ code: c.suit + (i + 1), cap: `${t}${c.unit === '回' && t === 1 ? '回目' : c.unit}`, name: c.suit === "m" && t === 1 ? "初トップ" : `${c.name} ${t}${c.unit}` }));
+  const grid = sec.querySelector('.grid'); if (c.fixed) grid.classList.add('fx');
+  const items = c.fixed ? c.items : c.tiers.map((t, i) => ({ code: c.suit + (i + 1), cap: `${t}${c.unit === '回' && t === 1 ? '回目' : c.unit}`, name: c.suit === "p" && t === 1 ? "初トップ" : `${c.name} ${t}${c.unit}` }));
   items.forEach(it => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (c.hidden ? ' hid' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'slot';
     const got = GOT[it.code], ready = it.code === READY;
     b.classList.add(got ? 'got' : 'lock'); if (ready) b.classList.add('ready');
-    b.innerHTML = `<div class="t"><img src="${img(it.code)}" alt=""><img class="bk" src="${img('back')}" alt="">${!got && c.hidden ? '<div class="q" style="transform:rotateY(180deg)">？</div>' : ''}</div>`
-      + `<div class="cap">${ready ? '受け取る' : (c.hidden && !got ? '？？？' : it.cap)}</div>` + (!got && !ready ? `<div class="lockic">${LOCK}</div>` : '');
+    b.innerHTML = `<div class="t"><img src="${img(it.code)}" alt=""><img class="bk" src="${img('back')}" alt=""></div>`
+      + `<div class="cap">${ready ? '受け取る' : it.cap}</div>` + (!got && !ready ? `<div class="lockic">${LOCK}</div>` : '');
     b.onclick = () => { if (b.classList.contains('ready')) receive(b, it); else if (b.classList.contains('got')) open3d(it); else { b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 260 }); if (navigator.vibrate) navigator.vibrate([6, 30, 6]); } };
     grid.appendChild(b); slots[it.code] = { b, it };
   });
@@ -105,7 +114,7 @@ function tray() {
 tray();
 // 受け取る: 裏から表へ返して、紙吹雪
 function receive(b, it) {
-  b.classList.remove('ready', 'lock'); b.classList.add('got'); b.querySelector('.cap').textContent = it.cap;
+  b.classList.remove('ready', 'lock'); b.classList.add('got'); b.querySelector('.cap').innerHTML = it.cap;
   GOT[it.code] = '2026.12.05'; if (navigator.vibrate) navigator.vibrate([10, 40, 10, 40, 30]);
   const r = b.getBoundingClientRect(), C = ['#177083', '#D4A017', '#E75620', '#4261AA', '#C92F42', '#fff'];
   for (let k = 0; k < 28; k++) { const e = document.createElement('div'); e.className = 'cf'; e.style.background = C[k % C.length];
