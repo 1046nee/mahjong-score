@@ -36,10 +36,14 @@ body { background: radial-gradient(ellipse 90% 60% at 50% 40%, #173A36, #0E1715 
 .meta { font-size: 10px; color: var(--sub); font-weight: 600; }
 .win { margin-top: auto; display: flex; align-items: center; gap: 8px; }
 .win b { font-size: 17px; font-weight: 900; }
-.win span { font-size: 13px; font-weight: 800; color: #2C6F48; font-variant-numeric: tabular-nums; }
-.others { margin-top: 6px; display: flex; gap: 10px; font-size: 10px; font-weight: 700; color: var(--sub); }
+.win span { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pos { color: #1a237e !important; } .neg { color: #c62828 !important; }   /* アプリの点数の色: プラス＝紺・マイナス＝赤 */
+.others { margin-top: 6px; display: flex; gap: 10px; font-size: 10px; font-weight: 700; color: var(--ink); }
+.others u { text-decoration: none; font-variant-numeric: tabular-nums; }
+.others span { display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+.others .medal { flex: none; }
 .others i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; }
-.others .neg { color: #B23A4A; }
+
 .tile { position: absolute; right: 8px; top: 8px; width: 58px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); transform: rotate(8deg); }
 .stub .big { font-size: 30px; font-weight: 900; line-height: 1; }
 .stub .big small { display: block; margin-top: 3px; font-size: 10px; font-weight: 800; color: var(--sub); letter-spacing: .1em; }
@@ -55,7 +59,7 @@ body { background: radial-gradient(ellipse 90% 60% at 50% 40%, #173A36, #0E1715 
 .back .main { padding: 16px; }
 .rule { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 8px; font-size: 11px; }
 .rule dt { color: var(--sub); font-weight: 700; } .rule dd { margin: 0; font-weight: 800; }
-.seal { position: absolute; right: 6px; bottom: -4px; width: 120px; height: 120px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); transform: rotate(-12deg); }
+.seal { position: absolute; right: 16px; bottom: 14px; width: 66px; height: 66px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); transform: rotate(-12deg); }
 .stamp { display: none; position: absolute; right: 18px; bottom: 16px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(178,58,74,.7); color: rgba(178,58,74,.8);
   display: grid; place-items: center; font-size: 11px; font-weight: 900; transform: rotate(-14deg); letter-spacing: .05em; text-align: center; line-height: 1.2; }
 .nav { position: fixed; left: 0; right: 0; bottom: max(26px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -110,8 +114,8 @@ const els = T.map((x, k) => {
       <div class="row1"><div class="date">${x.d}</div><div class="dow">${x.w}</div></div>
       <div class="ttl">${x.t}<span class="kind">${x.kind}</span></div><div class="meta">${x.m}</div>
       <img class="tile" src="tiles-img/${x.tile}.webp" alt="">
-      <div class="win">${medal(1, 30)}<b>${w[0]}</b><span>${fmt(w[1])}</span></div>
-      <div class="others">${rest.map((o, i) => `<i class="${o[1] < 0 ? 'neg' : ''}">${medal(i + 2, 17)}${o[0]} ${fmt(o[1])}</i>`).join('')}</div></div>
+      <div class="win">${medal(1, 30)}<b>${w[0]}</b><span class="${w[1] < 0 ? 'neg' : 'pos'}">${fmt(w[1])}</span></div>
+      <div class="others">${rest.map((o, i) => `<i>${medal(i + 2, 17)}<span>${o[0]}<u class="${o[1] < 0 ? 'neg' : 'pos'}">${fmt(o[1])}</u></span></i>`).join('')}</div></div>
       <div class="stub"><div class="foil"></div><div class="lbl" style="margin-top:2px">1ST</div><div class="big" style="margin-top:26px">${medal(1, 42)}<small>${w[0]}</small></div><div><div class="bars"></div><div class="no">No.${x.no}</div></div></div>
       <div class="sheen"></div></div>
     <div class="side paper back"><div class="main"><div class="lbl">RULE</div>
