@@ -387,7 +387,7 @@ figure[data-team-demo] .lp-shot { background: #DBF4F9; } /* 中を上下に引�
 .lp-mini-rk { flex: 1; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 8px 4px 6px; background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #E3E9E7, 0 1px 4px rgba(0,0,0,.08); box-sizing: border-box; transition: transform .55s cubic-bezier(.3,.8,.3,1); }
 .lp-mini-rn { flex: none; width: 28px; text-align: center; }
 .lp-mini-md { display: block; height: 24px; line-height: 0; } .lp-mini-md .medal { display: block; margin: 0 auto; }
-.lp-mini-ri { display: block; font-size: 10px; font-weight: 800; line-height: 1.2; color: #4F5C5A; }
+.lp-mini-ri { display: block; margin-top: 3px; font-size: 10px; font-weight: 800; line-height: 1.2; color: #4F5C5A; }
 .lp-mini-rc { flex: none; font-size: 15px; font-weight: 900; }
 .lp-mini-rt { margin-left: auto; display: flex; align-items: baseline; gap: 1px; white-space: nowrap; font-variant-numeric: tabular-nums; } .lp-mini-rt small { font-size: 8.5px; font-weight: 800; }
 .lp-mini-rv { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
@@ -1064,6 +1064,8 @@ button.mr-row { cursor: pointer; }
 @keyframes rkIn { from { opacity: 0; transform: translateY(12px); } }
 .rank-badge .rank-medal + .rank-num, .sanma .rank-badge .rank-medal + .rank-num { color: #4F5C5A; }
 .rank-num { font-size: 9.5px; font-weight: 800; display: block; white-space: nowrap; line-height: 1.2; letter-spacing: -.02em; margin: 0 -6px; }
+.rank-medal + .rank-num { margin-top: 2px; }   /* メダルと「n位」のあいだを少し空ける（2026-12-06） */
+.rank-badge:has(.rank-medal) .rank-medal[data-r] { width: 24px; height: 24px; }   /* その分メダルを2px小さくして、行の高さ（約45px）は変えない */
 
 /* Form modal (settings edit) */
 .form-modal-box { background: #fff; border-radius: 16px; padding: 20px 16px; width: 100%; max-width: 360px; max-height: 82vh; overflow-y: auto; text-align: left; overscroll-behavior: contain; } /* 端まで動かしても後ろの画面を動かさない */
@@ -12909,7 +12911,7 @@ async function runComposeSet(g, p) {
 // .rank-N のクラスと .rank-num の文字は画像（imgRankingRows）が読むので残す。メダルの数字はSVGの中なので .rank-num には混ざらない
 function rankBadgeHtml(rank, isTie, isLast) {
   const label = `${rank + 1}位${isTie ? 'タイ' : ''}`;
-  return `<div class="rank-badge${rank < 3 ? ' rank-' + (rank + 1) : ''}"><span class="rank-medal" data-r="${rank + 1}" role="button" aria-label="${rank + 1}位のメダル">${medalSvg(rank + 1, 26)}</span><span class="rank-num">${label}</span></div>`;
+  return `<div class="rank-badge${rank < 3 ? ' rank-' + (rank + 1) : ''}"><span class="rank-medal" data-r="${rank + 1}" role="button" aria-label="${rank + 1}位のメダル">${medalSvg(rank + 1, 24)}</span><span class="rank-num">${label}</span></div>`;
 }
 
 // ---- スコア推移グラフ（SVG） ----
