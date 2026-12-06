@@ -59,6 +59,9 @@ def mkmap(out):
         for name, f in DESIGNS.items():
             svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000">{f()}</svg>'
             pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.locator("svg").screenshot(path=os.path.join(out, name + ".png"))
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000"></svg>'
+        pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.locator("svg").screenshot(path=os.path.join(out, "num0.png"))   # 数字なし
+        pg.locator("svg").screenshot(path=os.path.join(out, "nums0.png"))
         for n in "1234":       # メダルの数字
             svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000"><text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="900" font-size="104" fill="#fff">{n}</text></svg>'; pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.locator("svg").screenshot(path=os.path.join(out, "num" + n + ".png"))
             svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000"><text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="900" font-size="74" fill="#fff">{n}</text></svg>'
