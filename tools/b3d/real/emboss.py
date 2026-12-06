@@ -30,12 +30,16 @@ def star(x, y, r):
     p = " ".join(f"{x + (r if k % 2 == 0 else r*.45) * math.cos(math.pi/2 + k*math.pi/5):.2f},{y - (r if k % 2 == 0 else r*.45) * math.sin(math.pi/2 + k*math.pi/5):.2f}" for k in range(10))
     return f'<polygon points="{p}" fill="#fff"/>'
 def laurel(r, side):
-    o = ""
-    for k in range(9):
-        a = math.radians(-70 + k * 15) if side > 0 else math.radians(250 - k * 15)
-        x, y = r * math.cos(a), -r * math.sin(a)
-        rot = math.degrees(-a) + (60 if side > 0 else -60)
-        o += f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="7.5" ry="3.2" transform="rotate({rot:.1f} {x:.1f} {y:.1f})" fill="#fff"/>'
+    """月桂樹の片側: 下（-90°）から上へ 130° ぶん、葉と茎。side=1 は右、-1 は左（左右対称）"""
+    o = f'<path d="M0 {r} A{r} {r} 0 0 {0 if side > 0 else 1} {side * r * math.sin(math.radians(130)):.1f} {-r * math.cos(math.radians(130)):.1f}" fill="none" stroke="#fff" stroke-width="2.4"/>'
+    for k in range(10):
+        a = math.radians(14 + k * 12.5)                     # 下からの角度
+        x, y = side * r * math.sin(a), r * math.cos(a)
+        tan = math.degrees(math.atan2(-math.sin(a), side * math.cos(a)))
+        for off in (-1, 1):                                  # 茎の内と外に1枚ずつ
+            ang = tan + off * 38 * side
+            cx, cy = x + 6 * math.cos(math.radians(ang)), y + 6 * math.sin(math.radians(ang))
+            o += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="7" ry="3" transform="rotate({ang:.1f} {cx:.1f} {cy:.1f})" fill="#fff"/>'
     return o
 DESIGNS = {
     # 封ろうの中（押した面の上で浮き出る所）
@@ -43,7 +47,7 @@ DESIGNS = {
     "seal_mono": lambda: '<circle r="62" fill="none" stroke="#fff" stroke-width="2"/>' + ring_text(52, "★RECORDED BY MAJASCO★RECORDED BY MAJASCO", 10) + '<text x="0" y="22" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="74" fill="#fff">M</text>' + laurel(48, 1) + laurel(48, -1),
     # メダルの面
     "medal_a": lambda: "",            # 今の形（数字だけ）
-    "medal_b": lambda: laurel(60, 1) + laurel(60, -1),
+    "medal_b": lambda: laurel(58, 1) + laurel(58, -1),
     "medal_c": lambda: '<rect x="-36" y="-46" width="72" height="92" rx="12" fill="#fff"/>',      # 牌の形の台（数字はその中に彫る）
     "medal_d": lambda: ring_text(60, "MAJASCO★SCORE RECORD★", 10) + f'<g transform="translate(0 -34) scale(.3)">{MARK}</g>',
 }
@@ -56,8 +60,8 @@ def mkmap(out):
             svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000">{f()}</svg>'
             pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.locator("svg").screenshot(path=os.path.join(out, name + ".png"))
         for n in "1234":       # メダルの数字
-            svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000"><text x="0" y="36" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="900" font-size="104" fill="#fff">{n}</text></svg>'; pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.locator("svg").screenshot(path=os.path.join(out, "num" + n + ".png"))
-            svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000"><text x="0" y="30" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="900" font-size="74" fill="#fff">{n}</text></svg>'
+            svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000"><text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="900" font-size="104" fill="#fff">{n}</text></svg>'; pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.locator("svg").screenshot(path=os.path.join(out, "num" + n + ".png"))
+            svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="{G}" height="{G}" style="display:block;background:#000"><text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="900" font-size="74" fill="#fff">{n}</text></svg>'
             pg.set_content(f'<body style="margin:0">{svg}</body>'); pg.locator("svg").screenshot(path=os.path.join(out, "nums" + n + ".png"))
         b.close()
     print("maps", out)
@@ -123,8 +127,8 @@ else:
     if DESIGN == "medal_c":
         H = H + dome(des, .04, .03) * (R < .76) - dome(load("nums" + NUM), .022, .012) * (R < .76)   # 牌の台に数字を彫る
     else:
-        num = load("nums" + NUM) if DESIGN == "medal_d" else load("num" + NUM)
-        H = H + (dome(des, .025, .02) + dome(num, .06, .04)) * (R < .76)
+        num = load("nums" + NUM) if DESIGN in ("medal_d", "medal_b") else load("num" + NUM)
+        H = H + (dome(des, .03, .018) + dome(num, .085, .018)) * (R < .76)   # 数字は高く、縁は立てて（くっきり見える）
     H = blur(H, 1); mask = R < edge
     fall = np.clip((edge - R) / .04, 0, 1); H = H * (.25 + .75 * np.sqrt(fall))
     if DESIGN == "medal_d": pass
@@ -142,7 +146,7 @@ if KIND == "medal":
     bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=.955, depth=.22, location=(0, 0, -.1)); cyl = bpy.context.active_object
     bv = cyl.modifiers.new("b", "BEVEL"); bv.width = .03; bv.segments = 4; bpy.ops.object.shade_smooth()
     cyl.parent = o
-o.rotation_euler = (math.radians(-TILT), 0, 0)
+o.rotation_euler = (math.radians(-TILT), math.radians(float(arg('--yaw', '0'))), 0)   # 傾き＋横のひねり（厚みが見える）
 
 COL = {  # 封ろう: パールのような光沢のあるろう（写真）。メダル: 金属
     "green": ("#14574F", .45, .3), "blue": ("#26407F", .45, .3), "purple": ("#5E2A68", .45, .3), "red": ("#8C1F1E", .35, .25),
@@ -170,16 +174,17 @@ for ob in sc.collection.objects:
 
 # 光とカメラ
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
-w.node_tree.nodes["Background"].inputs[0].default_value = (.55, .55, .55, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55 if KIND == 'seal' else .25
+w.node_tree.nodes["Background"].inputs[0].default_value = (.55, .55, .55, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55 if KIND == 'seal' else .14
 def light(loc, e, s=1.2):
     l = bpy.data.lights.new("l", "AREA"); l.size = s; l.energy = e; ob = bpy.data.objects.new("l", l); sc.collection.objects.link(ob)
     ob.location = loc; ob.rotation_euler = (Vector((0, 0, 0)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-light((-2.2, 2.6, 3.2), 260); light((2.6, -1.5, 2.0), 70, 2.5); light((0, 0, 5), 40, 3)
+if KIND == "medal": light((-2.4, 2.4, 2.6), 220); light((2.6, -1.5, 2.0), 45, 2.5); light((0, 0, 5), 8, 3)   # メダルは真上の光を弱く（平らな面が白く飛んだ）
+else: light((-2.2, 2.6, 3.2), 260); light((2.6, -1.5, 2.0), 70, 2.5); light((0, 0, 5), 40, 3)
 for k, (loc, sz) in enumerate((((-1.6, 1.8, 1.4), (.6, 2.4)), ((1.8, 1.2, 1.0), (.4, 2.0)))):   # 金属に映る白い板
     bpy.ops.mesh.primitive_plane_add(size=1, location=loc); p = bpy.context.active_object; p.scale = (*sz, 1)
     p.rotation_euler = (Vector((0, 0, 0)) - Vector(loc)).to_track_quat("Z", "Y").to_euler()
     em = bpy.data.materials.new("e"); em.use_nodes = True; nn = em.node_tree.nodes; nn.remove(nn["Principled BSDF"])
-    en = nn.new("ShaderNodeEmission"); en.inputs[1].default_value = 4.0; em.node_tree.links.new(en.outputs[0], nn["Material Output"].inputs[0])
+    en = nn.new("ShaderNodeEmission"); en.inputs[1].default_value = (1.1 if KIND == "medal" else 4.0); em.node_tree.links.new(en.outputs[0], nn["Material Output"].inputs[0])
     p.data.materials.append(em); p.visible_camera = False; p.visible_shadow = False
 cam = bpy.data.cameras.new("c"); cam.type = "ORTHO"; cam.ortho_scale = 2.08; co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co)
 co.location = (0, 0, 5); sc.camera = co

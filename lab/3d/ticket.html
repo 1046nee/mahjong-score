@@ -74,7 +74,7 @@ document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style=
   <radialGradient id="mr${k}" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="${m[0]}"/><stop offset=".55" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></radialGradient>
   <linearGradient id="mi${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[2]}"/><stop offset=".5" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[0]}"/></linearGradient>`).join('')
   + '<linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>');
-const medal = (r, size) => `<img class="medal" src="medal_r${r}.webp" alt="${r}位"${size ? ` style="width:${size}px;height:${size}px"` : ''}>`;   // 案A（Blender の浮き彫り・つや消しの金属）
+const medal = (r, size) => `<img class="medal" src="medal3_a_${r}_s.webp" alt="${r}位"${size ? ` style="width:${size}px;height:${size}px"` : ''}>`;   // 案A（Blender の浮き彫り・つや消しの金属）
 // 封ろう（シーリングスタンプ）: ふちが不ぞろいに広がったろう、内側に押しつけた輪と文字、真ん中に牌
 const SEAL = (() => { let p = ''; const N = 90;
   for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2, r = 45 + Math.sin(a * 5 + .7) * 1.8 + Math.sin(a * 9 + 2) * 1.1 + Math.sin(a * 3) * 1.2; p += (k ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1); }

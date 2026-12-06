@@ -134,7 +134,7 @@ async function open3d(it) {
     r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
     const sc = new THREE.Scene(); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
     const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(2, 3, 4); sc.add(l);
-    const cam = new THREE.PerspectiveCamera(30, 1, .01, 10); cam.position.set(0, 0, 3.2);
+    const cam = new THREE.PerspectiveCamera(30, 1, .05, 200); cam.position.set(0, 0, 3.2);   // 小さくして遠ざけても映るよう、遠くまで写す
     const piv = new THREE.Group(); sc.add(piv);
     // 回すたびに回転の大きさを1に戻す（誤差がたまると牌がつぶれて薄く見えた。2026-12-05）
     // 回し方: 指を動かした向きを軸にして、どの向きにもくるくる回る（トラックボール）。はなすと慣性で回り、少しずつ止まる。
@@ -143,7 +143,7 @@ async function open3d(it) {
     const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; V.base = Math.max(4.6, 3.1 / cam.aspect); cam.updateProjectionMatrix(); };
     addEventListener('resize', fit); V.fit = fit;
     const spin = (dx, dy) => {                       // 指の動き（画面のピクセル）→ 回転の速さ（ベクトル）
-      const ax = new THREE.Vector3(dy, dx, 0); const ang = ax.length() * .011; if (ang < 1e-6) return;
+      const ax = new THREE.Vector3(dy, dx, 0); const ang = ax.length() * .02;   // 速く回る if (ang < 1e-6) return;
       V.w.copy(ax.normalize().multiplyScalar(ang));
       V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, ang)).normalize(); V.idle = 0; };
     cv.addEventListener('pointerdown', e => { V.ptrs.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); V.w.set(0, 0, 0);
@@ -159,7 +159,7 @@ async function open3d(it) {
     const tick = () => {
       if (!V.ptrs.size) {
         const a = V.w.length(); if (a > 1e-5) V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V.w.clone().normalize(), a)).normalize();
-        V.w.multiplyScalar(.965); V.idle++;
+        V.w.multiplyScalar(.975); V.idle++;   // 慣性を長く
         if (V.idle > 90 && a < .004) V.piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .004)).normalize();   // 止まったら、ゆっくり横に回る
       }
       const z = V.base / V.zoom; V.cam.position.z += (z - V.cam.position.z) * .2;
