@@ -140,6 +140,10 @@ verts = np.stack([X.ravel(), Y.ravel(), H.ravel()], 1).astype(np.float32)
 idx = np.arange(N * N).reshape(N, N)
 q = np.stack([idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()], 1)
 q = q[mask.ravel()[q].all(1)]
+HI = None
+if KIND == "medal":                                         # 数字と縁（高い所）を別の材質にする（つやのある明るい金属）
+    hi = (H > .1 + .02) | (R > .80)
+    HI = hi.ravel()[q].mean(1) > .5
 me = bpy.data.meshes.new("relief"); me.vertices.add(len(verts)); me.vertices.foreach_set("co", verts.ravel())
 me.loops.add(q.size); me.loops.foreach_set("vertex_index", q.ravel().astype(np.int32))
 me.polygons.add(len(q)); me.polygons.foreach_set("loop_start", (np.arange(len(q)) * 4).astype(np.int32))
@@ -159,7 +163,17 @@ COL = {  # 封ろう: パールのような光沢のあるろう（写真）。�
 m = bpy.data.materials.new("m"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
 b.inputs["Base Color"].default_value = hexc(COL[0]); b.inputs["Metallic"].default_value = COL[1]; b.inputs["Roughness"].default_value = COL[2]
 if KIND == "seal": b.inputs["Coat Weight"].default_value = .25; b.inputs["Coat Roughness"].default_value = .3
-if KIND == "medal" and MAT in ("gold", "silver", "bronze", "iron", "redmetal"):
+CLEAN = "--clean" in sys.argv          # ページになじむ控えめな版: むら・くすみなし、アプリの色、なめらかな金属
+if CLEAN:
+    APPC = {"gold": ("#C9961F", "#F6D27A"), "silver": ("#8E99A3", "#E3E8EC"), "bronze": ("#A5622C", "#E7A974"), "redmetal": ("#A82535", "#E9707E")}
+    lo, hi_ = APPC.get(MAT, (COL[0], COL[0]))
+    b.inputs["Base Color"].default_value = hexc(lo); b.inputs["Metallic"].default_value = .35; b.inputs["Roughness"].default_value = .6    # 地はつや消しで暗め
+    m2 = bpy.data.materials.new("hi"); m2.use_nodes = True; b2 = m2.node_tree.nodes["Principled BSDF"]
+    b2.inputs["Base Color"].default_value = hexc(hi_); b2.inputs["Metallic"].default_value = .35; b2.inputs["Roughness"].default_value = .3   # 数字と縁は明るくつや
+    me.materials.append(m); me.materials.append(m2)
+    if HI is not None:
+        mi = np.where(HI, 1, 0).astype(np.int32); me.polygons.foreach_set("material_index", mi)
+if KIND == "medal" and MAT in ("gold", "silver", "bronze", "iron", "redmetal") and not CLEAN:
     nt = m.node_tree; Nn = nt.nodes; Ln = nt.links
     ao = Nn.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = .08
     nz = Nn.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 14; nz.inputs["Detail"].default_value = 8
@@ -171,7 +185,7 @@ if KIND == "medal" and MAT in ("gold", "silver", "bronze", "iron", "redmetal"):
     Ln.new(mx.outputs[2], mx2.inputs[6]); Ln.new(nz.outputs["Color"], mx2.inputs[7]); Ln.new(mx2.outputs[2], b.inputs["Base Color"])
     rr = Nn.new("ShaderNodeMapRange"); rr.inputs["To Min"].default_value = .38; rr.inputs["To Max"].default_value = .6
     Ln.new(nz.outputs["Fac"], rr.inputs["Value"]); Ln.new(rr.outputs["Result"], b.inputs["Roughness"])   # つや消し・むら
-me.materials.append(m)
+if not me.materials: me.materials.append(m)
 for ob in sc.collection.objects:
     if ob.type == 'MESH' and ob is not o and not ob.data.materials: ob.data.materials.append(m)
 
