@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>スコア推移の統一案</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #F4F6F6; color: #1F2A28; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 18px 14px 40px; }
+h1 { font-size: 19px; margin: 0 0 4px; } .lead { margin: 0 0 14px; font-size: 12px; color: #5F6E6B; font-weight: 600; line-height: 1.6; }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; position: sticky; top: 0; background: #F4F6F6; padding: 8px 0; z-index: 2; }
+.tabs button { flex: 1; border: 1px solid #C9D3D1; background: #fff; border-radius: 999px; padding: 8px 4px; font-size: 13px; font-weight: 800; color: #3F4B49; }
+.tabs button.on { background: #177083; border-color: #177083; color: #fff; }
+.note { background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.7; color: #3F4B49; margin-bottom: 12px; }
+.note b { color: #177083; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } }
+.card { background: #fff; border-radius: 14px; padding: 12px 12px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.card h2 { margin: 0 0 2px; font-size: 14px; font-weight: 800; } .card h2 small { font-size: 11px; color: #7A8682; font-weight: 700; margin-left: 6px; }
+svg { display: block; width: 100%; height: auto; }
+.lg { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; margin-top: 4px; font-size: 12px; font-weight: 700; }
+.lg span { display: inline-flex; align-items: center; gap: 4px; } .lg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.end { font-size: 22px; font-weight: 900; color: #1A237E; } .end small { font-size: 11px; margin-left: 2px; }
+</style></head><body><div class="wrap">
+<h1>スコア推移の統一案</h1>
+<p class="lead">ゲーム画面の「スコア推移」とマイページの「通算スコアの推移」を、同じ決まりの見た目にそろえる案です。上のボタンで切り替えて見比べられます（データは見本）。</p>
+<div class="tabs" id="tabs"></div>
+<div class="note" id="note"></div>
+<div class="grid">
+  <div class="card"><h2>ゲーム画面<small>スコア推移（4人）</small></h2><div id="g"></div><div class="lg" id="lg"></div></div>
+  <div class="card"><h2>マイページ<small>通算スコアの推移</small></h2><div class="end" id="end"></div><div id="m"></div></div>
+</div></div>
+<script>
+// 見本のデータ
+const P = [{ n: 'たろう', c: '#e60012' }, { n: 'みさき', c: '#0075c2' }, { n: 'けんじ', c: '#00a040' }, { n: 'ゆうき', c: '#f39800' }];
+const G = [[0, 0, 0, 0], [62, 8, -20, -50], [14, 69, -10, -73], [64, 24, -24, -64], [40, 50, -12, -78], [88, 31, -40, -79], [70, 60, -51, -79]];
+const M = [0, 18, 9, 42, 61, 38, 77, 95, 70, 112, 128, 104, 141];
+const STYLES = {
+  now: { name: '今', note: 'ゲーム画面は灰色の細い数字（#999）・0 の線は灰の実線・線は 2.5px で点なし。マイページは灰青の太字（8.5px）・0 は点線・線に点。<b>2つでばらばら</b>。',
+    g: { tk: '#999', tkW: 400, tkS: 10, grid: '#e5e5e5', zero: '#bbb', zeroW: 1.5, zeroDash: '', line: 2.5, dot: 0 },
+    m: { tk: '#8A9AA5', tkW: 700, tkS: 8.5, grid: '#E3E9E8', zero: '#AEBBB8', zeroW: 1, zeroDash: '4 4', line: 2, dot: 3.6 } },
+  a: { name: '案A（おすすめ）', note: '<b>両方を同じ決まりに。</b>数字は濃い灰緑 #5F6E6B の太字 10px・目盛りの線 #DDE4E2・0 は濃い点線 #7F8F8B（1.2px）・線は 2.8px で、試合ごとに小さな点（白い縁）。マイページの点線の 0 と点の見せ方を、ゲーム画面にも広げる形。',
+    g: { tk: '#5F6E6B', tkW: 700, tkS: 10, grid: '#DDE4E2', zero: '#7F8F8B', zeroW: 1.2, zeroDash: '4 4', line: 2.8, dot: 3 },
+    m: { tk: '#5F6E6B', tkW: 700, tkS: 10, grid: '#DDE4E2', zero: '#7F8F8B', zeroW: 1.2, zeroDash: '4 4', line: 2.8, dot: 3.6 } },
+  b: { name: '案B（くっきり）', note: '案Aよりさらに濃く。数字は #3F4B49・0 は実線 #5F6E6B（1.4px）・目盛りの線 #D2DAD8・線は 3px。小さい画面や外の明るい所でも読みやすいが、少し重たい。',
+    g: { tk: '#3F4B49', tkW: 800, tkS: 10.5, grid: '#D2DAD8', zero: '#5F6E6B', zeroW: 1.4, zeroDash: '', line: 3, dot: 3.2 },
+    m: { tk: '#3F4B49', tkW: 800, tkS: 10.5, grid: '#D2DAD8', zero: '#5F6E6B', zeroW: 1.4, zeroDash: '', line: 3, dot: 3.8 } },
+};
+function chart(series, st, W, H, opt) {
+  const L = 40, R = 16, T = 10, B = 22;
+  const all = series.flatMap(s => s.v), mn = Math.min(0, ...all), mx = Math.max(0, ...all);
+  const step = Math.pow(10, Math.floor(Math.log10((mx - mn) / 4))) * ([1, 2, 5].find(k => (mx - mn) / (Math.pow(10, Math.floor(Math.log10((mx - mn) / 4))) * k) <= 5) || 10);
+  const lo = Math.floor(mn / step) * step, hi = Math.ceil(mx / step) * step;
+  const n = series[0].v.length - 1;
+  const x = i => L + (W - L - R) * i / n, y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let v = lo; v <= hi + 1e-9; v += step) {
+    const z = v === 0;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${z ? st.zero : st.grid}" stroke-width="${z ? st.zeroW : 1}"${z && st.zeroDash ? ` stroke-dasharray="${st.zeroDash}"` : ''}/>`;
+    s += `<text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end" font-size="${st.tkS}" font-weight="${st.tkW}" fill="${st.tk}" style="font-variant-numeric:tabular-nums">${v > 0 ? '+' : ''}${v}</text>`;
+  }
+  for (let i = 0; i <= n; i++) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="${st.tkS}" font-weight="${st.tkW}" fill="${st.tk}">${opt.xlab ? opt.xlab(i) : i}</text>`;
+  series.forEach(se => {
+    s += `<polyline points="${se.v.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${se.c}" stroke-width="${st.line}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (st.dot) se.v.forEach((v, i) => { if (i) s += `<circle cx="${x(i)}" cy="${y(v)}" r="${st.dot}" fill="${se.dotc ? se.dotc(v, i) : se.c}" stroke="#fff" stroke-width="1.2"/>`; });
+  });
+  return s + '</svg>';
+}
+function show(k) {
+  const S = STYLES[k];
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  document.getElementById('note').innerHTML = S.note;
+  document.getElementById('g').innerHTML = chart(P.map((p, i) => ({ c: p.c, v: G.map(r => r[i]) })), S.g, 340, 200, {});
+  document.getElementById('lg').innerHTML = P.map(p => `<span><i style="background:${p.c}"></i>${p.n}</span>`).join('');
+  const dates = ['', '9/5', '9/12', '9/19', '9/26', '10/3', '10/10', '10/17', '10/24', '10/31', '11/7', '11/14', '11/21'];
+  const dc = (v, i) => (M[i] - M[i - 1] > 0 ? '#1A237E' : '#C62828');
+  document.getElementById('m').innerHTML = chart([{ c: '#1A237E', v: M, dotc: dc }], S.m, 340, 150, { xlab: i => i % 3 === 0 ? dates[i] : '' });
+  document.getElementById('end').innerHTML = `+${M[M.length - 1]}.0<small>pts</small>`;
+}
+document.getElementById('tabs').innerHTML = Object.entries(STYLES).map(([k, s]) => `<button type="button" data-k="${k}">${s.name}</button>`).join('');
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.k));
+show('a');
+</script></body></html>
