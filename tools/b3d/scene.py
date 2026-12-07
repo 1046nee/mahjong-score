@@ -1117,7 +1117,7 @@ if SHEET:
         r.filepath = os.path.join(OUT, f"{SHEET}_{nm}.png"); bpy.ops.render.render(write_still=True); print("SHEET", SHEET, nm, flush=True)
     sys.exit(0)
 
-build_venue(); build_table(); NAMED = build_tiles()
+build_venue(); build_table(); NAMED = {} if SCENE == "tezumi" else build_tiles()      # tezumi＝牌は tezumi.py で136枚を作る
 ARMS = [build_player(i, P) for i, P in enumerate(PLAYERS)]
 
 r = sc.render; r.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES
@@ -1749,6 +1749,9 @@ def shoot(fp, label, f, cam):
         if sig == _LAST[0] and os.path.exists(_LAST[1]): shutil.copyfile(_LAST[1], fp); print(label, f, "同じ絵", flush=True)
         else: r.filepath = fp; bpy.ops.render.render(write_still=True); print(label, f, round(time.time() - t0, 1), "s", flush=True)
     _LAST[:] = [sig, fp]
+if ANIM and SCENE == "tezumi":      # 家で麻雀を始めるとき（席決め〜配牌）。動きは tezumi.py
+    exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tezumi.py"), encoding="utf-8").read(), "tezumi.py", "exec"))
+    sys.exit(0)
 if ANIM and "--outro" in sys.argv:      # 締めのコマを o0000.png〜 に書き出す
     cam = anim_setup(); anim_pose(ANIM_DUR, cam)
     n = int(OUTRO_DUR * FPS)
