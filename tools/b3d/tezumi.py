@@ -25,17 +25,17 @@ for nm_ in ("console", "console_led"):      # 手積みの卓なので、真ん�
 for A_ in ARMS: A_["lean_max"] = .66      # 向かいの山まで手をのばす
 
 # ---------------- 時刻（秒）----------------
-T_END = 89.4
-OUTRO_A = 86.4
-TSWAP = 30.6                          # 取った風の席へ移る（暗転のあいだに入れかえる）
+T_END = 96.4
+OUTRO_A = 93.4
+TSWAP = 31.0                          # 取った風の席へ移る（暗転のあいだに入れかえる）
 ROLLS = [  # (振る席, 時刻, 目1, 目2)。出目の家: 振った人を1として反時計回り（5・9 自分／2・6・10 下家／3・7・11 対面／4・8・12 上家）
     (2, 14.4, 3, 4),      # 並べた人（席0）の対面が振る → 7＝対面＝席0が仮東
-    (0, 19.8, 2, 4),      # 仮東が振る → 6＝下家（席1）から取る
-    (0, 33.4, 1, 5),      # 仮東が振る → 6＝下家（席1）が仮親
-    (1, 38.4, 4, 6),      # 仮親が振る → 10＝下家（席2）が起家
-    (2, 61.0, 3, 4),      # 起家（親）が振る → 7＝対面＝席0の山を割る
+    (0, 20.4, 2, 4),      # 仮東が振る → 6＝下家（席1）から取る
+    (0, 34.0, 1, 5),      # 仮東が振る → 6＝下家（席1）が仮親
+    (1, 39.4, 4, 6),      # 仮親が振る → 10＝下家（席2）が起家
+    (2, 62.6, 3, 4),      # 起家（親）が振る → 7＝対面＝席0の山を割る
 ]
-COUNT_WIN = [(15.8, 18.8), (21.2, 24.0), (34.8, 37.4), (39.8, 42.8), (62.4, 65.2)]      # 真上から数える時間（このあいだカメラは top）
+COUNT_WIN = [(16.4, 19.4), (22.4, 25.0), (36.0, 38.6), (41.4, 44.6), (64.6, 67.2)]      # 真上から数える時間（このあいだカメラは top）
 OYA = 2
 def house(roller, v): return (roller + {1: 0, 2: 1, 3: 2, 0: 3}[v % 4]) % 4
 
@@ -135,8 +135,8 @@ for i_ in range(2):
 FACE = {1: (0, 0, 1), 6: (0, 0, -1), 2: (0, -1, 0), 5: (0, 1, 0), 3: (1, 0, 0), 4: (-1, 0, 0)}
 DIEV = []
 for (s, t0, a, b) in ROLLS:
-    hand_l = Vector((.14, -.40, HZ + .04)) if t0 < 50 else Vector((.14, -.40, HZW + .02))
-    land = [W_(s, (.11 + k * .036 + rnd.uniform(-.003, .003), (-.318 if t0 < 50 else -.20) + rnd.uniform(-.003, .003), Z + .008)) for k in range(2)]      # 山を積んだあとは、山の内側（自分の山の前）に
+    hand_l = Vector((.14, -.40, HZ + .04)) if t0 < 60 else Vector((.14, -.40, HZW + .02))
+    land = [W_(s, (.11 + k * .036 + rnd.uniform(-.003, .003), (-.318 if t0 < 60 else -.20) + rnd.uniform(-.003, .003), Z + .008)) for k in range(2)]      # 山を積んだあとは、山の内側（自分の山の前）に
     pl = []
     for k, v in enumerate((a, b)):
         qf = Quaternion((0, 0, 1), rnd.uniform(-.4, .4) + s * math.pi / 2) @ Vector(FACE[v]).rotation_difference(Vector((0, 0, 1)))
@@ -181,7 +181,7 @@ arm_go(0, rk, lk)
 DRAW = {1: "z4", 2: "z3", 3: "z2", 0: "z1"}      # 席1＝北・席2＝西・席3＝南・席0＝東（東を取った人＝仮東の席のまま）
 DRAW_T = {}
 for j, s in enumerate((1, 2, 3, 0)):
-    t0 = 24.6 + j * .85; o = WIND[DRAW[s]]; DRAW_T[s] = t0
+    t0 = 25.4 + j * .85; o = WIND[DRAW[s]]; DRAW_T[s] = t0
     pick_w = CUR[o.name][0]; pick_l = seat_l(s, pick_w); hand_l = reach_pt(s, Vector((pick_l.x, pick_l.y, HZ)))
     car_l = Vector((-.06, -.36, HZ + .02)); dst = W_(s, (-.06, -.318, Z))
     car_l.z = HZ + .045
@@ -201,14 +201,14 @@ for k, c in enumerate(("z1", "z2", "z3", "z4")):
     o = WIND[c]; s = {"z1": 0, "z2": 1, "z3": 2, "z4": 3}[c]
     j_ = SLOTS.index(min(FREE, key=lambda sl: abs(((sl[1] - (s * math.pi / 2 - math.pi / 2) + math.pi) % (2 * math.pi)) - math.pi) + sl[0] * -.3)); FREE.remove(SLOTS[j_])
     SLOT_OF[o.name] = j_; l_, r_ = slot_pose(j_)
-    move(o, 43.0, 43.4, CUR[o.name][0] + Vector((0, 0, TT)), DOWN(s), .025)
-    move(o, 43.6, 44.3, l_, r_, .04, True)
+    move(o, 44.8, 45.2, CUR[o.name][0] + Vector((0, 0, TT)), DOWN(s), .025)
+    move(o, 45.4, 46.1, l_, r_, .04, True)
     ll = seat_l(s, l_)
-    arm_go(s, [(42.7, None), (43.0, (-.06, -.36, HZ + .03)), (43.6, (-.06, -.36, HZ + .04)), (44.3, (ll.x, ll.y - .03, HZ + .02)), (44.7, None)])
+    arm_go(s, [(44.5, None), (44.8, (-.06, -.36, HZ + .03)), (45.4, (-.06, -.36, HZ + .04)), (46.1, (ll.x, ll.y - .03, HZ + .02)), (46.5, None)])
 HEAP = HEAP + [WIND[c] for c in ("z1", "z2", "z3", "z4")]
 
 # ---------------- ③ 洗牌（45.4〜50.6）: 輪ごとに回す（となりの輪と逆向き）。4人が両手で ----------------
-SH_A, SH_B = 45.4, 50.6
+SH_A, SH_B = 47.2, 52.4
 AMT = [(1.3 if k % 2 == 0 else -1.1) * (1 + .15 * k) for k in range(len(RINGS))]
 def phi_at(k, t):
     u = max(0.0, min(1.0, (t - SH_A) / (SH_B - SH_A)))
@@ -219,19 +219,19 @@ for o in HEAP:
         tt = SH_A + (SH_B - SH_A) * q / 40; l_, r_ = slot_pose(j, phi_at(k, tt)); r2 = near_rot(prev, r_, True); fixed.append((tt, l_, r2)); prev = r2
     keys_raw(o, [(SH_A - .01, CUR[o.name][0], CUR[o.name][1])] + fixed)
 for s in range(4):
-    rk = [(45.0, None)]; lk = [(45.0, None)]
+    rk = [(46.8, None)]; lk = [(46.8, None)]
     for q in range(14):
         tt = SH_A + (SH_B - SH_A) * q / 13; a_ = q * 1.3 + s
         rk.append((tt, (.08 + .05 * math.cos(a_), -.20 + .04 * math.sin(a_), HZ + .006)))
         lk.append((tt, (-.08 + .05 * math.cos(-a_ + 2), -.20 + .04 * math.sin(-a_ + 2), HZ + .006)))
-    rk.append((51.0, None)); lk.append((51.0, None)); arm_go(s, rk, lk)
+    rk.append((52.8, None)); lk.append((52.8, None)); arm_go(s, rk, lk)
 
 # ---------------- ④ 山積み（51〜60）: 1人34枚。左手で左半分・右手で右半分を手前に並べ、上の段も同じ。最後に両手で押し出す ----------------
 NST = 17; WP = TW + .0008; WX0 = -(NST - 1) / 2 * WP; WY_B = WY - .036
 ang_ = lambda o: (math.atan2(CUR[o.name][0].y, CUR[o.name][0].x) + math.pi / 2) % (2 * math.pi)
 srt = sorted(HEAP, key=lambda o: (ang_(o) + math.pi / 4) % (2 * math.pi))
 WALLT = {}
-LO_A, HI_A, PUSH, DT_ST = 51.4, 54.4, 57.4, .3
+LO_A, HI_A, PUSH, DT_ST = 53.2, 56.2, 59.2, .3
 FING = .072      # 手のひらの中心から指先まで
 for s in range(4):
     pool = srt[s * 34:(s + 1) * 34]
@@ -261,7 +261,7 @@ for s in range(4):
 # ---------------- ⑤ 配牌（60〜82.4）: 親（席2）が振って7＝対面（席0）の山。右から7幢を残して割る → 2幢ずつ3回 → チョンチョン ----------------
 CUT = 7
 def stack(s, k): lo, hi = WALLT[s]; return hi[k], lo[k]
-SPLIT = 67.6
+SPLIT = 69.4
 for k in range(NST - CUT, NST):
     for o in stack(0, k):
         l_ = CUR[o.name][0]; move(o, SPLIT, SPLIT + .5, (l_.x + .009, l_.y, l_.z), CUR[o.name][1], 0, True)
@@ -269,7 +269,7 @@ xs = WX0 + (NST - CUT) * WP
 arm_go(0, [(SPLIT - .5, None), (SPLIT - .05, (xs + .01, WY - .006, HZW)), (SPLIT + .5, (xs + .019, WY - .006, HZW)), (SPLIT + .85, None)],
        [(SPLIT - .5, None), (SPLIT - .05, (xs - WP - .01, WY - .006, HZW)), (SPLIT + .5, (xs - WP - .01, WY - .006, HZW)), (SPLIT + .85, None)])
 DORA_O = stack(0, NST - CUT + 2)[0]
-DORA_T = 68.9
+DORA_T = 70.6
 l_ = CUR[DORA_O.name][0]; move(DORA_O, DORA_T, DORA_T + .6, (l_.x, l_.y, l_.z - TT), (0, 0, 0), .045)
 dx_ = seat_l(0, l_)
 arm_go(0, [(DORA_T - .35, None), (DORA_T, (dx_.x, dx_.y - .03, HZW + .01)), (DORA_T + .3, (dx_.x, dx_.y - .05, HZW + .06)), (DORA_T + .7, None)])
@@ -321,50 +321,87 @@ def take(s, tiles, t0):
             move(o, tq, tq + .08, W_(s, (x_, e.y, e.z)), (math.pi, 0, s * math.pi / 2), 0, True)
             move(o, tq + .08, tq + .22, W_(s, (x_, HY + TT, Z + TL / 2)), STAND(s), 0)
             tq += .07
-tt = 70.6
+TAKE_EV = []      # (時刻, 取る席)。tezumi_clip.py が「いま取っている人」を光らせる
+tt = 72.6
 for rnd_ in range(3):
     for s in TAKERS:
-        take(s, q[:4], tt); q = q[4:]; tt += .5
-tt += .3; CHON_T = tt
+        take(s, q[:4], tt); TAKE_EV.append((tt, s)); q = q[4:]; tt += .5
+CHON_LAB = tt + .2      # チョンチョンの5枚に「だれが取るか」の札を出す（横からの画角）
+tt += 1.4; CHON_T = tt
 cc = q[:5]      # チョンチョン: 1幢目上・1幢目下・2幢目上・2幢目下・3幢目上
-take(OYA, [cc[0], cc[4]], tt); tt += .55
-for s, o in zip(TAKERS[1:], cc[1:4]): take(s, [o], tt); tt += .5
+CHON_TILES = list(cc)
+CHON_WHO = [OYA, TAKERS[1], TAKERS[2], TAKERS[3], OYA]
+take(OYA, [cc[0], cc[4]], tt); TAKE_EV.append((tt, OYA)); tt += 1.0      # ゆっくり（だれがどこを取るか見えるように）
+for s, o in zip(TAKERS[1:], cc[1:4]): take(s, [o], tt); TAKE_EV.append((tt, s)); tt += .9
 HAI_END = tt + .4
+# ゲームスタート: 親は14枚あるので、山から取らずに1枚切って始める（多牌に注意）
+GS_A = HAI_END + 1.6; DISC_T = GS_A + 2.4
+dtile = HAND[OYA][-1]
+move(dtile, DISC_T, DISC_T + .6, W_(OYA, (RX0, RY, Z)), UP(OYA), .05)
+dl = seat_l(OYA, CUR[dtile.name][0])
+arm_go(OYA, [(DISC_T - .4, None), (DISC_T, (hand_x(13), HY - .01, HZW + .01)), (DISC_T + .6, (RX0, RY - .03, HZ + .01)), (DISC_T + 1.0, None)])
+SUM_A = DISC_T + 2.6
 
 # ---------------- カメラ ----------------
+# 名前: (位置, 見る点, レンズ, 画面の上の向き)。席ごとの画角は、その席の座標で書いて卓の座標へ回す（振る人・親の目線にそろえる。2026-12-07 ユーザーの指定）
 def V(*a): return Vector(a)
+UPZ = V(0, 0, 1)
 CAMS = {
-    "ov":   (V(.80, -1.02, 2.05), V(0, .06, .77), 27.0),      # 右手前の高い所から卓の全体
-    "sh0":  (V(.30, -.72, 1.46), V(.01, -.20, .77), 30.0),     # 自分（席0）の右肩の上から、自分の手前
-    "row0": (V(.30, -.40, 1.36), V(-.01, -.29, .77), 31.0),    # 自分の手前の風牌に寄る（右から。肩ごしだと頭と腕で隠れた）
-    "far2": (V(.12, -.06, 1.40), V(.10, .32, .77), 34.0),      # 対面の手前（振る人とサイコロ）
-    "side1": (V(-.20, -.62, 1.46), V(.24, -.02, .77), 30.0),   # 自分の左肩ごしに、下家の手前
-    "top":  (V(0, .30, 3.36), V(0, .33, .76), 26.0),          # 真上。卓を画面の下寄り（見出しとサイコロのカードの下）に置いて、4人の席と順番を見せる
-    "wall0": (V(.30, -.70, 1.42), V(.12, -.27, .77), 33.0),    # 自分の山（割る所）
+    "ov":   (V(.80, -1.02, 2.05), V(0, .06, .77), 27.0, UPZ),      # 右手前の高い所から卓の全体
+    "row0": (V(.30, -.40, 1.36), V(-.01, -.29, .77), 31.0, UPZ),    # 自分の手前の風牌に寄る
 }
-CAMK = [(4.0, "ov"), (8.4, "ov"), (9.2, "row0"), (13.2, "row0"), (13.6, "far2"), (15.4, "far2"), (15.8, "top"), (18.8, "top"), (19.2, "sh0"), (20.8, "sh0"),
-        (21.2, "top"), (24.0, "top"), (24.4, "ov"), (28.2, "ov"), (28.6, "top"), (32.4, "top"), (32.8, "sh0"), (34.4, "sh0"), (34.8, "top"), (37.4, "top"),
-        (37.8, "side1"), (39.4, "side1"), (39.8, "top"), (42.8, "top"), (43.2, "ov"), (45.0, "ov"), (45.6, "sh0"), (50.8, "sh0"), (51.4, "ov"), (57.6, "ov"),
-        (58.0, "top"), (60.0, "top"), (60.4, "far2"), (62.0, "far2"), (62.4, "top"), (65.2, "top"), (65.6, "wall0"), (69.8, "wall0"), (70.4, "ov"), (79.8, "ov"),
-        (80.2, "top"), (OUTRO_A, "top")]
+def seat_cam(nm, s, loc, tgt, lens, up=None):
+    CAMS[nm] = (W_(s, loc), W_(s, tgt), lens, (W_(s, up) - W_(s, (0, 0, 0))).normalized() if up else UPZ)
+for s in range(4):
+    seat_cam(f"roll{s}", s, (.16, .50, 1.30), (.03, -.42, 1.10), 22.0)        # 振る人の正面の少し右の上から（顔・振る手・手前に転がるサイコロ）
+    seat_cam(f"dice{s}", s, (.13, -.44, 1.00), (.128, -.318, .77), 44.0)      # 止まったサイコロの目に寄る
+    seat_cam(f"top{s}", s, (0, .30, 3.36), (0, .33, .76), 26.0, (0, 1, 0))     # 真上。振った人を画面の下に（振った人＝1から数える）
+seat_cam("rollE", OYA, (.16, .50, 1.32), (.03, -.40, 1.10), 22.0)            # 山を積んだあとの親のサイコロ（山の内側に転がす）
+seat_cam("diceE", OYA, (.13, -.34, 1.00), (.128, -.20, .77), 44.0)
+seat_cam("povO", OYA, (.20, -.74, 1.58), (0, .12, .77), 29.0)                # 親の目線で卓の全体（配牌）
+seat_cam("wallO", OYA, (-.06, -.26, 1.26), (-.10, .26, .77), 30.0)          # 親の目線で、対面の山の割る所（持ち主から見て右＝親から見て左）
+seat_cam("handO", OYA, (.30, -.70, 1.40), (.0, -.22, .77), 30.0)             # 親の肩の上から、親の手牌と河（ゲームスタート）
+# チョンチョン: 横から（山の内側の低い所から）。取る5枚の真ん中を見る
+cc_c = sum((eval_tile(o, CHON_LAB)[0] for o in CHON_TILES), Vector()) / 5
+nrm = V(-cc_c.x, -cc_c.y, 0).normalized(); side = V(-nrm.y, nrm.x, 0)
+CAMS["chon"] = (cc_c + nrm * .34 + side * .10 + V(0, 0, .13), cc_c + V(0, 0, .012), 36.0, UPZ)
+CW = dict(zip([r[1] for r in ROLLS], COUNT_WIN))
+CAMK = [(4.0, "ov"), (8.4, "ov"), (9.2, "row0"), (13.0, "row0")]
+for (s, t0, a, b) in ROLLS:
+    late = t0 > 60; wa, wb = CW[t0]
+    CAMK += [(t0 - .7, "rollE" if late else f"roll{s}"), (t0 + .9, "rollE" if late else f"roll{s}"), (t0 + 1.2, "diceE" if late else f"dice{s}"),
+             (wa - .3, "diceE" if late else f"dice{s}"), (wa, f"top{s}"), (wb, f"top{s}")]
+    if t0 == 20.4: CAMK += [(25.2, "ov"), (28.8, "ov"), (29.2, "top0"), (33.0, "top0")]      # 取る → 席へ
+    if t0 == 39.4: CAMK += [(45.0, "ov"), (46.8, "ov"), (47.4, "roll0"), (52.6, "roll0"), (53.2, "ov"), (59.4, "ov"), (59.8, "top0"), (61.4, "top0")]      # 戻す → 洗牌 → 山積み
+    if t0 == 62.6: CAMK += [(67.6, "wallO"), (72.2, "wallO"), (72.6, "povO"), (CHON_LAB - .3, "povO"), (CHON_LAB, "chon"), (HAI_END - .2, "chon"),
+                            (HAI_END + .3, f"top{OYA}"), (GS_A - .2, f"top{OYA}"), (GS_A + .3, "handO"), (OUTRO_A, "handO")]
+CAMK.sort(key=lambda x: x[0])
 INTRO_END = 4.0
 def drone(u, end):
     e = 1 - (1 - max(0.0, min(1.0, u))) ** 1.6
     a1 = math.atan2(end[0].y, end[0].x); r1 = math.hypot(end[0].x, end[0].y)
     a = a1 - math.radians(150) * (1 - e); rr = r1 + (4.9 - r1) * (1 - e); z = end[0].z + (3.3 - end[0].z) * (1 - e)
-    return Vector((math.cos(a) * rr, math.sin(a) * rr, z)), V(0, 0, .85).lerp(end[1], e), 26 + (end[2] - 26) * e
+    return Vector((math.cos(a) * rr, math.sin(a) * rr, z)), V(0, 0, .85).lerp(end[1], e), 26 + (end[2] - 26) * e, UPZ
+def look(loc, tgt, up):
+    f = (tgt - loc).normalized(); zc = -f
+    if abs(up.dot(f)) > .995: up = UPZ if abs(UPZ.dot(f)) < .995 else V(0, 1, 0)
+    xc = up.cross(zc).normalized(); yc = zc.cross(xc)
+    from mathutils import Matrix
+    return Matrix((xc, yc, zc)).transposed().to_euler()
 def cam_at(t, cam):
-    if t < INTRO_END: loc, tgt, lens = drone(t / INTRO_END, CAMS["ov"])
+    if t < INTRO_END: loc, tgt, lens, up = drone(t / INTRO_END, CAMS["ov"])
     elif t >= OUTRO_A:
-        k = ease(min(1.0, (t - OUTRO_A) / .8)); l1, t1, z1 = drone(1 - (t - OUTRO_A) / (T_END - OUTRO_A), CAMS["ov"])
-        l0, t0_, z0 = CAMS["top"]; loc = l0.lerp(l1, k); tgt = t0_.lerp(t1, k); lens = z0 + (z1 - z0) * k
+        k = ease(min(1.0, (t - OUTRO_A) / .8)); l1, t1, z1, u1 = drone(1 - (t - OUTRO_A) / (T_END - OUTRO_A), CAMS["ov"])
+        l0, t0_, z0, u0 = CAMS[CAMK[-1][1]]; loc = l0.lerp(l1, k); tgt = t0_.lerp(t1, k); lens = z0 + (z1 - z0) * k; up = u0.lerp(u1, k)
     else:
-        loc, tgt, lens = CAMS[CAMK[-1][1]]
+        loc, tgt, lens, up = CAMS[CAMK[-1][1]]
         for (ta, ca), (tb, cb) in zip(CAMK, CAMK[1:]):
             if ta <= t <= tb:
-                k = ease((t - ta) / (tb - ta)); A, B = CAMS[ca], CAMS[cb]
-                loc = A[0].lerp(B[0], k); tgt = A[1].lerp(B[1], k); lens = A[2] + (B[2] - A[2]) * k; break
-    cam.data.lens = lens; cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler()
+                k = ease((t - ta) / max(tb - ta, 1e-6)); A, B = CAMS[ca], CAMS[cb]
+                loc = A[0].lerp(B[0], k); tgt = A[1].lerp(B[1], k); lens = A[2] + (B[2] - A[2]) * k; up = A[3].lerp(B[3], k)
+                if up.length < 1e-3: up = UPZ
+                up = up.normalized(); break
+    cam.data.lens = lens; cam.location = loc; cam.rotation_euler = look(loc, tgt, up)
 
 # ---------------- 1コマ ----------------
 from bpy_extras.object_utils import world_to_camera_view
@@ -388,6 +425,8 @@ def marks(t, ev):
     m["walls"] = {s: [scr(seat_w(s, (WX0, WY_B if t < PUSH + .6 else WY, Z + 2 * TT))), scr(seat_w(s, (-WX0, WY_B if t < PUSH + .6 else WY, Z + 2 * TT)))] for s in range(4)}
     m["dora"] = scr(DORA_O.location + Vector((0, 0, TT)))
     m["hand"] = {s: scr(seat_w(s, (0, HY, Z + TL + .01))) for s in range(4)}
+    if CHON_LAB - .5 <= t <= HAI_END: m["chon"] = [scr(o.location + Vector((0, 0, .004))) for o in CHON_TILES]
+    if t >= GS_A - .5: m["oyahand"] = scr(seat_w(OYA, (0, HY, Z + TL + .01))); m["river"] = scr(seat_w(OYA, (RX0, RY, Z + .01))); m["oyawall"] = scr(seat_w(OYA, (0, WY, Z + 2 * TT)))
     return m
 
 def obb(o):
@@ -434,7 +473,7 @@ allm = []
 for f in range(n):
     ev = pose_at(f / FPS); bpy.context.view_layer.update(); allm.append(marks(f / FPS, ev))
 json.dump({"fps": FPS, "frames": allm, "rolls": [[s, t0, a, b, house(s, a + b)] for (s, t0, a, b) in ROLLS], "count_win": COUNT_WIN, "oya": OYA, "tswap": TSWAP,
-           "split": SPLIT, "dora_t": DORA_T, "push": PUSH, "lo_a": LO_A, "hi_a": HI_A, "chon": CHON_T, "hai_end": HAI_END, "outro": OUTRO_A, "end": T_END, "draw_t": DRAW_T},
+           "split": SPLIT, "dora_t": DORA_T, "push": PUSH, "lo_a": LO_A, "hi_a": HI_A, "chon": CHON_T, "chon_lab": CHON_LAB, "chon_who": CHON_WHO, "take_ev": TAKE_EV, "gs": GS_A, "disc": DISC_T, "sum": SUM_A, "hai_end": HAI_END, "outro": OUTRO_A, "end": T_END, "draw_t": DRAW_T},
           open(os.path.join(OUT, "tz_marks.json"), "w"), ensure_ascii=False)
 print("MARKS", n, "HAI_END", round(HAI_END, 2), "CHON", round(CHON_T, 2), flush=True)
 if "--marksonly" in sys.argv: sys.exit(0)

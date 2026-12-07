@@ -27,39 +27,50 @@ PRE = dict(head="手積みで打つとき", hold=1.6, concl=True, lines=[
     (2.7, "使う牌は{ 136枚 }", "34種類×4枚"),
     (3.9, "始める前の準備は5つ"),
 ])
-STEP_T = [(8.4, 32.4), (32.4, 45.0), (45.0, 51.0), (51.0, 60.0), (60.0, 82.4)]      # 手順ごとの時刻（tezumi.py の動きと合わせる）
+STEP_T = [(8.4, 33.0), (33.0, 46.8), (46.8, 52.8), (52.8, 61.6), (61.6, M["gs"])]      # 手順ごとの時刻（tezumi.py の動きと合わせる）
 PRE_T = (4.0, 8.4)
-SUM_T = (82.4, M["outro"])
+SUM_T = (M["sum"], M["outro"])
+GS = M["gs"]; DISC = M["disc"]; CH = M["chon"]; CHL = M["chon_lab"]; HE = M["hai_end"]
 SUBS = [
-    (8.4, 10.4, "東・南・西・北の4枚を、表にして自分の手前に置きます。"),
+    (8.4, 10.4, "東・南・西・北の4枚は、表にして自分の手前に。"),
     (10.4, 13.4, "伏せて両手で混ぜ、横一列に並べます。"),
-    (13.4, 15.8, "並べた人の対面が、サイコロを振ります。"),
-    (15.8, 18.8, "振った人から反時計回りに数えます。7は対面。ここが「仮東」。"),
-    (18.8, 21.2, "仮東がもう一度振ります。"),
-    (21.2, 24.2, "6は下家。下家から順に1枚ずつ取ります。"),
-    (24.2, 28.4, "反時計回りに1人1枚。表にして、風を確かめます。"),
-    (28.4, 32.4, "東を取った人が仮東の席に。ほかの人も、取った風の席に座ります。"),
-    (32.4, 34.8, "次は親決め。仮東がサイコロを振ります。"),
-    (34.8, 37.6, "6は下家。この人が「仮親」です。"),
-    (37.6, 39.8, "仮親がもう一度振ります。"),
-    (39.8, 42.8, "10は下家。この人が「起家」、最初の親です。"),
-    (42.8, 45.0, "風牌は山に戻します。"),
-    (45.0, 51.0, "牌を全部伏せたまま、4人が両手でよく混ぜます。これが洗牌です。"),
-    (51.0, 54.4, "両手で17枚を、横一列に並べます。"),
-    (54.4, 57.4, "その上にもう17枚。17枚×2段で34枚。"),
-    (57.4, 60.0, "前に押し出します。4人で136枚の山です。"),
-    (60.0, 62.4, "親がサイコロを振ります。"),
-    (62.4, 65.4, "7は対面。対面の山から取ります。"),
-    (65.4, 68.0, "山の右から7つ数えて、そこで割ります。"),
-    (68.0, 70.4, "右の14枚が王牌。3つ目の上をめくってドラ表示牌に。"),
-    (70.4, 76.9, "親から順に、4枚ずつ取ります。これを3回。"),
-    (76.9, 79.4, "最後は、親が2枚、子は1枚ずつ。"),
-    (79.4, 82.4, "親は14枚、子は13枚。配牌の完成です。"),
+    (13.4, 15.4, "並べた人の対面が、サイコロを振ります。"),
+    (15.4, 16.4, "出た目は3と4。"),
+    (16.4, 19.4, "振った人を1として反時計回りに数えます。7は対面。ここが「仮東」。"),
+    (19.4, 21.4, "仮東がもう一度振ります。"),
+    (21.4, 22.4, "出た目は2と4。"),
+    (22.4, 25.2, "6は下家。下家から順に1枚ずつ取ります。"),
+    (25.2, 29.2, "反時計回りに1人1枚。表にして、風を確かめます。"),
+    (29.2, 33.0, "東を取った人が仮東の席に。ほかの人も、取った風の席に座ります。"),
+    (33.0, 35.0, "次は親決め。仮東がサイコロを振ります。"),
+    (35.0, 36.0, "出た目は1と5。"),
+    (36.0, 38.6, "6は下家。この人が「仮親」です。"),
+    (38.6, 40.4, "仮親がもう一度振ります。"),
+    (40.4, 41.4, "出た目は4と6。"),
+    (41.4, 44.6, "10は下家。この人が「起家」、最初の親です。"),
+    (44.6, 46.8, "風牌は山に戻します。"),
+    (46.8, 52.8, "牌を全部伏せたまま、4人が両手でよく混ぜます。これが洗牌です。"),
+    (52.8, 56.2, "両手で17枚を、横一列に並べます。"),
+    (56.2, 59.2, "その上にもう17枚。17枚×2段で34枚。"),
+    (59.2, 61.6, "前に押し出します。4人で136枚の山です。"),
+    (61.6, 63.6, "親がサイコロを振ります。"),
+    (63.6, 64.6, "出た目は3と4。"),
+    (64.6, 67.4, "7は対面。対面の山から取ります。"),
+    (67.4, 70.4, "山の持ち主から見て右から、7つ数えて割ります。"),
+    (70.4, 72.4, "右の14枚が王牌。3つ目の上をめくって、ドラ表示牌に。"),
+    (72.4, CHL, "親から反時計回りに、4枚ずつ取ります。これを3回。"),
+    (CHL, CH, "最後はチョンチョン。"),
+    (CH, HE, "親は1つとばして上の2枚。子は1枚ずつ取ります。"),
+    (HE, GS, "親は14枚、子は13枚。配牌の完成です。"),
+    (GS, DISC, "ゲームスタート。親はもう14枚あるので、山からは取りません。"),
+    (DISC, M["sum"], "いらない牌を1枚切って始めます。山から取ると多牌になるので注意。"),
 ]
 HOUSE = {0: "振った人", 1: "下家", 2: "対面", 3: "上家"}
+LEGEND = [("5・9", 0), ("2・6・10", 1), ("3・7・11", 2), ("4・8・12", 3)]
 ROLE_AFTER = {0: "仮東", 2: "仮親", 3: "起家（親）"}      # 何回目のサイコロで、出た席にどの札を付けるか（0始まり）
 WIND = {0: "東", 1: "北", 2: "西", 3: "南"}       # 取った風（入れかわる前）。入れかわったあとは席1＝南・席3＝北
 WIND2 = {0: "東", 1: "南", 2: "西", 3: "北"}
+GAMEW = {(M["oya"] + j) % 4: n for j, n in enumerate(("親", "南家", "西家", "北家"))}      # 配牌のときの呼び名
 
 def P(p):
     if not p or p[2] <= 0 or not (-.05 < p[0] < 1.05 and -.05 < p[1] < 1.05): return None
@@ -85,40 +96,64 @@ def die_face(v, sz):
 
 STEP_C = .2      # 1つ数える間（手早く。2026-12-07 ユーザーの指定「長引かせない」）
 LEAD = .4       # 目のカードが出てから数え始めるまで
-def dice_card(d, r, ts):
-    """サイコロの目（3＋4＝7）と、だれになるか。見出しのカードの下（y 620〜820）。ts＝数える時間の始まりからの秒"""
-    s, t0, a, b, hs = r; a_ = min(1, ts * 5); y = 620 + int((1 - a_) * 20); h = 200
-    d.rounded_rectangle((90, y, W - 90, y + h), radius=40, fill=(12, 20, 22, int(215 * a_)), outline=(231, 86, 32, int(255 * a_)), width=6)
-    x = 150
+STEP_C = .2      # 1つ数える間（手早く。2026-12-07 ユーザーの指定「長引かせない」）
+LEAD = .4       # 真上の画角になってから数え始めるまで
+def dice_card(d, r, ts, done):
+    """サイコロの目（3＋4＝7）と、出目の数え方（5・9 振った人／2・6・10 下家／…）。振ったあとは、数え終わるまでずっと出す
+    （2026-12-07 ユーザーの指定「5・9は自分、みたいなのがわかる演出を、サイコロを振った後には常に出しておく」）。done＝数え終えて、当たった行を光らせる"""
+    s, t0, a, b, hs = r; a_ = min(1, ts * 5); y = 620 + int((1 - a_) * 20); h = 210
+    A = lambda v: int(v * a_)
+    d.rounded_rectangle((60, y, W - 60, y + h), radius=40, fill=(12, 20, 22, A(220)), outline=(231, 86, 32, A(255)), width=6)
+    x = 104
     for n, v in enumerate((a, b)):
-        im = die_face(v, 120)
+        im = die_face(v, 96)
         if a_ < 1: im.putalpha(im.getchannel("A").point(lambda q: int(q * a_)))
-        d._image.alpha_composite(im, (x, y + 40)); x += 120
-        if n == 0: text_c(d, x + 34, y + 100, "＋", font(64), (255, 255, 255, int(255 * a_))); x += 68
-    text_c(d, x + 48, y + 100, "＝", font(64), (255, 255, 255, int(255 * a_)))
-    d.ellipse((x + 96, y + 36, x + 224, y + 164), fill=(231, 86, 32, int(255 * a_)))
-    text_c(d, x + 160, y + 98, str(a + b), font(80), (255, 255, 255, int(255 * a_)))
-    k2 = min(1, max(0, (ts - (LEAD + (a + b) * STEP_C)) / .2))
-    if k2 > 0: text_c(d, x + 330, y + 98, f"→ {HOUSE[(hs - s) % 4]}", font(60), (255, 200, 170, int(255 * k2)))
+        d._image.alpha_composite(im, (x, y + 57)); x += 96
+        if n == 0: text_c(d, x + 26, y + 104, "＋", font(50), (255, 255, 255, A(255))); x += 52
+    text_c(d, x + 32, y + 104, "＝", font(50), (255, 255, 255, A(255)))
+    d.ellipse((x + 62, y + 56, x + 162, y + 156), fill=(231, 86, 32, A(255)))
+    text_c(d, x + 112, y + 104, str(a + b), font(64), (255, 255, 255, A(255)))
+    lx = x + 196; d.line((lx - 20, y + 30, lx - 20, y + h - 30), fill=(255, 255, 255, A(70)), width=3)
+    text_c(d, (lx + W - 80) / 2, y + 30, "出目の数え方（振った人＝1）", font(24, 800), (200, 215, 212, A(255)))
+    hit = (hs - s) % 4
+    for k, (nums, rel) in enumerate(LEGEND):
+        yy = y + 52 + k * 38; on = done and rel == hit
+        if on: d.rounded_rectangle((lx - 8, yy - 2, W - 76, yy + 36), radius=18, fill=(231, 86, 32, A(255)))
+        d.text((lx, yy), nums, font=font(28, 900), fill=(255, 255, 255, A(255)) if on else (255, 200, 170, A(255)))
+        d.text((lx + 150, yy), HOUSE[rel], font=font(28, 800), fill=(255, 255, 255, A(255)))
 
 def count_ring(d, m, r, ts, role):
-    """振った人を1として反時計回りに、席の上へ 1・2・3… を手早く出す。数え終わった席はオレンジで大きく＋札（仮東など）。
-    席の下に、振った人から見た呼び名（振った人・下家・対面・上家）"""
+    """真上（振った人が画面の下）から、振った人を1として反時計回りに 1・2・3… を手早く出す。数え終わった席はオレンジで大きく＋札（仮東など）。
+    席の下に、振った人から見た呼び名"""
     s, t0, a, b, hs = r; N = a + b
     for j in range(4):
         sj = (s + j) % 4; p = P(m["seatf"][str(sj)])
-        if p: pill(d, p[0], p[1] + 108, HOUSE[j], (12, 20, 22), size=30, a=.9)
+        if p and p[1] > 860: pill(d, p[0], p[1] + 104, HOUSE[j], (12, 20, 22), size=28, a=.9)
     shown = min(N, int(max(0.0, ts - LEAD) / STEP_C) + 1) if ts >= LEAD else 0
     last = {}
     for n in range(1, shown + 1): last[(s + n - 1) % 4] = n
     for sj, n in last.items():
         p = P(m["seatf"][str(sj)])
-        if not p: continue
-        fin = (n == N)
-        rr = 60 if fin else 44
+        if not p or p[1] < 860: continue
+        fin = (n == N); rr = 58 if fin else 42
         d.ellipse((p[0] - rr, p[1] - rr, p[0] + rr, p[1] + rr), fill=(231, 86, 32, 255) if fin else (23, 112, 131, 255), outline=(255, 255, 255, 255), width=6)
-        text_c(d, p[0], p[1] - 2, str(n), font(66 if fin else 50), WHITE)
-        if fin and role and ts >= LEAD + N * STEP_C + .2: pill(d, p[0], p[1] - rr - 8, role, ORANGE, size=36)
+        text_c(d, p[0], p[1] - 2, str(n), font(64 if fin else 48), WHITE)
+        if fin and role and ts >= LEAD + N * STEP_C + .2: pill(d, p[0], p[1] - rr - 8, role, ORANGE, size=34)
+    # 反時計回りの矢印（はじめの席から次の席へ）
+    p0, p1 = P(m["seatf"][str(s)]), P(m["seatf"][str((s + 1) % 4)])
+    if p0 and p1 and ts < LEAD + 2 * STEP_C + .6:
+        mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2; cx, cy = (p0[0] + (P(m["seatf"][str((s + 2) % 4)]) or p0)[0]) / 2, (p0[1] + (P(m["seatf"][str((s + 2) % 4)]) or p0)[1]) / 2
+        vx, vy = mx - cx, my - cy; L = max(1, math.hypot(vx, vy)); ax, ay = mx + vx / L * 30, my + vy / L * 30
+        tx, ty = p1[0] - p0[0], p1[1] - p0[1]; T = max(1, math.hypot(tx, ty)); tx, ty = tx / T, ty / T
+        d.line((ax - tx * 60, ay - ty * 60, ax + tx * 40, ay + ty * 40), fill=(255, 200, 170, 255), width=10)
+        d.polygon([(ax + tx * 66, ay + ty * 66), (ax + tx * 30 - ty * 22, ay + ty * 30 + tx * 22), (ax + tx * 30 + ty * 22, ay + ty * 30 - tx * 22)], fill=(255, 200, 170, 255))
+
+def box_card(d, y, h):
+    d.rounded_rectangle((60, y, W - 60, y + h), radius=44, fill=(12, 20, 22, 220), outline=(231, 86, 32, 255), width=6)
+
+def xmark(d, x, y, r=34):
+    d.ellipse((x - r - 5, y - r - 5, x + r + 5, y + r + 5), fill=(255, 255, 255, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(201, 47, 66, 255))
+    for sg in (1, -1): d.line((x - r * .45, y - r * .45 * sg, x + r * .45, y + r * .45 * sg), fill=WHITE, width=8)
 
 def overlay(t, m, im):
     d = ImageDraw.Draw(im)
@@ -130,50 +165,87 @@ def overlay(t, m, im):
         MC.outro_card(im, t - M["outro"], M["end"] - M["outro"]); return
     if t >= SUM_T[0]:
         MC.summary(d, SC, t - SUM_T[0]); return
+    if t >= GS:      # ゲームスタート: 帯は全部済み。見出しの代わりに注意のカード
+        MC.rail(d, SC["steps"], len(STEP_T), done_all=True)
+        k = min(1, (t - GS) * 4); y = 330 + int((1 - k) * 20)
+        box_card(d, y, 330)
+        text_c(d, W / 2, y + 66, "ゲームスタート", font(64), (255, 255, 255, int(255 * k)))
+        MC.ruby_c(d, W / 2, y + 160, "親は配牌で{ 14枚 }。山から取らずに1枚切る", fit(d, "親は配牌で 14枚。山から取らずに1枚切る", 40, W - 180, 800), (255, 255, 255, int(255 * k)), 22)
+        d.rounded_rectangle((110, y + 214, W - 110, y + 296), radius=24, fill=(201, 47, 66, int(255 * k)))
+        MC.ruby_c(d, W / 2, y + 258, "山から取ると{多牌|ターハイ}（アガれない）", fit(d, "山から取ると多牌（アガれない）", 40, W - 260, 900), (255, 255, 255, int(255 * k)), 22)
+        p = P(m.get("oyahand"))
+        if p and p[1] > 720: pill(d, p[0], p[1] - 16, "親 14枚" if t < DISC + .3 else "親 13枚", ORANGE, size=36)
+        pw = P(m.get("oyawall"))
+        if pw and t < DISC and pw[1] > 720: xmark(d, pw[0], pw[1] - 30)
+        pr = P(m.get("river"))
+        if pr and t >= DISC + .6 and pr[1] > 720: pill(d, pr[0], pr[1] - 20, "1枚切る", GREEN, size=34)
+        for a, b, s in SUBS:
+            if a <= t < b: MC.subtitle(d, s, t - a)
+        return
     cur = next((k for k, (a, b) in enumerate(STEP_T) if a <= t < b), len(STEP_T) - 1)
     MC.rail(d, SC["steps"], cur)
     MC.headline(d, cur, SC["steps"][cur], (t - STEP_T[cur][0]))
-    # サイコロ: 真上の画角のあいだだけ、目のカードと数える札（ほかの札は出さない＝重ならない）
+    # サイコロ: 止まったら、目と出目の数え方のカードを出し続ける。真上の画角で数える（ほかの札は出さない＝重ならない）
     for i, (r, (wa, wb)) in enumerate(zip(M["rolls"], M["count_win"])):
-        if wa <= t < wb:
-            dice_card(d, r, t - wa); count_ring(d, m, r, t - wa, ROLE_AFTER.get(i))
-    # 取った風（表にした牌の上）。真上の画角では、その席の前に
-    if M["draw_t"]["1"] + .8 <= t < 32.4:
+        if r[1] + 1.0 <= t < wb:
+            dice_card(d, r, t - r[1] - 1.0, t >= wa + LEAD + (r[2] + r[3]) * STEP_C)
+            if t >= wa: count_ring(d, m, r, t - wa, ROLE_AFTER.get(i))
+    # 風牌を取る順（1〜4）と取った風
+    if M["draw_t"]["1"] - .3 <= t < 33.0:
         wd = WIND if t < M["tswap"] else WIND2
-        for s in range(4):
-            if t < M["draw_t"][str(s)] + .8: continue
-            p = P(m["strip"][str(s)])
-            if p and p[1] > 860: pill(d, p[0], p[1] - 28, wd[s], GREEN, size=36)
+        for n, s in enumerate((1, 2, 3, 0)):
+            t_ = M["draw_t"][str(s)]; p = P(m["strip"][str(s)])
+            if not p or p[1] < 860: continue
+            if t_ - .3 <= t < t_ + .8 and t < 29.0:
+                d.ellipse((p[0] - 36, p[1] - 110, p[0] + 36, p[1] - 38), fill=(231, 86, 32, 255), outline=WHITE, width=5); text_c(d, p[0], p[1] - 76, str(n + 1), font(44), WHITE)
+            elif t >= t_ + .8: pill(d, p[0], p[1] - 28, wd[s], GREEN, size=36)
     # 山の枚数
     if M["lo_a"] + 1.0 <= t < M["push"] + .9:
         a, b = (P(x) for x in m["walls"]["0"])
         if a and b and min(a[1], b[1]) > 900: pill(d, (a[0] + b[0]) / 2, min(a[1], b[1]) - 26, "17枚" if t < M["hi_a"] + .6 else "17枚×2段＝34枚", GREEN, size=40)
-    if M["push"] + 1.0 <= t < 60.0:
+    if M["push"] + 1.0 <= t < 61.6:
         d.rounded_rectangle((170, 640, W - 170, 760), radius=60, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
         text_c(d, W / 2, 698, "34枚×4人＝136枚", font(60), INK)
-    # 開門: 右から7つ数える（手早く）→ 王牌・ドラ表示牌
-    if 65.8 <= t < 70.4:
-        nn = min(7, int((t - 65.8) / .2) + 1)
+    # 開門: 山の持ち主から見て右から7つ数える（手早く）→ 王牌・ドラ表示牌
+    if 67.8 <= t < 72.4:
+        nn = min(7, int((t - 67.8) / .2) + 1)
         for j in range(nn):
             p = P(m["wall0"][16 - j])
             if p:
-                d.ellipse((p[0] - 28, p[1] - 92, p[0] + 28, p[1] - 36), fill=(231, 86, 32, 255), outline=(255, 255, 255, 255), width=5)
-                text_c(d, p[0], p[1] - 66, str(j + 1), font(36), WHITE)
-    if M["split"] + .6 <= t < 70.4:
+                d.ellipse((p[0] - 26, p[1] - 88, p[0] + 26, p[1] - 36), fill=(231, 86, 32, 255), outline=(255, 255, 255, 255), width=5)
+                text_c(d, p[0], p[1] - 63, str(j + 1), font(34), WHITE)
+    if M["split"] + .6 <= t < 72.4:
         a, b = P(m["wall0"][10]), P(m["wall0"][16])
-        if a and b: pill(d, (a[0] + b[0]) / 2, min(a[1], b[1]) - 104, "王牌（14枚）", GREEN, size=34)
-    if M["dora_t"] + .6 <= t < 70.4:
+        if a and b: pill(d, (a[0] + b[0]) / 2, min(a[1], b[1]) - 100, "王牌（14枚）", GREEN, size=32)
+    if M["dora_t"] + .6 <= t < 72.4:
         p = P(m["dora"])
-        if p: pill(d, p[0], p[1] + 104, "ドラ表示牌", ORANGE, size=34)
-    # 配牌
-    if 70.6 <= t < M["chon"]:
-        nround = min(3, int((t - 70.6) / 2.0) + 1)
-        d.rounded_rectangle((200, 640, W - 200, 760), radius=60, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
-        text_c(d, W / 2, 698, f"4枚ずつ × 3回（{nround}回目）", font(52), INK)
-    if M["chon"] <= t < M["hai_end"]:
-        d.rounded_rectangle((200, 640, W - 200, 760), radius=60, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
-        text_c(d, W / 2, 698, "親は2枚・子は1枚", font(56), INK)
-    if 80.4 <= t < 82.4:      # 真上の画角になってから
+        if p: pill(d, p[0], p[1] + 96, "ドラ表示牌", ORANGE, size=32)
+    # 配牌: いま取っている人を光らせる（親・南家・西家・北家）
+    if 72.4 <= t < HE:
+        now = [s_ for (t_, s_) in M["take_ev"] if t_ - .35 <= t < t_ + .6]
+        if t < CHL or t >= CH:
+            for s in range(4):
+                p = P(m["hand"][str(s)])
+                if p and p[1] > 860: pill(d, p[0], p[1] - 10, GAMEW[s], ORANGE if s in now else (12, 20, 22), size=32, a=1 if s in now else .85)
+        if t < CHL:
+            nround = min(3, int((t - 72.6) / 2.0) + 1)
+            d.rounded_rectangle((200, 640, W - 200, 760), radius=60, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
+            text_c(d, W / 2, 698, f"4枚ずつ × 3回（{nround}回目）", font(52), INK)
+        else:
+            d.rounded_rectangle((170, 640, W - 170, 760), radius=60, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
+            text_c(d, W / 2, 698, "チョンチョン：親は2枚・子は1枚", font(46), INK)
+    # チョンチョン: 横から、取る5枚にだれが取るかの札（取ったら消す）
+    if CHL <= t < HE and "chon" in m:
+        lab = [f"{GAMEW[M['chon_who'][0]]}①", GAMEW[M["chon_who"][1]], GAMEW[M["chon_who"][2]], GAMEW[M["chon_who"][3]], f"{GAMEW[M['chon_who'][4]]}②"]
+        tk = [CH, CH + 1.0, CH + 1.9, CH + 2.8, CH]
+        for j in range(5):
+            if t >= tk[j] + .1: continue
+            p = P(m["chon"][j])
+            if not p: continue
+            up = j in (0, 2, 4)
+            col = ORANGE if M["chon_who"][j] == M["oya"] else GREEN
+            pill(d, p[0], p[1] - 60 if up else p[1] + 130, lab[j], col, size=30)
+    if HE <= t < GS:
         for s in range(4):
             p = P(m["hand"][str(s)])
             if p and p[1] > 860: pill(d, p[0], p[1] - 10, "親 14枚" if s == M["oya"] else "13枚", ORANGE if s == M["oya"] else GREEN, size=36)
