@@ -213,6 +213,10 @@ _fc = {}
 def font(size, wght=900):
     k = (size, wght)
     if k in _fc: return _fc[k]
+    sd = os.environ.get("NOTO_JP_STATIC")      # 太さごとの Noto Sans JP（NotoSansJP_700Bold.ttf など）のフォルダ。可変の書体が無い環境（クラウド）用
+    if sd:
+        fs = sorted(glob.glob(os.path.join(sd, "**", "NotoSansJP_*.ttf"), recursive=True), key=lambda f: abs(int(os.path.basename(f).split("_")[1][:3]) - wght))
+        if fs: _fc[k] = ImageFont.truetype(fs[0], size); return _fc[k]
     for f in FONTS:
         if os.path.exists(f):
             ft = ImageFont.truetype(f, size)

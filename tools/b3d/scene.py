@@ -243,7 +243,7 @@ def pose_body(B, w_right, w_left=None):
     R, L = B["R"], B["L"]
     w = Vector(w_right)
     need = max(0.0, (w - R["sh"]).length - (UA_LEN + FA_LEN) * .92)
-    k = min(need, .16)      # 倒しすぎると、大きな頭が左肩の上のカメラをふさぐ（.40 で画面が真っ黒になった）
+    k = min(need, B.get("lean_max", .16))      # 倒しすぎると、大きな頭が左肩の上のカメラをふさぐ（.40 で画面が真っ黒になった）。手積み（tezumi）は向かいの山まで手をのばすので大きく
     d = w - R["sh"]; d.z = 0
     d = d.normalized() if d.length > 1e-6 else Vector((0, 1, 0))
     lean = d * k + Vector((0, 0, -.22 * k))
