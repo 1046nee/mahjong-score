@@ -81,9 +81,11 @@ def place(o, loc, rot): CUR[o.name] = (Vector(loc), tuple(rot)); TR[o.name] = [(
 def near_rot(r0, r1, down=False):
     per = math.pi if down else 2 * math.pi
     return (r1[0], r1[1], r1[2] + per * round((r0[2] - r1[2]) / per))
+SND = []      # 音（時刻, 種類）。tezumi_clip.py が鳴らす（2026-12-07 ユーザーの指定「音も入れて」）
 def move(o, t0, t1, loc, rot, lift=0.0, down=False):
     """持ち上げてから運ぶ（lift＝持ち上げる高さ。はじめにすっと上がり、着くときに下りる＝となりの牌にめりこまない）"""
     l0, r0 = CUR[o.name]; rot = near_rot(r0, rot, down)
+    if t1 > 4.0 and (Vector(loc) - l0).length > .004: SND.append((round(t1, 2), "clackt" if Vector(loc).z > Z + TT * 1.5 else "clack"))      # 置いた瞬間
     TR[o.name] += [(t0, l0, r0, 0.0), (t1, Vector(loc), rot, lift)]
     CUR[o.name] = (Vector(loc), rot)
 def keys_raw(o, ks):
@@ -372,8 +374,10 @@ for (s, t0, a, b) in ROLLS:
     CAMK += [(t0 - .7, "rollE" if late else f"roll{s}"), (t0 + .9, "rollE" if late else f"roll{s}"), (t0 + 1.2, "diceE" if late else f"dice{s}"),
              (wa - .3, "diceE" if late else f"dice{s}"), (wa, f"top{s}"), (wb, f"top{s}")]
     if t0 == 20.4: CAMK += [(25.2, "ov"), (28.8, "ov"), (29.2, "top0"), (33.0, "top0")]      # 取る → 席へ
-    if t0 == 39.4: CAMK += [(45.0, "ov"), (46.8, "ov"), (47.4, "roll0"), (52.6, "roll0"), (53.2, "ov"), (59.4, "ov"), (59.8, "top0"), (61.4, "top0")]      # 戻す → 洗牌 → 山積み
-    if t0 == 62.6: CAMK += [(67.6, "wallO"), (72.2, "wallO"), (72.6, "povO"), (CHON_LAB - .3, "povO"), (CHON_LAB, "chon"), (HAI_END - .2, "chon"),
+    if t0 == 39.4: CAMK += [(45.0, "ov"), (46.8, "ov"), (47.4, "top0"), (52.6, "top0")      # 洗牌は真上から（2026-12-07 ユーザーの指定）
+                           , (53.2, "ov"), (59.4, "ov"), (59.8, "top0"), (61.4, "top0")]      # 戻す → 洗牌 → 山積み
+    if t0 == 62.6: CAMK += [(67.6, "wallO"), (72.2, "wallO"), (72.6, f"top{OYA}"), (75.0, f"top{OYA}"), (75.5, "povO"),      # 取りはじめは真上から（親が画面の下。2026-12-07 ユーザーの指定）
+                            (CHON_LAB - .3, "povO"), (CHON_LAB, "chon"), (HAI_END - .2, "chon"),
                             (HAI_END + .3, f"top{OYA}"), (GS_A - .2, f"top{OYA}"), (GS_A + .3, "handO"), (OUTRO_A, "handO")]
 CAMK.sort(key=lambda x: x[0])
 INTRO_END = 4.0
@@ -473,7 +477,7 @@ allm = []
 for f in range(n):
     ev = pose_at(f / FPS); bpy.context.view_layer.update(); allm.append(marks(f / FPS, ev))
 json.dump({"fps": FPS, "frames": allm, "rolls": [[s, t0, a, b, house(s, a + b)] for (s, t0, a, b) in ROLLS], "count_win": COUNT_WIN, "oya": OYA, "tswap": TSWAP,
-           "split": SPLIT, "dora_t": DORA_T, "push": PUSH, "lo_a": LO_A, "hi_a": HI_A, "chon": CHON_T, "chon_lab": CHON_LAB, "chon_who": CHON_WHO, "take_ev": TAKE_EV, "gs": GS_A, "disc": DISC_T, "sum": SUM_A, "hai_end": HAI_END, "outro": OUTRO_A, "end": T_END, "draw_t": DRAW_T},
+           "split": SPLIT, "dora_t": DORA_T, "push": PUSH, "lo_a": LO_A, "hi_a": HI_A, "chon": CHON_T, "chon_lab": CHON_LAB, "chon_who": CHON_WHO, "take_ev": TAKE_EV, "gs": GS_A, "disc": DISC_T, "sum": SUM_A, "hai_end": HAI_END, "outro": OUTRO_A, "end": T_END, "draw_t": DRAW_T, "snd": SND, "shuffle": [SH_A, SH_B], "lo_hi": [LO_A, HI_A, DT_ST]},
           open(os.path.join(OUT, "tz_marks.json"), "w"), ensure_ascii=False)
 print("MARKS", n, "HAI_END", round(HAI_END, 2), "CHON", round(CHON_T, 2), flush=True)
 if "--marksonly" in sys.argv: sys.exit(0)

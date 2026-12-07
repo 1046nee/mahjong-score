@@ -136,9 +136,12 @@ def count_ring(d, m, r, ts, role):
         p = P(m["seatf"][str(sj)])
         if not p or p[1] < 860: continue
         fin = (n == N); rr = 58 if fin else 42
+        p = (p[0], max(p[1], 838 + rr))      # 上の席の丸は、目のカード（〜830）にかからない所まで下げる
         d.ellipse((p[0] - rr, p[1] - rr, p[0] + rr, p[1] + rr), fill=(231, 86, 32, 255) if fin else (23, 112, 131, 255), outline=(255, 255, 255, 255), width=6)
         text_c(d, p[0], p[1] - 2, str(n), font(64 if fin else 48), WHITE)
-        if fin and role and ts >= LEAD + N * STEP_C + .2: pill(d, p[0], p[1] - rr - 8, role, ORANGE, size=34)
+        if fin and role and ts >= LEAD + N * STEP_C + .2:      # 札は丸の横に（上に出すと、上の席では目のカードに重なった）
+            tw = d.textlength(role, font=font(34, 900)) + 34 * 1.1; side = 1 if p[0] + rr + 14 + tw < W - 20 else -1
+            pill(d, p[0] + side * (rr + 14 + tw / 2), p[1] + 27, role, ORANGE, size=34)
     # 反時計回りの矢印（はじめの席から次の席へ）
     p0, p1 = P(m["seatf"][str(s)]), P(m["seatf"][str((s + 1) % 4)])
     if p0 and p1 and ts < LEAD + 2 * STEP_C + .6:
@@ -269,6 +272,35 @@ for f, m in enumerate(FR):
     if t >= M["outro"]: overlay(t, m, im)
     else: overlay(t, m, ov); im.alpha_composite(ov)
     im.convert("RGB").save(os.path.join(SRC, "ov", f"c{f:04d}.png")); n += 1
+
+
+def build_audio(path):
+    """音（2026-12-07 ユーザーの指定「音も入れて」）: 牌を置く音（tezumi.py の SND）・洗牌のジャラジャラ・サイコロが転がる音・
+    数える札とカードの「ポン」・ゲームスタートのチャイム ＋ 和モダンのBGM（入り・締めも。ほかの3D動画と同じ music.py）"""
+    import numpy as np, sfx, music
+    ev = []; last = -1.0
+    for t, k in sorted(M["snd"]):      # 同じ瞬間にたくさん置く所（山積み・押し出し）は、間を空けて1つに
+        if t - last >= .07: ev.append((t, k)); last = t
+    a, b = M["shuffle"]
+    tt = a
+    while tt < b: ev.append((tt, "jara")); tt += .45
+    for r in M["rolls"]:      # サイコロ: 手から落ちて、転がって止まる
+        for k, dt in enumerate((.05, .18, .3, .41, .5, .58, .65, .72)): ev.append((r[1] + dt, "tap" if k % 2 else "clack"))
+    for r, (wa, wb) in zip(M["rolls"], M["count_win"]):
+        ev.append((r[1] + 1.05, "pop"))      # 目のカード
+        for n in range(r[2] + r[3]): ev.append((wa + LEAD + n * STEP_C, "tick"))
+        ev.append((wa + LEAD + (r[2] + r[3]) * STEP_C, "chime"))
+    for s_ in M["draw_t"].values(): ev.append((s_ + .8, "pop"))
+    ev += [(M["push"] + 1.0, "pop"), (M["split"] + .6, "pop"), (M["dora_t"] + .6, "pop"), (CHL, "pop"), (HE, "chime"), (GS, "jingle")]
+    ev += [(M["lo_a"] + 1.0, "pop"), (M["hi_a"] + .6, "pop")]
+    for j in range(7): ev.append((67.8 + j * .2, "tick"))
+    dur = M["end"]; fx = sfx.render(ev, dur, sfx.SR)[:int(dur * sfx.SR)] * .8
+    mix, sr = music.score(fx, sfx.SR, bgm_from=3.0, outro_at=M["outro"] + .2)
+    music.save(path, mix[:int(dur * sr)])
+
+
 if "--noenc" not in sys.argv:
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(SRC, "ov", "c%04d.png"), "-vf", "fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", OUTMP4], check=True)
+    wav = os.path.join(SRC, "tz_audio.wav"); build_audio(wav)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(SRC, "ov", "c%04d.png"), "-i", wav, "-vf", "fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
+                    "-c:a", "aac", "-b:a", "160k", "-shortest", OUTMP4], check=True)
 print("ok", n)
