@@ -128,7 +128,7 @@ P.append(("もしも", "15", "回分", "もしも個人タイトルがずっと�
           "もしもを入れると、<b>佐々木寿人は2020-21に3冠</b>（個人スコア・最高スコア・最多トップ）"))
 
 # 1枚ごとの追加（縦の長さ・見どころの一覧）。見どころは AW と HYP から確かめたことだけ
-EXTRA = {"m1": {"h": 1400, "nostory": True, "nopt": True, "pts": [
+EXTRA = {"t1": {"h": 1200}, "m1": {"h": 1400, "nostory": True, "nopt": True, "pts": [
     ("3冠が2人", "2019-20の魚谷侑未（個人スコア・最高スコア・平均打点）と、2020-21の佐々木寿人（個人スコア・最高スコア・最多トップ）"),
     ("佐々木寿人は4回", "2018-19の最高スコア（81,700点）と、2020-21の3冠。もしもを入れると受賞がいちばん多い"),
     ("勝又健志は3年で3回", "2021-22と2023-24にもしもの最多トップ。間の2022-23は実際の4着回避率賞"),
@@ -212,7 +212,7 @@ def fig(key):
         def cell(a, se):
             if se in AW[a]: n, t, v = AW[a][se]; c = ""
             else: n, t, v, _ = HYP[a][se]; c = ' class="hy"'
-            return f'<td{c} style="--t:{MT.TCOL[t][0]}"><b>{n}</b><small>{v}</small></td>'
+            return f'<td{c}><span class="tl">{logo(t, 18)}</span><b>{n}</b><small>{v}</small></td>'
         rows = "".join(f'<tr><th class="se">20{se}</th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
         return f'<table class="aw"><tr><th></th>{head}</tr>{rows}</table><div class="lgd"><span class="re">実際の受賞</span><span class="hy">もしも（その年は賞がなかった）</span></div><div class="note">もしもはレギュラーシーズンの個人成績（Wikipedia の各シーズンのページ・出典は公式の成績）から。最多トップは同じ回数なら試合数の少ない選手、平均打点は試合数の決まりなしの1位</div>'
     if key == "__titles__":
@@ -220,9 +220,9 @@ def fig(key):
         head = "".join(f'<th class="an">{a}{"<small>（MVP）</small>" if a == "個人スコア賞" else ""}</th>' for a in AWS)
         def cell(a, se):
             if se not in AW[a]: return '<td class="no"></td>'
-            n, t, v = AW[a][se]; return f'<td style="--t:{MT.TCOL[t][0]}"><b>{n}</b><small>{v}</small></td>'
+            n, t, v = AW[a][se]; return f'<td><span class="tl">{logo(t, 18)}</span><b>{n}</b><small>{v}</small></td>'
         rows = "".join(f'<tr><th class="se">20{se}</th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
-        return f'<table class="aw"><tr><th></th>{head}</tr>{rows}</table><div class="note">空いている所は、その賞がなかったシーズン。数字は受賞したときの記録。セルの左の色はその年のチーム</div>'
+        return f'<table class="aw"><tr><th></th>{head}</tr>{rows}</table><div class="note">空いている所は、その賞がなかったシーズン。数字は受賞したときの記録。ロゴはその年のチーム</div>'
     if key in ("__iftop__", "__ifavg__"):
         a = "最多トップ賞" if key == "__iftop__" else "平均打点賞"
         rows = [(se, *HYP[a][se], True) for se in SEASONS if se in HYP[a]] + [(se, *AW[a][se], "", False) for se in SEASONS if se in AW[a]]
@@ -244,6 +244,16 @@ def fig(key):
     return key
 
 
+# いつもの投稿の背景（tools/make_sns_v3.py と同じ: 淡い緑の地・濃いめの淡い緑の光の円・✨。2026-12-08 ユーザーの指定）
+SPARK = '<svg class="spk" style="{st}" viewBox="0 0 20 20"><path d="M10 0 Q11.8 8.2 20 10 Q11.8 11.8 10 20 Q8.2 11.8 0 10 Q8.2 8.2 10 0Z" fill="{c}"/></svg>'
+def BG_DECOR(h):
+    return (f'<div class="glow" style="left:-160px;top:{int(h * .18)}px;width:520px;height:520px"></div>'
+            f'<div class="glow" style="left:420px;top:{int(h * .55)}px;width:600px;height:600px"></div>'
+            + SPARK.format(st="left:760px;top:150px;width:22px", c="#E75620")
+            + SPARK.format(st=f"left:8px;top:{int(h * .5)}px;width:16px", c="#177083")
+            + SPARK.format(st=f"left:768px;top:{int(h * .8)}px;width:14px", c="#9FC3BD"))
+
+
 def page(i):
     ex = EXTRA.get(NAMES[i], {}); PH_ = ex.get("h", 993)
     pts = "".join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in ex.get("pts", []))
@@ -254,8 +264,10 @@ def page(i):
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=block" rel="stylesheet">
 <style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-html, body {{ width: 794px; }}
-body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #EEF6F3; padding: 14px 22px 34px; height: {PH_}px; overflow: hidden; position: relative; font-feature-settings: "palt"; display: flex; flex-direction: column; gap: 10px; --c: {col}; }}
+html, body {{ width: 794px; }} html {{ overflow: hidden; }}      /* 背景の光の円が横にはみ出して、画像の幅が広がった */
+body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #E6F1EC; padding: 14px 22px 34px; height: {PH_}px; overflow: hidden; position: relative; font-feature-settings: "palt"; display: flex; flex-direction: column; gap: 10px; --c: {col}; }}
+.glow {{ position: absolute; border-radius: 50%; background: #D8EEE3; z-index: 0; }} .spk {{ position: absolute; z-index: 0; }}
+body > *:not(.glow):not(.spk) {{ position: relative; z-index: 1; }} footer {{ position: absolute !important; }}
 header {{ display: flex; align-items: center; justify-content: space-between; background: #177083; color: #fff; border-radius: 8px; padding: 8px 14px; }}
 header .ml {{ flex: none; background: #fff; border-radius: 8px; width: 62px; height: 52px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }} header .ml img {{ max-height: 44px; max-width: 54px; display: block; }}
 header h1 {{ flex: 1; font-size: 22px; font-weight: 900; line-height: 1.15; }} header h1 small {{ display: block; font-size: 12px; font-weight: 700; color: #DDF0EC; margin-top: 3px; }}
@@ -296,8 +308,8 @@ footer {{ position: absolute; left: 22px; right: 22px; bottom: 10px; display: fl
 .ex {{ display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }} .ex > div {{ border: 1.5px solid #CFDDDA; border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 700; }}
 .ex small {{ display: block; font-size: 11px; color: #6B7A77; font-weight: 800; }} .ex b {{ font-weight: 900; }} .ex em {{ display: block; font-style: normal; font-weight: 900; color: #E25A1C; }} .ar {{ font-weight: 900; color: #177083; font-size: 14px; }}
 table.aw {{ width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }} .aw th {{ font-size: 11px; font-weight: 900; color: #4F5C5A; }} .aw th.an {{ font-size: 12px; color: var(--c); line-height: 1.2; vertical-align: bottom; }} .aw th.an small {{ display: block; font-size: 10px; color: #6B7A77; }} .aw th.se {{ width: 62px; font-size: 12px; color: var(--c); text-align: left; }}
-.aw td {{ background: #FBF6E6; border-left: 4px solid var(--t); border-radius: 4px; padding: 4px 3px; text-align: center; }} .aw td b {{ display: block; font-size: 12.5px; font-weight: 900; white-space: nowrap; letter-spacing: -.03em; }} .aw td small {{ display: block; font-size: 10px; font-weight: 800; color: #6B7A77; }} .aw td.no {{ background: repeating-linear-gradient(135deg, #F1F4F3 0 6px, #E6ECEA 6px 12px); border-left-color: transparent; }}
-.aw td.hy {{ background: #F3EEFA; border: 2px dashed #9B7BC4; border-left: 4px solid var(--t); }} .aw td.hy b {{ color: #5B3A8A; }}
+.aw td {{ background: #FBF6E6; border: 1.5px solid #E8DDB8; border-radius: 6px; padding: 4px 3px; text-align: center; }} .aw td .tl {{ display: flex; justify-content: center; margin-bottom: 1px; }} .aw td b {{ display: block; font-size: 12.5px; font-weight: 900; white-space: nowrap; letter-spacing: -.03em; }} .aw td small {{ display: block; font-size: 10px; font-weight: 800; color: #6B7A77; }} .aw td.no {{ background: repeating-linear-gradient(135deg, #F1F4F3 0 6px, #E6ECEA 6px 12px); border-color: transparent; }}
+.aw td.hy {{ background: #F3EEFA; border: 2px dashed #9B7BC4; }} .aw td.hy b {{ color: #5B3A8A; }}
 .lgd {{ display: flex; justify-content: center; gap: 16px; margin-top: 6px; font-size: 11.5px; font-weight: 800; }} .lgd span::before {{ content: ""; display: inline-block; width: 16px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }} .lgd .re::before {{ background: #FBF6E6; border: 1.5px solid #D9C88E; }} .lgd .hy::before {{ background: #F3EEFA; border: 1.5px dashed #9B7BC4; }}
 .ifl > div {{ display: grid; grid-template-columns: 62px 36px minmax(0, 1fr) 76px 46px; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 8px; margin-bottom: 4px; }}
 .ifl .hy {{ background: #F3EEFA; border: 1.5px dashed #9B7BC4; }} .ifl .re {{ background: #FBF6E6; border: 1.5px solid #D9C88E; }}
@@ -327,6 +339,7 @@ table.ct {{ width: 100%; border-collapse: collapse; font-size: 14px; font-weight
 .rk {{ display: flex; justify-content: center; gap: 6px; }} .rk span {{ width: 62px; border-radius: 8px; border: 2px solid #DCE7E4; padding: 18px 0 12px; display: flex; flex-direction: column; align-items: center; }} .rk span.on {{ border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, #fff); }}
 .rk b {{ font-size: 22px; font-weight: 900; color: #A9B6B3; }} .rk .on b {{ color: var(--c); }} .rk small {{ font-size: 11px; font-weight: 800; color: #6B7A77; }}
 </style></head><body>
+{BG_DECOR(PH_)}
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>{"Mリーグの個人タイトル" if sec in ("タイトル", "もしも") else "数字で読むMリーグ"}<small>{"もしも、その賞がずっとあったら" if sec == "もしも" else "歴代の受賞者と、賞の移り変わり" if sec == "タイトル" else sec + "の数字"}</small></h1>{logo_html()}</header>
 <div class="hero"><div class="num"><b>{num}</b><small>{unit}</small></div><div><span class="chip">{sec}</span><h2>{head}</h2><p>{lead}</p></div></div>
 {"" if ex.get("nostory") else f'''<div class="box"><h3>{"内訳" if num == "20" and sec == "人" else "この賞について" if head == "4着回避率賞の歴代" else "受けた賞" if sec == "タイトル" and num == "3" else "もしもの数え方" if num == "15" else "この賞について" if sec == "もしも" else "経緯"}</h3><ul class="st">{st}</ul></div>'''}
@@ -366,10 +379,10 @@ def render(which):
             pg.set_viewport_size({"width": 794, "height": EXTRA.get(NAMES[i], {}).get("h", 993)})
             pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(300)
             h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
-            zm = pg.evaluate("document.body.dataset.zoom"); clip = pg.evaluate("document.body.scrollHeight > document.body.clientHeight + 1")
+            zm = pg.evaluate("document.body.dataset.zoom"); clip = pg.evaluate("Math.max(...[...document.body.children].filter(e => !e.matches('.glow, .spk, script, footer')).map(e => e.getBoundingClientRect().bottom)) > document.body.clientHeight - 30")      # 背景の飾りは数えない
             over = pg.evaluate("[...document.querySelectorAll('.hero h2, .tr b, .bc em, .bc small, .ro p, .og b, .dr p, .rk span, .wk span, header h1, .lg b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
             pg.set_viewport_size({"width": 794, "height": h})
-            pg.screenshot(path=os.path.join(OUT, NAMES[i] + ".png"), full_page=True)
+            pg.screenshot(path=os.path.join(OUT, NAMES[i] + ".png"), clip={"x": 0, "y": 0, "width": 794, "height": h})      # 背景の飾りの分まで撮らない
             print(NAMES[i], "高さ", h, "図の拡大", zm, "下が切れる" if clip else "", "はみ出し", over)
             assert not over and not clip, (i + 1, over, clip)
             os.remove(hp)
