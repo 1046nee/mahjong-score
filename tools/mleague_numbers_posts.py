@@ -287,9 +287,11 @@ def page_m1():
     カードの上や左の色の帯はやめる／見せたいところ（受賞者と数字）を大きく／4着回避率は%／見出しは自然な文／下は記事のように詰める"""
     AWS = ("個人スコア賞", "4着回避率賞", "最高スコア賞", "平均打点賞", "最多トップ賞")
     def cell(a, se):
-        if se in AW[a]: n, t, v = AW[a][se]; c = "re"
-        else: n, t, v, _ = HYP[a][se]; c = "hy"
-        return f'<td class="{c}">{logo(t, 24)}<b>{n}</b><u>{v}</u></td>'
+        if se in AW[a]:      # 実際の受賞はチームのいつもの色（全10チームの1枚と同じ: 2色のしまの枠＋薄い地）
+            n, t, v = AW[a][se]; c1, c2 = MT.TCOL[t]
+            return f'<td class="re" style="--t1:{c1};--t2:{c2};--tg:{MT.TGRAD.get(t, c1)}">{logo(t, 24)}<b>{n}</b><u>{v}</u></td>'
+        n, t, v, _ = HYP[a][se]
+        return f'<td class="hy">{logo(t, 24)}<b>{n}</b><u>{v}</u></td>'
     head = "".join(f"<th>{a.replace('賞', '')}</th>" for a in AWS)
     rows = "".join(f'<tr><th class="se">{se}<small>シーズン</small></th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
     def it(c, h, body): return f'<div class="it" style="--k:{c}"><h4>{h}</h4><p>{body}</p></div>'
@@ -322,10 +324,10 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .lead {{ font-size: 14px; font-weight: 700; color: #33403D; line-height: 1.6; margin: 10px 4px 8px; }} .lead b {{ color: #7B4BA8; }}
 table {{ width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; background: #fff; border-radius: 12px; padding: 6px; }}
 th {{ font-size: 14px; font-weight: 900; color: #33403D; padding: 4px 0; }} th.se {{ width: 66px; font-size: 16px; color: #177083; text-align: left; padding-left: 4px; line-height: 1.2; }} th.se small {{ display: block; font-size: 11px; color: #4F5C5A; }}
-td {{ text-align: center; border-radius: 8px; padding: 6px 2px 5px; }} td.re {{ background: #FBF3DC; border: 1.5px solid #E6D49C; }} td.hy {{ background: #F1EAFA; border: 2px dashed #8E63C2; }}
+td {{ text-align: center; border-radius: 8px; padding: 6px 2px 5px; }} td.re {{ border: 4px solid transparent; background: linear-gradient(135deg, color-mix(in srgb, var(--tg) 16%, #fff) 0%, #fff 60%) padding-box, repeating-linear-gradient(135deg, var(--t1) 0 9px, var(--t2) 9px 18px) border-box; padding: 4px 1px 3px; }} td.hy {{ background: #F1EAFA; border: 2px dashed #8E63C2; }}
 td .mi {{ margin: 0 auto 2px; }} td b {{ display: block; font-size: 16.5px; font-weight: 900; white-space: nowrap; letter-spacing: -.03em; line-height: 1.25; }}
-td u {{ display: block; text-decoration: none; font-size: 16px; font-weight: 900; color: #6B4E00; line-height: 1.2; }} td.hy b {{ color: #4A2A7A; }} td.hy u {{ color: #7B4BA8; }}
-.lgd {{ display: flex; gap: 16px; justify-content: center; margin: 6px 0 2px; font-size: 12.5px; font-weight: 800; }} .lgd span::before {{ content: ""; display: inline-block; width: 18px; height: 13px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; }} .lgd .re::before {{ background: #FBF3DC; border: 1.5px solid #E6D49C; }} .lgd .hy::before {{ background: #F1EAFA; border: 1.5px dashed #8E63C2; }}
+td u {{ display: block; text-decoration: none; font-size: 16px; font-weight: 900; color: #33403D; line-height: 1.2; }} td.re b {{ color: color-mix(in srgb, var(--t1) 55%, #1F2A28); }} td.hy b {{ color: #4A2A7A; }} td.hy u {{ color: #7B4BA8; }}
+.lgd {{ display: flex; gap: 16px; justify-content: center; margin: 6px 0 2px; font-size: 12.5px; font-weight: 800; }} .lgd span::before {{ content: ""; display: inline-block; width: 18px; height: 13px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; }} .lgd .re::before {{ border: 3px solid transparent; background: linear-gradient(#fff, #fff) padding-box, repeating-linear-gradient(135deg, #D7262E 0 4px, #1F1F1F 4px 8px) border-box; }} .lgd .hy::before {{ background: #F1EAFA; border: 1.5px dashed #8E63C2; }}
 .art {{ background: #fff; border-radius: 12px; padding: 12px 16px 10px; margin-top: 10px; }}
 .art h3 {{ font-size: 19px; font-weight: 900; margin-bottom: 6px; }}
 .its {{ display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }}
@@ -339,7 +341,7 @@ footer {{ position: absolute; left: 18px; right: 18px; bottom: 9px; display: fle
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>もしも、個人タイトルがずっとあったら<small>Mリーグ 2018-19〜2025-26 の受賞者</small></h1>{logo_html()}</header>
 <p class="lead">平均打点賞は2018-19だけ、最高スコア賞は2019-20から、最多トップ賞は2025-26から。<b>もし全部の賞が毎年あったら</b>、だれが取っていたのか。</p>
 <table><tr><th></th>{head}</tr>{rows}</table>
-<div class="lgd"><span class="re">実際の受賞</span><span class="hy">もしも（その年は賞がなかった）</span></div>
+<div class="lgd"><span class="re">実際の受賞（チームの色）</span><span class="hy">もしも（その年は賞がなかった）</span></div>
 <div class="art"><h3>表から見えること</h3><div class="its">{"".join(items)}</div>
 <p class="src">もしもは、レギュラーシーズンの個人成績（Wikipedia の各シーズンのページ・出典は公式の成績）から出した。最多トップは同じ回数なら試合数の少ない選手、平均打点は試合数の決まりなしの1位。2026年12月時点。</p></div>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>Mリーグ公式の発表などをもとに作成</span></footer>
