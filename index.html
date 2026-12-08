@@ -6938,19 +6938,16 @@ function imgThemeOf(sanma) { return sanma ? { pc: '#4261AA', bg: '#EEF2FA', tint
 function cardsCanvas(o) {
   const W = COMPOSE_W, P = IMG_PAD, GAP = 8, LABEL = 28, th = imgThemeOf(o.sanma);
   const rows = Math.ceil(o.items.length / o.cols);
-  const H = IMG_BAND + 12 + LABEL + (o.headH || 0) + rows * (o.cardH + GAP) - GAP + 14 + IMG_FOOT;
+  const hd = imgHead(W, { title: o.title, sub: o.sub, right: o.right });
+  const H = hd.h + 12 + LABEL + (o.headH || 0) + rows * (o.cardH + GAP) - GAP + 14 + IMG_FOOT;
   const sc = imgFitScale(W, H);
   if (!imgFitsCanvas(W, H, sc)) return IMG_TOO_LARGE;
   const { c, ctx } = imgCanvas(W, H, sc);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = th.pc; ctx.fillRect(0, 0, W, IMG_BAND);
-  ctx.fillStyle = '#ffffff'; ctx.font = imgFont(16, true);
-  ctx.fillText(o.title, P, IMG_BAND / 2 - 8, W - P * 2);
-  ctx.font = imgFont(11, false); ctx.globalAlpha = 0.85; ctx.fillText(o.sub, P, IMG_BAND / 2 + 11, W / 2); ctx.globalAlpha = 1;
-  if (o.right) { ctx.font = imgFont(13, true); ctx.textAlign = 'right'; ctx.fillText(o.right, W - P, IMG_BAND / 2 + 11, W / 2 - P); ctx.textAlign = 'left'; }
-  let y = IMG_BAND + 12;
+  hd.draw(ctx, th.pc);
+  let y = hd.h + 12;
   ctx.fillStyle = th.pc; ctx.fillRect(P, y + 4, 4, 14);
-  ctx.fillStyle = '#1a1a1a'; ctx.font = imgFont(14, true); ctx.fillText(o.label, P + 10, y + 11, W - P * 2 - 10);
+  ctx.fillStyle = '#1a1a1a'; imgFillFit(ctx, o.label, P + 10, y + 11, W - P * 2 - 10, 14, 11, true);
   y += LABEL;
   if (o.head) { o.head(ctx, P, y, W - P * 2, th); y += o.headH; }
   const cw = (W - P * 2 - GAP * (o.cols - 1)) / o.cols;
@@ -7082,24 +7079,17 @@ function circleRankCanvas(st) {
   const rows = rankListRows(q, under), ex = rankExtras(m);
   const lab = (CIRCLE_METRICS.find(([k]) => k === m) || [0, '通算スコア'])[1];
   const W = COMPOSE_W, P = IMG_PAD, HD = 0, ROW = 44, SEP = under.length && q.length ? 24 : 0;
-  const H = IMG_BAND + 14 + HD + rows.length * ROW + SEP + 14 + IMG_FOOT;
+  const hd = imgHead(W, { title: circleData.name || '仲間ページ', sub: `${circleFilterText()} ・ 順位は${RANK_MIN}試合以上の${q.length}人 ・ ${fmtDate(new Date().toISOString())} 時点`, right: `通算順位（${lab}）`, rightMid: true });
+  const H = hd.h + 14 + HD + rows.length * ROW + SEP + 14 + IMG_FOOT;
   const sc = imgFitScale(W, H);
   if (!imgFitsCanvas(W, H, sc)) return IMG_TOO_LARGE;
   const { c, ctx } = imgCanvas(W, H, sc);
   const th = imgThemeOf(np === 3), theme = th.pc;
   const colOf = v => { const k = clsOf(v); return k === 'neg' ? '#C62828' : k === 'pos' ? '#1A237E' : '#1F2A28'; };
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = theme; ctx.fillRect(0, 0, W, IMG_BAND);
-  ctx.fillStyle = '#ffffff'; ctx.font = imgFont(16, true);
-  ctx.fillText(circleData.name || '仲間ページ', P, IMG_BAND / 2 - 8, W - P * 2 - 150);
-  ctx.font = imgFont(11, false); ctx.globalAlpha = 0.85;
-  ctx.fillText(`${circleFilterText()} ・ 順位は${RANK_MIN}試合以上の${q.length}人 ・ ${fmtDate(new Date().toISOString())} 時点`, P, IMG_BAND / 2 + 11, W - P * 2 - 150);
-  ctx.globalAlpha = 1;
-  ctx.font = imgFont(13, true); ctx.textAlign = 'right';
-  ctx.fillText(`通算順位（${lab}）`, W - P, IMG_BAND / 2);
-  ctx.textAlign = 'left';
+  hd.draw(ctx, theme);
   const fit = (t, w) => imgWrap(ctx, t, w, 1)[0] || '';
-  const x0 = P, x1 = W - P, wTot = x1 - x0, top = IMG_BAND + 14, tblH = HD + rows.length * ROW + SEP;
+  const x0 = P, x1 = W - P, wTot = x1 - x0, top = hd.h + 14, tblH = HD + rows.length * ROW + SEP;
   const xRk = x0 + 26, xMv = x0 + 60, xAv = x0 + 96, xNm = x0 + 118, xR = x1 - 14;
   imgRoundRect(ctx, x0, top, wTot, tblH, 12); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.save(); ctx.clip();
   const myKey = myCircleMid();
@@ -12089,6 +12079,69 @@ function imgWrap(ctx, text, maxW, maxLines = 3) {
   kept[maxLines - 1] = last.join('') + '…';
   return kept;
 }
+// 画像の文字は横に縮めない（fillText の第4引数 maxWidth は文字を細長くする。2026-12-08 ユーザーの指摘）。
+// 大きさを0.5pxずつ下げて1行に収め、最小でも入らなければ「・」の切れ目で折り返す（長い語は文字で折る）
+const IMG_MCTX = document.createElement('canvas').getContext('2d');
+function imgFitLines(ctx, text, size, minSize, bold, maxW, maxLines = 6) {
+  text = String(text || '');
+  for (let z = size; z >= minSize - 1e-6; z -= 0.5) {
+    ctx.font = imgFont(z, bold);
+    if (ctx.measureText(text).width <= maxW) return { size: z, lines: [text] };
+  }
+  ctx.font = imgFont(minSize, bold);
+  const sep = text.includes(' ・ ') ? ' ・ ' : '・';
+  const toks = [];
+  text.split(sep).forEach(t => { if (ctx.measureText(t).width <= maxW) toks.push(t); else toks.push(...imgWrap(ctx, t, maxW, 99)); });
+  const lines = [];
+  let cur = '';
+  toks.forEach(t => {
+    const nx = cur ? cur + sep + t : t;
+    if (cur && ctx.measureText(nx).width > maxW) { lines.push(cur); cur = t; } else cur = nx;
+  });
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) { const k = imgWrap(ctx, lines.slice(maxLines - 1).join(sep), maxW, 1); lines.length = maxLines - 1; lines.push(k[0]); }
+  return { size: minSize, lines };
+}
+// 1行だけの文字（見出しなど）: 小さくして収め、それでも入らなければ末尾を「…」に
+function imgFillFit(ctx, text, x, y, maxW, size, minSize, bold) {
+  const f = imgFitLines(ctx, text, size, minSize, bold, maxW, 1);
+  ctx.font = imgFont(f.size, bold); ctx.fillText(f.lines[0], x, y);
+}
+// 上の帯（タイトル・条件・右の札）。文字が長いときは折り返して帯を高くする（h が IMG_BAND より大きくなる）
+// o = { title, sub, right, rightMid }  rightMid＝右の札を上下のまん中に（false なら条件の1行目にそろえる）
+function imgHead(W, o) {
+  const m = IMG_MCTX, P = IMG_PAD;
+  let R = null, rw = 0;
+  if (o.right) {
+    R = imgFitLines(m, o.right, 13, 11, true, Math.round(W * 0.4), 3);
+    m.font = imgFont(R.size, true); rw = Math.max(...R.lines.map(l => m.measureText(l).width));
+  }
+  const LW = W - P * 2 - (R ? rw + 14 : 0);
+  const T = imgFitLines(m, o.title, 16, 13, true, LW, 3);
+  const S = o.sub ? imgFitLines(m, o.sub, 11, 9.5, false, LW) : null;
+  const TH = T.size + 3, SH = S ? S.size + 3 : 0, RL = R ? R.size + 3 : 0;
+  const leftH = T.lines.length * TH + (S ? 3 + S.lines.length * SH : 0), RH = R ? R.lines.length * RL : 0;
+  const h = Math.max(IMG_BAND, Math.ceil(leftH + 16), Math.ceil(RH + 16));
+  const draw = (ctx, color) => {
+    ctx.fillStyle = color; ctx.fillRect(0, 0, W, h);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
+    let y = (h - leftH) / 2, sub0 = null;
+    ctx.font = imgFont(T.size, true);
+    T.lines.forEach(l => { ctx.fillText(l, P, y + TH / 2); y += TH; });
+    if (S) {
+      y += 3; ctx.font = imgFont(S.size, false); ctx.globalAlpha = 0.85;
+      S.lines.forEach(l => { if (sub0 == null) sub0 = y + SH / 2; ctx.fillText(l, P, y + SH / 2); y += SH; });
+      ctx.globalAlpha = 1;
+    }
+    if (R) {
+      ctx.font = imgFont(R.size, true); ctx.textAlign = 'right';
+      let ry = (!o.rightMid && sub0 != null && R.lines.length === 1) ? sub0 - RL / 2 : (h - RH) / 2;
+      R.lines.forEach(l => { ctx.fillText(l, W - P, ry + RL / 2); ry += RL; });
+      ctx.textAlign = 'left';
+    }
+  };
+  return { h, draw };
+}
 // iOS Safariにはcanvasの1辺（約8000px）と総ピクセル数（約16.7M）の上限がある。
 // 超えるとtoBlobが黙ってnullを返し、保存もプレビューも丸ごと失敗する（真っ白ではなく「失敗しました」になる）。
 // 上限に触れるときだけ解像度を落として必ず収める。通常は3倍（＝まとめ画像で幅1620px）を保つ
@@ -12151,25 +12204,11 @@ function imgSectionLabel(kind, s) {
   return f ? f.label : '';
 }
 // 上部ブランド帯（グループ名・日付・試合数・セクション名）
+function imgBandOf(W, g, label) {
+  return imgHead(W, { title: g.name || '', sub: g.createdAt ? `${fmtDate(g.createdAt)} ・ 全${(g.rounds || []).length}試合` : '', right: label, rightMid: true });
+}
 function drawImgBand(ctx, W, g, label) {
-  const s = g.settings;
-  ctx.fillStyle = imgThemeColor(s);
-  ctx.fillRect(0, 0, W, IMG_BAND);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = imgFont(16, true);
-  ctx.fillText(g.name || '', IMG_PAD, IMG_BAND / 2 - (g.createdAt ? 8 : 0), W - IMG_PAD * 2 - 120);
-  if (g.createdAt) {
-    ctx.font = imgFont(11, false);
-    ctx.globalAlpha = 0.85;
-    ctx.fillText(`${fmtDate(g.createdAt)} ・ 全${(g.rounds || []).length}試合`, IMG_PAD, IMG_BAND / 2 + 11);
-    ctx.globalAlpha = 1;
-  }
-  if (label) {
-    ctx.font = imgFont(13, true);
-    ctx.textAlign = 'right';
-    ctx.fillText(label, W - IMG_PAD, IMG_BAND / 2);
-    ctx.textAlign = 'left';
-  }
+  const hd = imgBandOf(W, g, label); hd.draw(ctx, imgThemeColor(g.settings)); return hd.h;
 }
 function drawImgFooter(ctx, W, H) {
   ctx.fillStyle = '#9aa8a4';
@@ -12586,7 +12625,8 @@ function buildResultCanvas(g, kind, compact = false) {
   if (!body) return null;
   const { w: bw, h: bh } = imgCssSize(body);
   const W = IMG_PAD * 2 + bw;
-  const H = IMG_BAND + 10 + bh + IMG_FOOT;
+  const hd = imgBandOf(W, g, imgSectionLabel(kind, g.settings) + (compact ? '（スコアのみ）' : ''));
+  const H = hd.h + 10 + bh + IMG_FOOT;
   const sc = imgFitScale(W, H);
   if (!imgFitsCanvas(W, H, sc)) {
     // 試合数が多くて収まらない → 薄い点数・チップ差を省いた縮約版で作り直す（行の高さが約6割になる）
@@ -12595,8 +12635,8 @@ function buildResultCanvas(g, kind, compact = false) {
   }
   const { c, ctx } = imgCanvas(W, H, sc);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-  drawImgBand(ctx, W, g, imgSectionLabel(kind, g.settings) + (compact ? '（スコアのみ）' : ''));
-  ctx.drawImage(body, IMG_PAD, IMG_BAND + 10, bw, bh);
+  hd.draw(ctx, imgThemeColor(g.settings));
+  ctx.drawImage(body, IMG_PAD, hd.h + 10, bw, bh);
   drawImgFooter(ctx, W, H);
   return c;
 }
@@ -12672,22 +12712,15 @@ function buildMyStatsCanvas() {
   const s1 = imgCssSize(b1), s2 = imgCssSize(b2), s3 = b3 ? imgCssSize(b3) : { w: 0, h: 0 };
   const LABEL = 28, GAP = 18;
   const W = IMG_PAD * 2 + Math.max(s1.w, s2.w, s3.w, 340);
-  const H = IMG_BAND + 12 + LABEL + s1.h + GAP + LABEL + s2.h + (b3 ? GAP + LABEL + s3.h : 0) + 14 + IMG_FOOT;
+  const total = st.groups.reduce((a, g) => a + g.games, 0);
+  const hd = imgHead(W, { title: '自分の成績', sub: `${[periodLabel(), statKindText()].filter(Boolean).join(' ・ ')} ・ ${fmtDate(new Date().toISOString())} 時点 ・ ${gamesRoundsText(st.groups.length, total)}`, right: st.myNames.join('・'), rightMid: true });
+  const H = hd.h + 12 + LABEL + s1.h + GAP + LABEL + s2.h + (b3 ? GAP + LABEL + s3.h : 0) + 14 + IMG_FOOT;
   const sc = imgFitScale(W, H);
   if (!imgFitsCanvas(W, H, sc)) return IMG_TOO_LARGE;
   const { c, ctx } = imgCanvas(W, H, sc);
-  const total = st.groups.reduce((a, g) => a + g.games, 0);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#177083'; ctx.fillRect(0, 0, W, IMG_BAND);
-  ctx.fillStyle = '#ffffff'; ctx.font = imgFont(16, true);
-  ctx.fillText('自分の成績', IMG_PAD, IMG_BAND / 2 - 8);
-  ctx.font = imgFont(11, false); ctx.globalAlpha = 0.85;
-  ctx.fillText(`${[periodLabel(), statKindText()].filter(Boolean).join(' ・ ')} ・ ${fmtDate(new Date().toISOString())} 時点 ・ ${gamesRoundsText(st.groups.length, total)}`, IMG_PAD, IMG_BAND / 2 + 11, W / 2 + 40);
-  ctx.globalAlpha = 1;
-  ctx.font = imgFont(13, true); ctx.textAlign = 'right';
-  ctx.fillText(st.myNames.join('・'), W - IMG_PAD, IMG_BAND / 2, W / 2 - IMG_PAD);
-  ctx.textAlign = 'left';
-  let y = IMG_BAND + 12;
+  hd.draw(ctx, '#177083');
+  let y = hd.h + 12;
   const section = (label, b, bs) => {
     ctx.fillStyle = '#177083'; ctx.fillRect(IMG_PAD, y + 4, 4, 14);
     ctx.fillStyle = '#1a1a1a'; ctx.font = imgFont(14, true);
@@ -13745,29 +13778,19 @@ function buildTablesCanvas(title, sub, right, sections, sanma = false) {
   const sizes = blocks.map(x => imgCssSize(x.b));
   const LABEL = 28, GAP = 18;
   const W = IMG_PAD * 2 + Math.max(340, ...sizes.map(z => z.w));
-  const H = IMG_BAND + 12 + sizes.reduce((a, z) => a + LABEL + z.h, 0) + GAP * (blocks.length - 1) + 14 + IMG_FOOT;
+  const hd = imgHead(W, { title, sub, right });
+  const H = hd.h + 12 + sizes.reduce((a, z) => a + LABEL + z.h, 0) + GAP * (blocks.length - 1) + 14 + IMG_FOOT;
   const sc = imgFitScale(W, H);
   if (!imgFitsCanvas(W, H, sc)) return IMG_TOO_LARGE;
   const { c, ctx } = imgCanvas(W, H, sc);
   const theme = sanma ? '#4261AA' : '#177083';
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = theme; ctx.fillRect(0, 0, W, IMG_BAND);
-  ctx.fillStyle = '#ffffff'; ctx.font = imgFont(16, true);
-  ctx.fillText(title, IMG_PAD, IMG_BAND / 2 - 8, W - IMG_PAD * 2);
-  ctx.font = imgFont(11, false); ctx.globalAlpha = 0.85;
-  ctx.fillText(sub, IMG_PAD, IMG_BAND / 2 + 11, W / 2);
-  ctx.globalAlpha = 1;
-  if (right) {
-    ctx.font = imgFont(13, true); ctx.textAlign = 'right';
-    ctx.fillText(right, W - IMG_PAD, IMG_BAND / 2 + 11, W / 2 - IMG_PAD);
-    ctx.textAlign = 'left';
-  }
-  let y = IMG_BAND + 12;
+  hd.draw(ctx, theme);
+  let y = hd.h + 12;
   blocks.forEach((x, i) => {
     if (i) y += GAP;
     ctx.fillStyle = theme; ctx.fillRect(IMG_PAD, y + 4, 4, 14);
-    ctx.fillStyle = '#1a1a1a'; ctx.font = imgFont(14, true);
-    ctx.fillText(x.label, IMG_PAD + 10, y + 11, W - IMG_PAD * 2 - 10);
+    ctx.fillStyle = '#1a1a1a'; imgFillFit(ctx, x.label, IMG_PAD + 10, y + 11, W - IMG_PAD * 2 - 10, 14, 11, true);
     y += LABEL;
     ctx.drawImage(x.b, IMG_PAD, y, sizes[i].w, sizes[i].h);
     y += sizes[i].h;

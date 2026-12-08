@@ -45,6 +45,7 @@
 3f. **端末の保存（過去の試合の控え・IndexedDB）・引き継ぎ・過去の試合の一覧を触ったら `python tools/storage_test.py`**（スタブ。移し替え・1万件・消した試合が戻らないこと）
 3g. **メンバーの人数・チーム・画像の大きさに関わる所を触ったら `python tools/members100_test.py`**（スタブ。100人・25チームで作成・入力・はみ出し・画像）
 3h. **レート（G）・総合順位の見方・チップの集計を触ったら `python tools/rate_test.py`**（スタブ）
+3j. **画像（Canvas）の文字・帯を触ったら `python tools/img_text_test.py`**（スタブ。maxWidth 付きの fillText＝細長い字がないこと・長い条件で帯が折り返すこと）
 3e. **画面の組み方・文字の大きさを変えたら `python tools/fit_test.py`**（スタブ。320〜390px・大きな数字で、数字の欠け・はみ出し・重なりがないか）
 3i. **ページ・画像・動画を足したり変えたりしたら `python tools/weight_test.py`**（1ページで送る量の上限。CIがpushごとに実行し、超えるとデプロイが止まる）。
    送る量はそのまま費用になる（Hosting は Blaze。2026-11-13 に1日6GB出て無料枠を超えた）。作る前に軽くする方法を考える。詳細は docs/site-spec.md「送る量をおさえる」

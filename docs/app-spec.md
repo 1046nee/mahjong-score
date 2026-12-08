@@ -163,6 +163,7 @@
   設定タブは settings（と旧形式の設定変更）を出し、`e.changes` を箇条書きで見せる
 - 保存: **`enqueueOp(op)` だけを使う**（→ 下の「送信キュー」）。`sessions/{id}` へ直接 update/set してよいのは作成時の `createGame` だけ
 - 画像出力とプレビュー: `imgSectionBodyCanvas` / `buildResultCanvas` / `buildComposedCanvas` / `openImagePreview`（→ その他の機能）
+- **画像の文字は横に縮めない**（2026-12-08 ユーザーの指定）: `fillText` に第4引数（maxWidth）を渡さない（入りきらない文字が細長くなる）。上の帯（タイトル・条件・右の札）は `imgHead(W, {title, sub, right, rightMid})` で描き、返る `h` を帯の高さに使う（短いときは `IMG_BAND`＝52 のまま。長いと字を小さく〔タイトル16→13・条件11→9.5・右13→11〕して、それでも入らなければ「・」の切れ目で折り返して帯を高くする）。1行の見出しは `imgFillFit`（小さくして、それでも入らなければ末尾を「…」）。確かめ: `python tools/img_text_test.py`
 - カード開閉: `collapsedCards` + `toggleCard(key)`（key: team/score/rounds/rank/chart/ichart/settings）
 - 計測: `track(event, params)` → dataLayer（group_create / group_join / round_submit / share_copy）
 
@@ -1066,6 +1067,7 @@
 - そのまま残した長めの文（ユーザーが選んだ）: 対戦成績の「勝ち・負け＝…」の説明、設定の編集の再計算の注意、ルール設定の対局日の説明、マイページ成績表の説明、ログイン画面の冒頭と引き継ぎの文、ゲーム画面の「まだ試合がありません…」
 
 ## 落とし穴
+- 画像の帯で条件が長いと字が横に縮んで細長くなっていた（`fillText` の maxWidth は縮める指定）。`imgHead`／`imgFillFit` で字を小さく・折り返す形に直した（2026-12-08）
 - **滑るタブの印は、同じ字の切り替えが何個もあるとページの何番目かでも覚える**（2026-12-01）: 合計｜個人戦｜チーム戦・四麻｜三麻は画面に何個もあり、字だけで覚えると別の切り替えの位置から滑り、指標を変えて描き直すたびに揺れた。作り直したときに位置が同じ（3px以内）なら滑らせない
 - **画像の確認の画面で `<img hidden>` は消えない**（2026-12-01）: `.img-modal-body img { display: block }` が hidden に勝つので、壊れた画像の枠が出た。消すときは style.display
 - **引き出しの払う速さは、最後に動いた分の時間で測る**（2026-12-01）。指を置いてからの平均で測ると、ゆっくり引いて最後に止めた操作でも速い払いと見なされ、半分に戻るはずが閉じた。半分で止めるのを全部のシートにすると、結果のシートの下のボタン（ゲームを見る等）が隠れるので `.pf-sheet` だけにした
