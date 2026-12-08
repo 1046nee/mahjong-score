@@ -95,32 +95,32 @@ def die_face(v, sz):
     return im
 
 STEP_C = .2      # 1つ数える間（手早く。2026-12-07 ユーザーの指定「長引かせない」）
-LEAD = .4       # 目のカードが出てから数え始めるまで
-STEP_C = .2      # 1つ数える間（手早く。2026-12-07 ユーザーの指定「長引かせない」）
 LEAD = .4       # 真上の画角になってから数え始めるまで
+CARD_H = 262     # 目のカードの高さ（620〜882）。凡例4行が余白をもって入る高さ
+CARD_B = 620 + CARD_H
 def dice_card(d, r, ts, done):
     """サイコロの目（3＋4＝7）と、出目の数え方（5・9 振った人／2・6・10 下家／…）。振ったあとは、数え終わるまでずっと出す
     （2026-12-07 ユーザーの指定「5・9は自分、みたいなのがわかる演出を、サイコロを振った後には常に出しておく」）。done＝数え終えて、当たった行を光らせる"""
-    s, t0, a, b, hs = r; a_ = min(1, ts * 5); y = 620 + int((1 - a_) * 20); h = 210
+    s, t0, a, b, hs = r; a_ = min(1, ts * 5); y = 620 + int((1 - a_) * 20); h = CARD_H
     A = lambda v: int(v * a_)
     d.rounded_rectangle((60, y, W - 60, y + h), radius=40, fill=(12, 20, 22, A(220)), outline=(231, 86, 32, A(255)), width=6)
     x = 104
     for n, v in enumerate((a, b)):
         im = die_face(v, 96)
         if a_ < 1: im.putalpha(im.getchannel("A").point(lambda q: int(q * a_)))
-        d._image.alpha_composite(im, (x, y + 57)); x += 96
-        if n == 0: text_c(d, x + 26, y + 104, "＋", font(50), (255, 255, 255, A(255))); x += 52
-    text_c(d, x + 32, y + 104, "＝", font(50), (255, 255, 255, A(255)))
-    d.ellipse((x + 62, y + 56, x + 162, y + 156), fill=(231, 86, 32, A(255)))
-    text_c(d, x + 112, y + 104, str(a + b), font(64), (255, 255, 255, A(255)))
+        d._image.alpha_composite(im, (x, y + h // 2 - 48)); x += 96
+        if n == 0: text_c(d, x + 26, y + h // 2 - 2, "＋", font(50), (255, 255, 255, A(255))); x += 52
+    text_c(d, x + 32, y + h // 2 - 2, "＝", font(50), (255, 255, 255, A(255)))
+    d.ellipse((x + 62, y + h // 2 - 50, x + 162, y + h // 2 + 50), fill=(231, 86, 32, A(255)))
+    text_c(d, x + 112, y + h // 2 - 2, str(a + b), font(64), (255, 255, 255, A(255)))
     lx = x + 196; d.line((lx - 20, y + 30, lx - 20, y + h - 30), fill=(255, 255, 255, A(70)), width=3)
-    text_c(d, (lx + W - 80) / 2, y + 30, "出目の数え方（振った人＝1）", font(24, 800), (200, 215, 212, A(255)))
+    text_c(d, (lx + W - 80) / 2, y + 40, "出目の数え方（振った人＝1）", font(30, 800), (200, 215, 212, A(255)))
     hit = (hs - s) % 4
     for k, (nums, rel) in enumerate(LEGEND):
-        yy = y + 52 + k * 38; on = done and rel == hit
-        if on: d.rounded_rectangle((lx - 8, yy - 2, W - 76, yy + 36), radius=18, fill=(231, 86, 32, A(255)))
-        d.text((lx, yy), nums, font=font(28, 900), fill=(255, 255, 255, A(255)) if on else (255, 200, 170, A(255)))
-        d.text((lx + 150, yy), HOUSE[rel], font=font(28, 800), fill=(255, 255, 255, A(255)))
+        yy = y + 74 + k * 44; on = done and rel == hit
+        if on: d.rounded_rectangle((lx - 12, yy - 3, W - 100, yy + 40), radius=20, fill=(231, 86, 32, A(255)))
+        d.text((lx, yy), nums, font=font(32, 900), fill=(255, 255, 255, A(255)) if on else (255, 200, 170, A(255)))
+        d.text((lx + 172, yy), HOUSE[rel], font=font(32, 800), fill=(255, 255, 255, A(255)))
 
 def count_ring(d, m, r, ts, role):
     """真上（振った人が画面の下）から、振った人を1として反時計回りに 1・2・3… を手早く出す。数え終わった席はオレンジで大きく＋札（仮東など）。
@@ -128,7 +128,10 @@ def count_ring(d, m, r, ts, role):
     s, t0, a, b, hs = r; N = a + b
     for j in range(4):
         sj = (s + j) % 4; p = P(m["seatf"][str(sj)])
-        if p and p[1] > 860: pill(d, p[0], p[1] + 104, HOUSE[j], (12, 20, 22), size=28, a=.9)
+        if not p or p[1] <= 860: continue
+        if p[1] > 1250:      # 下の席（振った人）は丸の左に。下に出すと2行の字幕に隠れた
+            tw = d.textlength(HOUSE[j], font=font(28, 900)) + 28 * 1.1; pill(d, p[0] - 60 - tw / 2, p[1] + 22, HOUSE[j], (12, 20, 22), size=28, a=.9)
+        else: pill(d, p[0], p[1] + 104, HOUSE[j], (12, 20, 22), size=28, a=.9)
     shown = min(N, int(max(0.0, ts - LEAD) / STEP_C) + 1) if ts >= LEAD else 0
     last = {}
     for n in range(1, shown + 1): last[(s + n - 1) % 4] = n
@@ -136,7 +139,7 @@ def count_ring(d, m, r, ts, role):
         p = P(m["seatf"][str(sj)])
         if not p or p[1] < 860: continue
         fin = (n == N); rr = 58 if fin else 42
-        p = (p[0], max(p[1], 838 + rr))      # 上の席の丸は、目のカード（〜830）にかからない所まで下げる
+        p = (p[0], max(p[1], CARD_B + 10 + rr))      # 上の席の丸は、目のカードにかからない所まで下げる
         d.ellipse((p[0] - rr, p[1] - rr, p[0] + rr, p[1] + rr), fill=(231, 86, 32, 255) if fin else (23, 112, 131, 255), outline=(255, 255, 255, 255), width=6)
         text_c(d, p[0], p[1] - 2, str(n), font(64 if fin else 48), WHITE)
         if fin and role and ts >= LEAD + N * STEP_C + .2:      # 札は丸の横に（上に出すと、上の席では目のカードに重なった）
@@ -171,11 +174,11 @@ def overlay(t, m, im):
     if t >= GS:      # ゲームスタート: 帯は全部済み。見出しの代わりに注意のカード
         MC.rail(d, SC["steps"], len(STEP_T), done_all=True)
         k = min(1, (t - GS) * 4); y = 330 + int((1 - k) * 20)
-        box_card(d, y, 330)
+        box_card(d, y, 356)
         text_c(d, W / 2, y + 66, "ゲームスタート", font(64), (255, 255, 255, int(255 * k)))
         MC.ruby_c(d, W / 2, y + 160, "親は配牌で{ 14枚 }。山から取らずに1枚切る", fit(d, "親は配牌で 14枚。山から取らずに1枚切る", 40, W - 180, 800), (255, 255, 255, int(255 * k)), 22)
-        d.rounded_rectangle((110, y + 214, W - 110, y + 296), radius=24, fill=(201, 47, 66, int(255 * k)))
-        MC.ruby_c(d, W / 2, y + 258, "山から取ると{多牌|ターハイ}（アガれない）", fit(d, "山から取ると多牌（アガれない）", 40, W - 260, 900), (255, 255, 255, int(255 * k)), 22)
+        d.rounded_rectangle((110, y + 222, W - 110, y + 322), radius=28, fill=(201, 47, 66, int(255 * k)))
+        MC.ruby_c(d, W / 2, y + 282, "山から取ると{多牌|ターハイ}（アガれない）", fit(d, "山から取ると多牌（アガれない）", 40, W - 260, 900), (255, 255, 255, int(255 * k)), 22)
         p = P(m.get("oyahand"))
         if p and p[1] > 720: pill(d, p[0], p[1] - 16, "親 14枚" if t < DISC + .3 else "親 13枚", ORANGE, size=36)
         pw = P(m.get("oyawall"))
@@ -200,7 +203,7 @@ def overlay(t, m, im):
             t_ = M["draw_t"][str(s)]; p = P(m["strip"][str(s)])
             if not p or p[1] < 860: continue
             if t_ - .3 <= t < t_ + .8 and t < 29.0:
-                d.ellipse((p[0] - 36, p[1] - 110, p[0] + 36, p[1] - 38), fill=(231, 86, 32, 255), outline=WHITE, width=5); text_c(d, p[0], p[1] - 76, str(n + 1), font(44), WHITE)
+                pill(d, p[0], p[1] - 28, f"{n + 1}番目", ORANGE, size=36)      # 取る所の真上に（浮かせると人の頭にかかった）
             elif t >= t_ + .8: pill(d, p[0], p[1] - 28, wd[s], GREEN, size=36)
     # 山の枚数
     if M["lo_a"] + 1.0 <= t < M["push"] + .9:
