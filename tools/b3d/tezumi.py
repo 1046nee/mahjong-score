@@ -424,6 +424,12 @@ def scr(p):
 def marks(t, ev):
     m = {"t": round(t, 3), "seatf": {s: scr(seat_w(s, (0, -.43, TOP))) for s in range(4)}, "seato": {s: scr(seat_w(s, (0, -.60, TOP))) for s in range(4)},
          "strip": {s: scr(seat_w(s, (-.06, -.318, Z + TT))) for s in range(4)}}
+    # 人の頭の上（どの画角でも「仮東・起家」の札を出すため。2026-12-08 ユーザーの指定）と、画面の上が卓のどちら向きか（小さな見取り図を回す）
+    sp = {({1: 3, 3: 1}.get(i, i) if t >= TSWAP else i): i for i in range(4)}
+    m["phead"] = {s: scr(bpy.data.objects[f"head{sp[s]}"].matrix_world.translation + Vector((0, 0, .2))) for s in range(4)}
+    up = CAMO.matrix_world.to_3x3() @ Vector((0, 1, 0)); fw = CAMO.matrix_world.to_3x3() @ Vector((0, 0, -1))
+    v = Vector((up.x, up.y)) if abs(fw.z) > .9 else Vector((fw.x, fw.y))
+    m["camup"] = round(math.atan2(v.y, v.x), 4)
     if ev: m["dt"] = round(t - ev[0], 3); m["droll"] = ev[2]
     m["wall0"] = [scr(seat_w(0, (WX0 + k * WP + (.009 if k >= NST - CUT and t > SPLIT + .3 else 0), WY, Z + 2 * TT + .004))) for k in range(NST)]
     m["walls"] = {s: [scr(seat_w(s, (WX0, WY_B if t < PUSH + .6 else WY, Z + 2 * TT))), scr(seat_w(s, (-WX0, WY_B if t < PUSH + .6 else WY, Z + 2 * TT)))] for s in range(4)}

@@ -76,13 +76,36 @@ def P(p):
     if not p or p[2] <= 0 or not (-.05 < p[0] < 1.05 and -.05 < p[1] < 1.05): return None
     return p[0] * W, p[1] * H
 
-def pill(d, x, y, tx, bg, fg=WHITE, size=40, a=1.0, ring=None):
-    """札（色のラベル）。x, y＝下のまん中"""
-    ft = font(size, 900); w = d.textlength(tx, font=ft) + size * 1.1; h = size * 1.6
+OCC = []      # このコマで札・カードが占めている所（頭の上の札は、ここに重なるなら出さない）
+def pill_size(d, tx, size):
+    """札の幅と高さ。左右の余白＝文字の0.75倍・高さ＝文字の1.62倍（2026-12-08 ユーザーの指定「色塗りの丸カードのバランス」。前は余白0.55倍で窮屈だった）"""
+    return d.textlength(tx, font=font(size, 900)) + size * 1.5, round(size * 1.62)
+def pill(d, x, y, tx, bg, fg=WHITE, size=40, a=1.0, cy=None):
+    """札（色のラベル）。x, y＝下のまん中（cy を渡すと上下のまん中）"""
+    ft = font(size, 900); w, h = pill_size(d, tx, size)
+    if cy is not None: y = cy + h / 2
     A = lambda c: c + (int(255 * a),) if len(c) == 3 else c
     bgc = tuple(int(bg[i:i + 2], 16) for i in (1, 3, 5)) if isinstance(bg, str) else bg
-    d.rounded_rectangle((x - w / 2, y - h, x + w / 2, y), radius=h / 2, fill=A(bgc), outline=(255, 255, 255, int(255 * a)), width=5)
-    text_c(d, x, y - h / 2 - 2, tx, ft, (255, 255, 255, int(255 * a)) if fg == WHITE else fg)
+    d.rounded_rectangle((x - w / 2, y - h, x + w / 2, y), radius=h / 2, fill=A(bgc), outline=(255, 255, 255, int(255 * a)), width=max(3, round(size * .1)))
+    text_c(d, x, y - h / 2, tx, ft, (255, 255, 255, int(255 * a)) if fg == WHITE else fg)
+    OCC.append((x - w / 2, y - h, x + w / 2, y))
+def banner(d, tx, size, cy=700):
+    """まん中の白いカード（34枚×4人＝136枚 など）。幅は文字に合わせる（前は幅が決まっていて、長い文字は端までつまっていた）"""
+    ft = font(size); tw = d.textlength(tx, font=ft); w = tw + size * 1.9; h = round(size * 2.05)
+    box = (W / 2 - w / 2, cy - h / 2, W / 2 + w / 2, cy + h / 2)
+    d.rounded_rectangle(box, radius=h / 2, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
+    text_c(d, W / 2, cy, tx, ft, INK); OCC.append(box)
+def num_circle(d, x, cy, n, r, bg=(231, 86, 32, 255), fs=None):
+    """番号の丸。縁は半径に合わせて細く"""
+    d.ellipse((x - r, cy - r, x + r, cy + r), fill=bg, outline=WHITE, width=max(3, round(r * .12)))
+    text_c(d, x, cy, str(n), font(fs or round(r * 1.25)), WHITE); OCC.append((x - r, cy - r, x + r, cy + r))
+def pin(d, x, y, tx, size=32):
+    """頭の上の札（下向きの三角で、その人を指す）。x, y＝三角の先"""
+    w, h = pill_size(d, tx, size); b = y - 14
+    box = (x - w / 2, b - h, x + w / 2, b)
+    if any(not (box[2] < o[0] or box[0] > o[2] or box[3] < o[1] or box[1] > o[3]) for o in OCC): return False
+    d.polygon([(x - 13, b - 3), (x + 13, b - 3), (x, y)], fill=(231, 86, 32, 255), outline=WHITE)
+    pill(d, x, b, tx, ORANGE, size=size); return True
 
 def die_face(v, sz):
     """サイコロの目の絵（白・角丸・1だけ赤）"""
@@ -103,7 +126,7 @@ def dice_card(d, r, ts, done):
     （2026-12-07 ユーザーの指定「5・9は自分、みたいなのがわかる演出を、サイコロを振った後には常に出しておく」）。done＝数え終えて、当たった行を光らせる"""
     s, t0, a, b, hs = r; a_ = min(1, ts * 5); y = 620 + int((1 - a_) * 20); h = CARD_H
     A = lambda v: int(v * a_)
-    d.rounded_rectangle((60, y, W - 60, y + h), radius=40, fill=(12, 20, 22, A(220)), outline=(231, 86, 32, A(255)), width=6)
+    d.rounded_rectangle((60, y, W - 60, y + h), radius=40, fill=(12, 20, 22, A(220)), outline=(231, 86, 32, A(255)), width=6); OCC.append((60, y, W - 60, y + h))
     x = 104
     for n, v in enumerate((a, b)):
         im = die_face(v, 96)
@@ -129,9 +152,11 @@ def count_ring(d, m, r, ts, role):
     for j in range(4):
         sj = (s + j) % 4; p = P(m["seatf"][str(sj)])
         if not p or p[1] <= 860: continue
-        if p[1] > 1250:      # 下の席（振った人）は丸の左に。下に出すと2行の字幕に隠れた
-            tw = d.textlength(HOUSE[j], font=font(28, 900)) + 28 * 1.1; pill(d, p[0] - 60 - tw / 2, p[1] + 22, HOUSE[j], (12, 20, 22), size=28, a=.9)
-        else: pill(d, p[0], p[1] + 104, HOUSE[j], (12, 20, 22), size=28, a=.9)
+        p = (p[0], max(p[1], CARD_B + 10 + 58))
+        if p[1] > 1250:      # 下の席（振った人）は丸の左に、丸と上下をそろえて。下に出すと2行の字幕に隠れた
+            tw, _ = pill_size(d, HOUSE[j], 28); pill(d, p[0] - 58 - 12 - tw / 2, 0, HOUSE[j], (12, 20, 22), size=28, a=.9, cy=p[1])
+        else:      # ほかの席は丸のすぐ下（大きい丸でも小さい丸でも同じ位置）
+            pill(d, p[0], p[1] + 58 + 10 + pill_size(d, HOUSE[j], 28)[1], HOUSE[j], (12, 20, 22), size=28, a=.9)
     shown = min(N, int(max(0.0, ts - LEAD) / STEP_C) + 1) if ts >= LEAD else 0
     last = {}
     for n in range(1, shown + 1): last[(s + n - 1) % 4] = n
@@ -140,11 +165,10 @@ def count_ring(d, m, r, ts, role):
         if not p or p[1] < 860: continue
         fin = (n == N); rr = 58 if fin else 42
         p = (p[0], max(p[1], CARD_B + 10 + rr))      # 上の席の丸は、目のカードにかからない所まで下げる
-        d.ellipse((p[0] - rr, p[1] - rr, p[0] + rr, p[1] + rr), fill=(231, 86, 32, 255) if fin else (23, 112, 131, 255), outline=(255, 255, 255, 255), width=6)
-        text_c(d, p[0], p[1] - 2, str(n), font(64 if fin else 48), WHITE)
+        num_circle(d, p[0], p[1], n, rr, (231, 86, 32, 255) if fin else (23, 112, 131, 255), 64 if fin else 48)
         if fin and role and ts >= LEAD + N * STEP_C + .2:      # 札は丸の横に（上に出すと、上の席では目のカードに重なった）
-            tw = d.textlength(role, font=font(34, 900)) + 34 * 1.1; side = 1 if p[0] + rr + 14 + tw < W - 20 else -1
-            pill(d, p[0] + side * (rr + 14 + tw / 2), p[1] + 27, role, ORANGE, size=34)
+            tw, _ = pill_size(d, role, 34); side = 1 if p[0] + rr + 12 + tw < W - 20 else -1
+            pill(d, p[0] + side * (rr + 12 + tw / 2), 0, role, ORANGE, size=34, cy=p[1])
     # 反時計回りの矢印（はじめの席から次の席へ）
     p0, p1 = P(m["seatf"][str(s)]), P(m["seatf"][str((s + 1) % 4)])
     if p0 and p1 and ts < LEAD + 2 * STEP_C + .6:
@@ -162,7 +186,7 @@ def xmark(d, x, y, r=34):
     for sg in (1, -1): d.line((x - r * .45, y - r * .45 * sg, x + r * .45, y + r * .45 * sg), fill=WHITE, width=8)
 
 def overlay(t, m, im):
-    d = ImageDraw.Draw(im)
+    d = ImageDraw.Draw(im); OCC.clear()
     if t < PRE_T[0]:
         MC.title_card(d, SC, t, PRE_T[0]); return
     if t < PRE_T[1]:
@@ -171,7 +195,7 @@ def overlay(t, m, im):
         MC.outro_card(im, t - M["outro"], M["end"] - M["outro"]); return
     if t >= SUM_T[0]:
         MC.summary(d, SC, t - SUM_T[0]); return
-    if t >= GS:      # ゲームスタート: 帯は全部済み。見出しの代わりに注意のカード
+    if t >= GS:      # ゲームスタート（見取り図・頭の札は、注意のカードのあとで）: 帯は全部済み。見出しの代わりに注意のカード
         MC.rail(d, SC["steps"], len(STEP_T), done_all=True)
         k = min(1, (t - GS) * 4); y = 330 + int((1 - k) * 20)
         box_card(d, y, 356)
@@ -185,6 +209,7 @@ def overlay(t, m, im):
         if pw and t < DISC and pw[1] > 720: xmark(d, pw[0], pw[1] - 30)
         pr = P(m.get("river"))
         if pr and t >= DISC + .6 and pr[1] > 720: pill(d, pr[0], pr[1] - 20, "1枚切る", GREEN, size=34)
+        roles_layer(d, t, m)
         for a, b, s in SUBS:
             if a <= t < b: MC.subtitle(d, s, t - a)
         return
@@ -210,19 +235,17 @@ def overlay(t, m, im):
         a, b = (P(x) for x in m["walls"]["0"])
         if a and b and min(a[1], b[1]) > 900: pill(d, (a[0] + b[0]) / 2, min(a[1], b[1]) - 26, "17枚" if t < M["hi_a"] + .6 else "17枚×2段＝34枚", GREEN, size=40)
     if M["push"] + 1.0 <= t < 61.6:
-        d.rounded_rectangle((170, 640, W - 170, 760), radius=60, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
-        text_c(d, W / 2, 698, "34枚×4人＝136枚", font(60), INK)
+        banner(d, "34枚×4人＝136枚", 56)
     # 開門: 山の持ち主から見て右から7つ数える（手早く）→ 王牌・ドラ表示牌
     if 67.8 <= t < 72.4:
         nn = min(7, int((t - 67.8) / .2) + 1)
         for j in range(nn):
             p = P(m["wall0"][16 - j])
             if p:
-                d.ellipse((p[0] - 26, p[1] - 88, p[0] + 26, p[1] - 36), fill=(231, 86, 32, 255), outline=(255, 255, 255, 255), width=5)
-                text_c(d, p[0], p[1] - 63, str(j + 1), font(34), WHITE)
+                num_circle(d, p[0], p[1] - 62, j + 1, 25, fs=32)
     if M["split"] + .6 <= t < 72.4:
         a, b = P(m["wall0"][10]), P(m["wall0"][16])
-        if a and b: pill(d, (a[0] + b[0]) / 2, min(a[1], b[1]) - 100, "王牌（14枚）", GREEN, size=32)
+        if a and b: pill(d, (a[0] + b[0]) / 2, min(a[1], b[1]) - 98, "王牌（14枚）", GREEN, size=32)
     if M["dora_t"] + .6 <= t < 72.4:
         p = P(m["dora"])
         if p: pill(d, p[0], p[1] + 96, "ドラ表示牌", ORANGE, size=32)
@@ -235,11 +258,9 @@ def overlay(t, m, im):
                 if p and p[1] > 860: pill(d, p[0], p[1] - 10, GAMEW[s], ORANGE if s in now else (12, 20, 22), size=32, a=1 if s in now else .85)
         if t < CHL:
             nround = min(3, int((t - 72.6) / 2.0) + 1)
-            d.rounded_rectangle((200, 640, W - 200, 760), radius=60, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
-            text_c(d, W / 2, 698, f"4枚ずつ × 3回（{nround}回目）", font(52), INK)
+            banner(d, f"4枚ずつ × 3回（{nround}回目）", 48)
         else:
-            d.rounded_rectangle((170, 640, W - 170, 760), radius=60, fill=(255, 255, 255, 245), outline=(231, 86, 32, 255), width=6)
-            text_c(d, W / 2, 698, "チョンチョン：親は2枚・子は1枚", font(46), INK)
+            banner(d, "チョンチョン：親は2枚・子は1枚", 44)
     # チョンチョン: 横から、取る5枚にだれが取るかの札（取ったら消す）
     if CHL <= t < HE and "chon" in m:
         lab = [f"{GAMEW[M['chon_who'][0]]}①", GAMEW[M["chon_who"][1]], GAMEW[M["chon_who"][2]], GAMEW[M["chon_who"][3]], f"{GAMEW[M['chon_who'][4]]}②"]
@@ -255,18 +276,59 @@ def overlay(t, m, im):
         for s in range(4):
             p = P(m["hand"][str(s)])
             if p and p[1] > 860: pill(d, p[0], p[1] - 10, "親 14枚" if s == M["oya"] else "13枚", ORANGE if s == M["oya"] else GREEN, size=36)
+    roles_layer(d, t, m)
     # 字幕
     for a, b, s in SUBS:
         if a <= t < b: MC.subtitle(d, s, t - a)
+
+def roles_now(t):
+    """いま、だれが仮東・仮親・起家か（席→札）。決まってから、次の役に替わるまで出し続ける"""
+    R_ = M["rolls"]; W_ = M["count_win"]; out = {}
+    if W_[0][1] <= t < W_[3][1]: out[R_[0][4]] = "仮東"
+    if W_[2][1] <= t < W_[3][1]: out[R_[2][4]] = "仮親"
+    if t >= W_[3][1]: out[R_[3][4]] = "起家（親）" if t < 72.4 else "親"
+    return out
+
+def roles_layer(d, t, m):
+    """仮東・仮親・起家（親）が、画角が変わってもわかるように（2026-12-08 ユーザーの指定）:
+    ① その人の頭の上に下向きの札（画面の中で、ほかの札・カードに重ならないときだけ）
+    ② 右下に「上から見た席」の小さな見取り図。画面の上＝卓の向こうになるように、カメラに合わせて回す（真上で数えている間は出さない）"""
+    ro = roles_now(t)
+    if not ro or t >= SUM_T[0]: return
+    for s_, lab in ro.items():
+        hp = m.get("phead", {}).get(str(s_)); bo = m.get("seato", {}).get(str(s_))
+        if not hp or hp[2] <= 0: continue
+        cands = [(hp[0], hp[1])]      # 頭の上。見出しの裏に隠れる寄りの画角では、胸のあたり（頭と椅子の間）を指す
+        if bo and bo[2] > 0: cands += [(hp[0] + (bo[0] - hp[0]) * k, hp[1] + (bo[1] - hp[1]) * k) for k in (.45, .3)]
+        for cx_, cy_ in cands:
+            x, y = cx_ * W, cy_ * H
+            if .06 * W < x < .94 * W and 700 < y < 1420 and pin(d, x, y, lab): break
+    if any(a <= t < b + .6 for a, b in M["count_win"]) or "camup" not in m: return
+    cx, cy, R0 = W - 60 - 120, 1318, 120      # カード 240×240（右下・字幕の上）
+    box = (cx - R0, cy - R0 - 10, cx + R0, cy + R0)
+    if any(not (box[2] < o[0] or box[0] > o[2] or box[3] < o[1] or box[1] > o[3]) for o in OCC): return
+    d.rounded_rectangle(box, radius=30, fill=(12, 20, 22, 215), outline=(255, 255, 255, 90), width=3)
+    text_c(d, cx, cy - R0 + 18, "上から見た席", font(22, 800), (200, 215, 212, 255))
+    a = m["camup"]; tc = (cx, cy + 14)
+    def sp(ang, r):      # 卓の向き ang（ワールドの角度）→ 見取り図の点。カメラの上の向き a が見取り図の上
+        return tc[0] + r * math.cos(ang - (a - math.pi / 2)), tc[1] - r * math.cos(ang - a)
+    corners = [sp(a0, 46 * math.sqrt(2)) for a0 in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)]
+    d.polygon(corners, fill=(231, 86, 32, 255)); d.polygon([sp(a0, 36 * math.sqrt(2)) for a0 in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)], fill=(42, 157, 160, 255))
+    for s_ in range(4):
+        ang = -math.pi / 2 + s_ * math.pi / 2      # 席0＝ワールドの -y 側
+        x, y = sp(ang, 74)
+        if s_ in ro: pill(d, x, 0, ro[s_].replace("（親）", ""), ORANGE, size=22, cy=y)
+        else: d.ellipse((x - 11, y - 11, x + 11, y + 11), fill=(120, 140, 136, 255), outline=WHITE, width=3)
 
 def dim(t):
     dd = abs(t - M["tswap"]); return max(0.0, 1 - dd / .45)
 
 os.makedirs(os.path.join(SRC, "ov"), exist_ok=True)
 n = 0
+ONLY = {int(x) for x in os.environ.get("TZ_ONLY", "").split(",") if x}      # 試しに一部のコマだけ作る（TZ_ONLY=105,170 …。音と動画は作らない）
 for f, m in enumerate(FR):
     fp = os.path.join(SRC, f"f{f:04d}.png")
-    if not os.path.exists(fp): continue
+    if not os.path.exists(fp) or (ONLY and f not in ONLY): continue
     t = f / FPS
     im = Image.open(fp).convert("RGBA").resize((W, H), Image.LANCZOS)
     dm = dim(t)
@@ -284,11 +346,22 @@ def build_audio(path):
     ev = []; last = -1.0
     for t, k in sorted(M["snd"]):      # 同じ瞬間にたくさん置く所（山積み・押し出し）は、間を空けて1つに
         if t - last >= .07: ev.append((t, k)); last = t
-    a, b = M["shuffle"]
-    tt = a
-    while tt < b: ev.append((tt, "jara")); tt += .45
-    for r in M["rolls"]:      # サイコロ: 手から落ちて、転がって止まる
-        for k, dt in enumerate((.05, .18, .3, .41, .5, .58, .65, .72)): ev.append((r[1] + dt, "tap" if k % 2 else "clack"))
+    # 洗牌: 牌と牌が当たる音（録音した tt）を、高さと強さを少しずつ変えて細かく重ねる（2026-12-08 ユーザーの指定。前のジャラジャラは作った雑音だった）
+    rng = np.random.default_rng(12); n_ = 0
+    def tt_hit(vol, pitch):
+        x = sfx.SOUNDS["clackt"]() if os.path.isdir(sfx.REC) else sfx.clack(1.0, ring=.35)
+        x = np.interp(np.arange(0, len(x) - 1, pitch), np.arange(len(x)), x); return vol * x
+    a, b = M["shuffle"]; tt = a
+    while tt < b:
+        k = f"shuf{n_}"; v = .32 + .4 * rng.random(); pt = .9 + .3 * rng.random()
+        sfx.SOUNDS[k] = (lambda v=v, pt=pt: tt_hit(v, pt)); ev.append((tt, k)); n_ += 1
+        tt += .035 + .09 * rng.random()
+    # サイコロ: 軽い「カラカラ」（小さく高い音が、はずむたびに弱く・間が短く。2026-12-08 ユーザーの指定「もっと軽く」。前は打牌の音で重かった）
+    for j, (dt, v) in enumerate(((.05, .26), (.17, .2), (.27, .15), (.35, .11), (.42, .08), (.48, .06), (.53, .04))):
+        k = f"dice{j}"
+        sfx.SOUNDS[k] = (lambda v=v, j=j: v * sfx._modes([5600 + 300 * (j % 3), 8200, 10400], [1, .55, .35], [7, 5, 3], n_ms=45, click=.7, seed=70 + j))
+    for r in M["rolls"]:
+        for j, dt in enumerate((.05, .17, .27, .35, .42, .48, .53)): ev.append((r[1] + dt, f"dice{j}"))
     for r, (wa, wb) in zip(M["rolls"], M["count_win"]):
         ev.append((r[1] + 1.05, "pop"))      # 目のカード
         for n in range(r[2] + r[3]): ev.append((wa + LEAD + n * STEP_C, "tick"))
@@ -302,7 +375,7 @@ def build_audio(path):
     music.save(path, mix[:int(dur * sr)])
 
 
-if "--noenc" not in sys.argv:
+if "--noenc" not in sys.argv and not ONLY:
     wav = os.path.join(SRC, "tz_audio.wav"); build_audio(wav)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(SRC, "ov", "c%04d.png"), "-i", wav, "-vf", "fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
                     "-c:a", "aac", "-b:a", "160k", "-shortest", OUTMP4], check=True)
