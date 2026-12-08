@@ -16,7 +16,7 @@ from mleague_numbers_sheet import DR, PI, FU, SA, KO, AB, PH, RA, BX, EJ, SHORT,
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-numbers", "posts")
-SEC = {"しくみ": "#177083", "試合": "#4261AA", "人": "#16804A", "記録": "#A8283A", "タイトル": "#8A6A00"}
+SEC = {"しくみ": "#177083", "試合": "#4261AA", "人": "#16804A", "記録": "#A8283A", "タイトル": "#8A6A00", "もしも": "#7B4BA8"}
 ORGC = {"連盟": "#16804A", "最高位戦": "#2F5DA8", "協会": "#E07A1F", "RMU": "#7B4BA8"}
 ORGN = {"連盟": "日本プロ麻雀連盟", "最高位戦": "最高位戦日本プロ麻雀協会", "協会": "日本プロ麻雀協会", "RMU": "RMU"}
 PLAYERS = dict(MT.TEAMS)      # チーム → [(選手, 団体)]（2026-27）
@@ -108,6 +108,37 @@ AW = {      # 個人タイトル（Wikipedia「Mリーグ」の個人タイト�
     "平均打点賞": {"18-19": ("茅森早香", PH, "7,873点")},
     "最多トップ賞": {"25-26": ("滝沢和典", KO, "14回")},
 }
+# もしも、その賞がずっとあったら（2026-12-08 ユーザーの依頼）。Wikipedia の各シーズンのページのレギュラーシーズン個人成績の表（出典は公式の成績）から出した。
+# 最多トップは同じ回数なら試合数の少ない人が上（公式の決め方）。平均打点は公式の表と同じく試合数の決まりなしの1位。(選手, チーム, 数字, 補足)
+HYP = {
+    "最多トップ賞": {"18-19": ("多井隆晴", AB, "11回", "27試合。園田賢・佐々木寿人も11回"), "19-20": ("沢崎誠", SA, "12回", "41試合。2位は白鳥翔の11回"),
+                 "20-21": ("佐々木寿人", KO, "13回", "30試合。2位は内川幸太郎の12回"), "21-22": ("勝又健志", FU, "9回", "23試合。5人が9回で並んだ"),
+                 "22-23": ("本田朋広", RA, "13回", "28試合。2位は園田賢の12回"), "23-24": ("勝又健志", FU, "12回", "29試合。2位は鈴木優の11回"),
+                 "24-25": ("白鳥翔", AB, "13回", "35試合。2位は10回の3人")},
+    "平均打点賞": {"19-20": ("魚谷侑未", PH, "8,334点", "27試合"), "20-21": ("近藤誠一", PH, "8,067点", "22試合"), "21-22": ("茅森早香", PH, "8,084点", "26試合"),
+                "22-23": ("岡田紗佳", SA, "7,905点", "18試合。20試合以上なら日向藍子"), "23-24": ("瀬戸熊直樹", RA, "7,968点", "24試合"),
+                "24-25": ("浅見真紀", DR, "8,258点", "18試合。20試合以上なら萩原聖人"), "25-26": ("HIRO柴田", EJ, "7,380点", "28試合。2位の園田賢と約7点差")},
+    "最高スコア賞": {"18-19": ("佐々木寿人", KO, "81,700点", "2019年1月7日")},
+}
+
+P.append(("もしも", "15", "回分", "もしも個人タイトルがずっとあったら",
+          "途中でなくなった賞・途中からできた賞が、もし開幕からずっとあったら。レギュラーシーズンの個人成績から、15回分の「もしもの受賞者」を出した。",
+          [("平均打点賞", "2018-19だけの賞。2019-20〜2025-26の7回分がもしも"), ("最高スコア賞", "2019-20からの賞。2018-19の1回分がもしも"), ("最多トップ賞", "2025-26からの賞。2018-19〜2024-25の7回分がもしも")],
+          "実際の受賞者と、もしもの受賞者", "__ifmatrix__",
+          "もしもを入れると、<b>佐々木寿人は2020-21に3冠</b>（個人スコア・最高スコア・最多トップ）"))
+
+P.append(("もしも", "2", "回", "もしも最多トップ賞がずっとあったら",
+          "トップ（1着）の回数がいちばん多い選手の賞。2025-26にできた。同じ回数なら試合数の少ない選手が上（公式の決め方）。",
+          [("2021-22", "9回で5人が並び、試合数の少ない勝又健志"), ("2023-24", "勝又健志が12回。2度目のもしも受賞"), ("2025-26", "実際の初代は滝沢和典。14回で3人が並び、試合数の差で決まった")],
+          "もしもの受賞者（2018-19〜2024-25）", "__iftop__",
+          f"{tm(FU)}の勝又健志が<b>2回</b>。実際の個人タイトルはこの2シーズンにはない"))
+
+P.append(("もしも", "4", "年連続", "もしも平均打点賞がずっとあったら",
+          "アガったときの点数の平均がいちばん高い選手の賞。2018-19だけで、翌年になくなった。",
+          [("2018-19", "実際の受賞は茅森早香（7,873点）"), ("その後の3年", f"もしもでも{tm(PH)}の選手が1位（魚谷・近藤・茅森）"), ("決め方", "公式の成績表と同じく、試合数の決まりなしの1位")],
+          "もしもの受賞者（2019-20〜2025-26）", "__ifavg__",
+          f"{tm(PH)}が2018-19から<b>4年連続</b>。茅森早香は実際の受賞と合わせて2回"))
+
 SEASONS = ["18-19", "19-20", "20-21", "21-22", "22-23", "23-24", "24-25", "25-26"]
 
 P.append(("タイトル", "4", "部門", "Mリーグの個人タイトル",
@@ -173,6 +204,15 @@ def fig(key):
         fin = {"2022-23": 3, "2024-25": 4, "2025-26": 3}
         se = ["2018-19", "2019-20", "2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26"]
         return '<div class="rk">' + "".join(f'<span class="{"on" if s in fin else ""}"><b>{f"{fin[s]}位" if s in fin else "—"}</b><small>{s}</small></span>' for s in se) + '</div><div class="note">「—」はファイナルに進めなかったシーズン（2021-22がチームの最低の記録）</div>'
+    if key == "__ifmatrix__":
+        AWS = ("個人スコア賞", "4着回避率賞", "最高スコア賞", "平均打点賞", "最多トップ賞")
+        head = "".join(f'<th class="an">{a}{"<small>（MVP）</small>" if a == "個人スコア賞" else ""}</th>' for a in AWS)
+        def cell(a, se):
+            if se in AW[a]: n, t, v = AW[a][se]; c = ""
+            else: n, t, v, _ = HYP[a][se]; c = ' class="hy"'
+            return f'<td{c} style="--t:{MT.TCOL[t][0]}"><b>{n}</b><small>{v}</small></td>'
+        rows = "".join(f'<tr><th class="se">20{se}</th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
+        return f'<table class="aw"><tr><th></th>{head}</tr>{rows}</table><div class="lgd"><span class="re">実際の受賞</span><span class="hy">もしも（その年は賞がなかった）</span></div>'
     if key == "__titles__":
         AWS = ("個人スコア賞", "4着回避率賞", "最高スコア賞", "平均打点賞", "最多トップ賞")      # 縦にシーズン・横に賞（横に8シーズン並べると字が小さすぎた）
         head = "".join(f'<th class="an">{a}{"<small>（MVP）</small>" if a == "個人スコア賞" else ""}</th>' for a in AWS)
@@ -181,6 +221,12 @@ def fig(key):
             n, t, v = AW[a][se]; return f'<td style="--t:{MT.TCOL[t][0]}"><b>{n}</b><small>{v}</small></td>'
         rows = "".join(f'<tr><th class="se">20{se}</th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
         return f'<table class="aw"><tr><th></th>{head}</tr>{rows}</table><div class="note">空いている所は、その賞がなかったシーズン。数字は受賞したときの記録。セルの左の色はその年のチーム</div>'
+    if key in ("__iftop__", "__ifavg__"):
+        a = "最多トップ賞" if key == "__iftop__" else "平均打点賞"
+        rows = [(se, *HYP[a][se], True) for se in SEASONS if se in HYP[a]] + [(se, *AW[a][se], "", False) for se in SEASONS if se in AW[a]]
+        rows.sort(key=lambda r: r[0])
+        body = "".join(f'<div class="{"hy" if h else "re"}"><em>20{se}</em>{logo(t, 26)}<p><b>{n}</b><small>{x if h else "実際の受賞"}</small></p><u>{v}</u><i>{"もしも" if h else "実際"}</i></div>' for se, n, t, v, x, h in rows)
+        return f'<div class="ifl">{body}</div><div class="note">もしもの受賞者はレギュラーシーズンの個人成績（Wikipedia の各シーズンのページ・出典は公式の成績）から出したもの</div>'
     if key == "__avoid__":
         r = AW["4着回避率賞"]; mx = max(float(v) for _, _, v in r.values())
         return '<div class="av">' + "".join(f'<div><em>{se}</em>{logo(t, 24)}<b>{n}</b><span class="pl"><i style="width:{(float(v) - .8) / (mx - .8) * 100:.0f}%"></i></span><u>{v}</u></div>' for se, (n, t, v) in r.items()) + '</div><div class="note">棒は .800 からの長さ（差が見やすいように）</div>'
@@ -247,6 +293,12 @@ footer {{ position: absolute; left: 22px; right: 22px; bottom: 10px; display: fl
 .ex small {{ display: block; font-size: 11px; color: #6B7A77; font-weight: 800; }} .ex b {{ font-weight: 900; }} .ex em {{ display: block; font-style: normal; font-weight: 900; color: #E25A1C; }} .ar {{ font-weight: 900; color: #177083; font-size: 14px; }}
 table.aw {{ width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }} .aw th {{ font-size: 11px; font-weight: 900; color: #4F5C5A; }} .aw th.an {{ font-size: 12px; color: var(--c); line-height: 1.2; vertical-align: bottom; }} .aw th.an small {{ display: block; font-size: 10px; color: #6B7A77; }} .aw th.se {{ width: 62px; font-size: 12px; color: var(--c); text-align: left; }}
 .aw td {{ background: #FBF6E6; border-left: 4px solid var(--t); border-radius: 4px; padding: 4px 3px; text-align: center; }} .aw td b {{ display: block; font-size: 12.5px; font-weight: 900; white-space: nowrap; letter-spacing: -.03em; }} .aw td small {{ display: block; font-size: 10px; font-weight: 800; color: #6B7A77; }} .aw td.no {{ background: repeating-linear-gradient(135deg, #F1F4F3 0 6px, #E6ECEA 6px 12px); border-left-color: transparent; }}
+.aw td.hy {{ background: #F3EEFA; border: 2px dashed #9B7BC4; border-left: 4px solid var(--t); }} .aw td.hy b {{ color: #5B3A8A; }}
+.lgd {{ display: flex; justify-content: center; gap: 16px; margin-top: 6px; font-size: 11.5px; font-weight: 800; }} .lgd span::before {{ content: ""; display: inline-block; width: 16px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }} .lgd .re::before {{ background: #FBF6E6; border: 1.5px solid #D9C88E; }} .lgd .hy::before {{ background: #F3EEFA; border: 1.5px dashed #9B7BC4; }}
+.ifl > div {{ display: grid; grid-template-columns: 62px 36px minmax(0, 1fr) 76px 46px; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 8px; margin-bottom: 4px; }}
+.ifl .hy {{ background: #F3EEFA; border: 1.5px dashed #9B7BC4; }} .ifl .re {{ background: #FBF6E6; border: 1.5px solid #D9C88E; }}
+.ifl em {{ font-style: normal; font-size: 12px; font-weight: 900; color: var(--c); white-space: nowrap; }} .ifl p b {{ display: block; font-size: 15px; font-weight: 900; white-space: nowrap; }} .ifl p small {{ display: block; font-size: 10.5px; font-weight: 700; color: #6B7A77; white-space: nowrap; }}
+.ifl u {{ text-decoration: none; font-size: 15px; font-weight: 900; text-align: right; white-space: nowrap; }} .ifl i {{ font-style: normal; font-size: 10.5px; font-weight: 900; text-align: center; border-radius: 9px; padding: 1px 0; color: #fff; background: #7B4BA8; }} .ifl .re i {{ background: #B7791F; }}
 .av > div {{ display: grid; grid-template-columns: 52px 34px 92px minmax(0, 1fr) 52px; align-items: center; gap: 6px; border-top: 1px solid #E3ECEA; padding: 4px 0; }} .av em {{ font-style: normal; font-size: 12px; font-weight: 900; color: var(--c); }} .av b {{ font-size: 14px; font-weight: 900; white-space: nowrap; }} .av u {{ text-decoration: none; font-size: 14px; font-weight: 900; text-align: right; }}
 .mu {{ display: flex; flex-direction: column; gap: 6px; }} .mr {{ display: grid; grid-template-columns: 100px minmax(0, 1fr); align-items: center; gap: 8px; border-top: 1px solid #E3ECEA; padding: 5px 0; }} .mr.on {{ background: #FBF6E6; border-radius: 8px; padding: 6px; }} .mr .nm {{ font-size: 15px; font-weight: 900; white-space: nowrap; }} .mr > div {{ display: flex; flex-wrap: wrap; gap: 4px 6px; }}
 .ch {{ display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #E3D3A0; border-radius: 14px; padding: 1px 9px 1px 4px; background: #fff; white-space: nowrap; }} .ch em {{ font-style: normal; font-size: 11px; font-weight: 900; color: var(--c); }} .ch b {{ font-size: 12px; font-weight: 900; }}
@@ -270,9 +322,9 @@ table.ct {{ width: 100%; border-collapse: collapse; font-size: 14px; font-weight
 .rk {{ display: flex; justify-content: center; gap: 6px; }} .rk span {{ width: 62px; border-radius: 8px; border: 2px solid #DCE7E4; padding: 18px 0 12px; display: flex; flex-direction: column; align-items: center; }} .rk span.on {{ border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, #fff); }}
 .rk b {{ font-size: 22px; font-weight: 900; color: #A9B6B3; }} .rk .on b {{ color: var(--c); }} .rk small {{ font-size: 11px; font-weight: 800; color: #6B7A77; }}
 </style></head><body>
-<header><span class="ml">{MT.logo("mleague", "M")}</span><h1>{"Mリーグの個人タイトル" if sec == "タイトル" else "数字で読むMリーグ"}<small>{"歴代の受賞者と、賞の移り変わり" if sec == "タイトル" else sec + "の数字"}</small></h1>{logo_html()}</header>
+<header><span class="ml">{MT.logo("mleague", "M")}</span><h1>{"Mリーグの個人タイトル" if sec in ("タイトル", "もしも") else "数字で読むMリーグ"}<small>{"もしも、その賞がずっとあったら" if sec == "もしも" else "歴代の受賞者と、賞の移り変わり" if sec == "タイトル" else sec + "の数字"}</small></h1>{logo_html()}</header>
 <div class="hero"><div class="num"><b>{num}</b><small>{unit}</small></div><div><span class="chip">{sec}</span><h2>{head}</h2><p>{lead}</p></div></div>
-<div class="box"><h3>{"内訳" if num == "20" and sec == "人" else "この賞について" if head == "4着回避率賞の歴代" else "受けた賞" if sec == "タイトル" and num == "3" else "経緯"}</h3><ul class="st">{st}</ul></div>
+<div class="box"><h3>{"内訳" if num == "20" and sec == "人" else "この賞について" if head == "4着回避率賞の歴代" else "受けた賞" if sec == "タイトル" and num == "3" else "もしもの数え方" if num == "15" else "この賞について" if sec == "もしも" else "経緯"}</h3><ul class="st">{st}</ul></div>
 <div class="box fig"><h3>{fh}</h3><div class="in"><div class="fz">{fig(fg)}</div></div></div>
 <div class="pt"><span class="lb">見どころ</span>{point}</div>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>2026年12月時点・Mリーグ公式の発表などをもとに作成</span></footer>
@@ -282,16 +334,20 @@ document.fonts.ready.then(() => {{
   // 図は、残りの場所いっぱいまで拡大する（はじめは中身が小さく、枠に空きが多かった。2026-12-08）。横は枠の幅、縦は枠の高さまで
   const box = document.querySelector('.fig .in'), fz = document.querySelector('.fz');
   const fits = () => fz.scrollWidth <= fz.clientWidth + 1 && fz.getBoundingClientRect().height <= box.clientHeight - 6 && [...fz.querySelectorAll('b, small, p, em, span')].every(x => x.scrollWidth <= x.clientWidth + 1 || getComputedStyle(x).display === 'inline');
-  let z = 1; while (z < 2.2) {{ fz.style.zoom = (z + .05).toFixed(2); fz.style.width = (100 / (z + .05)) + '%'; if (!fits()) {{ fz.style.zoom = z.toFixed(2); fz.style.width = (100 / z) + '%'; break; }} z += .05; }}
+  let z = 1;
+  while (!fits() && z > .6) {{ z -= .05; fz.style.zoom = z.toFixed(2); fz.style.width = '100%'; }}      // 入りきらないときは縮める（上が切れた）
+  if (z < 1) z = 9;      // 縮めたときは、横幅を枠の内側のまま（そのあと広げない）
+  while (z < 2.2 && fits()) {{ fz.style.zoom = (z + .05).toFixed(2); fz.style.width = (100 / (z + .05)) + '%'; if (!fits()) {{ fz.style.zoom = z.toFixed(2); fz.style.width = (100 / z) + '%'; break; }} z += .05; }}
   if (fz.querySelector('.bar')) {{      // 棒グラフは、拡大のあと棒を高くして縦の空きを埋める
     let k = 1; while (k < 3) {{ fz.style.setProperty('--k', (k + .05).toFixed(2)); if (!fits()) {{ fz.style.setProperty('--k', k.toFixed(2)); break; }} k += .05; }}
   }}
+  if (z === 9) z = parseFloat(fz.style.zoom);
   document.body.dataset.zoom = z.toFixed(2); document.body.dataset.fit = 1; }});
 </script>
 </body></html>"""
 
 
-NAMES = [f"{n:02d}" for n in range(9, 17)] + ["t1", "t2", "t3"]      # 1〜8（しくみ・試合）は作らない（2026-12-08 ユーザーの判断）
+NAMES = [f"{n:02d}" for n in range(9, 17)] + ["m1", "m2", "m3", "t1", "t2", "t3"]      # P に足した順      # 1〜8（しくみ・試合）は作らない（2026-12-08 ユーザーの判断）
 
 
 def render(which):
