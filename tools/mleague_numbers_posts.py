@@ -101,8 +101,8 @@ P.append(("記録", "+614.0", "", "歴代でいちばん高い個人スコア賞
 AW = {      # 個人タイトル（Wikipedia「Mリーグ」の個人タイトルの表・公式Xの発表。2026-12-08 に確認）。(選手, その年のチーム, 数字)
     "個人スコア賞": {"18-19": ("多井隆晴", AB, "+476.3"), "19-20": ("魚谷侑未", PH, "+451.4"), "20-21": ("佐々木寿人", KO, "+494.1"), "21-22": ("瑞原明奈", PI, "+440.6"),
                  "22-23": ("伊達朱里紗", KO, "+320.2"), "23-24": ("鈴木優", PI, "+437.7"), "24-25": ("醍醐大", PH, "+438.6"), "25-26": ("下石戟", BX, "+614.0")},
-    "4着回避率賞": {"18-19": ("滝沢和典", FU, ".9000"), "19-20": ("近藤誠一", PH, ".9545"), "20-21": ("小林剛", PI, ".9677"), "21-22": ("多井隆晴", AB, ".9600"),
-                 "22-23": ("勝又健志", FU, ".9130"), "23-24": ("伊達朱里紗", KO, ".9000"), "24-25": ("日向藍子", AB, ".9500"), "25-26": ("白鳥翔", AB, ".8571")},
+    "4着回避率賞": {"18-19": ("滝沢和典", FU, "90.00%"), "19-20": ("近藤誠一", PH, "95.45%"), "20-21": ("小林剛", PI, "96.77%"), "21-22": ("多井隆晴", AB, "96.00%"),
+                 "22-23": ("勝又健志", FU, "91.30%"), "23-24": ("伊達朱里紗", KO, "90.00%"), "24-25": ("日向藍子", AB, "95.00%"), "25-26": ("白鳥翔", AB, "85.71%")},
     "最高スコア賞": {"19-20": ("魚谷侑未", PH, "94,400"), "20-21": ("佐々木寿人", KO, "94,000"), "21-22": ("伊達朱里紗", KO, "105,500"), "22-23": ("黒沢咲", RA, "112,700"),
                  "23-24": ("鈴木たろう", DR, "112,800"), "24-25": ("鈴木大介", BX, "91,300"), "25-26": ("内川幸太郎", FU, "104,700")},
     "平均打点賞": {"18-19": ("茅森早香", PH, "7,873点")},
@@ -128,7 +128,7 @@ P.append(("もしも", "15", "回分", "もしも個人タイトルがずっと�
           "もしもを入れると、<b>佐々木寿人は2020-21に3冠</b>（個人スコア・最高スコア・最多トップ）"))
 
 # 1枚ごとの追加（縦の長さ・見どころの一覧）。見どころは AW と HYP から確かめたことだけ
-EXTRA = {"t1": {"h": 1200}, "m1": {"h": 2150, "nostory": True, "nopt": True, "hl": "m1"}}
+EXTRA = {"t1": {"h": 1200}, "m1": {"h": 1400}}
 
 SEASONS = ["18-19", "19-20", "20-21", "21-22", "22-23", "23-24", "24-25", "25-26"]
 
@@ -140,13 +140,13 @@ P.append(("タイトル", "4", "部門", "Mリーグの個人タイトル",
 
 P.append(("タイトル", "8", "人", "4着回避率賞の歴代",
           "開幕からずっとある賞の1つ。4着（ラス）を避けた率がいちばん高い選手に贈られる。8シーズンで8人、2度取った選手はまだいない。",
-          [("決め方", "4着にならなかった試合の割合。同じ率なら試合数の多い選手が上"), ("いちばん高い", "小林剛 .9677（2020-21）"), ("いちばん新しい", "白鳥翔 .8571（2025-26）")],
+          [("決め方", "4着にならなかった試合の割合。同じ率なら試合数の多い選手が上"), ("いちばん高い", "小林剛 96.77%（2020-21）"), ("いちばん新しい", "白鳥翔 85.71%（2025-26）")],
           "シーズンごとの受賞者", "__avoid__",
           f"{tm(AB)}の選手が<b>3回</b>（多井隆晴・日向藍子・白鳥翔）"))
 
 P.append(("タイトル", "3", "部門", "伊達朱里紗が取った賞",
           f"個人タイトルを2つ以上取った選手は5人。{tm(KO)}の伊達朱里紗は、3シーズン続けて毎年ちがう賞を受けた。",
-          [("2021-22", "最高スコア賞（105,500点）"), ("2022-23", "個人スコア賞（+320.2）"), ("2023-24", "4着回避率賞（.9000）")],
+          [("2021-22", "最高スコア賞（105,500点）"), ("2022-23", "個人スコア賞（+320.2）"), ("2023-24", "4着回避率賞（90.00%）")],
           "2つ以上の賞を取った5人", "__multi__",
           f"滝沢和典は{tm(FU)}で4着回避率賞、{tm(KO)}に移って最多トップ賞。<b>ちがうチームで2つ</b>"))
 
@@ -219,8 +219,8 @@ def fig(key):
         body = "".join(f'<div class="{"hy" if h else "re"}"><em>20{se}</em>{logo(t, 26)}<p><b>{n}</b><small>{x if h else "実際の受賞"}</small></p><u>{v}</u><i>{"もしも" if h else "実際"}</i></div>' for se, n, t, v, x, h in rows)
         return f'<div class="ifl">{body}</div><div class="note">もしもの受賞者はレギュラーシーズンの個人成績（Wikipedia の各シーズンのページ・出典は公式の成績）から出したもの</div>'
     if key == "__avoid__":
-        r = AW["4着回避率賞"]; mx = max(float(v) for _, _, v in r.values())
-        return '<div class="av">' + "".join(f'<div><em>{se}</em>{logo(t, 24)}<b>{n}</b><span class="pl"><i style="width:{(float(v) - .8) / (mx - .8) * 100:.0f}%"></i></span><u>{v}</u></div>' for se, (n, t, v) in r.items()) + '</div><div class="note">棒は .800 からの長さ（差が見やすいように）</div>'
+        r = AW["4着回避率賞"]; pc = lambda v: float(v.rstrip('%')) / 100; mx = max(pc(v) for _, _, v in r.values())
+        return '<div class="av">' + "".join(f'<div><em>{se}</em>{logo(t, 24)}<b>{n}</b><span class="pl"><i style="width:{(pc(v) - .8) / (mx - .8) * 100:.0f}%"></i></span><u>{v}</u></div>' for se, (n, t, v) in r.items()) + '</div><div class="note">棒は 80% からの長さ（差が見やすいように）</div>'
     if key == "__multi__":
         who = {}
         for a, d in AW.items():
@@ -280,6 +280,71 @@ def m1_highlights():
           f'<div class="tl3">{chip("18-19", "個人スコア", 1)}{chip("18-19", "最多トップ", 0)}</div>'
           '<p class="lead">最多トップは11回で3人が並び、試合数のいちばん少ない多井隆晴に</p></div>')
     return f'<div class="hlw"><h3 class="hlh">もしもの見どころ</h3><div class="hlg">{c1}{c2}{c3}{c4}{c5}{c6}{c7}{c8}{c9}</div></div>'
+
+
+def page_m1():
+    """もしも、個人タイトルがずっとあったら（2026-12-08 ユーザーの指定で作り直し）:
+    カードの上や左の色の帯はやめる／見せたいところ（受賞者と数字）を大きく／4着回避率は%／見出しは自然な文／下は記事のように詰める"""
+    AWS = ("個人スコア賞", "4着回避率賞", "最高スコア賞", "平均打点賞", "最多トップ賞")
+    def cell(a, se):
+        if se in AW[a]: n, t, v = AW[a][se]; c = "re"
+        else: n, t, v, _ = HYP[a][se]; c = "hy"
+        return f'<td class="{c}">{logo(t, 24)}<b>{n}</b><u>{v}</u></td>'
+    head = "".join(f"<th>{a.replace('賞', '')}</th>" for a in AWS)
+    rows = "".join(f'<tr><th class="se">{se}<small>シーズン</small></th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
+    def it(c, h, body): return f'<div class="it" style="--k:{c}"><h4>{h}</h4><p>{body}</p></div>'
+    B = lambda x: f'<b class="bn">{x}</b>'
+    items = [
+        it("#7B4BA8", f"1シーズンで3冠が{B('2人')}", "実際の個人スコア・最高スコアに、2019-20の魚谷侑未は<em>平均打点</em>、2020-21の佐々木寿人は<em>最多トップ</em>が加わる。"),
+        it("#C2185B", f"いちばん多いのは佐々木寿人の{B('4回')}", "2018-19の最高スコア（81,700点）もついてくる。3回で並ぶのは多井隆晴・魚谷侑未・伊達朱里紗・勝又健志。"),
+        it("#B7791F", f"勝又健志は{B('3年続けて')}受賞", "2021-22と2023-24に<em>最多トップ</em>。間の2022-23は実際の4着回避率賞。"),
+        it("#16804A", f"平均打点はフェニックスが{B('4年連続')}", "茅森→魚谷→近藤→茅森。茅森早香は2回目の受賞になる。"),
+        it("#4261AA", f"2021-22は最多トップ{B('9回')}で5人", "勝又健志・滝沢和典・沢崎誠・松ヶ瀬隆弥・鈴木たろう。試合数のいちばん少ない勝又が取る。"),
+        it("#0E7C86", f"伊達朱里紗は{B('3回')}のまま", "もしもを入れても増えない。2021-22から3年続けて、毎年ちがう賞を実際に取った。"),
+        it("#A8283A", f"開幕の年の最高スコアは{B('81,700点')}", "ほかの年はどれも91,300点以上。歴代最高は鈴木たろうの112,800点（2023-24）。"),
+        it("#E07A1F", f"2年続けて別の賞を取った{B('2人')}", "近藤誠一は4着回避率→平均打点。白鳥翔は最多トップ→4着回避率。"),
+        it("#6A4C93", f"多井隆晴は開幕の年に{B('2冠')}", "個人スコア賞に最多トップが加わる。11回の3人から、試合数の差で多井に。"),
+        it("#177083", f"2025-26の最多トップも{B('14回で3人')}", "実際の初代は滝沢和典。永井孝典・下石戟と並び、試合数で決まった。"),
+    ]
+    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=block" rel="stylesheet">
+<style>
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+html, body {{ width: 794px; }} html {{ overflow: hidden; }}
+body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #E6F1EC; padding: 14px 18px 30px; position: relative; font-feature-settings: "palt"; }}
+.glow {{ position: absolute; border-radius: 50%; background: #D8EEE3; z-index: 0; }} .spk {{ position: absolute; z-index: 0; }}
+body > *:not(.glow):not(.spk):not(footer) {{ position: relative; z-index: 1; }}
+header {{ display: flex; align-items: center; background: #177083; color: #fff; border-radius: 8px; padding: 8px 14px; }}
+header .ml {{ flex: none; background: #fff; border-radius: 8px; width: 62px; height: 52px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }} header .ml img {{ max-height: 44px; max-width: 54px; display: block; }}
+header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 13px; font-weight: 700; color: #DDF0EC; }}
+{LOGO_CSS}
+.mi {{ display: inline-flex; align-items: center; justify-content: center; flex: none; }} .mi img {{ max-height: 100%; max-width: 100%; display: block; }}
+.lead {{ font-size: 14px; font-weight: 700; color: #33403D; line-height: 1.6; margin: 10px 4px 8px; }} .lead b {{ color: #7B4BA8; }}
+table {{ width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; background: #fff; border-radius: 12px; padding: 6px; }}
+th {{ font-size: 14px; font-weight: 900; color: #33403D; padding: 4px 0; }} th.se {{ width: 66px; font-size: 16px; color: #177083; text-align: left; padding-left: 4px; line-height: 1.2; }} th.se small {{ display: block; font-size: 11px; color: #4F5C5A; }}
+td {{ text-align: center; border-radius: 8px; padding: 6px 2px 5px; }} td.re {{ background: #FBF3DC; border: 1.5px solid #E6D49C; }} td.hy {{ background: #F1EAFA; border: 2px dashed #8E63C2; }}
+td .mi {{ margin: 0 auto 2px; }} td b {{ display: block; font-size: 16.5px; font-weight: 900; white-space: nowrap; letter-spacing: -.03em; line-height: 1.25; }}
+td u {{ display: block; text-decoration: none; font-size: 16px; font-weight: 900; color: #6B4E00; line-height: 1.2; }} td.hy b {{ color: #4A2A7A; }} td.hy u {{ color: #7B4BA8; }}
+.lgd {{ display: flex; gap: 16px; justify-content: center; margin: 6px 0 2px; font-size: 12.5px; font-weight: 800; }} .lgd span::before {{ content: ""; display: inline-block; width: 18px; height: 13px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; }} .lgd .re::before {{ background: #FBF3DC; border: 1.5px solid #E6D49C; }} .lgd .hy::before {{ background: #F1EAFA; border: 1.5px dashed #8E63C2; }}
+.art {{ background: #fff; border-radius: 12px; padding: 12px 16px 10px; margin-top: 10px; }}
+.art h3 {{ font-size: 19px; font-weight: 900; margin-bottom: 6px; }}
+.its {{ display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }}
+.it {{ padding: 7px 0 8px; border-top: 1px solid #E3ECEA; }} .it:nth-child(-n+2) {{ border-top: 0; }}
+.it h4 {{ font-size: 16px; font-weight: 900; line-height: 1.35; }} .it .bn {{ color: var(--k); font-size: 22px; }}
+.it p {{ font-size: 12.5px; font-weight: 700; color: #4F5C5A; line-height: 1.55; margin-top: 2px; text-wrap: pretty; }} .lead, .src {{ text-wrap: pretty; }}      /* 最後の1〜2字だけ次の行に落ちないように */ .it p em {{ font-style: normal; font-weight: 900; color: #7B4BA8; }}
+.src {{ font-size: 10.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
+footer {{ position: absolute; left: 18px; right: 18px; bottom: 9px; display: flex; justify-content: space-between; font-size: 10.5px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
+</style></head><body>
+{BG_DECOR(1400)}
+<header><span class="ml">{MT.logo("mleague", "M")}</span><h1>もしも、個人タイトルがずっとあったら<small>Mリーグ 2018-19〜2025-26 の受賞者</small></h1>{logo_html()}</header>
+<p class="lead">平均打点賞は2018-19だけ、最高スコア賞は2019-20から、最多トップ賞は2025-26から。<b>もし全部の賞が毎年あったら</b>、だれが取っていたのか。</p>
+<table><tr><th></th>{head}</tr>{rows}</table>
+<div class="lgd"><span class="re">実際の受賞</span><span class="hy">もしも（その年は賞がなかった）</span></div>
+<div class="art"><h3>表から見えること</h3><div class="its">{"".join(items)}</div>
+<p class="src">もしもは、レギュラーシーズンの個人成績（Wikipedia の各シーズンのページ・出典は公式の成績）から出した。最多トップは同じ回数なら試合数の少ない選手、平均打点は試合数の決まりなしの1位。2026年12月時点。</p></div>
+<footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>Mリーグ公式の発表などをもとに作成</span></footer>
+<script>document.fonts.ready.then(() => {{ document.body.dataset.fit = 1; document.body.dataset.zoom = "1"; }});</script>
+</body></html>"""
 
 
 def page(i):
@@ -426,11 +491,12 @@ def render(which):
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 993}, device_scale_factor=2)
         for i in which:
-            hp = os.path.join(OUT, "_p.html"); io.open(hp, "w", encoding="utf-8").write(page(i))
+            hp = os.path.join(OUT, "_p.html"); io.open(hp, "w", encoding="utf-8").write(page_m1() if NAMES[i] == "m1" else page(i))
             pg.set_viewport_size({"width": 794, "height": EXTRA.get(NAMES[i], {}).get("h", 993)})
             pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(300)
-            h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
+            h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")      # m1 は中身の高さのまま
             zm = pg.evaluate("document.body.dataset.zoom"); clip = pg.evaluate("Math.max(...[...document.body.children].filter(e => !e.matches('.glow, .spk, script, footer')).map(e => e.getBoundingClientRect().bottom)) > document.body.clientHeight - 30")      # 背景の飾りは数えない
+            if NAMES[i] == "m1": clip = False      # m1 は中身の高さで撮るので切れない
             over = pg.evaluate("[...document.querySelectorAll('.hero h2, .tr b, .bc em, .bc small, .ro p, .og b, .dr p, .rk span, .wk span, header h1, .lg b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
             pg.set_viewport_size({"width": 794, "height": h})
             pg.screenshot(path=os.path.join(OUT, NAMES[i] + ".png"), clip={"x": 0, "y": 0, "width": 794, "height": h})      # 背景の飾りの分まで撮らない
