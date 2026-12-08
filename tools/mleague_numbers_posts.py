@@ -128,18 +128,7 @@ P.append(("もしも", "15", "回分", "もしも個人タイトルがずっと�
           "もしもを入れると、<b>佐々木寿人は2020-21に3冠</b>（個人スコア・最高スコア・最多トップ）"))
 
 # 1枚ごとの追加（縦の長さ・見どころの一覧）。見どころは AW と HYP から確かめたことだけ
-EXTRA = {"t1": {"h": 1200}, "m1": {"h": 1400, "nostory": True, "nopt": True, "pts": [
-    ("3冠が2人", "2019-20の魚谷侑未（個人スコア・最高スコア・平均打点）と、2020-21の佐々木寿人（個人スコア・最高スコア・最多トップ）"),
-    ("佐々木寿人は4回", "2018-19の最高スコア（81,700点）と、2020-21の3冠。もしもを入れると受賞がいちばん多い"),
-    ("勝又健志は3年で3回", "2021-22と2023-24にもしもの最多トップ。間の2022-23は実際の4着回避率賞"),
-    ("フェニックスの平均打点", "2018-19から4年続けて1位（茅森→魚谷→近藤→茅森）。茅森早香は2回"),
-    ("近藤誠一は2年続けて", "2019-20に実際の4着回避率賞、2020-21にもしもの平均打点賞"),
-    ("白鳥翔も2年続けて", "2024-25にもしもの最多トップ、2025-26に実際の4着回避率賞"),
-    ("多井隆晴は開幕の年に2冠", "2018-19の個人スコア賞に、もしもの最多トップ（11回で3人が並び、試合数の差）"),
-    ("9回で5人が並んだ", "2021-22の最多トップは9回。歴代でいちばん少ない回数で、5人が並んだ"),
-    ("いちばん低い最高スコア", "2018-19のもしもの最高スコアは81,700点。ほかのシーズンはどれも91,300点以上"),
-    ("伊達朱里紗は変わらず3回", "もしもを入れても増えない。実際に3年続けて、毎年ちがう賞（2021-22〜2023-24）"),
-]}}
+EXTRA = {"t1": {"h": 1200}, "m1": {"h": 2150, "nostory": True, "nopt": True, "hl": "m1"}}
 
 SEASONS = ["18-19", "19-20", "20-21", "21-22", "22-23", "23-24", "24-25", "25-26"]
 
@@ -254,6 +243,45 @@ def BG_DECOR(h):
             + SPARK.format(st=f"left:768px;top:{int(h * .8)}px;width:14px", c="#9FC3BD"))
 
 
+def chip(se, aw, real):
+    """賞の札。実際＝金・もしも＝紫の点線"""
+    return f'<span class="cp {"re" if real else "hy"}"><em>{se}</em>{aw}<i>{"実際" if real else "もしも"}</i></span>'
+
+
+def m1_highlights():
+    """もしもの見どころ（2026-12-08 ユーザーの指定「文章が単調。読みたくなる感じで、いろいろ織り交ぜて。カラフルに」）。
+    数字はすべて AW（実際）と HYP（もしも）から数えたもの"""
+    def who(n, t, se, chips, big=""):
+        return f'<div class="pp3">{logo(t, 40)}<div><b>{n}</b><small>{se}・{SHORT[t]}</small></div>{f"<strong>{big}</strong>" if big else ""}<p>{chips}</p></div>'
+    c1 = (f'<div class="hc span" style="--k:#7B4BA8"><span class="kick">衝撃のもしも</span><h4>1シーズンで<em>3冠</em>が、2人も</h4>'
+          f'<div class="two">{who("魚谷侑未", PH, "2019-20", chip("", "個人スコア賞", 1) + chip("", "最高スコア賞", 1) + chip("", "平均打点賞", 0))}'
+          f'{who("佐々木寿人", KO, "2020-21", chip("", "個人スコア賞", 1) + chip("", "最高スコア賞", 1) + chip("", "最多トップ賞", 0))}</div>'
+          '<p class="lead">どちらも、実際に2冠を取ったシーズン。もしもの賞がもう1つ重なって3冠に</p></div>')
+    c2 = (f'<div class="hc" style="--k:#C2185B"><span class="kick">ランキング</span><h4>もしも込みの受賞回数</h4>'
+          f'<div class="rk1"><span class="no">1</span>{logo(KO, 34)}<b>佐々木寿人</b><strong>4<small>回</small></strong></div>'
+          '<div class="rk2"><span class="no">2</span><b>多井隆晴・魚谷侑未<br>伊達朱里紗・勝又健志</b><strong>3<small>回</small></strong></div>'
+          '<p class="lead">佐々木寿人は2018-19の「もしもの最高スコア」も持っている</p></div>')
+    c3 = (f'<div class="hc" style="--k:#B7791F"><span class="kick">年表で見る</span><h4>勝又健志は<em>3年で3回</em></h4>'
+          f'<div class="tl3">{chip("21-22", "最多トップ", 0)}{chip("22-23", "4着回避率", 1)}{chip("23-24", "最多トップ", 0)}</div>'
+          f'<p class="lead">実際の賞は真ん中の1つだけ。{tm(FU)}の「もしもの常連」</p></div>')
+    c4 = (f'<div class="hc" style="--k:#16804A"><span class="kick">チームの強み</span><h4>{tm(PH, 26)}は平均打点<em>4年連続</em></h4>'
+          '<div class="st4">' + "".join(f'<span class="{"re" if k == 0 else "hy"}"><em>{se}</em><b>{n}</b></span>' for k, (se, n) in enumerate((("18-19", "茅森"), ("19-20", "魚谷"), ("20-21", "近藤"), ("21-22", "茅森")))) + '</div>'
+          '<p class="lead">アガるなら大きく。茅森早香は2回目の受賞に</p></div>')
+    c5 = ('<div class="hc qa" style="--k:#4261AA"><span class="kick">クイズ</span><h4>Q. もしもの最多トップ、<br>いちばん少ない回数は？</h4>'
+          '<p class="ans"><b>A. 9回</b>。2021-22は9回で<em>5人</em>が並ぶ大混戦。試合数のいちばん少ない勝又健志に</p></div>')
+    c6 = ('<div class="hc" style="--k:#0E7C86"><span class="kick">実は…</span><h4>伊達朱里紗は、もしもでも<em>3回のまま</em></h4>'
+          '<p class="lead">3つとも本物。2021-22から3年続けて、毎年ちがう賞（最高スコア→個人スコア→4着回避率）</p></div>')
+    c7 = ('<div class="hc" style="--k:#A8283A"><span class="kick">数字でくらべる</span><h4>いちばん低い「最高スコア」</h4>'
+          '<div class="cmp">' + "".join(f'<div><small>{l}</small><span><i style="width:{v / 112800 * 100:.0f}%"></i></span><b>{v:,}</b></div>' for l, v in (("2018-19 もしも 佐々木寿人", 81700), ("ほかの年でいちばん低い 2024-25", 91300), ("歴代最高 2023-24", 112800))) + '</div>'
+          '<p class="lead">開幕の年は、10万点どころか9万点にも届かなかった</p></div>')
+    c8 = (f'<div class="hc" style="--k:#E07A1F"><span class="kick">2年続けて、ちがう賞</span><h4>近藤誠一と白鳥翔</h4>'
+          f'<div class="pair"><p><b>近藤誠一</b>{chip("19-20", "4着回避率", 1)}{chip("20-21", "平均打点", 0)}</p><p><b>白鳥翔</b>{chip("24-25", "最多トップ", 0)}{chip("25-26", "4着回避率", 1)}</p></div></div>')
+    c9 = (f'<div class="hc" style="--k:#6A4C93"><span class="kick">開幕の年</span><h4>多井隆晴は2018-19に<em>2冠</em></h4>'
+          f'<div class="tl3">{chip("18-19", "個人スコア", 1)}{chip("18-19", "最多トップ", 0)}</div>'
+          '<p class="lead">最多トップは11回で3人が並び、試合数のいちばん少ない多井隆晴に</p></div>')
+    return f'<div class="hlw"><h3 class="hlh">もしもの見どころ</h3><div class="hlg">{c1}{c2}{c3}{c4}{c5}{c6}{c7}{c8}{c9}</div></div>'
+
+
 def page(i):
     ex = EXTRA.get(NAMES[i], {}); PH_ = ex.get("h", 993)
     pts = "".join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in ex.get("pts", []))
@@ -318,6 +346,28 @@ table.aw {{ width: 100%; border-collapse: separate; border-spacing: 3px; table-l
 .av > div {{ display: grid; grid-template-columns: 52px 34px 92px minmax(0, 1fr) 52px; align-items: center; gap: 6px; border-top: 1px solid #E3ECEA; padding: 4px 0; }} .av em {{ font-style: normal; font-size: 12px; font-weight: 900; color: var(--c); }} .av b {{ font-size: 14px; font-weight: 900; white-space: nowrap; }} .av u {{ text-decoration: none; font-size: 14px; font-weight: 900; text-align: right; }}
 .mu {{ display: flex; flex-direction: column; gap: 6px; }} .mr {{ display: grid; grid-template-columns: 100px minmax(0, 1fr); align-items: center; gap: 8px; border-top: 1px solid #E3ECEA; padding: 5px 0; }} .mr.on {{ background: #FBF6E6; border-radius: 8px; padding: 6px; }} .mr .nm {{ font-size: 15px; font-weight: 900; white-space: nowrap; }} .mr > div {{ display: flex; flex-wrap: wrap; gap: 4px 6px; }}
 .ch {{ display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #E3D3A0; border-radius: 14px; padding: 1px 9px 1px 4px; background: #fff; white-space: nowrap; }} .ch em {{ font-style: normal; font-size: 11px; font-weight: 900; color: var(--c); }} .ch b {{ font-size: 12px; font-weight: 900; }}
+/* もしもの見どころ（いろいろな形・カードごとに色） */
+.hlh {{ font-size: 20px; font-weight: 900; color: #7B4BA8; margin: 2px 0 8px; display: flex; align-items: center; gap: 8px; }} .hlh::after {{ content: ""; flex: 1; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #7B4BA8, #C2185B, #B7791F, #16804A, #4261AA); }}
+.hlg {{ display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }}
+.hc {{ background: #fff; border-radius: 14px; padding: 10px 13px 11px; border-top: 6px solid var(--k); box-shadow: 0 1px 3px rgba(0,0,0,.07); background-image: linear-gradient(180deg, color-mix(in srgb, var(--k) 9%, #fff), #fff 60%); }} .hc.span {{ grid-column: span 2; }}
+.hc .kick {{ display: inline-block; background: var(--k); color: #fff; font-size: 11px; font-weight: 900; border-radius: 10px; padding: 1px 10px; }}
+.hc h4 {{ font-size: 18px; font-weight: 900; line-height: 1.35; margin: 4px 0 6px; }} .hc h4 em {{ font-style: normal; color: var(--k); font-size: 1.25em; }}
+.hc .lead {{ font-size: 12.5px; font-weight: 700; color: #33403D; line-height: 1.55; margin-top: 6px; }}
+.cp {{ display: inline-flex; align-items: center; gap: 4px; border-radius: 14px; padding: 2px 9px; font-size: 12px; font-weight: 900; margin: 2px 3px 2px 0; white-space: nowrap; }}
+.cp.re {{ background: #FBF1D3; border: 1.5px solid #D4A017; color: #6B4E00; }} .cp.hy {{ background: #F3EEFA; border: 1.5px dashed #7B4BA8; color: #5B3A8A; }}
+.cp em {{ font-style: normal; font-size: 11px; opacity: .8; }} .cp em:empty {{ display: none; }} .cp i {{ font-style: normal; font-size: 10px; color: #fff; border-radius: 8px; padding: 0 6px; }} .cp.re i {{ background: #B7791F; }} .cp.hy i {{ background: #7B4BA8; }}
+.two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }} .pp3 {{ display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; gap: 4px 8px; background: #FAF7FD; border-radius: 10px; padding: 7px 9px; }}
+.pp3 b {{ display: block; font-size: 18px; font-weight: 900; }} .pp3 small {{ font-size: 11.5px; font-weight: 800; color: #6B7A77; }} .pp3 p {{ grid-column: span 2; }}
+.rk1, .rk2 {{ display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 0; }} .rk2 {{ grid-template-columns: 28px minmax(0, 1fr) auto; border-top: 1px dashed #E6D3E0; }}
+.rk1 .no, .rk2 .no {{ width: 26px; height: 26px; border-radius: 50%; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; }} .rk1 .no {{ background: #D4A017; }} .rk2 .no {{ background: #8A9AA6; }}
+.rk1 b {{ font-size: 19px; font-weight: 900; }} .rk2 b {{ font-size: 12.5px; font-weight: 900; line-height: 1.4; }} .rk1 strong, .rk2 strong {{ font-size: 30px; font-weight: 900; color: var(--k); line-height: 1; }} .rk2 strong {{ font-size: 22px; color: #6B7A77; }} .rk1 small, .rk2 small {{ font-size: 13px; }}
+.tl3 {{ display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }} .tl3 .cp + .cp::before {{ content: none; }}
+.st4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }} .st4 span {{ border-radius: 8px; padding: 4px 0; text-align: center; }} .st4 .re {{ background: #FBF1D3; border: 1.5px solid #D4A017; }} .st4 .hy {{ background: #F3EEFA; border: 1.5px dashed #7B4BA8; }}
+.st4 em {{ display: block; font-style: normal; font-size: 10.5px; font-weight: 900; color: #6B7A77; }} .st4 b {{ font-size: 15px; font-weight: 900; }}
+.qa .ans {{ font-size: 13.5px; font-weight: 700; line-height: 1.6; background: color-mix(in srgb, var(--k) 10%, #fff); border-radius: 8px; padding: 6px 10px; }} .qa .ans b {{ color: var(--k); font-size: 18px; }} .qa .ans em {{ font-style: normal; font-weight: 900; color: var(--k); }}
+.cmp div {{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin-bottom: 4px; }} .cmp small {{ font-size: 11px; font-weight: 800; color: #4F5C5A; }} .cmp span {{ display: block; height: 12px; background: #F4E9EB; border-radius: 6px; overflow: hidden; }} .cmp i {{ display: block; height: 100%; background: var(--k); border-radius: 6px; }} .cmp div:not(:first-child) i {{ opacity: .45; }}
+.cmp b {{ font-size: 13px; font-weight: 900; justify-self: end; margin-top: -30px; }}
+.pair p {{ display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 5px; }} .pair p b {{ font-size: 15px; font-weight: 900; width: 76px; }}
 .ps ul {{ list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }} .ps li {{ border-left: 4px solid var(--c); padding: 1px 0 1px 8px; }} .ps li b {{ display: block; font-size: 14px; font-weight: 900; color: var(--c); }} .ps li > span {{ display: block; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #33403D; }}
 table.ct {{ width: 100%; border-collapse: collapse; font-size: 14px; font-weight: 700; text-align: center; }} .ct th {{ font-size: 12px; color: #4F5C5A; font-weight: 900; padding: 4px; }} .ct td {{ padding: 6px 4px; border-top: 1px solid #E3ECEA; }} .ct tr th:first-child {{ color: var(--c); font-size: 14px; }} .ct td.t {{ font-weight: 900; color: var(--c); font-size: 16px; }}
 .tbs {{ display: flex; align-items: center; justify-content: center; gap: 14px; }} .tb {{ border: 2px solid var(--c); border-radius: 10px; padding: 8px 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; }} .tb b {{ font-size: 18px; font-weight: 900; color: var(--c); }} .tb span {{ font-size: 13px; font-weight: 800; background: color-mix(in srgb, var(--c) 12%, #fff); border-radius: 6px; padding: 2px 12px; }}
@@ -345,6 +395,7 @@ table.ct {{ width: 100%; border-collapse: collapse; font-size: 14px; font-weight
 {"" if ex.get("nostory") else f'''<div class="box"><h3>{"内訳" if num == "20" and sec == "人" else "この賞について" if head == "4着回避率賞の歴代" else "受けた賞" if sec == "タイトル" and num == "3" else "もしもの数え方" if num == "15" else "この賞について" if sec == "もしも" else "経緯"}</h3><ul class="st">{st}</ul></div>'''}
 <div class="box fig"><h3>{fh}</h3><div class="in"><div class="fz">{fig(fg)}</div></div></div>
 {f'<div class="box ps"><h3>見どころ</h3><ul>{pts}</ul></div>' if pts else ""}
+{m1_highlights() if ex.get("hl") == "m1" else ""}
 {"" if ex.get("nopt") else f'<div class="pt"><span class="lb">見どころ</span>{point}</div>'}
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>2026年12月時点・Mリーグ公式の発表などをもとに作成</span></footer>
 <script>
