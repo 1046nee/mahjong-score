@@ -13,6 +13,7 @@ import io, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
+from japan_map import japan_svg  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-shop"); SRC = os.path.join(OUT, "src")
@@ -55,27 +56,10 @@ MORE = [("p_2110000042479.jpg", "牌型クッション【赤牌】", "2,750円",
 
 
 def jmap():
-    pins = labels = ""
-    def tag(x, y, t, c, w, fs=32):
-        return (f'<rect x="{x - w / 2:.0f}" y="{y - 27:.0f}" width="{w}" height="54" rx="27" fill="{c}" stroke="#fff" stroke-width="5"/>'
-                f'<text x="{x:.0f}" y="{y + 12:.0f}" text-anchor="middle" font-size="{fs}" font-weight="900" fill="#fff">{t}</text>')
-    OFF = {"東京": (120, 40), "大阪": (10, 150), "札幌": (-150, 0), "博多": (20, -85), "名古屋": (80, 95), "高松": (-100, 95), "伊勢崎": (-150, -55), "滋賀": (-70, -85), "新潟": (-140, -40)}
-    for n, lo, la, _, _, c, hai in SHOPS:
-        x, y = pos(lo, la); dx, dy = OFF[n]
-        labels += f'<line x1="{x:.0f}" y1="{y:.0f}" x2="{x + dx:.0f}" y2="{y + dy:.0f}" stroke="{c}" stroke-width="5"/>' + tag(x + dx, y + dy, f"{n}「{hai}」", c, 170)
-        pins += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="16" fill="{c}" stroke="#fff" stroke-width="6"/>'
-    for n, lo, la, _, a, b, _ in POPS:
-        x, y = pos(lo, la); dx, dy = OFF[n]; c = "#9AA8A4" if b < TODAY else "#2FA05A"
-        labels += f'<line x1="{x:.0f}" y1="{y:.0f}" x2="{x + dx:.0f}" y2="{y + dy:.0f}" stroke="{c}" stroke-width="3" stroke-dasharray="8 6"/>' + tag(x + dx, y + dy, n, c, 34 * len(n) + 40, 30)
-        pins += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="10" fill="{c}" stroke="#fff" stroke-width="4"/>'
-    x0, y0 = pos(128.9, 44.6); x1, y1 = pos(145.9, 31.0)
-    # 地方の色: 輪郭を地方ごとの帯で塗る（クリップ）。境目は経度・緯度で大まかに
-    def band(lo0, lo1, la0, la1):
-        ax, ay = pos(lo0, la1); bx, by = pos(lo1, la0); return f'<rect x="{ax:.0f}" y="{ay:.0f}" width="{bx - ax:.0f}" height="{by - ay:.0f}"'
-    fills = "".join(f'{band(*r)} fill="{c}"/>' for r, c in [((139, 146, 41.3, 46), "#CDE8F6"), ((139, 143, 36.9, 41.3), "#D6EFD8"), ((138.4, 141, 34.8, 36.9), "#FDE3D6"),
-                                                         ((135.8, 139, 34.5, 37.9), "#FFF1C7"), ((134.3, 136.5, 33.3, 35.8), "#E9DDF5"), ((131.0, 135.0, 32.7, 36.0), "#D9EFEA"), ((128.9, 132.2, 30.9, 34.3), "#FBD9E3")])
-    return (f'<svg viewBox="{x0:.0f} {y0:.0f} {x1 - x0:.0f} {y1 - y0:.0f}" class="map"><defs><clipPath id="jp"><path d="{JP["d"]}"/></clipPath></defs>'
-            f'<path d="{JP["d"]}" fill="#F4F8F7"/><g clip-path="url(#jp)">{fills}</g><path d="{JP["d"]}" fill="none" stroke="#7FB5AA" stroke-width="3"/>{labels}{pins}</svg>')
+    OFF = {"東京": (130, 60), "大阪": (50, 150), "札幌": (-170, 30), "博多": (40, -110), "名古屋": (70, 110), "高松": (-120, 110), "伊勢崎": (-170, -60), "滋賀": (-80, -90), "新潟": (-160, -50)}
+    mk = [(lo, la, f"{n}「{h}」", c, OFF[n], "l", False) for n, lo, la, _, _, c, h in SHOPS]
+    mk += [(lo, la, n, "#9AA8A4" if b < TODAY else "#2FA05A", OFF[n], "s", True) for n, lo, la, _, a, b, _ in POPS]
+    return japan_svg(mk)
 
 
 def html():
@@ -102,10 +86,10 @@ header .ml {{ flex: none; background: #fff; border-radius: 8px; width: 58px; hei
 header h1 {{ flex: 1; font-size: 25px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 12.5px; font-weight: 700; color: #DDF0EC; }}
 {LOGO_CSS}
 .box {{ background: #fff; border-radius: 10px; padding: 9px 11px; margin-top: 7px; }}
-h2 {{ font-size: 19px; font-weight: 900; line-height: 1.3; margin-bottom: 5px; }} h2 em {{ font-style: normal; color: #E75620; }} h2 small {{ font-size: 12px; color: #5E6B69; font-weight: 800; margin-left: 6px; }}
-.lead {{ font-size: 13px; font-weight: 700; line-height: 1.6; color: #33403D; }} .lead b {{ color: #E75620; }}
+h2 {{ font-size: 17px; font-weight: 900; line-height: 1.3; margin-bottom: 5px; }} h2 em {{ font-style: normal; color: #E75620; }} h2 small {{ font-size: 12px; color: #5E6B69; font-weight: 800; margin-left: 6px; }}
+.lead {{ font-size: 12px; font-weight: 700; line-height: 1.6; color: #33403D; }} .lead b {{ color: #E75620; }}
 /* 麻雀牌キーホルダー */
-.kh {{ display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 10px; align-items: start; }}
+.kh {{ display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 10px; align-items: start; }}
 .kh img {{ width: 100%; display: block; border-radius: 8px; }}
 .kh h3 {{ font-size: 13.5px; font-weight: 900; margin: 4px 0 3px; color: #177083; }}
 .tls {{ display: flex; flex-wrap: wrap; gap: 4px; }}
@@ -113,20 +97,20 @@ h2 {{ font-size: 19px; font-weight: 900; line-height: 1.3; margin-bottom: 5px; }
 .tl b {{ font-size: 20px; font-weight: 900; line-height: 1.1; }} .tl small {{ font-size: 9px; font-weight: 800; color: #6B7A77; }}
 .tl.c b {{ font-size: 15px; color: #C92F42; }} .tl.c:first-child b, .tl.c:nth-child(2) b {{ color: #177083; }}
 .tl.l {{ border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, #fff); }} .tl.l b {{ color: var(--c); }} .tl.l i {{ font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; background: var(--c); border-radius: 6px; padding: 0 5px; margin-top: 2px; white-space: nowrap; }}
-.spec {{ display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; font-size: 12px; font-weight: 700; margin-top: 6px; }} .spec b {{ color: #177083; white-space: nowrap; }}
+.spec {{ display: grid; grid-template-columns: auto 1fr; gap: 0 8px; font-size: 11px; font-weight: 700; margin-top: 6px; }} .spec b {{ color: #177083; white-space: nowrap; }}
 .big {{ font-size: 30px; font-weight: 900; color: #E75620; line-height: 1; }} .big small {{ font-size: 13px; color: #33403D; }}
 /* グッズ */
-.gds {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }} .gds.s4 {{ grid-template-columns: repeat(4, 1fr); }}
-.gd {{ border: 1.5px solid #E3ECEA; border-radius: 9px; padding: 5px; }} .gd .gi {{ display: flex; align-items: center; justify-content: center; height: 150px; overflow: hidden; }} .gd img {{ max-width: 100%; max-height: 150px; display: block; }}
-.gd.sm .gi {{ height: 104px; }} .gd.sm img {{ max-height: 104px; }}
-.gd b {{ display: block; font-size: 13px; font-weight: 900; margin-top: 3px; line-height: 1.3; }} .gd.sm b {{ font-size: 11.5px; }}
-.gd p {{ font-size: 11px; font-weight: 700; color: #4F5C5A; line-height: 1.45; }} .gd.sm p {{ font-size: 10px; }} .gd u {{ text-decoration: none; font-size: 15px; font-weight: 900; color: #E75620; margin-right: 5px; }} .gd.sm u {{ font-size: 13px; }}
+.gds {{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }} .gds.s4 {{ grid-template-columns: repeat(8, 1fr); gap: 4px; }}
+.gd {{ border: 1.5px solid #E3ECEA; border-radius: 9px; padding: 5px; }} .gd .gi {{ display: flex; align-items: center; justify-content: center; height: 92px; overflow: hidden; }} .gd img {{ max-width: 100%; max-height: 92px; display: block; }}
+.gd.sm .gi {{ height: 70px; }} .gd.sm img {{ max-height: 70px; }}
+.gd {{ padding: 4px; }} .gd b {{ display: block; font-size: 11px; font-weight: 900; margin-top: 2px; line-height: 1.25; }} .gd.sm b {{ font-size: 9.5px; }}
+.gd p {{ font-size: 9.5px; font-weight: 700; color: #4F5C5A; line-height: 1.35; }} .gd.sm p {{ font-size: 8.5px; }} .gd u {{ display: block; text-decoration: none; font-size: 13px; font-weight: 900; color: #E75620; }} .gd.sm u {{ font-size: 11.5px; }}
 .two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }}
 .wide img {{ width: 100%; display: block; border-radius: 8px; }}
-.as {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }} .as img {{ width: 100%; display: block; border-radius: 6px; border: 1px solid #E3ECEA; }}
-.note2 {{ font-size: 11.5px; font-weight: 700; line-height: 1.55; color: #33403D; margin-top: 4px; }} .note2 b {{ color: #E75620; }}
+.as {{ display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }} .as img {{ height: 78px; object-fit: cover; background: #fff; }} .as img {{ width: 100%; display: block; border-radius: 6px; border: 1px solid #E3ECEA; }}
+.note2 {{ font-size: 10.5px; font-weight: 700; line-height: 1.55; color: #33403D; margin-top: 4px; }} .note2 b {{ color: #E75620; }}
 /* 地図と店舗 */
-.mp {{ display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 8px; align-items: start; }} .map {{ width: 100%; display: block; }}
+.mp {{ display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 8px; align-items: start; }} .map {{ width: 100%; display: block; }}
 .sp {{ display: grid; grid-template-columns: 44px minmax(0, 1fr) 40px; gap: 5px; align-items: center; padding: 4px 0; border-top: 1px solid #E3ECEA; }} .sp:first-of-type {{ border-top: 0; }}
 .sp b {{ font-size: 14px; font-weight: 900; color: #fff; border-radius: 12px; text-align: center; padding: 1px 0; }} .sp p {{ font-size: 11.5px; font-weight: 800; line-height: 1.35; }} .sp small {{ display: block; font-size: 10.5px; color: #5E6B69; }} .sp em {{ font-style: normal; font-size: 15px; font-weight: 900; }}
 .pp {{ display: grid; grid-template-columns: 50px 50px minmax(0, 1fr); gap: 0 5px; align-items: center; padding: 3px 0; border-top: 1px dashed #E3ECEA; }} .pp em {{ font-style: normal; font-size: 10px; font-weight: 900; color: #fff; border-radius: 8px; text-align: center; }}
@@ -138,6 +122,11 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 </style></head><body>
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>Mリーグ オフィシャルショップ完全ガイド<small>麻雀牌キーホルダーの限定牌・キッチン雑貨・アクスタ・全国の店舗（12月9日時点）</small></h1>{logo_html()}</header>
 
+<div class="box"><h2>全国のショップ<small>常設4店＋全国を回るPOP UP STORE</small></h2><div class="mp">
+  {jmap()}
+  <div><p class="sub">常設のオフィシャルショップ（限定の牌）</p>{shops}<p class="sub">POP UP STORE（2026-27）</p>{pops}
+  <div class="can" style="grid-template-columns:1fr 1fr"><div><b>買うともらえる</b><p>5,000円以上で先着「麻雀牌ぷっくりシールセット」（非売品）</p></div><div><b>選手に会える</b><p>サイン本の受け渡し・2ショット撮影会を不定期に開催</p></div></div></div>
+</div></div>
 <div class="box"><h2>本物の牌でできた<em>麻雀牌キーホルダー</em>、店ごとに<em>限定の牌</em>がある<small>各880円</small></h2>
 <div class="kh"><img src="{img('keyholder_lineup.jpg')}">
 <div>
@@ -168,11 +157,6 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 
 <div class="box"><h2>ほかにも、麻雀好きにささる定番</h2><div class="gds s4">{more}</div></div>
 
-<div class="box"><h2>全国のショップ<small>常設4店＋全国を回るPOP UP STORE</small></h2><div class="mp">
-  {jmap()}
-  <div><p class="sub">常設のオフィシャルショップ（限定の牌）</p>{shops}<p class="sub">POP UP STORE（2026-27）</p>{pops}
-  <div class="can" style="grid-template-columns:1fr 1fr"><div><b>買うともらえる</b><p>5,000円以上で先着「麻雀牌ぷっくりシールセット」（非売品）</p></div><div><b>選手に会える</b><p>サイン本の受け渡し・2ショット撮影会を不定期に開催</p></div></div></div>
-</div></div>
 <p class="src">商品名・値段・説明・写真は丸善ジュンク堂ネットストア（オフィシャルショップの公式EC）の商品ページ（2026年12月9日に確認）。キーホルダーの限定の牌は公式の告知画像。店舗・期間・ユニフォームは Mリーグ公式サイトのお知らせ。売り切れ・終売の場合あり。店頭の品ぞろえは店ごとにちがう。Mリーグ公式のオンラインショップは2026年10月の不正アクセスで停止中（丸善ジュンク堂のネットストアは別）</p>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>Mリーグ公式・オフィシャルショップの情報をもとに作成</span></footer>
 <script>document.fonts.ready.then(() => {{ Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => i.onload = i.onerror = r))).then(() => document.body.dataset.fit = 1); }});</script>

@@ -11,6 +11,7 @@ import io, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
+from japan_map import japan_svg  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-events")
@@ -51,24 +52,12 @@ def pos(lo, la): return ((lo - JP["L0"]) / (JP["L1"] - JP["L0"]) * JP["W"], (JP[
 
 def html():
     done = lambda e: e[3] < TODAY
-    # 地図: 札は1つずつ置き場所を決める（近い会場で重ならないように）。(dx, dy)＝点から札のまん中までのずれ
-    OFF = {"北海道": (-150, 10), "宮城": (120, 0), "石川": (-20, -70), "愛知": (40, 75), "滋賀": (-40, -70), "福岡": (30, -80), "広島": (-40, 95), "愛媛": (110, 75)}
-    pins, labels = "", ""
-    def tag(x, y, t, c, w=150):
-        return (f'<rect x="{x - w / 2:.0f}" y="{y - 27:.0f}" width="{w}" height="54" rx="27" fill="{c}" stroke="#fff" stroke-width="5"/>'
-                f'<text x="{x:.0f}" y="{y + 12:.0f}" text-anchor="middle" font-size="33" font-weight="900" fill="#fff">{t}</text>')
-    for e in EV:
-        if e[6] == "東京": continue
-        x, y = pos(e[7], e[8]); c = "#9AA8A4" if done(e) else "#E75620"; dx, dy = OFF[e[6]]
-        labels += f'<line x1="{x:.0f}" y1="{y:.0f}" x2="{x + dx:.0f}" y2="{y + dy:.0f}" stroke="{c}" stroke-width="4"/>' + tag(x + dx, y + dy, f"{e[0]} {e[6]}", c)
-        pins += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="11" fill="{c}" stroke="#fff" stroke-width="4"/>'
-    tx, ty = pos(139.70, 35.69)
-    for k, e in enumerate([e for e in EV if e[6] == "東京"]):
-        c = "#9AA8A4" if done(e) else "#E75620"; lx, ly = tx + 150, ty - 10 + k * 64
-        labels += f'<line x1="{tx:.0f}" y1="{ty:.0f}" x2="{lx - 75:.0f}" y2="{ly:.0f}" stroke="{c}" stroke-width="3"/>' + tag(lx, ly, f"{e[0]} 東京", c)
-    pins += f'<circle cx="{tx:.0f}" cy="{ty:.0f}" r="12" fill="#E75620" stroke="#fff" stroke-width="4"/>'
-    x0, y0 = pos(128.6, 44.6); x1, y1 = pos(146.0, 30.9)      # 沖縄は会場がないので入れない
-    svg = (f'<svg viewBox="{x0:.0f} {y0:.0f} {x1 - x0:.0f} {y1 - y0:.0f}" class="map"><path d="{JP["d"]}" fill="#fff" stroke="#9FC3BD" stroke-width="3"/>{labels}{pins}</svg>')
+    # 地図: ショップの1枚と同じ部品（北海道の北端から九州まで・地方ごとに色）。札は1つずつ置き場所を決める
+    OFF = {"北海道": (-180, 20), "宮城": (150, 0), "石川": (-40, -90), "愛知": (40, 120), "滋賀": (-90, -110), "福岡": (40, -110), "広島": (-60, 120), "愛媛": (110, 90)}
+    mk = [(e[7], e[8], f"{e[0]} {e[6]}", "#9AA8A4" if done(e) else "#E75620", OFF[e[6]], "m", False) for e in EV if e[6] != "東京"]
+    tk = [e for e in EV if e[6] == "東京"]
+    mk += [(139.70, 35.69, f"{e[0]} 東京", "#9AA8A4" if done(e) else "#E75620", (170, -40 + k * 66), "m", False) for k, e in enumerate(tk)]
+    svg = japan_svg(mk)
 
     def card(e):
         n, k, name, _, d, venue, pref, _, _, body = e
@@ -88,7 +77,7 @@ header {{ display: flex; align-items: center; background: #177083; color: #fff; 
 header .ml {{ flex: none; background: #fff; border-radius: 8px; width: 62px; height: 52px; display: flex; align-items: center; justify-content: center; margin-right: 12px; }} header .ml img {{ max-height: 44px; max-width: 54px; display: block; }}
 header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 13px; font-weight: 700; color: #DDF0EC; }}
 {LOGO_CSS}
-.top2 {{ display: grid; grid-template-columns: 470px minmax(0, 1fr); gap: 12px; margin-top: 10px; }}
+.top2 {{ display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 12px; margin-top: 10px; }}
 .map {{ width: 100%; display: block; }}
 .side {{ display: flex; flex-direction: column; gap: 8px; }}
 .box {{ background: #fff; border-radius: 12px; padding: 10px 13px; }} .box h3 {{ font-size: 16px; font-weight: 900; color: #177083; margin-bottom: 4px; }}
