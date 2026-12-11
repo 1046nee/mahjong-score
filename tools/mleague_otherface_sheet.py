@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
 from bust import img_tag  # noqa: E402
+from catchy import CSS as CY, FONT_LINK, ICON  # noqa: E402
+SICON = ["briefcase", "mic", "shop", "monitor", "book"]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-otherface")
@@ -70,21 +72,23 @@ def html():
     sec = []
     for h, col, ps in SECT:
         rows = "".join(f'<div class="p" style="--c:{team_col(n)};--f:{fgc(n)}">{img_tag(n)}<div><b>{big}</b><span>{n}</span><small>{sub}</small></div></div>' for n, big, sub in ps)
-        sec.append(f'<div class="sc" style="--s:{col}"><h2>{h}<small>{len(ps)}人</small></h2><div class="ps">{rows}</div></div>')
+        k = len(sec)
+        sec.append(f'<div class="sc cy" style="--s:{col};--c:{col}"><span class="wm">{ICON[SICON[k]]}</span><h2><span class="hi">{ICON[SICON[k]]}</span>{h}<small>{len(ps)}人</small></h2><div class="ps">{rows}</div></div>')
     body = sec[0] + sec[1] + f'<div class="two">{sec[2]}{sec[3]}</div>' + sec[4]
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet"><style>
+{FONT_LINK}<style>
+{CY}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{ width: 794px; }} html {{ overflow: hidden; }}
 body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #E6F1EC; padding: 12px 14px 28px; position: relative; font-feature-settings: "palt"; }}
 header {{ display: flex; align-items: center; background: #177083; color: #fff; border-radius: 8px; padding: 9px 12px; }}
 header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 12px; font-weight: 700; color: #DDF0EC; }}
 {LOGO_CSS}
-.sc {{ background: #fff; border-radius: 10px; margin-top: 7px; border: 3px solid var(--s); overflow: hidden; }} .sc .ps {{ padding: 6px 7px 7px; }}
-h2 {{ font-size: 15px; font-weight: 900; color: #fff; background: var(--s); padding: 3px 9px 4px; }} h2 small {{ font-size: 11px; color: #fff; opacity: .85; margin-left: 6px; }}
+.sc {{ margin-top: 8px; border-color: var(--s); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--s) 13%, #fff) 0 8px, color-mix(in srgb, var(--s) 6%, #fff) 8px 16px); }} .sc .ps {{ position: relative; padding: 6px 7px 7px; }} .sc .wm {{ color: var(--s); width: 130px; height: 130px; }}
+h2 {{ position: relative; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; color: #fff; background: var(--s); padding: 3px 9px 4px; }} h2 .hi {{ width: 17px; height: 17px; }} h2 .hi svg {{ width: 17px; height: 17px; display: block; }} h2 small {{ font-size: 11px; color: #fff; opacity: .85; margin-left: 6px; }}
 .ps {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }}
-.p {{ display: flex; gap: 6px; align-items: flex-start; background: #F6F9F8; border-radius: 8px; padding: 5px 6px; }} .p > div {{ min-width: 0; }}
-.p .bu {{ flex: none; width: 44px; height: 44px; border-radius: 8px; background: color-mix(in srgb, var(--c) 25%, #fff); border: 2px solid var(--c); object-fit: contain; object-position: bottom; }}
+.p {{ display: flex; gap: 6px; align-items: flex-start; background: #fff; border-radius: 9px; padding: 5px 6px; box-shadow: 0 1px 2px rgba(0,0,0,.10); }} .p > div {{ min-width: 0; }}
+.p .bu {{ flex: none; width: 46px; height: 46px; border-radius: 9px; background: radial-gradient(circle at 50% 35%, #fff 0, color-mix(in srgb, var(--c) 30%, #fff) 75%); border: 2px solid var(--c); object-fit: contain; object-position: bottom; }}
 .p b {{ display: block; font-size: 13px; font-weight: 900; line-height: 1.3; }} .p span {{ display: inline-block; font-size: 10px; font-weight: 900; color: var(--f); background: var(--c); border-radius: 4px; padding: 0 5px; margin-top: 1px; }}
 .p small {{ display: block; font-size: 9.5px; font-weight: 700; color: #4F5C5A; line-height: 1.4; margin-top: 1px; }}
 .two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }} .two .ps {{ grid-template-columns: 1fr; }}
