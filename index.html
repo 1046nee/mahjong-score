@@ -5615,7 +5615,7 @@ async function signOutAccount() {
   appState.games = []; saveStorage(); idbClearGames();
   gameTags = {}; saveTags();
   myCircles = {}; circleSeen = {}; saveCircleSeen();
-  try { [CIRCLE_HIDDEN_KEY, CIRCLE_ORDER_KEY, CIRCLE_PREFS_SYNCED, MY_NAME_KEY, MY_AV_KEY].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { [CIRCLE_HIDDEN_KEY, CIRCLE_ORDER_KEY, CIRCLE_PREFS_SYNCED, MY_NAME_KEY, MY_AV_KEY, MY_AV_PENDING].forEach(k => localStorage.removeItem(k)); } catch (e) {}
   myAv = null; // 名前とアイコンもアカウントに残っている（次にログインすれば戻る）
   currentUser = null;
   renderHeaderAccount(); renderRecentGames();
@@ -6922,8 +6922,9 @@ async function showCircleRosterImage() {
   const rk = k => byKey[k] ? (byKey[k].rank || 500 + st.list.indexOf(byKey[k].p)) : 999;
   const items = Object.entries(roster).sort((a, b) => (rk(a[0]) - rk(b[0])) || (a[1].name || '').localeCompare(b[1].name || '', 'ja')).map(([mid, r]) => {
     const e = byKey[mid];
-    return { nm: r.name, av: avColor(mid), ok: !!r.uid, me: mid === myMid, rank: e ? e.rank : null, n: e ? e.p.n : 0, avg: e ? e.p.rankSum / e.p.n : null, score: e ? e.p.score : null };
+    return { nm: r.name, av: avColor(mid), ill: rosterAv(mid), ok: !!r.uid, me: mid === myMid, rank: e ? e.rank : null, n: e ? e.p.n : 0, avg: e ? e.p.rankSum / e.p.n : null, score: e ? e.p.score : null };
   });
+  await avImgsReady(items.map(it => it.ill));
   const canvas = cardsCanvas({ title: circleData.name || '仲間ページ', sub: `${circleFilterText()} ・ ${fmtDate(new Date().toISOString())} 時点`, right: circleMode === '3' ? '三麻' : '四麻',
     label: `名簿（${items.length}人・順位は${RANK_MIN}試合以上の人だけ）`, sanma: circleMode === '3', cols: 2, cardH: 70, items, draw: drawRosterCard });
   if (canvas === IMG_TOO_LARGE) { showToast('人数が多すぎて1枚の画像に収まりません'); return; }
@@ -6960,9 +6961,35 @@ function imgRun(ctx, x, y, parts) {
   parts.forEach(([t, fs, bold, col]) => { ctx.font = imgFont(fs, bold); ctx.fillStyle = col; ctx.fillText(t, x, y); x += ctx.measureText(t).width; });
   return x;
 }
-function imgAvatar(ctx, cx, cy, r, color, nm, fs) {
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+// a＝本人が決めたアイコン {k,c}（無ければ頭文字）。絵は画面の .av-ill と同じ大きさ（丸の直径の72%の正方形に収める。横長の絵は84%）
+function imgAvatar(ctx, cx, cy, r, color, nm, fs, a) {
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = validAv(a) ? a.c : color; ctx.fill();
+  const im = validAv(a) && a.k !== 'ini' ? avImgs[a.k] : null;
+  if (im && im.img) {
+    const box = r * 2 * (AV_WIDE[a.k] ? 0.84 : 0.72), k = Math.min(box / im.w, box / im.h), w = im.w * k, h = im.h * k;
+    ctx.drawImage(im.img, cx - w / 2, cy - h / 2, w, h);
+    return;
+  }
   ctx.fillStyle = '#ffffff'; ctx.font = imgFont(fs, true); ctx.textAlign = 'center'; ctx.fillText(avInitial(nm), cx, cy + 1); ctx.textAlign = 'left';
+}
+// 画像（Canvas）に描くアイコンの絵を先に読む。SVG には幅と高さが無い（viewBox だけ）ので、viewBox から大きさを入れてから読む
+const avImgs = {}; // k → { img, w, h } ／ 読めなかったら { fail: 1 }
+function avImgLoad(k) {
+  if (avImgs[k]) return avImgs[k].p || Promise.resolve(avImgs[k]);
+  const p = fetch(`/assets/tiles/${k}.svg`).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise(res => {
+    const vb = ((t.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 60 60').split(/[\s,]+/).map(Number), w = vb[2] || 60, h = vb[3] || 60;
+    const svg = t.replace(/<svg\b([^>]*)>/, (m0, at) => `<svg${at.replace(/\s(width|height)="[^"]*"/g, '')} width="${w * 4}" height="${h * 4}">`);
+    const img = new Image();
+    img.onload = () => res({ img, w, h }); img.onerror = () => res({ fail: 1 });
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  })).catch(() => ({ fail: 1 })).then(v => (avImgs[k] = v));
+  avImgs[k] = { p };
+  return p;
+}
+// 画像を作る前に呼ぶ（2秒で打ち切り。読めなかった絵は頭文字で描く）
+function avImgsReady(list) {
+  const ks = [...new Set(list.filter(a => validAv(a) && a.k !== 'ini').map(a => a.k))];
+  return Promise.race([Promise.all(ks.map(avImgLoad)), new Promise(r => setTimeout(r, 2000))]);
 }
 // 対戦成績のカード（画面の .hg-card と同じ並び: 顔と名前／n勝 n敗／勝率の棒／勝率／試合数・差／着順）
 const H2H_CARD_COL = { pos: ['#F7F8FD', '#9FA8DA'], neg: ['#FEF8F8', '#EF9A9A'], even: ['#F8FAF9', '#AEBBB8'], '': ['#FFFFFF', '#E3E9E7'] };
@@ -6971,7 +6998,7 @@ function drawH2HCard(ctx, x, y, w, h, it) {
   const [bg, bd] = H2H_CARD_COL[cls];
   imgRoundRect(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, 12); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = bd; ctx.stroke();
   const L = x + 10, R = x + w - 10, fit = (t, ww) => imgWrap(ctx, t, ww, 1)[0] || '';
-  imgAvatar(ctx, L + 13, y + 22, 13, it.av, it.nm, 12);
+  imgAvatar(ctx, L + 13, y + 22, 13, it.av, it.nm, 12, it.ill);
   ctx.font = imgFont(13, true); ctx.fillStyle = '#1F2A28'; ctx.fillText(fit(it.nm, R - L - 32), L + 32, y + 22);
   let xx = imgRun(ctx, L, y + 52, [[String(e.w), 22, true, '#1A237E'], ['勝', 11, true, '#5F6E6B']]);
   imgRun(ctx, xx + 6, y + 52, [[String(e.l), 22, true, '#C62828'], ['敗', 11, true, '#5F6E6B']]);
@@ -6987,10 +7014,10 @@ function drawH2HCard(ctx, x, y, w, h, it) {
   const bw = ctx.measureText(`/${(e.rankB / e.n).toFixed(2)}`).width; ctx.font = imgFont(10.5, true); ctx.fillStyle = '#1F2A28'; ctx.fillText((e.rankA / e.n).toFixed(2), R - bw, y + 124); ctx.textAlign = 'left';
 }
 // 対戦成績の画像（上に合計の箱、下に相手ごとのカード3列）
-function h2hCardsCanvas(title, sub, who, row, keys, nameOf, avOf, sanma) {
+function h2hCardsCanvas(title, sub, who, row, keys, nameOf, avOf, sanma, illOf) {
   const tot = keys.reduce((a, k) => { const e = row[k]; a.w += e.w; a.l += e.l; a.d += e.d || 0; return a; }, { w: 0, l: 0, d: 0 });
   const tp = tot.w + tot.l ? Math.round(tot.w / (tot.w + tot.l) * 100) : null;
-  return cardsCanvas({ title, sub, right: `${who}の対戦成績`, label: `${who}から見た直接対決`, sanma, cols: 3, cardH: 136, items: keys.map(k => ({ e: row[k], nm: nameOf(k), av: avOf(k) })), draw: drawH2HCard,
+  return cardsCanvas({ title, sub, right: `${who}の対戦成績`, label: `${who}から見た直接対決`, sanma, cols: 3, cardH: 136, items: keys.map(k => ({ e: row[k], nm: nameOf(k), av: avOf(k), ill: illOf ? illOf(k) : null })), draw: drawH2HCard,
     headH: 66, head: (ctx, x, y, w) => {
       imgRoundRect(ctx, x, y, w, 54, 12); ctx.fillStyle = '#F5F8F7'; ctx.fill();
       imgRun(ctx, x + 12, y + 17, [[who, 12, true, '#1F2A28'], [' の直接対決の合計', 12, false, '#4F5C5A']]);
@@ -7003,7 +7030,7 @@ function drawRosterCard(ctx, x, y, w, h, it, th) {
   imgRoundRect(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, 12); ctx.fillStyle = it.me ? th.bg : '#F4F7F6'; ctx.fill();
   if (it.me) { ctx.lineWidth = 1.5; ctx.strokeStyle = th.tint; ctx.stroke(); }
   const cx = x + 9 + 16, cy = y + h / 2;
-  imgAvatar(ctx, cx, cy, 16, it.av, it.nm, 14);
+  imgAvatar(ctx, cx, cy, 16, it.av, it.nm, 14, it.ill);
   if (it.ok) { // 確認済みの印（右下の白い丸にチェック）
     const bx = cx + 12, by = cy + 13;
     ctx.beginPath(); ctx.arc(bx, by, 8.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
@@ -7026,7 +7053,8 @@ async function showCircleH2HImage() {
   const st = circleStatsP(circleMode), row = st.acc[circleFocus] || {}, keys = h2hSortKeys(row, h2hSortedKeys(row));
   if (!keys.length) { showToast('まだ同じ試合に出た相手がいません'); return; }
   const nm = rosterName(circleFocus);
-  const canvas = h2hCardsCanvas(circleData.name || '仲間ページ', `${circleFilterText()} ・ ${fmtDate(new Date().toISOString())} 時点`, nm, row, keys, rosterName, avColor, circleMode === '3');
+  await avImgsReady(keys.map(rosterAv));
+  const canvas = h2hCardsCanvas(circleData.name || '仲間ページ', `${circleFilterText()} ・ ${fmtDate(new Date().toISOString())} 時点`, nm, row, keys, rosterName, avColor, circleMode === '3', rosterAv);
   if (canvas === IMG_TOO_LARGE) { showToast('相手が多すぎて1枚の画像に収まりません'); return; }
   if (!canvas) return;
   track('image_preview', { kind: 'circle_h2h' });
@@ -7114,8 +7142,7 @@ function circleRankCanvas(st) {
     const mv = rankMoveOf(ex, p.key, r.rank);
     if (mv) { ctx.fillStyle = { up: '#1E9E5A', dn: '#C92F42', st: '#B4C0BD', nw: theme }[mv.c]; ctx.font = imgFont(11, true); ctx.fillText(mv.t, xMv, cy); }
     ctx.textAlign = 'left';
-    ctx.beginPath(); ctx.arc(xAv, cy, 13, 0, Math.PI * 2); ctx.fillStyle = avColor(p.key); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = imgFont(14, true); ctx.textAlign = 'center'; ctx.fillText(avInitial(nm), xAv, cy + 1); ctx.textAlign = 'left';
+    imgAvatar(ctx, xAv, cy, 13, avColor(p.key), nm, 14, rosterAv(p.key));
     // 右: 指標の値＋今月の札
     const mo = rankMonthOf(ex, p.key, m, p);
     ctx.textAlign = 'right'; ctx.fillStyle = colOf(v); ctx.font = imgFont(17, true);
@@ -7144,6 +7171,7 @@ async function showCircleRankImage() {
   if (!circleData) return;
   const st = circleStatsP(circleMode);
   if (!st.list.length) { showToast('まだ通算がありません'); return; }
+  await avImgsReady(st.list.map(p => rosterAv(p.key)));
   const canvas = circleRankCanvas(st);
   if (canvas === IMG_TOO_LARGE) { showToast('人数が多すぎて1枚の画像に収まりません'); return; }
   if (!canvas) return;
@@ -13804,7 +13832,8 @@ async function showH2HImage(g) {
   const row = (h2hAdd({}, g, m => (m < names.length ? m : null))[f]) || {}, keys = h2hSortKeys(row, h2hSortedKeys(row));
   if (!keys.length) { showToast('まだ同じ試合に出た相手がいません'); return; }
   // 仲間ページ・マイページの対戦成績の画像と同じ形（画面と同じ相手ごとのカード）
-  const canvas = h2hCardsCanvas(g.name || '', fmtDate(g.createdAt || new Date().toISOString()), names[f], row, keys, k => names[k], k => seatAvColor(g, k), g.settings.numPlayers === 3);
+  await avImgsReady(keys.map(k => seatAv(g, k)));
+  const canvas = h2hCardsCanvas(g.name || '', fmtDate(g.createdAt || new Date().toISOString()), names[f], row, keys, k => names[k], k => seatAvColor(g, k), g.settings.numPlayers === 3, k => seatAv(g, k));
   if (canvas === IMG_TOO_LARGE) { showToast('相手が多すぎて1枚の画像に収まりません'); return; }
   if (!canvas) return;
   track('image_preview', { kind: 'h2h' });
@@ -15523,13 +15552,32 @@ function avFaceHtml(a, name, size) {
   return `<span class="uav" style="--s:${size}px;background:${a.c}" aria-hidden="true">${a.k === 'ini' ? esc(avInitial(name)) : avIllHtml(a.k)}</span>`;
 }
 function myAvatarHtml(size) { return avFaceHtml(myAv, myLabel(), size); }
+// 自分のアイコンは「ほかの人に見えている形（avatars/{uid}）」と同じにする（2026-12-11 ユーザーの指摘: マイページと人から見た形が違った）。
+// この端末で変えてアカウントに届いていなければ MY_AV_PENDING を立て、ログインのたびに送り直す。届いていれば、アカウントの形が正
+const MY_AV_PENDING = 'mahjong-my-avatar-pending';
+function myAvPending() { try { return localStorage.getItem(MY_AV_PENDING) === '1'; } catch (e) { return false; } }
+function setMyAvPending(on) { try { if (on) localStorage.setItem(MY_AV_PENDING, '1'); else localStorage.removeItem(MY_AV_PENDING); } catch (e) {} }
+async function pushMyAvatar() {
+  const ref = db.ref(`avatars/${myUid()}`);
+  if (validAv(myAv)) await ref.set({ k: myAv.k, c: myAv.c }); else await ref.remove();
+  const v = (await ref.once('value')).val(); // 書けたかを読み直して確かめる
+  if (JSON.stringify(validAv(v) ? { k: v.k, c: v.c } : null) !== JSON.stringify(validAv(myAv) ? { k: myAv.k, c: myAv.c } : null)) throw new Error('avatar not saved');
+  avatarCache[myUid()] = validAv(myAv) ? { k: myAv.k, c: myAv.c } : null;
+  setMyAvPending(false);
+}
 async function loadMyAvatar() {
   if (!currentUser) return;
-  try {
-    const v = (await db.ref(`avatars/${myUid()}`).once('value')).val();
-    if (validAv(v)) { myAv = { k: v.k, c: v.c }; try { localStorage.setItem(MY_AV_KEY, JSON.stringify(myAv)); } catch (e) {} rerenderMyAvatar(); }
-    else if (validAv(myAv)) db.ref(`avatars/${myUid()}`).set({ k: myAv.k, c: myAv.c }).catch(() => {}); // この端末の控えをアカウントに上げる
-  } catch (e) { /* ルールを貼る前は読めない。この端末の控えで表示する */ }
+  if (myAvPending()) { try { await pushMyAvatar(); } catch (e) { /* 次のログインでまた送る */ } }
+  watchAvatar(myUid()); // アカウントの形を見続ける（ほかの端末で変えても、この端末に出る）
+}
+// アカウントのアイコンが変わったとき（自分の分）: 送り直し待ちでなければ、アカウントの形に合わせる
+function onMyAvatarServer(a) {
+  if (myAvPending()) return;
+  if (!a && validAv(myAv)) { pushMyAvatar().catch(() => setMyAvPending(true)); return; } // この端末の控えをアカウントに上げる
+  if (JSON.stringify(a) === JSON.stringify(validAv(myAv) ? { k: myAv.k, c: myAv.c } : null)) return;
+  myAv = a;
+  try { if (a) localStorage.setItem(MY_AV_KEY, JSON.stringify(a)); else localStorage.removeItem(MY_AV_KEY); } catch (e) {}
+  rerenderMyAvatar();
 }
 function rerenderMyAvatar() {
   renderHeaderAccount();
@@ -15601,24 +15649,30 @@ async function saveMyAvatar() {
   try { if (nameNew) localStorage.setItem(MY_NAME_KEY, nameNew); else localStorage.removeItem(MY_NAME_KEY); } catch (e) {}
   rerenderMyAvatar();
   let ok = true;
+  if (avChanged) setMyAvPending(true); // 届いたら消す。届かなければ次のログインで送り直す
   if (currentUser) {
-    try {
-      if (avChanged) { const ref = db.ref(`avatars/${myUid()}`); if (myAv) await ref.set({ k: myAv.k, c: myAv.c }); else await ref.remove(); avatarCache[myUid()] = myAv; }
-      if (nameChanged) await db.ref(`users/${myUid()}/myName`).set(nameNew || null);
-    } catch (e) { ok = false; }
+    if (avChanged) { try { await pushMyAvatar(); } catch (e) { ok = false; } }
+    if (nameChanged) { try { await db.ref(`users/${myUid()}/myName`).set(nameNew || null); } catch (e) { ok = false; } }
   }
-  showToast(ok ? (avChanged && nameChanged ? 'アイコンと名前を変えました' : avChanged ? 'アイコンを変えました' : '名前を変えました') : 'この端末では変えました（ほかの端末・仲間ページへの反映はルールの貼り替えのあと）', ok ? 2500 : 5000);
+  showToast(ok ? (avChanged && nameChanged ? 'アイコンと名前を変えました' : avChanged ? 'アイコンを変えました' : '名前を変えました') : 'この端末では変えました（ほかの人への反映は、通信できるときに送り直します）', ok ? 2500 : 5000);
   if (avChanged) track('avatar_set', { k: myAv ? myAv.k : 'none' });
   if (nameChanged) track('my_name_set', { custom: !!nameNew });
 }
 // 仲間ページ: 名簿の本人確認済みの人（roster/$mid/uid）のアイコンを読む（1人1回）。読めたら描き直す
 const avatarAsked = new Set();
-function loadRosterAvatars() {
-  const uids = [...new Set(Object.values(rosterOf()).map(r => r && r.uid).filter(Boolean))].filter(u => !avatarAsked.has(u));
-  if (!uids.length) return;
-  uids.forEach(u => avatarAsked.add(u));
-  Promise.all(uids.map(u => db.ref(`avatars/${u}`).once('value').then(s => { const v = s.val(); avatarCache[u] = validAv(v) ? { k: v.k, c: v.c } : null; return validAv(v); }).catch(() => false)))
-    .then(got => { if (got.some(Boolean) && document.getElementById('view-circle').classList.contains('active')) renderCircle(); });
+function loadRosterAvatars() { Object.values(rosterOf()).forEach(r => r && r.uid && watchAvatar(r.uid)); }
+// 人のアイコン（avatars/{uid}）を見続ける（1人1回つなぐ）。本人が変えたら、開いたままの画面もすぐ描き直す
+// （2026-12-11 までは1回読むだけで、開いたままの端末には古いアイコンが出続けた）
+function watchAvatar(uid) {
+  if (!uid || avatarAsked.has(uid)) return;
+  avatarAsked.add(uid);
+  db.ref(`avatars/${uid}`).on('value', x => {
+    const v = x.val(), a = validAv(v) ? { k: v.k, c: v.c } : null, prev = avatarCache[uid];
+    avatarCache[uid] = a;
+    if (a && a.k !== 'ini') avImgLoad(a.k); // 画像に描くときのために先に読む
+    if (uid === myUid()) { onMyAvatarServer(a); return; }
+    if (JSON.stringify(prev || null) !== JSON.stringify(a)) { clearTimeout(watchAvatar.t); watchAvatar.t = setTimeout(rerenderAvatars, 60); }
+  }, () => { if (!(uid in avatarCache)) avatarCache[uid] = null; });
 }
 // 名簿の人のアイコン: 本人確認済みで本人がアイコンを決めていれば、それ（色も絵も。作成者が決めた色より優先）
 function rosterAv(mid) { const r = rosterOf()[mid], a = r && r.uid ? (r.uid === myUid() && validAv(myAv) ? myAv : avatarCache[r.uid]) : null; return validAv(a) ? a : null; }
@@ -16296,16 +16350,7 @@ function uidAv(uid) {
   if (!avatarAsked.has(uid)) queueAvatarLoad(uid);
   return validAv(avatarCache[uid]) ? avatarCache[uid] : null;
 }
-let avQueue = new Set(), avQueueTimer = null;
-function queueAvatarLoad(uid) {
-  avatarAsked.add(uid); avQueue.add(uid);
-  clearTimeout(avQueueTimer);
-  avQueueTimer = setTimeout(() => {
-    const uids = [...avQueue]; avQueue = new Set();
-    Promise.all(uids.map(u => db.ref(`avatars/${u}`).once('value').then(x => { const v = x.val(); avatarCache[u] = validAv(v) ? { k: v.k, c: v.c } : null; return validAv(v); }).catch(() => false)))
-      .then(got => { if (got.some(Boolean)) rerenderAvatars(); });
-  }, 30);
-}
+function queueAvatarLoad(uid) { watchAvatar(uid); }
 // アイコンが読めたあとに、いま見ている画面を描き直す
 function rerenderAvatars() {
   try {
