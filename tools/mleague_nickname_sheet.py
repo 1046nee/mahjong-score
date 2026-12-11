@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
 from bust import img_tag  # noqa: E402
+from catchy import CSS as CY, FONT_LINK  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-nickname")
@@ -34,27 +35,28 @@ def html():
     for t, ps in sorted(MT.TEAMS, key=lambda x: MT.INFO[x[0]][2]):
         c1, c2 = MT.TCOL[t]; key = MT.INFO[t][0]
         fg = "#1F1F1F" if t == "TEAM RAIDEN / 雷電" else "#fff"
-        pl = "".join(f'<div class="pl">{img_tag(n)}<div><b{" class=lg2" if len(NICK[n][0]) > 8 else ""}>{NICK[n][0]}</b><span>{n}</span>{f"<small>{NICK[n][1]}</small>" if NICK[n][1] else ""}</div></div>' for n, _ in ps)
-        cards += f'<div class="tm" style="--t1:{c1};--t2:{c2};--f:{fg}"><div class="hd"><span class="lg">{MT.logo(key, t)}</span><span>{t}</span></div><div class="pls">{pl}</div></div>'
+        pl = "".join(f'<div class="pl tile">{img_tag(n, cls="bu bu3")}<div><b{" class=lg3" if len(NICK[n][0]) > 9 else (" class=lg2" if len(NICK[n][0]) > 6 else "")}><q>「</q>{NICK[n][0]}<q>」</q></b><span class="pill">{n}</span>{f"<small>{NICK[n][1]}</small>" if NICK[n][1] else ""}</div></div>' for n, _ in ps)
+        cards += f'<div class="tm cy" style="--c:{c1};--t2:{c2};--f:{fg}"><span class="wm">{MT.logo(key, t)}</span><div class="hd"><span class="lg">{MT.logo(key, t)}</span><span>{t}</span></div><div class="pls">{pl}</div></div>'
     words = "".join(f'<div><b>「{w}」</b><p>{x}</p></div>' for w, x in WORDS)
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet"><style>
+{FONT_LINK}<style>
+{CY}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{ width: 794px; }} html {{ overflow: hidden; }}
 body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #1F2A28; padding: 12px 14px 28px; position: relative; font-feature-settings: "palt"; }}
 header {{ display: flex; align-items: center; background: linear-gradient(90deg, #177083, #0F4C59); color: #fff; border-radius: 8px; padding: 9px 12px; }}
 header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 12px; font-weight: 700; color: #DDF0EC; }}
 {LOGO_CSS}
-.grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }}
-.tm {{ background: #fff; border-radius: 10px; overflow: hidden; border: 3px solid var(--t1); }}
-.hd {{ display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: var(--t1); font-size: 12px; font-weight: 900; color: var(--f); }}
+.grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }}
+.tm .hd {{ font-size: 12.5px; }} .tm .wm {{ width: 110px; height: 110px; right: -10px; bottom: -10px; opacity: .13; filter: grayscale(.2); }} .tm .wm img {{ object-fit: contain; }}
 .hd .lg {{ width: 24px; height: 24px; background: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; }} .hd .lg img {{ max-width: 22px; max-height: 22px; }} .hd .lg .ph {{ width: 20px; height: 20px; font-size: 8px; }}
-.pls {{ display: grid; grid-template-columns: 1fr 1fr; gap: 0; }}
-.pl {{ display: flex; gap: 6px; align-items: center; padding: 5px 7px 6px; border-top: 1px solid #EEF3F1; min-width: 0; }} .pl > div {{ min-width: 0; }}
-.pl .bu {{ flex: none; width: 48px; height: 48px; border-radius: 9px; background: color-mix(in srgb, var(--t1) 25%, #fff); border: 2px solid var(--t1); object-fit: contain; object-position: bottom; }} .pl:nth-child(odd) {{ border-right: 1px solid #EEF3F1; }}
-.pl b.lg2 {{ font-size: 11.5px !important; }} .pl b {{ display: block; font-size: 14px; font-weight: 900; line-height: 1.25; color: #1F2A28; }}
-.pl span {{ display: block; font-size: 10.5px; font-weight: 800; color: color-mix(in srgb, var(--t1) 60%, #33403D); margin-top: 1px; }}
-.pl small {{ display: block; font-size: 9px; font-weight: 700; color: #6B7A77; }}
+.pls {{ position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 6px; }}
+.pl {{ display: flex; gap: 6px; align-items: center; padding: 5px 6px; min-width: 0; }} .pl > div {{ min-width: 0; }}
+.pl .bu {{ flex: none; width: 50px; height: 50px; }}
+.pl b {{ display: block; font-size: 14.5px; font-weight: 900; line-height: 1.25; color: #1F2A28; letter-spacing: -.01em; }} .pl b.lg2 {{ font-size: 12.5px; }} .pl b.lg3 {{ font-size: 11px; }}
+.pl q {{ quotes: none; color: var(--c); font-weight: 900; }}
+.pl .pill {{ font-size: 10px; margin-top: 3px; }}
+.pl small {{ display: block; font-size: 9px; font-weight: 700; color: #6B7A77; margin-top: 1px; }}
 .wd {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }}
 .wd div {{ background: #2C3A37; border-radius: 10px; padding: 6px 10px; color: #fff; }} .wd b {{ font-size: 14px; font-weight: 900; color: #F5CF5C; }} .wd p {{ font-size: 10.5px; font-weight: 700; line-height: 1.45; color: #DDE6E3; }}
 .src {{ font-size: 9.5px; font-weight: 700; color: #9AA8A4; margin-top: 6px; line-height: 1.5; }}
