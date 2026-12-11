@@ -14,7 +14,7 @@ from bust import img_tag  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-birthday")
-YEAR = 2027          # 何歳になるかを数える年（1〜12月の並びで、投稿の時期から見た次の誕生日）
+YEAR = 2026          # 「2026年のカレンダー」: 2026年の誕生日で何歳になったか（2026-12-11 ユーザーの指定）
 TODAY = (12, 11)
 SHORT = {"EARTH JETS": "JETS", "赤坂ドリブンズ": "ドリブンズ", "EX風林火山": "風林火山", "KADOKAWAサクラナイツ": "サクラナイツ", "KONAMI麻雀格闘倶楽部": "KONAMI",
          "渋谷ABEMAS": "ABEMAS", "セガサミーフェニックス": "フェニックス", "TEAM RAIDEN / 雷電": "雷電", "BEAST X": "BEAST X", "U-NEXT Pirates": "Pirates"}
@@ -88,7 +88,7 @@ li em.na {{ font-family: 'Noto Sans JP', sans-serif; font-size: 8px; color: #8A9
 .note {{ background: #fff; border-radius: 10px; padding: 6px 11px; margin-top: 7px; font-size: 11px; font-weight: 700; line-height: 1.6; color: #33403D; }} .note b {{ color: #177083; }}
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
-<header><h1>Mリーガー誕生日カレンダー<small>2026-27シーズンの選手　年齢は2027年の誕生日で何歳になるか</small></h1>{logo_html()}</header>
+<header><h1>2026年 Mリーガー誕生日カレンダー<small>2026-27シーズンの選手　2026年の誕生日でみんな何歳になった？</small></h1>{logo_html()}</header>
 <div class="cal">{months}</div>
 <p class="note">誕生日は各選手の公表しているプロフィール（Wikipedia の各選手の記事で確認）。<b>黒沢咲</b>（雷電）は生まれた年を公表していないので年齢なし。チームの札は今季の所属。</p>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>2026年12月11日時点</span></footer>
