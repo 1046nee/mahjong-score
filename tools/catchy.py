@@ -14,7 +14,7 @@ CSS = """
 .cy .wm svg, .cy .wm img { width: 100%; height: 100%; display: block; }
 .cy .wmt { position: absolute; right: -4px; bottom: -22px; font-family: 'Montserrat', sans-serif; font-size: 110px; font-weight: 900; line-height: 1; color: var(--c); opacity: .10; pointer-events: none; }
 .tile { position: relative; background: #fff; border-radius: 9px; box-shadow: 0 1px 2px rgba(0,0,0,.10); }
-.pill { display: inline-block; font-weight: 900; color: var(--f, #fff); background: var(--c); border-radius: 5px; padding: 0 6px; line-height: 1.5; }
+.pill { display: inline-block; font-weight: 900; color: var(--f, #fff); background: var(--c); border-radius: 5px; padding: 0 6px 1px; }   /* 和文は下に寄って見えるので下を1px多く */
 .bu3 { border-radius: 9px; background: radial-gradient(circle at 50% 35%, #fff 0, color-mix(in srgb, var(--c) 30%, #fff) 75%); border: 2px solid var(--c); object-fit: contain; object-position: bottom; }
 """
 FONT_LINK = '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">'
@@ -31,3 +31,31 @@ ICON = {
     "tile": '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="currentColor"/><rect x="7.5" y="4.5" width="9" height="15" rx="1.2" fill="#fff" opacity=".5"/></svg>',
     "quote": '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h6v6c0 3.3-1.8 5.6-5 6.3l-.6-1.6C6.2 16 7 14.6 7 13H4zm10 0h6v6c0 3.3-1.8 5.6-5 6.3l-.6-1.6C16.2 16 17 14.6 17 13h-3z"/></svg>',
 }
+
+# 塗った札（背景色のある小さな箱）の中で、文字の見た目の上下の真ん中が箱の真ん中からずれていないかを測る（2026-12-11 ユーザーの指定「文字の位置とカードの位置がアンバランス」をなくす）。
+# 文字の見た目の上端・下端は canvas の measureText（actualBoundingBox）で測る。行の箱（getClientRects）ではなく、字の墨の範囲で比べる。
+# 使い方: off = page.evaluate(CENTER_JS) → [(文字, ずれpx)]。|ずれ| が 0.6px をこえたら直す（字の形による0.5px前後は残る）（画像は2倍で書き出すので、0.5pxでも目に見える）（下にずれる＝正の値）
+CENTER_JS = r"""
+(() => {
+  const cv = document.createElement('canvas').getContext('2d'); const out = [];
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el);
+    const bg = cs.backgroundColor; if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') continue;
+    const r = el.getBoundingClientRect(); if (r.height > 46 || r.height < 8 || r.width < 8) continue;
+    if ([...el.childNodes].some(n => n.nodeType === 1 && n.tagName !== 'BR')) continue;      // 文字だけの札
+    const t = el.textContent.trim(); if (!t) continue;
+    cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = cv.measureText(t);
+    const rg = document.createRange(); rg.selectNodeContents(el); const lines = rg.getClientRects(); if (lines.length !== 1) continue;
+    const lb = lines[0];
+    const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+    const base = lb.top + (lb.height - (fa + fd)) / 2 + fa;          // 行の箱の中の文字の基準線
+    const inkTop = base - m.actualBoundingBoxAscent, inkBot = base + m.actualBoundingBoxDescent;
+    const bt = parseFloat(cs.borderTopWidth), bb = parseFloat(cs.borderBottomWidth);
+    const boxMid = (r.top + bt + r.bottom - bb) / 2;
+    const off = (inkTop + inkBot) / 2 - boxMid;
+    if (Math.abs(off) > .6) out.push([t.slice(0, 14), Math.round(off * 10) / 10]);
+  }
+  return out;
+})()
+"""

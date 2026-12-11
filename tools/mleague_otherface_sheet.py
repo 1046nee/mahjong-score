@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
 from bust import img_tag  # noqa: E402
-from catchy import CSS as CY, FONT_LINK, ICON  # noqa: E402
+from catchy import CSS as CY, FONT_LINK, ICON, CENTER_JS  # noqa: E402
 SICON = ["briefcase", "mic", "shop", "monitor", "book"]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -89,7 +89,7 @@ h2 {{ position: relative; display: flex; align-items: center; gap: 6px; font-siz
 .ps {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }}
 .p {{ display: flex; gap: 6px; align-items: flex-start; background: #fff; border-radius: 9px; padding: 5px 6px; box-shadow: 0 1px 2px rgba(0,0,0,.10); }} .p > div {{ min-width: 0; }}
 .p .bu {{ flex: none; width: 46px; height: 46px; border-radius: 9px; background: radial-gradient(circle at 50% 35%, #fff 0, color-mix(in srgb, var(--c) 30%, #fff) 75%); border: 2px solid var(--c); object-fit: contain; object-position: bottom; }}
-.p b {{ display: block; font-size: 13px; font-weight: 900; line-height: 1.3; }} .p span {{ display: inline-block; font-size: 10px; font-weight: 900; color: var(--f); background: var(--c); border-radius: 4px; padding: 0 5px; margin-top: 1px; }}
+.p b {{ display: block; font-size: 13px; font-weight: 900; line-height: 1.3; }} .p span {{ display: inline-block; font-size: 10px; font-weight: 900; color: var(--f); background: var(--c); border-radius: 4px; padding: 0 5px 1px; margin-top: 2px; }}
 .p small {{ display: block; font-size: 9.5px; font-weight: 700; color: #4F5C5A; line-height: 1.4; margin-top: 1px; }}
 .two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }} .two .ps {{ grid-template-columns: 1fr; }}
 .sch {{ background: #fff; border-radius: 10px; padding: 6px 10px; margin-top: 7px; font-size: 11px; font-weight: 700; line-height: 1.6; }} .sch b {{ color: #177083; font-weight: 900; margin-right: 6px; }}
@@ -114,6 +114,7 @@ def render():
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
         over = pg.evaluate("[...document.querySelectorAll('.p b, .p small')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
+        print("文字の上下のずれ", pg.evaluate(CENTER_JS))
         pg.set_viewport_size({"width": 794, "height": h})
         pg.screenshot(path=os.path.join(OUT, "mleague-otherface.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()
         print("高さ", h, "はみ出し", over)

@@ -102,6 +102,7 @@ def render():
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(500)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
+        from catchy import CENTER_JS; print("文字の上下のずれ", pg.evaluate(CENTER_JS))
         over = pg.evaluate("[...document.querySelectorAll('.tn, .ch, .nt, .pr, .st b, .st p, header h1')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         bad = pg.evaluate("[...document.images].filter(i => !i.naturalWidth).map(i => i.src.slice(-24))")
         pg.set_viewport_size({"width": 794, "height": h})

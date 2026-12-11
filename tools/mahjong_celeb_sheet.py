@@ -66,12 +66,12 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 h2 {{ position: relative; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; color: #fff; background: var(--s); padding: 3px 9px 4px; }} h2 .hi svg {{ width: 17px; height: 17px; display: block; }} h2 small {{ font-size: 11px; color: #fff; opacity: .85; margin-left: 6px; }}
 .g {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }} .g4 {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }}
 .c {{ background: #fff; border-radius: 9px; padding: 5px 8px 6px; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.10); }}
-.pai {{ float: left; width: 30px; height: 40px; margin: 1px 7px 2px 0; border-radius: 5px; background: #FFFDF6; border: 2px solid var(--s); box-shadow: 0 3px 0 var(--s); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; color: var(--s); }}
+.pai {{ float: left; width: 30px; height: 40px; margin: 1px 7px 2px 0; border-radius: 5px; background: #FFFDF6; border: 2px solid var(--s); box-shadow: 0 3px 0 var(--s); display: flex; align-items: center; justify-content: center; padding-bottom: 2px; font-size: 17px; font-weight: 900; color: var(--s); }}
 .c b {{ font-size: 15px; font-weight: 900; margin-right: 4px; }} .jb {{ font-size: 10px; font-weight: 800; color: #6B7A77; }}
 .dt {{ font-style: normal; display: inline-block; font-size: 9.5px; font-weight: 900; color: #fff; background: var(--d); border-radius: 4px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }}
 .c em {{ font-style: normal; display: block; font-size: 10px; font-weight: 900; color: #177083; margin-top: 1px; }}
 .c p {{ font-size: 10px; font-weight: 700; color: #33403D; line-height: 1.45; margin-top: 2px; }}
-.ml {{ display: flex; gap: 6px; align-items: flex-start; }} .ml > div {{ min-width: 0; }} .ml .bu {{ flex: none; width: 50px; height: 50px; border-radius: 9px; background: color-mix(in srgb, var(--t) 25%, #fff); border: 2px solid var(--t); object-fit: contain; object-position: bottom; }} .ml u {{ text-decoration: none; display: table; font-size: 9.5px; font-weight: 900; color: var(--f); background: var(--t); border-radius: 4px; padding: 0 5px; margin-bottom: 2px; }}
+.ml {{ display: flex; gap: 6px; align-items: flex-start; }} .ml > div {{ min-width: 0; }} .ml .bu {{ flex: none; width: 50px; height: 50px; border-radius: 9px; background: color-mix(in srgb, var(--t) 25%, #fff); border: 2px solid var(--t); object-fit: contain; object-position: bottom; }} .ml u {{ text-decoration: none; display: table; font-size: 9.5px; font-weight: 900; color: var(--f); background: var(--t); border-radius: 4px; padding: 1px 5px 0; margin-bottom: 2px; }}
 .fan {{ background: #fff; }}
 .src {{ font-size: 9.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
@@ -95,6 +95,7 @@ def render():
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
+        from catchy import CENTER_JS; print("文字の上下のずれ", pg.evaluate(CENTER_JS))
         over = pg.evaluate("[...document.querySelectorAll('.c')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         pg.set_viewport_size({"width": 794, "height": h})
         pg.screenshot(path=os.path.join(OUT, "mahjong-celeb.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()

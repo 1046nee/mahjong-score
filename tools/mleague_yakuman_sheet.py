@@ -71,7 +71,7 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 {LOGO_CSS}
 .sum {{ display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; margin-top: 7px; }}
 .sum > div {{ background: #fff; border-radius: 10px; padding: 6px 10px; }} .sum h3 {{ font-size: 11px; font-weight: 900; color: #177083; margin-bottom: 2px; }}
-.yks {{ display: flex; flex-wrap: wrap; gap: 3px 8px; }} .yks span {{ font-size: 11px; font-weight: 800; }} .yks i {{ font-style: normal; color: #fff; background: var(--y); border-radius: 4px; padding: 0 5px; margin-right: 3px; font-weight: 900; }} .yks b {{ font-size: 18px; font-weight: 900; color: var(--y); }}
+.yks {{ display: flex; flex-wrap: wrap; gap: 3px 8px; }} .yks span {{ font-size: 11px; font-weight: 800; }} .yks i {{ font-style: normal; color: #fff; background: var(--y); border-radius: 4px; padding: 0 5px 2px; margin-right: 3px; font-weight: 900; }} .yks b {{ font-size: 18px; font-weight: 900; color: var(--y); }}
 .sum p {{ font-size: 12px; font-weight: 900; line-height: 1.45; }} .sum p small {{ display: block; font-size: 10px; font-weight: 700; color: #6B7A77; line-height: 1.4; }} .sum p em {{ font-style: normal; color: #C92F42; font-size: 18px; }}
 .tb {{ background: #fff; border-radius: 10px; padding: 4px 8px 6px; margin-top: 7px; }}
 .ss {{ display: flex; align-items: baseline; gap: 6px; margin-top: 5px; padding: 2px 0 1px; border-bottom: 2px solid #177083; }} .ss b {{ font-size: 12.5px; font-weight: 900; color: #177083; }} .ss span {{ font-size: 10px; font-weight: 800; color: #6B7A77; }}
@@ -80,7 +80,7 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .dt {{ font-size: 10px; font-weight: 900; line-height: 1.15; }} .dt small {{ display: block; font-size: 8.5px; color: #6B7A77; font-weight: 700; }}
 .ser {{ font-style: normal; font-size: 8px; color: #fff; background: #D4A017; border-radius: 3px; padding: 0 3px; margin-left: 2px; }}
 .ky {{ font-size: 9.5px; font-weight: 800; color: #33403D; line-height: 1.2; }}
-.yk {{ font-size: 10.5px; font-weight: 900; color: #fff; background: var(--y); border-radius: 5px; text-align: center; padding: 2px 0; line-height: 1.1; }} .yk small {{ display: block; font-size: 8px; opacity: .9; }}
+.yk {{ font-size: 10.5px; font-weight: 900; color: #fff; background: var(--y); border-radius: 5px; text-align: center; padding: 1px 0 3px; line-height: 1.1; }} .yk small {{ display: block; font-size: 8px; opacity: .9; }}
 .wn {{ display: grid; grid-template-columns: 1fr auto; align-items: center; background: color-mix(in srgb, var(--c) 16%, #fff); border: 2px solid var(--c); border-radius: 6px; padding: 1px 4px; line-height: 1.15; }}
 .wn b {{ font-size: 11.5px; font-weight: 900; }} .wn > span {{ grid-row: 1 / span 2; grid-column: 2; font-size: 10px; font-weight: 900; color: #D4A017; }} .wn > span.nt {{ color: #C92F42; background: #FCE8EA; border-radius: 4px; padding: 1px 3px; }}
 .wn em {{ font-style: normal; font-size: 8.5px; font-weight: 900; }} .wn em small {{ font-size: 8.5px; color: #C92F42; margin-left: 1px; }} .ron {{ color: #C92F42; }} .tsumo {{ color: #177083; }}
@@ -118,6 +118,7 @@ def render():
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
+        from catchy import CENTER_JS; print("文字の上下のずれ", pg.evaluate(CENTER_JS))
         over = pg.evaluate("[...document.querySelectorAll('.st b, .wn b, .dt, .ky, .yk, .sum p')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         pg.set_viewport_size({"width": 794, "height": h})
         pg.screenshot(path=os.path.join(OUT, "mleague-yakuman.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()

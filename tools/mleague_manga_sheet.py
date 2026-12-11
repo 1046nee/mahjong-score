@@ -61,7 +61,7 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .cv {{ height: 150px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding-top: 4px; }}
 .cv img {{ height: 140px; width: auto; display: block; box-shadow: 0 2px 6px rgba(0,0,0,.3); border-radius: 2px; position: relative; }}
 .w b {{ display: block; font-size: 13px; font-weight: 900; line-height: 1.3; margin-top: 7px; }}
-.who {{ font-size: 10px; font-weight: 800; color: #6B7A77; margin-top: 3px; }} .who em {{ font-style: normal; font-size: 12px; font-weight: 900; color: #fff; background: var(--c); border-radius: 4px; padding: 0 5px; margin-right: 4px; }}
+.who {{ font-size: 10px; font-weight: 800; color: #6B7A77; margin-top: 3px; }} .who em {{ font-style: normal; font-size: 12px; font-weight: 900; color: #fff; background: var(--c); border-radius: 4px; padding: 0 5px 1px; margin-right: 4px; }}
 .tx {{ font-size: 10.5px; font-weight: 700; line-height: 1.5; color: #33403D; margin-top: 4px; }}
 .mt {{ font-size: 9px; font-weight: 700; color: #8A9A97; line-height: 1.4; margin-top: auto; padding-top: 4px; }}
 .src {{ font-size: 9.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
@@ -84,6 +84,7 @@ def render():
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
+        from catchy import CENTER_JS; print("文字の上下のずれ", pg.evaluate(CENTER_JS))
         over = pg.evaluate("[...document.querySelectorAll('.w b, .who, .tx, .mt')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         bad = pg.evaluate("[...document.images].filter(i => !i.naturalWidth).map(i => i.src.slice(-24))")
         pg.set_viewport_size({"width": 794, "height": h})
