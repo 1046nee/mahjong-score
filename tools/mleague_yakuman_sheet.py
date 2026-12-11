@@ -12,6 +12,7 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
+from catchy import CSS as CY, FONT_LINK  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-yakuman")
@@ -47,12 +48,14 @@ def row(y):
 
 
 def html():
+    # シーズンごとに太い枠＋塗った帯の箱（2026-12-11 キャッチーに。上のまとめの箱はやめた）
     rows, last = "", ""
     for y in Y:
         if y["season"] != last:
             n = sum(1 for z in Y if z["season"] == y["season"])
-            rows += f'<div class="ss"><b>{y["season"]}</b><span>{n}回</span></div>'; last = y["season"]
+            rows += ('</div></div>' if last else '') + f'<div class="sea cy" style="--c:#177083"><span class="wmt">{y["season"][2:4]}</span><div class="hd">{y["season"]}<small>{n}回</small></div><div class="sb">'; last = y["season"]
         rows += row(y)
+    rows += '</div></div>'
     cnt = Counter(y["yaku"].replace("（単騎）", "") for y in Y)
     yk = "".join(f'<span style="--y:{YCOL[k]}"><i>{k}</i><b>{v}</b>回</span>' for k, v in cnt.most_common())
     wins = Counter(y["win"][0] for y in Y).most_common()
@@ -62,7 +65,9 @@ def html():
     loses = Counter(y["lose"][0] for y in Y if y["lose"]).most_common(1)[0]
     ten = "".join(f'<li><i>{d}</i><b>{n}</b>{yk2}<small>{k}</small></li>' for d, n, yk2, k in TENPAI)
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
+{FONT_LINK}
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet"><style>
+{CY}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{ width: 794px; }} html {{ overflow: hidden; }}
 body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #E6F1EC; padding: 12px 14px 28px; position: relative; font-feature-settings: "palt"; }}
@@ -96,14 +101,22 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .ten ul {{ list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }} .ten li {{ font-size: 11px; font-weight: 800; line-height: 1.35; border-left: 3px solid #7B4BA8; padding-left: 5px; }}
 .ten li i {{ font-style: normal; display: block; font-size: 9px; color: #6B7A77; }} .ten li b {{ margin-right: 4px; }} .ten li small {{ display: block; font-size: 9px; color: #6B7A77; }}
 .src {{ font-size: 9.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
+/* キャッチーな見た目（2026-12-11）: シーズンごとに太い枠＋色帯＋しま模様、行は白い札。幻の役満は紫の太い枠 */
+.tbs {{ display: grid; gap: 5px; margin-top: 6px; }}
+.sea > .hd {{ font-size: 12px; padding: 0 9px 1px; }} .sea > .hd small {{ margin-left: auto; font-size: 11px; font-weight: 900; background: #fff; color: #177083; border-radius: 9px; padding: 0 8px 1px; }}
+.sea .wmt {{ font-size: 80px; bottom: -18px; }}
+.sb {{ position: relative; padding: 3px 5px 4px; display: grid; gap: 2px; }}
+.rw {{ background: #fff; border-radius: 7px; padding: 1px 5px; border-bottom: 0; box-shadow: 0 1px 1px rgba(0,0,0,.06); }}
+.ten {{ border: 3px solid #7B4BA8; background: repeating-linear-gradient(135deg, #F3EEFA 0 8px, #FBF8FE 8px 16px); }}
+.ten li {{ border-left: 0; padding: 4px 7px; background: #fff; border-radius: 7px; box-shadow: 0 1px 1px rgba(0,0,0,.06); }}
+.yks2 {{ display: flex; flex-wrap: wrap; gap: 3px 8px; margin-top: 6px; background: #fff; border: 3px solid #D4A017; border-radius: 10px; padding: 5px 9px; align-items: center; }}
+.yks2 > b {{ font-size: 11.5px; font-weight: 900; color: #8A6406; margin-right: 2px; }} .yks2 span {{ font-size: 11px; font-weight: 800; }} .yks2 i {{ font-style: normal; color: #fff; background: var(--y); border-radius: 4px; padding: 0 5px 2px; margin-right: 3px; }}
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
 <header><h1>Mリーグで出た役満、全{len(Y)}回<small>2018-19〜2026-27（12月11日時点）　いつ・どの局で・誰が・誰から　その試合の最終順位まで</small></h1>{logo_html()}</header>
-<div class="sum"><div><h3>役ごとの回数</h3><div class="yks">{yk}</div><p><small>9シーズンで{len(Y)}回。四暗刻が半分以上。ツモ{tsumo}回・ロン{len(Y) - tsumo}回</small></p></div>
-<div><h3>いちばん多くアガった人</h3><p>{"・".join(top)}　{wins[0][1]}回<small>2回: {"・".join(second)}</small></p></div>
-<div><h3>役満なのにトップじゃない</h3><p><em>{len(nt)}</em>回<small>アガった人が2着で終わった試合（赤い札）。振り込みが多いのは{loses[0]}の{loses[1]}回</small></p></div></div>
-<div class="tb">{rows}</div>
-<div class="ten"><h3>テンパイまで行った<br>幻の役満<small>まだ一度も出ていない役</small></h3><ul>{ten}</ul></div>
+<div class="yks2"><b>役ごとの回数</b>{yk}</div>
+<div class="tbs">{rows}</div>
+<div class="ten"><h3>テンパイまで行った<br>幻の役満<small>まだ一度も出ていない役（清老頭・緑一色・字一色）</small></h3><ul>{ten}</ul></div>
 <p class="src">役満の一覧（日付・局・席・アガった人・振り込んだ人）は Wikipedia「Mリーグ」の役満の表。最終順位・ポイントは Mリーグ公式サイトの成績データ。席は役満が出た局の家（東南西北）。黄色がアガった人、赤が振り込んだ人。白・黒は2卓同時開催の卓。</p>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>Wikipedia・Mリーグ公式の成績データをもとに作成</span></footer>
 <script>document.fonts.ready.then(() => document.body.dataset.fit = 1);</script>
