@@ -1565,6 +1565,7 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .mp-act.sm { height: 30px; min-width: 30px; padding: 0 10px; border-radius: 15px; font-size: 13px; border-width: 1.5px; white-space: nowrap; gap: 3px; }
 @media (max-width: 374px) { .mp-act.sm .ma-t { display: none; } } /* 狭い画面はアイコンだけ（.wide＝字をいつも出すボタン＝「＋ 仲間ページに追加」） */
 .hist-viewseg { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+@media (max-width: 389px) { .hist-viewseg .seg.xs button { min-width: 0; padding: 0 8px; font-size: 12px; } } /* チケット・タイル・一覧・カレンダーの4つが320pxでも収まる（2026-12-11） */
 .mp-period.sm { flex: 0 1 auto; min-width: 0; }
 .mp-period.sm > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ios-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 4px 8px; } .ios-head-row .ios-head { margin: 0; }
@@ -1649,6 +1650,78 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .ht-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; } /* タイルはいつも横3列・全部同じ大きさ（2026-12-01 ユーザーの指定）。名前は1行でも2行分の高さを取る（.ht-name の min-height） */
 .ht-grid .ht { aspect-ratio: auto; } .ht-grid .ht-name { min-height: 2.5em; }
 /* 中身が入りきらないときは正方形より少し縦に伸びる（切って隠さない。2026-10-08: 名前の2行目・顔・+n が欠けていた） */
+/* ---- 対局チケット（過去の試合の見せ方の1つ・既定。2026-12-11 ユーザーの指定。見本は lab/3d/ticket.html） ---- */
+.tkl { display: grid; gap: 10px; }
+.tkt { --g: #177083; position: relative; display: flex; width: 100%; min-height: 132px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; text-align: left; font: inherit; color: #1D2421; cursor: pointer;
+  background: #F7F4EC; box-shadow: 0 6px 16px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.12);
+  -webkit-mask: radial-gradient(circle 8px at calc(100% - 78px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 78px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 8px at calc(100% - 78px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 78px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat; }
+.tkt.k3 { --g: #4261AA; } .tkt.tm { --g: #7A3E8E; }
+.tkt::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.02) 0 1px, transparent 1px 3px); }
+.tkt-main { flex: 1; min-width: 0; position: relative; padding: 10px 10px 9px 13px; display: flex; flex-direction: column; }
+.tkt-main::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--g); }
+.tkt-lbl { display: block; font-size: 8.5px; font-weight: 800; letter-spacing: .12em; white-space: nowrap; color: var(--g); }
+.tkt-r1 { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+.tkt-date { font-size: 25px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tkt-dow { white-space: nowrap; font-size: 10px; font-weight: 800; color: #7A8682; }
+.tkt-ttl { display: block; margin-top: 3px; padding-right: 40px; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tkt-kind { display: inline-block; margin-right: 5px; white-space: nowrap; padding: 0 5px; border-radius: 3px; background: var(--g); color: #fff; font-size: 9px; font-weight: 800; line-height: 15px; vertical-align: 1px; }
+.tkt-meta { display: block; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 600; color: #7A8682; }
+.tkt-win { margin-top: auto; padding-top: 5px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tkt-win b { font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tkt-win span { flex: none; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tkt-oth { display: flex; gap: 8px; margin-top: 4px; font-size: 10px; font-weight: 700; min-width: 0; overflow: hidden; }
+.tkt-oth i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
+.tkt-oth i > span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; } .tkt-oth i > span > b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64px; }
+.tkt-oth u { text-decoration: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tkt .me { text-decoration: underline; text-decoration-color: var(--g); text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.tkt .medal { flex: none; }
+.tkt-tile { position: absolute; right: 8px; top: 8px; width: 30px; transform: rotate(8deg); filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); pointer-events: none; }
+.tkt-stub { width: 78px; flex: none; position: relative; border-left: 2px dashed rgba(29,36,33,.22); padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.tkt-foil { position: absolute; left: 0; right: 0; top: 30px; height: 16px; opacity: .85; background: linear-gradient(105deg, #C9A646 0%, #F3E3A6 40%, #B8922C 70%, #EAD58E 100%); }
+.tkt-stub .tkt-lbl { position: relative; }
+.tkt-big { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 800; color: #4F5C5A; }
+.tkt-big b { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tkt-bars { height: 18px; width: 56px; opacity: .8; background: repeating-linear-gradient(90deg, #1D2421 0 1px, transparent 1px 3px, #1D2421 3px 5px, transparent 5px 6px, #1D2421 6px 7px, transparent 7px 10px); }
+.tkt-no { font-size: 7.5px; font-weight: 700; color: #7A8682; letter-spacing: .06em; margin-top: 2px; }
+.tkt.out { filter: saturate(.55); } .tkt.empty .tkt-win b { color: #8A9896; }
+@media (max-width: 389px) { .tkt-oth { gap: 5px; font-size: 9.5px; } .tkt-oth i > span > b { max-width: 48px; } .tkt-main .tkt-lbl { letter-spacing: .06em; font-size: 8px; } .tkt-oth i:nth-child(n+3) { display: none; } .tkt-date { font-size: 23px; } }
+/* 終わったときのチケット（下から出てくる） */
+.tkt-ov { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(14,23,21,.72); }
+.tkt-ov-in { width: min(100%, 400px); display: flex; flex-direction: column; gap: 10px; }
+.tkt-ov-h { color: #fff; text-align: center; font-size: 15px; font-weight: 900; }
+.tkt-ov .tkt { animation: tktIn .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes tktIn { from { transform: translateY(60px) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.ov-where { color: #D7E6E2; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.5; }
+.ov-where b { color: #fff; }
+.tkt-ov .sheet-close, .clx-ov .sheet-close { margin: 0; }
+/* ---- 牌のコレクション（2026-12-11） ---- */
+.clx-card { margin-top: 10px; }
+.clx-head { display: flex; align-items: center; gap: 8px; }
+.clx-head .card-title { flex: 1; } .clx-cnt { font-size: 12px; font-weight: 800; color: #4F5C5A; } .clx-cnt b { font-size: 16px; color: var(--pc); }
+.clx-rows { display: grid; gap: 4px; margin-top: 8px; }
+.clx-row { display: grid; grid-template-columns: 52px repeat(9, minmax(0, 1fr)); gap: 3px; align-items: center; }
+.clx-row.z { grid-template-columns: 52px repeat(7, minmax(0, 1fr)) 2fr; }
+.clx-row > span { font-size: 10px; font-weight: 800; color: #6B7A77; line-height: 1.2; }
+.clx-t { width: 100%; aspect-ratio: 62 / 89; object-fit: contain; display: block; }
+.clx-t.no { opacity: .28; filter: grayscale(1); }
+.clx-open { display: block; width: 100%; margin-top: 8px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 800; color: var(--pc); cursor: pointer; padding: 4px; }
+.clx-sec + .clx-sec { margin-top: 12px; } .clx-sec h4 { font-size: 13px; font-weight: 900; margin: 0 0 6px; }
+.clx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.clx-it { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 10px; background: #F4F7F6; min-width: 0; }
+.clx-it.on { background: var(--pc-page, #E6F1EC); }
+.clx-it .clx-t { width: 24px; flex: none; }
+.clx-it div { min-width: 0; font-size: 10.5px; font-weight: 800; line-height: 1.3; color: #1F2A28; } .clx-it small { display: block; font-size: 9.5px; font-weight: 700; color: #6B7A77; }
+.clx-ov { position: fixed; inset: 0; z-index: 3001; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(14,23,21,.72); }
+.clx-box { width: min(100%, 380px); background: #fff; border-radius: 18px; padding: 18px 16px 14px; text-align: center; display: flex; flex-direction: column; gap: 10px; animation: tktIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.clx-box h3 { margin: 0; font-size: 17px; font-weight: 900; color: #1F2A28; }
+.clx-new { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; max-height: 46vh; overflow-y: auto; padding: 4px 0; }
+.clx-new > div { width: 74px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.clx-new .clx-t { width: 44px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.2)); animation: clxFlip .6s cubic-bezier(.3,.9,.25,1) both; animation-delay: calc(var(--k) * 70ms); }
+@keyframes clxFlip { from { transform: rotateY(90deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.clx-new small { font-size: 10.5px; font-weight: 800; line-height: 1.3; color: #33403D; }
+.clx-box .ov-where { color: #4F5C5A; } .clx-box .ov-where b { color: var(--pc); }
+@media (prefers-reduced-motion: reduce) { .tkt-ov .tkt, .clx-box, .clx-new .clx-t { animation: none; } }
 .ht { aspect-ratio: 1 / 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; padding: 7px; border: 1.5px solid transparent; border-radius: 14px; background: #fff; box-shadow: var(--sh-1); text-align: left; font: inherit; color: #1F2A28; cursor: pointer; }
 .ht:active { opacity: .75; }
 .ht.k4, .ht.k3 { border-color: var(--kb); }
@@ -4682,6 +4755,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="pg-head" id="mp-head"></div>
   <div id="mp-me">
     <div id="mp-stats"></div>
+    <div id="mp-collect"></div>
     <div id="mp-pane-filt" class="mp-pane-in low-filt"></div>
     <div id="mp-pane-tabs" class="mp-pane-tabs"></div>
     <div id="mp-pane-sum" class="mp-pane-in"></div>
@@ -9071,7 +9145,8 @@ async function setGameEnded(ended) {
       return next;
     }, undefined, false);
     if (res.committed) {
-      if (!ended) showToast('対局を再開しました'); // 終えたときは案内を出さない（表彰台は2026-12-11 ユーザーの指定で出さない。openPodium は残す）
+      if (!ended) showToast('対局を再開しました'); // 終えたときは対局チケットを1枚出す（2026-12-11 ユーザーの指定。表彰台は出さない。openPodium は残す）
+      else if (activeGame && activeGame.id === sid) openEndTicket(activeGame);
       track(ended ? 'game_end' : 'game_reopen');
     } else if (why === 'locked') lockedToast();
     else if (why === 'same') showToast(ended ? 'すでに終了しています' : 'すでに再開しています');
@@ -16523,6 +16598,7 @@ let mpMode = null;          // 個人の成績で見ている形式（4 | 3）
 let histShowAll = false;    // 過去の試合を全部出すか
 const HIST_PREVIEW = 15;
 const HIST_TILES = 60; // タイルで最初に並べる数
+const HIST_TICKETS = 20; // チケットで最初に並べる数（1枚が大きいので少なめ）
 // よく打つ相手（同じ試合の多い順に5人）。棒＝直接対決の勝ち負け（中央の線が五分）・右に勝率
 function mpRivalsHtml() {
   if (!mpMode) return '';
@@ -17790,6 +17866,7 @@ function renderHistory() {
   const st = collectMyStats();
   renderAccountCard();
   document.getElementById('mp-stats').innerHTML = mpStatsHtml(st);
+  renderCollectCard();
   renderMpPanes(st);
   renderOrganizeCard();
   renderCircleSection();
@@ -17798,6 +17875,7 @@ function renderHistory() {
   applyMpTheme();
   setTimeout(prefetchCircles, 600);
   refreshHistoryGames();
+  setTimeout(checkCollectNew, 500); // 新しく取れた牌があれば知らせる（マイページを開いたとき）
 }
 // 点数の欄の下の［過去の試合｜相手｜くらべる］。既定は過去の試合。くらべる（個人と仲間ページの成績の表）は、くらべる相手がいるときだけ
 let mpPane = null; // 'hist' | 'h2h' | 'sum'（成績表）。null＝成績表（成績が無ければ過去の試合）
@@ -17913,6 +17991,16 @@ function renderHistoryList() {
     if (!m || m.key !== key) months.push(m = { key, label: `${d.getFullYear()}年${d.getMonth() + 1}月`, items: [] });
     m.items.push(x.g);
   });
+  if (histView === 'ticket' && !mpSelecting) {
+    if (cnt) cnt.textContent = `${gamesRoundsText(list.length, list.reduce((a, x) => a + (x.g.rounds || []).length, 0))}`;
+    const sorted = list.slice().sort((a, b) => b.ms - a.ms), tshow = histShowAll ? sorted : sorted.slice(0, HIST_TICKETS);
+    body.innerHTML = ticketsByYearHtml(tshow.map(x => {
+      const t = histState(x.g);
+      return { g: x.g, me: t === 'me' ? tagOf(x.g.id).me : t === 'out' ? null : undefined, onclick: `openResultSheet('${jsq(x.g.id)}')` };
+    })) + (tshow.length < sorted.length ? `<button type="button" class="mp-more" onclick="histShowAll=true;renderHistoryList()">さらに表示（あと${sorted.length - tshow.length}ゲーム）</button>` : '');
+    renderSendBar();
+    return;
+  }
   if (histView === 'tile' && !mpSelecting) {
     if (cnt) cnt.textContent = `${gamesRoundsText(list.length, list.reduce((a, x) => a + (x.g.rounds || []).length, 0))}`;
     // タイルは新しい順に HIST_TILES 件ずつ（1万件を一度に並べると重い。2026-10-15）。下の「さらに表示」で全部
@@ -17939,7 +18027,7 @@ function renderHistoryList() {
 }
 
 // ---- まとめて送る（選んだ試合の名前とURLを1つの文にしてLINEへ。受け取った人は「試合を追加」に貼るだけ） ----
-let mpSelecting = false, mpSel = new Set(), histOthersOpen = false, histView = 'tile'; // histView: 見せ方 new（一覧＝新しい順）｜cal｜tile。既定はタイル（2026-10-07）
+let mpSelecting = false, mpSel = new Set(), histOthersOpen = false, histView = 'ticket'; // histView: 見せ方 ticket（チケット）｜tile｜new（一覧＝新しい順）｜cal。既定はチケット（2026-12-11 ユーザーの指定）
 // 過去の試合の形式の絞り込み。複数人＝席より多い人数で回した試合（行の印の人数の丸と同じ）
 let histKind = 'all';
 const HIST_KINDS = [['all', '全試合'], ['4', '四麻'], ['3', '三麻'], ['multi', '複数人'], ['team', 'チーム戦']];
@@ -17961,7 +18049,7 @@ function histActsHtml() {
 }
 function histOrderSegHtml(rerender, key = 'histView', listVal = 'new') {
   const cur = key === 'circleGamesView' ? circleGamesView : key === 'cmBoundView' ? cmBoundView : key === 'mupGamesView' ? mupGamesView : histView;
-  return `<div class="seg xs" role="tablist" aria-label="試合の見せ方">${[['tile', 'タイル'], [listVal, '一覧'], ['cal', 'カレンダー']].map(([k, l]) =>
+  return `<div class="seg xs" role="tablist" aria-label="試合の見せ方">${(key === 'histView' ? [['ticket', 'チケット']] : []).concat([['tile', 'タイル'], [listVal, '一覧'], ['cal', 'カレンダー']]).map(([k, l]) =>
     `<button type="button" role="tab" class="${cur === k ? 'on' : ''}" aria-selected="${cur === k}" onclick="${key}='${jsq(k)}';${rerender}">${l}</button>`).join('')}</div>`;
 }
 // タイル: 試合名と試合数だけの小さな正方形を新しい順に敷き詰める。空（0試合）と少ない（3試合以下）の試合を目立たせ、
@@ -17997,6 +18085,151 @@ function listByYearHtml(items, msOf, rowOf, roundsOf) {
   });
   return years.map(b => yrSecHtml(b.y, `${b.y}年<span>${gamesRoundsText(b.n, b.r)}</span>`,
     b.months.map(mo => moSecHtml(mo.m, mo.list.length, mo.list.reduce((a, x) => a + roundsOf(x), 0), `<div class="gm-list">${mo.list.map(rowOf).join('')}</div>`)).join(''))).join('');
+}
+// ---- 対局チケット（2026-12-11 ユーザーの指定: 過去の試合のいちばん初めの見せ方・ゲームを終えたときにも出す） ----
+// 1ゲーム＝1枚。日付・ゲーム名・形式・持ち点、1位を大きく・2位以下を小さく（メダル）。自分が出たゲームは右の半券に自分の順位とスコア
+const TKT_TILES = ['m1','m2','m3','m4','m5','m6','m7','m8','m9','p1','p2','p3','p4','p5','p6','p7','p8','p9','s1','s2','s3','s4','s5','s6','s7','s8','s9','z1','z2','z3','z4','z5','z6','z7'];
+function tktHash(t) { let h = 0; for (const ch of String(t || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; }
+function ticketHtml(g, me, onclick) {
+  const s = g.settings || {}, np = s.numPlayers === 3 ? 3 : 4, team = isTeamGame(g), n = (g.rounds || []).length;
+  const played = playedFlags(g), tot = gameTotals(g), names = s.playerNames || [];
+  const order = names.map((_, i) => i).filter(i => played[i] && !isPlaceholderName(names[i])).sort((a, b) => (tot[b] || 0) - (tot[a] || 0));
+  const rankOf = i => 1 + order.filter(j => (tot[j] || 0) > (tot[i] || 0)).length;
+  const d = new Date(gameDayMs(g)), mine = typeof me === 'number' && !!played[me];
+  const kind = team ? 'チーム戦' : np === 3 ? '三麻' : '四麻';
+  const sp = startPtsOf(s);
+  const meta = [`${n}試合`, sp ? `${sp.toLocaleString()}点持ち` : ''].filter(Boolean).join('・');
+  const sc = v => `<span class="${scoreCls(v)}">${ptsHtml(v)}</span>`;
+  const w = order[0];
+  const win = w == null ? '<div class="tkt-win"><b>まだ試合がありません</b></div>'
+    : `<div class="tkt-win">${medalSvg(1, 26)}<b class="${w === me ? 'me' : ''}">${esc(names[w])}</b>${sc(tot[w] || 0)}</div>`;
+  const oth = order.slice(1, 4).map(i => `<i>${medalSvg(rankOf(i), 15)}<span><b class="${i === me ? 'me' : ''}">${esc(names[i])}</b><u class="${scoreCls(tot[i] || 0)}">${ptsHtml(tot[i] || 0)}</u></span></i>`).join('')
+    + (order.length > 4 ? `<i style="color:#7A8682">ほか${order.length - 4}人</i>` : '');
+  const big = mine ? `<div class="tkt-big">${medalSvg(rankOf(me), 34)}<span>あなた</span><b class="${scoreCls(tot[me] || 0)}">${ptsHtml(tot[me] || 0)}</b></div>`
+    : w != null ? `<div class="tkt-big">${medalSvg(1, 34)}<span>1位</span></div>` : '<div class="tkt-big"></div>';
+  const no = String(tktHash(g.id) % 10000).padStart(4, '0');
+  const tile = TKT_TILES[tktHash(g.id + 't') % TKT_TILES.length];
+  const out = me === null || (typeof me === 'number' && n && !mine);
+  const dow = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()];
+  const say = `${g.name || ''} ${kind} ${n}試合 ${d.getMonth() + 1}月${d.getDate()}日${mine ? ` ${rankOf(me)}位 ${fmtScore(tot[me] || 0)}` : ''}`;
+  return `<button type="button" class="tkt k${np}${team ? ' tm' : ''}${out ? ' out' : ''}${n ? '' : ' empty'}"${onclick ? ` onclick="${onclick}"` : ''} aria-label="${esc(say)}">
+    <span class="tkt-main"><span class="tkt-lbl">MAJASCO MATCH TICKET</span>
+      <span class="tkt-r1"><span class="tkt-date">${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}</span><span class="tkt-dow">${d.getFullYear()} ${dow}</span></span>
+      <span class="tkt-ttl">${esc(g.name || '（名前なし）')}</span><span class="tkt-meta"><span class="tkt-kind">${kind}</span>${esc(meta)}</span>
+      <img class="tkt-tile" src="/assets/tiles/${tile}.svg" alt="" aria-hidden="true">
+      ${win}<span class="tkt-oth">${oth}</span></span>
+    <span class="tkt-stub"><span class="tkt-foil"></span><span class="tkt-lbl">${mine ? 'YOU' : '1ST'}</span>${big}<span><span class="tkt-bars" style="display:block"></span><span class="tkt-no" style="display:block">No.${no}</span></span></span></button>`;
+}
+// 過去の試合のチケットの並び（年→月。新しい順）
+function ticketsByYearHtml(items) {
+  return listByYearHtml(items, x => gameDayMs(x.g), x => ticketHtml(x.g, x.me, x.onclick), x => (x.g.rounds || []).length).replace(/<div class="gm-list">/g, '<div class="tkl">');
+}
+// ゲームを終えたときに1枚出す。閉じたら、新しく取れた牌を知らせる
+function openEndTicket(g) {
+  if (!g || !(g.rounds || []).length) { setTimeout(checkCollectNew, 200); return; }
+  const t = tagOf(g.id), me = t.role === 'watch' ? null : t.me;
+  const ov = document.createElement('div'); ov.className = 'tkt-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '対局チケット');
+  ov.innerHTML = `<div class="tkt-ov-in"><div class="tkt-ov-h">対局チケットが発行されました</div>${ticketHtml(g, me, '')}
+    <p class="ov-where">いつでも <b>マイページの「過去の試合」</b>から見られます</p><button type="button" class="sheet-close">閉じる</button></div>`;
+  const close = () => { ov.remove(); setTimeout(checkCollectNew, 150); };
+  ov.querySelector('.sheet-close').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+  document.body.appendChild(ov);
+  track('ticket_show', { at: 'end' });
+}
+
+// ---- 牌のコレクション（2026-12-11 ユーザーの指定）----
+// 萬子＝試合数・筒子＝トップ回数・索子＝遊んだ日、字牌は条件つき。数えるのは「この試合での自分」を選んだゲームの、自分が打った試合だけ。
+// 保存はしない（そのつど数える）。知らせた牌だけを端末に控える（COLLECT_SEEN）
+const COLLECT = [
+  { suit: 'm', name: '試合数', unit: '試合', tiers: [5, 10, 20, 30, 50, 100, 200, 300, 500] },
+  { suit: 'p', name: 'トップ', unit: '回', tiers: [1, 2, 3, 5, 10, 20, 30, 50, 100] },
+  { suit: 's', name: '遊んだ日', unit: '日', tiers: [1, 2, 3, 5, 10, 20, 30, 50, 100] }];
+const COLLECT_Z = [['z1', '2試合続けてトップ'], ['z2', '10試合続けてラスなし'], ['z3', '1年で100試合'], ['z4', '5ゲーム続けて合計プラス'], ['z5', '三麻で10試合'], ['z6', 'チーム戦を行った'], ['z7', '1試合で70,000点以上']];
+const COLLECT_SEEN = 'mahjong-collect-seen';
+function collectLabel(id) {
+  const z = COLLECT_Z.find(x => x[0] === id); if (z) return z[1];
+  const c = COLLECT.find(x => x.suit === id[0]), t = c && c.tiers[Number(id.slice(1)) - 1];
+  if (!c) return '';
+  return id === 'p1' ? '初トップ' : `${c.name} ${t}${c.unit}`;
+}
+// 取れた牌 → 取れた日（ms）
+function collectEarned() {
+  const rs = [], games = [];
+  (appState.games || []).forEach(g => {
+    if (histState(g) !== 'me') return;
+    const s = g.settings || {}, me = tagOf(g.id).me; let any = false;
+    (g.rounds || []).forEach((r, i) => {
+      const mem = roundMembers(r, s), k = mem.indexOf(me); if (k < 0) return;
+      const raw = (r.points || r.scores || []).slice(0, mem.length);
+      if (raw.length !== mem.length || raw.some(v => v == null || v === '')) return;
+      const gi = rankGroups(raw.map(Number))[k];
+      rs.push({ ms: roundMs(g, r), c: Date.parse(g.createdAt || '') || 0, i, top: gi.isTop, last: gi.isLast, np: s.numPlayers === 3 ? 3 : 4,
+        pt: r.points && r.points[k] != null ? Number(r.points[k]) : null, team: isTeamGame(g) });
+      any = true;
+    });
+    if (any) games.push({ ms: gameDayMs(g), v: gameTotals(g)[me] || 0 });
+  });
+  rs.sort((a, b) => a.ms - b.ms || a.c - b.c || a.i - b.i);
+  games.sort((a, b) => a.ms - b.ms);
+  const got = {}, hit = (id, ms) => { if (got[id] == null) got[id] = ms; };
+  let n = 0, top = 0, st = 0, nl = 0, n3 = 0; const days = new Set(), yr = {};
+  rs.forEach(x => {
+    n++; COLLECT[0].tiers.forEach((t, j) => { if (n === t) hit('m' + (j + 1), x.ms); });
+    if (x.top) { top++; COLLECT[1].tiers.forEach((t, j) => { if (top === t) hit('p' + (j + 1), x.ms); }); }
+    const day = new Date(x.ms).toDateString();
+    if (!days.has(day)) { days.add(day); COLLECT[2].tiers.forEach((t, j) => { if (days.size === t) hit('s' + (j + 1), x.ms); }); }
+    st = x.top ? st + 1 : 0; if (st >= 2) hit('z1', x.ms);
+    nl = x.last ? 0 : nl + 1; if (nl >= 10) hit('z2', x.ms);
+    const y = new Date(x.ms).getFullYear(); yr[y] = (yr[y] || 0) + 1; if (yr[y] >= 100) hit('z3', x.ms);
+    if (x.np === 3 && ++n3 >= 10) hit('z5', x.ms);
+    if (x.team) hit('z6', x.ms);
+    if (x.pt != null && x.pt >= 70000) hit('z7', x.ms);
+  });
+  let gp = 0; games.forEach(x => { gp = x.v > 0 ? gp + 1 : 0; if (gp >= 5) hit('z4', x.ms); });
+  return got;
+}
+function collectAllIds() { return COLLECT.flatMap(c => c.tiers.map((_, j) => c.suit + (j + 1))).concat(COLLECT_Z.map(z => z[0])); }
+function collectTileImg(id, on, extra = '') { return `<img class="clx-t${on ? '' : ' no'}" src="/assets/tiles/${on ? id : 'back'}.svg" alt="${on ? esc(collectLabel(id)) : 'まだ'}"${extra} draggable="false">`; }
+// マイページのカード（成績の下）
+function collectCardHtml() {
+  const got = collectEarned(), all = collectAllIds(), nGot = all.filter(id => got[id] != null).length;
+  const row = (label, ids, z) => `<div class="clx-row${z ? ' z' : ''}"><span>${label}</span>${ids.map(id => collectTileImg(id, got[id] != null)).join('')}${z ? '<span></span>' : ''}</div>`;
+  return `<div class="card clx-card"><div class="clx-head"><div class="card-title">牌のコレクション</div><span class="clx-cnt"><b>${nGot}</b> / ${all.length}</span></div>
+    <div class="clx-rows">${COLLECT.map(c => row(c.name, c.tiers.map((_, j) => c.suit + (j + 1)))).join('')}${row('字牌', COLLECT_Z.map(z => z[0]), true)}</div>
+    <button type="button" class="clx-open" onclick="openCollectSheet()">取り方と取った日を見る</button></div>`;
+}
+function renderCollectCard() { const el = document.getElementById('mp-collect'); if (el) el.innerHTML = collectCardHtml(); }
+function openCollectSheet() {
+  const got = collectEarned();
+  const it = id => { const on = got[id] != null; return `<div class="clx-it${on ? ' on' : ''}">${collectTileImg(id, on)}<div>${esc(collectLabel(id))}<small>${on ? fmtDate(new Date(got[id]).toISOString()) + 'に取った' : 'まだ'}</small></div></div>`; };
+  document.getElementById('form-modal-title').textContent = '牌のコレクション';
+  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body">
+    ${COLLECT.map(c => `<div class="clx-sec"><h4>${c.suit === 'm' ? '萬子' : c.suit === 'p' ? '筒子' : '索子'}＝${c.name}</h4><div class="clx-grid">${c.tiers.map((_, j) => it(c.suit + (j + 1))).join('')}</div></div>`).join('')}
+    <div class="clx-sec"><h4>字牌＝条件をそろえる</h4><div class="clx-grid">${COLLECT_Z.map(z => it(z[0])).join('')}</div></div>
+    <p class="mp-sec-note" style="margin-top:10px">数えるのは「この試合での自分」を選んだゲームの、自分が打った試合です</p>
+    <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
+  document.getElementById('form-modal').classList.add('open');
+  track('collect_open');
+}
+// 新しく取れた牌を知らせる（いくつ取れても1枚にまとめて、いっせいに出す）
+function checkCollectNew() {
+  if (document.querySelector('.tkt-ov, .clx-ov')) return;
+  if (!(appState.games || []).length) return;
+  let seen; try { seen = new Set(JSON.parse(localStorage.getItem(COLLECT_SEEN) || '[]')); } catch (e) { seen = new Set(); }
+  const got = collectEarned(), fresh = collectAllIds().filter(id => got[id] != null && !seen.has(id));
+  if (!fresh.length) return;
+  fresh.forEach(id => seen.add(id));
+  try { localStorage.setItem(COLLECT_SEEN, JSON.stringify([...seen])); } catch (e) {}
+  const ov = document.createElement('div'); ov.className = 'clx-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '新しい牌');
+  ov.innerHTML = `<div class="clx-box"><h3>${fresh.length > 1 ? `新しい牌が${fresh.length}枚そろいました` : '新しい牌がそろいました'}</h3>
+    <div class="clx-new">${fresh.map((id, k) => `<div>${collectTileImg(id, true, ` style="--k:${Math.min(k, 10)}"`)}<small>${esc(collectLabel(id))}</small></div>`).join('')}</div>
+    <p class="ov-where">いつでも <b>マイページの「牌のコレクション」</b>から見られます</p>
+    <button type="button" class="confirm-btn">コレクションを見る</button><button type="button" class="sheet-close">閉じる</button></div>`;
+  const close = () => ov.remove();
+  ov.querySelector('.confirm-btn').onclick = () => { close(); showView('history'); setTimeout(openCollectSheet, 120); };
+  ov.querySelector('.sheet-close').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+  document.body.appendChild(ov);
+  track('collect_new', { n: fresh.length });
 }
 function histTilesHtml(items) {
   if (!items.length) return '';
