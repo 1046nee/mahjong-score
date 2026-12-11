@@ -8,6 +8,7 @@ import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
+from bust import img_tag  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-otherface")
@@ -55,6 +56,10 @@ SECT = [
 SCHOOL = "慶應（園田賢・白鳥翔）／早稲田（勝又健志・瑞原明奈）／青山学院（岡田紗佳・松本吉弘）／上智（黒沢咲）／千葉大学大学院（浅見真紀）／東京農工大（朝倉康心）"
 
 
+def fgc(n):
+    return "#1F1F1F" if team_col(n) == MT.TCOL["TEAM RAIDEN / 雷電"][0] else "#fff"
+
+
 def team_col(n):
     for t, ps in MT.TEAMS:
         if any(p == n for p, _ in ps): return MT.TCOL[t][0]
@@ -64,7 +69,7 @@ def team_col(n):
 def html():
     sec = []
     for h, col, ps in SECT:
-        rows = "".join(f'<div class="p" style="--c:{team_col(n)}"><b>{big}</b><span>{n}</span><small>{sub}</small></div>' for n, big, sub in ps)
+        rows = "".join(f'<div class="p" style="--c:{team_col(n)};--f:{fgc(n)}">{img_tag(n)}<div><b>{big}</b><span>{n}</span><small>{sub}</small></div></div>' for n, big, sub in ps)
         sec.append(f'<div class="sc" style="--s:{col}"><h2>{h}<small>{len(ps)}人</small></h2><div class="ps">{rows}</div></div>')
     body = sec[0] + sec[1] + f'<div class="two">{sec[2]}{sec[3]}</div>' + sec[4]
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
@@ -75,11 +80,12 @@ body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #E6
 header {{ display: flex; align-items: center; background: #177083; color: #fff; border-radius: 8px; padding: 9px 12px; }}
 header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 12px; font-weight: 700; color: #DDF0EC; }}
 {LOGO_CSS}
-.sc {{ background: #fff; border-radius: 10px; padding: 6px 9px 8px; margin-top: 7px; border-top: 4px solid var(--s); }}
-h2 {{ font-size: 15px; font-weight: 900; color: var(--s); margin-bottom: 4px; }} h2 small {{ font-size: 11px; color: #6B7A77; margin-left: 6px; }}
+.sc {{ background: #fff; border-radius: 10px; margin-top: 7px; border: 3px solid var(--s); overflow: hidden; }} .sc .ps {{ padding: 6px 7px 7px; }}
+h2 {{ font-size: 15px; font-weight: 900; color: #fff; background: var(--s); padding: 3px 9px 4px; }} h2 small {{ font-size: 11px; color: #fff; opacity: .85; margin-left: 6px; }}
 .ps {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }}
-.p {{ border-left: 4px solid var(--c); background: #F6F9F8; border-radius: 0 6px 6px 0; padding: 4px 7px 5px; }}
-.p b {{ display: block; font-size: 13px; font-weight: 900; line-height: 1.3; }} .p span {{ display: inline-block; font-size: 10.5px; font-weight: 900; color: color-mix(in srgb, var(--c) 65%, #33403D); }}
+.p {{ display: flex; gap: 6px; align-items: flex-start; background: #F6F9F8; border-radius: 8px; padding: 5px 6px; }} .p > div {{ min-width: 0; }}
+.p .bu {{ flex: none; width: 44px; height: 44px; border-radius: 8px; background: color-mix(in srgb, var(--c) 25%, #fff); border: 2px solid var(--c); object-fit: contain; object-position: bottom; }}
+.p b {{ display: block; font-size: 13px; font-weight: 900; line-height: 1.3; }} .p span {{ display: inline-block; font-size: 10px; font-weight: 900; color: var(--f); background: var(--c); border-radius: 4px; padding: 0 5px; margin-top: 1px; }}
 .p small {{ display: block; font-size: 9.5px; font-weight: 700; color: #4F5C5A; line-height: 1.4; margin-top: 1px; }}
 .two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }} .two .ps {{ grid-template-columns: 1fr; }}
 .sch {{ background: #fff; border-radius: 10px; padding: 6px 10px; margin-top: 7px; font-size: 11px; font-weight: 700; line-height: 1.6; }} .sch b {{ color: #177083; font-weight: 900; margin-right: 6px; }}
@@ -89,7 +95,7 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 <header><h1>Mリーガーの「麻雀以外の顔」<small>元医師・元証券マン・将棋のプロ・声優・元アイドル…　2026-27シーズンの選手</small></h1>{logo_html()}</header>
 {body}
 <p class="sch"><b>大学</b>{SCHOOL}</p>
-<p class="src">Wikipedia の各選手の記事をもとに作成（2026年12月11日時点）。名前の左の線の色は今季のチームの色。</p>
+<p class="src">Wikipedia の各選手の記事をもとに作成（2026年12月11日時点）。名前の札の色は今季のチームの色。</p>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>2026年12月11日時点</span></footer>
 <script>document.fonts.ready.then(() => document.body.dataset.fit = 1);</script>
 </body></html>"""
