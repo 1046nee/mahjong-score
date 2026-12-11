@@ -11,6 +11,7 @@
 import io, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
+from bust import img_tag  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleaguer-books"); SRC = os.path.join(OUT, "src")
@@ -32,7 +33,7 @@ def person(p, k):
     cv = f'<span class="cv"><img src="{img(rep)}"></span>' if rep and os.path.exists(os.path.join(SRC, rep + ".jpg")) else ""
     li = "".join(f'<li{" class=r" if b.get("isbn") == rep else ""}><i>{b["y"]}</i>{b["t"]}</li>' for b in books)
     note = f'<p class="nt">{p["note"]}</p>' if p.get("note") else ""
-    return (f'<div class="pc" style="--c:{PAL[k % len(PAL)]}"><div class="ph"><b>{p["name"]}</b><span>{len(books)}冊</span></div>'
+    return (f'<div class="pc" style="--c:{PAL[k % len(PAL)]}"><div class="ph">{img_tag(p["name"], "fc", face=True)}<b>{p["name"]}</b><span>{len(books)}冊</span></div>'
             f'<div class="pb">{cv}<div><ul>{li}</ul>{note}</div></div></div>')
 
 
@@ -41,7 +42,7 @@ def html():
     total = len({b["isbn"] or b["t"] for p in ppl for b in p["books"]})      # 共著は1冊と数える
     multi = [p for p in ppl if len(p["books"]) > 1]; single = [p for p in ppl if len(p["books"]) == 1]
     cards = "".join(person(p, k) for k, p in enumerate(multi))
-    ones = "".join(f'<div class="one" style="--c:{PAL[(len(multi) + k) % len(PAL)]}">{f"<img src={chr(34)}{img(p[chr(114)+chr(101)+chr(112)])}{chr(34)}>" if os.path.exists(os.path.join(SRC, p["rep"] + ".jpg")) else ""}<div><b>{p["name"]}</b><p><i>{p["books"][0]["y"]}</i>{p["books"][0]["t"]}</p></div></div>' for k, p in enumerate(single))
+    ones = "".join(f'<div class="one" style="--c:{PAL[(len(multi) + k) % len(PAL)]}">{f"<img src={chr(34)}{img(p[chr(114)+chr(101)+chr(112)])}{chr(34)}>" if os.path.exists(os.path.join(SRC, p["rep"] + ".jpg")) else ""}<div><b>{img_tag(p["name"], "fc2", face=True)}{p["name"]}</b><p><i>{p["books"][0]["y"]}</i>{p["books"][0]["t"]}</p></div></div>' for k, p in enumerate(single))
     rel = "".join(f'<div class="rb"><span class="cv"><img src="{img(r["isbn"])}"></span><b>{r["t"]}</b><p>{r["s"]}</p></div>' for r in DATA["related"])
     new26 = sum(1 for p in ppl for b in p["books"] if b["y"] == 2026)
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
@@ -58,7 +59,8 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .grid {{ column-count: 4; column-gap: 7px; margin-top: 7px; }}
 .pc {{ break-inside: avoid; background: #fff; border-radius: 9px; margin-bottom: 7px; overflow: hidden; }}
 .ph {{ display: flex; align-items: baseline; justify-content: space-between; background: var(--c); color: #fff; padding: 3px 9px; }}
-.ph b {{ font-size: 13px; font-weight: 900; }} .ph span {{ font-size: 11px; font-weight: 900; opacity: .9; }}
+.ph b {{ font-size: 13px; font-weight: 900; margin-right: auto; }} .ph {{ align-items: center !important; gap: 5px; }} .ph .fc {{ width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 1.5px solid #fff; object-fit: cover; flex: none; margin: -1px 0; }}
+.fc2 {{ width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, #fff); object-fit: cover; vertical-align: -4px; margin-right: 3px; }}      /* 3D動画の顔（2026-12-11 ユーザーの希望: Mリーガーの名前には顔を）。名簿にいない元Mリーガーは無し */ .ph span {{ font-size: 11px; font-weight: 900; opacity: .9; }}
 .pb {{ display: flex; gap: 5px; padding: 4px 6px 6px; }} .pb > div {{ min-width: 0; flex: 1; }}
 .cv {{ flex: none; width: 34px; }} .cv img {{ width: 34px; display: block; box-shadow: 0 1px 4px rgba(0,0,0,.3); border-radius: 2px; }}
 ul {{ list-style: none; }} li {{ font-size: 9px; font-weight: 700; line-height: 1.35; color: #33403D; padding-left: 24px; text-indent: -24px; }}

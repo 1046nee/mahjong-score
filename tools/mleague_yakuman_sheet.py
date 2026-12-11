@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
 from catchy import CSS as CY, FONT_LINK  # noqa: E402
+from bust import img_tag  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-yakuman")
@@ -44,7 +45,7 @@ def row(y):
     g = y["game"].replace("白卓", "白").replace("黒卓", "黒")
     return (f'<div class="rw"><span class="no">{y["no"]}</span><span class="dt">{y["date"]}<small>{g}{ser}</small></span><span class="ky">{y["kyoku"]}</span>'
             f'<span class="yk" style="--y:{YCOL[yk]}">{yk}<small>{tanki}</small></span>'
-            f'<span class="wn" style="--c:{tcol(wr["team"])}"><b>{w}</b>{how}<span{top}>{wr["rank"]}着</span></span><span class="sts">{seats}</span></div>')
+            f'<span class="wn{" hf" if img_tag(w) else ""}" style="--c:{tcol(wr["team"])}">{img_tag(w, "fc", face=True)}<b>{w}</b>{how}<span{top}>{wr["rank"]}着</span></span><span class="sts">{seats}</span></div>')
 
 
 def html():
@@ -57,7 +58,9 @@ def html():
         rows += row(y)
     rows += '</div></div>'
     cnt = Counter(y["yaku"].replace("（単騎）", "") for y in Y)
-    yk = "".join(f'<span style="--y:{YCOL[k]}"><i>{k}</i><b>{v}</b>回</span>' for k, v in cnt.most_common())
+    # まだ一度も出ていない役満も「0回」で並べる（2026-12-11 ユーザーの指定）
+    NOT_YET = ["大四喜", "字一色", "緑一色", "清老頭", "九蓮宝燈", "四槓子", "天和", "地和"]
+    yk = "".join(f'<span style="--y:{YCOL[k]}"><i>{k}</i><b>{v}</b>回</span>' for k, v in cnt.most_common()) + "".join(f'<span class="z0"><i>{k}</i><b>0</b>回</span>' for k in NOT_YET if k not in cnt)
     wins = Counter(y["win"][0] for y in Y).most_common()
     top = [n for n, c in wins if c == wins[0][1]]; second = [n for n, c in wins if c == 2]
     nt = [y for y in Y if [r for r in y["result"] if r["name"] == y["win"][0]][0]["rank"] != 1]
@@ -80,7 +83,7 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .sum p {{ font-size: 12px; font-weight: 900; line-height: 1.45; }} .sum p small {{ display: block; font-size: 10px; font-weight: 700; color: #6B7A77; line-height: 1.4; }} .sum p em {{ font-style: normal; color: #C92F42; font-size: 18px; }}
 .tb {{ background: #fff; border-radius: 10px; padding: 4px 8px 6px; margin-top: 7px; }}
 .ss {{ display: flex; align-items: baseline; gap: 6px; margin-top: 5px; padding: 2px 0 1px; border-bottom: 2px solid #177083; }} .ss b {{ font-size: 12.5px; font-weight: 900; color: #177083; }} .ss span {{ font-size: 10px; font-weight: 800; color: #6B7A77; }}
-.rw {{ display: grid; grid-template-columns: 18px 64px 58px 58px 112px minmax(0, 1fr); gap: 4px; align-items: center; padding: 2px 0; border-bottom: 1px solid #EEF3F1; }}
+.rw {{ display: grid; grid-template-columns: 18px 62px 54px 54px 132px minmax(0, 1fr); gap: 4px; align-items: center; padding: 2px 0; border-bottom: 1px solid #EEF3F1; }}
 .no {{ font-size: 9.5px; font-weight: 900; color: #9AA8A4; text-align: right; }}
 .dt {{ font-size: 10px; font-weight: 900; line-height: 1.15; }} .dt small {{ display: block; font-size: 8.5px; color: #6B7A77; font-weight: 700; }}
 .ser {{ font-style: normal; font-size: 8px; color: #fff; background: #D4A017; border-radius: 3px; padding: 0 3px; margin-left: 2px; }}
@@ -110,7 +113,11 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .ten {{ border: 3px solid #7B4BA8; background: repeating-linear-gradient(135deg, #F3EEFA 0 8px, #FBF8FE 8px 16px); }}
 .ten li {{ border-left: 0; padding: 4px 7px; background: #fff; border-radius: 7px; box-shadow: 0 1px 1px rgba(0,0,0,.06); }}
 .yks2 {{ display: flex; flex-wrap: wrap; gap: 3px 8px; margin-top: 6px; background: #fff; border: 3px solid #D4A017; border-radius: 10px; padding: 5px 9px; align-items: center; }}
+.yks2 .z0 {{ color: #8A9A97; }} .yks2 .z0 i {{ background: #B4C0BD; }}
 .yks2 > b {{ font-size: 11.5px; font-weight: 900; color: #8A6406; margin-right: 2px; }} .yks2 span {{ font-size: 11px; font-weight: 800; }} .yks2 i {{ font-style: normal; color: #fff; background: var(--y); border-radius: 4px; padding: 0 5px 2px; margin-right: 3px; }}
+/* アガった人に3D動画の顔（2026-12-11 ユーザーの希望）。名簿にいない元Mリーガーは無し */
+.wn.hf {{ grid-template-columns: 24px 1fr auto; column-gap: 4px; }} .wn.hf > span {{ grid-column: 3; }} .wn.hf b, .wn.hf em {{ grid-column: 2; }}
+.wn .fc {{ grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 50%; background: #fff; object-fit: cover; }}
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
 <header><h1>Mリーグで出た役満、全{len(Y)}回<small>2018-19〜2026-27（12月11日時点）　いつ・どの局で・誰が・誰から　その試合の最終順位まで</small></h1>{logo_html()}</header>
