@@ -12,6 +12,14 @@ import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
+from bust import bust  # noqa: E402
+
+
+def fc(n, px):      # 3D動画の顔（2026-12-11 ユーザーの希望: Mリーガーの名前には顔を）。名簿にいない人は空
+    u = bust(n, face=True)
+    if u: return f'<img class="fc" src="{u}" style="width:{px}px;height:{px}px">'
+    # 名簿にいない（今季のMリーガーでない）人は、同じ大きさの灰色の人の形（高さをそろえる）
+    return f'<svg class="fc" viewBox="0 0 24 24" style="width:{px}px;height:{px}px;background:#E3E9E8"><circle cx="12" cy="9.5" r="4.2" fill="#B4C0BD"/><path d="M4.5 21a7.5 6.5 0 0 1 15 0z" fill="#B4C0BD"/></svg>'
 from mleague_numbers_sheet import DR, PI, FU, SA, KO, AB, PH, RA, BX, EJ, SHORT, logo, tc  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -201,7 +209,7 @@ def fig(key):
         def cell(a, se):
             if se in AW[a]: n, t, v = AW[a][se]; c = ""
             else: n, t, v, _ = HYP[a][se]; c = ' class="hy"'
-            return f'<td{c}><span class="tl">{logo(t, 18)}</span><b>{n}</b><small>{v}</small></td>'
+            return f'<td{c}><span class="tl">{fc(n, 22)}{logo(t, 18)}</span><b>{n}</b><small>{v}</small></td>'
         rows = "".join(f'<tr><th class="se">20{se}</th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
         return f'<table class="aw"><tr><th></th>{head}</tr>{rows}</table><div class="lgd"><span class="re">実際の受賞</span><span class="hy">もしも（その年は賞がなかった）</span></div><div class="note">もしもはレギュラーシーズンの個人成績（Wikipedia の各シーズンのページ・出典は公式の成績）から。最多トップは同じ回数なら試合数の少ない選手、平均打点は試合数の決まりなしの1位</div>'
     if key == "__titles__":
@@ -209,7 +217,7 @@ def fig(key):
         head = "".join(f'<th class="an">{a}{"<small>（MVP）</small>" if a == "個人スコア賞" else ""}</th>' for a in AWS)
         def cell(a, se):
             if se not in AW[a]: return '<td class="no"></td>'
-            n, t, v = AW[a][se]; return f'<td><span class="tl">{logo(t, 18)}</span><b>{n}</b><small>{v}</small></td>'
+            n, t, v = AW[a][se]; return f'<td><span class="tl">{fc(n, 22)}{logo(t, 18)}</span><b>{n}</b><small>{v}</small></td>'
         rows = "".join(f'<tr><th class="se">20{se}</th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
         return f'<table class="aw"><tr><th></th>{head}</tr>{rows}</table><div class="note">空いている所は、その賞がなかったシーズン。数字は受賞したときの記録。ロゴはその年のチーム</div>'
     if key in ("__iftop__", "__ifavg__"):
@@ -289,9 +297,9 @@ def page_m1():
     def cell(a, se):
         if se in AW[a]:      # 実際の受賞はチームのいつもの色（全10チームの1枚と同じ: 2色のしまの枠＋薄い地）
             n, t, v = AW[a][se]; c1, c2 = MT.TCOL[t]
-            return f'<td class="re" style="--t1:{c1};--t2:{c2};--tg:{MT.TGRAD.get(t, c1)}">{logo(t, 24)}<b>{n}</b><u>{v}</u></td>'
+            return f'<td class="re" style="--t1:{c1};--t2:{c2};--tg:{MT.TGRAD.get(t, c1)}"><span class="fl">{fc(n, 34)}{logo(t, 22)}</span><b>{n}</b><u>{v}</u></td>'
         n, t, v, _ = HYP[a][se]
-        return f'<td class="hy">{logo(t, 24)}<b>{n}</b><u>{v}</u></td>'
+        return f'<td class="hy"><span class="fl">{fc(n, 34)}{logo(t, 22)}</span><b>{n}</b><u>{v}</u></td>'
     head = "".join(f"<th>{a.replace('賞', '')}</th>" for a in AWS)
     rows = "".join(f'<tr><th class="se">20{se}<small>シーズン</small></th>{"".join(cell(a, se) for a in AWS)}</tr>' for se in SEASONS)
     def it(c, h, body): return f'<div class="it" style="--k:{c}"><h4>{h}</h4><p>{body}</p></div>'
@@ -341,6 +349,7 @@ table {{ border: 4px solid #7B4BA8; background: repeating-linear-gradient(135deg
 .it p {{ font-size: 12.5px; font-weight: 700; color: #4F5C5A; line-height: 1.55; margin-top: 2px; text-wrap: pretty; }} .lead, .src {{ text-wrap: pretty; }}      /* 最後の1〜2字だけ次の行に落ちないように */ .it p em {{ font-style: normal; font-weight: 900; color: #7B4BA8; }}
 .src {{ font-size: 10.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
 footer {{ position: absolute; left: 18px; right: 18px; bottom: 9px; display: flex; justify-content: space-between; font-size: 10.5px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
+img.fc, svg.fc {{ border-radius: 50%; background: #fff; object-fit: cover; display: block; flex: none; box-shadow: 0 0 0 1.5px rgba(0,0,0,.08); }} .fl {{ display: flex; align-items: center; justify-content: center; gap: 3px; margin-bottom: 2px; }} .tl {{ gap: 2px; align-items: center; }}
 </style></head><body>
 {BG_DECOR(1400)}
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>もしも、個人タイトルがずっとあったら<small>Mリーグ 2018-19〜2025-26 の受賞者</small></h1>{logo_html()}</header>
@@ -468,6 +477,7 @@ table.ct {{ width: 100%; border-collapse: collapse; font-size: 14px; font-weight
 .box h3 {{ margin: 0 -14px 9px; padding: 5px 14px 6px; background: var(--c); color: #fff; font-size: 16px; }} .box h3::after {{ content: none; }}
 .box.fig {{ background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 7%, #fff) 0 9px, #fff 9px 18px); }}
 .pt {{ border-width: 3px; background: repeating-linear-gradient(135deg, #FFF1E8 0 9px, #FFF8F3 9px 18px); }} .pt .lb {{ display: inline-block; color: #fff; background: #E25A1C; border-radius: 6px; padding: 0 8px 1px; font-size: 15px; }}
+img.fc, svg.fc {{ border-radius: 50%; background: #fff; object-fit: cover; display: block; flex: none; box-shadow: 0 0 0 1.5px rgba(0,0,0,.08); }} .fl {{ display: flex; align-items: center; justify-content: center; gap: 3px; margin-bottom: 2px; }} .tl {{ gap: 2px; align-items: center; }}
 </style></head><body>
 {BG_DECOR(PH_)}
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>{"Mリーグの個人タイトル" if sec in ("タイトル", "もしも") else "数字で読むMリーグ"}<small>{"もしも、その賞がずっとあったら" if sec == "もしも" else "歴代の受賞者と、賞の移り変わり" if sec == "タイトル" else sec + "の数字"}</small></h1>{logo_html()}</header>
