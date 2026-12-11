@@ -32,9 +32,10 @@ def html():
         for n, _ in ps:
             b = MT.BIRTH.get(n)
             if b: y, m, d = map(int, b.split("-")); ppl.append((m, d, n, t, y))
+            elif n == "黒沢咲": ppl.append((10, 6, n, t, None))      # 誕生日は公表・生まれ年は非公表
     by = {m: sorted([p for p in ppl if p[0] == m], key=lambda p: p[1]) for m in range(1, 13)}
     # 12月の残りは今年、1月からは来年の年齢
-    def age(m, d, y): return YEAR - y
+    def age(m, d, y): return "" if y is None else YEAR - y
     cnt = Counter(p[0] for p in ppl); top_m = max(cnt, key=cnt.get)
     same = Counter((p[0], p[1]) for p in ppl); twins = [(m, d) for (m, d), c in same.items() if c > 1]
     def cell(m):
@@ -46,7 +47,7 @@ def html():
         hot = ' hot' if m == top_m else ''
         return f'<div class="mo{hot} s{SEASON[m]}"><h3>{m}<small>月</small><span>{len(by[m])}人</span></h3><ul>{rows or "<li class=none>なし</li>"}</ul></div>'
     months = "".join(cell(m) for m in range(1, 13))
-    oldest = min(ppl, key=lambda p: (p[4], p[0], p[1])); youngest = max(ppl, key=lambda p: (p[4], p[0], p[1]))
+    yp = [p for p in ppl if p[4]]; oldest = min(yp, key=lambda p: (p[4], p[0], p[1])); youngest = max(yp, key=lambda p: (p[4], p[0], p[1]))
     tw = "・".join(f"{m}月{d}日（{'と'.join(p[2] for p in ppl if (p[0], p[1]) == (m, d))}）" for m, d in twins)
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet"><style>
@@ -68,7 +69,7 @@ li {{ display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 22px; align
 li i {{ font-style: normal; font-size: 12px; font-weight: 900; color: #33403D; text-align: right; }}
 li b {{ font-size: 12px; font-weight: 900; white-space: nowrap; }}
 li span {{ font-size: 8.5px; font-weight: 900; color: var(--f); background: var(--c); border-radius: 4px; padding: 0 4px; white-space: nowrap; }}
-li em {{ font-style: normal; font-size: 10px; font-weight: 800; color: #6B7A77; text-align: right; }} li em::after {{ content: "歳"; font-size: 8px; }}
+li em {{ font-style: normal; font-size: 10px; font-weight: 800; color: #6B7A77; text-align: right; }} li em:not(:empty)::after {{ content: "歳"; font-size: 8px; }}
 li.soon b {{ color: #C92F42; }} li.none {{ display: block; font-size: 11px; color: #9AA8A4; font-weight: 700; }}
 .note {{ background: #fff; border-radius: 10px; padding: 6px 11px; margin-top: 7px; font-size: 11px; font-weight: 700; line-height: 1.6; color: #33403D; }} .note b {{ color: #177083; }}
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
@@ -78,7 +79,7 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 <div><b>同じ誕生日</b><p>{tw or "なし"}</p></div>
 <div><b>最年長と最年少</b><p>{oldest[2]}（{oldest[4]}年生まれ）<br><small>最年少は</small> {youngest[2]}（{youngest[4]}年生まれ）</p></div></div>
 <div class="cal">{months}</div>
-<p class="note">誕生日は各選手の公表しているプロフィール（Wikipedia の各選手の記事で確認）。<b>黒沢咲</b>（雷電）は生年月日を公表していないので入れていない。チームの札は今季の所属。</p>
+<p class="note">誕生日は各選手の公表しているプロフィール（Wikipedia の各選手の記事で確認）。<b>黒沢咲</b>（雷電）は生まれた年を公表していないので年齢なし。チームの札は今季の所属。</p>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>2026年12月11日時点</span></footer>
 <script>document.fonts.ready.then(() => document.body.dataset.fit = 1);</script>
 </body></html>"""
