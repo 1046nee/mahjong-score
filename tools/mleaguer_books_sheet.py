@@ -71,6 +71,13 @@ h2 {{ font-size: 15px; font-weight: 900; margin-bottom: 5px; }} h2 em {{ font-st
 .rb .cv {{ width: auto; height: 82px; display: flex; align-items: flex-end; justify-content: center; }} .rb .cv img {{ width: auto; max-width: 100%; max-height: 82px; }}
 .rb b {{ display: block; font-size: 9px; font-weight: 900; line-height: 1.3; margin-top: 3px; }} .rb p {{ font-size: 8.5px; font-weight: 700; color: #6B7A77; line-height: 1.3; }}
 .src {{ font-size: 9.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
+/* キャッチーな見た目（2026-12-11）: 人ごとに色の太い枠＋名前の帯、中はしま模様。箱は太い枠＋塗った見出しの帯 */
+.lead {{ border: 3px solid #177083; background: repeating-linear-gradient(135deg, #E4F3EC 0 9px, #F6FBF9 9px 18px); }}
+.pc {{ border: 2.5px solid var(--c); }} .pb {{ background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 9%, #fff) 0 7px, #fff 7px 14px); }}
+.box {{ border: 3px solid #7B4BA8; overflow: hidden; padding-top: 0; background: repeating-linear-gradient(135deg, #F3EEFA 0 9px, #FCFAFE 9px 18px); }}
+.box.onebox {{ border-color: #177083; background: repeating-linear-gradient(135deg, #E4F3EC 0 9px, #F6FBF9 9px 18px); }}
+.box h2 {{ margin: 0 -11px 7px; padding: 3px 11px 4px; background: #7B4BA8; color: #fff; }} .box.onebox h2 {{ background: #177083; }} .box h2 em {{ color: #FFE08A; }} .box h2 small {{ color: #fff; opacity: .85; }}
+.one {{ background: #fff !important; }}
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
 <header><h1>Mリーガーが書いた麻雀の本、人ごとに全部並べた<small>{len(ppl)}人・{total}冊　戦術書・入門書・読み物（{TODAY}時点）</small></h1>{logo_html()}</header>
