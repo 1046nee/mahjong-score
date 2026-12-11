@@ -105,6 +105,7 @@ def render():
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
         from catchy import CENTER_JS; print("文字の上下のずれ", pg.evaluate(CENTER_JS))
+        from catchy import OVERLAP_JS; print("札と文字の重なり", pg.evaluate(OVERLAP_JS))
         over = pg.evaluate("[...document.querySelectorAll('li b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         pg.set_viewport_size({"width": 794, "height": h})
         pg.screenshot(path=os.path.join(OUT, "mleague-birthday.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()

@@ -59,3 +59,34 @@ CENTER_JS = r"""
   return out;
 })()
 """
+
+# 塗った札（ピル）が、近くの文字にかぶっていないかを測る（2026-12-11 ユーザーの指定「カード自体が近くにある文字と被っているときがある」）。
+# 札＝背景色があり角が丸い、文字だけの小さな箱。札の外にある文字（行ごとの墨の箱）と重なる・3pxより近いときに返す（[札の数, 一覧]）。
+# 使い方: bad = page.evaluate(OVERLAP_JS) → [(札の文字, 重なった文字)]。空でなければ札の上下の余白・行の高さを直す
+OVERLAP_JS = r"""
+(() => {
+  const pills = [...document.querySelectorAll('body *')].filter(el => {
+    const cs = getComputedStyle(el), bg = cs.backgroundColor;
+    if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent' || parseFloat(cs.borderTopLeftRadius) < 2) return false;
+    const r = el.getBoundingClientRect(); if (r.height > 46 || r.height < 8 || r.width < 8) return false;
+    return !!el.textContent.trim() && ![...el.children].some(c => !['BR', 'SMALL', 'B', 'EM', 'I', 'SPAN'].includes(c.tagName) || c.getBoundingClientRect().height > 46);
+  });
+  const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const texts = []; let n; while ((n = w.nextNode())) if (n.textContent.trim()) texts.push(n);
+  for (const p of pills) {
+    const pr = p.getBoundingClientRect();
+    for (const t of texts) {
+      if (p.contains(t) || t.parentElement.contains(p)) continue;
+      const pe = t.parentElement; if (getComputedStyle(pe).visibility === 'hidden' || +getComputedStyle(pe).opacity < .3) continue;
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      for (const r of rg.getClientRects()) {
+        const fs = parseFloat(getComputedStyle(pe).fontSize), ink = fs * .78;            // 字の墨の高さ（行の箱ではなく）
+        const top = r.top + (r.height - ink) / 2, bot = top + ink;
+        const ox = Math.min(pr.right, r.right) - Math.max(pr.left, r.left), oy = Math.min(pr.bottom, bot) - Math.max(pr.top, top);
+        if (ox > 1 && oy > -3) { /* 重なる・3px より近い（くっついて見える） */ out.push([p.textContent.trim().slice(0, 10), t.textContent.trim().slice(0, 10), Math.round(oy * 10) / 10]); break; }
+      }
+    }
+  }
+  return [pills.length, out.slice(0, 30)];
+})()
+"""

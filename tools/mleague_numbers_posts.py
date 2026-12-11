@@ -520,6 +520,7 @@ def render(which):
             pg.set_viewport_size({"width": 794, "height": EXTRA.get(NAMES[i], {}).get("h", 993)})
             pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(300)
             h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")      # m1 は中身の高さのまま
+            from catchy import OVERLAP_JS; print("札と文字の重なり", pg.evaluate(OVERLAP_JS))
             zm = pg.evaluate("document.body.dataset.zoom"); clip = pg.evaluate("Math.max(...[...document.body.children].filter(e => !e.matches('.glow, .spk, script, footer')).map(e => e.getBoundingClientRect().bottom)) > document.body.clientHeight - 30")      # 背景の飾りは数えない
             if NAMES[i] == "m1": clip = False      # m1 は中身の高さで撮るので切れない
             over = pg.evaluate("[...document.querySelectorAll('.hero h2, .tr b, .bc em, .bc small, .ro p, .og b, .dr p, .rk span, .wk span, header h1, .lg b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")

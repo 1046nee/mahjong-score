@@ -127,6 +127,7 @@ def render():
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(500)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
+        from catchy import OVERLAP_JS; print("札と文字の重なり", pg.evaluate(OVERLAP_JS))
         over = pg.evaluate("[...document.querySelectorAll('.ev h4, .ev .vn, .tk span')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         pg.set_viewport_size({"width": 794, "height": h})
         pg.screenshot(path=os.path.join(OUT, "mleague-events.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()

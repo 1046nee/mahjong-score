@@ -43,8 +43,8 @@ def html():
 {CY}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{ width: 794px; }} html {{ overflow: hidden; }}
-body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #1F2A28; padding: 12px 14px 28px; position: relative; font-feature-settings: "palt"; }}
-header {{ display: flex; align-items: center; background: linear-gradient(90deg, #177083, #0F4C59); color: #fff; border-radius: 8px; padding: 9px 12px; }}
+body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #E6F1EC; padding: 12px 14px 28px; position: relative; font-feature-settings: "palt"; }}
+header {{ display: flex; align-items: center; background: #177083; color: #fff; border-radius: 8px; padding: 9px 12px; }}
 header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 12px; font-weight: 700; color: #DDF0EC; }}
 {LOGO_CSS}
 .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }}
@@ -55,14 +55,14 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .pl .bu {{ flex: none; width: 50px; height: 50px; }}
 .pl b {{ display: block; font-size: 14.5px; font-weight: 900; line-height: 1.25; color: #1F2A28; letter-spacing: -.01em; }} .pl b.lg2 {{ font-size: 12.5px; }} .pl b.lg3 {{ font-size: 11px; }}
 .pl q {{ quotes: none; color: var(--c); font-weight: 900; }}
-.pl .pill {{ font-size: 10px; margin-top: 3px; }}
-.pl small {{ display: block; font-size: 9px; font-weight: 700; color: #6B7A77; margin-top: 1px; }}
+.pl .pill {{ font-size: 10px; margin: 4px 0 1px; }}
+.pl small {{ display: block; font-size: 9px; font-weight: 700; color: #6B7A77; margin-top: 3px; line-height: 1.3; }}
 .wd {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }}
-.wd div {{ background: #2C3A37; border-radius: 10px; padding: 6px 10px; color: #fff; }} .wd b {{ font-size: 14px; font-weight: 900; color: #F5CF5C; }} .wd p {{ font-size: 10.5px; font-weight: 700; line-height: 1.45; color: #DDE6E3; }}
-.src {{ font-size: 9.5px; font-weight: 700; color: #9AA8A4; margin-top: 6px; line-height: 1.5; }}
-footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #7FD1C2; font-weight: 900; }}
+.wd div {{ background: repeating-linear-gradient(135deg, #FFF4D6 0 8px, #FFFBEF 8px 16px); border: 3px solid #D4A017; border-radius: 10px; padding: 6px 10px; color: #1F2A28; }} .wd b {{ font-size: 14px; font-weight: 900; color: #8A6406; }} .wd p {{ font-size: 10.5px; font-weight: 700; line-height: 1.45; color: #33403D; }}
+.src {{ font-size: 9.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
+footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
-<header><h1>Mリーガー40人の異名、ぜんぶ<small>実況で名前の前に呼ばれる「二つ名」。2026-27シーズン</small></h1>{logo_html()}</header>
+<header><h1>実況で呼ばれる、Mリーガー40人の異名<small>選手が登場するとき名前の前につく「二つ名」。2026-27シーズン</small></h1>{logo_html()}</header>
 <div class="grid">{cards}</div>
 <div class="wd">{words}</div>
 <p class="src">Wikipedia の各選手の記事の「キャッチフレーズ」と、2026-27シーズン版の異名のまとめで確かめた（2026年12月11日時点）。異名は変わることがある。</p>
@@ -80,6 +80,7 @@ def render():
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
         from catchy import CENTER_JS; print("文字の上下のずれ", pg.evaluate(CENTER_JS))
+        from catchy import OVERLAP_JS; print("札と文字の重なり", pg.evaluate(OVERLAP_JS))
         over = pg.evaluate("[...document.querySelectorAll('.pl b, .pl span, .hd')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         pg.set_viewport_size({"width": 794, "height": h})
         pg.screenshot(path=os.path.join(OUT, "mleague-nickname.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()

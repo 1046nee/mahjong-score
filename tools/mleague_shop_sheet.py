@@ -202,6 +202,7 @@ def render():
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(500)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
+        from catchy import OVERLAP_JS; print("札と文字の重なり", pg.evaluate(OVERLAP_JS))
         over = pg.evaluate("[...document.querySelectorAll('.gd b, .gd p, .sp p, .pp b, .tl i, .tl b, h2, .note2, .spec span, .lead')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('.box, .gd, body').getBoundingClientRect().right + 1).map(e => e.textContent.slice(0, 16))")
         # カードの中で重なり（画像と文字）がないか
         over += pg.evaluate("[...document.querySelectorAll('.gd')].filter(g => { const i = g.querySelector('.gi').getBoundingClientRect(), b = g.querySelector('b').getBoundingClientRect(); return b.top < i.bottom - 1; }).map(g => 'overlap ' + g.querySelector('b').textContent.slice(0, 10))")

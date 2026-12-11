@@ -101,6 +101,7 @@ def render():
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(1200)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
         print("文字の上下のずれ", pg.evaluate(CENTER_JS))
+        from catchy import OVERLAP_JS; print("札と文字の重なり", pg.evaluate(OVERLAP_JS))
         over = pg.evaluate("[...document.querySelectorAll('.cd, .ic, .tx, header h1, .pts, .mo')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         pg.set_viewport_size({"width": 794, "height": h}); print("高さ", h, "はみ出し", over)
         pg.screenshot(path=os.path.join(OUT, "mleague-words.png"), full_page=True); b.close()
