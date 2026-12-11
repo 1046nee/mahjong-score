@@ -73,8 +73,13 @@ def html():
     common = [("一筒", "イーピン"), ("一索", "イーソー"), ("赤五萬", "アカウーマン"), ("赤五筒", "アカウーピン"), ("赤五索", "アカウーソー")]
     lim = [("東", "トン", "東京", "#E75620"), ("南", "ナン", "博多", "#D6336C"), ("西", "シャー", "大阪", "#7B4BA8"), ("北", "ペー", "札幌", "#1E8FD0"),
            ("發", "ハツ", "POP UP", "#2FA05A"), ("白", "ハク", "EC（ネット）", "#33403D"), ("中", "チュン", "名古屋", "#C92F42")]
-    tiles_c = "".join(f'<span class="tl c"><b>{a}</b><small>{r}</small></span>' for a, r in common)
-    tiles_l = "".join(f'<span class="tl l" style="--c:{c}"><b>{a}</b><small>{r}</small><i>{w}</i></span>' for a, r, w, c in lim)
+    # 本物のキーホルダーの写真から切り出した牌（向きと大きさをそろえた tile_*.png）。白は写真にないので告知画像の牌の形で描く
+    TF = {"一筒": "p1", "一索": "s1", "赤五萬": "m5", "赤五筒": "p5", "赤五索": "s9", "東": "ton", "南": "nan", "西": "nishi", "北": "pei", "發": "hatsu", "中": "chun"}
+    def tile(a, r, w=None, c=None):
+        im = f'<img src="{img("tile_" + TF[a] + ".png")}">' if a in TF else '<span class="haku"><i></i><small>M.LEAGUE</small></span>'
+        return f'<span class="tl{" l" if w else ""}"{f" style=--c:{c}" if c else ""}>{im}<b>{a}</b><small>{r}</small>{f"<i>{w}</i>" if w else ""}</span>'
+    tiles_c = "".join(tile(a, r) for a, r in common)
+    tiles_l = "".join(tile(a, r, w, c) for a, r, w, c in lim)
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=block" rel="stylesheet">
 <style>
@@ -89,22 +94,23 @@ header h1 {{ flex: 1; font-size: 25px; font-weight: 900; line-height: 1.2; }} he
 h2 {{ font-size: 17px; font-weight: 900; line-height: 1.3; margin-bottom: 5px; }} h2 em {{ font-style: normal; color: #E75620; }} h2 small {{ font-size: 12px; color: #5E6B69; font-weight: 800; margin-left: 6px; }}
 .lead {{ font-size: 12px; font-weight: 700; line-height: 1.6; color: #33403D; }} .lead b {{ color: #E75620; }}
 /* 麻雀牌キーホルダー */
-.kh {{ display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 10px; align-items: start; }}
+.kh {{ display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 10px; align-items: start; }}
 .kh img {{ width: 100%; display: block; border-radius: 8px; }}
 .kh h3 {{ font-size: 13.5px; font-weight: 900; margin: 4px 0 3px; color: #177083; }}
 .tls {{ display: flex; flex-wrap: wrap; gap: 4px; }}
-.tl {{ display: inline-flex; flex-direction: column; align-items: center; width: 56px; border-radius: 7px; padding: 4px 0 3px; background: #F7F4EC; border: 2px solid #D9CFB4; }}
-.tl b {{ font-size: 20px; font-weight: 900; line-height: 1.1; }} .tl small {{ font-size: 9px; font-weight: 800; color: #6B7A77; }}
-.tl.c b {{ font-size: 15px; color: #C92F42; }} .tl.c:first-child b, .tl.c:nth-child(2) b {{ color: #177083; }}
-.tl.l {{ border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, #fff); }} .tl.l b {{ color: var(--c); }} .tl.l i {{ font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; background: var(--c); border-radius: 6px; padding: 0 5px; margin-top: 2px; white-space: nowrap; }}
+.tl {{ display: inline-flex; flex-direction: column; align-items: center; width: 62px; }} .tl img {{ width: 50px; height: 64px; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }}
+.tl .haku {{ width: 46px; height: 60px; margin: 2px 0; border-radius: 7px; background: #FBFBF8; border: 1.5px solid #D8D8D0; box-shadow: 0 2px 2px rgba(0,0,0,.2); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; }} .tl .haku small {{ font-size: 5.5px; letter-spacing: .05em; color: #555; }}
+.tl b {{ font-size: 12px; font-weight: 900; line-height: 1.2; margin-top: 2px; }} .tl > small {{ font-size: 8.5px; font-weight: 800; color: #6B7A77; line-height: 1.1; }}
+
+.tl.l b {{ color: var(--c); }} .tl.l i {{ font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; background: var(--c); border-radius: 6px; padding: 0 5px; margin-top: 2px; white-space: nowrap; }}
 .spec {{ display: grid; grid-template-columns: auto 1fr; gap: 0 8px; font-size: 11px; font-weight: 700; margin-top: 6px; }} .spec b {{ color: #177083; white-space: nowrap; }}
 .big {{ font-size: 30px; font-weight: 900; color: #E75620; line-height: 1; }} .big small {{ font-size: 13px; color: #33403D; }}
 /* グッズ */
 .gds {{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }} .gds.s4 {{ grid-template-columns: repeat(8, 1fr); gap: 4px; }}
 .gd {{ border: 1.5px solid #E3ECEA; border-radius: 9px; padding: 5px; }} .gd .gi {{ display: flex; align-items: center; justify-content: center; height: 92px; overflow: hidden; }} .gd img {{ max-width: 100%; max-height: 92px; display: block; }}
 .gd.sm .gi {{ height: 70px; }} .gd.sm img {{ max-height: 70px; }}
-.gd {{ padding: 4px; }} .gd b {{ display: block; font-size: 11px; font-weight: 900; margin-top: 2px; line-height: 1.25; }} .gd.sm b {{ font-size: 9.5px; }}
-.gd p {{ font-size: 9.5px; font-weight: 700; color: #4F5C5A; line-height: 1.35; }} .gd.sm p {{ font-size: 8.5px; }} .gd u {{ display: block; text-decoration: none; font-size: 13px; font-weight: 900; color: #E75620; }} .gd.sm u {{ font-size: 11.5px; }}
+.gd {{ padding: 4px; }} .gd {{ min-width: 0; overflow: hidden; }} .gd b {{ display: block; font-size: 11px; font-weight: 900; margin-top: 2px; line-height: 1.25; word-break: break-all; }} .gd.sm b {{ font-size: 9.5px; }}
+.gd p {{ word-break: break-all; font-size: 9.5px; font-weight: 700; color: #4F5C5A; line-height: 1.35; }} .gd.sm p {{ font-size: 8.5px; }} .gd u {{ display: block; text-decoration: none; font-size: 13px; font-weight: 900; color: #E75620; }} .gd.sm u {{ font-size: 11.5px; }}
 .two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }}
 .wide img {{ width: 100%; display: block; border-radius: 8px; }}
 .as {{ display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }} .as img {{ height: 78px; object-fit: cover; background: #fff; }} .as img {{ width: 100%; display: block; border-radius: 6px; border: 1px solid #E3ECEA; }}
@@ -122,40 +128,41 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 </style></head><body>
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>Mリーグ オフィシャルショップ完全ガイド<small>麻雀牌キーホルダーの限定牌・キッチン雑貨・アクスタ・全国の店舗（12月9日時点）</small></h1>{logo_html()}</header>
 
-<div class="box"><h2>全国のショップ<small>常設4店＋全国を回るPOP UP STORE</small></h2><div class="mp">
+<div class="box k-map"><h2>全国のショップ<small>常設4店＋全国を回るPOP UP STORE</small></h2><div class="mp">
   {jmap()}
   <div><p class="sub">常設のオフィシャルショップ（限定の牌）</p>{shops}<p class="sub">POP UP STORE（2026-27）</p>{pops}
   <div class="can" style="grid-template-columns:1fr 1fr"><div><b>買うともらえる</b><p>5,000円以上で先着「麻雀牌ぷっくりシールセット」（非売品）</p></div><div><b>選手に会える</b><p>サイン本の受け渡し・2ショット撮影会を不定期に開催</p></div></div></div>
 </div></div>
-<div class="box"><h2>本物の牌でできた<em>麻雀牌キーホルダー</em>、店ごとに<em>限定の牌</em>がある<small>各880円</small></h2>
-<div class="kh"><img src="{img('keyholder_lineup.jpg')}">
+<div class="box k-kh"><h2>本物の牌でできた<em>麻雀牌キーホルダー</em>、店ごとに<em>限定の牌</em>がある<small>各880円</small></h2>
+<div class="kh"><div><img src="{img('kh_photo.png')}"><img src="{img('keyholder_lineup.jpg')}" style="margin-top:5px"></div>
 <div>
-<p class="lead">Mリーグの公式サプライヤー<b>大洋技研</b>とのコラボ。<b>本物の麻雀牌</b>（ユリア樹脂）を使ったキーホルダーで、裏はMリーグのロゴ。全店で買える5種に加えて、<b>店や売り場ごとにしか買えない牌</b>がある。</p>
+<p class="lead">Mリーグの公式サプライヤー<b>大洋技研</b>とのコラボ。<br><b>本物の麻雀牌</b>（ユリア樹脂）を使っていて、裏はMリーグのロゴ。<br>全店で買える5種に加えて、<b>その店でしか買えない牌</b>がある。</p>
 <h3>全店共通（常設4店・POP UP・EC）</h3><div class="tls">{tiles_c}</div>
 <h3>その店だけの限定の牌</h3><div class="tls">{tiles_l}</div>
-<div class="spec"><b>方角</b><span>常設4店は、その町の方角の風牌。東京＝東、博多＝南、大阪＝西、札幌＝北</span>
-<b>POP UP</b><span>「發」は全国を回るPOP UP STOREの開催中だけ</span><b>名古屋</b><span>「中」は名古屋のPOP UP限定</span>
-<b>EC</b><span>「白」は公式ネットストア（丸善ジュンク堂）限定。EC限定は2026年7月に登場</span>
+<div class="spec"><b>方角</b><span>常設4店はその町の方角の風牌<br>東京＝東・博多＝南・大阪＝西・札幌＝北</span>
+<b>POP UP</b><span>「發」は全国を回るPOP UP STOREの開催中だけ</span>
+<b>名古屋</b><span>「中」は名古屋のPOP UP限定</span>
+<b>EC</b><span>「白」は公式ネットストア（丸善ジュンク堂）限定。2026年7月に登場</span>
 <b>大きさ</b><span>本体 縦85×横20×厚16mm・約20g</span></div>
-<p class="note2">全部集めると<b>東南西北白發中＋一筒・一索・赤五3種＝12種</b>。4つの店を回って風牌をそろえる楽しみも</p>
+<p class="note2">全部で<b>12種</b>（東南西北白發中＋一筒・一索・赤五3種）。<br>4つの店を回って、風牌をそろえる楽しみも</p>
 </div></div></div>
 
-<div class="box"><h2>観戦のお供に。<em>キッチン雑貨</em>がおもしろい</h2><div class="gds">{kitchen}</div></div>
+<div class="box k-kit"><h2>いまアツいのは<em>キッチン雑貨</em>。家での観戦が楽しくなる</h2><div class="gds">{kitchen}</div></div>
 
 <div class="two">
-<div class="box"><h2>推しを飾る<em>アクリルスタンド</em></h2>
+<div class="box k-as"><h2>推しを飾る<em>アクリルスタンド</em></h2>
 <div class="as"><img src="{img('p_2110000152987.jpg')}"><img src="{img('p_2110000153021.jpg')}"></div>
 <p class="note2"><b>プレイヤーズアクリルスタンド 2026-27</b>（3,630円）。毎年恒例の選手アクスタで、全10チーム。本体約90×35mm。持ち歩いて推しと写真も</p>
 <div class="as" style="margin-top:5px"><img src="{img('p_2110000150402.jpg')}"><img src="{img('p_2110000149727.jpg')}"></div>
 <p class="note2"><b>サンリオキャラクターズ</b>がチームのユニフォームを着たコラボ。アクスタ10チームセット 9,900円・ぬいぐるみ 4,400円など</p></div>
-<div class="box"><h2>応援の主役<em>ユニフォーム</em>まわり</h2>
+<div class="box k-uni"><h2>応援の主役<em>ユニフォーム</em>まわり</h2>
 <div class="wide"><img src="{img('uniform2627.png')}"></div>
 <p class="note2"><b>2026-27の新ユニフォーム</b>（8月28日発表）。レプリカは毎年、公式オンラインストアで販売（2025-26は<b>16,500円</b>、サポーター向けの<b>ネーム入り18,500円</b>）。今季の販売は未発表</p>
 <div class="as" style="margin-top:5px"><img src="{img('p_2110000151362.jpg')}"><img src="{img('p_2110000152642.jpg')}"></div>
 <p class="note2"><b>ユニフォーム型アクリルキーホルダー</b>（カプセルトイ・全40人）と、選手の顔と異名入りの<b>フォトマフラータオル</b>（3,630円）</p></div>
 </div>
 
-<div class="box"><h2>ほかにも、麻雀好きにささる定番</h2><div class="gds s4">{more}</div></div>
+<div class="box k-more"><h2>ほかにも、麻雀好きにささる定番</h2><div class="gds s4">{more}</div></div>
 
 <p class="src">商品名・値段・説明・写真は丸善ジュンク堂ネットストア（オフィシャルショップの公式EC）の商品ページ（2026年12月9日に確認）。キーホルダーの限定の牌は公式の告知画像。店舗・期間・ユニフォームは Mリーグ公式サイトのお知らせ。売り切れ・終売の場合あり。店頭の品ぞろえは店ごとにちがう。Mリーグ公式のオンラインショップは2026年10月の不正アクセスで停止中（丸善ジュンク堂のネットストアは別）</p>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>Mリーグ公式・オフィシャルショップの情報をもとに作成</span></footer>
@@ -163,17 +170,31 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 </body></html>"""
 
 
+STYLE = os.environ.get("STYLE", "plain")      # color＝カードの地と見出しを区切りごとに塗り分けた版（2026-12-09 ユーザーの依頼）
+COLOR_CSS = """
+.box {{ border: 2px solid var(--bc, #E3ECEA); background: linear-gradient(180deg, var(--bg, #fff) 0, #fff 90px); }}
+.box h2 {{ background: var(--bc); color: #fff; margin: -9px -11px 7px; padding: 6px 11px; border-radius: 8px 8px 0 0; }} .box h2 em {{ color: #FFF1C7; }} .box h2 small {{ color: #fff; opacity: .85; }}
+.k-map {{ --bc: #177083; --bg: #E4F3EC; }} .k-kh {{ --bc: #C92F42; --bg: #FCE8EA; }} .k-kit {{ --bc: #E07A1F; --bg: #FFF0E0; }}
+.k-as {{ --bc: #7B4BA8; --bg: #F1EAFA; }} .k-uni {{ --bc: #1E8FD0; --bg: #E3F1FA; }} .k-more {{ --bc: #2FA05A; --bg: #E4F5EA; }}
+.gd {{ background: #fff; }}
+""".replace("{{", "{").replace("}}", "}")
+
+
 def render():
     from playwright.sync_api import sync_playwright
     os.makedirs(OUT, exist_ok=True)
-    hp = os.path.join(OUT, "_p.html"); io.open(hp, "w", encoding="utf-8").write(html())
+    page = html()
+    if STYLE == "color": page = page.replace("</style>", COLOR_CSS + "</style>", 1)
+    hp = os.path.join(OUT, "_p.html"); io.open(hp, "w", encoding="utf-8").write(page)
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(500)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
-        over = pg.evaluate("[...document.querySelectorAll('.gd b, .sp p, .pp b, .tl i, h2')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
+        over = pg.evaluate("[...document.querySelectorAll('.gd b, .gd p, .sp p, .pp b, .tl i, .tl b, h2, .note2, .spec span, .lead')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('.box, .gd, body').getBoundingClientRect().right + 1).map(e => e.textContent.slice(0, 16))")
+        # カードの中で重なり（画像と文字）がないか
+        over += pg.evaluate("[...document.querySelectorAll('.gd')].filter(g => { const i = g.querySelector('.gi').getBoundingClientRect(), b = g.querySelector('b').getBoundingClientRect(); return b.top < i.bottom - 1; }).map(g => 'overlap ' + g.querySelector('b').textContent.slice(0, 10))")
         pg.set_viewport_size({"width": 794, "height": h})
-        pg.screenshot(path=os.path.join(OUT, "mleague-shop.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()
+        pg.screenshot(path=os.path.join(OUT, "mleague-shop.png" if STYLE == "plain" else f"mleague-shop-{STYLE}.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()
         print("高さ", h, "はみ出し", over)
     os.remove(hp)
 
