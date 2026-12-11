@@ -93,6 +93,13 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .ev h4 {{ font-size: 14.5px; font-weight: 900; color: var(--k); line-height: 1.3; }}
 .ev .vn {{ font-size: 12px; font-weight: 800; color: #1F2A28; }} .ev .tx {{ font-size: 11.5px; font-weight: 700; color: #5E6B69; line-height: 1.45; }}
 .src {{ font-size: 10.5px; font-weight: 700; color: #6B7A77; margin-top: 8px; line-height: 1.5; }}
+/* キャッチーな見た目（2026-12-11 ユーザーの指定）: 箱は太い色枠＋塗った見出しの帯＋しま模様、イベントは種類の色の太い枠の札 */
+.box {{ border: 3px solid #177083; overflow: hidden; background: repeating-linear-gradient(135deg, #E4F3EC 0 9px, #F5FBF8 9px 18px); }}
+.box h3 {{ margin: -10px -13px 7px; padding: 4px 13px 5px; background: #177083; color: #fff; }}
+.side .box:nth-child(2) {{ border-color: #E75620; background: repeating-linear-gradient(135deg, #FFE9DE 0 9px, #FFF6F1 9px 18px); }} .side .box:nth-child(2) h3 {{ background: #E75620; }} .side .box:nth-child(2) .big {{ color: #E75620; }}
+.ev {{ border: 3px solid var(--k); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--k) 10%, #fff) 0 8px, #fff 8px 16px); }}
+.ev.dn {{ border-color: #B9C4C1; background: #F4F6F5; }}
+.top2 > .box {{ background: #fff; }}      /* 地図の下はしまにしない（地図が見にくい） */
 footer {{ position: absolute; left: 18px; right: 18px; bottom: 9px; display: flex; justify-content: space-between; font-size: 10.5px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>Mリーグ 2026-27 イベントマップ<small>Mリーグ主催のイベントと会場（12月9日時点）</small></h1>{logo_html()}</header>
