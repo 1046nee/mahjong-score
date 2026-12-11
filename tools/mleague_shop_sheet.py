@@ -73,7 +73,7 @@ def html():
     common = [("一筒", "イーピン"), ("一索", "イーソー"), ("赤五萬", "アカウーマン"), ("赤五筒", "アカウーピン"), ("赤五索", "アカウーソー")]
     lim = [("東", "トン", "東京", "#E75620"), ("南", "ナン", "博多", "#D6336C"), ("西", "シャー", "大阪", "#7B4BA8"), ("北", "ペー", "札幌", "#1E8FD0"),
            ("發", "ハツ", "POP UP", "#2FA05A"), ("白", "ハク", "EC（ネット）", "#33403D"), ("中", "チュン", "名古屋", "#C92F42")]
-    # 本物のキーホルダーの写真から切り出した牌（向きと大きさをそろえた tile_*.png）。白は写真にないので告知画像の牌の形で描く
+    # 牌は公式のEC限定「白」の告知画像の下の列（正面向き）から切り出した tile_*.png。白は告知画像でも無地なので同じ形で描く
     TF = {"一筒": "p1", "一索": "s1", "赤五萬": "m5", "赤五筒": "p5", "赤五索": "s9", "東": "ton", "南": "nan", "西": "nishi", "北": "pei", "發": "hatsu", "中": "chun"}
     def tile(a, r, w=None, c=None):
         im = f'<img src="{img("tile_" + TF[a] + ".png")}">' if a in TF else '<span class="haku"><i></i><small>M.LEAGUE</small></span>'
@@ -98,8 +98,8 @@ h2 {{ font-size: 17px; font-weight: 900; line-height: 1.3; margin-bottom: 5px; }
 .kh img {{ width: 100%; display: block; border-radius: 8px; }}
 .kh h3 {{ font-size: 13.5px; font-weight: 900; margin: 4px 0 3px; color: #177083; }}
 .tls {{ display: flex; flex-wrap: wrap; gap: 4px; }}
-.tl {{ display: inline-flex; flex-direction: column; align-items: center; width: 62px; }} .tl img {{ width: 50px; height: 64px; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }}
-.tl .haku {{ width: 46px; height: 60px; margin: 2px 0; border-radius: 7px; background: #FBFBF8; border: 1.5px solid #D8D8D0; box-shadow: 0 2px 2px rgba(0,0,0,.2); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; }} .tl .haku small {{ font-size: 5.5px; letter-spacing: .05em; color: #555; }}
+.tl {{ display: inline-flex; flex-direction: column; align-items: center; width: 62px; }} .tl img {{ width: 45px; height: 64px; display: block; box-sizing: border-box; border: 1px solid #CFCFC6; border-radius: 4px; background: #fff; box-shadow: 0 2px 3px rgba(0,0,0,.2); }}
+.tl .haku {{ width: 45px; height: 64px; box-sizing: border-box; border-radius: 4px; background: #FBFBF8; border: 1px solid #CFCFC6; box-shadow: 0 2px 3px rgba(0,0,0,.2); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; }} .tl .haku small {{ font-size: 5.5px; letter-spacing: .05em; color: #555; }}
 .tl b {{ font-size: 12px; font-weight: 900; line-height: 1.2; margin-top: 2px; }} .tl > small {{ font-size: 8.5px; font-weight: 800; color: #6B7A77; line-height: 1.1; }}
 
 .tl.l b {{ color: var(--c); }} .tl.l i {{ font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; background: var(--c); border-radius: 6px; padding: 0 5px; margin-top: 2px; white-space: nowrap; }}
