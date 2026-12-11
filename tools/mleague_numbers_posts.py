@@ -332,6 +332,11 @@ td u {{ display: block; text-decoration: none; font-size: 16px; font-weight: 900
 .art h3 {{ font-size: 19px; font-weight: 900; margin-bottom: 6px; }}
 .its {{ display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }}
 .it {{ padding: 7px 0 8px; border-top: 1px solid #E3ECEA; }} .it:nth-child(-n+2) {{ border-top: 0; }}
+/* キャッチーな見た目（2026-12-11）: 表は太い紫の枠＋しま模様、表から見えることは塗った見出しの帯＋1つずつ色の札 */
+table {{ border: 4px solid #7B4BA8; background: repeating-linear-gradient(135deg, #F6F1FB 0 9px, #FFFFFF 9px 18px); }}
+.art {{ border: 4px solid #177083; padding: 0 12px 10px; overflow: hidden; background: repeating-linear-gradient(135deg, #EAF4F1 0 9px, #F7FBFA 9px 18px); }}
+.art h3 {{ margin: 0 -12px 8px; padding: 5px 14px 6px; background: #177083; color: #fff; }}
+.its {{ gap: 7px; }} .it {{ border: 2.5px solid var(--k) !important; border-radius: 10px; background: #fff; padding: 6px 10px 7px; }}
 .it h4 {{ font-size: 16px; font-weight: 900; line-height: 1.35; }} .it .bn {{ color: var(--k); font-size: 22px; }}
 .it p {{ font-size: 12.5px; font-weight: 700; color: #4F5C5A; line-height: 1.55; margin-top: 2px; text-wrap: pretty; }} .lead, .src {{ text-wrap: pretty; }}      /* 最後の1〜2字だけ次の行に落ちないように */ .it p em {{ font-style: normal; font-weight: 900; color: #7B4BA8; }}
 .src {{ font-size: 10.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
@@ -416,7 +421,7 @@ table.aw {{ width: 100%; border-collapse: separate; border-spacing: 3px; table-l
 /* もしもの見どころ（いろいろな形・カードごとに色） */
 .hlh {{ font-size: 20px; font-weight: 900; color: #7B4BA8; margin: 2px 0 8px; display: flex; align-items: center; gap: 8px; }} .hlh::after {{ content: ""; flex: 1; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #7B4BA8, #C2185B, #B7791F, #16804A, #4261AA); }}
 .hlg {{ display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }}
-.hc {{ background: #fff; border-radius: 14px; padding: 10px 13px 11px; border-top: 6px solid var(--k); box-shadow: 0 1px 3px rgba(0,0,0,.07); background-image: linear-gradient(180deg, color-mix(in srgb, var(--k) 9%, #fff), #fff 60%); }} .hc.span {{ grid-column: span 2; }}
+.hc {{ background: #fff; border-radius: 14px; padding: 10px 13px 11px; border: 3px solid var(--k); box-shadow: 0 1px 3px rgba(0,0,0,.07); background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--k) 10%, #fff) 0 8px, color-mix(in srgb, var(--k) 4%, #fff) 8px 16px); }} .hc.span {{ grid-column: span 2; }}
 .hc .kick {{ display: inline-block; background: var(--k); color: #fff; font-size: 11px; font-weight: 900; border-radius: 10px; padding: 1px 10px; }}
 .hc h4 {{ font-size: 18px; font-weight: 900; line-height: 1.35; margin: 4px 0 6px; }} .hc h4 em {{ font-style: normal; color: var(--k); font-size: 1.25em; }}
 .hc .lead {{ font-size: 12.5px; font-weight: 700; color: #33403D; line-height: 1.55; margin-top: 6px; }}
@@ -455,10 +460,18 @@ table.ct {{ width: 100%; border-collapse: collapse; font-size: 14px; font-weight
 .dr p.out {{ font-size: 12.5px; font-weight: 700; color: #4F5C5A; }} .dr p.out small {{ display: block; }}
 .rk {{ display: flex; justify-content: center; gap: 6px; }} .rk span {{ width: 62px; border-radius: 8px; border: 2px solid #DCE7E4; padding: 18px 0 12px; display: flex; flex-direction: column; align-items: center; }} .rk span.on {{ border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, #fff); }}
 .rk b {{ font-size: 22px; font-weight: 900; color: #A9B6B3; }} .rk .on b {{ color: var(--c); }} .rk small {{ font-size: 11px; font-weight: 800; color: #6B7A77; }}
+/* キャッチーな見た目（2026-12-11 ユーザーの指定「これから投稿する画像はすべてキャッチーに」）: 太い色枠・塗った見出しの帯・しま模様・大きな数字の透かし */
+.hero {{ border: 4px solid var(--c); overflow: hidden; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 12%, #fff) 0 9px, color-mix(in srgb, var(--c) 5%, #fff) 9px 18px); position: relative; }}
+.hero::after {{ content: attr(data-n); position: absolute; right: -6px; bottom: -40px; font-size: 170px; font-weight: 900; letter-spacing: -.05em; color: var(--c); opacity: .08; line-height: 1; pointer-events: none; }}
+.hero .num {{ background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 40%, #fff); }}
+.box {{ border: 3px solid var(--c); padding: 0 14px 10px; overflow: hidden; }}
+.box h3 {{ margin: 0 -14px 9px; padding: 5px 14px 6px; background: var(--c); color: #fff; font-size: 16px; }} .box h3::after {{ content: none; }}
+.box.fig {{ background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 7%, #fff) 0 9px, #fff 9px 18px); }}
+.pt {{ border-width: 3px; background: repeating-linear-gradient(135deg, #FFF1E8 0 9px, #FFF8F3 9px 18px); }} .pt .lb {{ display: inline-block; color: #fff; background: #E25A1C; border-radius: 6px; padding: 0 8px 1px; font-size: 15px; }}
 </style></head><body>
 {BG_DECOR(PH_)}
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>{"Mリーグの個人タイトル" if sec in ("タイトル", "もしも") else "数字で読むMリーグ"}<small>{"もしも、その賞がずっとあったら" if sec == "もしも" else "歴代の受賞者と、賞の移り変わり" if sec == "タイトル" else sec + "の数字"}</small></h1>{logo_html()}</header>
-<div class="hero"><div class="num"><b>{num}</b><small>{unit}</small></div><div><span class="chip">{sec}</span><h2>{head}</h2><p>{lead}</p></div></div>
+<div class="hero" data-n="{num}"><div class="num"><b>{num}</b><small>{unit}</small></div><div><span class="chip">{sec}</span><h2>{head}</h2><p>{lead}</p></div></div>
 {"" if ex.get("nostory") else f'''<div class="box"><h3>{"内訳" if num == "20" and sec == "人" else "この賞について" if head == "4着回避率賞の歴代" else "受けた賞" if sec == "タイトル" and num == "3" else "もしもの数え方" if num == "15" else "この賞について" if sec == "もしも" else "経緯"}</h3><ul class="st">{st}</ul></div>'''}
 <div class="box fig"><h3>{fh}</h3><div class="in"><div class="fz">{fig(fg)}</div></div></div>
 {f'<div class="box ps"><h3>見どころ</h3><ul>{pts}</ul></div>' if pts else ""}
