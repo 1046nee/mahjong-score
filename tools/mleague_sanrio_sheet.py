@@ -45,34 +45,10 @@ def trim(h):
     return "file:///" + op.replace("\\", "/")
 
 
-def cutout(h):
-    """ぬいぐるみの写真の白い地を透かし、下の小さな表記の行を外した PNG（色の丸の上にのせるため）"""
-    from PIL import Image, ImageDraw
-    import numpy as np
-    op = os.path.join(SRC, f"cut_{h}.png")
-    if not os.path.exists(op):
-        im = Image.open(os.path.join(SRC, h + ".jpg")).convert("RGB"); w, hh = im.size
-        mk = im.copy()
-        for x, y in [(0, 0), (w - 1, 0), (0, hh - 1), (w - 1, hh - 1), (w // 2, 0), (w // 2, hh - 1), (0, hh // 2), (w - 1, hh // 2)]:
-            ImageDraw.floodfill(mk, (x, y), (255, 0, 255), thresh=28)
-        a = np.array(mk); alpha = np.where((a[..., 0] == 255) & (a[..., 1] == 0) & (a[..., 2] == 255), 0, 255).astype("uint8")
-        rows = np.where(alpha.max(1) > 0)[0]
-        runs, st = [], rows[0]
-        for i in range(1, len(rows)):
-            if rows[i] != rows[i - 1] + 1: runs.append((st, rows[i - 1])); st = rows[i]
-        runs.append((st, rows[-1])); y0, y1 = max(runs, key=lambda r: r[1] - r[0])      # いちばん高い塊＝キャラ（下の表記の行は外す）
-        alpha[:y0] = 0; alpha[y1 + 1:] = 0
-        out = im.convert("RGBA"); out.putalpha(Image.fromarray(alpha))
-        out.crop(out.getbbox()).save(op)
-    return "file:///" + op.replace("\\", "/")
-
-
 def card(t, key, ch, plush, masc, acs, pc, note):
     c1, c2 = MT.TCOL[t]
-    fg = "#1F1F1F" if t == "TEAM RAIDEN / 雷電" else "#fff"
-    # カードにしない: チームの色の丸にぬいぐるみをのせ、名前とチームの札を下に置く（2026-12-11 ユーザーの指定「色の線だけのカードは禁止」）
-    return (f'<div class="tm" style="--t1:{c1};--t2:{c2};--f:{fg}"><div class="pl"><span class="ring"></span><img src="{cutout(plush)}"><span class="lg">{MT.logo(key, t)}</span></div>'
-            f'<p class="ch">{ch}</p><p class="tn">{t}</p>'
+    return (f'<div class="tm" style="--t1:{c1};--t2:{c2}"><div class="hd"><span class="lg">{MT.logo(key, t)}</span><span class="tn">{t}</span></div>'
+            f'<p class="ch">{ch}</p><div class="pl"><img src="{trim(plush)}"></div>'
             f'<div class="sm"><img src="{trim(masc)}"><img src="{trim(acs)}"><img src="{trim(pc)}"></div>'
             f'<p class="nt">{note}</p>'
             f'<p class="pr">ぬいぐるみ {PRICE.get(plush, "4,400円")}<br>マスコット {PRICE.get(masc, "3,300円")}・選手アクスタ {PRICE.get(acs, "3,850円")}</p></div>')
@@ -90,17 +66,16 @@ header {{ display: flex; align-items: center; background: linear-gradient(90deg,
 header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 12px; font-weight: 700; color: #FFE9EF; }}
 {LOGO_CSS}
 .lead {{ background: #fff; border-radius: 10px; padding: 7px 12px; margin-top: 7px; font-size: 11.5px; font-weight: 700; line-height: 1.6; color: #33403D; }} .lead b {{ color: #D63E6C; }}
-.grid {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 6px; margin-top: 10px; background: #fff; border-radius: 14px; padding: 10px 6px 8px; }}
-.tm {{ display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }}
-.pl {{ position: relative; width: 128px; height: 124px; display: flex; align-items: flex-end; justify-content: center; }}
-.ring {{ position: absolute; left: 8px; right: 8px; bottom: 2px; height: 112px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--t1) 22%, #fff) 0 55%, color-mix(in srgb, var(--t1) 38%, #fff) 100%); }}
-.pl img {{ position: relative; max-width: 112px; max-height: 120px; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.18)); }}
-.pl .lg {{ position: absolute; right: 2px; bottom: 0; width: 30px; height: 30px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; }} .pl .lg img {{ max-width: 22px; max-height: 22px; filter: none; }} .pl .lg .ph {{ width: 22px; height: 22px; font-size: 8px; }}
-.ch {{ font-size: 15px; font-weight: 900; color: color-mix(in srgb, var(--t1) 55%, #1F2A28); margin-top: 4px; line-height: 1.2; }}
-.tn {{ display: inline-block; font-size: 9.5px; font-weight: 900; color: var(--f); background: var(--t1); border-radius: 10px; padding: 1px 8px; margin-top: 3px; line-height: 1.4; max-width: 100%; }}
-.sm {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 100%; padding: 0 4px; height: 44px; margin-top: 5px; }} .sm img {{ width: 100%; height: 44px; object-fit: contain; }}
-.nt {{ font-size: 9.5px; font-weight: 800; line-height: 1.35; color: #33403D; padding: 4px 4px 0; }}
-.pr {{ font-size: 8.5px; font-weight: 700; color: #6B7A77; line-height: 1.4; padding: 2px 4px 0; }}
+.grid {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }}
+.tm {{ background: #fff; border-radius: 10px; overflow: hidden; border: 2.5px solid var(--t1); display: flex; flex-direction: column; }}
+.hd {{ display: flex; align-items: center; gap: 4px; background: var(--t1); padding: 3px 5px; min-height: 30px; }}
+.hd .lg {{ flex: none; width: 24px; height: 24px; background: #fff; border-radius: 5px; display: flex; align-items: center; justify-content: center; }} .hd .lg img {{ max-width: 21px; max-height: 21px; }} .hd .lg .ph {{ width: 21px; height: 21px; font-size: 8px; }}
+.tn {{ font-size: 9.5px; font-weight: 900; color: #fff; line-height: 1.15; text-shadow: 0 1px 1px rgba(0,0,0,.35); }}
+.ch {{ font-size: 14px; font-weight: 900; text-align: center; color: color-mix(in srgb, var(--t1) 60%, #1F2A28); margin: 4px 2px 0; line-height: 1.2; }}
+.pl {{ height: 112px; display: flex; align-items: center; justify-content: center; padding: 2px 4px; }} .pl img {{ max-width: 100%; max-height: 108px; display: block; }}
+.sm {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 0 4px; height: 50px; }} .sm img {{ width: 100%; height: 50px; object-fit: contain; background: #FAFAFA; border-radius: 4px; }}
+.nt {{ font-size: 9.5px; font-weight: 800; line-height: 1.35; color: #33403D; padding: 4px 6px 0; }}
+.pr {{ font-size: 8.5px; font-weight: 700; color: #6B7A77; line-height: 1.4; padding: 2px 6px 6px; margin-top: auto; }}
 .box {{ background: #fff; border-radius: 10px; padding: 8px 11px 9px; margin-top: 7px; }}
 h2 {{ font-size: 15px; font-weight: 900; margin-bottom: 5px; }} h2 em {{ font-style: normal; color: #D63E6C; }} h2 small {{ font-size: 11px; color: #5E6B69; font-weight: 800; margin-left: 6px; }}
 .sets {{ display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }}
@@ -110,7 +85,7 @@ h2 {{ font-size: 15px; font-weight: 900; margin-bottom: 5px; }} h2 em {{ font-st
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
 <header><h1>Mリーグ×サンリオ　10チームの「相棒キャラ」一覧<small>キャラがチームのユニフォームを着たコラボ。ぬいぐるみ・マスコット・選手アクスタ・カード</small></h1>{logo_html()}</header>
-<p class="lead">2025年9月にコラボを発表。<b>2026-27の10チーム全部</b>にそれぞれ1キャラがつき（コラボしていないチームはなし）、キャラがチームのユニフォームを着ている。<br>チームの色とキャラの色の組み合わせにも注目。風林火山だけは<b>キキ&ララの2人組</b>で、ぬいぐるみも2体セット。</p>
+<p class="lead">2025年9月にコラボを発表。<b>10チームにそれぞれ1キャラ</b>がつき、キャラがチームのユニフォームを着ている。<br>チームの色とキャラの色の組み合わせにも注目。風林火山だけは<b>キキ&ララの2人組</b>で、ぬいぐるみも2体セット。</p>
 <div class="grid">{cards}</div>
 <div class="box"><h2>10チームまとめて買える<em>セット</em>・どれが出るかお楽しみの<em>ブラインド</em></h2><div class="sets">{sets}</div></div>
 <p class="src">組み合わせ・商品名・値段・写真は丸善ジュンク堂ネットストア（Mリーグのオフィシャルショップの公式EC）の商品データ（2026年12月11日に確認。値段は税込）。各チームの小さな写真は左からマスコット・選手アクスタ・フォト風カード。売り切れの場合あり。</p>
