@@ -43,7 +43,7 @@ def html():
         rows = ""
         for mm, d, n, t, y in by[m]:
             c1 = MT.TCOL[t][0]; soon = ' class="soon"' if (m, d) >= TODAY and m == 12 else ""; fg = "#1F1F1F" if t == "TEAM RAIDEN / 雷電" else "#fff"
-            rows += f'<li{soon} style="--c:{c1};--f:{fg}">{img_tag(n, face=True)}<i>{d}<small>日</small></i><b>{n}<span>{SHORT[t]}</span></b><em>{age(m, d, y)}</em></li>'
+            rows += f'<li{soon} style="--c:{c1};--f:{fg}">{img_tag(n)}<i>{d}<small>日</small></i><b>{n}<span>{SHORT[t]}</span></b><em>{age(m, d, y)}</em></li>'
         if m == 1: pass
         hot = ' hot' if m == top_m else ''
         return f'<div class="mo{hot} s{SEASON[m]}"><h3>{m}<small>月</small><span>{len(by[m])}人</span></h3><ul>{rows or "<li class=none>誕生日の選手なし</li>"}</ul></div>'
@@ -68,7 +68,7 @@ h3 {{ display: flex; align-items: baseline; gap: 2px; font-size: 22px; font-weig
 ul {{ padding: 2px 6px 5px; }}
 ul {{ list-style: none; }}
 li {{ display: grid; grid-template-columns: 38px 30px minmax(0, 1fr) 24px; align-items: center; gap: 3px; padding: 2px 0; border-top: 1px dashed #E3ECEA; }} li:first-child {{ border-top: 0; }}
-li .bu {{ width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--c) 25%, #fff); border: 2px solid var(--c); }}
+li .bu {{ width: 38px; height: 38px; border-radius: 8px; background: color-mix(in srgb, var(--c) 25%, #fff); border: 2px solid var(--c); object-fit: contain; object-position: bottom; }}
 li i {{ font-style: normal; font-size: 14px; font-weight: 900; color: #33403D; text-align: right; white-space: nowrap; }} li i small {{ font-size: 8px; }}
 li b {{ font-size: 12px; font-weight: 900; white-space: nowrap; line-height: 1.15; }} li b span {{ display: table; margin-top: 1px; }}
 li span {{ font-size: 8.5px; font-weight: 900; color: var(--f); background: var(--c); border-radius: 4px; padding: 0 4px; white-space: nowrap; }}
