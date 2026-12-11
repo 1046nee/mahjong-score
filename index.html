@@ -8904,7 +8904,6 @@ function gameStateHtml(g, withButton) {
   if (isGameEnded(g)) {
     if (!withButton) return '';
     return `<div class="gs-acts">${g.settings && g.settings.bonusEnabled && Array.isArray(g.settings.finalChips) ? '<button type="button" class="gs-btn" onclick="openChipSheet()">チップを直す</button>' : ''}
-      ${(g.rounds || []).length ? '<button type="button" class="gs-btn" onclick="openPodium()">表彰台を見る</button>' : ''}
       <button type="button" class="gs-btn" onclick="confirmReopenGame()">再開する（続きを入力する）</button></div>`;
   }
   return '';
@@ -9044,8 +9043,7 @@ async function setGameEnded(ended) {
       return next;
     }, undefined, false);
     if (res.committed) {
-      if (!ended) showToast('対局を再開しました'); // 終えたときは案内を出さない
-      else setTimeout(() => openPodium(), 400); // 終えたら表彰台（2026-12-04）
+      if (!ended) showToast('対局を再開しました'); // 終えたときは案内を出さない（表彰台は2026-12-11 ユーザーの指定で出さない。openPodium は残す）
       track(ended ? 'game_end' : 'game_reopen');
     } else if (why === 'locked') lockedToast();
     else if (why === 'same') showToast(ended ? 'すでに終了しています' : 'すでに再開しています');
