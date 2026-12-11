@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """Mリーガーが書いた本のまとめ（Xの投稿用の1枚。2026-12-11 ユーザーの依頼）。
-表紙・書名・著者・発売日・Kindle Unlimited（読み放題）で読めるか。読めるものはリプ欄に Amazon のリンク（tag=majasco-22）を貼る。
+表紙・書名・著者・発売日・Kindle＋（読み放題。Amazonの表示は「Kindle+」）で読めるか。読めるものはリプ欄に Amazon のリンク（tag=majasco-22）を貼る。
 本の一覧: 竹書房の「近代麻雀戦術シリーズ」「近代麻雀シリーズ」の一覧ページ（著者・出版年月日・ISBN・表紙）＋ほかの出版社の本
 （ISBN と発売日は出版社のページ・国立国会図書館サーチで確かめた）。Mリーガー（元を含む）は Wikipedia の Mリーグの記事の選手で確かめた。
 表紙は竹書房の書誌ページの画像・丸善ジュンク堂ネットストアの商品データ・楽天ブックスの書影。非公開の素材リポジトリ
 まじゃすこ素材/x/mleaguer-books/src/<ISBN>.jpg に置く。公開サイトには載せない。
-読み放題（KU）は時期で入れかわる。KU に入れた ISBN と、確かめた日（KU_DATE）を書く。空なら印を出さない。
+読み放題（Kindle＋）は時期で入れかわる。KU に入れた ISBN と、確かめた日（KU_DATE）を書く。空なら印を出さない。
 出力: まじゃすこ素材/x/mleaguer-books/mleaguer-books.png ／ リプ欄の文: 同じ場所の replies.txt
 実行: python tools/mleaguer_books_sheet.py
 """
@@ -66,12 +66,12 @@ B = [
     ("9784801937574", "十人十色", "日向藍子", "日向藍子", "竹書房", "2023-12-01", "エッセイ"),
     ("9784046061560", "麻雀つれづれ日記 切った牌はもどらない", "瑞原明奈", "瑞原明奈", "KADOKAWA", "2023-02-24", "エッセイ"),
 ]
-# Kindle Unlimited で読めると確かめた本: ISBN13 → Kindle版の ASIN（分からなければ ""＝紙の本のページへ）
+# Kindle＋（読み放題。旧 Kindle Unlimited）で読めると確かめた本: ISBN13 → Kindle版の ASIN（分からなければ ""＝紙の本のページへ）
 KU = {}
 KU_DATE = ""          # 例 "2026年12月11日"
 TODAY = "2026年12月11日"
 
-SECT = [("戦術", "勝ち方を学ぶ<em>戦術書</em>", "#177083"), ("入門", "これから始める人の<em>入門書</em>", "#2FA05A"), ("エッセイ", "人となりが分かる<em>エッセイ・フォトエッセイ</em>", "#7B4BA8")]
+SECT = [("戦術", "勝ち方を学ぶ<em>戦術書</em>", "#177083", 11), ("入門", "始める人の<em>入門書</em>", "#2FA05A", 3), ("エッセイ", "人となりが分かる<em>エッセイ・写真集</em>", "#7B4BA8", 4)]
 
 
 def img(isbn): return "file:///" + os.path.join(SRC, isbn + ".jpg").replace("\\", "/")
@@ -88,22 +88,23 @@ def ymd(d):
 
 def card(b):
     i, t, au, _, pub, d, _ = b
-    ku = '<i class="ku">読み放題</i>' if i in KU else ""
-    new = '<i class="nw">NEW</i>' if d >= "2026" else ""
-    return f'<div class="bk"><span class="cv"><img src="{img(i)}">{new}{ku}</span><b>{t}</b><p><u>{au}</u>{ymd(d)}・{pub}</p></div>'
+    ku = '<i class="ku">Kindle+</i>' if i in KU else ""
+    new = '<i class="nw">発売前</i>' if d > "2026-12-11" else ('<i class="nw">NEW</i>' if d >= "2026" else "")
+    cv = f'<img src="{img(i)}">' if os.path.exists(os.path.join(SRC, i + ".jpg")) else f'<span class="nocv">{t}<small>表紙は未公開</small></span>'
+    return f'<div class="bk"><span class="cv">{cv}{new}{ku}</span><b>{t}</b><p><u>{au}</u>{ymd(d)}・{pub}</p></div>'
 
 
 def html():
     cnt = Counter(b[3] for b in B)
     top = [(n, c) for n, c in cnt.most_common() if c >= 2]
     rank = "".join(f'<span><b>{n}</b>{c}冊</span>' for n, c in top)
-    secs = ""
-    for key, h, col in SECT:
+    def sec(key, h, col, nc):
         bs = sorted([b for b in B if b[6] == key], key=lambda b: b[5], reverse=True)
-        secs += f'<div class="box" style="--c:{col}"><h2>{h}<small>{len(bs)}冊・新しい順</small></h2><div class="bks">{"".join(card(b) for b in bs)}</div></div>'
+        return f'<div class="box" style="--c:{col}"><h2>{h}<small>{len(bs)}冊・新しい順</small></h2><div class="bks" style="grid-template-columns:repeat({nc},minmax(0,1fr))">{"".join(card(b) for b in bs)}</div></div>'
+    secs = sec(*SECT[0]) + f'<div class="pair">{sec(*SECT[1])}{sec(*SECT[2])}</div>'
     n_ku = len(KU)
-    ku_lead = (f'<b class="kuc">読み放題</b>の印は Kindle Unlimited で読める本（{KU_DATE}時点で{n_ku}冊）。リンクはリプ欄に' if KU else "")
-    new26 = sum(1 for b in B if b[5] >= "2026")
+    ku_lead = (f'<br><b class="kuc">Kindle+</b>の印は読み放題で読める本（{KU_DATE}時点で{n_ku}冊）。リンクはリプ欄に' if KU else "")
+    new26 = sum(1 for b in B if "2026" <= b[5] < "2027")
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet"><style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -121,19 +122,20 @@ header h1 {{ flex: 1; font-size: 27px; font-weight: 900; line-height: 1.2; }} he
 .rk p {{ font-size: 10.5px; font-weight: 700; color: #4F5C5A; line-height: 1.5; margin-top: 4px; }} .kuc {{ background: #1E8FD0; color: #fff; border-radius: 4px; padding: 0 4px; font-size: 10px; }}
 .box {{ background: #fff; border-radius: 10px; padding: 9px 11px 10px; margin-top: 7px; border-top: 4px solid var(--c); }}
 h2 {{ font-size: 17px; font-weight: 900; line-height: 1.3; margin-bottom: 6px; }} h2 em {{ font-style: normal; color: var(--c); }} h2 small {{ font-size: 11.5px; color: #5E6B69; font-weight: 800; margin-left: 6px; }}
-.bks {{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px 7px; }}
+.bks {{ display: grid; gap: 7px 6px; }} .pair {{ display: grid; grid-template-columns: 3fr 4fr; gap: 7px; }}
 .bk {{ min-width: 0; }}
-.cv {{ position: relative; display: flex; align-items: flex-end; justify-content: center; height: 136px; }}
-.cv img {{ max-width: 100%; max-height: 136px; display: block; box-shadow: 0 2px 5px rgba(0,0,0,.25); border-radius: 2px; }}
-.cv i {{ position: absolute; font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; border-radius: 4px; padding: 1px 5px; box-shadow: 0 1px 2px rgba(0,0,0,.3); }}
+.cv {{ position: relative; display: flex; align-items: flex-end; justify-content: center; height: 106px; }}
+.cv img {{ max-width: 100%; max-height: 106px; display: block; box-shadow: 0 2px 5px rgba(0,0,0,.25); border-radius: 2px; }}
+.nocv {{ width: 74px; height: 106px; background: linear-gradient(160deg, #F1EAFA, #E3D5F3); border: 1px dashed #B79AD6; border-radius: 3px; display: flex; flex-direction: column; justify-content: center; padding: 5px; font-size: 9.5px; font-weight: 900; color: #5B3C82; line-height: 1.3; }} .nocv small {{ display: block; font-size: 8px; color: #8A6FAE; margin-top: 4px; }}
+.cv i {{ position: absolute; font-style: normal; font-size: 8.5px; font-weight: 900; color: #fff; border-radius: 4px; padding: 1px 5px; box-shadow: 0 1px 2px rgba(0,0,0,.3); }}
 .cv .nw {{ top: 0; left: -3px; background: #C92F42; }} .cv .ku {{ bottom: 4px; right: -3px; background: #1E8FD0; }}
-.bk b {{ display: block; font-size: 10.5px; font-weight: 900; line-height: 1.3; margin-top: 4px; word-break: break-all; }}
-.bk p {{ font-size: 9px; font-weight: 700; color: #6B7A77; line-height: 1.35; margin-top: 1px; word-break: break-all; }} .bk u {{ display: block; text-decoration: none; font-size: 10px; font-weight: 900; color: var(--c); }}
+.bk b {{ display: block; font-size: 9.5px; font-weight: 900; line-height: 1.3; margin-top: 4px; word-break: break-all; }}
+.bk p {{ font-size: 8.5px; font-weight: 700; color: #6B7A77; line-height: 1.35; margin-top: 1px; word-break: break-all; }} .bk u {{ display: block; text-decoration: none; font-size: 9.5px; font-weight: 900; color: var(--c); }}
 .src {{ font-size: 10px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
-<header><h1>Mリーガーが書いた本、ぜんぶ並べてみた<small>戦術書・入門書・フォトエッセイ{len(B)}冊　表紙・著者・発売日（{TODAY}時点）</small></h1>{logo_html()}</header>
-<div class="sum"><div class="big"><em>{len(B)}</em>冊<br>そのうち<br>2026年に出た本は<u>{new26}冊</u><br>今年はフォトエッセイも続々</div>
+<header><h1>Mリーガーが書いた本、ぜんぶ並べてみた<small>戦術書・入門書・エッセイ・写真集{len(B)}冊　表紙・著者・発売日（{TODAY}時点）</small></h1>{logo_html()}</header>
+<div class="sum"><div class="big"><em>{len(B)}</em>冊<br>そのうち<br>2026年に出た本は<u>{new26}冊</u><br>今年はフォトエッセイも続々、<br>1月には写真集も</div>
 <div class="rk"><h3>いちばん多く書いているのは？（2冊以上）</h3><div>{rank}</div>
 <p>多井隆晴・勝又健志が4冊でトップ。渡辺太は2025〜2026年で3冊を出した。{ku_lead}</p></div></div>
 {secs}
@@ -148,7 +150,7 @@ def replies():
     ku = [b for b in sorted(B, key=lambda b: b[5], reverse=True) if b[0] in KU]
     if not ku:
         return "（読み放題の本をまだ確かめていない）\n"
-    head = f"Kindle Unlimited（読み放題）で読めるMリーガーの本（{KU_DATE}時点）\n※読み放題の対象は入れかわります。読む前に本のページで確かめてください\n#PR\n"
+    head = f"Kindle＋（読み放題）で読めるMリーガーの本（{KU_DATE}時点）\n※読み放題の対象は入れかわります。読む前に本のページで確かめてください\n#PR\n"
     body = "".join(f"\n{b[1]}（{b[2]}）\n{amazon(b[0])}\n" for b in ku)
     return head + body
 
