@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+"""Mリーガーの異名（キャッチフレーズ）一覧（Xの投稿用の1枚。2026-12-11 ユーザーの依頼）。
+今季（2026-27）の40人。異名は Wikipedia の各選手の記事の「キャッチフレーズ」と、2026-27版の異名のまとめ（pirorikin.blog）で確かめた。
+萩原聖人は2025年10月に「R･M･O!」に変わった（前は「雪原の求道者」）。
+出力: まじゃすこ素材/x/mleague-nickname/mleague-nickname.png
+実行: python tools/mleague_nickname_sheet.py
+"""
+import io, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
+import mleague_teams_sheet as MT  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-nickname")
+NICK = {
+    "石井一馬": ("三冠王（トリプルクラウン）", ""), "三浦智博": ("変幻自在の感覚派", ""), "逢川恵夢": ("天真爛漫ドリーマー", ""), "HIRO柴田": ("紅顔のアサシン", ""),
+    "園田賢": ("卓上の魔術師", ""), "鈴木たろう": ("ゼウスの選択", ""), "浅見真紀": ("守備を忘れた特攻シンデレラ", ""), "渡辺太": ("麻雀シンギュラリティ", ""),
+    "二階堂亜樹": ("卓上の舞姫", ""), "勝又健志": ("麻雀IQ220", "麻雀軍師とも"), "永井孝典": ("三河の猛将", ""), "内川幸太郎": ("真紅の烈風", "手順マエストロとも"),
+    "岡田紗佳": ("完全武装アフロディーテ", ""), "堀慎吾": ("小さな天才", ""), "阿久津翔太": ("我慢が嫌いな喰いしん坊", ""), "尻無濱航": ("天然王子ワタル", ""),
+    "佐々木寿人": ("魔王", "麻雀攻めダルマとも"), "高宮まり": ("レディ・ベルセルク", ""), "伊達朱里紗": ("朱きヴァルキュリア", ""), "滝沢和典": ("麻雀バガボンド", ""),
+    "多井隆晴": ("最速最強", ""), "白鳥翔": ("麻雀ハイブリッド", ""), "松本吉弘": ("卓上のヒットマン", ""), "日向藍子": ("笑顔のサンシャイン", "ラブフェニックスとも"),
+    "茅森早香": ("天才すぎるオンナ雀士", ""), "醍醐大": ("孤高の探求者", ""), "竹内元太": ("無敵のタイタン", ""), "佐野ひなこ": ("麻雀小悪魔", ""),
+    "萩原聖人": ("R･M･O!", "2025年10月から。前は「雪原の求道者」"), "瀬戸熊直樹": ("卓上の暴君", ""), "黒沢咲": ("強気のヴィーナス", ""), "本田朋広": ("北陸の役満プリンス", ""),
+    "鈴木大介": ("二刀流ブルドーザー", ""), "中田花奈": ("純卓のインフルエンサー", ""), "下石戟": ("第六天魔王", ""), "東城りお": ("ミス・パーフェクト", ""),
+    "瑞原明奈": ("気高き女海賊", ""), "鈴木優": ("戦闘民族", ""), "仲林圭": ("龍を継ぐ者", ""), "朝倉康心": ("天馬行空", ""),
+}
+WORDS = [("卓上の", "卓上の魔術師・卓上の舞姫・卓上のヒットマン・卓上の暴君"), ("麻雀", "麻雀シンギュラリティ・麻雀バガボンド・麻雀ハイブリッド・麻雀IQ220・麻雀小悪魔"),
+         ("魔", "魔王・第六天魔王・卓上の魔術師・麻雀小悪魔")]
+
+
+def html():
+    cards = ""
+    for t, ps in sorted(MT.TEAMS, key=lambda x: MT.INFO[x[0]][2]):
+        c1, c2 = MT.TCOL[t]; key = MT.INFO[t][0]
+        pl = "".join(f'<div class="pl"><b>{NICK[n][0]}</b><span>{n}</span>{f"<small>{NICK[n][1]}</small>" if NICK[n][1] else ""}</div>' for n, _ in ps)
+        cards += f'<div class="tm" style="--t1:{c1};--t2:{c2}"><div class="hd"><span class="lg">{MT.logo(key, t)}</span><span>{t}</span></div><div class="pls">{pl}</div></div>'
+    words = "".join(f'<div><b>「{w}」</b><p>{x}</p></div>' for w, x in WORDS)
+    return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet"><style>
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+html, body {{ width: 794px; }} html {{ overflow: hidden; }}
+body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #1F2A28; padding: 12px 14px 28px; position: relative; font-feature-settings: "palt"; }}
+header {{ display: flex; align-items: center; background: linear-gradient(90deg, #177083, #0F4C59); color: #fff; border-radius: 8px; padding: 9px 12px; }}
+header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} header h1 small {{ display: block; font-size: 12px; font-weight: 700; color: #DDF0EC; }}
+{LOGO_CSS}
+.grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }}
+.tm {{ background: #fff; border-radius: 10px; overflow: hidden; border-left: 6px solid var(--t1); }}
+.hd {{ display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: color-mix(in srgb, var(--t1) 14%, #fff); font-size: 12px; font-weight: 900; color: color-mix(in srgb, var(--t1) 55%, #1F2A28); }}
+.hd .lg {{ width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }} .hd .lg img {{ max-width: 22px; max-height: 22px; }} .hd .lg .ph {{ width: 20px; height: 20px; font-size: 8px; }}
+.pls {{ display: grid; grid-template-columns: 1fr 1fr; gap: 0; }}
+.pl {{ padding: 5px 8px 6px; border-top: 1px solid #EEF3F1; }} .pl:nth-child(odd) {{ border-right: 1px solid #EEF3F1; }}
+.pl b {{ display: block; font-size: 15.5px; font-weight: 900; line-height: 1.25; color: #1F2A28; }}
+.pl span {{ display: block; font-size: 10.5px; font-weight: 800; color: color-mix(in srgb, var(--t1) 60%, #33403D); margin-top: 1px; }}
+.pl small {{ display: block; font-size: 9px; font-weight: 700; color: #6B7A77; }}
+.wd {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }}
+.wd div {{ background: #2C3A37; border-radius: 10px; padding: 6px 10px; color: #fff; }} .wd b {{ font-size: 14px; font-weight: 900; color: #F5CF5C; }} .wd p {{ font-size: 10.5px; font-weight: 700; line-height: 1.45; color: #DDE6E3; }}
+.src {{ font-size: 9.5px; font-weight: 700; color: #9AA8A4; margin-top: 6px; line-height: 1.5; }}
+footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #7FD1C2; font-weight: 900; }}
+</style></head><body>
+<header><h1>Mリーガー40人の異名、ぜんぶ<small>実況で名前の前に呼ばれる「二つ名」。2026-27シーズン</small></h1>{logo_html()}</header>
+<div class="grid">{cards}</div>
+<div class="wd">{words}</div>
+<p class="src">Wikipedia の各選手の記事の「キャッチフレーズ」と、2026-27シーズン版の異名のまとめで確かめた（2026年12月11日時点）。異名は変わることがある。</p>
+<footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>2026年12月11日時点</span></footer>
+<script>document.fonts.ready.then(() => document.body.dataset.fit = 1);</script>
+</body></html>"""
+
+
+def render():
+    from playwright.sync_api import sync_playwright
+    os.makedirs(OUT, exist_ok=True)
+    hp = os.path.join(OUT, "_p.html"); io.open(hp, "w", encoding="utf-8").write(html())
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
+        pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
+        h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
+        over = pg.evaluate("[...document.querySelectorAll('.pl b, .pl span, .hd')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
+        pg.set_viewport_size({"width": 794, "height": h})
+        pg.screenshot(path=os.path.join(OUT, "mleague-nickname.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()
+        print("高さ", h, "はみ出し", over)
+    os.remove(hp)
+
+
+if __name__ == "__main__":
+    render()
