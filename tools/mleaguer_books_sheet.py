@@ -15,6 +15,9 @@ from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleaguer-books"); SRC = os.path.join(OUT, "src")
 DATA = json.load(open(os.path.join(ROOT, "tools", "data", "mleaguer_books.json"), encoding="utf-8"))
+# 書店・Amazon で買える市販の本（ISBN のある本）だけ数える。note・X・ブログの投稿や同人誌は入れない（2026-12-11 ユーザーの指定）
+for _p in DATA["people"]: _p["books"] = [b for b in _p["books"] if len(b.get("isbn", "")) == 13]
+DATA["people"] = [p for p in DATA["people"] if p["books"]]
 TODAY = "2026年12月11日"
 # 人ごとの色（カードの名前の帯）。チームは移籍があるので書かず、色は見分けのためだけ
 PAL = ["#177083", "#2FA05A", "#7B4BA8", "#1E8FD0", "#C92F42", "#B8860B", "#4261AA", "#E07A1F", "#0F8C7E", "#A23E8C"]
@@ -76,7 +79,7 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 <div class="grid">{cards}</div>
 <div class="box onebox"><h2>1冊ずつ<small>{len(single)}人</small></h2><div class="ones">{ones}</div></div>
 <div class="box"><h2>Mリーガーを<em>描いた・語った</em>本<small>マンガ・名鑑・対談集など</small></h2><div class="rel">{rel}</div></div>
-<p class="src">Mリーガー（元Mリーガーを含む）が書いた・監修した麻雀の本（共著を含む）。国立国会図書館サーチと出版社の書誌ページで確かめた。写真集・フォトエッセイ・DVD・雑誌は入れていない。年は発行年。</p>
+<p class="src">Mリーガー（元Mリーガーを含む）が書いた・監修した麻雀の本（共著を含む）。書店・Amazonで買える市販の本（ISBNのある本）だけで、noteやSNSの投稿は数えない。国立国会図書館サーチと出版社の書誌ページで確かめた。写真集・フォトエッセイ・DVD・雑誌は入れていない。年は発行年。</p>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>国立国会図書館サーチ・出版社の書誌情報をもとに作成</span></footer>
 <script>document.fonts.ready.then(() => {{ Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => i.onload = i.onerror = r))).then(() => document.body.dataset.fit = 1); }});</script>
 </body></html>"""
