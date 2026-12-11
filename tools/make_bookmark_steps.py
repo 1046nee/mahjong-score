@@ -35,6 +35,12 @@ IC = {
  "check": '<svg viewBox="0 0 24 24" width="22" height="22"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  "search": '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
  "close": '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ "menu3": '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ "tabs": '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="7.5" y="7.5" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 15V6a1.5 1.5 0 0 1 1.5-1.5h9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+ "translate": '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5h9v7H8l-3 3v-3H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 10h7v7h-1v3l-3-3h-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+ "bookplus": '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M11 6.5C9 5 6 4.6 3 5.2v13c3-.6 6-.2 8 1.3V6.5Zm0 0c1.6-1.2 3.8-1.7 6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="16.5" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M18 14.5v4M16 16.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ "pagesearch": '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h8l4 4v6M6 3a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="16" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m18.2 19.2 2.3 2.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+ "zoom": '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
  "person": '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 }
 
@@ -57,6 +63,12 @@ body {{ width: 390px; height: {H}px; overflow: hidden; font-family: NJP, 'Noto S
 .menu .it:last-child {{ border-bottom: none; }}
 .menu .it span {{ display: grid; color: #1C1C1E; }}
 .dim {{ position: absolute; inset: 0; background: rgba(0,0,0,.18); }}
+.addr .m3 {{ position: absolute; left: 12px; display: grid; color: #1C1C1E; border-radius: 50%; }}
+.menu2 {{ position: absolute; left: 40px; bottom: 108px; width: 290px; white-space: nowrap; background: rgba(250,250,252,.98); border-radius: 26px; box-shadow: 0 12px 40px rgba(0,0,0,.25); padding: 8px 0; }}
+.menu2 .it2 {{ display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 18px; font-size: 16px; border-radius: 12px; margin: 0 6px; }}
+.menu2 .it2 span {{ display: grid; color: #1C1C1E; }}
+.menu2 hr {{ border: none; border-top: 0.5px solid rgba(60,60,67,.18); margin: 4px 18px; }}
+.save2 {{ height: 36px; padding: 0 16px; border-radius: 18px; background: #0A84FF; color: #fff; font-size: 16px; font-weight: 700; display: grid; place-items: center; }}
 /* ブックマークを追加 */
 .nav {{ height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }}
 .nav h1 {{ font-size: 17px; font-weight: 700; }}
@@ -102,29 +114,29 @@ RING_JS = """(pad) => {
   });
 }"""
 
-def bar(more_ring=None):
+def bar(menu_ring=None):
+    # 2026-12-11 ユーザーの指摘: Safariのメニューは「…」ではなく、URLの左の三本線（≡）から開く
     return ('<div class="sbar"><div class="sbtn">' + IC["back"] + '</div>'
-            '<div class="addr">majasco.jp<span class="rl">' + IC["reload"] + '</span></div>'
-            '<div class="sbtn"' + (f' data-ring="{more_ring}"' if more_ring else '') + '>' + IC["more"] + '</div></div>')
+            '<div class="addr"><span class="m3"' + (f' data-ring="{menu_ring}"' if menu_ring else '') + '>' + IC["menu3"] + '</span>majasco.jp<span class="rl">' + IC["reload"] + '</span></div>'
+            '<div class="sbtn">' + IC["tabs"] + '</div></div>')
 
 def step1(lp_png):
-    menu = ('<div class="menu">'
-            f'<div class="it">共有<span>{IC["share"]}</span></div>'
-            f'<div class="it" data-ring="2" style="font-weight:700">ブックマークに追加<span>{IC["book"]}</span></div>'
-            f'<div class="it">リーディングリストに追加<span>{IC["list"]}</span></div>'
-            f'<div class="it">新規タブ<span>{IC["plus"]}</span></div></div>')
+    it = lambda ic, t, extra="": f'<div class="it2"{extra}><span>{IC[ic]}</span>{t}</div>'
+    menu = ('<div class="menu2">' + it("translate", "ウェブサイトを翻訳…") + '<hr>' + it("share", "共有") + it("book", "ブックマークに追加")
+            + it("bookplus", "ブックマークの追加先…", ' data-ring="2" style="font-weight:700"') + '<hr>' + it("pagesearch", "ページを検索") + it("zoom", "ページの拡大／縮小") + '</div>')
     return (f'<img src="{lp_png}" style="position:absolute;left:0;top:0;width:390px">'
-            '<div class="dim"></div>' + menu + bar(more_ring=1))  # ① 「…」 ② 「ブックマークに追加」
+            '<div class="dim"></div>' + menu + bar(menu_ring=1))  # ① URLの左の≡ ② 「ブックマークの追加先…」
 
 def step2():
     return ('<div style="position:absolute;inset:0;background:#F2F2F7">'
-            f'<div class="nav"><div class="circ">{IC["close"]}</div><h1>ブックマークを追加</h1><div class="save" data-ring="4">{IC["check"]}</div></div>'
+            f'<div class="nav"><div class="circ">{IC["close"]}</div><h1>ブックマークを追加</h1><div class="save2" data-ring="4">保存</div></div>'
             f'<div class="grp"><div class="row" style="padding:14px 16px;align-items:flex-start"><img class="fav" src="{FAV}">'
             '<div style="flex:1"><div style="font-size:16px;padding:6px 0 10px;border-bottom:0.5px solid rgba(60,60,67,.18)">まじゃすこ</div>'
             '<div style="font-size:15px;color:#6C6C70;padding-top:10px">https://majasco.jp/</div></div></div></div>'
             '<div class="lab">場所</div>'
             f'<div class="grp"><div class="row" data-ring="3" style="font-weight:700"><span style="color:#0A84FF;display:grid">{IC["star"]}</span><span style="flex:1">お気に入り</span><span style="color:#0A84FF;display:grid">{IC["check"]}</span></div>'
-            f'<div class="row"><span style="color:#0A84FF;display:grid">{IC["folder"]}</span><span style="flex:1">ブックマーク</span></div></div>'
+            f'<div class="row"><span style="color:#8E8E93;display:grid">{IC["folder"]}</span><span style="flex:1">ブックマーク</span></div>'
+            f'<div class="row" style="color:#0A84FF"><span style="display:grid">{IC["plus"]}</span><span style="flex:1">新規フォルダ</span></div></div>'
             '</div>')  # ③ お気に入り ④ 保存
 
 def step3():
@@ -146,7 +158,7 @@ def step3():
             + "".join('<div style="height:64px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)"></div>' for _ in range(4)) + '</div>'
             '</div>'
             + '<div class="sbar"><div class="sbtn">' + IC["back"] + '</div><div class="addr" style="color:#8E8E93;font-weight:500"><span style="display:grid">'
-            + IC["search"] + '</span>検索／サイト名を入力</div><div class="sbtn">' + IC["more"] + '</div></div>')  # ⑤ まじゃすこ
+            + IC["search"] + '</span>検索／サイト名を入力</div><div class="sbtn">' + IC["tabs"] + '</div></div>')  # ⑤ まじゃすこ
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
