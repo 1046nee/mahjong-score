@@ -22,6 +22,18 @@ TODAY = "2026-12-09"
 
 
 def img(name): return "file:///" + os.path.join(SRC, name).replace("\\", "/")
+
+
+def trim(name):
+    """商品写真のまわりの白い余白を切った画像（アクスタ・ぬいぐるみが小さく写らないように。全身は切らない）"""
+    from PIL import Image, ImageChops
+    out = "trim_" + os.path.splitext(name)[0] + ".png"; op = os.path.join(SRC, out)
+    if not os.path.exists(op):
+        im = Image.open(os.path.join(SRC, name)).convert("RGB")
+        diff = ImageChops.difference(im, Image.new("RGB", im.size, (255, 255, 255))).convert("L").point(lambda v: 255 if v > 18 else 0)
+        bb = diff.getbbox() or (0, 0, *im.size); pad = 8
+        im.crop((max(0, bb[0] - pad), max(0, bb[1] - pad), min(im.width, bb[2] + pad), min(im.height, bb[3] + pad))).save(op)
+    return img(out)
 def merc(la): return math.degrees(math.log(math.tan(math.pi / 4 + math.radians(la) / 2)))
 def pos(lo, la): return ((lo - JP["L0"]) / (JP["L1"] - JP["L0"]) * JP["W"], (JP["T"] - merc(la)) / (JP["T"] - JP["B"]) * JP["H"])
 
@@ -113,7 +125,7 @@ h2 {{ font-size: 17px; font-weight: 900; line-height: 1.3; margin-bottom: 5px; }
 .gd p {{ word-break: break-all; font-size: 9.5px; font-weight: 700; color: #4F5C5A; line-height: 1.35; }} .gd.sm p {{ font-size: 8.5px; }} .gd u {{ display: block; text-decoration: none; font-size: 13px; font-weight: 900; color: #E75620; }} .gd.sm u {{ font-size: 11.5px; }}
 .two {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }}
 .wide img {{ width: 100%; display: block; border-radius: 8px; }}
-.as {{ display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }} .as img {{ height: 78px; object-fit: cover; background: #fff; }} .as img {{ width: 100%; display: block; border-radius: 6px; border: 1px solid #E3ECEA; }}
+.as {{ display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }} .as img {{ height: 92px; object-fit: contain; background: #fff; padding: 2px; }} .as img {{ width: 100%; display: block; border-radius: 6px; border: 1px solid #E3ECEA; }}
 .note2 {{ font-size: 10.5px; font-weight: 700; line-height: 1.55; color: #33403D; margin-top: 4px; }} .note2 b {{ color: #E75620; }}
 /* 地図と店舗 */
 .mp {{ display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 8px; align-items: start; }} .map {{ width: 100%; display: block; }}
@@ -151,14 +163,14 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 
 <div class="two">
 <div class="box k-as"><h2>推しを飾る<em>アクリルスタンド</em></h2>
-<div class="as"><img src="{img('p_2110000152987.jpg')}"><img src="{img('p_2110000153021.jpg')}"></div>
+<div class="as"><img src="{trim('p_2110000152987.jpg')}"><img src="{trim('p_2110000153021.jpg')}"></div>
 <p class="note2"><b>プレイヤーズアクリルスタンド 2026-27</b>（3,630円）。毎年恒例の選手アクスタで、全10チーム。本体約90×35mm。持ち歩いて推しと写真も</p>
-<div class="as" style="margin-top:5px"><img src="{img('p_2110000150402.jpg')}"><img src="{img('p_2110000149727.jpg')}"></div>
+<div class="as" style="margin-top:5px"><img src="{trim('p_2110000150402.jpg')}"><img src="{trim('p_2110000149727.jpg')}"></div>
 <p class="note2"><b>サンリオキャラクターズ</b>がチームのユニフォームを着たコラボ。アクスタ10チームセット 9,900円・ぬいぐるみ 4,400円など</p></div>
 <div class="box k-uni"><h2>応援の主役<em>ユニフォーム</em>まわり</h2>
 <div class="wide"><img src="{img('uniform2627.png')}"></div>
 <p class="note2"><b>2026-27の新ユニフォーム</b>（8月28日発表）。レプリカは毎年、公式オンラインストアで販売（2025-26は<b>16,500円</b>、サポーター向けの<b>ネーム入り18,500円</b>）。今季の販売は未発表</p>
-<div class="as" style="margin-top:5px"><img src="{img('p_2110000151362.jpg')}"><img src="{img('p_2110000152642.jpg')}"></div>
+<div class="as" style="margin-top:5px"><img src="{trim('p_2110000151362.jpg')}"><img src="{trim('p_2110000152642.jpg')}"></div>
 <p class="note2"><b>ユニフォーム型アクリルキーホルダー</b>（カプセルトイ・全40人）と、選手の顔と異名入りの<b>フォトマフラータオル</b>（3,630円）</p></div>
 </div>
 
