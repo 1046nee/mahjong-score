@@ -182,13 +182,13 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 </body></html>"""
 
 
-STYLE = os.environ.get("STYLE", "plain")      # color＝カードの地と見出しを区切りごとに塗り分けた版（2026-12-09 ユーザーの依頼）
+STYLE = os.environ.get("STYLE", "color")      # 2026-12-11 から color が既定（ユーザーの指定: これから出す画像はすべてキャッチーに）。plain＝白いカードだけの古い版      # color＝カードの地と見出しを区切りごとに塗り分けた版（2026-12-09 ユーザーの依頼）
 COLOR_CSS = """
-.box {{ border: 2px solid var(--bc, #E3ECEA); background: linear-gradient(180deg, var(--bg, #fff) 0, #fff 90px); }}
+.box {{ border: 3px solid var(--bc, #E3ECEA); overflow: hidden; background: repeating-linear-gradient(135deg, var(--bg, #fff) 0 9px, color-mix(in srgb, var(--bg, #fff) 45%, #fff) 9px 18px); }}
 .box h2 {{ background: var(--bc); color: #fff; margin: -9px -11px 7px; padding: 6px 11px; border-radius: 8px 8px 0 0; }} .box h2 em {{ color: #FFF1C7; }} .box h2 small {{ color: #fff; opacity: .85; }}
 .k-map {{ --bc: #177083; --bg: #E4F3EC; }} .k-kh {{ --bc: #C92F42; --bg: #FCE8EA; }} .k-kit {{ --bc: #E07A1F; --bg: #FFF0E0; }}
 .k-as {{ --bc: #7B4BA8; --bg: #F1EAFA; }} .k-uni {{ --bc: #1E8FD0; --bg: #E3F1FA; }} .k-more {{ --bc: #2FA05A; --bg: #E4F5EA; }}
-.gd {{ background: #fff; }}
+.gd {{ background: #fff; border-color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.10); }} .can div {{ background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }}
 """.replace("{{", "{").replace("}}", "}")
 
 
@@ -206,7 +206,7 @@ def render():
         # カードの中で重なり（画像と文字）がないか
         over += pg.evaluate("[...document.querySelectorAll('.gd')].filter(g => { const i = g.querySelector('.gi').getBoundingClientRect(), b = g.querySelector('b').getBoundingClientRect(); return b.top < i.bottom - 1; }).map(g => 'overlap ' + g.querySelector('b').textContent.slice(0, 10))")
         pg.set_viewport_size({"width": 794, "height": h})
-        pg.screenshot(path=os.path.join(OUT, "mleague-shop.png" if STYLE == "plain" else f"mleague-shop-{STYLE}.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()
+        pg.screenshot(path=os.path.join(OUT, "mleague-shop.png" if STYLE == "color" else f"mleague-shop-{STYLE}.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()
         print("高さ", h, "はみ出し", over)
     os.remove(hp)
 
