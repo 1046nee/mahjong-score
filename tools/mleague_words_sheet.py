@@ -10,6 +10,7 @@ import io, os, pathlib, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
+from catchy import CSS as CY, FONT_LINK, ICON, CENTER_JS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-words")
@@ -42,12 +43,13 @@ PTS = [("1着", "45,000点", "+15.0", "+50", "+65.0", "p"), ("2着", "30,000点"
 
 
 def html():
-    cards = "".join(f'<div class="cd"><div class="ic">{ic}</div><div class="tx"><b>{w}</b>{f"<small>{r}</small>" if r else ""}<p>{m}</p></div></div>' for w, r, ic, m in FIRST)
-    more = "".join(f'<tr><th>{w}{f"<small>{r}</small>" if r else ""}</th><td>{m}</td></tr>' for w, r, m in MORE)
+    cards = "".join(f'<div class="cd tile"><i class="no">{k + 1}</i><div class="ic">{ic}</div><div class="tx"><b>{w}</b>{f"<small>{r}</small>" if r else ""}<p>{m}</p></div></div>' for k, (w, r, ic, m) in enumerate(FIRST))
+    more = "".join(f'<div class="mo tile"><b>{w}{f"<small>{r}</small>" if r else ""}</b><p>{m}</p></div>' for w, r, m in MORE)
     pts = "".join(f'<tr><th>{a}</th><td>{b}</td><td class="{c_}">{c}</td><td class="u">{u}</td><td class="tot {c_}">{t}pt</td></tr>' for a, b, c, u, t, c_ in PTS)
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=block" rel="stylesheet">
+{FONT_LINK}
 <style>
+{CY}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{ width: 794px; }}
 body {{ font-family: 'Noto Sans JP', sans-serif; color: #1F2A28; background: #EEF6F3; padding: 14px 22px 30px; position: relative; font-feature-settings: "palt"; }}
@@ -55,35 +57,36 @@ header {{ display: flex; align-items: center; justify-content: space-between; ba
 header .ml {{ flex: none; background: #fff; border-radius: 8px; width: 74px; height: 62px; display: flex; align-items: center; justify-content: center; margin-right: 14px; }} header .ml img {{ max-height: 54px; max-width: 64px; display: block; }}
 header h1 {{ flex: 1; font-size: 27px; font-weight: 900; line-height: 1.15; }} header h1 small {{ display: block; font-size: 12.5px; font-weight: 700; color: #DDF0EC; margin-top: 4px; }}
 {LOGO_CSS}
-.bar {{ display: flex; align-items: baseline; gap: 10px; color: #fff; background: #177083; border-radius: 6px 6px 0 0; padding: 4px 12px; font-size: 17px; font-weight: 900; margin-top: 10px; }}
-.bar small {{ font-size: 11.5px; font-weight: 700; color: #DDF0EC; }} .bar.o {{ background: #E25A1C; }} .bar.o small {{ color: #FFE7DA; }}
-.grid {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; background: #fff; border: 1.5px solid #177083; border-top: 0; border-radius: 0 0 6px 6px; }}
-.cd {{ display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #DCE7E4; min-width: 0; }} .cd:nth-child(odd) {{ border-right: 1px solid #DCE7E4; }} .cd:nth-last-child(-n+2) {{ border-bottom: 0; }}
-.ic {{ flex: none; width: 108px; height: 44px; display: flex; align-items: flex-end; justify-content: center; gap: 1px; }}
-.tx {{ min-width: 0; }} .tx b {{ font-size: 19px; font-weight: 900; color: #177083; }} .tx small {{ font-size: 10.5px; font-weight: 800; color: #5E6B69; margin-left: 6px; }} .tx p {{ font-size: 12px; font-weight: 700; line-height: 1.45; margin-top: 1px; }}
+.sec {{ margin-top: 10px; }} .sec .wmt {{ font-size: 150px; bottom: -34px; }}
+.sec > .hd {{ font-size: 18px; padding: 5px 12px 6px; }} .sec > .hd small {{ font-size: 11.5px; font-weight: 700; opacity: .9; margin-left: 6px; }} .sec > .hd .hi svg {{ width: 19px; height: 19px; display: block; }}
+.in {{ position: relative; padding: 9px; }}
+.grid {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }}
+.cd {{ display: flex; align-items: center; gap: 9px; padding: 8px 10px 8px 8px; min-width: 0; }}
+.no {{ position: absolute; left: -5px; top: -6px; width: 22px; height: 22px; border-radius: 50%; background: #177083; color: #fff; font-style: normal; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }}
+.ic {{ flex: none; width: 104px; height: 48px; display: flex; align-items: flex-end; justify-content: center; gap: 1px; background: #F2F8F6; border-radius: 8px; padding-bottom: 4px; }}
+.tx {{ min-width: 0; }} .tx b {{ font-size: 19px; font-weight: 900; color: #177083; background: linear-gradient(transparent 62%, #FFE08A 62%); }} .tx small {{ font-size: 10.5px; font-weight: 800; color: #5E6B69; margin-left: 6px; }} .tx p {{ font-size: 12px; font-weight: 700; line-height: 1.45; margin-top: 2px; }}
 img.t {{ display: block; }} img.bo {{ width: 40px; margin-left: 5px; align-self: center; }}
 .slot {{ width: 22px; height: 30px; border: 2px dashed #E25A1C; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; color: #E25A1C; font-weight: 900; font-size: 14px; margin-left: 3px; }}
 .sh {{ font-size: 12px; font-weight: 900; color: #6B7A77; align-self: center; margin-left: 5px; }} .ar {{ font-size: 13px; font-weight: 900; color: #E25A1C; align-self: center; margin-left: 5px; white-space: nowrap; }}
-.sf, .ol {{ align-self: center; font-size: 13px; font-weight: 900; border-radius: 6px; padding: 4px 9px; white-space: nowrap; }} .sf {{ color: #16A05A; background: #E4F3EC; border: 2px solid #16A05A; }} .ol {{ color: #fff; background: #1F2A28; }}
-.oy {{ align-self: center; width: 30px; height: 30px; border-radius: 50%; background: #E25A1C; color: #fff; font-size: 15px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }} .x2 {{ align-self: center; font-size: 15px; font-weight: 900; color: #E25A1C; margin-left: 4px; }}
-table {{ width: 100%; border-collapse: collapse; background: #fff; }}
-.more th {{ width: 168px; text-align: left; font-size: 14px; font-weight: 900; color: #177083; padding: 6px 10px; border: 1px solid #8FA29D; background: #F4F9F7; line-height: 1.25; }} .more th small {{ display: block; font-size: 9.5px; color: #5E6B69; font-weight: 800; }}
-.more td {{ font-size: 12px; font-weight: 700; padding: 6px 10px; border: 1px solid #8FA29D; line-height: 1.45; }}
-.pt {{ display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: center; background: #fff; border: 1.5px solid #E25A1C; border-top: 0; border-radius: 0 0 6px 6px; padding: 10px 12px; }}
-.pt .f {{ font-size: 15px; font-weight: 900; }} .pt .f em {{ font-style: normal; color: #E25A1C; }} .pt p {{ font-size: 11.5px; font-weight: 700; line-height: 1.55; margin-top: 4px; }} .pt p b {{ color: #E25A1C; }}
-.pts {{ font-size: 12px; font-weight: 800; }} .pts th, .pts td {{ border-bottom: 1px solid #DCE7E4; padding: 3px 4px; text-align: right; white-space: nowrap; }} .pts th {{ text-align: left; }} .pts thead th {{ font-size: 9.5px; color: #5E6B69; font-weight: 800; text-align: right; }}
+.sf, .ol {{ align-self: center; font-size: 13px; font-weight: 900; border-radius: 6px; padding: 3px 9px 4px; white-space: nowrap; }} .sf {{ color: #16A05A; background: #E4F3EC; border: 2px solid #16A05A; }} .ol {{ color: #fff; background: #1F2A28; }}
+.oy {{ align-self: center; width: 30px; height: 30px; border-radius: 50%; background: #E25A1C; color: #fff; font-size: 15px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; padding-bottom: 1px; }} .x2 {{ align-self: center; font-size: 15px; font-weight: 900; color: #E25A1C; margin-left: 4px; }}
+.mores {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }}
+.mo {{ display: flex; gap: 8px; align-items: center; padding: 6px 9px; min-width: 0; }}
+.mo b {{ flex: none; width: 128px; font-size: 13.5px; font-weight: 900; color: #fff; background: #2B7BB9; border-radius: 7px; padding: 4px 7px 5px; line-height: 1.25; }} .mo b small {{ display: block; font-size: 9px; font-weight: 800; color: #DCEBF7; }}
+.mo p {{ font-size: 11.5px; font-weight: 700; line-height: 1.45; }}
+.pt {{ display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: center; padding: 10px 12px; }}
+.pt .f {{ font-size: 17px; font-weight: 900; }} .pt .f em {{ font-style: normal; color: #fff; background: #E25A1C; border-radius: 6px; padding: 0 6px 1px; margin: 0 2px; }} .pt p {{ font-size: 11.5px; font-weight: 700; line-height: 1.55; margin-top: 6px; }} .pt p b {{ color: #E25A1C; }}
+table {{ width: 100%; border-collapse: collapse; }}
+.pts {{ font-size: 12px; font-weight: 800; }} .pts th, .pts td {{ border-bottom: 1px solid #F1DCD0; padding: 3px 4px; text-align: right; white-space: nowrap; }} .pts th {{ text-align: left; }} .pts thead th {{ font-size: 9.5px; color: #5E6B69; font-weight: 800; text-align: right; }}
 .pts .p {{ color: #1A237E; }} .pts .m {{ color: #C62828; }} .pts .u {{ color: #E25A1C; }} .pts .tot {{ font-weight: 900; font-size: 13px; }}
 .cta {{ margin-top: 8px; font-size: 11.5px; font-weight: 700; color: #33403D; }} .cta b {{ color: #177083; }}
 footer {{ position: absolute; left: 22px; right: 22px; bottom: 9px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
 <header><span class="ml">{MT.logo("mleague", "M")}</span><h1>Mリーグ観戦でよく聞く言葉<small>実況・解説についていける16語。まずは上の8語から</small></h1>{logo_html()}</header>
-<div class="bar">まず覚える8語<small>これだけで、解説の話にだいたいついていける</small></div>
-<div class="grid">{cards}</div>
-<div class="bar">もう8語<small>解説でよく出る言葉</small></div>
-<table class="more">{more}</table>
-<div class="bar o">Mリーグのポイント<small>持ち点そのままではなく、ポイント（pt）で順位を決める</small></div>
-<div class="pt"><div><div class="f">ポイント＝<em>素点</em>＋<em>順位点</em></div><p>素点は、終わったときの持ち点から30,000点を引いて、1,000点を1ptとして数えたもの。順位点は 1着+50・2着+10・3着−10・4着−30。<b>4着は−30が重いので、「ラスを避ける」が大きな見どころ</b>になります。</p></div>
-<table class="pts"><thead><tr><th></th><th>持ち点</th><th>素点</th><th>順位点</th><th>ポイント</th></tr></thead><tbody>{pts}</tbody></table></div>
+<div class="sec cy" style="--c:#177083"><span class="wmt">8</span><div class="hd"><span class="hi">{ICON["mic"]}</span>まず覚える8語<small>これだけで、解説の話にだいたいついていける</small></div><div class="in"><div class="grid">{cards}</div></div></div>
+<div class="sec cy" style="--c:#2B7BB9"><span class="wmt">+8</span><div class="hd"><span class="hi">{ICON["quote"]}</span>もう8語<small>解説でよく出る言葉</small></div><div class="in"><div class="mores">{more}</div></div></div>
+<div class="sec cy" style="--c:#E25A1C"><span class="wmt">pt</span><div class="hd"><span class="hi">{ICON["crown"]}</span>Mリーグのポイント<small>持ち点そのままではなく、ポイント（pt）で順位を決める</small></div><div class="in"><div class="pt tile"><div><div class="f">ポイント＝<em>素点</em>＋<em>順位点</em></div><p>素点は、終わったときの持ち点から30,000点を引いて、1,000点を1ptとして数えたもの。順位点は 1着+50・2着+10・3着−10・4着−30。<b>4着は−30が重いので、「ラスを避ける」が大きな見どころ</b>になります。</p></div>
+<table class="pts"><thead><tr><th></th><th>持ち点</th><th>素点</th><th>順位点</th><th>ポイント</th></tr></thead><tbody>{pts}</tbody></table></div></div></div>
 <div class="cta">同じ計算は、仲間内の麻雀でも使えます。<b>まじゃすこ</b>で持ち点・返し・順位点をMリーグと同じにすると、点数を入れるだけで同じポイントが出ます。</div>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>くわしくは「Mリーグの見方」</span></footer>
 </body></html>"""
@@ -97,7 +100,8 @@ def render():
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
         pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(1200)
         h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
-        over = pg.evaluate("[...document.querySelectorAll('.cd, .ic, .tx, header h1, .pts, .more td')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
+        print("文字の上下のずれ", pg.evaluate(CENTER_JS))
+        over = pg.evaluate("[...document.querySelectorAll('.cd, .ic, .tx, header h1, .pts, .mo')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 16))")
         pg.set_viewport_size({"width": 794, "height": h}); print("高さ", h, "はみ出し", over)
         pg.screenshot(path=os.path.join(OUT, "mleague-words.png"), full_page=True); b.close()
     os.remove(hp)
