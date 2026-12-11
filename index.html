@@ -1565,7 +1565,6 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .mp-act.sm { height: 30px; min-width: 30px; padding: 0 10px; border-radius: 15px; font-size: 13px; border-width: 1.5px; white-space: nowrap; gap: 3px; }
 @media (max-width: 374px) { .mp-act.sm .ma-t { display: none; } } /* 狭い画面はアイコンだけ（.wide＝字をいつも出すボタン＝「＋ 仲間ページに追加」） */
 .hist-viewseg { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-@media (max-width: 389px) { .hist-viewseg .seg.xs button { min-width: 0; padding: 0 8px; font-size: 12px; } } /* チケット・タイル・一覧・カレンダーの4つが320pxでも収まる（2026-12-11） */
 .mp-period.sm { flex: 0 1 auto; min-width: 0; }
 .mp-period.sm > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ios-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 4px 8px; } .ios-head-row .ios-head { margin: 0; }
@@ -1649,79 +1648,53 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .ht-legend + .ht-year { margin-top: 4px; }
 .ht-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; } /* タイルはいつも横3列・全部同じ大きさ（2026-12-01 ユーザーの指定）。名前は1行でも2行分の高さを取る（.ht-name の min-height） */
 .ht-grid .ht { aspect-ratio: auto; } .ht-grid .ht-name { min-height: 2.5em; }
+/* タイルの中の強弱（2026-12-11 ユーザーの指摘「強調する情報とそうでない部分のバランス」）: いちばん目立つのは右上の順位のメダルと下のスコア、次に名前。
+   日付・試合数・顔は小さく灰色にして、下の1行にまとめる */
+.ht-top .ht-d { font-size: 10.5px; font-weight: 700; color: #8A9896; font-variant-numeric: tabular-nums; margin-left: 2px; }
+.ht-top .ht-md { margin-left: auto; flex: none; height: 22px; padding: 0; background: none; display: flex; align-items: center; } .ht-md .medal { display: block; }
+.ht-top { height: 22px; min-width: 0; } .ht-top .ht-d { min-width: 0; overflow: hidden; white-space: nowrap; }
+.ht-name { font-size: 12.5px; font-weight: 900; }
+.ht .ht-sc { margin-top: auto; } .ht-sc b { font-size: 19px; }
+.ht-bt { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; flex: none; }
+.ht-bt .ht-avs { height: 18px; padding-left: 1px; min-width: 0; } .ht-bt .ht-avs i { width: 16px; height: 16px; font-size: 9px; margin-right: 2px; box-shadow: none; }
+.ht-bt .ht-avs i.me { box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px var(--pc); margin: 0 4px 0 1px; } .ht-bt .ht-avs i.more { min-width: 16px; padding: 0 2px; }
+@media (max-width: 389px) { .ht-bt .ht-avs i:not(.me) { display: none; } .ht-md .medal { width: 18px; height: 18px; } .ht-top .ht-d { font-size: 9.5px; letter-spacing: -.03em; margin-left: 1px; } .ht-top { gap: 2px; } } /* 狭い画面は自分の顔だけ */
+.ht.few .ht-bt .ht-c { color: #8A9896; } .ht.few .ht-bt .ht-c b { color: #9A5B12; } /* 試合が少ないゲームは数字だけ茶色（強調しすぎない） */
+.ht-bt .ht-c { flex: none; font-size: 10px; font-weight: 700; color: #8A9896; white-space: nowrap; } .ht-bt .ht-c b { font-size: 11px; font-weight: 800; color: #5F6E6B; margin-right: 1px; }
 /* 中身が入りきらないときは正方形より少し縦に伸びる（切って隠さない。2026-10-08: 名前の2行目・顔・+n が欠けていた） */
-/* ---- 対局チケット（過去の試合の見せ方の1つ・既定。2026-12-11 ユーザーの指定。見本は lab/3d/ticket.html） ---- */
-.tkl { display: grid; gap: 10px; }
-.tkt { --g: #177083; position: relative; display: flex; width: 100%; min-height: 132px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; text-align: left; font: inherit; color: #1D2421; cursor: pointer;
-  background: #F7F4EC; box-shadow: 0 6px 16px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.12);
-  -webkit-mask: radial-gradient(circle 8px at calc(100% - 78px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 78px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
-          mask: radial-gradient(circle 8px at calc(100% - 78px) 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 78px) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat; }
-.tkt.k3 { --g: #4261AA; } .tkt.tm { --g: #7A3E8E; }
-.tkt::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.02) 0 1px, transparent 1px 3px); }
-.tkt-main { flex: 1; min-width: 0; position: relative; padding: 10px 10px 9px 13px; display: flex; flex-direction: column; }
-.tkt-main::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--g); }
-.tkt-lbl { display: block; font-size: 8.5px; font-weight: 800; letter-spacing: .12em; white-space: nowrap; color: var(--g); }
-.tkt-r1 { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
-.tkt-date { font-size: 25px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.tkt-dow { white-space: nowrap; font-size: 10px; font-weight: 800; color: #7A8682; }
-.tkt-ttl { display: block; margin-top: 3px; padding-right: 40px; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tkt-kind { display: inline-block; margin-right: 5px; white-space: nowrap; padding: 0 5px; border-radius: 3px; background: var(--g); color: #fff; font-size: 9px; font-weight: 800; line-height: 15px; vertical-align: 1px; }
-.tkt-meta { display: block; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 600; color: #7A8682; }
-.tkt-win { margin-top: auto; padding-top: 5px; display: flex; align-items: center; gap: 6px; min-width: 0; }
-.tkt-win b { font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.tkt-win span { flex: none; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.tkt-oth { display: flex; gap: 8px; margin-top: 4px; font-size: 10px; font-weight: 700; min-width: 0; overflow: hidden; }
-.tkt-oth i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
-.tkt-oth i > span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; } .tkt-oth i > span > b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64px; }
-.tkt-oth u { text-decoration: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tkt .me { text-decoration: underline; text-decoration-color: var(--g); text-decoration-thickness: 2px; text-underline-offset: 2px; }
-.tkt .medal { flex: none; }
-.tkt-tile { position: absolute; right: 8px; top: 8px; width: 30px; transform: rotate(8deg); filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); pointer-events: none; }
-.tkt-stub { width: 78px; flex: none; position: relative; border-left: 2px dashed rgba(29,36,33,.22); padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
-.tkt-foil { position: absolute; left: 0; right: 0; top: 30px; height: 16px; opacity: .85; background: linear-gradient(105deg, #C9A646 0%, #F3E3A6 40%, #B8922C 70%, #EAD58E 100%); }
-.tkt-stub .tkt-lbl { position: relative; }
-.tkt-big { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 800; color: #4F5C5A; }
-.tkt-big b { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
-.tkt-bars { height: 18px; width: 56px; opacity: .8; background: repeating-linear-gradient(90deg, #1D2421 0 1px, transparent 1px 3px, #1D2421 3px 5px, transparent 5px 6px, #1D2421 6px 7px, transparent 7px 10px); }
-.tkt-no { font-size: 7.5px; font-weight: 700; color: #7A8682; letter-spacing: .06em; margin-top: 2px; }
-.tkt.out { filter: saturate(.55); } .tkt.empty .tkt-win b { color: #8A9896; }
-@media (max-width: 389px) { .tkt-oth { gap: 5px; font-size: 9.5px; } .tkt-oth i > span > b { max-width: 48px; } .tkt-main .tkt-lbl { letter-spacing: .06em; font-size: 8px; } .tkt-oth i:nth-child(n+3) { display: none; } .tkt-date { font-size: 23px; } }
-/* 終わったときのチケット（下から出てくる） */
-.tkt-ov { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(14,23,21,.72); }
-.tkt-ov-in { width: min(100%, 400px); display: flex; flex-direction: column; gap: 10px; }
-.tkt-ov-h { color: #fff; text-align: center; font-size: 15px; font-weight: 900; }
-.tkt-ov .tkt { animation: tktIn .6s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes tktIn { from { transform: translateY(60px) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.ov-where { color: #D7E6E2; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.5; }
-.ov-where b { color: #fff; }
-.tkt-ov .sheet-close, .clx-ov .sheet-close { margin: 0; }
 /* ---- 牌のコレクション（2026-12-11） ---- */
-.clx-card { margin-top: 10px; }
+.clx-card { margin-top: 0; }
 .clx-head { display: flex; align-items: center; gap: 8px; }
 .clx-head .card-title { flex: 1; } .clx-cnt { font-size: 12px; font-weight: 800; color: #4F5C5A; } .clx-cnt b { font-size: 16px; color: var(--pc); }
-.clx-rows { display: grid; gap: 4px; margin-top: 8px; }
-.clx-row { display: grid; grid-template-columns: 52px repeat(9, minmax(0, 1fr)); gap: 3px; align-items: center; }
-.clx-row.z { grid-template-columns: 52px repeat(7, minmax(0, 1fr)) 2fr; }
-.clx-row > span { font-size: 10px; font-weight: 800; color: #6B7A77; line-height: 1.2; }
-.clx-t { width: 100%; aspect-ratio: 62 / 89; object-fit: contain; display: block; }
-.clx-t.no { opacity: .28; filter: grayscale(1); }
-.clx-open { display: block; width: 100%; margin-top: 8px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 800; color: var(--pc); cursor: pointer; padding: 4px; }
-.clx-sec + .clx-sec { margin-top: 12px; } .clx-sec h4 { font-size: 13px; font-weight: 900; margin: 0 0 6px; }
-.clx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.clx-it { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 10px; background: #F4F7F6; min-width: 0; }
-.clx-it.on { background: var(--pc-page, #E6F1EC); }
-.clx-it .clx-t { width: 24px; flex: none; }
-.clx-it div { min-width: 0; font-size: 10.5px; font-weight: 800; line-height: 1.3; color: #1F2A28; } .clx-it small { display: block; font-size: 9.5px; font-weight: 700; color: #6B7A77; }
+.clx-bar { height: 8px; border-radius: 4px; background: #E8EFED; overflow: hidden; margin: 8px 0 4px; } .clx-bar i { display: block; height: 100%; background: var(--pc); border-radius: 4px; }
+.clx-sec { margin-top: 12px; } .clx-sh { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; } .clx-sh b { font-size: 14px; font-weight: 900; } .clx-sh span { font-size: 11.5px; font-weight: 700; color: #6B7A77; } .clx-sh em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; color: #4F5C5A; }
+.clx-g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; } .clx-g.z { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.clx-c { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: #1F2A28; cursor: pointer; }
+.clx-c:disabled { cursor: default; } .clx-c .clx-t { width: 46px; }
+.clx-c span { font-size: 10.5px; font-weight: 800; line-height: 1.25; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.clx-c small { font-size: 9.5px; font-weight: 700; color: #8A9896; }
+.clx-c:not(.on) span { color: #8A9896; }
+.clx-t { width: 100%; aspect-ratio: 159 / 200; object-fit: contain; display: block; }
+.clx-t.no { opacity: .4; filter: grayscale(.7); }
+.t3d { position: fixed; inset: 0; z-index: 3100; background: rgba(12,22,20,.97); display: none; flex-direction: column; align-items: center; color: #fff; }
+.t3d.on { display: flex; }
+.t3d canvas { width: 100%; flex: 1; min-height: 0; touch-action: none; display: block; }
+.t3d-info { text-align: center; padding: 0 16px 8px; } .t3d-info b { display: block; font-size: 18px; font-weight: 900; } .t3d-info span { font-size: 12px; color: #A9C6BF; }
+.t3d-z { display: flex; gap: 10px; } .t3d-z button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer; }
+.t3d-close { margin: 10px 0 max(22px, env(safe-area-inset-bottom)); border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; border-radius: 999px; padding: 10px 28px; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; }
+.t3d-tip { position: absolute; top: max(16px, env(safe-area-inset-top)); font-size: 12px; color: #A9C6BF; }
+@keyframes clxIn { from { transform: translateY(60px) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .clx-ov { position: fixed; inset: 0; z-index: 3001; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(14,23,21,.72); }
-.clx-box { width: min(100%, 380px); background: #fff; border-radius: 18px; padding: 18px 16px 14px; text-align: center; display: flex; flex-direction: column; gap: 10px; animation: tktIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.clx-box { width: min(100%, 380px); background: #fff; border-radius: 18px; padding: 18px 16px 14px; text-align: center; display: flex; flex-direction: column; gap: 10px; animation: clxIn .45s cubic-bezier(.2,.8,.2,1) both; }
 .clx-box h3 { margin: 0; font-size: 17px; font-weight: 900; color: #1F2A28; }
 .clx-new { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; max-height: 46vh; overflow-y: auto; padding: 4px 0; }
 .clx-new > div { width: 74px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.clx-new .clx-t { width: 44px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.2)); animation: clxFlip .6s cubic-bezier(.3,.9,.25,1) both; animation-delay: calc(var(--k) * 70ms); }
+.clx-new .clx-t { width: 50px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.2)); animation: clxFlip .6s cubic-bezier(.3,.9,.25,1) both; animation-delay: calc(var(--k) * 70ms); }
 @keyframes clxFlip { from { transform: rotateY(90deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 .clx-new small { font-size: 10.5px; font-weight: 800; line-height: 1.3; color: #33403D; }
 .clx-box .ov-where { color: #4F5C5A; } .clx-box .ov-where b { color: var(--pc); }
-@media (prefers-reduced-motion: reduce) { .tkt-ov .tkt, .clx-box, .clx-new .clx-t { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .clx-box, .clx-new .clx-t { animation: none; } }
+.ov-where { text-align: center; font-size: 12px; font-weight: 700; line-height: 1.5; margin: 0; } .clx-ov .sheet-close { margin: 0; }
 .ht { aspect-ratio: 1 / 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; padding: 7px; border: 1.5px solid transparent; border-radius: 14px; background: #fff; box-shadow: var(--sh-1); text-align: left; font: inherit; color: #1F2A28; cursor: pointer; }
 .ht:active { opacity: .75; }
 .ht.k4, .ht.k3 { border-color: var(--kb); }
@@ -2809,6 +2782,7 @@ button.ios-row:active { background: #F2F6F5; }
 #view-mystats .detail-body { gap: 0; padding: 0 16px 32px; }
 .ms-sub { margin: 4px 4px 0; font-size: 13px; color: #5F6E6B; overflow-wrap: anywhere; }
 .ms-tabs { margin: 14px 0 0; }
+#mp-pane-tabs .seg.tabbar button { min-width: 0; flex: 1 1 auto; padding: 0 4px; } @media (max-width: 389px) { #mp-pane-tabs .seg.tabbar button { font-size: 12.5px; letter-spacing: -.02em; } } /* 4つのタブ（成績表・対戦成績・過去の試合・コレクション）が320pxでも収まる（2026-12-11） */
 #view-mystats .warn-box { margin-top: 12px; }
 /* 相性のカード（相性がいい相手／手ごわい相手） */
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
@@ -3169,6 +3143,7 @@ button.ios-row:active { background: #F2F6F5; }
 .grecaptcha-badge { visibility: hidden; } /* reCAPTCHA のバッジは隠し、プライバシーポリシーに書く（Googleが認める方法） */
 </style>
   <link rel="stylesheet" href="/assets/site-foot.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
 <!-- アプリ内アイコンのスプライト（LPの特徴カードと同じ描き方: 48×48・フラットトーン）。
@@ -4755,11 +4730,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="pg-head" id="mp-head"></div>
   <div id="mp-me">
     <div id="mp-stats"></div>
-    <div id="mp-collect"></div>
     <div id="mp-pane-filt" class="mp-pane-in low-filt"></div>
     <div id="mp-pane-tabs" class="mp-pane-tabs"></div>
     <div id="mp-pane-sum" class="mp-pane-in"></div>
     <div id="mp-pane-h2h" class="mp-pane-in"></div>
+    <div id="mp-pane-clx" class="mp-pane-in"></div>
     <div id="mp-pane-hist">
       <div id="hist-organize"></div>
       <div class="card hist-card">
@@ -9146,7 +9121,7 @@ async function setGameEnded(ended) {
     }, undefined, false);
     if (res.committed) {
       if (!ended) showToast('対局を再開しました'); // 終えたときは対局チケットを1枚出す（2026-12-11 ユーザーの指定。表彰台は出さない。openPodium は残す）
-      else if (activeGame && activeGame.id === sid) openEndTicket(activeGame);
+      else setTimeout(checkCollectNew, 400); // 終えたら、新しく取れた牌を知らせる（対局チケットは2026-12-11 いったん外した）
       track(ended ? 'game_end' : 'game_reopen');
     } else if (why === 'locked') lockedToast();
     else if (why === 'same') showToast(ended ? 'すでに終了しています' : 'すでに再開しています');
@@ -16598,7 +16573,6 @@ let mpMode = null;          // 個人の成績で見ている形式（4 | 3）
 let histShowAll = false;    // 過去の試合を全部出すか
 const HIST_PREVIEW = 15;
 const HIST_TILES = 60; // タイルで最初に並べる数
-const HIST_TICKETS = 20; // チケットで最初に並べる数（1枚が大きいので少なめ）
 // よく打つ相手（同じ試合の多い順に5人）。棒＝直接対決の勝ち負け（中央の線が五分）・右に勝率
 function mpRivalsHtml() {
   if (!mpMode) return '';
@@ -17866,7 +17840,6 @@ function renderHistory() {
   const st = collectMyStats();
   renderAccountCard();
   document.getElementById('mp-stats').innerHTML = mpStatsHtml(st);
-  renderCollectCard();
   renderMpPanes(st);
   renderOrganizeCard();
   renderCircleSection();
@@ -17896,7 +17869,7 @@ function renderMpPanes(st) {
   msScope = 'all'; // くらべる表の「個人」を選んだ列にする
   const cmp = msCompareHtml(mpMode); // 成績が無くても表は出す（タブを消さない。2026-10-08）
   const pane = curMpPane(st, cmp);
-  const tabs = (cmp ? [['sum', '成績表']] : []).concat([['h2h', '対戦成績'], ['hist', '過去の試合']]); // 左から 成績表・対戦成績・過去の試合（2026-10-08）
+  const tabs = (cmp ? [['sum', '成績表']] : []).concat([['h2h', '対戦成績'], ['hist', '過去の試合'], ['clx', 'コレクション']]); // 左から 成績表・対戦成績・過去の試合・コレクション（2026-12-11）
   document.getElementById('mp-pane-tabs').innerHTML = `<div class="seg ms-tabs tabbar" role="tablist" aria-label="自分の成績の表示">${tabs.map(([k, l]) =>
     `<button type="button" role="tab" class="${pane === k ? 'on' : ''}" aria-selected="${pane === k}" onclick="setMpPane('${jsq(k)}')">${l}</button>`).join('')}</div>`;
   // 過去の試合のすぐ上の1行: 小さい期間のピル（上の期間と同じもの）＋「＋ 追加」「まとめて送る」（2026-10-07 縦に長くしないよう1行に）
@@ -17906,6 +17879,7 @@ function renderMpPanes(st) {
   document.getElementById('mp-pane-sum').innerHTML = pane === 'sum' ? cmp : '';
   document.getElementById('mp-pane-h2h').innerHTML = pane === 'h2h' ? myH2HCardHtml('renderMpPanes(collectMyStats())') : '';
   document.getElementById('mp-pane-hist').style.display = pane === 'hist' ? '' : 'none';
+  document.getElementById('mp-pane-clx').innerHTML = pane === 'clx' ? collectPaneHtml() : '';
 }
 // マイページを開いたら、切り替えに並ぶ仲間ページの中身を先に読んでおく（押したらすぐ出せるように）
 let circlePrefetching = false;
@@ -17991,16 +17965,6 @@ function renderHistoryList() {
     if (!m || m.key !== key) months.push(m = { key, label: `${d.getFullYear()}年${d.getMonth() + 1}月`, items: [] });
     m.items.push(x.g);
   });
-  if (histView === 'ticket' && !mpSelecting) {
-    if (cnt) cnt.textContent = `${gamesRoundsText(list.length, list.reduce((a, x) => a + (x.g.rounds || []).length, 0))}`;
-    const sorted = list.slice().sort((a, b) => b.ms - a.ms), tshow = histShowAll ? sorted : sorted.slice(0, HIST_TICKETS);
-    body.innerHTML = ticketsByYearHtml(tshow.map(x => {
-      const t = histState(x.g);
-      return { g: x.g, me: t === 'me' ? tagOf(x.g.id).me : t === 'out' ? null : undefined, onclick: `openResultSheet('${jsq(x.g.id)}')` };
-    })) + (tshow.length < sorted.length ? `<button type="button" class="mp-more" onclick="histShowAll=true;renderHistoryList()">さらに表示（あと${sorted.length - tshow.length}ゲーム）</button>` : '');
-    renderSendBar();
-    return;
-  }
   if (histView === 'tile' && !mpSelecting) {
     if (cnt) cnt.textContent = `${gamesRoundsText(list.length, list.reduce((a, x) => a + (x.g.rounds || []).length, 0))}`;
     // タイルは新しい順に HIST_TILES 件ずつ（1万件を一度に並べると重い。2026-10-15）。下の「さらに表示」で全部
@@ -18027,7 +17991,7 @@ function renderHistoryList() {
 }
 
 // ---- まとめて送る（選んだ試合の名前とURLを1つの文にしてLINEへ。受け取った人は「試合を追加」に貼るだけ） ----
-let mpSelecting = false, mpSel = new Set(), histOthersOpen = false, histView = 'ticket'; // histView: 見せ方 ticket（チケット）｜tile｜new（一覧＝新しい順）｜cal。既定はチケット（2026-12-11 ユーザーの指定）
+let mpSelecting = false, mpSel = new Set(), histOthersOpen = false, histView = 'tile'; // histView: 見せ方 tile｜new（一覧＝新しい順）｜cal。既定はタイル（2026-10-07）
 // 過去の試合の形式の絞り込み。複数人＝席より多い人数で回した試合（行の印の人数の丸と同じ）
 let histKind = 'all';
 const HIST_KINDS = [['all', '全試合'], ['4', '四麻'], ['3', '三麻'], ['multi', '複数人'], ['team', 'チーム戦']];
@@ -18049,7 +18013,7 @@ function histActsHtml() {
 }
 function histOrderSegHtml(rerender, key = 'histView', listVal = 'new') {
   const cur = key === 'circleGamesView' ? circleGamesView : key === 'cmBoundView' ? cmBoundView : key === 'mupGamesView' ? mupGamesView : histView;
-  return `<div class="seg xs" role="tablist" aria-label="試合の見せ方">${(key === 'histView' ? [['ticket', 'チケット']] : []).concat([['tile', 'タイル'], [listVal, '一覧'], ['cal', 'カレンダー']]).map(([k, l]) =>
+  return `<div class="seg xs" role="tablist" aria-label="試合の見せ方">${[['tile', 'タイル'], [listVal, '一覧'], ['cal', 'カレンダー']].map(([k, l]) =>
     `<button type="button" role="tab" class="${cur === k ? 'on' : ''}" aria-selected="${cur === k}" onclick="${key}='${jsq(k)}';${rerender}">${l}</button>`).join('')}</div>`;
 }
 // タイル: 試合名と試合数だけの小さな正方形を新しい順に敷き詰める。空（0試合）と少ない（3試合以下）の試合を目立たせ、
@@ -18086,57 +18050,6 @@ function listByYearHtml(items, msOf, rowOf, roundsOf) {
   return years.map(b => yrSecHtml(b.y, `${b.y}年<span>${gamesRoundsText(b.n, b.r)}</span>`,
     b.months.map(mo => moSecHtml(mo.m, mo.list.length, mo.list.reduce((a, x) => a + roundsOf(x), 0), `<div class="gm-list">${mo.list.map(rowOf).join('')}</div>`)).join(''))).join('');
 }
-// ---- 対局チケット（2026-12-11 ユーザーの指定: 過去の試合のいちばん初めの見せ方・ゲームを終えたときにも出す） ----
-// 1ゲーム＝1枚。日付・ゲーム名・形式・持ち点、1位を大きく・2位以下を小さく（メダル）。自分が出たゲームは右の半券に自分の順位とスコア
-const TKT_TILES = ['m1','m2','m3','m4','m5','m6','m7','m8','m9','p1','p2','p3','p4','p5','p6','p7','p8','p9','s1','s2','s3','s4','s5','s6','s7','s8','s9','z1','z2','z3','z4','z5','z6','z7'];
-function tktHash(t) { let h = 0; for (const ch of String(t || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; }
-function ticketHtml(g, me, onclick) {
-  const s = g.settings || {}, np = s.numPlayers === 3 ? 3 : 4, team = isTeamGame(g), n = (g.rounds || []).length;
-  const played = playedFlags(g), tot = gameTotals(g), names = s.playerNames || [];
-  const order = names.map((_, i) => i).filter(i => played[i] && !isPlaceholderName(names[i])).sort((a, b) => (tot[b] || 0) - (tot[a] || 0));
-  const rankOf = i => 1 + order.filter(j => (tot[j] || 0) > (tot[i] || 0)).length;
-  const d = new Date(gameDayMs(g)), mine = typeof me === 'number' && !!played[me];
-  const kind = team ? 'チーム戦' : np === 3 ? '三麻' : '四麻';
-  const sp = startPtsOf(s);
-  const meta = [`${n}試合`, sp ? `${sp.toLocaleString()}点持ち` : ''].filter(Boolean).join('・');
-  const sc = v => `<span class="${scoreCls(v)}">${ptsHtml(v)}</span>`;
-  const w = order[0];
-  const win = w == null ? '<div class="tkt-win"><b>まだ試合がありません</b></div>'
-    : `<div class="tkt-win">${medalSvg(1, 26)}<b class="${w === me ? 'me' : ''}">${esc(names[w])}</b>${sc(tot[w] || 0)}</div>`;
-  const oth = order.slice(1, 4).map(i => `<i>${medalSvg(rankOf(i), 15)}<span><b class="${i === me ? 'me' : ''}">${esc(names[i])}</b><u class="${scoreCls(tot[i] || 0)}">${ptsHtml(tot[i] || 0)}</u></span></i>`).join('')
-    + (order.length > 4 ? `<i style="color:#7A8682">ほか${order.length - 4}人</i>` : '');
-  const big = mine ? `<div class="tkt-big">${medalSvg(rankOf(me), 34)}<span>あなた</span><b class="${scoreCls(tot[me] || 0)}">${ptsHtml(tot[me] || 0)}</b></div>`
-    : w != null ? `<div class="tkt-big">${medalSvg(1, 34)}<span>1位</span></div>` : '<div class="tkt-big"></div>';
-  const no = String(tktHash(g.id) % 10000).padStart(4, '0');
-  const tile = TKT_TILES[tktHash(g.id + 't') % TKT_TILES.length];
-  const out = me === null || (typeof me === 'number' && n && !mine);
-  const dow = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()];
-  const say = `${g.name || ''} ${kind} ${n}試合 ${d.getMonth() + 1}月${d.getDate()}日${mine ? ` ${rankOf(me)}位 ${fmtScore(tot[me] || 0)}` : ''}`;
-  return `<button type="button" class="tkt k${np}${team ? ' tm' : ''}${out ? ' out' : ''}${n ? '' : ' empty'}"${onclick ? ` onclick="${onclick}"` : ''} aria-label="${esc(say)}">
-    <span class="tkt-main"><span class="tkt-lbl">MAJASCO MATCH TICKET</span>
-      <span class="tkt-r1"><span class="tkt-date">${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}</span><span class="tkt-dow">${d.getFullYear()} ${dow}</span></span>
-      <span class="tkt-ttl">${esc(g.name || '（名前なし）')}</span><span class="tkt-meta"><span class="tkt-kind">${kind}</span>${esc(meta)}</span>
-      <img class="tkt-tile" src="/assets/tiles/${tile}.svg" alt="" aria-hidden="true">
-      ${win}<span class="tkt-oth">${oth}</span></span>
-    <span class="tkt-stub"><span class="tkt-foil"></span><span class="tkt-lbl">${mine ? 'YOU' : '1ST'}</span>${big}<span><span class="tkt-bars" style="display:block"></span><span class="tkt-no" style="display:block">No.${no}</span></span></span></button>`;
-}
-// 過去の試合のチケットの並び（年→月。新しい順）
-function ticketsByYearHtml(items) {
-  return listByYearHtml(items, x => gameDayMs(x.g), x => ticketHtml(x.g, x.me, x.onclick), x => (x.g.rounds || []).length).replace(/<div class="gm-list">/g, '<div class="tkl">');
-}
-// ゲームを終えたときに1枚出す。閉じたら、新しく取れた牌を知らせる
-function openEndTicket(g) {
-  if (!g || !(g.rounds || []).length) { setTimeout(checkCollectNew, 200); return; }
-  const t = tagOf(g.id), me = t.role === 'watch' ? null : t.me;
-  const ov = document.createElement('div'); ov.className = 'tkt-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '対局チケット');
-  ov.innerHTML = `<div class="tkt-ov-in"><div class="tkt-ov-h">対局チケットが発行されました</div>${ticketHtml(g, me, '')}
-    <p class="ov-where">いつでも <b>マイページの「過去の試合」</b>から見られます</p><button type="button" class="sheet-close">閉じる</button></div>`;
-  const close = () => { ov.remove(); setTimeout(checkCollectNew, 150); };
-  ov.querySelector('.sheet-close').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
-  document.body.appendChild(ov);
-  track('ticket_show', { at: 'end' });
-}
-
 // ---- 牌のコレクション（2026-12-11 ユーザーの指定）----
 // 萬子＝試合数・筒子＝トップ回数・索子＝遊んだ日、字牌は条件つき。数えるのは「この試合での自分」を選んだゲームの、自分が打った試合だけ。
 // 保存はしない（そのつど数える）。知らせた牌だけを端末に控える（COLLECT_SEEN）
@@ -18189,31 +18102,27 @@ function collectEarned() {
   return got;
 }
 function collectAllIds() { return COLLECT.flatMap(c => c.tiers.map((_, j) => c.suit + (j + 1))).concat(COLLECT_Z.map(z => z[0])); }
-function collectTileImg(id, on, extra = '') { return `<img class="clx-t${on ? '' : ' no'}" src="/assets/tiles/${on ? id : 'back'}.svg" alt="${on ? esc(collectLabel(id)) : 'まだ'}"${extra} draggable="false">`; }
-// マイページのカード（成績の下）
-function collectCardHtml() {
+function collectTileImg(id, on, extra = '') { return `<img class="clx-t${on ? '' : ' no'}" src="/assets/tiles3d/${on ? id : 'back'}.webp" alt="${on ? esc(collectLabel(id)) : 'まだ'}"${extra} loading="lazy" draggable="false">`; }
+// マイページの「コレクション」タブ（成績表・対戦成績・過去の試合と並ぶ。2026-12-11 ユーザーの指定）。取れた牌を押すと3Dで回せる
+function collectPaneHtml() {
   const got = collectEarned(), all = collectAllIds(), nGot = all.filter(id => got[id] != null).length;
-  const row = (label, ids, z) => `<div class="clx-row${z ? ' z' : ''}"><span>${label}</span>${ids.map(id => collectTileImg(id, got[id] != null)).join('')}${z ? '<span></span>' : ''}</div>`;
-  return `<div class="card clx-card"><div class="clx-head"><div class="card-title">牌のコレクション</div><span class="clx-cnt"><b>${nGot}</b> / ${all.length}</span></div>
-    <div class="clx-rows">${COLLECT.map(c => row(c.name, c.tiers.map((_, j) => c.suit + (j + 1)))).join('')}${row('字牌', COLLECT_Z.map(z => z[0]), true)}</div>
-    <button type="button" class="clx-open" onclick="openCollectSheet()">取り方と取った日を見る</button></div>`;
+  const cell = id => { const on = got[id] != null; return `<button type="button" class="clx-c${on ? ' on' : ''}"${on ? ` onclick="open3dTile('${id}')"` : ' disabled'} aria-label="${esc(collectLabel(id))}${on ? '（3Dで見る）' : '（まだ）'}">${collectTileImg(id, on)}<span>${esc(collectCap(id))}</span>${on ? `<small>${(d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`)(new Date(got[id]))}</small>` : '<small>まだ</small>'}</button>`; };
+  const sec = (title, sub, ids, n) => `<div class="clx-sec"><div class="clx-sh"><b>${title}</b><span>${sub}</span><em>${ids.filter(id => got[id] != null).length} / ${ids.length}</em></div><div class="clx-g${n === 7 ? ' z' : ''}">${ids.map(cell).join('')}</div></div>`;
+  return `<div class="card clx-card"><div class="clx-head"><div class="card-title">牌のコレクション</div><span class="clx-cnt"><b>${nGot}</b> / ${all.length}枚</span></div>
+    <div class="clx-bar"><i style="width:${Math.round(nGot / all.length * 100)}%"></i></div>
+    ${COLLECT.map(c => sec(c.suit === 'm' ? '萬子' : c.suit === 'p' ? '筒子' : '索子', c.name, c.tiers.map((_, j) => c.suit + (j + 1)), 9)).join('')}
+    ${sec('字牌', '条件をそろえる', COLLECT_Z.map(z => z[0]), 7)}
+    <p class="mp-sec-note" style="margin-top:10px">取れた牌を押すと、3Dで回せます。数えるのは「この試合での自分」を選んだゲームの、自分が打った試合です</p></div>`;
 }
-function renderCollectCard() { const el = document.getElementById('mp-collect'); if (el) el.innerHTML = collectCardHtml(); }
-function openCollectSheet() {
-  const got = collectEarned();
-  const it = id => { const on = got[id] != null; return `<div class="clx-it${on ? ' on' : ''}">${collectTileImg(id, on)}<div>${esc(collectLabel(id))}<small>${on ? fmtDate(new Date(got[id]).toISOString()) + 'に取った' : 'まだ'}</small></div></div>`; };
-  document.getElementById('form-modal-title').textContent = '牌のコレクション';
-  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body">
-    ${COLLECT.map(c => `<div class="clx-sec"><h4>${c.suit === 'm' ? '萬子' : c.suit === 'p' ? '筒子' : '索子'}＝${c.name}</h4><div class="clx-grid">${c.tiers.map((_, j) => it(c.suit + (j + 1))).join('')}</div></div>`).join('')}
-    <div class="clx-sec"><h4>字牌＝条件をそろえる</h4><div class="clx-grid">${COLLECT_Z.map(z => it(z[0])).join('')}</div></div>
-    <p class="mp-sec-note" style="margin-top:10px">数えるのは「この試合での自分」を選んだゲームの、自分が打った試合です</p>
-    <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
-  document.getElementById('form-modal').classList.add('open');
-  track('collect_open');
+// 牌の下の短い名前
+function collectCap(id) {
+  const z = { z1: '2連続トップ', z2: '10連続ラスなし', z3: '1年100試合', z4: '5ゲーム連続プラス', z5: '三麻10試合', z6: 'チーム戦', z7: '7万点' }[id]; if (z) return z;
+  const c = COLLECT.find(x => x.suit === id[0]), t = c.tiers[Number(id.slice(1)) - 1];
+  return id === 'p1' ? '初トップ' : `${t}${c.unit}`;
 }
 // 新しく取れた牌を知らせる（いくつ取れても1枚にまとめて、いっせいに出す）
 function checkCollectNew() {
-  if (document.querySelector('.tkt-ov, .clx-ov')) return;
+  if (document.querySelector('.clx-ov, .t3d.on')) return;
   if (!(appState.games || []).length) return;
   let seen; try { seen = new Set(JSON.parse(localStorage.getItem(COLLECT_SEEN) || '[]')); } catch (e) { seen = new Set(); }
   const got = collectEarned(), fresh = collectAllIds().filter(id => got[id] != null && !seen.has(id));
@@ -18223,13 +18132,73 @@ function checkCollectNew() {
   const ov = document.createElement('div'); ov.className = 'clx-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '新しい牌');
   ov.innerHTML = `<div class="clx-box"><h3>${fresh.length > 1 ? `新しい牌が${fresh.length}枚そろいました` : '新しい牌がそろいました'}</h3>
     <div class="clx-new">${fresh.map((id, k) => `<div>${collectTileImg(id, true, ` style="--k:${Math.min(k, 10)}"`)}<small>${esc(collectLabel(id))}</small></div>`).join('')}</div>
-    <p class="ov-where">いつでも <b>マイページの「牌のコレクション」</b>から見られます</p>
+    <p class="ov-where">いつでも <b>マイページの「コレクション」</b>から見られます（押すと3Dで回せます）</p>
     <button type="button" class="confirm-btn">コレクションを見る</button><button type="button" class="sheet-close">閉じる</button></div>`;
   const close = () => ov.remove();
-  ov.querySelector('.confirm-btn').onclick = () => { close(); showView('history'); setTimeout(openCollectSheet, 120); };
+  ov.querySelector('.confirm-btn').onclick = () => { close(); mpPane = 'clx'; showView('history'); };
   ov.querySelector('.sheet-close').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
   document.body.appendChild(ov);
   track('collect_new', { n: fresh.length });
+}
+// 3Dで見る（開いたときだけ three.js と牌のモデルを読む。見本は lab/3d/collection.html）。指でどの向きにも回す・2本指で大きさを変える
+let V3 = null;
+async function open3dTile(id) {
+  let ov = document.getElementById('t3d');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 't3d'; ov.className = 't3d'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '3Dで見る');
+    ov.innerHTML = `<div class="t3d-tip">指でどの向きにも回す・2本指で大きさを変える</div><canvas id="t3d-cv"></canvas><div class="t3d-info"><b id="t3d-n"></b><span id="t3d-d"></span></div>
+      <div class="t3d-z"><button type="button" id="t3d-out" aria-label="小さく">−</button><button type="button" id="t3d-in" aria-label="大きく">＋</button></div><button type="button" class="t3d-close" id="t3d-x">閉じる</button>`;
+    document.body.appendChild(ov);
+    document.getElementById('t3d-x').onclick = () => { ov.classList.remove('on'); if (V3) V3.run = false; };
+  }
+  const got = collectEarned();
+  document.getElementById('t3d-n').textContent = collectLabel(id);
+  document.getElementById('t3d-d').textContent = got[id] != null ? `${fmtDate(new Date(got[id]).toISOString())}に取った` : '';
+  ov.classList.add('on');
+  try {
+    if (!V3) {
+      const THREE = await import('three'); const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+      const cv = document.getElementById('t3d-cv'); const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+      r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+      const sc = new THREE.Scene(); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+      const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(2, 3, 4); sc.add(l);
+      const cam = new THREE.PerspectiveCamera(30, 1, .05, 200); cam.position.set(0, 0, 3.2);
+      const piv = new THREE.Group(); sc.add(piv);
+      V3 = { THREE, r, sc, cam, piv, loader: new GLTFLoader(), w: new THREE.Vector3(), zoom: 1, ptrs: new Map(), pinch: 0, idle: 0, run: true, base: 4.6 };
+      const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; V3.base = Math.max(4.6, 3.1 / cam.aspect); cam.updateProjectionMatrix(); };
+      addEventListener('resize', fit); V3.fit = fit;
+      // 回し方: 指を動かした向きを軸にくるくる回る（トラックボール）。はなすと慣性で回り、止まるとゆっくり横に回る。回すたびに大きさを1に戻す（誤差で薄くならない）
+      const spin = (dx, dy) => { const ax = new THREE.Vector3(dy, dx, 0); const ang = ax.length() * .02; if (ang < 1e-6) return;
+        V3.w.copy(ax.normalize().multiplyScalar(ang)); piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, ang)).normalize(); V3.idle = 0; };
+      cv.addEventListener('pointerdown', e => { V3.ptrs.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); V3.w.set(0, 0, 0);
+        if (V3.ptrs.size === 2) { const [a, b] = [...V3.ptrs.values()]; V3.pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+      cv.addEventListener('pointermove', e => { const p = V3.ptrs.get(e.pointerId); if (!p) return;
+        if (V3.ptrs.size === 2) { V3.ptrs.set(e.pointerId, [e.clientX, e.clientY]); const [a, b] = [...V3.ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (V3.pinch) V3.zoom = Math.min(2.2, Math.max(.35, V3.zoom * d / V3.pinch)); V3.pinch = d; return; }
+        spin(e.clientX - p[0], e.clientY - p[1]); V3.ptrs.set(e.pointerId, [e.clientX, e.clientY]); });
+      const up = e => { V3.ptrs.delete(e.pointerId); if (V3.ptrs.size < 2) V3.pinch = 0; };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      cv.addEventListener('wheel', e => { e.preventDefault(); V3.zoom = Math.min(2.2, Math.max(.35, V3.zoom * Math.exp(-e.deltaY * .0015))); }, { passive: false });
+      cv.addEventListener('dblclick', () => { V3.zoom = 1; piv.quaternion.identity(); });
+      document.getElementById('t3d-in').onclick = () => V3.zoom = Math.min(2.2, V3.zoom * 1.25);
+      document.getElementById('t3d-out').onclick = () => V3.zoom = Math.max(.35, V3.zoom / 1.25);
+      V3.tick = () => {
+        if (!V3.run) return;
+        if (!V3.ptrs.size) {
+          const a = V3.w.length(); if (a > 1e-5) piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V3.w.clone().normalize(), a)).normalize();
+          V3.w.multiplyScalar(.975); V3.idle++;
+          if (V3.idle > 90 && a < .004) piv.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), .004)).normalize();
+        }
+        const z = V3.base / V3.zoom; cam.position.z += (z - cam.position.z) * .2;
+        r.render(sc, cam); requestAnimationFrame(V3.tick); };
+    }
+    V3.fit(); V3.piv.clear(); V3.piv.quaternion.identity(); V3.zoom = 1; V3.w.set(0, .035, 0); V3.idle = 0; V3.cam.position.z = V3.base;
+    if (!V3.run) V3.run = true;
+    requestAnimationFrame(V3.tick);
+    V3.loader.load(`/assets/tiles3d/${id}.glb`, g => { const t = g.scene; t.scale.setScalar(40); t.rotation.x = Math.PI / 2; t.updateMatrixWorld(true);
+      const c = new V3.THREE.Box3().setFromObject(t).getCenter(new V3.THREE.Vector3()); t.position.sub(c); V3.piv.add(t); });
+    track('collect_3d', { k: id });
+  } catch (e) { document.getElementById('t3d-d').textContent = '3Dを読みこめませんでした。通信できるところで、もう一度押してください'; }
 }
 function histTilesHtml(items) {
   if (!items.length) return '';
@@ -18258,20 +18227,20 @@ function histTilesHtml(items) {
     const nP = played.filter(Boolean).length;
     const st = !n ? ' empty' : n <= HIST_FEW ? ' few' : '';
     const d = new Date(gameDayMs(g)), day = `${d.getMonth() + 1}/${d.getDate()}`;
-    const MAXAV = who.length > 4 ? 3 : 4; // 5人以上は3人＋「+n」（幅104pxのタイルでも欠けない数。2026-10-08）
+    const MAXAV = who.length > 3 ? 2 : 3; // 顔は下の1行に小さく。4人以上は2人＋「+n」（試合数と並べても欠けない数。2026-12-11）
     const avs = who.slice(0, MAXAV).map(i => `<i class="${i === me ? 'me' : ''}" style="background:${seatAvColor(g, i)}">${seatAvInner(g, i)}</i>`).join('')
       + (who.length > MAXAV ? `<i class="more">+${who.length - MAXAV}</i>` : '');
     // 右上: 出た試合は順位（メダルの色）。試合がまだ無ければ「参加」、出ていなければ「不参加」
-    const mark = mine ? `<em class="ht-rk r${rank <= 3 ? rank : 0}">${rank}位</em>` : out ? '<em class="ht-out">不参加</em>' : typeof me === 'number' ? '<em class="ht-me">参加</em>' : '';
+    // 右上: 出た試合は順位のメダル（いちばん目に入る情報。2026-12-11 見せ方の見直し）。試合がまだ無ければ「参加」、出ていなければ「不参加」
+    const mark = mine ? `<em class="ht-md" title="${rank}位">${medalSvg(rank, 22)}</em>` : out ? '<em class="ht-out">不参加</em>' : typeof me === 'number' ? '<em class="ht-me">参加</em>' : '';
     const multi = nP > np; // 幅104pxでは札を3つ並べられないので、席より多い人数を優先し、不参加の札がある所ではチーム戦の札を出さない（枠の色でわかる）
     const sc = score == null ? '<b class="nil">—</b>' : mine ? `<b class="${scoreCls(score)}">${ptsHtml(score)}</b>` : `<span class="ht-lb">1位</span><b>${ptsHtml(score)}</b>`;
     const say = `${g.name || ''} ${np === 3 ? '三麻' : '四麻'} ${nRof(x)}試合 ${day}${mine ? ` ${rank}位 ${fmtScore(score)}` : out ? ' 不参加' : ''}`;
     return `<button type="button" class="ht k${np}${team ? ' tm' : ''}${st}${out ? ' out' : ''}" onclick="${onclick}" aria-label="${esc(say)}">
-      <span class="ht-top"><span class="gk k${np} ht-k">${kindSvg(np, 14)}</span>${multi ? `<span class="ht-multi">${nP}人</span>` : team && !out ? '<span class="ht-multi tm">チーム</span>' : ''}${mark}</span>
+      <span class="ht-top"><span class="gk k${np} ht-k">${kindSvg(np, 14)}</span><span class="ht-d">${day}</span>${multi ? `<span class="ht-multi">${nP}人</span>` : ''}${mark}</span>
       <span class="ht-name">${esc(g.name || '（名前なし）')}</span>
-      <span class="ht-avs">${avs}</span>
-      <span class="ht-m"><span class="ht-c"><b>${nRof(x)}</b>試合</span><span class="ht-d">${day}</span></span>
-      <span class="ht-n ht-sc">${sc}${!n ? '<em class="ht-tag">空</em>' : ''}</span></button>`;
+      <span class="ht-n ht-sc">${sc}${!n ? '<em class="ht-tag">空</em>' : ''}</span>
+      <span class="ht-bt"><span class="ht-avs">${avs}</span><span class="ht-c"><b>${nRof(x)}</b>試合</span></span></button>`;
   };
   // 年ごとに区切る（items は新しい順）
   const years = [];
