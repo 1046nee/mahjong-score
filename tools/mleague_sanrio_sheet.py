@@ -85,7 +85,7 @@ h2 {{ font-size: 15px; font-weight: 900; margin-bottom: 5px; }} h2 em {{ font-st
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
 <header><h1>Mリーグ×サンリオ　10チームの「相棒キャラ」一覧<small>キャラがチームのユニフォームを着たコラボ。ぬいぐるみ・マスコット・選手アクスタ・カード</small></h1>{logo_html()}</header>
-<p class="lead">2025年9月にコラボを発表。<b>10チームにそれぞれ1キャラ</b>がつき、キャラがチームのユニフォームを着ている。<br>チームの色とキャラの色の組み合わせにも注目。風林火山だけは<b>キキ&ララの2人組</b>で、ぬいぐるみも2体セット。</p>
+<p class="lead">2025年9月にコラボを発表。<b>2026-27の10チーム全部</b>にそれぞれ1キャラがつき（コラボしていないチームはなし）、キャラがチームのユニフォームを着ている。<br>チームの色とキャラの色の組み合わせにも注目。風林火山だけは<b>キキ&ララの2人組</b>で、ぬいぐるみも2体セット。</p>
 <div class="grid">{cards}</div>
 <div class="box"><h2>10チームまとめて買える<em>セット</em>・どれが出るかお楽しみの<em>ブラインド</em></h2><div class="sets">{sets}</div></div>
 <p class="src">組み合わせ・商品名・値段・写真は丸善ジュンク堂ネットストア（Mリーグのオフィシャルショップの公式EC）の商品データ（2026年12月11日に確認。値段は税込）。各チームの小さな写真は左からマスコット・選手アクスタ・フォト風カード。売り切れの場合あり。</p>
