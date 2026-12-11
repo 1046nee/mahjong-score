@@ -40,7 +40,7 @@ def card(isbns, t, who, rel, au, vol, txt, kind):
     c, lab = TAG[kind]
     ov = {1: 0, 2: 38, 3: 62}[len(isbns)]
     cv = "".join(f'<img src="{img(i)}" style="z-index:{9 - k};margin-left:{-ov if k else 0}px">' for k, i in enumerate(isbns))
-    return (f'<div class="w"><span class="tg" style="--k:{c}">{lab}</span><div class="cv">{cv}</div><b>{t}</b>'
+    return (f'<div class="w" style="--k:{c}"><span class="tg">{lab}</span><div class="cv">{cv}</div><b>{t}</b>'
             f'<p class="who" style="--c:{team_col(who)}"><em>{who}</em>{rel}</p><p class="tx">{txt}</p><p class="mt">{au}<br>{vol}</p></div>')
 
 
@@ -65,6 +65,11 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .tx {{ font-size: 10.5px; font-weight: 700; line-height: 1.5; color: #33403D; margin-top: 4px; }}
 .mt {{ font-size: 9px; font-weight: 700; color: #8A9A97; line-height: 1.4; margin-top: auto; padding-top: 4px; }}
 .src {{ font-size: 9.5px; font-weight: 700; color: #6B7A77; margin-top: 6px; line-height: 1.5; }}
+/* キャッチーな見た目（2026-12-11）: 作品ごとに種類の色の太い枠＋上の色帯、表紙の後ろはしま模様 */
+.lead {{ border: 3px solid #C92F42; background: repeating-linear-gradient(135deg, #FCECEE 0 9px, #FFF8F9 9px 18px); font-size: 12px; }}
+.w {{ border: 3px solid var(--k); overflow: hidden; padding: 0 9px 9px; }}
+.tg {{ position: static; display: block; margin: 0 -9px; border-radius: 0; text-align: center; font-size: 11px; padding: 2px 0 3px; }}
+.cv {{ margin: 0 -9px; padding: 8px 0 6px; height: 160px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--k) 14%, #fff) 0 8px, color-mix(in srgb, var(--k) 5%, #fff) 8px 16px); }}
 footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #8A9A97; }} footer b {{ color: #177083; font-weight: 900; }}
 </style></head><body>
 <header><h1>Mリーガーが主人公のマンガ、8作品<small>本人の半生を描いた物語から、主人公のモデル・闘牌の監修まで</small></h1>{logo_html()}</header>
