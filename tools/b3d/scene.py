@@ -602,6 +602,7 @@ PLAYERS = [   # 席0〜3。uniform=(柄, [色…4色まで])・hair=(形, 色)�
     dict(uniform=("lines", ["#17181B", "#C22B2B"]), collar="#C22B2B", hair=("bob", "#E9C46A"), build=.86, height=.95, eyes="cute"),      # 赤いユニフォーム＝金髪のボブの女性（2026-11-12 ユーザーの指摘。前は髪が白っぽく、女性に見えなかった）
 ]
 SHEET = arg("--sheet", "")    # 1人の見本（前・横・後ろ）を書き出す。名簿の id を渡す
+BUST = "--bust" in sys.argv      # --sheet と一緒に: 正面の上半身だけを透明な地で書き出す（投稿の1枚で名前の横に置く顔。2026-12-11 ユーザーの判断）
 ROSTER = arg("--roster", "")  # 名簿（チーム＝ユニフォーム・人＝髪や眼鏡）。実名が入るので素材リポジトリ（非公開）に置く: まじゃすこ素材/3d/roster.json
 SEATS = arg("--seats", "")    # 座らせる4人の id（席0=手前・1=右・2=奥・3=左）。例: --seats p01,p05,p10,p23
 def person(roster, pid):
@@ -1102,7 +1103,7 @@ if SHEET:
     # 見本: 薄い灰緑の地に1人。椅子の背もたれは後ろ姿を隠すので出さない（build_player の中で SHEET を見る）
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#DCE6E3"); w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
-    box("floor", (8, 8, .02), (0, 0, -.01), mat("floor", "#DCE6E3", .9))
+    if not BUST: box("floor", (8, 8, .02), (0, 0, -.01), mat("floor", "#DCE6E3", .9))
     for k, (loc, rot, e) in enumerate((((1.5, .8, 2.6), (40, 0, 120), 120), ((-1.6, -2.4, 2.2), (55, 0, -35), 80), ((0, -3.2, 2.0), (65, 0, 0), 60))):
         ld = bpy.data.lights.new(f"S{k}", "AREA"); ld.energy = e; ld.size = 2.5
         o = bpy.data.objects.new(f"S{k}", ld); add(o); o.location = loc; o.rotation_euler = [math.radians(v) for v in rot]
@@ -1111,7 +1112,11 @@ if SHEET:
     r.resolution_x, r.resolution_y = SIZE; r.image_settings.file_format = "PNG"; sc.view_settings.view_transform = "Standard"
     os.makedirs(OUT, exist_ok=True)
     tgt = Vector((0, -.80, 1.16))      # 頭のてっぺんから胴まで入る高さ
-    for nm, loc in (("front", (0, .55, 1.25)), ("side", (1.55, -.80, 1.22)), ("back", (0, -2.15, 1.30))):
+    views = (("front", (0, .55, 1.25)), ("side", (1.55, -.80, 1.22)), ("back", (0, -2.15, 1.30)))
+    if BUST:
+        r.film_transparent = True; tgt = Vector((0, -.80, float(os.environ.get("BUST_TZ", "1.30"))))
+        views = (("bust", (0, float(os.environ.get("BUST_Y", ".30")), float(os.environ.get("BUST_Z", "1.36")))),)
+    for nm, loc in views:
         cd = bpy.data.cameras.new(nm); cd.lens = 40; o = bpy.data.objects.new("cam_" + nm, cd); add(o)
         o.location = loc; o.rotation_euler = (tgt - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); sc.camera = o
         r.filepath = os.path.join(OUT, f"{SHEET}_{nm}.png"); bpy.ops.render.render(write_still=True); print("SHEET", SHEET, nm, flush=True)

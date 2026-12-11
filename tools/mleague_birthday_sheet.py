@@ -10,6 +10,7 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sheet_logo import LOGO_CSS, logo_html  # noqa: E402
 import mleague_teams_sheet as MT  # noqa: E402
+from bust import img_tag  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-birthday")
@@ -42,10 +43,10 @@ def html():
         rows = ""
         for mm, d, n, t, y in by[m]:
             c1 = MT.TCOL[t][0]; soon = ' class="soon"' if (m, d) >= TODAY and m == 12 else ""; fg = "#1F1F1F" if t == "TEAM RAIDEN / 雷電" else "#fff"
-            rows += f'<li{soon} style="--c:{c1};--f:{fg}"><i>{d}</i><b>{n}</b><span>{SHORT[t]}</span><em>{age(m, d, y)}</em></li>'
+            rows += f'<li{soon} style="--c:{c1};--f:{fg}">{img_tag(n, face=True)}<i>{d}<small>日</small></i><b>{n}<span>{SHORT[t]}</span></b><em>{age(m, d, y)}</em></li>'
         if m == 1: pass
         hot = ' hot' if m == top_m else ''
-        return f'<div class="mo{hot} s{SEASON[m]}"><h3>{m}<small>月</small><span>{len(by[m])}人</span></h3><ul>{rows or "<li class=none>なし</li>"}</ul></div>'
+        return f'<div class="mo{hot} s{SEASON[m]}"><h3>{m}<small>月</small><span>{len(by[m])}人</span></h3><ul>{rows or "<li class=none>誕生日の選手なし</li>"}</ul></div>'
     months = "".join(cell(m) for m in range(1, 13))
     yp = [p for p in ppl if p[4]]; oldest = min(yp, key=lambda p: (p[4], p[0], p[1])); youngest = max(yp, key=lambda p: (p[4], p[0], p[1]))
     tw = "・".join(f"{m}月{d}日（{'と'.join(p[2] for p in ppl if (p[0], p[1]) == (m, d))}）" for m, d in twins)
@@ -60,14 +61,16 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .lead {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }}
 .lead div {{ background: #fff; border-radius: 10px; padding: 6px 10px; }} .lead b {{ display: block; font-size: 11px; font-weight: 900; color: #177083; }} .lead p {{ font-size: 12.5px; font-weight: 900; line-height: 1.45; }} .lead small {{ font-size: 10px; color: #6B7A77; font-weight: 700; }}
 .cal {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }}
-.mo {{ background: #fff; border-radius: 10px; padding: 5px 7px 7px; border-top: 5px solid var(--sc); }}
+.mo {{ background: #fff; border-radius: 10px; overflow: hidden; border: 3px solid var(--sc); }}
 .s冬 {{ --sc: #4F8FD6; }} .s春 {{ --sc: #E58FAA; }} .s夏 {{ --sc: #2FA05A; }} .s秋 {{ --sc: #E07A1F; }}
-.mo.hot {{ background: linear-gradient(180deg, #FFF6D8, #fff 60%); }}
-h3 {{ display: flex; align-items: baseline; gap: 2px; font-size: 24px; font-weight: 900; color: var(--sc); line-height: 1.1; margin-bottom: 3px; }} h3 small {{ font-size: 13px; }} h3 span {{ margin-left: auto; font-size: 11px; color: #6B7A77; }}
+.mo.hot {{ background: #FFF9E6; }}
+h3 {{ display: flex; align-items: baseline; gap: 2px; font-size: 22px; font-weight: 900; color: #fff; background: var(--sc); line-height: 1.1; padding: 3px 8px 4px; }} h3 small {{ font-size: 12px; }} h3 span {{ margin-left: auto; font-size: 11px; color: #fff; opacity: .9; }}
+ul {{ padding: 2px 6px 5px; }}
 ul {{ list-style: none; }}
-li {{ display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 22px; align-items: center; gap: 3px; padding: 2px 0; border-top: 1px dashed #E3ECEA; }} li:first-child {{ border-top: 0; }}
-li i {{ font-style: normal; font-size: 12px; font-weight: 900; color: #33403D; text-align: right; }}
-li b {{ font-size: 12px; font-weight: 900; white-space: nowrap; }}
+li {{ display: grid; grid-template-columns: 38px 30px minmax(0, 1fr) 24px; align-items: center; gap: 3px; padding: 2px 0; border-top: 1px dashed #E3ECEA; }} li:first-child {{ border-top: 0; }}
+li .bu {{ width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--c) 25%, #fff); border: 2px solid var(--c); }}
+li i {{ font-style: normal; font-size: 14px; font-weight: 900; color: #33403D; text-align: right; white-space: nowrap; }} li i small {{ font-size: 8px; }}
+li b {{ font-size: 12px; font-weight: 900; white-space: nowrap; line-height: 1.15; }} li b span {{ display: table; margin-top: 1px; }}
 li span {{ font-size: 8.5px; font-weight: 900; color: var(--f); background: var(--c); border-radius: 4px; padding: 0 4px; white-space: nowrap; }}
 li em {{ font-style: normal; font-size: 10px; font-weight: 800; color: #6B7A77; text-align: right; }} li em:not(:empty)::after {{ content: "歳"; font-size: 8px; }}
 li.soon b {{ color: #C92F42; }} li.none {{ display: block; font-size: 11px; color: #9AA8A4; font-weight: 700; }}
