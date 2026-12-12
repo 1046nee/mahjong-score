@@ -2073,13 +2073,15 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .pair-avs { display: flex; justify-content: center; } .pair-avs .pf-av { margin: 0; box-shadow: 0 0 0 3px var(--pc-page, #fff); } .pair-avs .pf-av + .pf-av { margin-left: -16px; }
 .pair-lead { margin: 0 2px 10px; font-size: 13px; color: #33413E; line-height: 1.6; }
 .pair-lead b { font-weight: 800; }
-.hg-card.pos { box-shadow: inset 0 0 0 1.5px #9FA8DA; background: #F7F8FD; }
-.hg-card.neg { box-shadow: inset 0 0 0 1.5px #EF9A9A; background: #FEF8F8; }
-.hg-card.even { box-shadow: inset 0 0 0 1.5px #AEBBB8; background: #F8FAF9; } /* 五分: 青・赤の枠と同じくらいの濃さの灰色 */
+.hg-card.pos { box-shadow: inset 0 0 0 2px #5C6BC0; background: #EEF0FA; }
+.hg-card.neg { box-shadow: inset 0 0 0 2px #E06666; background: #FDEEEE; }
+.hg-card.even { box-shadow: inset 0 0 0 2px #8A9896; background: #F1F4F3; } /* 五分: 青・赤の枠と同じくらいの濃さの灰色 */
 /* 対戦成績の相手ごとの欄は過去の試合と同じタイルの形（2026-12-01 ユーザーの指定）: 白い地・角14・影、勝ち越し＝青・負け越し＝赤・五分＝灰色の枠。色の地はやめた。勝率の横の棒も出さない */
 .hg-grid { gap: 7px; }
-.hg-grid .hg-card, .hg-grid .hg-card.pos, .hg-grid .hg-card.neg, .hg-grid .hg-card.even { background: #fff; border-radius: 14px; }
-.hg-grid .hg-card.pos { box-shadow: inset 0 0 0 1.5px #9FA8DA, var(--sh-1); } .hg-grid .hg-card.neg { box-shadow: inset 0 0 0 1.5px #EF9A9A, var(--sh-1); } .hg-grid .hg-card.even { box-shadow: inset 0 0 0 1.5px #AEBBB8, var(--sh-1); }
+.hg-grid .hg-card { background: #fff; border-radius: 14px; }
+/* 勝ち越し＝青・負け越し＝赤・五分＝灰: 枠を濃く・中を同じ系統の淡い色で塗る（2026-12-11 ユーザーの指定。過去の試合のタイルと同じ考え方） */
+.hg-grid .hg-card.pos { background: #EEF0FA; } .hg-grid .hg-card.neg { background: #FDEEEE; } .hg-grid .hg-card.even { background: #F1F4F3; }
+.hg-grid .hg-card.pos { box-shadow: inset 0 0 0 2px #5C6BC0, var(--sh-1); } .hg-grid .hg-card.neg { box-shadow: inset 0 0 0 2px #E06666, var(--sh-1); } .hg-grid .hg-card.even { box-shadow: inset 0 0 0 2px #8A9896, var(--sh-1); }
 .hg-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hg-name { font-size: 13px; font-weight: 800; color: #1F2A28; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hg-rec { display: flex; align-items: baseline; gap: 2px; margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -7049,11 +7051,11 @@ function avImgsReady(list) {
   return Promise.race([Promise.all(ks.map(avImgLoad)), new Promise(r => setTimeout(r, 2000))]);
 }
 // 対戦成績のカード（画面の .hg-card と同じ並び: 顔と名前／n勝 n敗／勝率の棒／勝率／試合数・差／着順）
-const H2H_CARD_COL = { pos: ['#F7F8FD', '#9FA8DA'], neg: ['#FEF8F8', '#EF9A9A'], even: ['#F8FAF9', '#AEBBB8'], '': ['#FFFFFF', '#E3E9E7'] };
+const H2H_CARD_COL = { pos: ['#EEF0FA', '#5C6BC0'], neg: ['#FDEEEE', '#E06666'], even: ['#F1F4F3', '#8A9896'], '': ['#FFFFFF', '#E3E9E7'] }; // 画面のカードと同じ（枠を濃く・中を淡く。2026-12-11）
 function drawH2HCard(ctx, x, y, w, h, it) {
   const e = it.e, pct = h2hWinPct(e), cls = pct == null ? '' : pct === 50 ? 'even' : pct > 50 ? 'pos' : 'neg';
   const [bg, bd] = H2H_CARD_COL[cls];
-  imgRoundRect(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, 12); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = bd; ctx.stroke();
+  imgRoundRect(ctx, x + 1, y + 1, w - 2, h - 2, 12); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = bd; ctx.stroke();
   const L = x + 10, R = x + w - 10, fit = (t, ww) => imgWrap(ctx, t, ww, 1)[0] || '';
   imgAvatar(ctx, L + 13, y + 22, 13, it.av, it.nm, 12, it.ill);
   ctx.font = imgFont(13, true); ctx.fillStyle = '#1F2A28'; ctx.fillText(fit(it.nm, R - L - 32), L + 32, y + 22);
