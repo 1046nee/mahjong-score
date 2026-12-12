@@ -69,14 +69,14 @@ OVERLAP_JS = r"""
     const cs = getComputedStyle(el), bg = cs.backgroundColor;
     if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent' || parseFloat(cs.borderTopLeftRadius) < 2) return false;
     const r = el.getBoundingClientRect(); if (r.height > 46 || r.height < 8 || r.width < 8) return false;
-    return !!el.textContent.trim() && ![...el.children].some(c => !['BR', 'SMALL', 'B', 'EM', 'I', 'SPAN'].includes(c.tagName) || c.getBoundingClientRect().height > 46);
+    return !!el.textContent.trim() && ![...el.children].some(c => !['BR', 'SMALL', 'B', 'EM', 'I', 'SPAN'].includes(c.tagName) || c.getBoundingClientRect().height > 46 || !['rgba(0, 0, 0, 0)', 'transparent'].includes(getComputedStyle(c).backgroundColor));      // 中に色の札を持つ箱（2つの札をつないだもの）は札とみなさない
   });
   const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const texts = []; let n; while ((n = w.nextNode())) if (n.textContent.trim()) texts.push(n);
   for (const p of pills) {
     const pr = p.getBoundingClientRect();
     for (const t of texts) {
-      if (p.contains(t) || t.parentElement.contains(p)) continue;
+      if (p.contains(t)) continue;      // 札の外の字はすべて比べる（札を中に持つ親の字も。2026-12-11 役満の「決勝」「セミ」が日付にかぶっていたのを見落とした）
       const pe = t.parentElement; if (getComputedStyle(pe).visibility === 'hidden' || +getComputedStyle(pe).opacity < .3) continue;
       const rg = document.createRange(); rg.selectNodeContents(t);
       for (const r of rg.getClientRects()) {
@@ -86,6 +86,17 @@ OVERLAP_JS = r"""
         if (ox > 1 && oy > -3) { /* 重なる・3px より近い（くっついて見える） */ out.push([p.textContent.trim().slice(0, 10), t.textContent.trim().slice(0, 10), Math.round(oy * 10) / 10]); break; }
       }
     }
+  }
+  // 札の中の余白が足りない（字が枠のぎりぎり）: 左右は3px・上下は墨から1.5px より狭いと返す
+  const cv = document.createElement('canvas').getContext('2d');
+  for (const p of pills) {
+    const pr = p.getBoundingClientRect(), cs = getComputedStyle(p), rg = document.createRange(); rg.selectNodeContents(p);
+    if (rg.getClientRects().length > 1) continue;      // 2行の札（役の名前＋小さな字など）は測らない
+    const tr = rg.getBoundingClientRect(); cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = cv.measureText(p.textContent.trim()), inkH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    const bt = parseFloat(cs.borderTopWidth) || 0, bl = parseFloat(cs.borderLeftWidth) || 0;
+    const side = Math.min(tr.left - pr.left - bl, pr.right - bl - tr.right), vert = (pr.height - bt * 2 - inkH) / 2;
+    if (side < 3 || vert < 1.5) out.push(['きつい', p.textContent.trim().slice(0, 10), Math.round(side * 10) / 10, Math.round(vert * 10) / 10]);
   }
   return [pills.length, out.slice(0, 30)];
 })()

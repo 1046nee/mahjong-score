@@ -79,7 +79,7 @@ li {{ display: grid; grid-template-columns: 30px 38px minmax(0, 1fr) auto; align
 .cd i {{ font-style: normal; font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 900; line-height: 1.15; color: #1F2A28; }}
 li .bu {{ width: 38px; height: 38px; border-radius: 9px; background: radial-gradient(circle at 50% 35%, #fff 0, color-mix(in srgb, var(--c) 30%, #fff) 75%); border: 2px solid var(--c); object-fit: contain; object-position: bottom; }}
 li b {{ font-size: 12px; font-weight: 900; white-space: nowrap; line-height: 1.15; min-width: 0; overflow: hidden; }}
-li b.ln {{ font-size: 10.5px; letter-spacing: -.03em; }} li b span {{ display: table; margin-top: 2px; font-size: 8.5px; font-weight: 900; color: var(--f); background: var(--c); border-radius: 4px; padding: 0 5px; }}
+li b.ln {{ font-size: 10.5px; letter-spacing: -.03em; }} li b span {{ display: table; margin-top: 3px; font-size: 8px; font-weight: 900; line-height: 1.25; color: var(--f); background: var(--c); border-radius: 4px; padding: 1.5px 5px; }}      /* 字が枠のぎりぎりにならないよう上下に余白（2026-12-11） */
 li em {{ font-style: normal; font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 900; color: var(--sc); line-height: 1; text-align: center; }}
 li em small {{ display: block; font-family: 'Noto Sans JP', sans-serif; font-size: 7.5px; color: #8A9A97; font-weight: 800; margin-top: 1px; }}
 li em.na {{ font-family: 'Noto Sans JP', sans-serif; font-size: 8px; color: #8A9A97; line-height: 1.2; }}

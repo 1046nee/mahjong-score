@@ -85,15 +85,15 @@ header h1 {{ flex: 1; font-size: 26px; font-weight: 900; line-height: 1.2; }} he
 .ss {{ display: flex; align-items: baseline; gap: 6px; margin-top: 5px; padding: 2px 0 1px; border-bottom: 2px solid #177083; }} .ss b {{ font-size: 12.5px; font-weight: 900; color: #177083; }} .ss span {{ font-size: 10px; font-weight: 800; color: #6B7A77; }}
 .rw {{ display: grid; grid-template-columns: 18px 62px 54px 54px 132px minmax(0, 1fr); gap: 4px; align-items: center; padding: 2px 0; border-bottom: 1px solid #EEF3F1; }}
 .no {{ font-size: 9.5px; font-weight: 900; color: #9AA8A4; text-align: right; }}
-.dt {{ font-size: 10px; font-weight: 900; line-height: 1.15; }} .dt small {{ display: block; font-size: 8.5px; color: #6B7A77; font-weight: 700; }}
-.ser {{ font-style: normal; font-size: 8px; color: #fff; background: #D4A017; border-radius: 3px; padding: 0 3px; margin-left: 2px; }}
+.dt {{ font-size: 10px; font-weight: 900; line-height: 1.15; }} .dt small {{ display: flex; align-items: center; gap: 2px; margin-top: 2px; font-size: 8.5px; color: #6B7A77; font-weight: 700; }}      /* 決勝・セミの札が日付にかからないよう行を分ける（2026-12-11） */
+.ser {{ font-style: normal; font-size: 8px; line-height: 1.2; color: #fff; background: #D4A017; border-radius: 3px; padding: 1px 4px 2px; }}
 .ky {{ font-size: 9.5px; font-weight: 800; color: #33403D; line-height: 1.2; }}
 .yk {{ font-size: 10.5px; font-weight: 900; color: #fff; background: var(--y); border-radius: 5px; text-align: center; padding: 1px 0 3px; line-height: 1.1; }} .yk small {{ display: block; font-size: 8px; opacity: .9; }}
 .wn {{ display: grid; grid-template-columns: 1fr auto; align-items: center; background: color-mix(in srgb, var(--c) 16%, #fff); border: 2px solid var(--c); border-radius: 6px; padding: 1px 4px; line-height: 1.15; }}
 .wn b {{ font-size: 11.5px; font-weight: 900; }} .wn > span {{ grid-row: 1 / span 2; grid-column: 2; font-size: 10px; font-weight: 900; color: #D4A017; }} .wn > span.nt {{ color: #C92F42; background: #FCE8EA; border-radius: 4px; padding: 1px 3px; }}
 .wn em {{ font-style: normal; font-size: 8.5px; font-weight: 900; }} .wn em small {{ font-size: 8.5px; color: #C92F42; margin-left: 1px; }} .ron {{ color: #C92F42; }} .tsumo {{ color: #177083; }}
 .sts {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }}
-.st {{ display: grid; grid-template-columns: 13px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 3px; background: #F6F9F8; border-radius: 4px; padding: 1px 3px; }}
+.st {{ display: grid; grid-template-columns: 15px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 3px; background: #F6F9F8; border-radius: 4px; padding: 1px 3px; }}
 .st i {{ grid-row: 1 / span 2; font-style: normal; font-size: 8.5px; font-weight: 900; color: #fff; background: var(--c); border-radius: 3px; text-align: center; align-self: center; line-height: 1.5; }}
 .st b {{ font-size: 9px; font-weight: 800; white-space: nowrap; overflow: hidden; }} .st u {{ text-decoration: none; font-size: 8.5px; font-weight: 900; text-align: right; }}
 .st small {{ grid-column: 2 / span 2; font-size: 8px; font-weight: 700; color: #6B7A77; }}

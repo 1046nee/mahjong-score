@@ -1647,22 +1647,25 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .ht-year .ht-mine { margin-left: -4px; color: #177083; }
 .ht-legend + .ht-year { margin-top: 4px; }
 .ht-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; } /* タイルはいつも横3列・全部同じ大きさ（2026-12-01 ユーザーの指定）。名前は1行でも2行分の高さを取る（.ht-name の min-height） */
-.ht-grid .ht { aspect-ratio: auto; } .ht-grid .ht-name { min-height: 2.5em; }
+.ht-grid .ht { aspect-ratio: 1 / 1; } .ht-grid .ht-name { min-height: 2.5em; } /* 正方形が基本（中身が入りきらない狭い画面では縦に伸びる） */
+.ht-grid { grid-template-columns: repeat(auto-fill, minmax(min(30%, 150px), 1fr)); } /* スマホの縦は3列、PC・横向きは幅に合わせて列が増える（2026-12-11 ユーザーの指定） */
 /* タイルの見せ方（2026-12-11 ユーザーの指摘「味気ない」で作り直し）: 順位のメダルを大きく・試合名とスコアを大きく、
    相手の顔（頭文字）をカラフルに重ねて並べ、自分の順位の色で上から淡く塗る（1位＝金・2位＝銀・3位＝銅・ラス＝赤）。日付・試合数は小さく灰色 */
 .ht-top { height: 26px; min-width: 0; gap: 3px; }
-.ht-top .ht-md { margin-left: auto; flex: none; height: 26px; padding: 0; background: none; display: flex; align-items: center; } .ht-md .medal { display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
+.ht-top .ht-md { margin-left: auto; flex: none; height: 24px; perspective: 200px; cursor: pointer; padding: 0; background: none; display: flex; align-items: center; } .ht-md .medal { display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
 .ht-name { font-size: 13.5px; font-weight: 900; line-height: 1.25; letter-spacing: -.01em; }
 .ht-mid { display: flex; align-items: center; justify-content: space-between; gap: 3px; min-width: 0; flex: none; }
-.ht-mid .ht-avs { height: 22px; padding-left: 2px; min-width: 0; }
-.ht-mid .ht-avs i { width: 21px; height: 21px; font-size: 10.5px; margin-right: -5px; box-shadow: 0 0 0 1.5px #fff; }
-.ht-mid .ht-avs i.me { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--pc); margin-right: -4px; z-index: 2; }
-.ht-mid .ht-avs i.more { min-width: 21px; width: auto; padding: 0 3px; margin-left: 0; font-size: 9px; }
+.ht-mid .ht-avs { display: flex; flex-wrap: nowrap; align-items: center; overflow: hidden; height: 26px; padding: 0 0 0 3px; min-width: 0; flex: 1; }
+.ht-mid .ht-avs i { width: 17px; height: 17px; font-size: 9.5px; margin-right: 2px; box-shadow: none; flex: none; }
+.ht-mid .ht-avs i.me { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--pc); margin: 0 4px 0 2px; }
+.ht-mid .ht-avs i.more { min-width: 17px; width: auto; padding: 0 3px; font-size: 9px; } .ht-mid .ht-avs i[hidden] { display: none; }
 .ht-meta { display: flex; align-items: baseline; gap: 6px; flex: none; font-size: 10px; font-weight: 700; color: #7A8784; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ht-meta .ht-c b { font-size: 11px; font-weight: 900; color: #4F5C5A; margin-right: 1px; }
 .ht.few .ht-meta .ht-c b { color: #9A5B12; } /* 試合が少ないゲームは数字だけ茶色 */
 .ht .ht-sc { margin-top: 2px; } .ht-sc b { font-size: 20px; }
-@media (max-width: 389px) { .ht-mid .ht-avs i:nth-child(n+4):not(.more) { display: none; } .ht-md .medal { width: 22px; height: 22px; } .ht-name { font-size: 12.5px; } .ht-meta { gap: 4px; font-size: 9.5px; } .ht-mid .ht-avs i { width: 19px; height: 19px; font-size: 10px; } }
+@media (max-width: 389px) { .ht-md .medal { width: 20px; height: 20px; } .ht-name { font-size: 12.5px; } .ht-meta { gap: 4px; font-size: 9.5px; } .ht-mid .ht-avs i { width: 16px; height: 16px; font-size: 9px; margin-right: 2px; box-shadow: none; flex: none; } .ht-mid .ht-avs i.me { margin: 0 4px 0 2px; } .ht-mid .ht-avs i.more { min-width: 16px; padding: 0 2px; } }
+.ht-md .medal.spin { animation: htSpin .9s cubic-bezier(.2,.7,.3,1); } @keyframes htSpin { from { transform: rotateY(0); } to { transform: rotateY(720deg); } } /* メダルを押すと2回転（2026-12-11） */
+@media (prefers-reduced-motion: reduce) { .ht-md .medal.spin { animation: none; } }
 /* 中身が入りきらないときは正方形より少し縦に伸びる（切って隠さない。2026-10-08: 名前の2行目・顔・+n が欠けていた） */
 /* ---- 牌のコレクション（2026-12-11） ---- */
 .clx-card { margin-top: 0; }
@@ -2688,6 +2691,9 @@ button.ios-row:active { background: #F2F6F5; }
 .gr.k4, .ht.k4, .rg-row.k4, .cg-card.k4 { --kb: #5FA3A6; } .gr.k3, .ht.k3, .rg-row.k3, .cg-card.k3 { --kb: #7F96CF; } /* 試合のカードの枠: 四麻＝緑・三麻＝青 */
 .gr.tm, .ht.tm, .cg-card.tm, .sp-g.tm { --kb: #F08A4B; }
 .sp-g.k4 { --kb: #5FA3A6; } .sp-g.k3 { --kb: #7F96CF; } .sp-g.tm { --kb: #F08A4B; }
+/* 過去の試合のタイル: 枠を濃く・中を枠よりかなり薄い同じ系統の色で塗る（2026-12-11 ユーザーの指定。四麻＝緑・三麻＝青・チーム戦＝オレンジ） */
+.ht.k4 { border: 2px solid #177083; background: #EEF7F5; } .ht.k3 { border: 2px solid #4261AA; background: #EFF2FA; } .ht.tm { border-color: #E0621E; background: #FDF1E8; }
+.ht.ht.out { border-color: #9AA8A4; background: repeating-linear-gradient(135deg, #ECEFEF 0 6px, #F6F7F7 6px 12px); } .ht.ht.empty { border: 1.5px dashed #AEBBB8; background: #F3F5F5; } /* 不参加・空は今までどおり灰色 */
 .sp-g.k4, .sp-g.k3 { box-shadow: inset 0 0 0 1.5px var(--kb); } /* 推移の点のカードの試合も試合のカードと同じ枠（2026-10-08） */ /* チーム戦＝オレンジ（2026-10-08） */
 .pf-card .cg-card.k4, .pf-card .cg-card.k3, .pf-card .cg-card.tm { box-shadow: inset 0 0 0 1.5px var(--kb); }
 .gm-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 8px 12px 14px; cursor: pointer; }
@@ -18202,6 +18208,32 @@ async function open3dTile(id) {
     track('collect_3d', { k: id });
   } catch (e) { document.getElementById('t3d-d').textContent = '3Dを読みこめませんでした。通信できるところで、もう一度押してください'; }
 }
+// タイルの顔: 入るだけ出し、はみ出した分は隠して「+n」（描いたあと・画面の幅が変わったときに測る）
+function fitHtAvs(root) {
+  (root || document).querySelectorAll('.ht-avs').forEach(box => {
+    const more = box.querySelector('i.more'); if (!more) return;
+    const faces = [...box.querySelectorAll('i:not(.more)')];
+    faces.forEach(f => { f.hidden = false; }); more.hidden = true;
+    const total = Number(more.dataset.n) || faces.length;
+    const fits = () => box.scrollWidth <= box.clientWidth + 1;
+    if (fits() && faces.length >= total) return;
+    more.hidden = false;
+    for (let k = faces.length - 1; k >= 0; k--) {
+      more.textContent = `+${total - faces.filter(f => !f.hidden).length}`;
+      if (fits()) break;
+      if (faces[k].classList.contains('me')) continue; // 自分の顔は残す
+      faces[k].hidden = true;
+      more.textContent = `+${total - faces.filter(f => !f.hidden).length}`;
+      if (fits()) break;
+    }
+  });
+}
+let fitHtAvsT = 0;
+new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.classList.contains('ht') || n.querySelector && n.querySelector('.ht-avs'))))) { cancelAnimationFrame(fitHtAvsT); fitHtAvsT = requestAnimationFrame(() => fitHtAvs()); } })
+  .observe(document.documentElement, { childList: true, subtree: true });
+addEventListener('resize', () => { cancelAnimationFrame(fitHtAvsT); fitHtAvsT = requestAnimationFrame(() => fitHtAvs()); });
+// タイルのメダルを押すと回る（タイルは開かない）
+function spinMedal(e, el) { e.stopPropagation(); const m = el.querySelector('.medal'); if (!m) return; m.classList.remove('spin'); void m.offsetWidth; m.classList.add('spin'); }
 function histTilesHtml(items) {
   if (!items.length) return '';
   const nEmpty = items.filter(x => !(x.g.rounds || []).length).length;
@@ -18229,12 +18261,12 @@ function histTilesHtml(items) {
     const nP = played.filter(Boolean).length;
     const st = !n ? ' empty' : n <= HIST_FEW ? ' few' : '';
     const d = new Date(gameDayMs(g)), day = `${d.getMonth() + 1}/${d.getDate()}`;
-    const MAXAV = who.length > 4 ? 3 : 4; // 顔は重ねて並べる。5人以上は3人＋「+n」（2026-12-11）
-    const avs = who.slice(0, MAXAV).map(i => `<i class="${i === me ? 'me' : ''}" style="background:${seatAvColor(g, i)}">${seatAvInner(g, i)}</i>`).join('')
-      + (who.length > MAXAV ? `<i class="more">+${who.length - MAXAV}</i>` : '');
+    // 顔は重ねずに並べ、入るだけ出す（入りきらない分は描いたあとに fitHtAvs が隠して「+n」にする。2026-12-11 ユーザーの指定）
+    const avs = who.slice(0, 12).map(i => `<i class="${i === me ? 'me' : ''}" style="background:${seatAvColor(g, i)}">${seatAvInner(g, i)}</i>`).join('')
+      + `<i class="more" data-n="${who.length}" hidden></i>`;
     // 右上: 出た試合は順位（メダルの色）。試合がまだ無ければ「参加」、出ていなければ「不参加」
     // 右上: 出た試合は順位のメダル（いちばん目に入る情報。2026-12-11 見せ方の見直し）。試合がまだ無ければ「参加」、出ていなければ「不参加」
-    const mark = mine ? `<em class="ht-md" title="${rank}位">${medalSvg(rank, 26)}</em>` : out ? '<em class="ht-out">不参加</em>' : typeof me === 'number' ? '<em class="ht-me">参加</em>' : '';
+    const mark = mine ? `<em class="ht-md" title="${rank}位" onclick="spinMedal(event,this)">${medalSvg(rank, 22)}</em>` : out ? '<em class="ht-out">不参加</em>' : typeof me === 'number' ? '<em class="ht-me">参加</em>' : '';
     const multi = nP > np; // 幅104pxでは札を3つ並べられないので、席より多い人数を優先し、不参加の札がある所ではチーム戦の札を出さない（枠の色でわかる）
     const sc = score == null ? '<b class="nil">—</b>' : mine ? `<b class="${scoreCls(score)}">${ptsHtml(score)}</b>` : `<span class="ht-lb">1位</span><b>${ptsHtml(score)}</b>`;
     const say = `${g.name || ''} ${np === 3 ? '三麻' : '四麻'} ${nRof(x)}試合 ${day}${mine ? ` ${rank}位 ${fmtScore(score)}` : out ? ' 不参加' : ''}`;
