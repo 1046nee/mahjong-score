@@ -62,18 +62,18 @@ def yaku_card(d, st, lt):
     """役がついたときの札（yaku_board と同じ組み方: 暗い板＋白い丸い札に緑の字＋オレンジの翻）"""
     k = min(1, lt / .3); sc_ = MC._ease_pop(k); a = int(255 * k)
     name, yomi, han = st
-    y0 = 300; PW = 860; PH = 250
+    y0 = 300; PW = 860; PH = 300      # 上の行＝「役」と翻の札・まん中＝役の名前・下＝読み（札どうしを重ねない）
     x0 = (W - PW) / 2
     d.rounded_rectangle((x0, y0, x0 + PW, y0 + PH), radius=44, fill=(*DARK, int(210 * k)))
-    d.text((x0 + 36, y0 + 20), "役", font=font(44, 900), fill=(255, 255, 255, a))
-    ft = fit(d, name, int(96 * sc_), PW - 120)
+    d.text((x0 + 36, y0 + 18), "役", font=font(44, 900), fill=(255, 255, 255, a))
+    hw = d.textlength(han, font=font(38, 900)) + 56
+    d.rounded_rectangle((x0 + PW - hw - 28, y0 + 18, x0 + PW - 28, y0 + 18 + 64), radius=32, fill=(*ORANGE_RGB, a), outline=(255, 255, 255, a), width=4)
+    text_c(d, x0 + PW - 28 - hw / 2, y0 + 18 + 30, han, font(38, 900), (255, 255, 255, a))
+    ft = fit(d, name, int(92 * sc_), PW - 120)
     bw = d.textlength(name, font=ft) + 80; cx = W / 2
-    d.rounded_rectangle((cx - bw / 2, y0 + 44, cx + bw / 2, y0 + 44 + 126), radius=63, fill=(255, 255, 255, a))
-    text_c(d, cx, y0 + 44 + 60, name, ft, (*GREEN_RGB, a))
-    text_c(d, cx, y0 + 196, yomi, font(30, 800), (220, 235, 232, a))
-    hw = d.textlength(han, font=font(40, 900)) + 56
-    d.rounded_rectangle((x0 + PW - hw - 24, y0 + 12, x0 + PW - 24, y0 + 12 + 68), radius=34, fill=(*ORANGE_RGB, a), outline=(255, 255, 255, a), width=4)
-    text_c(d, x0 + PW - 24 - hw / 2, y0 + 12 + 32, han, font(40, 900), (255, 255, 255, a))
+    d.rounded_rectangle((cx - bw / 2, y0 + 100, cx + bw / 2, y0 + 100 + 122), radius=61, fill=(255, 255, 255, a))
+    text_c(d, cx, y0 + 100 + 58, name, ft, (*GREEN_RGB, a))
+    text_c(d, cx, y0 + 258, yomi, font(30, 800), (220, 235, 232, a))
 
 def agari_card(d, c, lt, no):
     """「今アガると」の札。次の場面では赤い×と「アガらない」"""
