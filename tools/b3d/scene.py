@@ -276,9 +276,38 @@ RY, WY, HY = -.118, -.262, -.335         # 河・山・手牌の位置（手前�
 DAHAI_HAND = (Vector((.01, -.50, 1.00)), Vector((.01, -.22, .80)), 12.4)      # 自分の頭の前・下から（頭も胴も消さない。頭はこの上と後ろにあるので映らない＝2026-11-27 ユーザーの指定「人を透過させない」）。手牌14枚の字と河が入る
 BACK = {"dark": "#2F62C8", "green": "#177083"}[THEME]   # 牌の背の色
 _tile_mesh = {}
+TILES3D = arg("--tiles3d", "")      # 3Dの牌（assets/tiles3d/*.glb＝アプリのコレクションと同じ牌）に差しかえる（2026-12-14 ユーザーの指定「牌だけ3Dに」）
+def tile_mesh_glb(code):
+    """glb の牌（本体＋表の面）を1つの形にまとめて、この scene の牌の大きさ（TW・TL・TT）にそろえる。
+    glb は寝かせた形（表が +Z・絵の上が +Y・底が z=0）なので、tile_mesh と同じ向き。裏（back）は本体だけ。赤五は glb が無いので普通の五"""
+    c = code[:2] if code != "back" else "z1"
+    fp = os.path.join(TILES3D, c + ".glb")
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=fp)
+    new = [o for o in bpy.data.objects if o not in before]
+    ms = [o for o in new if o.type == "MESH" and not (code == "back" and o.name.startswith("face"))]
+    import bmesh
+    bm = bmesh.new(); mats = []
+    for o in ms:
+        me_ = o.data.copy(); me_.transform(o.matrix_world)
+        off = len(mats); mats += list(me_.materials)
+        for poly in me_.polygons: poly.material_index += off
+        bm.from_mesh(me_); bpy.data.meshes.remove(me_)
+    me = bpy.data.meshes.new("tile3d_" + code); bm.to_mesh(me); bm.free()
+    for m_ in mats: me.materials.append(m_)
+    xs = [v.co for v in me.vertices]
+    mn = Vector([min(v[i] for v in xs) for i in range(3)]); mx = Vector([max(v[i] for v in xs) for i in range(3)])
+    sx, sy, sz = TW / (mx.x - mn.x), TL / (mx.y - mn.y), TT / (mx.z - mn.z)
+    for v in me.vertices:
+        v.co = Vector(((v.co.x - (mn.x + mx.x) / 2) * sx, (v.co.y - (mn.y + mx.y) / 2) * sy, (v.co.z - mn.z) * sz))
+    me.update()
+    for o in new: bpy.data.objects.remove(o, do_unlink=True)
+    _tile_mesh[code] = me
+    return me
 def tile_mesh(code):
     """寝かせた牌（表が上・絵の上が +Y）。白い本体＋背の色の層＋表の絵の面"""
     if code in _tile_mesh: return _tile_mesh[code]
+    if TILES3D: return tile_mesh_glb(code)
     hw, hl = TW / 2, TL / 2
     zb = TT * .32
     V = [(-hw, -hl, 0), (hw, -hl, 0), (hw, hl, 0), (-hw, hl, 0),           # 0-3 底
@@ -1754,6 +1783,9 @@ def shoot(fp, label, f, cam):
         if sig == _LAST[0] and os.path.exists(_LAST[1]): shutil.copyfile(_LAST[1], fp); print(label, f, "同じ絵", flush=True)
         else: r.filepath = fp; bpy.ops.render.render(write_still=True); print(label, f, round(time.time() - t0, 1), "s", flush=True)
     _LAST[:] = [sig, fp]
+if ANIM and SCENE == "yakuman":      # 役満の作り方（2026-12-14〜）。自分の手牌の動きは yakuman3d.py
+    exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yakuman3d.py"), encoding="utf-8").read(), "yakuman3d.py", "exec"))
+    sys.exit(0)
 if ANIM and SCENE == "tezumi":      # 家で麻雀を始めるとき（席決め〜配牌）。動きは tezumi.py
     exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tezumi.py"), encoding="utf-8").read(), "tezumi.py", "exec"))
     sys.exit(0)
