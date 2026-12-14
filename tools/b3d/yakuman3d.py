@@ -1,146 +1,206 @@
 # -*- coding: utf-8 -*-
-"""3D動画「役満の作り方」の動き（2026-12-14 ユーザーの指定「雰囲気やステージは前のMリーグの雰囲気で、牌だけ3Dに。選手もMリーグの選手で」）。
-scene.py --scene yakuman --anim --tiles3d assets/tiles3d --ep 1 から読む（scene.py の会場・卓・選手・山・ほかの席の牌をそのまま使う）。
-自分（席0）の手牌だけ、yakuman_eps.py の台本どおりに場面ごとに入れかえる:
-  - 手に残る牌は横へすべる・要らない牌は河へ飛ぶ・新しい牌は自分の山から弧をえがいて入る
-  - hi＝持ち上げて光らせる組・wait＝9面待ちの見本（手牌の上に小さく浮かぶ）・fall＝アガリで倒す
-書き出すもの: OUT/f0000.png〜（3Dだけ）と OUT/timeline.json（yakuman_clip.py が字幕・札をのせる）
+"""3D動画「役満の作り方」の動き（2026-12-14 ユーザーの指定）。
+会場・卓・選手は前のMリーグの3D動画（scene.py）のまま、牌だけ3Dの牌（--tiles3d）。配牌から1局を進める:
+  4人が順に、山からツモって（手を伸ばして取る）・河へ切る。鳴き（ポン・チー）は河の牌と手の2枚を右端へ寄せる。
+  自分の手牌は、ツモった牌を右に置き、切ったあと並べ直す。最後はツモって手牌を倒す。
+scene.py --scene yakuman --anim --tiles3d assets/tiles3d --ep 1 から読む。台本と時刻は yakuman_eps.py の build()。
+書き出すもの: OUT/f0000.png〜（3Dだけ）と OUT/timeline.json（yakuman_clip.py が字幕・札・板・点数をのせる）
 """
-import json
+import json, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from yakuman_eps import EPISODES
+from yakuman_eps import EPISODES, build
 
 EP = int(arg("--ep", "1"))
-E = EPISODES[EP]; SC = E["scenes"]
-for k_, s_ in enumerate(SC):
-    if s_.get("hand") is None: s_["hand"] = SC[k_ - 1]["hand"]
-T_END = SC[-1]["t"][1]
-NF = int(math.ceil(T_END * FPS))
-
+E = EPISODES[EP]; TLN = build(EP)
+T_END = TLN["end"]; NF = int(math.ceil(T_END * FPS))
 Z = TOP + .0005
-for k_ in range(13):      # scene.py が置いた席0の手牌（チーの手）はしまう
-    hide_tree(NAMED[f"hk{k_}"])
+UP = Vector((0, 0, .028))      # 牌をつまむ手の高さ（牌の上）
+bpy.context.view_layer.update()
+
+def unparent(o):
+    mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = mw; o.rotation_mode = "QUATERNION"; return o
+def Wp(i, p): return Vector(seat_w(i, p))
+def Q(i, rx, rz=0.0): return Euler((rx, 0, i * math.pi / 2 + rz)).to_quaternion()
+def ease(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
+
+# ---- 自分の手牌の場所 ----
 X0 = -(13 - 1) / 2 * HP - .03
 DRAW_X = X0 + 13 * HP + .014
 CX = (X0 + DRAW_X) / 2
-STAND_R = Euler((math.pi / 2, 0, 0)); LIE_R = Euler((0, 0, 0))
-def stand_at(x): return Vector((x, HY + TT, Z + TL / 2))
-def hand_pos(k): return stand_at(DRAW_X if k >= 13 else X0 + k * HP)
-RIV0 = len(RIVERS[0])      # 自分の河にもとからある枚数（このあとに並べる）
-def river_pos(k):
-    k += RIV0
-    return Vector((RX0 + (k % 6) * RP, RY + RIVER_DY - (k // 6) * RIVER_PITCH, Z))
-WALL_SRC = Vector((-.16, WY, Z + 2 * TT))      # 自分の山（左寄り）から取ってくる
+def hand_x(i, k): return (X0 if i == 0 else -6 * HP) + k * HP
+def tsumo_x(i): return DRAW_X if i == 0 else -6 * HP + 13 * HP + .014
+def stand(i, x): return Wp(i, (x, HY + TT, Z + TL / 2)), Q(i, math.pi / 2)
+def river(i, k): return Wp(i, (RX0 + (k % 6) * RP, RY - (k // 6) * RIVER_PITCH, Z)), Q(i, 0)
+def meld(i, j, side=False):
+    """右端に晒す j 枚目（0＝いちばん右）。鳴いた牌は横向きで左端"""
+    if side:
+        x = MR - TW / 2 - 2 * (TW + .001) - TL / 2 + TW / 2 - .001
+        return Wp(i, (x - (TL - TW) / 2, MY - (TL - TW) / 2, Z)), Q(i, 0, math.pi / 2)
+    return Wp(i, (MR - TW / 2 - j * (TW + .001), MY, Z)), Q(i, 0)
 
-def ease(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
+# ---- 牌（物）の道すじ ----
+CUR = {}; SEGS = {}; SWAP = {}
+INIT = {}
+def track(o, loc=None, q=None):
+    """はじめて動かす物を卓の座標に移し、はじめの位置（INIT）を覚える"""
+    if o.name not in CUR:
+        unparent(o); SEGS[o.name] = []; SWAP[o.name] = []
+        CUR[o.name] = (loc, q) if loc is not None else (o.matrix_world.to_translation(), o.matrix_world.to_quaternion())
+        INIT[o.name] = CUR[o.name]
+    elif loc is not None: CUR[o.name] = (loc, q)
+def move(o, t0, t1, dst, arc=.03):
+    track(o); src = CUR[o.name]
+    SEGS[o.name].append((t0, t1, src, dst, arc)); CUR[o.name] = dst
+def swap(o, t, code): track(o); SWAP[o.name].append((t, code))
+def pose_of(o, t):
+    p, q = INIT[o.name]
+    for (a, b, src, dst, arc) in SEGS[o.name]:
+        if t < a: break
+        if t >= b: p, q = dst; continue
+        u = ease((t - a) / (b - a))
+        p = src[0].lerp(dst[0], u) + Vector((0, 0, arc * math.sin(u * math.pi))); q = src[1].slerp(dst[1], u)
+        break
+    return p, q
 
-# ---- 場面ごとに、どの牌（物）がどこへ行くか。同じ牌は同じ物のまま動かす ----
-objs = []; state = []; river_n = 0
-def take(pool, code):
-    for k, x in enumerate(pool):
-        if x["code"] == code: return pool.pop(k)
-    return None
-for si, s in enumerate(SC):
-    t0 = s["t"][0]
-    want = list(s["hand"]) + ([s["draw"]] if s.get("draw") else [])
-    pool = list(state); new = []
-    for k, code in enumerate(want):
-        x = take(pool, code)
-        if x is None:
-            x = dict(o=tile(code, (0, 0, -5), None, "lie", name=f"yk{len(objs)}"), code=code, path=[]); objs.append(x)
-            x["path"].append((0.0 if si == 0 else t0, "set" if si == 0 else "fly", k))
-        else: x["path"].append((t0, "slide", k))
-        new.append(x)
-    for x in pool: x["path"].append((t0, "discard", river_n)); river_n += 1
-    state = new; s["_objs"] = state
+# 山: scene.py が置いた伏せた牌を、取る順に並べる（割れ目の左から時計回り・1幢ずつ上段→下段）
+WALLOBJ = {}
+for i in range(4):
+    root = bpy.data.objects[f"seat{i}"]
+    for o in list(root.children):
+        if abs(o.rotation_euler.x - math.pi) > .01: continue
+        x, y, z = o.location
+        if abs(y - WY) > .02: continue
+        k = round((x - WALL["x0"]) / WALL["WP"])
+        if i == 0 and k > WALL["BRK"]: continue      # 王牌は取らない
+        lv = round((z - Z) / TT - 1)
+        WALLOBJ[(i, k, lv)] = o
+n_, BRK = WALL["n"], WALL["BRK"]
+order = [(0, k) for k in range(BRK, -1, -1)] + [(s_, k) for s_ in (3, 2, 1) for k in range(n_ - 1, -1, -1)]
+WALLQ = [WALLOBJ[(s_, k, lv)] for (s_, k) in order for lv in (1, 0) if (s_, k, lv) in WALLOBJ]
+wall_i = [0]
+def next_wall():
+    o = WALLQ[wall_i[0]]; wall_i[0] += 1; track(o); return o
 
-DUR = .7      # 1回の動きの長さ（秒）
-def at(x, t, path=None):
-    path = path or x["path"]
-    seg = [p for p in path if p[0] <= t + 1e-6]
-    if not seg: return None
-    t_k, kind, data = seg[-1]; u = ease((t - t_k) / DUR)
-    prev = [p for p in path if p[0] < t_k - 1e-6]
-    src = at(x, t_k - 1e-4, prev) if prev else None
-    if kind == "set": return hand_pos(data), STAND_R
-    if kind == "slide":
-        dst = hand_pos(data); s0 = src[0] if src else dst
-        return s0.lerp(dst, u) + Vector((0, 0, .02 * math.sin(u * math.pi))), STAND_R
-    if kind == "fly":
-        dst = hand_pos(data); mid = (WALL_SRC + dst) / 2 + Vector((0, 0, .10))
-        p = (1 - u) ** 2 * WALL_SRC + 2 * (1 - u) * u * mid + u * u * dst
-        return p, Euler((math.pi / 2 * u + math.pi * (1 - u), 0, math.radians(180) * (1 - u)))      # 伏せた向きから起こして表を手前へ
-    if kind == "discard":
-        dst = river_pos(data); s0 = src[0] if src else dst
-        mid = (s0 + dst) / 2 + Vector((0, 0, .08))
-        p = (1 - u) ** 2 * s0 + 2 * (1 - u) * u * mid + u * u * dst
-        return p, Euler((math.pi / 2 * (1 - u), 0, math.radians(360) * u * (1 - u) * 0 + 0))
-    return None
+# 手牌
+for k_ in range(13): hide_tree(NAMED[f"hk{k_}"])      # scene.py が置いた席0の手牌（チーの手）はしまう
+MINE = []      # 自分の手牌（物）。並べた順
+for k_, c_ in enumerate(E["haipai"]):
+    o = tile(c_, (0, 0, -5), None, "lie", name=f"me{k_}"); o.rotation_mode = "QUATERNION"
+    p_, q_ = stand(0, hand_x(0, k_)); o.location = p_; o.rotation_quaternion = q_; o["code"] = c_
+    track(o, p_, q_); MINE.append(o)
+OTH = {i: [[NAMED[f"h{i}k{k}"], k] for k in range(13)] for i in (1, 2, 3)}      # ほかの人の手牌（物, 置き場所の番号）
+for i in (1, 2, 3):
+    for o, k in OTH[i]: track(o)
+RIV = {i: [] for i in range(4)}      # 河の物
+MELDN = {i: 0 for i in range(4)}
+TSUMO = [None]      # 自分のツモ牌
 
-FALL_T0 = next((z["t"][0] for z in SC if z.get("fall")), 1e9)
-def extra(x, s, t, base):
-    pos, rot = base; lt = t - s["t"][0]
-    objs_s = s["_objs"]; k = objs_s.index(x) if x in objs_s else None
-    if k is not None and s.get("hi"):
-        groups = s["hi"]; dur = (s["t"][1] - s["t"][0] - .8) / len(groups)
-        for gi, g in enumerate(groups):
-            if k in g: pos = pos + Vector((0, 0, .014 * math.sin(max(0, min(1, (lt - .5 - gi * dur) / dur)) * math.pi)))
-    if k is not None and s.get("fall"):
-        f = ease((t - FALL_T0 - .6) / .5)
-        rot = Euler((math.pi / 2 * (1 - f), 0, 0))
-        lie = Vector((pos.x, HY + TL / 2, Z))
-        pos = pos.lerp(lie, f) + Vector((0, 0, .012 * math.sin(f * math.pi)))
-    return pos, rot
+# 手（腕）の動き: 席ごとに [(t0, t1, 種類, …)]。種類 go＝点から点へ・follow＝牌について行く
+ARMSEG = {i: [] for i in range(4)}
+def reach(s, o, ta, tb):
+    """牌 o を ta〜tb に運ぶあいだ、席 s の右手を牌の上に。前後は休みの位置から寄る・戻る"""
+    ARMSEG[s].append((ta - .18, ta, "to", o)); ARMSEG[s].append((ta, tb, "follow", o)); ARMSEG[s].append((tb, tb + .18, "back", o))
+def arm_at(s, t, rest):
+    for (a, b, kind, o) in ARMSEG[s]:
+        if a <= t < b:
+            u = ease((t - a) / (b - a))
+            if kind == "to": return rest.lerp(pose_of(o, b)[0] + UP, u)
+            if kind == "follow": return pose_of(o, t)[0] + UP
+            if kind == "back": return (pose_of(o, a)[0] + UP).lerp(rest, u)
+    return rest
 
-ghosts = []      # 9面待ちの見本
-for s in SC:
-    if s.get("wait"):
-        for k, code in enumerate(s["wait"]):
-            g = tile(code, (0, 0, -5), None, "lie", name=f"yg{k}"); ghosts.append((g, s["t"], k, len(s["wait"])))
+def sort_key(o):
+    c = o["code"]; return ("mpsz".index(c[0]), int(c[1]))
+def relayout_me(t0, t1, objs=None):
+    objs = objs if objs is not None else MINE
+    for k, o in enumerate(sorted(objs, key=sort_key)):
+        move(o, t0, t1, stand(0, hand_x(0, k)), arc=.006)
+    MINE.sort(key=sort_key)
 
-def scene_at(t):
-    for s in SC:
-        if s["t"][0] <= t < s["t"][1]: return s
-    return SC[-1]
+def rnd_slot(i, n):
+    return zlib.crc32(f"{i}-{n}".encode()) % max(1, len(OTH[i]))
 
-# ---- カメラ（卓の座標・m）。自分の頭の前から手牌を見る（頭も胴も消さない＝2026-11-27 の決まり）----
-V3 = lambda *a: Vector(a)
+def snapshot_init(): pass
+
+for a in TLN["acts"]:
+    t = a["t"]; k = a["kind"]
+    if k == "me":
+        W = next_wall(); snapshot_init(); swap(W, t, a["draw"]); W["code"] = a["draw"]
+        move(W, t, t + .4, stand(0, tsumo_x(0)), arc=.05); reach(0, W, t, t + .4)
+        MINE.append(W); TSUMO[0] = W
+        if a["cut"]:
+            c = [o for o in MINE if o["code"] == a["cut"]]; o = c[0] if c[0] is not W or len(c) == 1 else c[1]
+            MINE.remove(o); move(o, t + .55, t + .9, river(0, len(RIV[0])), arc=.04); reach(0, o, t + .55, t + .9); RIV[0].append(o)
+            relayout_me(t + .9, t + 1.05)
+    elif k == "cut" and a["seat"] == 0:
+        c = [o for o in MINE if o["code"] == a["cut"]]; o = c[0]
+        MINE.remove(o); move(o, t, t + .35, river(0, len(RIV[0])), arc=.04); reach(0, o, t, t + .35); RIV[0].append(o)
+        relayout_me(t + .35, t + .5)
+    elif k == "o":
+        i = a["seat"]; W = next_wall(); snapshot_init()
+        move(W, t, t + .26, stand(i, tsumo_x(i)), arc=.05); reach(i, W, t, t + .26)
+        j = rnd_slot(i, int(t * 10)); o, slot = OTH[i][j]
+        swap(o, t + .3, a["cut"]); move(o, t + .3, t + .52, river(i, len(RIV[i])), arc=.04); reach(i, o, t + .3, t + .52); RIV[i].append(o)
+        move(W, t + .52, t + .6, stand(i, hand_x(i, slot)), arc=.01); OTH[i][j] = [W, slot]
+    elif k == "cut":
+        i = a["seat"]; j = rnd_slot(i, int(t * 10)); o, slot = OTH[i].pop(j); snapshot_init()
+        swap(o, t, a["cut"]); move(o, t, t + .3, river(i, len(RIV[i])), arc=.04); reach(i, o, t, t + .3); RIV[i].append(o)
+    elif k in ("pon", "chi"):
+        i = a["seat"]; snapshot_init()
+        cal = RIV[a["frm"]].pop(); move(cal, t, t + .45, meld(i, 2, side=True), arc=.05); reach(i, cal, t, t + .45)
+        OTH[i].sort(key=lambda x: x[1])
+        for n_k, cd in enumerate(a["use"]):
+            o, slot = OTH[i].pop(); swap(o, t + .45, cd); move(o, t + .45, t + .85, meld(i, n_k), arc=.02)
+
+# アガリ: 手牌を倒す（表を上に・絵の上を向こうへ）
+WIN = next((b for b in TLN["beats"] if b.get("win")), None)
+if WIN:
+    tw = WIN["t"][0]
+    for k_, o in enumerate(sorted([o for o in MINE if o is not TSUMO[0]], key=sort_key)):
+        move(o, tw + .3, tw + .8, (Wp(0, (hand_x(0, k_), HY + TL / 2, Z)), Q(0, 0)), arc=.01)
+    if TSUMO[0] is not None: move(TSUMO[0], tw + .3, tw + .8, (Wp(0, (tsumo_x(0), HY + TL / 2, Z)), Q(0, 0)), arc=.01)
+
+# ---- カメラ ----
+V3 = lambda *v: Vector(v)
 VIEWS = {
-    "hand":  (V3(CX, -.57, 1.0), V3(CX, -.31, .775), 27),
-    "three": (V3(CX + .19, -.57, .97), V3(CX - .02, -.31, .775), 26),
-    "top":   (V3(CX, -.64, 1.10), V3(CX, -.20, .76), 22),
+    "table": (V3(CX, -.50, 1.13), V3(CX, -.14, .76), 22),      # 自分の手牌・4人の河・奥の人まで
+    "hand":  (V3(CX, -.57, 1.0), V3(CX, -.31, .775), 27),       # 手牌の寄り
+    "win":   (V3(CX, -.55, 1.06), V3(CX, -.24, .76), 25),       # 倒した手牌
 }
-def cam_at(t):
-    s = scene_at(t); u = (t - s["t"][0]) / (s["t"][1] - s["t"][0]); v = s["cam"]
-    if v == "orbit":      # 斜めから、少し上の正面へ回りこむ
-        a = VIEWS["three"]; b = (V3(CX - .08, -.56, 1.06), V3(CX, -.28, .77), 24); k = ease(u)
-        return a[0].lerp(b[0], k), a[1].lerp(b[1], k), a[2] + (b[2] - a[2]) * k
-    if v == "orbit2":     # 最後: 卓の外へ引いて、4人と卓を見せる
-        k = ease(u); a = (V3(.55, -1.25, 1.35), V3(0, -.15, .85), 30); b = (V3(1.25, -2.2, 1.7), V3(0, .05, 1.0), 36)
-        return a[0].lerp(b[0], k), a[1].lerp(b[1], k), a[2] + (b[2] - a[2]) * k
-    loc, look, lens = VIEWS[v]
-    return look + (loc - look) * (1 - .06 * u), look, lens      # 場面の中でゆっくり寄る
+def view_at(t):
+    """beat の間は beat のカメラ、それ以外は table。切りかえは 0.5秒でなめらかに"""
+    cur = "table"; w = 0.0
+    for b in TLN["beats"]:
+        a0, a1 = b["t"]
+        if a0 - .5 <= t < a1 + .5 and b.get("cam"):
+            k = min(ease((t - a0 + .5) / .5), 1 - ease((t - a1) / .5)) if b.get("cam") != "win" else ease((t - a0 + .5) / .5)
+            if k > w: cur, w = b["cam"], k
+    A = VIEWS["table"]; B = VIEWS[cur]
+    loc = A[0].lerp(B[0], w); look = A[1].lerp(B[1], w); lens = A[2] + (B[2] - A[2]) * w
+    if WIN and t > WIN["t"][1] - 2.0:      # 最後の2秒は引いて、4人を見せる
+        u = ease((t - (WIN["t"][1] - 2.0)) / 2.0)      # 自分の体を通らないよう、右へよけてから引く
+        P1, P2 = V3(.6, -.45, 1.15), V3(.95, -1.3, 1.5)
+        loc = (1 - u) ** 2 * loc + 2 * (1 - u) * u * P1 + u * u * P2; look = look.lerp(V3(0, -.05, .85), u); lens = lens + (26 - lens) * u
+    return loc, look, lens
 
 cam = anim_setup()
 cam.data.sensor_fit = "HORIZONTAL"; cam.data.sensor_width = 36
+for A_ in ARMS: A_["lean_max"] = .45      # 遠い山まで手を伸ばす
+ARMS[0]["lean_max"] = 0.0      # 自分は体を倒さない（頭がカメラの前に来て、画面が真っ黒になった）
+_mesh_cache = {}
 def pose(t):
-    s = scene_at(t)
-    for x in objs:
-        r_ = at(x, t); o = x["o"]
-        if r_ is None: o.location = (0, 0, -5); continue
-        p_, ro_ = extra(x, s, t, r_)
-        o.location = p_; o.rotation_euler = ro_
-    for g, (a, b), k, n in ghosts:
-        on = a + .8 <= t < b
-        g.scale = (.55, .55, .55); g.rotation_euler = STAND_R
-        g.location = (CX + (k - (n - 1) / 2) * HP * .6, HY + TT, Z + TL + .03 + .002 * math.sin(t * 6 + k)) if on else (0, 0, -5)
-    loc, look, lens = cam_at(t)
+    for nm in SEGS:
+        o = bpy.data.objects[nm]; p, q = pose_of(o, t); o.location = p; o.rotation_quaternion = q
+        sw = [c for (a, c) in SWAP[nm] if a <= t]
+        if sw: o.data = tile_mesh(sw[-1])
+    for s in range(4):
+        R = Vector(ARMS[s]["R"]["rest"]); pose_body(ARMS[s], arm_at(s, t, R))
+    loc, look, lens = view_at(t)
     cam.location = loc; cam.rotation_euler = (look - loc).to_track_quat("-Z", "Y").to_euler(); cam.data.lens = lens
 
-json.dump(dict(ep=EP, title=E["title"], fps=FPS, end=T_END, gap=E.get("gap"),
-               scenes=[{k: v for k, v in s.items() if not k.startswith("_")} for s in SC]),
-          open(os.path.join(OUT, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump(dict(ep=EP, fps=FPS, **TLN), open(os.path.join(OUT, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 open(os.path.join(OUT, "fps.txt"), "w").write(str(FPS))
+if "--norender" in sys.argv: print("NF", NF, "END", T_END); sys.exit(0)
 only = arg("--frames", "")
 todo = range(NF)
 if only:

@@ -430,6 +430,7 @@ if SCENE == "kan":   # 暗槓の自分の河の一索を九索に（2026-11-14 �
     RIVERS[0] = ["z7", "z2", "s9"]
     if "--dora" not in sys.argv: DORA = "p8"      # ドラ表示牌は八筒（2026-11-18 ユーザーが Notion で指定）
     RIVERS[3][0] = "z4"      # 上家の河の東を北に（手牌に東が4枚あるので、東が5枚見えていた。2026-11-18 気づいて直した）
+if SCENE == "yakuman": RIVERS = [[], [], [], []]      # 役満の作り方は配牌から始める（河は空・山は配牌の分だけ取った形）
 # ---- 台本で動かす場面（2026-11-13）: 大明槓・加槓・リーチ・ツモあがり・ロンあがり・流局。牌姿と席は Notion の「3D動画の出演表」が正 ----
 S2 = SCENE in ("daiminkan", "kakan", "riichi", "tsumo", "ron", "ryukyoku", "dahai", "furiten", "furiten2", "furiten3")      # furiten＝捨て牌・furiten2＝同巡内・furiten3＝リーチ後のフリテン（2026-11-24 ユーザーの指定で3本に）
 FU = SCENE.startswith("furiten")
