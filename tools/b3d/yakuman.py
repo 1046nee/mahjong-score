@@ -297,7 +297,7 @@ CX = (slot_x(0) + DRAW_X) / 2   # ツモ牌まで入れた手牌の真ん中
 VIEWS = {
     "hand": (Vector((CX, HAND_Y - 15.5, 7.5)), Vector((CX, HAND_Y + 1.5, HAND_Z + .2)), 35),
     "three": (Vector((-10.0, HAND_Y - 12.0, 10.0)), Vector((CX, HAND_Y + 1.0, HAND_Z)), 32),
-    "top": (Vector((CX, HAND_Y - 4.0, 24.0)), Vector((CX, HAND_Y + 4.0, 0)), 30),
+    "top": (Vector((CX, HAND_Y - 11.0, 13.0)), Vector((CX, HAND_Y + 2.5, 0)), 30),
 }
 
 
@@ -307,7 +307,7 @@ def cam_at(t):
     if v in ("orbit", "orbit2"):
         a0 = -math.pi / 2 if v == "orbit" else math.pi * .5
         a = a0 + (math.pi * ease(u) if v == "orbit" else .25 * u)
-        r = 17.0; ctr = Vector((0, HAND_Y + 1.5, 0))
+        r = 17.0 if v == "orbit" else 13.0; ctr = Vector((0, HAND_Y + 1.5, 0))
         loc = ctr + Vector((math.cos(a) * r, math.sin(a) * r, 9.0 - 2.0 * ease(u)))
         return loc, ctr + Vector((0, 0, .6)), 30
     loc, look, lens = VIEWS[v]
