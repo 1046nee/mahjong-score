@@ -168,6 +168,7 @@ VIEWS = {
     "table": (V3(CX, -.50, 1.13), V3(CX, -.14, .76), 22),      # 自分の手牌・4人の河・奥の人まで
     "hand":  (V3(CX, -.57, 1.0), V3(CX, -.31, .775), 27),       # 手牌の寄り
     "win":   (V3(CX, -.55, 1.06), V3(CX, -.24, .76), 25),       # 倒した手牌
+    "venue": (V3(.95, -1.6, 1.5), V3(0, .05, .9), 30),          # 入り: 会場の卓と4人（大舞台に立たされた、の絵）
 }
 def view_at(t):
     """beat の間は beat のカメラ、それ以外は table。切りかえは 0.5秒でなめらかに"""
@@ -176,6 +177,7 @@ def view_at(t):
         a0, a1 = b["t"]
         if a0 - .5 <= t < a1 + .5 and b.get("cam"):
             k = min(ease((t - a0 + .5) / .5), 1 - ease((t - a1) / .5)) if b.get("cam") != "win" else ease((t - a0 + .5) / .5)
+            if b["cam"] == "venue": k = 1.0 if a0 <= t < a1 else 0.0      # 会場の引きは切りかえ（なめらかにつなぐと自分の体を通りぬける）
             if k > w: cur, w = b["cam"], k
     A = VIEWS["table"]; B = VIEWS[cur]
     loc = A[0].lerp(B[0], w); look = A[1].lerp(B[1], w); lens = A[2] + (B[2] - A[2]) * w
