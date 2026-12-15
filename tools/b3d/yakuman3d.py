@@ -179,7 +179,19 @@ def view_at(t):
             k = min(ease((t - a0 + .5) / .5), 1 - ease((t - a1) / .5)) if b.get("cam") != "win" else ease((t - a0 + .5) / .5)
             if b["cam"] == "venue": k = 1.0 if a0 <= t < a1 else 0.0      # 会場の引きは切りかえ（なめらかにつなぐと自分の体を通りぬける）
             if k > w: cur, w = b["cam"], k
-    A = VIEWS["table"]; B = VIEWS[cur]
+    A = VIEWS["table"]
+    # 動きをつける（2026-12-15 ユーザーの指定「画面に動きがない」）: ゆっくり揺れる・打った人の方へ向く・自分の番は手牌に寄る
+    A = (A[0] + V3(.06 * math.sin(t * .45), .02 * math.sin(t * .31), .025 * math.sin(t * .37)), A[1], A[2])
+    for a_ in TLN["acts"]:
+        ta = a_["t"]
+        if not (ta - .3 <= t < ta + 1.3): continue
+        bell = math.sin(min(1, max(0, (t - ta + .3) / 1.6)) * math.pi)
+        if a_["kind"] == "me":      # 自分の番: 手牌へ寄る
+            H = VIEWS["hand"]; A = (A[0].lerp(H[0], .55 * bell), A[1].lerp(H[1], .55 * bell), A[2] + (H[2] - A[2]) * .55 * bell)
+        elif a_.get("seat") not in (None, 0):      # ほかの人: その人の河の方へ少し向いて、寄る
+            rv = Wp(a_["seat"], (RX0 + 2 * RP, RY, Z)); k_ = (.5 if a_["kind"] in ("pon", "chi") else .3) * bell
+            A = (A[0] + (rv - A[1]) * .25 * k_ + V3(0, 0, -.04 * k_), A[1].lerp(rv, k_), A[2] + 4 * k_)
+    B = VIEWS[cur]
     loc = A[0].lerp(B[0], w); look = A[1].lerp(B[1], w); lens = A[2] + (B[2] - A[2]) * w
     if WIN and t > WIN["t"][1] - 2.0:      # 最後の2秒は引いて、4人を見せる
         u = ease((t - (WIN["t"][1] - 2.0)) / 2.0)      # 自分の体を通らないよう、右へよけてから引く

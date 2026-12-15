@@ -277,6 +277,18 @@ DAHAI_HAND = (Vector((.01, -.50, 1.00)), Vector((.01, -.22, .80)), 12.4)      # 
 BACK = {"dark": "#2F62C8", "green": "#177083"}[THEME]   # 牌の背の色
 _tile_mesh = {}
 TILES3D = arg("--tiles3d", "")      # 3Dの牌（assets/tiles3d/*.glb＝アプリのコレクションと同じ牌）に差しかえる（2026-12-14 ユーザーの指定「牌だけ3Dに」）
+def _red_mat(m0):
+    """表の絵の材質を写して、絵の中の濃い色（字）を赤にする"""
+    m = m0.copy(); m.name = m0.name + "_red"
+    for nd in m.node_tree.nodes:
+        if nd.type == "TEX_IMAGE" and nd.image:
+            im = nd.image.copy(); im.name = nd.image.name + "_red"
+            import numpy as _np
+            px = _np.array(im.pixels[:], dtype=_np.float32).reshape(-1, 4)
+            lum = px[:, :3].mean(1); dark = (lum < .55) & (px[:, 3] > .1)
+            px[dark, 0] = .78; px[dark, 1] = .08 + .1 * lum[dark]; px[dark, 2] = .1 + .1 * lum[dark]
+            im.pixels[:] = px.ravel().tolist(); im.pack(); nd.image = im
+    return m
 def tile_mesh_glb(code):
     """glb の牌（本体＋表の面）を1つの形にまとめて、この scene の牌の大きさ（TW・TL・TT）にそろえる。
     glb は寝かせた形（表が +Z・絵の上が +Y・底が z=0）なので、tile_mesh と同じ向き。裏（back）は本体だけ。赤五は glb が無いので普通の五"""
@@ -294,6 +306,8 @@ def tile_mesh_glb(code):
         for poly in me_.polygons: poly.material_index += off
         bm.from_mesh(me_); bpy.data.meshes.remove(me_)
     me = bpy.data.meshes.new("tile3d_" + code); bm.to_mesh(me); bm.free()
+    if code.endswith("r"):      # 赤五: glb が無いので、普通の五の表の絵の濃い字を赤に塗りかえた絵にする（2026-12-15）
+        mats = [_red_mat(m_) if m_.name.startswith("face") else m_ for m_ in mats]
     for m_ in mats: me.materials.append(m_)
     xs = [v.co for v in me.vertices]
     mn = Vector([min(v[i] for v in xs) for i in range(3)]); mx = Vector([max(v[i] for v in xs) for i in range(3)])
