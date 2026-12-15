@@ -3,7 +3,7 @@
 会場・卓・選手は前のMリーグの3D動画（scene.py）のまま、牌だけ3Dの牌（--tiles3d）。配牌から1局を進める:
   4人が順に、山からツモって（手を伸ばして取る）・河へ切る。鳴き（ポン・チー）は河の牌と手の2枚を右端へ寄せる。
   自分の手牌は、ツモった牌を右に置き、切ったあと並べ直す。最後はツモって手牌を倒す。
-scene.py --scene yakuman --anim --tiles3d assets/tiles3d --ep 1 から読む。台本と時刻は yakuman_eps.py の build()。
+scene.py --scene yakuman --anim --tiles3d assets/tiles3d --ep 1 --dora p2 から読む（先に yakuman_voice.py で OUT/voice.json を作る）。台本と時刻は yakuman_eps.py の build()。
 書き出すもの: OUT/f0000.png〜（3Dだけ）と OUT/timeline.json（yakuman_clip.py が字幕・札・板・点数をのせる）
 """
 import json, zlib
@@ -11,7 +11,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from yakuman_eps import EPISODES, build
 
 EP = int(arg("--ep", "1"))
-E = EPISODES[EP]; TLN = build(EP)
+E = EPISODES[EP]
+_vj = os.path.join(OUT, "voice.json")      # yakuman_voice.py が先に書く（声の長さで時刻を決める）
+TLN = build(EP, json.load(open(_vj, encoding="utf-8")) if os.path.exists(_vj) else None)
 T_END = TLN["end"]; NF = int(math.ceil(T_END * FPS))
 Z = TOP + .0005
 UP = Vector((0, 0, .028))      # 牌をつまむ手の高さ（牌の上）

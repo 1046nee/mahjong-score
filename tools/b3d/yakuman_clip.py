@@ -5,7 +5,7 @@
   - 役の説明の板: 後ろが透けた黒い板に3Dの牌（assets/tiles3d/*.webp）を並べる。奥の人にかぶせる
   - テンパイのたびに「今アガると◯点 → ◯着」の札・見逃すと赤い×
   - 最後の役名（ダブル役満）と「※ダブル役満ありのルールの場合」
-入り・締めの決まった場面は無し（ショート動画のテンポ）。音は効果音とBGM（声はまだ）。
+入り・締めの決まった場面は無し（ショート動画のテンポ）。声は VOICEVOX:白上虎太郎（yakuman_voice.py が OUT/voice に作る）・BGMは自作の案A（bgm_quirky.py）・効果音。字幕は縁どりの字（帯なし）。
 実行: NOTO_JP_STATIC=<Noto Sans JP の ttf のフォルダ> python tools/b3d/yakuman_clip.py <コマのフォルダ> <出力.mp4>
   YK_ONLY=10,40 で、そのコマだけ ov/c0010.png … に作る（音と動画は作らない）
 """
@@ -157,6 +157,23 @@ def win_overlay(d, ov, lt, dur):
         chip(d, 90, y, W - 180, s, pts, rk, a=a2, delta=(S1[s] - S0[s]) if u >= 1 else None, big=True)
     if E.get("note") and lt > 3.6: text_c(d, W / 2, py + 4 * RH + 50, E["note"], font(32, 800), (255, 255, 255, 235), (0, 0, 0, 200), 5)
 
+def outline_sub(d, tx, k):
+    """縁どりの字幕（白い太字＋黒い太い縁・読みがなも縁どり）。出るとき少しだけ大きく"""
+    ps = MC.ruby_parts(tx); plain = "".join(p for p, r, t in ps)
+    size = 70
+    while d.textlength(plain, font=font(size, 900)) > W - 90 and size > 40: size -= 2
+    sc_ = 1.0 + .08 * max(0, 1 - k / .12); ft = font(int(size * sc_), 900)
+    l, t_, r, b = d.textbbox((0, 0), plain, font=ft); x = W / 2 - (r - l) / 2 - l; y = SUB_Y - (b - t_) / 2 - t_
+    for p, rd, _ in ps:
+        d.text((x, y), p, font=ft, fill=(255, 255, 255, 255), stroke_width=10, stroke_fill=(0, 0, 0, 255)); w = d.textlength(p, font=ft)
+        if rd:
+            rf = font(26, 900); rw = d.textlength(rd, font=rf)
+            if rw > w + 10: rf = font(max(16, int(26 * (w + 10) / rw)), 900); rw = d.textlength(rd, font=rf)
+            bb = d.textbbox((x, y), p, font=ft)
+            d.text((x + w / 2 - rw / 2, bb[1] - 40), rd, font=rf, fill=(255, 255, 255, 255), stroke_width=5, stroke_fill=(0, 0, 0, 255))
+        x += w
+SUB_Y = 1565
+
 def overlay(t, ov):
     d = ImageDraw.Draw(ov)
     if WIN and t >= WIN["t"][0]:
@@ -170,12 +187,14 @@ def overlay(t, ov):
             if a <= t < b:
                 c = bt.get("card") or bt.get("_x")
                 if c: agari_card(d, c, t - a, not bt.get("card"))
-    # 字幕: 出た時刻から、次の字幕まで（最長4.5秒）
-    says = TL["says"]
-    for n, (a, tx) in enumerate(says):
-        nxt = says[n + 1][0] if n + 1 < len(says) else TL["end"]
-        if a <= t < min(nxt, a + 4.5) or (n + 1 == len(says) and t >= a):
-            MC.subtitle(d, tx, t - a); break
+    # 字幕: 声の句（1秒前後）ごとに、縁どりの字（参考動画と同じ。帯は敷かない）
+    cur = None
+    for sy in TL["says"]:
+        tt = sy["t"]
+        for c, du in sy["chunks"]:
+            if tt <= t < tt + du + .25: cur = (c, t - tt)
+            tt += du + .08
+    if cur: outline_sub(d, cur[0], cur[1])
     text_c(d, W / 2, 1840, "majasco.jp", font(34, 800), (255, 255, 255, 170))
 
 out = os.path.join(SRC, "ov"); os.makedirs(out, exist_ok=True)
@@ -189,8 +208,21 @@ for f in range(nf):
     im.convert("RGB").save(os.path.join(out, f"c{f:04d}.png")); n += 1
 
 def build_audio(path):
-    """牌を置く音（ツモ・打牌）・札の「ポン」・役満のチャイム＋ほかの3D動画と同じBGM"""
-    import sfx, music
+    """声（VOICEVOX:白上虎太郎・句ごと）＋ BGM 案A（bgm_quirky.py・自作）＋ 細かい効果音（参考動画のように、画面で何か起きるたびに1つ）"""
+    import numpy as np, wave as _w, sfx, bgm_quirky as BQ
+    SR = 44100; dur = TL["end"]; N = int(dur * SR) + SR
+    def load(fp):
+        with _w.open(fp) as f: sr_ = f.getframerate(); x = np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16).astype(float) / 32768
+        return np.interp(np.arange(int(len(x) * SR / sr_)) * sr_ / SR, np.arange(len(x)), x)
+    voice = np.zeros(N); n = 0
+    for sy in TL["says"]:
+        tt = sy["t"]
+        for j, (c, du) in enumerate(sy["chunks"]):
+            fp = os.path.join(SRC, "voice", f"s{n:02d}_{j}.wav")
+            if os.path.exists(fp):
+                x = load(fp); i = int(tt * SR); voice[i:i + len(x)] += x[:N - i]
+            tt += du + .08
+        n += 1
     ev = []
     for a in TL["acts"]:
         t = a["t"]
@@ -202,14 +234,19 @@ def build_audio(path):
     for bt in TL["beats"]:
         if bt.get("card") or bt.get("_x"): ev.append((bt["t"][0] + .05, "pop"))
         if bt.get("win"): ev += [(bt["t"][0] + .3, "slap"), (bt["t"][0] + .5, "chime")] + [(bt["t"][0] + 1.4 + j * .11, "tick") for j in range(12)] + [(bt["t"][0] + 3.0, "chime")]
-    dur = TL["end"]; fx = sfx.render(sorted(ev), dur, sfx.SR)[:int(dur * sfx.SR)] * .8
-    mix, sr = music.score(fx, sfx.SR, bgm_from=0.0, outro_at=dur - 1.0)
-    music.save(path, mix[:int(dur * sr)])
+    fx = sfx.render(sorted(ev), dur + 1, sfx.SR); fx = np.interp(np.arange(N) * sfx.SR / SR, np.arange(len(fx)), fx)[:N] if sfx.SR != SR else np.pad(fx, (0, max(0, N - len(fx))))[:N]
+    bgm = BQ.master(BQ.song_a(dur + 1), .8)[:N]; bgm = np.pad(bgm, (0, N - len(bgm)))
+    # 声のあいだはBGMを少し下げる（参考動画も声の下でずっと鳴っている。下げすぎない）
+    env_ = np.sqrt(np.convolve(voice ** 2, np.ones(int(.2 * SR)) / int(.2 * SR), mode="same")); duck = 1 - .35 * np.clip(env_ / (env_.max() + 1e-9) * 4, 0, 1)
+    mix = .95 * voice + .55 * fx + .2 * bgm * duck
+    mix = mix / (np.abs(mix).max() + 1e-9) * .9
+    y = (mix * 32000).astype(np.int16)
+    with _w.open(path, "wb") as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes(y.tobytes())
 
 if not ONLY and "--noenc" not in sys.argv:
     wav = os.path.join(SRC, "yk_audio.wav")
     try: build_audio(wav); aud = ["-i", wav]
     except Exception as e: print("音なし:", e); aud = []
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(out, "c%04d.png"), *aud, "-vf", "fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
-                    *(["-c:a", "aac", "-b:a", "160k", "-shortest"] if aud else []), OUTMP4], check=True)
+                    *(["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-shortest"] if aud else [])      # ショート動画の音の大きさ（-14 LUFS）にそろえる, OUTMP4], check=True)
 print("ok", n)
