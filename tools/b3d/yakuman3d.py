@@ -102,13 +102,16 @@ ARMSEG = {i: [] for i in range(4)}
 def reach(s, o, ta, tb):
     """牌 o を ta〜tb に運ぶあいだ、席 s の右手を牌の上に。前後は休みの位置から寄る・戻る"""
     ARMSEG[s].append((ta - .18, ta, "to", o)); ARMSEG[s].append((ta, tb, "follow", o)); ARMSEG[s].append((tb, tb + .18, "back", o))
+def to_seat(s, v):
+    """卓の座標 → 席 s の座標（腕は選手の中にあるので、行き先は席の座標で渡す。卓の座標のまま渡すと、席1〜3の手が90度ずつずれた所へ伸びた。2026-12-15 ユーザーの指摘）"""
+    a = -s * math.pi / 2; return Vector((v.x * math.cos(a) - v.y * math.sin(a), v.x * math.sin(a) + v.y * math.cos(a), v.z))
 def arm_at(s, t, rest):
     for (a, b, kind, o) in ARMSEG[s]:
         if a <= t < b:
             u = ease((t - a) / (b - a))
-            if kind == "to": return rest.lerp(pose_of(o, b)[0] + UP, u)
-            if kind == "follow": return pose_of(o, t)[0] + UP
-            if kind == "back": return (pose_of(o, a)[0] + UP).lerp(rest, u)
+            if kind == "to": return rest.lerp(to_seat(s, pose_of(o, b)[0] + UP), u)
+            if kind == "follow": return to_seat(s, pose_of(o, t)[0] + UP)
+            if kind == "back": return to_seat(s, pose_of(o, a)[0] + UP).lerp(rest, u)
     return rest
 
 def sort_key(o):
@@ -164,44 +167,47 @@ if WIN:
 
 # ---- カメラ ----
 V3 = lambda *v: Vector(v)
-VIEWS = {
-    "table": (V3(CX, -.50, 1.13), V3(CX, -.14, .76), 22),      # 自分の手牌・4人の河・奥の人まで
-    "hand":  (V3(CX, -.57, 1.0), V3(CX, -.31, .775), 27),       # 手牌の寄り
-    "win":   (V3(CX, -.55, 1.06), V3(CX, -.24, .76), 25),       # 倒した手牌
-    "venue": (V3(.95, -1.6, 1.5), V3(0, .05, .9), 30),          # 入り: 会場の卓と4人（大舞台に立たされた、の絵）
+VIEWS = {      # 2026-12-15 ユーザーの指定: 動き回るカメラは見にくい。カメラ1（自分の手牌の正面）とカメラ2（卓の俯瞰）を切りかえる
+    "hand":  (V3(CX, -.53, .96), V3(CX, -.33, .785), 23),      # カメラ1: 自分の手牌を正面から（14枚が全部入る）
+    "over":  (V3(0, .19, 3.3), V3(0, .192, .76), 80),          # 卓を画面の下寄りに（上は点数と説明の板・4人の河が板に隠れない）            # カメラ2: 卓の真上（4人の河・鳴き・山。斜めにすると手前の自分の頭が大きく入った）
+    "win":   (V3(CX, -.55, 1.06), V3(CX, -.24, .76), 25),      # 倒した手牌
+    "venue": (V3(.95, -1.6, 1.5), V3(0, .05, .9), 30),          # 入り: 会場の卓と4人
 }
-def view_at(t):
-    """beat の間は beat のカメラ、それ以外は table。切りかえは 0.5秒でなめらかに"""
-    cur = "table"; w = 0.0
-    for b in TLN["beats"]:
-        a0, a1 = b["t"]
-        if a0 - .5 <= t < a1 + .5 and b.get("cam"):
-            k = min(ease((t - a0 + .5) / .5), 1 - ease((t - a1) / .5)) if b.get("cam") != "win" else ease((t - a0 + .5) / .5)
-            if b["cam"] == "venue": k = 1.0 if a0 <= t < a1 else 0.0      # 会場の引きは切りかえ（なめらかにつなぐと自分の体を通りぬける）
-            if k > w: cur, w = b["cam"], k
-    A = VIEWS["table"]
-    # 動きをつける（2026-12-15 ユーザーの指定「画面に動きがない」）: ゆっくり揺れる・打った人の方へ向く・自分の番は手牌に寄る
-    A = (A[0] + V3(.06 * math.sin(t * .45), .02 * math.sin(t * .31), .025 * math.sin(t * .37)), A[1], A[2])
+def _shots():
+    """0.1秒ごとに、どのカメラかを決めて、短すぎるカットは前のカットにまとめる"""
+    n = int(T_END * 10) + 1; lab = ["over"] * n
     for a_ in TLN["acts"]:
-        ta = a_["t"]
-        if not (ta - .3 <= t < ta + 1.3): continue
-        bell = math.sin(min(1, max(0, (t - ta + .3) / 1.6)) * math.pi)
-        if a_["kind"] == "me":      # 自分の番: 手牌へ寄る
-            H = VIEWS["hand"]; A = (A[0].lerp(H[0], .55 * bell), A[1].lerp(H[1], .55 * bell), A[2] + (H[2] - A[2]) * .55 * bell)
-        elif a_.get("seat") not in (None, 0):      # ほかの人: その人の河の方へ少し向いて、寄る
-            rv = Wp(a_["seat"], (RX0 + 2 * RP, RY, Z)); k_ = (.5 if a_["kind"] in ("pon", "chi") else .3) * bell
-            A = (A[0] + (rv - A[1]) * .25 * k_ + V3(0, 0, -.04 * k_), A[1].lerp(rv, k_), A[2] + 4 * k_)
-    B = VIEWS[cur]
-    loc = A[0].lerp(B[0], w); look = A[1].lerp(B[1], w); lens = A[2] + (B[2] - A[2]) * w
-    if WIN and t > WIN["t"][1] - 2.0:      # 最後の2秒は引いて、4人を見せる
-        u = ease((t - (WIN["t"][1] - 2.0)) / 2.0)      # 自分の体を通らないよう、右へよけてから引く
+        if a_["kind"] == "me" or (a_["kind"] == "cut" and a_["seat"] == 0):
+            for k in range(max(0, int((a_["t"] - .3) * 10)), min(n, int((a_["t"] + 1.3) * 10))): lab[k] = "hand"
+    for b in TLN["beats"]:
+        c = b.get("cam") or "hand"
+        for k in range(max(0, int(b["t"][0] * 10)), min(n, int(b["t"][1] * 10) + 1)): lab[k] = c
+    segs = []
+    for k, c in enumerate(lab):
+        if segs and segs[-1][2] == c: segs[-1][1] = (k + 1) / 10
+        else: segs.append([k / 10, (k + 1) / 10, c])
+    out = []
+    for sg in segs:      # 1.4秒より短いカメラ2のカットは、前のカメラのまま（ぱたぱた切りかわらない）
+        if out and sg[2] == "over" and sg[1] - sg[0] < 1.4: out[-1][1] = sg[1]; continue
+        if out and out[-1][2] == sg[2]: out[-1][1] = sg[1]; continue
+        out.append(sg)
+    return out
+SHOTS = _shots()
+def view_at(t):
+    """カットごとに決まったカメラ（切りかえは一瞬）。カットの中ではほんの少しだけ寄る"""
+    sg = next((x for x in SHOTS if x[0] <= t < x[1]), SHOTS[-1])
+    loc, look, lens = VIEWS[sg[2]]
+    u = (t - sg[0]) / max(.1, sg[1] - sg[0])
+    loc = look + (loc - look) * (1 - .04 * u)
+    if WIN and t > WIN["t"][1] - 2.0:      # 最後の2秒は引いて、4人を見せる（自分の体を通らないよう、右へよけてから引く）
+        u = ease((t - (WIN["t"][1] - 2.0)) / 2.0)
         P1, P2 = V3(.6, -.45, 1.15), V3(.95, -1.3, 1.5)
         loc = (1 - u) ** 2 * loc + 2 * (1 - u) * u * P1 + u * u * P2; look = look.lerp(V3(0, -.05, .85), u); lens = lens + (26 - lens) * u
     return loc, look, lens
 
 cam = anim_setup()
 cam.data.sensor_fit = "HORIZONTAL"; cam.data.sensor_width = 36
-for A_ in ARMS: A_["lean_max"] = .45      # 遠い山まで手を伸ばす
+for A_ in ARMS: A_["lean_max"] = .66      # 遠い山まで手を伸ばす（手積みの動画と同じ）
 ARMS[0]["lean_max"] = 0.0      # 自分は体を倒さない（頭がカメラの前に来て、画面が真っ黒になった）
 _mesh_cache = {}
 def pose(t):
