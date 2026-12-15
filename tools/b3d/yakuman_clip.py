@@ -248,5 +248,5 @@ if not ONLY and "--noenc" not in sys.argv:
     try: build_audio(wav); aud = ["-i", wav]
     except Exception as e: print("音なし:", e); aud = []
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(out, "c%04d.png"), *aud, "-vf", "fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
-                    *(["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-shortest"] if aud else [])      # ショート動画の音の大きさ（-14 LUFS）にそろえる, OUTMP4], check=True)
+                    *(["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-shortest"] if aud else []), OUTMP4], check=True)      # 音の大きさはショート動画の -14 LUFS にそろえる
 print("ok", n)
