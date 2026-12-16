@@ -115,12 +115,21 @@ def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=
             for sy in (-1, 1): flimb(f"dl{idx}{sx}{sy}", (sx * .29, -.43 + sy * .19, 0), (sx * .29, -.43 + sy * .19, TOP - .04), .014, METAL, root)
     root.rotation_euler = (0, 0, th); root.scale = (sc, sc, sc)
     root.location = Vector(loc) - Vector((.8 * sc * math.sin(th), -.8 * sc * math.cos(th), 0))      # 体（体の中の y=-.8）が loc に来るように
-    if stand:        # 立つ: 体を持ち上げて、ズボンの脚と靴をつける
-        root.location.z += .34 * sc
+    # 下半身（2026-12-16 ユーザーの指摘で作り直し）: 腰・もも・すね・靴。大きな頭の体に合わせて、脚は胴とほぼ同じ長さ（もも .31・すね .29）
+    # 座る: ももは座面にそって前へ、すねは下へ。立つ: 体の高さはそのまま、脚をまっすぐ下へ。走る: move_runners が毎コマ動かす
+    # 脚は scene.py の limb（半径 r・長さ1の円柱）で作る（set_limb で長さだけ変えて動かすため。速い flimb は形が違う）
+    legs = []
+    if act != "baby":
+        y0 = -.80; HIP = .62
+        cube(f"hip{idx}", (.36, .24, .14), Vector((0, y0, HIP + .02)), PANTS, parent=root)
         for sx in (-1, 1):
-            flimb(f"leg{idx}{sx}", (sx * .09, -.8, .66), (sx * .09, -.8, -.30), .075, PANTS, root)
-            cube(f"shoe{idx}{sx}", (.11, .2, .07), Vector((sx * .09, -.76, -.31)), SHOE, .02, parent=root)
-    PEOPLE[nm] = dict(root=root, body=body, act=SPECIAL.get(nm, act), idx=idx, sc=sc, base=root.location.copy(), th=th, path=path, stand=stand)
+            hp = Vector((sx * .095, y0, HIP))
+            if stand: kn = hp + Vector((0, 0, -.31)); an = kn + Vector((0, 0, -.29))
+            else: kn = hp + Vector((0, .34, -.08)); an = kn + Vector((0, .03, -.44))
+            th_ = limb(f"thigh{idx}{sx}", hp, kn, .072, PANTS, root); sh_ = limb(f"shin{idx}{sx}", kn, an, .06, PANTS, root)
+            so_ = cube(f"shoe{idx}{sx}", (.11, .2, .07), an + Vector((0, .04, 0)), SHOE, parent=root)
+            legs.append((th_, sh_, so_, sx, hp))
+    PEOPLE[nm] = dict(root=root, body=body, act=SPECIAL.get(nm, act), idx=idx, sc=sc, base=root.location.copy(), th=th, path=path, stand=stand, legs=legs)
     add_props(nm, root, idx)
     return root
 def run_path(c, rx, ry, w, ph):
@@ -246,7 +255,11 @@ def move_runners(t):
     for nm, p in PEOPLE.items():
         if p["path"]:
             q, th = p["path"](t); r = p["root"]; sc_ = p["sc"]
-            r.rotation_euler = (0, 0, th); r.location = q - Vector((.8 * sc_ * math.sin(th), -.8 * sc_ * math.cos(th), 0)) + Vector((0, 0, .34 * sc_ + .03 * abs(math.sin(t * 9))))
+            r.rotation_euler = (0, 0, th); r.location = q - Vector((.8 * sc_ * math.sin(th), -.8 * sc_ * math.cos(th), 0)) + Vector((0, 0, .03 * sc_ * abs(math.sin(t * 9))))
+            for thg, shn, sho, sx, hp in p["legs"]:      # ももを前後にふって、ひざを曲げる
+                ph_ = t * 9 + (0 if sx > 0 else math.pi); a = .6 * math.sin(ph_); kn = hp + Vector((0, .31 * math.sin(a), -.31 * math.cos(a)))
+                bend = .9 * (.5 + .5 * math.sin(ph_ - 1.2)); an = kn + Vector((0, .29 * math.sin(a - bend), -.29 * math.cos(a - bend)))
+                set_limb(thg, hp, kn); set_limb(shn, kn, an); sho.location = an + Vector((0, .04, 0))
     for r, path, sc_ in MOBRUN:
         q, th = path(t); r.location = q + Vector((0, 0, .03 * abs(math.sin(t * 9 + q.x)))); r.rotation_euler = (0, 0, th)
 def pose_mobs(t):
