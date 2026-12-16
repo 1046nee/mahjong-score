@@ -40,10 +40,11 @@ SETS = [
     dict(key="newborn", place="産院", room="新生児室", label="0歳（生まれたその日）", people=ppl(-6), act="baby", sc=.33, wall="#FCE8EE"),
     dict(key="toddler", place="保育園", room="ひよこ組", label="1〜2歳", people=ppl(-4, -3), act="blocks", sc=.48, wall="#FFF1C7"),
     dict(key="yard", place="保育園", room="園庭", label="3〜5歳", people=ppl(-2, -1, 0), act="sand", sc=.58, wall=None),
-    dict(key="e2", place="小学校", room="2年1組", label="小学2年生", people=ppl(2), act="hand", sc=.70, wall="#E8F4E4"),
-    dict(key="e3", place="小学校", room="3年1組", label="小学3年生・図工", people=ppl(3), act="draw", sc=.72, wall="#E8F4E4"),
-    dict(key="e4", place="小学校", room="4年1組", label="小学4年生・給食", people=ppl(4), act="eat", sc=.75, wall="#E8F4E4"),
-    dict(key="e5", place="小学校", room="5年1組", label="小学5年生・テスト", people=ppl(5), act="write", sc=.78, wall="#E8F4E4"),
+    # 小学生は学年ごとにやっていることを変える（2026-12-16 ユーザーの指定: 国語・理科の実験・虫取り・おにごっこ）
+    dict(key="e2", place="小学校", room="2年1組", label="小学2年生・国語", people=ppl(2), act="read", sc=.70, wall="#E8F4E4"),
+    dict(key="e3", place="小学校", room="理科室", label="小学3年生・理科の実験", people=ppl(3), act="exp", sc=.72, wall="#E9EEF0"),
+    dict(key="e4", place="小学校", room="校庭のすみ", label="小学4年生・虫取り", people=ppl(4), act="net", sc=.75, wall=None),
+    dict(key="e5", place="小学校", room="校庭", label="小学5年生・昼休みのおにごっこ", people=ppl(5), act="run", sc=.78, wall=None),
     dict(key="j1", place="中学校", room="1年A組", label="中学1年生・休み時間", people=ppl(7), act="talk", sc=.86, wall="#E4EEF8"),
     dict(key="j2", place="中学校", room="図書室", label="中学2年生", people=ppl(8), act="read", sc=.88, wall="#EFE6D8"),
     dict(key="j3", place="中学校", room="3年A組", label="中学3年生・受験勉強", people=ppl(9), act="study", sc=.90, wall="#E4EEF8"),
@@ -67,7 +68,8 @@ def school_chair(name, parent, local):
     for sx in (-1, 1):
         for sy in (-1, 1): limb(name + f"l{sx}{sy}", (sx * .18, sy * .17, 0), (sx * .18, sy * .17, .45), .014, METAL, e)
     return e
-def place_player(nm, loc, th, sc, act, desk=True, chair=True):
+PANTS = M("g_pants", "#2E3A48", .7); SHOE = M("g_shoe", "#F2F2F2", .5)
+def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=None):
     idx = 100 + len(PEOPLE); P = person(_R, NAME2PID.get(nm)); body = build_player(idx, P)
     root = bpy.data.objects[f"player{idx}"]
     for x in ("side", "spole", "seat", "back", "cpole", "cfoot"):      # 卓の椅子・サイドテーブルはしまう（学校のいすを置く）
@@ -82,12 +84,25 @@ def place_player(nm, loc, th, sc, act, desk=True, chair=True):
             for sy in (-1, 1): limb(f"dl{idx}{sx}{sy}", (sx * .29, -.43 + sy * .19, 0), (sx * .29, -.43 + sy * .19, TOP - .04), .014, METAL, root)
     root.rotation_euler = (0, 0, th); root.scale = (sc, sc, sc)
     root.location = Vector(loc) - Vector((.8 * sc * math.sin(th), -.8 * sc * math.cos(th), 0))      # 体（体の中の y=-.8）が loc に来るように
-    PEOPLE[nm] = dict(root=root, body=body, act=SPECIAL.get(nm, act), idx=idx, sc=sc)
+    if stand:        # 立つ: 体を持ち上げて、ズボンの脚と靴をつける
+        root.location.z += .34 * sc
+        for sx in (-1, 1):
+            limb(f"leg{idx}{sx}", (sx * .09, -.8, .66), (sx * .09, -.8, -.30), .075, PANTS, root)
+            cube(f"shoe{idx}{sx}", (.11, .2, .07), Vector((sx * .09, -.76, -.31)), SHOE, .02, parent=root)
+    PEOPLE[nm] = dict(root=root, body=body, act=SPECIAL.get(nm, act), idx=idx, sc=sc, base=root.location.copy(), th=th, path=path, stand=stand)
     add_props(nm, root, idx)
     return root
+def run_path(c, rx, ry, w, ph):
+    """だ円を走る道すじ（t → 位置・向き）"""
+    def f(t):
+        a = w * t + ph; p = c + Vector((rx * math.cos(a), ry * math.sin(a), 0))
+        v = Vector((-rx * math.sin(a), ry * math.cos(a), 0)) * (1 if w > 0 else -1)
+        return p, math.atan2(-v.x, v.y)
+    return f
 
 MOBS = []        # (根, 頭, 座る/立つ, 位相)
-def mob(loc, th, sc, pose="sit", desk=True):
+MOBRUN = []      # (根, 道すじ, 大きさ)
+def mob(loc, th, sc, pose="sit", desk=True, path=None):
     """全身グレーのモブ（いすに座る／立つ）。顔なし"""
     i = len(MOBS); r = bpy.data.objects.new(f"mob{i}", None); add(r); r.location = loc; r.rotation_euler = (0, 0, th); r.scale = (sc, sc, sc)
     m = MOB if i % 3 else MOBD
@@ -110,6 +125,7 @@ def mob(loc, th, sc, pose="sit", desk=True):
     hd = bpy.data.objects.new(f"mh{i}", None); add(hd); hd.parent = r; hd.location = (0, 0, hz)
     sphere(f"mhs{i}", .14, Vector((0, 0, 0)), m, (1, 1, 1.1), hd)
     MOBS.append((r, hd, pose, rnd.random() * 6.28))
+    if path: MOBRUN.append((r, path, sc))
     return r
 
 def add_props(nm, root, idx):
@@ -135,6 +151,16 @@ def add_props(nm, root, idx):
     if a == "pc":
         on("pcb", (.34, .24, .015), (0, -.42, TOP + .008), METAL)
         on("pcs", (.34, .015, .22), (0, -.32, TOP + .12), M("pcs", "#2A6FB0", .3, .8), (math.radians(-12), 0, 0))
+    if a == "exp":           # ビーカーとフラスコ（色の水）
+        limb(f"beak{idx}", (.1, -.5, TOP), (.1, -.5, TOP + .14), .05, GLASS, root)
+        limb(f"beakw{idx}", (.1, -.5, TOP + .005), (.1, -.5, TOP + .07), .045, M("chem" + str(idx % 3), ["#59C3F0", "#F07CA8", "#8BE07A"][idx % 3], .1, .6), root)
+        sphere(f"flask{idx}", .06, Vector((-.12, -.48, TOP + .06)), GLASS, parent=root); limb(f"flaskn{idx}", (-.12, -.48, TOP + .1), (-.12, -.48, TOP + .2), .018, GLASS, root)
+    if a == "net":           # 虫取りあみ（右手に）
+        hn = PEOPLE[nm]["body"]["R"]["hand"]
+        limb(f"netp{idx}", (0, 0, 0), (0, .05, .9), .012, M("netpole", "#E9C46A", .5), hn)
+        bpy.ops.mesh.primitive_torus_add(major_radius=.16, minor_radius=.012, location=(0, .05, 1.05)); tr = bpy.context.object; tr.name = f"netr{idx}"; tr.data.materials.append(M("netring", "#F4F4F4", .4)); tr.parent = hn
+        sphere(f"netb{idx}", .15, Vector((0, .05, .95)), M("netmesh", "#E8F6EE", .9), (1, 1, 1.1), hn)
+        cube(f"kago{idx}", (.18, .12, .16), Vector((-.25, -.75, .55)), M("kago", "#7FC8A9", .5), .03, parent=root)
     if a == "blocks":
         for j in range(6): on(f"tsumiki{j}", (.08, .08, .08), (-.15 + (j % 3) * .1, -.45, TOP + .04 + (j // 3) * .08), M(f"tk{j % 4}", ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6C5CE7"][j % 4], .5))
 
@@ -168,12 +194,26 @@ def pose_person(nm, t):
         pose_body(B, Vector((.08, -.46, TOP + .04 + .01 * abs(math.sin(t * 12 + ph)))), Vector((-.08, -.46, TOP + .04 + .01 * abs(math.sin(t * 11))))); head.rotation_euler = (math.radians(10), 0, 0)
     elif a in ("blocks", "sand"):
         k = (math.sin(t * 2.2 + ph) + 1) / 2; pose_body(B, R.lerp(Vector((.0, -.45, TOP + .18)), k), None)
+    elif a == "exp":
+        k = (math.sin(t * 1.8 + ph) + 1) / 2; pose_body(B, R.lerp(Vector((.1, -.5, TOP + .12)), k), None); head.rotation_euler = (math.radians(22), 0, 0)
+    elif a == "net":         # あみをふる
+        k = math.sin(t * 2.4 + ph); pose_body(B, Vector((.25 + .12 * k, -.55, 1.2 + .15 * k)), None); head.rotation_euler = (math.radians(-6), 0, math.radians(10 * k))
+    elif a == "run":         # 走る（腕をふる）
+        k = math.sin(t * 9 + ph); pose_body(B, R + Vector((0, .12 * k, .05)), L_ := Vector(B["L"]["rest"]) + Vector((0, -.12 * k, .05))); head.rotation_euler = (math.radians(-2), 0, 0)
     elif a == "baby":        # ベビーベッドで手をばたばた
         pose_body(B, R + Vector((0, 0, .1 * math.sin(t * 5))), None); head.rotation_euler = (math.radians(-10), 0, math.radians(15 * math.sin(t * 1.5)))
     elif a == "transfer":    # 黒板の前であいさつ。少しおじぎ
         k = max(0, math.sin(t * 1.2)); head.rotation_euler = (math.radians(8 + 18 * k), 0, 0); pose_body(B, R, None)
     else: pose_body(B, R, None)
+def move_runners(t):
+    for nm, p in PEOPLE.items():
+        if p["path"]:
+            q, th = p["path"](t); r = p["root"]; sc_ = p["sc"]
+            r.rotation_euler = (0, 0, th); r.location = q - Vector((.8 * sc_ * math.sin(th), -.8 * sc_ * math.cos(th), 0)) + Vector((0, 0, .34 * sc_ + .03 * abs(math.sin(t * 9))))
+    for r, path, sc_ in MOBRUN:
+        q, th = path(t); r.location = q + Vector((0, 0, .03 * abs(math.sin(t * 9 + q.x)))); r.rotation_euler = (0, 0, th)
 def pose_mobs(t):
+    move_runners(t)
     for r, hd, pose, ph in MOBS:
         hd.rotation_euler = (math.radians(6 * math.sin(t * 2 + ph)), 0, math.radians(35 * math.sin(t * .9 + ph)))      # 横を向いておしゃべり
         hd.location.z = (1.18 if pose == "sit" else 1.55) + .015 * abs(math.sin(t * 6 + ph))
@@ -247,7 +287,44 @@ def build_sets():
             for sp in seats[len(who):]: mob(sp, 0 if sp.y < 0 else math.radians(180), sc, "sit", desk=False)
             for j in range(5): mob(o + Vector((-4 + j * 1.8, -3.5 - (j % 2) * .8, 0)), rnd.uniform(0, 6.28), .6, "stand")
             s["targets"] = seats[:len(who)]
-        elif key == "e4":         # 給食: 机を4つずつ向かい合わせて班に
+        elif key == "e3":         # 理科室: 黒い天板の実験台（4人ずつ）。ビーカー・フラスコ・人体模型の代わりの骨格標本は無し
+            wallbox(key, o, 9, 8.5, 3.0, s["wall"], TILEF); blackboard(key, o, 8.5)
+            seats = []
+            for gx, gy in ((-2.2, 1.2), (2.2, 1.2), (-2.2, -1.8), (2.2, -1.8)):
+                cube(f"lt{gx}{gy}", (2.0, 1.1, .08), o + Vector((gx, gy, TOP - .04)), M("labtop", "#22282B", .4), .01)
+                cube(f"ltb{gx}{gy}", (1.8, .9, TOP - .1), o + Vector((gx, gy, (TOP - .1) / 2)), M("labbase", "#D9D2C2", .6), .01)
+                limb(f"tap{gx}{gy}", (o.x + gx, o.y + gy, TOP), (o.x + gx, o.y + gy, TOP + .35), .02, METAL)
+                for dx in (-.5, .5): seats += [(o + Vector((gx + dx, gy - .95, 0)), 0.0), (o + Vector((gx + dx, gy + .95, 0)), math.pi)]
+            chosen = [0, 2][:len(who)]
+            for nm, k in zip(who, chosen): place_player(nm, seats[k][0], seats[k][1], sc, "exp", desk=False)
+            for k, (sp, th) in enumerate(seats):
+                if k not in chosen: mob(sp, th, sc * .95, "sit", desk=False)
+            s["targets"] = [seats[k][0] for k in chosen]
+            cube("shelfj", (2.4, .4, 1.8), o + Vector((-3.0, -3.9, .9)), WOODD, .02)
+            for j in range(8): limb(f"jar{j}", (o.x - 4 + j * .28, o.y - 3.85, 1.0), (o.x - 4 + j * .28, o.y - 3.85, 1.25), .06, GLASS)
+        elif key == "e4":         # 校庭のすみの草むら: 虫取りあみをふる。木・花・ちょうちょ
+            cube("grass_g", (40, 40, .1), o + Vector((0, 0, -.05)), M("grassg", "#7CC36A", .9), 0)
+            for j in range(40):
+                p_ = o + Vector((rnd.uniform(-6, 6), rnd.uniform(-5, 5), 0)); sphere(f"flw{j}", .07, p_ + Vector((0, 0, .25)), M(f"flw{j % 4}", ["#FF7AA2", "#FFE14D", "#FFFFFF", "#B48CFF"][j % 4], .5))
+                limb(f"stm{j}", (p_.x, p_.y, 0), (p_.x, p_.y, .22), .008, M("stem", "#3E8E3E", .7))
+            for j in range(6): tree(f"yt{j}", o + Vector((-7 + j * 2.8, -5.5 - (j % 2), 0)), 1.0)
+            for j in range(4): sphere(f"bush{j}", .8, o + Vector((-5 + j * 3.3, 3.8, .4)), M("bush", "#4E9A4A", .8), (1.4, 1, .7))
+            spots = [o + Vector((x, y, 0)) for x, y in ((-2.1, .6), (-.6, 1.0), (.9, .5), (2.3, .9))]
+            for j, (nm, sp) in enumerate(zip(who, spots)): place_player(nm, sp, math.radians(180 + (-20 + 13 * j)), sc, "net", desk=False, chair=False, stand=True)
+            for j in range(6): mob(o + Vector((-4 + j * 1.6, -1.6 - (j % 2) * .9, 0)), math.radians(rnd.uniform(-40, 40)), .72, "stand")
+            for j in range(3): sphere(f"btf{j}", .05, o + Vector((-1.5 + j * 1.7, 0, 1.4 + .2 * j)), M(f"btf{j}", ["#FFD23F", "#FFFFFF", "#FF9F1C"][j], .4, .4), (2.2, .4, 1))
+            s["targets"] = spots[:len(who)]
+        elif key == "e5":         # 昼休みの校庭: おにごっこ。みんな走る（だ円の道すじ）。うしろに校舎
+            cube("field_s", (50, 50, .1), o + Vector((0, 0, -.05)), M("fields", "#CFAE7E", .95), 0)
+            building("bgschool", o + Vector((0, 14, 0)), 30, 8, 3, "#FFF7E6", "#C0624A")
+            for j in range(3): cube(f"line5{j}", (14, .2, .02), o + Vector((0, -2 + j * 2.5, .02)), M("line5", "#FFFFFF", .6), 0)
+            for j, nm in enumerate(who):
+                place_player(nm, o, 0, sc, "run", desk=False, chair=False, stand=True, path=run_path(o + Vector((0, .5, 0)), 3.4 - .25 * j, 2.2 - .15 * j, .55 * (1 if j % 2 == 0 else -1), j * 1.25))
+            for j in range(8):
+                mob(o, 0, .72, "stand", path=run_path(o + Vector((rnd.uniform(-.8, .8), rnd.uniform(-.5, .5), 0)), rnd.uniform(2, 4.2), rnd.uniform(1.2, 2.6), rnd.choice((-1, 1)) * rnd.uniform(.4, .7), rnd.uniform(0, 6.28)))
+            s["targets"] = [o + Vector((-2.5, 0, 0)), o + Vector((2.5, 0, 0))]
+            s["dyn"] = True
+        elif key == "e4_lunch":   # （使わない）給食: 机を4つずつ向かい合わせて班に
             wallbox(key, o, 8, 8.5, 3.0, s["wall"]); blackboard(key, o, 8.5)
             seats = []
             for gx, gy in ((-2.1, 1.2), (2.1, 1.2), (-2.1, -1.9), (2.1, -1.9)):
@@ -366,8 +443,11 @@ def cam_in(key, u):
     p = a.lerp(b, .5 - .5 * math.cos(math.pi * u)) if len(xs) > 1 else a
     eye = .95 * sc_ + .35
     if key == "yard": return p + Vector((.6, -2.4 - .6 * sc_, 1.7)), p + Vector((0, 0, .8 * sc_)), 32
+    if s.get("dyn"):         # 走る人のまん中を、少し上から追う
+        rs = [PEOPLE[n]["root"].location for n in s["people"]]; m_ = sum(rs, Vector()) / len(rs)
+        return m_ + Vector((0, -6.5, 3.0)), m_ + Vector((0, 0, .9)), 30
+    if key == "e4": return p + Vector((.3, -2.2 - 1.0 * sc_, 1.55)), p + Vector((0, 0, 1.15 * sc_)), 34
     if key == "newborn": return p + Vector((.4, 1.4, 1.1)), p + Vector((0, 0, .45)), 38
-    if key == "e4": return p + Vector((.3, 2.0 + 1.2 * sc_, eye + .6)), p + Vector((0, 0, eye - .1)), 32
     return p + Vector((.35, 1.9 + 1.2 * sc_, eye + .55)), p + Vector((0, 0, eye - .05)), 34      # 前（黒板の側）から、少し見下ろして顔を大きく
 def cam_at(t):
     i = max(j for j in range(len(PLAN)) if T0[j] <= t) if t < T_END else len(PLAN) - 1
