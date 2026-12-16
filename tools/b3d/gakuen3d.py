@@ -268,8 +268,10 @@ def wallbox(key, o, w, d, h, wall, floor=FLOORW):
     for j in range(2):
         ld = bpy.data.lights.new(f"L_{key}{j}", "AREA"); ld.energy = 150; ld.size = 3; ld.color = (1, .97, .92)
         lo = bpy.data.objects.new(f"L_{key}{j}", ld); add(lo); lo.location = o + Vector((0, -d / 4 + j * d / 2, h - .05))
+FRONT = {}       # セット → 前の壁の y（カメラはこれより内がわ）
 def blackboard(key, o, d, h=3.0):
     """前（+Y）の壁に黒板・教卓。生徒は +Y を向く。カメラは黒板の側から生徒の顔を映す"""
+    FRONT[key] = o.y + d / 2
     cube(f"bb_{key}", (3.6, .05, 1.1), o + Vector((0, d / 2 - .09, 1.6)), BOARD, .01)
     cube(f"bbf_{key}", (3.7, .06, .06), o + Vector((0, d / 2 - .1, 1.02)), WOODD, .01)
     for j in range(3): cube(f"ch_{key}{j}", (.5 + .3 * j, .01, .04), o + Vector((-1.2 + j * 1.0, d / 2 - .12, 1.85 - j * .22)), CHALK, 0)
@@ -290,12 +292,12 @@ def fill(set_, seats, who, sc, act, desk=True, th=0.0):
 
 def build_sets():
     for k, s in enumerate(SETS):
-        o = Vector((k * 30.0, 300.0, 0)); SET_ORG[s["key"]] = o; key = s["key"]; who = s["people"]; sc = s["sc"]
+        o = Vector((k * 60.0, 300.0, 0)); SET_ORG[s["key"]] = o; key = s["key"]; who = s["people"]; sc = s["sc"]
         if key == "newborn":      # 新生児室: ベビーベッドが2列。グレーの赤ちゃん。看護師
             wallbox(key, o, 7, 6, 2.8, s["wall"], TILEF)
             pos = [o + Vector((x, y, 0)) for y in (.8, -.9) for x in (-2.2, -.7, .8, 2.3)]
             for j, p in enumerate(pos):
-                cube(f"bas{j}", (.9, .55, .3), p + Vector((0, 0, .75)), M("bas", "#FFFFFF", .4), .05)
+                cube(f"bas{j}", (.9, .55, .14), p + Vector((0, 0, .7)), M("bas", "#FFFFFF", .4), .05)
                 cube(f"basin{j}", (.8, .45, .05), p + Vector((0, 0, .92)), M("blanket" + str(j % 3), ["#FBD3DF", "#CFE7F7", "#FFF0B8"][j % 3], .8), .02)
                 for sx in (-1, 1): flimb(f"basl{j}{sx}", (p.x + sx * .38, p.y, 0), (p.x + sx * .38, p.y, .6), .02, METAL)
                 if j != 1: fsphere(f"mbaby{j}", .1, p + Vector((-.22, 0, 1.0)), MOB)
@@ -341,7 +343,7 @@ def build_sets():
             cube("shelfj", (2.4, .4, 1.8), o + Vector((-3.0, -3.9, .9)), WOODD, .02)
             for j in range(8): flimb(f"jar{j}", (o.x - 4 + j * .28, o.y - 3.85, 1.0), (o.x - 4 + j * .28, o.y - 3.85, 1.25), .06, GLASS)
         elif key == "e4":         # 校庭のすみの草むら: 虫取りあみをふる。木・花・ちょうちょ
-            cube("grass_g", (40, 40, .1), o + Vector((0, 0, -.05)), M("grassg", "#7CC36A", .9), 0)
+            cube("grass_g", (56, 56, .1), o + Vector((0, 0, -.05)), M("grassg", "#7CC36A", .9), 0)
             for j in range(40):
                 p_ = o + Vector((rnd.uniform(-6, 6), rnd.uniform(-5, 5), 0)); fsphere(f"flw{j}", .07, p_ + Vector((0, 0, .25)), M(f"flw{j % 4}", ["#FF7AA2", "#FFE14D", "#FFFFFF", "#B48CFF"][j % 4], .5))
                 flimb(f"stm{j}", (p_.x, p_.y, 0), (p_.x, p_.y, .22), .008, M("stem", "#3E8E3E", .7))
@@ -353,7 +355,7 @@ def build_sets():
             for j in range(3): fsphere(f"btf{j}", .05, o + Vector((-1.5 + j * 1.7, 0, 1.4 + .2 * j)), M(f"btf{j}", ["#FFD23F", "#FFFFFF", "#FF9F1C"][j], .4, .4), (2.2, .4, 1))
             s["targets"] = spots[:len(who)]
         elif s["act"] == "run":   # 昼休みの校庭: おにごっこ。みんな走る（だ円の道すじ）。うしろに校舎
-            cube("field_s", (50, 50, .1), o + Vector((0, 0, -.05)), M("fields", "#CFAE7E", .95), 0)
+            cube("field_s", (56, 56, .1), o + Vector((0, 0, -.05)), M("fields", "#CFAE7E", .95), 0)
             building("bgschool", o + Vector((0, 14, 0)), 30, 8, 3, "#FFF7E6", "#C0624A")
             for j in range(3): cube(f"line5{j}", (14, .2, .02), o + Vector((0, -2 + j * 2.5, .02)), M("line5", "#FFFFFF", .6), 0)
             for j, nm in enumerate(who):
@@ -385,6 +387,7 @@ def build_sets():
             fill(s, [o + Vector((x, y, 0)) for y in (1.2, -.6) for x in (-2.4, -1.2, 0, 1.2, 2.4)], who, sc, "read")
         elif key == "u":          # 大講義室: 段になった長い机
             wallbox(key, o, 12, 11, 5.0, s["wall"], TILEF)
+            FRONT[key] = o.y + 5.5
             cube("scr", (4.5, .05, 2.2), o + Vector((0, 5.4, 2.6)), M("screen", "#EAF2F8", .4, .6), .01)
             cube(f"fw_{key}", (12, .12, 5), o + Vector((0, 5.5, 2.5)), M(f"wall_{key}f", "#F4EFE6", .85), 0)
             seats = []
@@ -396,6 +399,7 @@ def build_sets():
             mob(o + Vector((-2.5, 4.8, 0)), math.radians(180), 1.0, "stand")
         elif key == "g":          # 研究室: ホワイトボード・本棚・パソコン
             wallbox(key, o, 8, 7, 3.0, s["wall"], TILEF)
+            FRONT[key] = o.y + 3.5
             cube("wb", (3, .05, 1.2), o + Vector((-.8, 3.4, 1.6)), M("wb", "#FBFBFB", .3), .01); cube(f"fw_{key}", (8, .12, 3), o + Vector((0, 3.5, 1.5)), M("wall_gf", "#E6EEF0", .85), 0)
             for j in range(4): cube(f"eq{j}", (.6 + .25 * j, .01, .04), o + Vector((-1.6 + j * .45, 3.36, 1.9 - j * .2)), M("ink", "#2B4FA8", .5), 0)
             cube("bsg", (1.6, .4, 2.0), o + Vector((2.8, -3.2, 1.0)), WOODD, .02)
@@ -405,7 +409,7 @@ def build_sets():
             fill(s, grid_seats(o, 5, 5), [n for n in who if n not in SECRET], sc, s["act"])
             if key == "h1" and SECRET:      # 転校生は黒板の前に（いすに座って紹介を待つ）
                 sp = o + Vector((1.4, 3.1, 0)); place_player(SECRET[0], sp, math.radians(180), sc, "transfer", desk=False)
-                s["targets"].append(sp); mob(o + Vector((-.6, 3.3, 0)), math.radians(180), 1.0, "stand")
+                s["secret"] = sp; mob(o + Vector((-.6, 3.3, 0)), math.radians(180), 1.0, "stand")
             if key in ("h2", "e2", "e5", "j3"): mob(o + Vector((-1.8, 3.4, 0)), math.radians(180), 1.0, "stand")      # 先生
 
 # ---------------- 町（外観）: 産院・保育園・小中学校・高校・大学 ----------------
@@ -476,16 +480,22 @@ def cam_ext(place, u):
     c, h = TOWN[place]; d = 40 - 14 * u + h * .6
     return c + Vector((-10 + 14 * u, -d, 5 + h * .5 - 2 * u)), c + Vector((0, 0, h * .45)), 30
 def cam_in(key, u):
-    s = SET[key]; T = s["targets"]; sc_ = s["sc"]
-    xs = sorted(T, key=lambda v: v.x); a, b = xs[0], xs[-1]
-    p = a.lerp(b, .5 - .5 * math.cos(math.pi * u)) if len(xs) > 1 else a
+    s = SET[key]; T = sorted(s["targets"], key=lambda v: v.x); sc_ = s["sc"]
+    if s.get("secret") is not None and u > .6:      # 転校生: 教室のまん中から前を向いて、黒板の前の転校生を映す
+        q = s["secret"]; return q + Vector((.25, -2.3, 1.55)), q + Vector((0, 0, .95)), 34
+    if s.get("secret") is not None: u = u / .6
+    if len(T) > 1:          # 人から人へ（1人ずつ少し止まる）
+        f = u * (len(T) - 1); i = min(int(f), len(T) - 2); k = f - i; k = k * k * (3 - 2 * k)
+        p = T[i].lerp(T[i + 1], k)
+    else: p = T[0]
     eye = .95 * sc_ + .35
     if s.get("dyn"):         # 走る人のまん中を、少し上から追う
         rs = [PEOPLE[n]["root"].location for n in s["people"]]; m_ = sum(rs, Vector()) / len(rs)
-        return m_ + Vector((0, -6.5, 3.0)), m_ + Vector((0, 0, .9)), 30
+        return m_ + Vector((0, -4.2, 2.1)), m_ + Vector((0, 0, .9)), 32
+    if key == "newborn": return p + Vector((.25, .9, 1.55)), p + Vector((0, 0, .5)), 38
     if key == "e4": return p + Vector((.3, -2.2 - 1.0 * sc_, 1.55)), p + Vector((0, 0, 1.15 * sc_)), 34
-    if key == "newborn": return p + Vector((.4, 1.4, 1.1)), p + Vector((0, 0, .45)), 38
-    return p + Vector((.35, 1.9 + 1.2 * sc_, eye + .55)), p + Vector((0, 0, eye - .05)), 34      # 前（黒板の側）から、少し見下ろして顔を大きく
+    dy = min(1.9 + 1.2 * sc_, FRONT.get(key, 1e9) - .35 - p.y)      # 前の壁の内がわ
+    return p + Vector((.35, dy, eye + .55 + max(0, 1.9 + 1.2 * sc_ - dy) * .35)), p + Vector((0, 0, eye - .05)), 34 if dy > 1.6 else 28
 def cam_at(t):
     i = max(j for j in range(len(PLAN)) if T0[j] <= t) if t < T_END else len(PLAN) - 1
     k, key = PLAN[i]; u = min(1, (t - T0[i]) / DUR[i])
