@@ -74,17 +74,18 @@ def build_room(fi, k, r):
     cube(f"rw_{fi}_{k}", (.12, RD, RH), o + Vector((RW / 2, 0, RH / 2)), wm, 0)                  # 右の壁
     cube(f"cl_{fi}_{k}", (RW, RD, .1), o + Vector((0, 0, RH + .05)), WHITE, 0)                   # 天井
     # 天井の明かり（部屋ごと）
-    ld = bpy.data.lights.new(f"L_{fi}_{k}", "AREA"); ld.energy = 260; ld.size = 3.2; ld.color = (1, .97, .9)
+    ld = bpy.data.lights.new(f"L_{fi}_{k}", "AREA"); ld.energy = 140; ld.size = 3.2; ld.color = (1, .97, .9)
     lo = bpy.data.objects.new(f"L_{fi}_{k}", ld); add(lo); lo.location = o + Vector((0, -.2, RH - .05))
     # 窓（右の壁に明るい窓）
     for j in range(2):
         cube(f"win_{fi}_{k}_{j}", (.04, 1.2, 1.2), o + Vector((RW / 2 - .07, -1.0 + j * 1.6, 1.7)), GLASS, 0)
     if kind == "class":      # 黒板・時計・後ろの掲示
-        cube(f"bb_{fi}_{k}", (3.2, .05, 1.1), o + Vector((0, RD / 2 - .09, 1.65)), BOARD, .01)
-        cube(f"bbf_{fi}_{k}", (3.3, .06, .06), o + Vector((0, RD / 2 - .1, 1.07)), WOODD, .01)
-        for j in range(3): cube(f"chalk_{fi}_{k}_{j}", (.5 + .3 * j, .01, .04), o + Vector((-1.0 + j * .9, RD / 2 - .12, 1.9 - j * .22)), CHALK, 0)
-        bpy.ops.mesh.primitive_cylinder_add(radius=.18, depth=.04, location=o + Vector((1.9, RD / 2 - .08, 2.55)), rotation=(math.pi / 2, 0, 0)); c = bpy.context.object; c.data.materials.append(WHITE)
-        cube(f"kyo_{fi}_{k}", (1.2, .5, .9), o + Vector((-1.9, RD / 2 - .55, .45)), WOOD, .02)            # 教卓
+        cube(f"bb_{fi}_{k}", (.05, 3.0, 1.1), o + Vector((-RW / 2 + .09, .3, 1.65)), BOARD, .01)          # 黒板は左の壁
+        cube(f"bbf_{fi}_{k}", (.06, 3.1, .06), o + Vector((-RW / 2 + .1, .3, 1.07)), WOODD, .01)
+        for j in range(3): cube(f"chalk_{fi}_{k}_{j}", (.01, .5 + .3 * j, .04), o + Vector((-RW / 2 + .12, -.5 + j * .7, 1.9 - j * .22)), CHALK, 0)
+        bpy.ops.mesh.primitive_cylinder_add(radius=.18, depth=.04, location=o + Vector((0, RD / 2 - .08, 2.55)), rotation=(math.pi / 2, 0, 0)); c = bpy.context.object; c.data.materials.append(WHITE)
+        cube(f"kyo_{fi}_{k}", (.5, 1.2, .9), o + Vector((-RW / 2 + .6, -1.2, .45)), WOOD, .02)            # 教卓
+        for j in range(5): cube(f"keiji_{fi}_{k}_{j}", (.5, .02, .4), o + Vector((-1.6 + j * .8, RD / 2 - .08, 2.15)), M(f"kj{j % 3}", ["#FFD7A8", "#BFE1F6", "#D8F0C8"][j % 3], .7), 0)   # 後ろの掲示
     elif kind == "nursery":  # 乳児室: ゆりかご・ぬいぐるみの玉・カラフルなマット
         for j, cc in enumerate(["#FF9DB5", "#9FD8F2", "#FFE07A", "#A8E6A1"]):
             cube(f"mat_{fi}_{k}_{j}", (1.4, 1.4, .03), o + Vector((-2.1 + j * 1.4, .2, .015)), M(f"mt{j}", cc, .8), 0)
@@ -93,10 +94,10 @@ def build_room(fi, k, r):
         cube(f"shelf_{fi}_{k}", (2.4, .4, 1.0), o + Vector((0, RD / 2 - .3, .5)), WOOD, .02)
         for j in range(8): cube(f"pb_{fi}_{k}_{j}", (.22, .3, .34), o + Vector((-1.0 + j * .28, RD / 2 - .32, 1.17)), M(f"pb{j % 4}", ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6C5CE7"][j % 4], .6), .01)
     elif kind == "hall":     # 大講義室: 大きなスクリーン
-        cube(f"scr_{fi}_{k}", (3.6, .05, 1.8), o + Vector((0, RD / 2 - .09, 1.85)), M("screen", "#EAF2F8", .4, .6), .01)
+        cube(f"scr_{fi}_{k}", (.05, 3.4, 1.8), o + Vector((-RW / 2 + .09, .2, 1.85)), M("screen", "#EAF2F8", .4, .6), .01)
     elif kind == "lab":      # 研究室: ホワイトボード・本棚
-        cube(f"wb_{fi}_{k}", (2.6, .05, 1.2), o + Vector((-.8, RD / 2 - .09, 1.65)), M("wb", "#FBFBFB", .3), .01)
-        for j in range(4): cube(f"eq_{fi}_{k}_{j}", (.5 + .25 * j, .01, .04), o + Vector((-1.4 + j * .4, RD / 2 - .12, 1.95 - j * .2)), M("ink", "#2B4FA8", .5), 0)
+        cube(f"wb_{fi}_{k}", (.05, 2.6, 1.2), o + Vector((-RW / 2 + .09, -.2, 1.65)), M("wb", "#FBFBFB", .3), .01)
+        for j in range(4): cube(f"eq_{fi}_{k}_{j}", (.01, .5 + .25 * j, .04), o + Vector((-RW / 2 + .12, -.8 + j * .4, 1.95 - j * .2)), M("ink", "#2B4FA8", .5), 0)
         cube(f"bs_{fi}_{k}", (1.4, .4, 2.0), o + Vector((2.0, RD / 2 - .3, 1.0)), WOODD, .02)
         for j in range(12): cube(f"bk_{fi}_{k}_{j}", (.08, .28, .3), o + Vector((1.45 + (j % 6) * .2, RD / 2 - .32, .55 + (j // 6) * .7)), M(f"bk{j % 3}", ["#B23A48", "#2E5E8C", "#3D7A4C"][j % 3], .6), .005)
 
@@ -113,6 +114,7 @@ def build_outside():
 
 # ---------------- 人と机 ----------------
 PEOPLE = {}      # 名前 → dict(root, body, room, act, seat)
+FACE = {"class": 118, "hall": 118, "lab": 150, "nursery": 165, "kinder": 160}      # 体の向き（度）。0＝奥、180＝カメラ
 def seat_people(fi, k, r):
     o = room_origin(fi, k); fl, name, lab, ppl, act, sc, wall, kind = r
     n = len(ppl); cols = min(n, 4 if kind != "hall" else 4); rows = (n + cols - 1) // cols
@@ -134,8 +136,9 @@ def seat_people(fi, k, r):
         for sx in (-1, 1):
             for sy in (-1, 1): limb(f"dl{idx}{sx}{sy}", (sx * .33, -.43 + sy * .19, 0), (sx * .33, -.43 + sy * .19, TOP - .04), .018, METAL, root)
         # 人の向き: 黒板（+Y）を向く。体は seat の y0=-.8 にあるので、根を「座る所 − 回した体の位置」に置く
-        root.rotation_euler = (0, 0, 0); root.scale = (sc, sc, sc)
-        root.location = o + Vector((cx, cy + .8 * sc, 0))
+        th = math.radians(FACE.get(kind, 120))      # 左（黒板）を向き、少しカメラ側へ。顔が見える
+        root.rotation_euler = (0, 0, th); root.scale = (sc, sc, sc)
+        root.location = o + Vector((cx - .8 * sc * math.sin(th), cy + .8 * sc * math.cos(th), 0))
         PEOPLE[nm] = dict(root=root, body=body, room=(fi, k), act=SPECIAL.get(nm, act), idx=idx, sc=sc, desk=Vector((cx, cy + .8 * sc - .43 * sc, TOP * sc)) + o)
         add_props(nm, root, idx)
 
@@ -212,7 +215,7 @@ def pose_person(nm, t):
 for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_, do_unlink=True)      # scene.py の会場は使わない
 w = bpy.data.worlds.new("gw"); sc.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#BFE3F5"); w.node_tree.nodes["Background"].inputs[1].default_value = .9
-sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 2.2; so = bpy.data.objects.new("sun", sun); add(so); so.rotation_euler = (math.radians(55), 0, math.radians(30))
+sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 1.4; so = bpy.data.objects.new("sun", sun); add(so); so.rotation_euler = (math.radians(55), 0, math.radians(30))
 cnt = {}
 for r in ROOMS:
     fi = r[0]; k = cnt.get(fi, 0); cnt[fi] = k + 1
@@ -221,16 +224,24 @@ X0, WALLW, TOPZ = build_outside()
 print("PEOPLE", len(PEOPLE), flush=True)
 
 # ---------------- カメラの道すじ ----------------
-SHOT = 4.2       # 1部屋の秒数
 order = []; cnt = {}
 for r in ROOMS:
     fi = r[0]; k = cnt.get(fi, 0); cnt[fi] = k + 1; order.append((fi, k, r))
-INTRO, OUTRO = 3.0, 4.0
-T_END = INTRO + SHOT * len(order) + OUTRO
+# 秒数は声（gakuen_voice.py の voice.json）の長さで決める。句のあいだ .08 秒・前後に少し余白
+VOICE = arg("--voice", "")
+VL = [sum(d for _, d in L) + .08 * (len(L) - 1) for L in json.load(open(VOICE, encoding="utf-8"))] if VOICE else [5.0] + [3.6] * len(order) + [4.0]
+LEAD = .35       # 部屋に着いてから声が始まるまで
+INTRO = VL[0] + .6
+SHOTS = [max(3.0, v + LEAD + .7) for v in VL[1:1 + len(order)]]
+OUTRO = VL[-1] + 1.4
+T0 = [INTRO]
+for d in SHOTS: T0.append(T0[-1] + d)
+T_END = T0[-1] + OUTRO
 def room_cam(fi, k, u):
     o = room_origin(fi, k)
-    loc = o + Vector((-.5 + 1.0 * u, -RD / 2 - 4.2, 2.0)); look = o + Vector((.15 * (u - .5), .3, 1.05))
-    return loc, look, 24
+    x = -1.5 + 3.0 * u
+    loc = o + Vector((x + .4, -RD / 2 - .55, 1.45)); look = o + Vector((x, .2, 1.0))
+    return loc, look, 30
 def outside_cam(u, rev=False):
     c = Vector((X0, 0, len(FLOORS) * FL / 2))
     a = math.radians(-90 + (25 if rev else -25) * (1 - u))
@@ -242,21 +253,22 @@ def cam_at(t):
         a = room_cam(*order[0][:2], 0)
         k = max(0, (u - .6) / .4); k = k * k * (3 - 2 * k)
         return loc.lerp(a[0], k), look.lerp(a[1], k), lens + (a[2] - lens) * k
-    t2 = t - INTRO; i = int(t2 // SHOT)
+    i = max(j for j in range(len(T0)) if T0[j] <= t)
     if i >= len(order):        # 最後: 外へ引いて、屋上の看板まで
-        u = min(1, (t2 - SHOT * len(order)) / OUTRO); a = room_cam(*order[-1][:2], 1)
+        u = min(1, (t - T0[-1]) / OUTRO); a = room_cam(*order[-1][:2], 1)
         c = Vector((X0, 0, len(FLOORS) * FL * .55)); b = (c + Vector((0, -30, 6)), c + Vector((0, 0, 2)), 26)
         k = u * u * (3 - 2 * u)
         return a[0].lerp(b[0], k), a[1].lerp(b[1], k), a[2] + (b[2] - a[2]) * k
-    u = (t2 - i * SHOT) / SHOT
+    u = (t - T0[i]) / SHOTS[i]
     fi, k, r = order[i]
-    if u > .82 and i + 1 < len(order):      # 次の部屋へ（となりへ流れる／上の階へ上がる）
-        nf, nk, _ = order[i + 1]; v = (u - .82) / .18; v = v * v * (3 - 2 * v)
+    TR = .55 / SHOTS[i]      # 次の部屋へ移る時間（0.55秒）
+    if u > 1 - TR and i + 1 < len(order):      # 次の部屋へ（となりへ流れる／上の階へ上がる）
+        nf, nk, _ = order[i + 1]; v = (u - (1 - TR)) / TR; v = v * v * (3 - 2 * v)
         a = room_cam(fi, k, 1); b = room_cam(nf, nk, 0)
         mid = (a[0] + b[0]) / 2 + Vector((0, -1.5, 0))
         loc = (1 - v) ** 2 * a[0] + 2 * (1 - v) * v * mid + v * v * b[0]
-        return loc, a[1].lerp(b[1], v), 24
-    return room_cam(fi, k, u / .82)
+        return loc, a[1].lerp(b[1], v), 30
+    return room_cam(fi, k, u / (1 - TR))
 
 cam_data = bpy.data.cameras.new("gcam"); cam_data.sensor_fit = "HORIZONTAL"; cam_data.sensor_width = 36; cam_data.clip_end = 500
 cam = bpy.data.objects.new("gcam", cam_data); add(cam); sc.camera = cam
@@ -265,13 +277,13 @@ def pose(t):
     loc, look, lens = cam_at(t)
     cam.location = loc; cam.rotation_euler = (look - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens
 
-tl = dict(fps=FPS, end=T_END, intro=INTRO, shot=SHOT, outro=OUTRO,
-          rooms=[dict(t=[INTRO + i * SHOT, INTRO + (i + 1) * SHOT], floor=fi, name=r[1], label=r[2], people=r[3], act=r[4]) for i, (fi, k, r) in enumerate(order)],
+tl = dict(fps=FPS, end=T_END, intro=INTRO, outro=OUTRO, lead=LEAD, outro_t=T0[-1],
+          rooms=[dict(t=[T0[i], T0[i + 1]], floor=fi, name=r[1], label=r[2], people=r[3], act=r[4]) for i, (fi, k, r) in enumerate(order)],
           young=YOUNG, day=str(DAY))
 json.dump(tl, open(os.path.join(OUT, "gk_timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 NF = int(math.ceil(T_END * FPS))
 r_ = sc.render; r_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
-r_.resolution_x, r_.resolution_y = SIZE; r_.image_settings.file_format = "PNG"; sc.view_settings.view_transform = "Standard"
+r_.resolution_x, r_.resolution_y = SIZE; r_.image_settings.file_format = "PNG"; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
 if "--norender" in sys.argv: print("NF", NF, "END", T_END); sys.exit(0)
 only = arg("--frames", "")
 todo = range(NF)
