@@ -347,7 +347,7 @@ def draft():
             xs = sorted([d for d in ds if d["team"] == t], key=lambda d: (d["overall"] or 0, d["round"] or 0))
             subs.append((f'{MT.logo(MT.INFO[t][0], t)}<b class="tn">{SHORT[t]}</b>',
                          [tile(d["name"], f'{d["round"]}<small>巡目</small>' if d["has_round"] else f'{d["overall"]}<small>番目</small>',
-                               (f'{d["overall"]}番目' if d["overall"] else "") if d["has_round"] else ("新チームの指名" if d["expansion"] else ""), team=t,
+                               "", team=t,
                                tag='<span class="now">現</span>' if NOWTEAM.get(d["name"]) == t else "") for d in xs]))
         groups.append((YEARCOL[k % len(YEARCOL)], f'<b>{y}</b><small class="l">年のドラフト</small><small class="s">年</small><i>{len(ds)}人</i>', subs))
     n = len(DRAFT); now = sum(1 for d in DRAFT if NOWTEAM.get(d["name"]) == d["team"])
