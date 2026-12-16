@@ -104,26 +104,28 @@ def proage():
         b = by(p["name"])
         if p["pro_year"] and b: items.append((p["pro_year"] - b, p))
     G = [("10代", 0, 19, "#4261AA"), ("20〜24歳", 20, 24, "#177083"), ("25〜29歳", 25, 29, "#16804A"), ("30代", 30, 39, "#E75620"), ("40代", 40, 49, "#C92F42")]
-    body = ""
+    cardsG = []
     for lab, a, b_, c in G:
         g = sorted([x for x in items if a <= x[0] <= b_], key=lambda x: x[0])
         cards = "".join(f'<div class="pc tile">{face(p["name"], "bu bu3 f")}<b class="num">{age}<small>歳</small></b>{npill(p["name"])}<em>{p["pro_year"]}年</em></div>' for age, p in g)
-        body += f'<div class="grp cy" style="--c:{c}"><div class="hd"><span>{lab}</span><span class="cnt"><b class="num">{len(g)}</b>人</span></div><span class="wmt">{lab[:2]}</span><div class="pcs">{cards}</div></div>'
+        cardsG.append(f'<div class="grp cy" style="--c:{c}"><div class="hd"><span>{lab}</span><span class="cnt"><b class="num">{len(g)}</b>人</span></div><span class="wmt">{lab[:2]}</span><div class="pcs">{cards}</div></div>')
     late = sorted(items, key=lambda x: -x[0])[:3]
     hl = "".join(f'<div class="lt">{face(p["name"], "bu bu3 f")}<div><b class="num">{age}<small>歳</small></b>{npill(p["name"])}<p>{NOTE_LATE.get(p["name"], "")}</p></div></div>' for age, p in late)
     css = """
-.late { margin-top: 8px; border: 3px solid #C92F42; border-radius: 12px; background: repeating-linear-gradient(135deg, #FDE7EA 0 8px, #FFF5F6 8px 16px); padding: 6px 8px 8px; }
-.late h2 { font-size: 15px; font-weight: 900; color: #C92F42; margin: 0 2px 5px; } .lts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.lt { display: flex; gap: 7px; align-items: center; background: #fff; border-radius: 9px; padding: 6px; } .lt .f { width: 58px; height: 58px; --c: #C92F42; flex: none; }
-.lt b { display: block; font-size: 26px; line-height: 1; color: #C92F42; } .lt b small { font-size: 13px; } .lt .pill { display: inline-block; margin-top: 3px; } .lt p { font-size: 9.5px; font-weight: 700; color: #5C6B68; margin-top: 3px; line-height: 1.35; }
-.grp { margin-top: 7px; } .grp .hd { font-size: 15px; justify-content: space-between; } .cnt { font-size: 12px; } .cnt b { font-size: 17px; }
+.flow { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; } .flow > * { flex: 1 1 auto; }
+.late { border: 3px solid #C92F42; border-radius: 12px; background: repeating-linear-gradient(135deg, #FDE7EA 0 8px, #FFF5F6 8px 16px); padding: 6px 8px 8px; max-width: 420px; }
+.late h2 { font-size: 15px; font-weight: 900; color: #C92F42; margin: 0 2px 5px; } .lts { display: flex; flex-direction: column; gap: 5px; }
+.lt { display: flex; gap: 7px; align-items: center; background: #fff; border-radius: 9px; padding: 5px 6px; } .lt .f { width: 50px; height: 50px; --c: #C92F42; flex: none; }
+.lt > div { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; } .lt b { font-size: 26px; line-height: 1; color: #C92F42; } .lt b small { font-size: 13px; }
+.lt .pill { justify-self: start; } .lt p { grid-column: 1 / -1; font-size: 10px; font-weight: 700; color: #5C6B68; margin-top: 3px; line-height: 1.35; }
+.grp .hd { font-size: 15px; justify-content: space-between; } .cnt { font-size: 12px; } .cnt b { font-size: 17px; }
 .grp .wmt { font-size: 90px; bottom: -16px; }
-.pcs { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 6px; }
-.pc { display: flex; flex-direction: column; align-items: center; padding: 5px 3px 4px; } .pc .f { width: 46px; height: 46px; --c: var(--c); }
+.pcs { position: relative; display: flex; flex-wrap: wrap; gap: 5px; padding: 6px; }
+.pc { flex: 1 1 76px; display: flex; flex-direction: column; align-items: center; padding: 5px 3px 4px; } .pc .f { width: 46px; height: 46px; --c: var(--c); }
 .pc b { font-size: 19px; line-height: 1.05; margin-top: 3px; color: var(--c); } .pc b small { font-size: 10px; } .pc .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 2px; max-width: 100%; overflow: hidden; }
 .pc em { font-style: normal; font-size: 9px; font-weight: 800; color: #6B7A77; margin-top: 2px; }
 """
-    body = f'<div class="late"><h2>遅咲きトップ3</h2><div class="lts">{hl}</div></div>' + body
+    body = f'<div class="flow">{cardsG[0]}<div class="late"><h2>遅咲きトップ3</h2><div class="lts">{hl}</div></div>{"".join(cardsG[1:])}</div>'
     return page("何歳でプロになった？ Mリーガー39人", "いちばん若いのは18歳。40代でプロになって、Mリーガーになった人も", body, css,
                 "年齢は「プロになった年 − 生まれた年」で数えた（誕生日の前後で1歳ずれることがある）。プロになった年・生年月日は Wikipedia の各選手の記事（2026-12-16 に確認）。黒沢咲は生年月日を公表していない・仲林圭はプロになった年が確かめられないので入れていない。")
 NOTE_LATE = {"鈴木大介": "将棋のプロ棋士と二刀流。2023年に麻雀のプロに", "萩原聖人": "俳優。2018年に連盟に入り、その年にドラフト1位", "渡辺太": "2023年にプロ、その年にドラフトで指名"}
@@ -146,17 +148,24 @@ def hometown():
     for k in order:
         c = "#E75620" if len(G[k]) >= 3 else "#177083"
         ppl = "".join(f'<div class="pp">{face(n, "bu bu3 f")}{npill(n)}</div>' for n in G[k])
-        cards += f'<div class="pf cy" style="--c:{c}"><div class="hd"><span>{k}</span><span class="cnt"><b class="num">{len(G[k])}</b>人</span></div><div class="pps">{ppl}</div></div>'
+        cards += f'<div class="pf cy{" w2" if len(G[k]) >= 4 else ""}" style="--c:{c}"><div class="hd"><span>{k}</span><span class="cnt"><b class="num">{len(G[k])}</b>人</span></div><div class="pps">{ppl}</div></div>'
     css = """
-.wrap { display: grid; grid-template-columns: 330px 1fr; gap: 8px; margin-top: 8px; align-items: start; }
+.wrap { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-flow: row dense; gap: 6px; margin-top: 8px; align-items: stretch; }
+.mapbox { grid-column: span 2; grid-row: span 3; } .pf.w2 { grid-column: span 2; }
+.rgs { grid-column: span 3; } .rgw { position: relative; display: flex; gap: 6px; padding: 8px; } .rg { flex: 1; background: #fff; border-radius: 9px; text-align: center; padding: 6px 2px; }
+.rg b { display: block; font-size: 11px; font-weight: 900; color: #4261AA; } .rg .num { font-size: 26px; color: #1F2A28; } .rg em { font-style: normal; font-size: 11px; font-weight: 800; }
 .mapbox { background: #fff; border: 3px solid #177083; border-radius: 12px; padding: 4px; position: sticky; } .map { width: 100%; display: block; }
 .mapbox p { font-size: 11px; font-weight: 800; color: #33403D; padding: 4px 6px 2px; line-height: 1.45; } .mapbox p b { color: #E75620; }
-.pfs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pfs { display: contents; }
 .pf .hd { font-size: 13px; justify-content: space-between; } .cnt { font-size: 11px; } .cnt b { font-size: 15px; }
 .pps { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; }
-.pp { display: flex; flex-direction: column; align-items: center; width: 62px; } .pp .f { width: 40px; height: 40px; --c: var(--c); } .pp .pill { font-size: 9px; padding: 0 4px 1px; margin-top: 2px; max-width: 64px; overflow: hidden; }
+.pp { display: flex; flex-direction: column; align-items: center; flex: 1 1 60px; max-width: 84px; } .pp .f { width: 44px; height: 44px; --c: var(--c); } .pp .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 2px; max-width: 80px; overflow: hidden; }
 """
     top = order[0]
+    REG = {"北海道・東北": ["北海道", "秋田県", "宮城県"], "関東": ["茨城県", "埼玉県", "千葉県", "東京都", "神奈川県"], "中部": ["新潟県", "富山県", "長野県", "愛知県", "福井県"],
+           "近畿": ["滋賀県", "大阪府", "兵庫県"], "九州": ["長崎県"]}
+    reg = "".join(f'<div class="rg"><b>{r}</b><span class="num">{sum(len(G[k]) for k in ks if k in G)}</span><em>人</em></div>' for r, ks in REG.items())
+    cards += f'<div class="pf cy rgs" style="--c:#4261AA"><div class="hd"><span>地方べつ</span><span class="cnt">中国・四国は0人</span></div><div class="rgw">{reg}</div></div>'
     body = (f'<div class="wrap"><div class="mapbox">{svg}<p>いちばん多いのは<b>{top}の{len(G[top])}人</b>。'
             f'40人の出身地は{len(G)}の都道府県に。</p></div><div class="pfs">{cards}</div></div>')
     return page("Mリーガー40人の出身地マップ", "あなたの地元のMリーガーは？ 2026-27シーズンの40人", body, css,
@@ -216,20 +225,20 @@ def onaidoshi():
     cards = ""
     for y in sorted(G):
         ns = sorted(G[y], key=lambda n: MT.BIRTH[n]); big = len(ns) >= 3
-        ppl = "".join(f'<div class="pp">{face(n, "bu bu3 f")}{npill(n)}</div>' for n in ns)
-        cards += (f'<div class="yc cy{" big" if big else ""}" style="--c:{"#E75620" if big else "#177083"}"><div class="hd"><span class="num">{y}</span><span>年生まれ</span>'
+        ppl = "".join(f'<div class="pp">{face(n, "bu bu3 f")}{npill(n)}<em>{int(MT.BIRTH[n][5:7])}/{int(MT.BIRTH[n][8:10])}</em></div>' for n in ns)
+        cards += (f'<div class="yc cy{" big" if big else ""}" style="--c:{"#E75620" if big else "#177083"};flex:{len(ns)} 1 {max(150, min(len(ns), 6) * 82 + 14)}px"><div class="hd"><span class="num">{y}</span><span>年生まれ</span>'
                   f'<span class="cnt"><b class="num">{len(ns)}</b>人</span></div><span class="wmt">{str(y)[2:]}</span><div class="pps">{ppl}</div></div>')
     css = """
-.ys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-.yc .hd { font-size: 12px; gap: 3px; } .yc .hd .num { font-size: 17px; } .yc .cnt { margin-left: auto; font-size: 11px; } .yc .cnt b { font-size: 15px; }
-.yc.big { grid-column: span 2; }
+.ys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .ys > * { flex: 1 1 auto; }
+.pp em { font-style: normal; font: 900 11px Montserrat; color: var(--c); margin-top: 1px; }
+.yc .hd { font-size: 12px; gap: 3px; white-space: nowrap; } .yc .hd .num { font-size: 17px; } .yc .cnt { margin-left: auto; font-size: 11px; } .yc .cnt b { font-size: 15px; }
 .yc .wmt { font-size: 80px; bottom: -14px; }
 .pps { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; }
-.pp { display: flex; flex-direction: column; align-items: center; width: 66px; } .pp .f { width: 44px; height: 44px; --c: var(--c); } .pp .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 2px; max-width: 68px; overflow: hidden; }
+.pp { display: flex; flex-direction: column; align-items: center; flex: 1 1 66px; max-width: 90px; } .pp .f { width: 44px; height: 44px; --c: var(--c); } .pp .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 2px; max-width: 72px; overflow: hidden; }
 """
     body = f'<div class="ys">{cards}</div>'
     most = max(G, key=lambda y: len(G[y]))
-    return page("同い年のMリーガーは誰？", f"生まれた年ごとに。いちばん多いのは{most}年生まれの{len(G[most])}人", body, css,
+    return page("同い年のMリーガーは誰？", f"生まれた年ごとに、誕生日つき。いちばん多いのは{most}年生まれの{len(G[most])}人", body, css,
                 "生年月日は Wikipedia の各選手の記事（2026-11-22 に確認）。黒沢咲は生年月日を公表していないので入れていない。学年ではなく、生まれた年（1〜12月）で分けた。")
 
 
@@ -241,12 +250,11 @@ def draft():
     for y in sorted(G):
         ps = sorted(G[y], key=lambda p: (MT.INFO[p["draft_team"]][2] if p["draft_team"] in MT.INFO else "", p["draft_pick"]))
         rows = "".join(f'<div class="dp tile" style="--c:{tc(p["draft_team"])}">{face(p["name"], "bu bu3 f")}<div><b>{p["name"]}</b><span class="pill" style="--c:{tc(p["draft_team"])};--f:{fg(p["draft_team"])}">{SHORT[p["draft_team"]]}</span><em>{p["draft_pick"]}</em></div></div>' for p in ps)
-        cols += f'<div class="yr cy{" first" if y == 2018 else ""}" style="--c:{"#E75620" if y == 2018 else "#177083"}"><div class="hd"><span class="num">{y}</span><span>年のドラフト</span><span class="cnt"><b class="num">{len(ps)}</b>人</span></div><div class="dps">{rows}</div></div>'
+        cols += f'<div class="yr cy{" first" if y == 2018 else ""}" style="--c:{"#E75620" if y == 2018 else "#177083"};flex:{min(len(ps), 4)} 1 {max(185, min(len(ps), 4) * 138)}px"><div class="hd"><span class="num">{y}</span><span>年のドラフト</span><span class="cnt"><b class="num">{len(ps)}</b>人</span></div><div class="dps">{rows}</div></div>'
     css = """
-.yrs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 8px; }
-.yr.first { grid-column: span 2; } .yr .hd { font-size: 12.5px; gap: 4px; } .yr .hd .num { font-size: 18px; } .yr .cnt { margin-left: auto; } .yr .cnt b { font-size: 15px; }
-.dps { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; } .yr.first .dps { grid-template-columns: repeat(4, 1fr); }
-.dp { display: flex; gap: 5px; align-items: center; padding: 4px; border-left: 0; min-width: 0; } .dp .f { width: 38px; height: 38px; flex: none; --c: var(--c); }
+.yrs { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; } .yrs > * { flex: 1 1 auto; } .yr .hd { font-size: 12.5px; gap: 4px; white-space: nowrap; } .yr .hd .num { font-size: 18px; } .yr .cnt { margin-left: auto; } .yr .cnt b { font-size: 15px; }
+.dps { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; }
+.dp { flex: 1 1 128px; display: flex; gap: 5px; align-items: center; padding: 4px; border-left: 0; min-width: 0; } .dp .f { width: 38px; height: 38px; flex: none; --c: var(--c); }
 .dp b { display: block; font-size: 12px; font-weight: 900; line-height: 1.2; white-space: nowrap; } .dp .pill { font-size: 9px; padding: 0 4px 1px; display: inline-block; margin-top: 1px; }
 .dp em { display: block; font-style: normal; font-size: 9px; font-weight: 800; color: #5C6B68; margin-top: 1px; white-space: nowrap; }
 """
@@ -257,6 +265,7 @@ def draft():
 
 
 # ---------------- 9 YouTube ----------------
+def man(v): return f"{v / 10000:.1f}万"      # 細かい数は変わるので、小数1けたの万で（0.8万など。2026-12-16 ユーザーの指定）
 def subs(s):
     s = s.replace(",", "")
     return int(float(s[:-1]) * 10000) if s.endswith("万") else int(s)
@@ -268,14 +277,19 @@ def youtube():
             if c["name"] in ch: ch[c["name"]]["who"].append(p["name"]); continue
             ch[c["name"]] = dict(c, who=[p["name"]])
     rows = sorted(ch.values(), key=lambda c: -subs(c["subs"]))
-    mx = subs(rows[0]["subs"]); body = ""
+    mx = subs(rows[0]["subs"]); body = ""; small = ""
     for k, c in enumerate(rows):
         n = c["who"][0]; v = subs(c["subs"]); col = tc(BY[n]["team"]); c["name"] = FIXNAME.get(c["name"], c["name"])
         who = "".join(face(w, "bu bu3 f") for w in c["who"])
         tag = '<u>2人のチャンネル</u>' if c.get("joint") else ""
-        body += (f'<div class="yr{" t3" if k < 3 else ""}" style="--c:{col}"><span class="rk num">{k + 1}</span><span class="fs">{who}</span>'
-                 f'<div class="mid"><div class="tt">{"".join(npill(w) for w in c["who"])}{tag}</div><b class="cn">{c["name"]}</b>'
-                 f'<span class="bar"><i style="width:{max(2, v / mx * 100):.1f}%"></i></span></div><b class="v num">{c["subs"].replace("万", "<small>万</small>")}<small>人</small></b></div>')
+        val = man(v).replace("万", "<small>万</small>")
+        if k < 10:
+            body += (f'<div class="yr{" t3" if k < 3 else ""}" style="--c:{col}"><span class="rk num">{k + 1}</span><span class="fs">{who}</span>'
+                     f'<div class="mid"><div class="tt">{"".join(npill(w) for w in c["who"])}{tag}</div><b class="cn">{c["name"]}</b>'
+                     f'<span class="bar"><i style="width:{max(2, v / mx * 100):.1f}%"></i></span></div><b class="v num">{val}<small>人</small></b></div>')
+        else:
+            small += (f'<div class="ys tile" style="--c:{col}"><span class="rk num">{k + 1}</span><span class="fs">{who}</span><div class="mid">{"".join(npill(w) for w in c["who"])}'
+                      f'<b class="cn">{c["name"]}</b></div><b class="v num">{val}</b></div>')
     css = """
 .list { background: #fff; border: 3px solid #C92F42; border-radius: 12px; padding: 4px 8px; margin-top: 8px; }
 .yr { display: flex; align-items: center; gap: 7px; padding: 4px 2px; border-bottom: 1px solid #F1E9EA; } .yr:last-child { border: 0; }
@@ -288,8 +302,13 @@ def youtube():
 .bar { display: block; height: 7px; background: #F3ECEC; border-radius: 4px; margin-top: 2px; } .bar i { display: block; height: 100%; border-radius: 4px; background: #C92F42; }
 .v { width: 96px; text-align: right; font-size: 20px; color: #1F2A28; flex: none; } .v small { font-size: 11px; font-family: 'Noto Sans JP'; }
 """
-    return page("Mリーガーの YouTube 登録者数ランキング", "麻雀の解説・配信・日常…チャンネルを持つMリーガー", f'<div class="list">{body}</div>', css,
-                f"{CHECKED}に各チャンネルのページで確かめた登録者数（YouTube の表示どおり・上の位は丸めてある）。本人のチャンネル・本人が出ている2人のチャンネル。チャンネルは Wikipedia の各選手の記事に載っているもの。")
+    css += """
+.rest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
+.ys { display: flex; align-items: center; gap: 4px; padding: 4px 5px; border: 2px solid #F1E0E2; } .ys .rk { width: 20px; font-size: 13px; } .ys .fs .f { width: 30px; height: 30px; }
+.ys .mid .pill { font-size: 9px; padding: 0 3px 1px; } .ys .cn { font-size: 8.5px; } .ys .v { width: auto; font-size: 14px; } .ys .v small { font-size: 9px; }
+"""
+    return page("Mリーガーの YouTube 登録者数ランキング", "麻雀の解説・配信・日常…チャンネルを持つMリーガー", f'<div class="list">{body}</div><div class="rest">{small}</div>', css,
+                f"{CHECKED}に各チャンネルのページで確かめた登録者数を、0.1万人の位まで（数は日々変わる）。本人のチャンネル・本人が出ている2人のチャンネル。チャンネルは Wikipedia の各選手の記事に載っているもの。")
 
 
 SHEETS = {"road": road, "proage": proage, "hometown": hometown, "tsunagari": tsunagari, "onaidoshi": onaidoshi, "draft": draft, "youtube": youtube}
