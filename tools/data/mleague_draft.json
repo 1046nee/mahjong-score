@@ -4,419 +4,539 @@
 "team": "赤坂ドリブンズ",
 "round": 1,
 "overall": null,
-"name": "園田賢"
+"name": "園田賢",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "赤坂ドリブンズ",
 "round": 2,
 "overall": null,
-"name": "村上淳"
+"name": "村上淳",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "赤坂ドリブンズ",
 "round": 3,
 "overall": null,
-"name": "鈴木たろう"
+"name": "鈴木たろう",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "EX風林火山",
 "round": 1,
 "overall": null,
-"name": "二階堂亜樹"
+"name": "二階堂亜樹",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "EX風林火山",
 "round": 2,
 "overall": null,
-"name": "滝沢和典"
+"name": "滝沢和典",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "EX風林火山",
 "round": 3,
 "overall": null,
-"name": "勝又健志"
+"name": "勝又健志",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "KONAMI麻雀格闘倶楽部",
 "round": 1,
 "overall": null,
-"name": "佐々木寿人"
+"name": "佐々木寿人",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "KONAMI麻雀格闘倶楽部",
 "round": 2,
 "overall": null,
-"name": "高宮まり"
+"name": "高宮まり",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "KONAMI麻雀格闘倶楽部",
 "round": 3,
 "overall": null,
-"name": "前原雄大"
+"name": "前原雄大",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "渋谷ABEMAS",
 "round": 1,
 "overall": null,
-"name": "多井隆晴"
+"name": "多井隆晴",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "渋谷ABEMAS",
 "round": 2,
 "overall": null,
-"name": "白鳥翔"
+"name": "白鳥翔",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "渋谷ABEMAS",
 "round": 3,
 "overall": null,
-"name": "松本吉弘"
+"name": "松本吉弘",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "セガサミーフェニックス",
 "round": 1,
 "overall": null,
-"name": "魚谷侑未"
+"name": "魚谷侑未",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "セガサミーフェニックス",
 "round": 2,
 "overall": null,
-"name": "近藤誠一"
+"name": "近藤誠一",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "セガサミーフェニックス",
 "round": 3,
 "overall": null,
-"name": "茅森早香"
+"name": "茅森早香",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "TEAM RAIDEN / 雷電",
 "round": 1,
 "overall": null,
-"name": "萩原聖人"
+"name": "萩原聖人",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "TEAM RAIDEN / 雷電",
 "round": 2,
 "overall": null,
-"name": "瀬戸熊直樹"
+"name": "瀬戸熊直樹",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "TEAM RAIDEN / 雷電",
 "round": 3,
 "overall": null,
-"name": "黒沢咲"
+"name": "黒沢咲",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "U-NEXT Pirates",
 "round": 1,
 "overall": null,
-"name": "小林剛"
+"name": "小林剛",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "U-NEXT Pirates",
 "round": 2,
 "overall": null,
-"name": "朝倉康心"
+"name": "朝倉康心",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2018,
 "team": "U-NEXT Pirates",
 "round": 3,
 "overall": null,
-"name": "石橋伸洋"
+"name": "石橋伸洋",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2019,
 "team": "KADOKAWAサクラナイツ",
-"round": 1,
+"round": null,
 "overall": 1,
-"name": "内川幸太郎"
+"name": "内川幸太郎",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2019,
 "team": "KADOKAWAサクラナイツ",
-"round": 2,
+"round": null,
 "overall": 2,
-"name": "岡田紗佳"
+"name": "岡田紗佳",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2019,
 "team": "KADOKAWAサクラナイツ",
-"round": 3,
+"round": null,
 "overall": 3,
-"name": "沢崎誠"
+"name": "沢崎誠",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2019,
 "team": "セガサミーフェニックス",
-"round": 1,
+"round": null,
 "overall": 5,
-"name": "和久津晶"
+"name": "和久津晶",
+"expansion": false,
+"has_round": false
 },
 {
 "year": 2019,
 "team": "U-NEXT Pirates",
-"round": 1,
+"round": null,
 "overall": 6,
-"name": "瑞原明奈"
+"name": "瑞原明奈",
+"expansion": false,
+"has_round": false
 },
 {
 "year": 2019,
 "team": "KONAMI麻雀格闘倶楽部",
-"round": 1,
+"round": null,
 "overall": 7,
-"name": "藤崎智"
+"name": "藤崎智",
+"expansion": false,
+"has_round": false
 },
 {
 "year": 2019,
 "team": "渋谷ABEMAS",
-"round": 1,
+"round": null,
 "overall": 8,
-"name": "日向藍子"
+"name": "日向藍子",
+"expansion": false,
+"has_round": false
 },
 {
 "year": 2019,
 "team": "赤坂ドリブンズ",
-"round": 1,
+"round": null,
 "overall": 10,
-"name": "丸山奏子"
+"name": "丸山奏子",
+"expansion": false,
+"has_round": false
 },
 {
 "year": 2020,
 "team": "KADOKAWAサクラナイツ",
-"round": 1,
+"round": null,
 "overall": 3,
-"name": "堀慎吾"
+"name": "堀慎吾",
+"expansion": false,
+"has_round": false
 },
 {
 "year": 2021,
 "team": "セガサミーフェニックス",
 "round": 1,
 "overall": 1,
-"name": "東城りお"
+"name": "東城りお",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2021,
 "team": "TEAM RAIDEN / 雷電",
 "round": 1,
 "overall": 2,
-"name": "本田朋広"
+"name": "本田朋広",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2021,
 "team": "KONAMI麻雀格闘倶楽部",
 "round": 1,
 "overall": 3,
-"name": "伊達朱里紗"
+"name": "伊達朱里紗",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2021,
 "team": "KONAMI麻雀格闘倶楽部",
 "round": 2,
 "overall": 5,
-"name": "滝沢和典"
+"name": "滝沢和典",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2021,
 "team": "EX風林火山",
 "round": 1,
 "overall": 4,
-"name": "松ヶ瀬隆弥"
+"name": "松ヶ瀬隆弥",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2021,
 "team": "EX風林火山",
 "round": 2,
 "overall": 6,
-"name": "二階堂瑠美"
+"name": "二階堂瑠美",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2022,
 "team": "U-NEXT Pirates",
 "round": 1,
 "overall": 1,
-"name": "鈴木優"
+"name": "鈴木優",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2022,
 "team": "U-NEXT Pirates",
 "round": 2,
 "overall": 3,
-"name": "仲林圭"
+"name": "仲林圭",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2022,
 "team": "KADOKAWAサクラナイツ",
 "round": 1,
 "overall": 2,
-"name": "渋川難波"
+"name": "渋川難波",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2023,
 "team": "BEAST X",
-"round": 1,
+"round": null,
 "overall": 1,
-"name": "猿川真寿"
+"name": "猿川真寿",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2023,
 "team": "BEAST X",
-"round": 2,
+"round": null,
 "overall": 2,
-"name": "菅原千瑛"
+"name": "菅原千瑛",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2023,
 "team": "BEAST X",
-"round": 3,
+"round": null,
 "overall": 3,
-"name": "鈴木大介"
+"name": "鈴木大介",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2023,
 "team": "BEAST X",
-"round": 4,
+"round": null,
 "overall": 4,
-"name": "中田花奈"
+"name": "中田花奈",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2023,
 "team": "セガサミーフェニックス",
 "round": 1,
 "overall": 5,
-"name": "醍醐大"
+"name": "醍醐大",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2023,
 "team": "赤坂ドリブンズ",
 "round": 1,
 "overall": 6,
-"name": "浅見真紀"
+"name": "浅見真紀",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2023,
 "team": "赤坂ドリブンズ",
 "round": 2,
 "overall": 7,
-"name": "渡辺太"
+"name": "渡辺太",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2024,
 "team": "セガサミーフェニックス",
 "round": 1,
 "overall": 1,
-"name": "竹内元太"
+"name": "竹内元太",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2024,
 "team": "セガサミーフェニックス",
 "round": 2,
 "overall": 2,
-"name": "浅井堂岐"
+"name": "浅井堂岐",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2025,
 "team": "EARTH JETS",
-"round": 1,
+"round": null,
 "overall": 1,
-"name": "石井一馬"
+"name": "石井一馬",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2025,
 "team": "EARTH JETS",
-"round": 2,
+"round": null,
 "overall": 2,
-"name": "三浦智博"
+"name": "三浦智博",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2025,
 "team": "EARTH JETS",
-"round": 3,
+"round": null,
 "overall": 3,
-"name": "逢川恵夢"
+"name": "逢川恵夢",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2025,
 "team": "EARTH JETS",
-"round": 4,
+"round": null,
 "overall": 4,
-"name": "HIRO柴田"
+"name": "HIRO柴田",
+"expansion": true,
+"has_round": false
 },
 {
 "year": 2025,
 "team": "BEAST X",
 "round": 1,
 "overall": 5,
-"name": "下石戟"
+"name": "下石戟",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2025,
 "team": "BEAST X",
 "round": 2,
 "overall": 8,
-"name": "東城りお"
+"name": "東城りお",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2025,
 "team": "EX風林火山",
 "round": 1,
 "overall": 6,
-"name": "永井孝典"
+"name": "永井孝典",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2025,
 "team": "EX風林火山",
 "round": 2,
 "overall": 9,
-"name": "内川幸太郎"
+"name": "内川幸太郎",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2025,
 "team": "KADOKAWAサクラナイツ",
 "round": 1,
 "overall": 7,
-"name": "阿久津翔太"
+"name": "阿久津翔太",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2026,
 "team": "KADOKAWAサクラナイツ",
 "round": 1,
 "overall": 1,
-"name": "尻無濱航"
+"name": "尻無濱航",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2026,
 "team": "U-NEXT Pirates",
 "round": 1,
 "overall": 2,
-"name": "朝倉康心"
+"name": "朝倉康心",
+"expansion": false,
+"has_round": true
 },
 {
 "year": 2026,
 "team": "セガサミーフェニックス",
 "round": 1,
 "overall": 3,
-"name": "佐野ひなこ"
+"name": "佐野ひなこ",
+"expansion": false,
+"has_round": true
 }
 ]

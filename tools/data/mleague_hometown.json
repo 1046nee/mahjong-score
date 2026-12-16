@@ -1,0 +1,286 @@
+{
+ "checked": "2026-12-16",
+ "note": "都道府県はMリーグ公式の各チームの選手紹介。生まれ＝「〇〇生まれ」と書いてある出典があるときだけ（ないときは情報なし）。出身＝各出典の「出身地」。キンマWebは https://kinmaweb.jp/janshi/ 、最高位戦は https://saikouisen.com/members/ 、伊達朱里紗は https://datearisa.com/profiles",
+ "players": [
+  {
+   "name": "茅森早香",
+   "born": null,
+   "born_src": "",
+   "home": "苫小牧市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "東城りお",
+   "born": null,
+   "born_src": "",
+   "home": "潟上市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑（秋田から上京）（旧・南秋田郡飯田川町）"
+  },
+  {
+   "name": "佐々木寿人",
+   "born": null,
+   "born_src": "",
+   "home": "仙台市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "鈴木たろう",
+   "born": null,
+   "born_src": "",
+   "home": "常総市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑（旧・水海道市）"
+  },
+  {
+   "name": "阿久津翔太",
+   "born": "日立市",
+   "born_src": "Wikipedia（日立市生まれ）・キンマWeb 雀士名鑑（茨城県生まれ）",
+   "home": "日立市",
+   "home_src": "Wikipedia・Mリーグ公式"
+  },
+  {
+   "name": "高宮まり",
+   "born": null,
+   "born_src": "",
+   "home": null,
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑・Mリーグ公式は茨城県まで"
+  },
+  {
+   "name": "浅見真紀",
+   "born": null,
+   "born_src": "",
+   "home": "所沢市",
+   "home_src": "Wikipediaの本文"
+  },
+  {
+   "name": "渡辺太",
+   "born": null,
+   "born_src": "",
+   "home": "さいたま市",
+   "home_src": "Wikipedia"
+  },
+  {
+   "name": "中田花奈",
+   "born": "大阪府",
+   "born_src": "Wikipedia",
+   "home": "埼玉県",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑・Mリーグ公式"
+  },
+  {
+   "name": "醍醐大",
+   "born": null,
+   "born_src": "",
+   "home": "松戸市",
+   "home_src": "Wikipedia"
+  },
+  {
+   "name": "瀬戸熊直樹",
+   "born": null,
+   "born_src": "",
+   "home": "勝浦市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "石井一馬",
+   "born": null,
+   "born_src": "",
+   "home": null,
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑・最高位戦 会員ページ・Mリーグ公式は東京都まで"
+  },
+  {
+   "name": "勝又健志",
+   "born": null,
+   "born_src": "",
+   "home": "墨田区",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "岡田紗佳",
+   "born": null,
+   "born_src": "",
+   "home": "世田谷区・上海",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑（日本で生まれ育ち、6歳から6年間上海）"
+  },
+  {
+   "name": "多井隆晴",
+   "born": null,
+   "born_src": "",
+   "home": "葛飾区",
+   "home_src": "Wikipedia"
+  },
+  {
+   "name": "白鳥翔",
+   "born": null,
+   "born_src": "",
+   "home": "練馬区",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "佐野ひなこ",
+   "born": null,
+   "born_src": "",
+   "home": "杉並区",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "黒沢咲",
+   "born": "札幌市",
+   "born_src": "Wikipedia",
+   "home": "世田谷区",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑（Mリーグ公式は北海道）"
+  },
+  {
+   "name": "鈴木大介",
+   "born": "町田市",
+   "born_src": "キンマWeb 雀士名鑑",
+   "home": "町田市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "仲林圭",
+   "born": null,
+   "born_src": "",
+   "home": "武蔵野市",
+   "home_src": "Wikipedia"
+  },
+  {
+   "name": "HIRO柴田",
+   "born": null,
+   "born_src": "",
+   "home": "川崎市",
+   "home_src": "Wikipedia"
+  },
+  {
+   "name": "二階堂亜樹",
+   "born": null,
+   "born_src": "",
+   "home": "鎌倉市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "尻無濱航",
+   "born": null,
+   "born_src": "",
+   "home": null,
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑・日本プロ麻雀協会は神奈川県まで"
+  },
+  {
+   "name": "松本吉弘",
+   "born": null,
+   "born_src": "",
+   "home": "横浜市",
+   "home_src": "Wikipedia"
+  },
+  {
+   "name": "萩原聖人",
+   "born": null,
+   "born_src": "",
+   "home": "茅ヶ崎市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "堀慎吾",
+   "born": null,
+   "born_src": "",
+   "home": "新発田市",
+   "home_src": "Wikipediaの本文・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "滝沢和典",
+   "born": null,
+   "born_src": "",
+   "home": "長岡市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "本田朋広",
+   "born": null,
+   "born_src": "",
+   "home": "高岡市",
+   "home_src": "Wikipedia"
+  },
+  {
+   "name": "内川幸太郎",
+   "born": null,
+   "born_src": "",
+   "home": "松本市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "日向藍子",
+   "born": null,
+   "born_src": "",
+   "home": "茅野市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "竹内元太",
+   "born": null,
+   "born_src": "",
+   "home": "長野市",
+   "home_src": "Wikipediaの本文"
+  },
+  {
+   "name": "朝倉康心",
+   "born": null,
+   "born_src": "",
+   "home": "小浜市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑・最高位戦 会員ページ"
+  },
+  {
+   "name": "三浦智博",
+   "born": "小牧市",
+   "born_src": "キンマWeb 雀士名鑑",
+   "home": "小牧市",
+   "home_src": "Wikipedia"
+  },
+  {
+   "name": "永井孝典",
+   "born": null,
+   "born_src": "",
+   "home": "田原市",
+   "home_src": "Wikipedia・Mリーグ公式"
+  },
+  {
+   "name": "鈴木優",
+   "born": "豊橋市",
+   "born_src": "キンマWeb 雀士名鑑",
+   "home": "豊橋市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  },
+  {
+   "name": "下石戟",
+   "born": null,
+   "born_src": "",
+   "home": null,
+   "home_src": "Wikipedia・Mリーグ公式・麻雀ウォッチは滋賀県まで"
+  },
+  {
+   "name": "逢川恵夢",
+   "born": "大阪府",
+   "born_src": "キンマWeb 雀士名鑑",
+   "home": null,
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑・Mリーグ公式は大阪府まで"
+  },
+  {
+   "name": "園田賢",
+   "born": "神戸市",
+   "born_src": "キンマWeb 雀士名鑑",
+   "home": "神戸市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑・最高位戦 会員ページ"
+  },
+  {
+   "name": "伊達朱里紗",
+   "born": null,
+   "born_src": "",
+   "home": "三田市",
+   "home_src": "Wikipedia・本人の公式サイト"
+  },
+  {
+   "name": "瑞原明奈",
+   "born": null,
+   "born_src": "",
+   "home": "佐世保市",
+   "home_src": "Wikipedia・キンマWeb 雀士名鑑"
+  }
+ ]
+}
