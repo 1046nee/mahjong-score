@@ -201,7 +201,7 @@ def proage():
     extra = (f'<h3>ひとことメモ</h3><ul><li>平均<b>{avg:.1f}歳</b>。7割が20代でプロに</li>'
              '<li>最年少18歳は二階堂亜樹・勝又健志、最年長49歳は将棋棋士の鈴木大介</li>'
              '<li>萩原聖人は<b>47歳</b>でプロになったその年にドラフト1巡目</li></ul>')
-    return page("何歳でプロになった？ 現Mリーガー39人", "2026-27シーズンの現Mリーガー。いちばん若いのは18歳、40代でプロになった人も", cards(groups, 10, extra), CARD_CSS,
+    return page("何歳でプロになった？ 現Mリーガー39人", "2026-27シーズンの現Mリーガー。いちばん若いのは18歳、40代でプロになった人も", cards(groups, 10, extra, inline=True), CARD_CSS,
                 "年齢は「プロになった年 − 生まれた年」で数えた（誕生日の前後で1歳ずれることがある）。プロになった年・生年月日は Wikipedia の各選手の記事（2026-12-16 に確認）。黒沢咲は生年月日を公表していない・仲林圭はプロになった年が確かめられないので入れていない。")
 
 
@@ -232,6 +232,7 @@ def hometown():
         if not ks: continue
         subs = [(f'<b style="font-family:Noto Sans JP">{k}</b><i>{len(G[k])}人</i>', [tile(n, memo=bornhome(n)) for n in G[k]]) for k in ks]
         groups.append((col, f'<b style="font-family:Noto Sans JP;font-size:14px">{reg}</b><i>{sum(len(G[k]) for k in ks)}人</i>', subs))
+    groups.sort(key=lambda g: (-sum(len(t) for _, t in g[2]) if sum(len(t) for _, t in g[2]) >= 10 else 0))      # 安定ソート: 少ない地方は北から      # 人の多い地方（関東・中部）を上に。少ない地方は同じ行にまとめる（2026-12-16 ユーザーの指定）
     kanto = sum(len(G[k]) for k in REGION[1][2] if k in G)
     rank = sorted(G, key=lambda k: -len(G[k]))
     memo = (f'<h3>ひとことメモ</h3><ul><li>関東が<b>{kanto}人</b>で半分以上。最多は{rank[0]}の{len(G[rank[0]])}人</li>'
