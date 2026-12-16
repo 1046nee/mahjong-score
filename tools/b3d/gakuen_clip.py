@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """空想「Mリーグ学園」: gakuen3d.py のコマ（f0000.png〜）に、字と音をのせて mp4 にする（2026-12-16 ユーザーの依頼）。
-  - 左上: 階のバッジ（1F〜6F・学校の色）と、部屋の名札（「5年1組」「小学5年生」）。部屋が変わるたびに横からすべりこむ
-  - 右: エレベーターの階の表示（6F〜1F。今いる階が光る）
+  - 外観: 場所の名前を大きく ／ 中: 左上に場所のバッジと部屋の名札、選手の頭の上に名前と年齢の札（gk_tags.json の位置）
+  - 右: 産院→大学院の道のり（今の場所が光る）
   - 右上: 日付「1996.4.23」（最年少が生まれた日）
   - 字幕: 声の句ごとに縁どりの字（役満の動画と同じ）
   - はじめ: 題「空想 Mリーグ学園」 おわり: 「だれが何年生かは画像でチェック」
-3Dの動画には選手の名前を出さない（名前は画像の投稿で）。声は gakuen_voice.py（VOICEVOX:白上虎太郎）、BGMは bgm_quirky.py の案A。
+選手の名前と年齢を出すのはこの動画だけの例外（2026-12-16 ユーザーの指定）。声は gakuen_voice.py（VOICEVOX:白上虎太郎）、BGMは bgm_quirky.py の案A。
 実行: NOTO_JP_STATIC=<Noto Sans JP の ttf のフォルダ> python tools/b3d/gakuen_clip.py <コマのフォルダ> <声のフォルダ> <出力.mp4>
   GK_ONLY=10,40 で、そのコマだけ ov/c0010.png … に作る（音と動画は作らない）
 """
@@ -18,72 +18,91 @@ from make_clip import W, H, font, text_c
 SRC, VDIR, OUTMP4 = sys.argv[1], sys.argv[2], sys.argv[3]
 TL = json.load(open(os.path.join(SRC, "gk_timeline.json"), encoding="utf-8"))
 VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8"))
-FPS = TL["fps"]; ROOMS = TL["rooms"]; LEAD = TL["lead"]
+TAGS = json.load(open(os.path.join(SRC, "gk_tags.json"), encoding="utf-8")) if os.path.exists(os.path.join(SRC, "gk_tags.json")) else {}
+FPS = TL["fps"]; PLAN = TL["plan"]; LEAD = TL["lead"]
 WHITE = (255, 255, 255); DARK = (12, 20, 22); OR = (231, 86, 32); GR = (23, 112, 131)
-LEVEL = {1: ("保育園", (226, 98, 140)), 2: ("小学校", (22, 128, 74)), 3: ("中学校", (66, 97, 170)), 4: ("高校", (123, 75, 168)), 5: ("大学", (200, 110, 30)), 6: ("大学院", (23, 112, 131))}
+PCOL = {"産院": (226, 98, 140), "保育園": (240, 138, 60), "小学校": (22, 128, 74), "中学校": (66, 97, 170), "高校": (123, 75, 168), "大学": (200, 110, 30), "大学院": (23, 112, 131)}
+STAGES = list(PCOL)
 
-# 声の句の時刻: 0＝はじめ（0.3秒から）・1〜13＝部屋（着いて LEAD 秒後から）・14＝おわり
 def say_times():
-    starts = [.3] + [r["t"][0] + LEAD for r in ROOMS] + [TL["outro_t"] + .5]
+    """声の句の時刻: 場面（PLAN）の始まりの LEAD 秒後から"""
     out = []
     for n, L in enumerate(VO):
-        tt = starts[n]
+        tt = PLAN[n]["t"][0] + (LEAD if n else .3)
         for j, (c, du) in enumerate(L):
             out.append((tt, du, c, n, j)); tt += du + .08
     return out
 SAYS = say_times()
-
 def ease(k): k = max(0., min(1., k)); return 1 - (1 - k) ** 3
+def cur_plan(t): return next((p for p in PLAN if p["t"][0] <= t < p["t"][1]), PLAN[-1])
 
-def room_plate(d, t):
-    cur = next((i for i, r in enumerate(ROOMS) if r["t"][0] <= t < r["t"][1]), None)
-    if cur is None: return
-    r = ROOMS[cur]; k = ease((t - r["t"][0]) / .35); lv, col = LEVEL[r["floor"]]
-    x = 40 - (1 - k) * 520; y = 70
-    # 階のバッジ（丸）
+def place_title(d, p, t):
+    """外観: 場所の名前を大きく（上から下りてくる）"""
+    k = ease((t - p["t"][0]) / .4); col = PCOL[p["place"]]; tx = p["place"]
+    ft = font(96, 900); w = d.textlength(tx, font=ft) + 120; y = 230 - (1 - k) * 120; a = int(255 * k)
+    d.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 150), radius=75, fill=(*col, int(a * .95)), outline=(*WHITE, a), width=8)
+    text_c(d, W / 2, y + 72, tx, ft, (*WHITE, a))
+
+def room_plate(d, p, t):
+    """中: 左上に場所のバッジと部屋の名札"""
+    k = ease((t - p["t"][0]) / .35); col = PCOL[p["place"]]; x = 40 - (1 - k) * 560; y = 70
+    lv = p["place"]
     d.ellipse((x, y, x + 150, y + 150), fill=(*col, 255), outline=(*WHITE, 255), width=7)
-    text_c(d, x + 75, y + 62, f'{r["floor"]}F', font(62, 900), (*WHITE, 255))
-    text_c(d, x + 75, y + 112, lv, font(28 if len(lv) <= 3 else 24, 900), (*WHITE, 255))
-    # 名札（白い板・学校の色のふち）
-    nm = r["name"]; lb = r["label"]
-    f1 = font(64, 900); f2 = font(32, 800)
+    text_c(d, x + 75, y + 75, lv, font(40 if len(lv) <= 2 else 32 if len(lv) == 3 else 27, 900), (*WHITE, 255))
+    nm = p["room"]; lb = p["label"]; f1 = font(60, 900); f2 = font(30, 800)
     w = max(d.textlength(nm, font=f1), d.textlength(lb, font=f2)) + 60
-    d.rounded_rectangle((x + 165, y + 12, x + 165 + w, y + 140), radius=26, fill=(*WHITE, 245), outline=(*col, 255), width=6)
-    d.text((x + 195, y + 18), nm, font=f1, fill=(*col, 255))
-    d.text((x + 197, y + 94), lb, font=f2, fill=(31, 42, 40, 255))
+    d.rounded_rectangle((x + 165, y + 10, x + 165 + w, y + 142), radius=26, fill=(*WHITE, 245), outline=(*col, 255), width=6)
+    d.text((x + 195, y + 18), nm, font=f1, fill=(*col, 255)); d.text((x + 197, y + 94), lb, font=f2, fill=(31, 42, 40, 255))
 
-def elevator(d, t):
-    """右はしのエレベーターの表示: 6F〜1F。今の階が学校の色で光る"""
-    cur = next((r["floor"] for r in ROOMS if r["t"][0] <= t < r["t"][1]), None)
-    x = W - 92; y0 = 330; step = 74
-    d.rounded_rectangle((x - 8, y0 - 20, x + 68, y0 + step * 6 - 2), radius=30, fill=(*DARK, 150))
-    for i, f in enumerate(range(6, 0, -1)):
-        cy = y0 + 18 + i * step; on = f == cur; col = LEVEL[f][1]
-        d.ellipse((x + 4, cy - 26, x + 56, cy + 26), fill=(*(col if on else (60, 70, 72)), 255), outline=(*WHITE, 255 if on else 90), width=4 if on else 2)
-        text_c(d, x + 30, cy - 2, f"{f}F", font(24, 900), (*WHITE, 255 if on else 150))
+def stage_rail(d, t, p):
+    """右はし: 産院→大学院の道のり（今の場所が光る）"""
+    cur = p.get("place"); x = W - 96; y0 = 300; step = 78
+    d.rounded_rectangle((x - 10, y0 - 22, x + 72, y0 + step * len(STAGES) - 10), radius=30, fill=(*DARK, 140))
+    for i, st in enumerate(STAGES):
+        cy = y0 + 18 + i * step; on = st == cur; col = PCOL[st]
+        d.ellipse((x + 2, cy - 30, x + 62, cy + 30), fill=(*(col if on else (60, 70, 72)), 255), outline=(*WHITE, 255 if on else 80), width=4 if on else 2)
+        lab = {"産院": "産", "保育園": "保", "小学校": "小", "中学校": "中", "高校": "高", "大学": "大", "大学院": "院"}[st]
+        text_c(d, x + 32, cy - 2, lab, font(30, 900), (*WHITE, 255 if on else 140))
 
-def date_chip(d, t):
+def name_tags(d, f):
+    """選手の頭の上に、名前と年齢の札（学校の色）。近い人ほど大きく。重なったら上へずらす"""
+    tags = TAGS.get(str(f), []); placed = []
+    p = cur_plan(f / FPS); col = PCOL.get(p.get("place"), GR)
+    for nm, ag, gl, x, y, z in sorted(tags, key=lambda r: r[5]):
+        s = max(.75, min(1.25, 3.2 / max(z, .5)))
+        f1 = font(int(40 * s), 900); f2 = font(int(28 * s), 900)
+        at = f"{ag}歳" if ag is not None else "年齢ひみつ"
+        w1 = d.textlength(nm, font=f1); w2 = d.textlength(at, font=f2); w = w1 + w2 + 56 * s; h = 62 * s
+        cx = min(max(x * W, w / 2 + 16), W - w / 2 - 16); cy = y * H - h / 2 - 8
+        for bx in placed:
+            if abs(bx[0] - cx) < (bx[2] + w) / 2 and abs(bx[1] - cy) < h: cy = bx[1] - h - 6
+        placed.append((cx, cy, w))
+        d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), radius=h / 2, fill=(*WHITE, 245), outline=(*col, 255), width=max(3, int(5 * s)))
+        d.text((cx - w / 2 + 22 * s, cy - h / 2 + 8 * s), nm, font=f1, fill=(31, 42, 40, 255))
+        bx0 = cx - w / 2 + 30 * s + w1; d.rounded_rectangle((bx0, cy - 20 * s, bx0 + w2 + 18 * s, cy + 20 * s), radius=10 * s, fill=(*col, 255))
+        d.text((bx0 + 9 * s, cy - 18 * s), at, font=f2, fill=(*WHITE, 255))
+        d.polygon([(cx - 10 * s, cy + h / 2 - 1), (cx + 10 * s, cy + h / 2 - 1), (cx, cy + h / 2 + 14 * s)], fill=(*col, 255))
+
+def date_chip(d):
     tx = "1996.4.23"; ft = font(34, 900); w = d.textlength(tx, font=ft) + 40
-    d.rounded_rectangle((W - 40 - w, 76, W - 40, 130), radius=27, fill=(*OR, 240))
-    text_c(d, W - 40 - w / 2, 101, tx, ft, (*WHITE, 255))
+    d.rounded_rectangle((W - 40 - w, 76, W - 40, 130), radius=27, fill=(*OR, 240)); text_c(d, W - 40 - w / 2, 101, tx, ft, (*WHITE, 255))
 
-def title(d, t):
-    a = int(255 * min(1, t / .4) * (1 if t < TL["intro"] - .6 else max(0, (TL["intro"] - t) / .6)))
+def title(d, t, p):
+    dur = p["t"][1]; a = int(255 * min(1, t / .4) * (1 if t < dur - .6 else max(0, (dur - t) / .6)))
     if a <= 0: return
-    k = ease(t / .5)
-    d.rounded_rectangle((70, 300 - (1 - k) * 60, W - 70, 660 - (1 - k) * 60), radius=50, fill=(23, 112, 131, int(a * .93)), outline=(*WHITE, a), width=8)
-    text_c(d, W / 2, 380 - (1 - k) * 60, "空想", font(54, 900), (255, 230, 150, a))
-    text_c(d, W / 2, 480 - (1 - k) * 60, "Mリーグ学園", font(120, 900), (*WHITE, a))
-    text_c(d, W / 2, 595 - (1 - k) * 60, "最年少が生まれた日、みんなは何年生？", font(40, 800), (*WHITE, a))
+    k = ease(t / .5); dy = (1 - k) * 60
+    d.rounded_rectangle((70, 300 - dy, W - 70, 660 - dy), radius=50, fill=(23, 112, 131, int(a * .93)), outline=(*WHITE, a), width=8)
+    text_c(d, W / 2, 380 - dy, "空想", font(54, 900), (255, 230, 150, a))
+    text_c(d, W / 2, 480 - dy, "Mリーグ学園", font(120, 900), (*WHITE, a))
+    text_c(d, W / 2, 595 - dy, "最年少が生まれた日、みんなは何歳？", font(40, 800), (*WHITE, a))
 
-def ending(d, t):
-    u = t - TL["outro_t"]
-    if u < .6: return
-    a = int(255 * min(1, (u - .6) / .5)); k = ease((u - .6) / .5)
-    y = 1180 + (1 - k) * 80
+def ending(d, t, p):
+    u = t - p["t"][0]
+    if u < .4: return
+    a = int(255 * min(1, (u - .4) / .5)); k = ease((u - .4) / .5); y = 1150 + (1 - k) * 80
     d.rounded_rectangle((90, y, W - 90, y + 300), radius=50, fill=(*WHITE, int(a * .96)), outline=(*OR, a), width=9)
     text_c(d, W / 2, y + 95, "Mリーグ学園", font(96, 900), (*GR, a))
-    text_c(d, W / 2, y + 205, "だれが何年生かは 画像でチェック！", font(44, 900), (*OR, a))
+    text_c(d, W / 2, y + 205, "あなたは誰と同級生？", font(48, 900), (*OR, a))
 
 SUB_Y = 1600
 def outline_sub(d, tx, k):
@@ -94,12 +113,12 @@ def outline_sub(d, tx, k):
     l, t_, r, b = d.textbbox((0, 0), plain, font=ft); x = W / 2 - (r - l) / 2 - l; y = SUB_Y - (b - t_) / 2 - t_
     d.text((x, y), plain, font=ft, fill=(255, 255, 255, 255), stroke_width=10, stroke_fill=(0, 0, 0, 255))
 
-def overlay(t, ov):
-    d = ImageDraw.Draw(ov)
-    if t < TL["intro"]: title(d, t)
-    else:
-        room_plate(d, t); elevator(d, t); date_chip(d, t)
-    if t >= TL["outro_t"]: ending(d, t)
+def overlay(t, ov, f):
+    d = ImageDraw.Draw(ov); p = cur_plan(t)
+    if p["kind"] == "air": title(d, t, p)
+    elif p["kind"] == "ext": place_title(d, p, t); stage_rail(d, t, p); date_chip(d)
+    elif p["kind"] == "in": name_tags(d, f); room_plate(d, p, t); stage_rail(d, t, p); date_chip(d)
+    else: ending(d, t, p)
     cur = next(((c, t - tt) for tt, du, c, n, j in SAYS if tt <= t < tt + du + .25), None)
     if cur: outline_sub(d, cur[0], cur[1])
     text_c(d, W / 2, 1850, "majasco.jp", font(34, 800), (255, 255, 255, 170))
@@ -111,7 +130,7 @@ for f in range(nf):
     fp = os.path.join(SRC, f"f{f:04d}.png")
     if not os.path.exists(fp) or (ONLY and f not in ONLY): continue
     im = Image.open(fp).convert("RGBA").resize((W, H), Image.LANCZOS)
-    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); overlay(f / FPS, ov); im.alpha_composite(ov)
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); overlay(f / FPS, ov, f); im.alpha_composite(ov)
     im.convert("RGB").save(os.path.join(out, f"c{f:04d}.png")); n += 1
 
 def build_audio(path):
@@ -125,10 +144,8 @@ def build_audio(path):
     for tt, du, c, n_, j in SAYS:
         fp = os.path.join(VDIR, "voice", f"s{n_:02d}_{j}.wav")
         if os.path.exists(fp): x = load(fp); i = int(tt * SR); voice[i:i + len(x)] += x[:N - i]
-    ev = []; prev = None
-    for r in ROOMS:
-        ev.append((r["t"][0] + .02, "chime" if prev is not None and r["floor"] != prev else "pop")); prev = r["floor"]
-    ev.append((TL["outro_t"] + .6, "chime"))
+    ev = []
+    for p in PLAN[1:]: ev.append((p["t"][0] + .02, "whoosh" if p["kind"] == "ext" else "chime" if p["kind"] == "outro" else "pop"))
     fx = sfx.render(sorted(ev), dur + 1, sfx.SR); fx = np.interp(np.arange(N) * sfx.SR / SR, np.arange(len(fx)), fx)[:N] if sfx.SR != SR else np.pad(fx, (0, max(0, N - len(fx))))[:N]
     bgm = BQ.master(BQ.song_a(dur + 1), .8)[:N]; bgm = np.pad(bgm, (0, N - len(bgm)))
     env_ = np.sqrt(np.convolve(voice ** 2, np.ones(int(.2 * SR)) / int(.2 * SR), mode="same")); duck = 1 - .35 * np.clip(env_ / (env_.max() + 1e-9) * 4, 0, 1)
