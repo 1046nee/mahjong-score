@@ -1,0 +1,632 @@
+{
+ "checked": "2026-12-16",
+ "sources": {
+  "profile": "Wikipedia 日本語版の各選手の記事（出身地・プロ入会・ドラフト年・順位・所属歴。2026-12-16 に確認）",
+  "youtube": "各チャンネルのページの登録者数（2026-12-16 に確認）",
+  "note": "仲林圭はプロ入りの年が確かめられないので、年の図から外す。黒沢咲は生年月日を公表していないので年齢の図から外す"
+ },
+ "players": [
+  {
+   "name": "石井一馬",
+   "team": "EARTH JETS",
+   "dantai": "最高位戦",
+   "pref": "東京都",
+   "pro_year": 2006,
+   "draft_year": 2025,
+   "draft_pick": "1巡目",
+   "draft_team": "EARTH JETS",
+   "youtube": [
+    {
+     "name": "石井一馬のづまチャンネル",
+     "subs": "7,540",
+     "url": "https://www.youtube.com/@いしいかづま",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "三浦智博",
+   "team": "EARTH JETS",
+   "dantai": "連盟",
+   "pref": "愛知県",
+   "pro_year": 2012,
+   "draft_year": 2025,
+   "draft_pick": "2巡目",
+   "draft_team": "EARTH JETS",
+   "youtube": []
+  },
+  {
+   "name": "逢川恵夢",
+   "team": "EARTH JETS",
+   "dantai": "協会",
+   "pref": "大阪府",
+   "pro_year": 2011,
+   "draft_year": 2025,
+   "draft_pick": "全体3番目",
+   "draft_team": "EARTH JETS",
+   "youtube": []
+  },
+  {
+   "name": "HIRO柴田",
+   "team": "EARTH JETS",
+   "dantai": "連盟",
+   "pref": "神奈川県",
+   "pro_year": 2001,
+   "draft_year": 2025,
+   "draft_pick": "4巡目",
+   "draft_team": "EARTH JETS",
+   "youtube": [
+    {
+     "name": "ひろしばチャンネル",
+     "subs": "2,930",
+     "url": "https://www.youtube.com/@hiro-shibata",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "園田賢",
+   "team": "赤坂ドリブンズ",
+   "dantai": "最高位戦",
+   "pref": "兵庫県",
+   "pro_year": 2003,
+   "draft_year": 2018,
+   "draft_pick": "1巡目",
+   "draft_team": "赤坂ドリブンズ",
+   "youtube": [
+    {
+     "name": "その研 -園田賢の麻雀研究所-",
+     "subs": "7.82万",
+     "url": "https://www.youtube.com/@その研",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "鈴木たろう",
+   "team": "赤坂ドリブンズ",
+   "dantai": "最高位戦",
+   "pref": "茨城県",
+   "pro_year": 1997,
+   "draft_year": 2018,
+   "draft_pick": "3巡目",
+   "draft_team": "赤坂ドリブンズ",
+   "youtube": [
+    {
+     "name": "鈴木たろうちゃんねる",
+     "subs": "4.46万",
+     "url": "https://www.youtube.com/@SuzukiTaro_CH",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "浅見真紀",
+   "team": "赤坂ドリブンズ",
+   "dantai": "最高位戦",
+   "pref": "埼玉県",
+   "pro_year": 2018,
+   "draft_year": 2023,
+   "draft_pick": "1巡目・全体6番目",
+   "draft_team": "赤坂ドリブンズ",
+   "youtube": []
+  },
+  {
+   "name": "渡辺太",
+   "team": "赤坂ドリブンズ",
+   "dantai": "最高位戦",
+   "pref": "埼玉県",
+   "pro_year": 2023,
+   "draft_year": 2023,
+   "draft_pick": "2巡目・全体7番目",
+   "draft_team": "赤坂ドリブンズ",
+   "youtube": [
+    {
+     "name": "ないおトン【渡辺太】",
+     "subs": "2.96万",
+     "url": "https://www.youtube.com/@naioton1989",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "二階堂亜樹",
+   "team": "EX風林火山",
+   "dantai": "連盟",
+   "pref": "神奈川県",
+   "pro_year": 1999,
+   "draft_year": 2018,
+   "draft_pick": "1巡目",
+   "draft_team": "EX風林火山",
+   "youtube": [
+    {
+     "name": "るみあきchanねる",
+     "subs": "12.3万",
+     "url": "https://www.youtube.com/@rumiakichannel0222",
+     "joint": true
+    }
+   ]
+  },
+  {
+   "name": "勝又健志",
+   "team": "EX風林火山",
+   "dantai": "連盟",
+   "pref": "東京都",
+   "pro_year": 1999,
+   "draft_year": 2018,
+   "draft_pick": "3巡目",
+   "draft_team": "EX風林火山",
+   "youtube": []
+  },
+  {
+   "name": "永井孝典",
+   "team": "EX風林火山",
+   "dantai": "最高位戦",
+   "pref": "愛知県",
+   "pro_year": 2019,
+   "draft_year": 2025,
+   "draft_pick": "1巡目・全体6番目",
+   "draft_team": "EX風林火山",
+   "youtube": []
+  },
+  {
+   "name": "内川幸太郎",
+   "team": "EX風林火山",
+   "dantai": "連盟",
+   "pref": "長野県",
+   "pro_year": 2006,
+   "draft_year": 2019,
+   "draft_pick": "全体1番目",
+   "draft_team": "KADOKAWAサクラナイツ",
+   "youtube": [
+    {
+     "name": "内川幸太郎チャンネル",
+     "subs": "1.67万",
+     "url": "https://www.youtube.com/@kotarouchikawa",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "岡田紗佳",
+   "team": "KADOKAWAサクラナイツ",
+   "dantai": "連盟",
+   "pref": "東京都",
+   "pro_year": 2017,
+   "draft_year": 2019,
+   "draft_pick": "全体2番目",
+   "draft_team": "KADOKAWAサクラナイツ",
+   "youtube": [
+    {
+     "name": "岡田紗佳のぴぴぴちゃんねる",
+     "subs": "23.4万",
+     "url": "https://www.youtube.com/@okadasayakayoutube",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "堀慎吾",
+   "team": "KADOKAWAサクラナイツ",
+   "dantai": "連盟",
+   "pref": "新潟県",
+   "pro_year": 2010,
+   "draft_year": 2020,
+   "draft_pick": "全体3番目",
+   "draft_team": "KADOKAWAサクラナイツ",
+   "youtube": []
+  },
+  {
+   "name": "阿久津翔太",
+   "team": "KADOKAWAサクラナイツ",
+   "dantai": "連盟",
+   "pref": "茨城県",
+   "pro_year": 2018,
+   "draft_year": 2025,
+   "draft_pick": "1巡目・全体7番目",
+   "draft_team": "KADOKAWAサクラナイツ",
+   "youtube": [
+    {
+     "name": "阿久津翔太の麻雀部屋",
+     "subs": "2,890",
+     "url": "https://www.youtube.com/@阿久津翔太の麻雀部屋",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "尻無濱航",
+   "team": "KADOKAWAサクラナイツ",
+   "dantai": "協会",
+   "pref": "神奈川県",
+   "pro_year": 2011,
+   "draft_year": 2026,
+   "draft_pick": "全体1番目",
+   "draft_team": "KADOKAWAサクラナイツ",
+   "youtube": []
+  },
+  {
+   "name": "佐々木寿人",
+   "team": "KONAMI麻雀格闘倶楽部",
+   "dantai": "連盟",
+   "pref": "宮城県",
+   "pro_year": 2006,
+   "draft_year": 2018,
+   "draft_pick": "1巡目",
+   "draft_team": "KONAMI麻雀格闘倶楽部",
+   "youtube": [
+    {
+     "name": "タキヒサ麻雀ラボ ガイドチャンネル",
+     "subs": "3.04万",
+     "url": "https://www.youtube.com/@タキヒサ麻雀ラボガイドチャンネル",
+     "joint": true
+    }
+   ]
+  },
+  {
+   "name": "高宮まり",
+   "team": "KONAMI麻雀格闘倶楽部",
+   "dantai": "連盟",
+   "pref": "茨城県",
+   "pro_year": 2011,
+   "draft_year": 2018,
+   "draft_pick": "2巡目",
+   "draft_team": "KONAMI麻雀格闘倶楽部",
+   "youtube": [
+    {
+     "name": "高宮まりのまりさんぽ",
+     "subs": "6.22万",
+     "url": "https://www.youtube.com/@marisanpo",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "伊達朱里紗",
+   "team": "KONAMI麻雀格闘倶楽部",
+   "dantai": "連盟",
+   "pref": "兵庫県",
+   "pro_year": 2019,
+   "draft_year": 2021,
+   "draft_pick": "1巡目・全体3番目",
+   "draft_team": "KONAMI麻雀格闘倶楽部",
+   "youtube": []
+  },
+  {
+   "name": "滝沢和典",
+   "team": "KONAMI麻雀格闘倶楽部",
+   "dantai": "連盟",
+   "pref": "新潟県",
+   "pro_year": 2000,
+   "draft_year": 2018,
+   "draft_pick": "2巡目",
+   "draft_team": "EX風林火山",
+   "youtube": [
+    {
+     "name": "タキヒサ麻雀ラボ ガイドチャンネル",
+     "subs": "3.04万",
+     "url": "https://www.youtube.com/@タキヒサ麻雀ラボガイドチャンネル",
+     "joint": true
+    }
+   ]
+  },
+  {
+   "name": "多井隆晴",
+   "team": "渋谷ABEMAS",
+   "dantai": "RMU",
+   "pref": "東京都",
+   "pro_year": 1995,
+   "draft_year": 2018,
+   "draft_pick": "1巡目",
+   "draft_team": "渋谷ABEMAS",
+   "youtube": [
+    {
+     "name": "たかちゃんねる",
+     "subs": "29.2万",
+     "url": "https://www.youtube.com/@takachan0317",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "白鳥翔",
+   "team": "渋谷ABEMAS",
+   "dantai": "連盟",
+   "pref": "東京都",
+   "pro_year": 2006,
+   "draft_year": 2018,
+   "draft_pick": "2巡目",
+   "draft_team": "渋谷ABEMAS",
+   "youtube": [
+    {
+     "name": "冥府ちゃん白鳥翔)",
+     "subs": "3.8万",
+     "url": "https://www.youtube.com/@shochannel0827",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "松本吉弘",
+   "team": "渋谷ABEMAS",
+   "dantai": "協会",
+   "pref": "神奈川県",
+   "pro_year": 2013,
+   "draft_year": 2018,
+   "draft_pick": "3巡目",
+   "draft_team": "渋谷ABEMAS",
+   "youtube": [
+    {
+     "name": "松本吉弘-まつもとぐみ",
+     "subs": "7.22万",
+     "url": "https://www.youtube.com/@松本_吉弘",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "日向藍子",
+   "team": "渋谷ABEMAS",
+   "dantai": "最高位戦",
+   "pref": "長野県",
+   "pro_year": 2011,
+   "draft_year": 2019,
+   "draft_pick": "全体8番目",
+   "draft_team": "渋谷ABEMAS",
+   "youtube": []
+  },
+  {
+   "name": "茅森早香",
+   "team": "セガサミーフェニックス",
+   "dantai": "最高位戦",
+   "pref": "北海道",
+   "pro_year": 2001,
+   "draft_year": 2018,
+   "draft_pick": "3巡目",
+   "draft_team": "セガサミーフェニックス",
+   "youtube": [
+    {
+     "name": "さやチャンネルω",
+     "subs": "4.38万",
+     "url": "https://www.youtube.com/@sayachannel0504",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "醍醐大",
+   "team": "セガサミーフェニックス",
+   "dantai": "最高位戦",
+   "pref": "千葉県",
+   "pro_year": 2005,
+   "draft_year": 2023,
+   "draft_pick": "1巡目・全体5番目",
+   "draft_team": "セガサミーフェニックス",
+   "youtube": [
+    {
+     "name": "醍醐大冒険",
+     "subs": "1.14万",
+     "url": "https://www.youtube.com/@醍醐大冒険",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "竹内元太",
+   "team": "セガサミーフェニックス",
+   "dantai": "最高位戦",
+   "pref": "長野県",
+   "pro_year": 2013,
+   "draft_year": 2024,
+   "draft_pick": "1巡目・全体1番目",
+   "draft_team": "セガサミーフェニックス",
+   "youtube": []
+  },
+  {
+   "name": "佐野ひなこ",
+   "team": "セガサミーフェニックス",
+   "dantai": "最高位戦",
+   "pref": "東京都",
+   "pro_year": 2024,
+   "draft_year": 2026,
+   "draft_pick": "全体3番目",
+   "draft_team": "セガサミーフェニックス",
+   "youtube": [
+    {
+     "name": "佐野ひなこ",
+     "subs": "13.8万",
+     "url": "https://www.youtube.com/@hinako_sano",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "萩原聖人",
+   "team": "TEAM RAIDEN / 雷電",
+   "dantai": "連盟",
+   "pref": "神奈川県",
+   "pro_year": 2018,
+   "draft_year": 2018,
+   "draft_pick": "1巡目",
+   "draft_team": "TEAM RAIDEN / 雷電",
+   "youtube": [
+    {
+     "name": "はぎわーるど",
+     "subs": "1.27万",
+     "url": "https://www.youtube.com/@rmo649",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "瀬戸熊直樹",
+   "team": "TEAM RAIDEN / 雷電",
+   "dantai": "連盟",
+   "pref": "千葉県",
+   "pro_year": 1998,
+   "draft_year": 2018,
+   "draft_pick": "2巡目",
+   "draft_team": "TEAM RAIDEN / 雷電",
+   "youtube": []
+  },
+  {
+   "name": "黒沢咲",
+   "team": "TEAM RAIDEN / 雷電",
+   "dantai": "連盟",
+   "pref": "東京都",
+   "pro_year": 2005,
+   "draft_year": 2018,
+   "draft_pick": "3巡目",
+   "draft_team": "TEAM RAIDEN / 雷電",
+   "youtube": [
+    {
+     "name": "Kurosawa ch",
+     "subs": "2.04万",
+     "url": "https://www.youtube.com/@kurosawach6087",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "本田朋広",
+   "team": "TEAM RAIDEN / 雷電",
+   "dantai": "連盟",
+   "pref": "富山県",
+   "pro_year": 2012,
+   "draft_year": 2021,
+   "draft_pick": "1巡目・全体3番目",
+   "draft_team": "TEAM RAIDEN / 雷電",
+   "youtube": []
+  },
+  {
+   "name": "鈴木大介",
+   "team": "BEAST X",
+   "dantai": "連盟",
+   "pref": "東京都",
+   "pro_year": 2023,
+   "draft_year": 2023,
+   "draft_pick": "1巡目・全体3番目",
+   "draft_team": "BEAST X",
+   "youtube": [
+    {
+     "name": "【二刀流･鈴木大介】 Dの流儀",
+     "subs": "2.55万",
+     "url": "https://www.youtube.com/@Dsuke_213",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "中田花奈",
+   "team": "BEAST X",
+   "dantai": "連盟",
+   "pref": "埼玉県",
+   "pro_year": 2021,
+   "draft_year": 2023,
+   "draft_pick": "全体4番目",
+   "draft_team": "BEAST X",
+   "youtube": []
+  },
+  {
+   "name": "下石戟",
+   "team": "BEAST X",
+   "dantai": "協会",
+   "pref": "滋賀県",
+   "pro_year": 2009,
+   "draft_year": 2025,
+   "draft_pick": "1巡目・全体5番目",
+   "draft_team": "BEAST X",
+   "youtube": [
+    {
+     "name": "下石戟です^_^",
+     "subs": "1.52万",
+     "url": "https://www.youtube.com/@gekitech",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "東城りお",
+   "team": "BEAST X",
+   "dantai": "連盟",
+   "pref": "秋田県",
+   "pro_year": 2013,
+   "draft_year": 2021,
+   "draft_pick": "1巡目・全体1番目",
+   "draft_team": "セガサミーフェニックス",
+   "youtube": [
+    {
+     "name": "りおぱらTV",
+     "subs": "2,940",
+     "url": "https://www.youtube.com/@りおぱらTV",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "瑞原明奈",
+   "team": "U-NEXT Pirates",
+   "dantai": "最高位戦",
+   "pref": "長崎県",
+   "pro_year": 2014,
+   "draft_year": 2019,
+   "draft_pick": "全体6番目",
+   "draft_team": "U-NEXT Pirates",
+   "youtube": [
+    {
+     "name": "ミズハラちゃんねる",
+     "subs": "7.57万",
+     "url": "https://www.youtube.com/@mizuhara_channel",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "鈴木優",
+   "team": "U-NEXT Pirates",
+   "dantai": "最高位戦",
+   "pref": "愛知県",
+   "pro_year": 2002,
+   "draft_year": 2022,
+   "draft_pick": "1巡目・全体1番目",
+   "draft_team": "U-NEXT Pirates",
+   "youtube": [
+    {
+     "name": "鈴木優の戦闘優ちゅ〜ぶちゃんねる",
+     "subs": "1.43万",
+     "url": "https://www.youtube.com/@yu-abc",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "仲林圭",
+   "team": "U-NEXT Pirates",
+   "dantai": "協会",
+   "pref": "東京都",
+   "pro_year": null,
+   "draft_year": 2022,
+   "draft_pick": "2巡目・全体3番目",
+   "draft_team": "U-NEXT Pirates",
+   "youtube": [
+    {
+     "name": "じゃがちゃんねる【仲林圭】",
+     "subs": "3.73万",
+     "url": "https://www.youtube.com/@じゃがちゃんねる仲林圭",
+     "joint": false
+    }
+   ]
+  },
+  {
+   "name": "朝倉康心",
+   "team": "U-NEXT Pirates",
+   "dantai": "最高位戦",
+   "pref": "福井県",
+   "pro_year": 2018,
+   "draft_year": 2018,
+   "draft_pick": "2巡目",
+   "draft_team": "U-NEXT Pirates",
+   "youtube": []
+  }
+ ]
+}
