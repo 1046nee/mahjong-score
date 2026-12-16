@@ -127,6 +127,17 @@ CARD_CSS = """
 PH = '<span class="ph"><svg viewBox="0 0 34 38"><circle cx="17" cy="12" r="8" fill="#A9B8B4"/><path d="M2 38c0-10 7-15 15-15s15 5 15 15z" fill="#A9B8B4"/></svg></span>'      # 3Dの顔がまだない人
 
 
+def wareki(y):
+    return f"昭和{y - 1925}" if y <= 1988 else ("平成元" if y == 1989 else f"平成{y - 1988}")
+ERA_CSS = """
+.era { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-weight: 900; color: #33403D; font-size: 13px; }
+.era::before, .era::after { content: ""; flex: 1; height: 0; border-top: 3px dashed #9DB9B2; }
+.era b { background: #33403D; color: #fff; border-radius: 6px; padding: 2px 10px; font-size: 14px; } .era em { font-style: normal; color: #E75620; }
+"""
+def era_split(groups, decade_of, cols=10, extra=None):
+    """昭和の年代と平成の年代のあいだに「ここから平成」の帯を入れる（1989年1月8日から平成。2026-12-16 ユーザーの指定）"""
+    sh = [g for g in groups if decade_of(g) < 1990]; he = [g for g in groups if decade_of(g) >= 1990]
+    return (cards(sh, cols) + '<div class="era"><span>▲ 昭和</span><b>1989年1月8日 ここから平成</b><span>平成 ▼</span></div>' + cards(he, cols, extra))
 def cards(groups, cols=10, extra=None, inline=False):
     """カードで並べる（2026-12-16 ユーザーの指定）。groups: [(色, 帯のHTML, 中身)]。中身は札の列、または [(中見出しのHTML, [札…]), …]。
     1つのグループ＝1枚のカード（上に縞の帯）。札は同じ大きさで、カードの左から順に。中見出しは、名札と札をくっつけた小さな箱。
@@ -300,7 +311,7 @@ def onaidoshi():
         ys = [y for y in sorted(G) if y // 10 * 10 == dec]
         subs = [(f'<b>{y}</b><small class="l">年生まれ</small><small class="s">年</small><i>{len(G[y])}人</i>',
                  [tile(n, f'{int(MT.BIRTH[n][5:7])}/{int(MT.BIRTH[n][8:10])}') for n in sorted(G[y], key=lambda n: MT.BIRTH[n])]) for y in ys]
-        groups.append((DECCOL[dec], f'<b>{dec}</b><small class="l">年代生まれ</small><small class="s">年代</small><i>{sum(len(G[y]) for y in ys)}人</i>', subs))
+        groups.append((DECCOL[dec], f'<b>{dec}</b><small class="l">年代生まれ（{wareki(ys[0])}〜{wareki(ys[-1]).replace("昭和", "").replace("平成", "")}年）</small><small class="s">年代</small><i>{sum(len(G[y]) for y in ys)}人</i>', subs))
     most = max(G, key=lambda y: len(G[y]))
     names = [n for y in G for n in G[y]]
     bd = defaultdict(list)
@@ -316,7 +327,7 @@ def onaidoshi():
              '<li>最年長の瀬戸熊直樹（1970年）と最年少の阿久津翔太（1996年）は<b>26歳差</b></li>'
              + "".join(f'<li>誕生日が同じ<b>{int(k[:2])}月{int(k[3:])}日</b>：{"・".join(v)}</li>' for k, v in same)
              + '</ul>')
-    return page("同い年の現Mリーガーは誰？", f"2026-27シーズンの現Mリーガーを生まれた年ごとに、誕生日つき。いちばん多いのは{most}年生まれの{len(G[most])}人", cards(groups, 10, extra), CARD_CSS,
+    return page("同い年の現Mリーガーは誰？", f"2026-27シーズンの現Mリーガーを生まれた年ごとに、誕生日つき。いちばん多いのは{most}年生まれの{len(G[most])}人", era_split(groups, lambda g: int(re.search(r"<b>(\d{4})</b>", g[1]).group(1)), 10, extra), CARD_CSS + ERA_CSS,
                 "生年月日は Wikipedia の各選手の記事（2026-11-22 に確認）。黒沢咲は生年月日を公表していないので入れていない。学年ではなく、生まれた年（1〜12月）で分けた。")
 
 

@@ -8,11 +8,11 @@
 出力: まじゃすこ素材/x/mleague-gakuen/mleague-gakuen.png・mleague-class.png
 実行: python tools/mleague_gakuen_sheets.py
 """
-import datetime as dt, io, os, sys
+import datetime as dt, io, os, re, sys
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mleague_teams_sheet as MT  # noqa: E402
-from mleague_career_sheets import SHORT, page, face, npill, cards, tile, CARD_CSS, DECCOL, OUT as _O  # noqa: E402
+from mleague_career_sheets import SHORT, page, face, npill, cards, tile, CARD_CSS, DECCOL, wareki, era_split, ERA_CSS, OUT as _O  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-gakuen")
@@ -82,7 +82,7 @@ def klass():
     for dec in sorted({y // 10 * 10 for y in G}):
         ys = [y for y in sorted(G) if y // 10 * 10 == dec]
         subs = [(f'<b>{y}</b><small class="l">年度組</small><small class="s">年度</small><i>{len(G[y])}人</i>', [tile(n, sub=f"{B[n].month}/{B[n].day}生まれ") for n in G[y]]) for y in ys]
-        groups.append((DECCOL[dec], f'<b>{dec}</b><small class="l">年代の学年</small><small class="s">年代</small><i>{sum(len(G[y]) for y in ys)}人</i>', subs))
+        groups.append((DECCOL[dec], f'<b>{dec}</b><small class="l">年代の学年（{wareki(ys[0])}〜{wareki(ys[-1]).replace("昭和", "").replace("平成", "")}年度）</small><small class="s">年代</small><i>{sum(len(G[y]) for y in ys)}人</i>', subs))
     most = max(G, key=lambda y: len(G[y]))
     TEAM = {p: t for t, ps in MT.TEAMS for p, _ in ps}; same = []
     for y in sorted(G):
@@ -94,7 +94,7 @@ def klass():
              f'<li>1月〜4月1日生まれ（早生まれ）は前の年度の組に。{len(early)}人いる</li>'
              '<li>黒沢咲は生年月日を公表していないので入れていない</li></ul>')
     return page("空想「Mリーグ学園」クラス名簿", f"2026-27シーズンの現Mリーガーを同じ学年＝同級生でクラス分け。いちばん大きいのは{most}年度生まれ組の{len(G[most])}人",
-                cards(groups, 10, extra), CARD_CSS,
+                era_split(groups, lambda g: int(re.search(r"<b>(\d{4})</b>", g[1]).group(1)), 10, extra), CARD_CSS + ERA_CSS,
                 "学年は生年月日から出した（4月2日〜翌4月1日生まれが同じ学年。1〜3月生まれは前の年の組）。生年月日は Wikipedia の各選手の記事。黒沢咲は生年月日を公表していないので入れていない。")
 
 def render():
