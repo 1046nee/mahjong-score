@@ -106,7 +106,7 @@ def build_outside():
     nmax = max(sum(1 for r in ROOMS if r[0] == f) for f in FLOORS)
     W = nmax * (RW + GAP); x0 = (W - RW - GAP) / 2
     top = len(FLOORS) * FL
-    cube("roof", (W + .6, RD + .6, .3), Vector((x0, 0, top - .25)), M("roof", "#8A9BA3", .7), .02)
+    cube("roof", (W + .6, RD + .6, .3), Vector((x0, 0, top + .2)), M("roof", "#8A9BA3", .7), .02)
     cube("sign", (6.5, .3, 1.3), Vector((x0, -RD / 2 + .2, top + .7)), M("sign", "#177083", .5), .05)
     cube("ground", (200, 200, .1), Vector((x0, 0, -.2)), M("ground", "#7DB36A", .9), 0)
     for f in FLOORS: cube(f"slab{f}", (W + .4, RD + .4, .2), Vector((x0, 0, (f - 1) * FL - .16)), M("slab", "#E9E4DA", .8), 0)
@@ -114,7 +114,7 @@ def build_outside():
 
 # ---------------- 人と机 ----------------
 PEOPLE = {}      # 名前 → dict(root, body, room, act, seat)
-FACE = {"class": 118, "hall": 118, "lab": 150, "nursery": 165, "kinder": 160}      # 体の向き（度）。0＝奥、180＝カメラ
+FACE = {"class": 145, "hall": 145, "lab": 160, "nursery": 170, "kinder": 165}      # 体の向き（度）。0＝奥、180＝カメラ
 def seat_people(fi, k, r):
     o = room_origin(fi, k); fl, name, lab, ppl, act, sc, wall, kind = r
     n = len(ppl); cols = min(n, 4 if kind != "hall" else 4); rows = (n + cols - 1) // cols
@@ -240,8 +240,8 @@ T_END = T0[-1] + OUTRO
 def room_cam(fi, k, u):
     o = room_origin(fi, k)
     x = -1.5 + 3.0 * u
-    loc = o + Vector((x + .4, -RD / 2 - .55, 1.45)); look = o + Vector((x, .2, 1.0))
-    return loc, look, 30
+    loc = o + Vector((x + .3, -RD / 2 - .35, 1.8)); look = o + Vector((x, .3, .78))
+    return loc, look, 32
 def outside_cam(u, rev=False):
     c = Vector((X0, 0, len(FLOORS) * FL / 2))
     a = math.radians(-90 + (25 if rev else -25) * (1 - u))
@@ -267,7 +267,7 @@ def cam_at(t):
         a = room_cam(fi, k, 1); b = room_cam(nf, nk, 0)
         mid = (a[0] + b[0]) / 2 + Vector((0, -1.5, 0))
         loc = (1 - v) ** 2 * a[0] + 2 * (1 - v) * v * mid + v * v * b[0]
-        return loc, a[1].lerp(b[1], v), 30
+        return loc, a[1].lerp(b[1], v), 32
     return room_cam(fi, k, u / (1 - TR))
 
 cam_data = bpy.data.cameras.new("gcam"); cam_data.sensor_fit = "HORIZONTAL"; cam_data.sensor_width = 36; cam_data.clip_end = 500
