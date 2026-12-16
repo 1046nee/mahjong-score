@@ -12,7 +12,7 @@ import datetime as dt, io, os, sys
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mleague_teams_sheet as MT  # noqa: E402
-from mleague_career_sheets import page, face, npill, cards, tile, CARD_CSS, DECCOL, OUT as _O  # noqa: E402
+from mleague_career_sheets import SHORT, page, face, npill, cards, tile, CARD_CSS, DECCOL, OUT as _O  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-gakuen")
@@ -84,8 +84,17 @@ def klass():
         subs = [(f'<b>{y}</b><small class="l">年度組</small><small class="s">年度</small><i>{len(G[y])}人</i>', [tile(n, sub=f"{B[n].month}/{B[n].day}生まれ") for n in G[y]]) for y in ys]
         groups.append((DECCOL[dec], f'<b>{dec}</b><small class="l">年代の学年</small><small class="s">年代</small><i>{sum(len(G[y]) for y in ys)}人</i>', subs))
     most = max(G, key=lambda y: len(G[y]))
-    extra = (f'<h3>ひとことメモ</h3>いちばん大きいのは<b>{most}年度生まれ組の{len(G[most])}人</b>。1〜3月生まれは前の年の組に入る'
-             f'（たとえば勝又健志は1981年3月生まれで1980年度組）。黒沢咲は生年月日を公表していないので、名簿には入れていない')
+    TEAM = {p: t for t, ps in MT.TEAMS for p, _ in ps}; same = []
+    for y in sorted(G):
+        d = defaultdict(list)
+        for n in G[y]: d[TEAM[n]].append(n)
+        same += [(y, v) for v in d.values() if len(v) > 1]
+    early = [n for n in B if B[n].month <= 3 or (B[n].month == 4 and B[n].day == 1)]
+    extra = (f'<h3>ひとことメモ</h3><ul><li>いちばん大きいのは<b>{most}年度生まれ組の{len(G[most])}人</b>（{"・".join(G[most])}）</li>'
+             f'<li>1〜4月1日生まれは前の年度の組に入る。そういう「早生まれ」は<b>{len(early)}人</b>（{"・".join(sorted(early, key=B.get))}）</li>'
+             '<li>たとえば勝又健志は1981年3月生まれなので、1981年生まれの二階堂亜樹・内川幸太郎・鈴木優とは学年が1つ上の1980年度組</li>'
+             f'<li>同じ組で同じチームなのは、{"、".join(f"{y}年度組の{chr(12539).join(v)}（{SHORT[TEAM[v[0]]]}）" for y, v in same)}</li>'
+             '<li>黒沢咲は生年月日を公表していないので、名簿には入れていない</li></ul>')
     return page("空想「Mリーグ学園」クラス名簿", f"2026-27シーズンの現Mリーガーを同じ学年＝同級生でクラス分け。いちばん大きいのは{most}年度生まれ組の{len(G[most])}人",
                 cards(groups, 10, extra), CARD_CSS,
                 "学年は生年月日から出した（4月2日〜翌4月1日生まれが同じ学年。1〜3月生まれは前の年の組）。生年月日は Wikipedia の各選手の記事。黒沢咲は生年月日を公表していないので入れていない。")

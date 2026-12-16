@@ -117,9 +117,11 @@ CARD_CSS = """
 .ft .f { width: 46px; height: 46px; --c: var(--c); } .ft .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 3px; max-width: 100%; overflow: hidden; }
 .ft em { font-style: normal; font: 900 11px Montserrat; color: var(--c); margin-top: 2px; white-space: nowrap; } .ft em small { font-family: 'Noto Sans JP'; font-size: 8.5px; }
 .ft .sub { font-size: 8.5px; font-weight: 800; color: #5C6B68; margin-top: 1px; white-space: nowrap; }
+.ft .mm { font-size: 8px; font-weight: 800; color: #33403D; line-height: 1.25; text-align: center; margin-top: 2px; padding: 2px 2px 0; border-top: 1.5px dotted color-mix(in srgb, var(--c) 45%, #fff); width: 92%; word-break: keep-all; }
 .ft .ph { width: 46px; height: 46px; border-radius: 50%; background: #DCE5E2; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
 .ft .ph svg { width: 34px; height: 38px; }
-.fx { flex: 1 1 230px; align-self: stretch; border: 3px dashed #9DB9B2; border-radius: 12px; background: #F6FBF9; padding: 10px 14px; font-size: 11.5px; font-weight: 700; color: #33403D; line-height: 1.6; display: flex; flex-direction: column; justify-content: center; }
+.fx { flex: 1 1 100%; align-self: stretch; border: 3px dashed #9DB9B2; border-radius: 12px; background: #F6FBF9; padding: 10px 14px; font-size: 11.5px; font-weight: 700; color: #33403D; line-height: 1.65; display: flex; flex-direction: column; justify-content: center; }
+.fx ul { list-style: none; } .fx li { padding-left: 1em; text-indent: -1em; } .fx li::before { content: "・"; color: #E75620; font-weight: 900; }
 .fx b { color: #177083; font-weight: 900; } .fx h3 { font-size: 12.5px; font-weight: 900; color: #177083; margin-bottom: 2px; }
 """
 PH = '<span class="ph"><svg viewBox="0 0 34 38"><circle cx="17" cy="12" r="8" fill="#A9B8B4"/><path d="M2 38c0-10 7-15 15-15s15 5 15 15z" fill="#A9B8B4"/></svg></span>'      # 3Dの顔がまだない人
@@ -157,9 +159,24 @@ def cards(groups, cols=10, extra=None, inline=False):
     if out and out[-1] == '<div class="gbr"></div>': out.pop()
     if extra: out.append(f'<div class="fx"><div>{extra}</div></div>')
     return f'<div class="gcs">{"".join(out)}</div>'
-def tile(n, em="", sub="", team=None, tag=""):
+def tile(n, em="", sub="", team=None, tag="", memo=""):
     f = face(n, "bu bu3 f") or PH
-    return f'<div class="ft">{tag}{f}{npill(n, team)}{f"<em>{em}</em>" if em else ""}{f"<span class=sub>{sub}</span>" if sub else ""}</div>'
+    return (f'<div class="ft">{tag}{f}{npill(n, team)}{f"<em>{em}</em>" if em else ""}{f"<span class=sub>{sub}</span>" if sub else ""}'
+            f'{f"<span class=mm>{memo}</span>" if memo else ""}</div>')
+# 選手ごとの一言メモの材料（Wikipedia の各選手の記事の基本情報。2026-12-16 に確認）
+CITY = {"HIRO柴田": "川崎市", "三浦智博": "小牧市", "中田花奈": "大阪府生まれ", "二階堂亜樹": "鎌倉市", "仲林圭": "武蔵野市", "伊達朱里紗": "三田市", "佐々木寿人": "仙台市",
+        "佐野ひなこ": "杉並区", "内川幸太郎": "松本市", "勝又健志": "墨田区", "園田賢": "神戸市", "多井隆晴": "葛飾区", "岡田紗佳": "世田谷区", "日向藍子": "茅野市",
+        "朝倉康心": "小浜市", "本田朋広": "高岡市", "東城りお": "潟上市", "松本吉弘": "横浜市", "永井孝典": "田原市", "渡辺太": "さいたま市", "滝沢和典": "長岡市",
+        "瀬戸熊直樹": "勝浦市", "瑞原明奈": "佐世保市", "白鳥翔": "練馬区", "醍醐大": "松戸市", "鈴木たろう": "常総市", "鈴木優": "豊橋市", "鈴木大介": "町田市",
+        "阿久津翔太": "日立市", "茅森早香": "苫小牧市", "萩原聖人": "茅ヶ崎市", "黒沢咲": "世田谷区"}
+CATCH = {"HIRO柴田": "紅顔のアサシン", "三浦智博": "実戦5万半荘の<wbr>感覚派", "中田花奈": "純卓の<wbr>インフルエンサー", "二階堂亜樹": "卓上の舞姫", "多井隆晴": "最速最強",
+         "尻無濱航": "天然王子ワタル", "本田朋広": "北陸の役満プリンス", "東城りお": "ミス・パーフェクト", "浅見真紀": "守備を忘れた<wbr>特攻シンデレラ", "滝沢和典": "麻雀バガボンド",
+         "瑞原明奈": "気高き女海賊", "白鳥翔": "麻雀ハイブリッド", "鈴木優": "戦闘民族", "阿久津翔太": "我慢が嫌いな<wbr>喰いしん坊", "黒沢咲": "強気のヴィーナス"}
+TITLE = {"HIRO柴田": "鳳凰位", "三浦智博": "十段位", "二階堂亜樹": "女流桜花", "仲林圭": "雀王", "伊達朱里紗": "桜蕾戦", "佐々木寿人": "鳳凰位3回", "内川幸太郎": "十段位",
+         "堀慎吾": "雀王", "多井隆晴": "令昭位5回", "本田朋広": "グランプリMAX", "浅見真紀": "女流最高位", "滝沢和典": "王位2回", "瀬戸熊直樹": "鳳凰位3回",
+         "瑞原明奈": "女流最高位", "白鳥翔": "鳳凰位2回", "石井一馬": "王位", "逢川恵夢": "永世女流雀王", "醍醐大": "最高位", "鈴木大介": "最強位", "阿久津翔太": "若獅子",
+         "黒沢咲": "プロクイーン", "岡田紗佳": "女流日本<wbr>シリーズ", "高宮まり": "女流日本<wbr>シリーズ"}
+DSHORT = {"日本プロ麻雀連盟": "連盟", "最高位戦日本プロ麻雀協会": "最高位戦", "日本プロ麻雀協会": "協会"}
 
 
 
@@ -176,11 +193,16 @@ def proage():
     for dec in (10, 20, 30, 40):
         g = [x for x in items if x[0] // 10 * 10 == dec]
         ages = sorted({a for a, _ in g})
-        subs = [(f'<b>{a}</b><small>歳</small><i>{sum(1 for x, _ in g if x == a)}人</i>', [tile(p["name"], sub=f'{p["pro_year"]}年にプロ') for x, p in g if x == a]) for a in ages]
+        subs = [(f'<b>{a}</b><small>歳</small><i>{sum(1 for x, _ in g if x == a)}人</i>', [tile(p["name"], sub=f'{p["pro_year"]}年・{DSHORT.get(p["dantai"], p["dantai"])}', memo=TITLE.get(p["name"]) or CATCH.get(p["name"], "")) for x, p in g if x == a]) for a in ages]
         groups.append((AGECOL[dec], f'<b>{dec}代</b><small class="l">でプロに</small><i>{len(g)}人</i>', subs))
     avg = sum(a for a, _ in items) / len(items)
-    extra = (f'<h3>ひとことメモ</h3>39人の平均は<b>{avg:.1f}歳</b>。いちばん若いのは<b>18歳</b>（二階堂亜樹・勝又健志）、'
-             f'いちばん上は<b>49歳</b>（鈴木大介。将棋のプロ棋士と二刀流）。萩原聖人は俳優で、47歳でプロになったその年にドラフト1位')
+    cnt = {d: sum(1 for a, _ in items if a // 10 * 10 == d) for d in (10, 20, 30, 40)}
+    late = [p for a, p in items if a >= 30]
+    extra = (f'<h3>ひとことメモ</h3><ul><li>39人の平均は<b>{avg:.1f}歳</b>。いちばん多いのは<b>23歳の6人</b>で、20代でプロになった人が<b>{cnt[20]}人</b>と7割</li>'
+             '<li>いちばん若いのは<b>18歳</b>の二階堂亜樹・勝又健志（どちらも1999年に連盟）</li>'
+             '<li>いちばん上は<b>49歳</b>の鈴木大介。将棋のプロ棋士で、2023年に連盟に入ってすぐBEAST Xからドラフト3巡目</li>'
+             f'<li>萩原聖人は俳優で、<b>47歳</b>でプロになったその年（2018年）にドラフト1巡目。30代・40代でプロになった{len(late)}人のうち<b>{sum(1 for p in late if p["draft_year"] - p["pro_year"] <= 5)}人</b>は、プロになって5年以内にMリーガーに（その年のうちに指名は{sum(1 for p in late if p["draft_year"] == p["pro_year"])}人）</li>'
+             '<li>札の下の小さな字は、おもなタイトル（なければキャッチフレーズ）</li></ul>')
     return page("何歳でプロになった？ 現Mリーガー39人", "2026-27シーズンの現Mリーガー。いちばん若いのは18歳、40代でプロになった人も", cards(groups, 10, extra), CARD_CSS,
                 "年齢は「プロになった年 − 生まれた年」で数えた（誕生日の前後で1歳ずれることがある）。プロになった年・生年月日は Wikipedia の各選手の記事（2026-12-16 に確認）。黒沢咲は生年月日を公表していない・仲林圭はプロになった年が確かめられないので入れていない。")
 
@@ -204,17 +226,17 @@ def hometown():
     for reg, col, prefs in REGION:
         ks = [k for k in order if k in prefs]
         if not ks: continue
-        subs = [(f'<b style="font-family:Noto Sans JP">{k}</b><i>{len(G[k])}人</i>', [tile(n) for n in G[k]]) for k in ks]
+        subs = [(f'<b style="font-family:Noto Sans JP">{k}</b><i>{len(G[k])}人</i>', [tile(n, memo=CITY.get(n, ""))  for n in G[k]]) for k in ks]
         groups.append((col, f'<b style="font-family:Noto Sans JP;font-size:14px">{reg}</b><i>{sum(len(G[k]) for k in ks)}人</i>', subs))
-    memo = '<h3>ひとことメモ</h3>関東が<b>22人</b>で半分以上。中国・四国の出身はまだ0人。九州は長崎県の瑞原明奈だけ'
-    top = cards(groups[:2], 6, inline=True)      # 北海道・東北と関東は地図の左に（6マス幅）
-    body = (f'<div class="hm">{top}<div class="mapbox"><div class="mw">{svg}</div>'
-            f'<p>いちばん多いのは<b>東京都の{len(G["東京都"])}人</b>。{len(G)}の都道府県から（北から順に並べた）。</p></div></div>{cards(groups[2:], 10, memo, inline=True)}')
-    css = CARD_CSS + """.hm { display: flex; gap: 8px; align-items: stretch; } .hm > .gcs { width: 461px; flex: none; }
-.mapbox { flex: 1; margin-top: 8px; background: #fff; border: 3px solid #177083; border-radius: 12px; padding: 4px; display: flex; flex-direction: column; } .mw { flex: 1; position: relative; min-height: 0; } .mw .map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mapbox p { font-size: 11px; font-weight: 800; color: #33403D; padding: 3px 6px 1px; line-height: 1.45; } .mapbox p b { color: #E75620; }"""
-    return page("現Mリーガー40人の出身地マップ", "あなたの地元のMリーガーは？ 2026-27シーズンの現Mリーガー40人", body, css,
-                "出身地は Wikipedia の各選手の記事（2026-12-16 に確認）。中田花奈は大阪府生まれ・埼玉県出身。地図の形は Natural Earth（world-atlas・ISC）から作った。")
+    memo = ('<h3>ひとことメモ</h3><ul><li>関東が<b>22人</b>で半分以上。いちばん多いのは<b>東京都の9人</b>、次が神奈川県の5人</li>'
+            '<li>岡田紗佳と黒沢咲は、どちらも<b>東京都世田谷区</b>の出身</li>'
+            '<li>長野県の3人のうち内川幸太郎は松本市、日向藍子は茅野市。茨城県の3人のうち鈴木たろうは常総市、阿久津翔太は日立市</li>'
+            '<li>中国・四国の出身はまだ<b>0人</b>。九州は長崎県佐世保市の瑞原明奈だけ</li>'
+            '<li>40人で<b>17の都道府県</b>（北から順に並べた）。札の下の小さな字は市区町村（記事に書いてある人だけ）</li></ul>')
+    body = cards(groups, 10, memo, inline=True)
+    css = CARD_CSS
+    return page("現Mリーガー40人の出身地", "あなたの地元のMリーガーは？ 2026-27シーズンの現Mリーガー40人を地方・都道府県ごとに", body, css,
+                "出身地は Wikipedia の各選手の記事（2026-12-16 に確認）。中田花奈は大阪府生まれ・埼玉県出身。市区町村は記事の基本情報の「出身地」（書いていない人は空き）。")
 
 
 # ---------------- 4 つながり図 ----------------
@@ -274,7 +296,22 @@ def onaidoshi():
                  [tile(n, f'{int(MT.BIRTH[n][5:7])}/{int(MT.BIRTH[n][8:10])}') for n in sorted(G[y], key=lambda n: MT.BIRTH[n])]) for y in ys]
         groups.append((DECCOL[dec], f'<b>{dec}</b><small class="l">年代生まれ</small><small class="s">年代</small><i>{sum(len(G[y]) for y in ys)}人</i>', subs))
     most = max(G, key=lambda y: len(G[y]))
-    extra = f'<h3>ひとことメモ</h3>いちばん多いのは<b>{most}年生まれの{len(G[most])}人</b>。いちばん上は1970年生まれの瀬戸熊直樹、いちばん下は1996年生まれの阿久津翔太で、<b>26歳差</b>'
+    names = [n for y in G for n in G[y]]
+    bd = defaultdict(list)
+    for n in names: bd[MT.BIRTH[n][5:]].append(n)
+    same = [(k, v) for k, v in sorted(bd.items()) if len(v) >= 2]
+    dec = {d: sum(len(G[y]) for y in G if y // 10 * 10 == d) for d in (1970, 1980, 1990)}
+    tm86 = sorted({SHORT[BY[n]["team"]] for n in G[most]})
+    pairs = defaultdict(list)
+    for n in G[most]: pairs[BY[n]["team"]].append(n)
+    dup = [v for v in pairs.values() if len(v) >= 2]
+    none = [y for y in range(min(G), max(G) + 1) if y not in G]
+    extra = (f'<h3>ひとことメモ</h3><ul><li>いちばん多いのは<b>{most}年生まれの{len(G[most])}人</b>。{len(tm86)}チームに分かれていて、'
+             + ("".join(f'{"・".join(v)}は同じ{SHORT[BY[v[0]]["team"]]}の同い年' for v in dup) or "同じチームの同い年はいない") + '</li>'
+             f'<li>年代で見ると1970年代{dec[1970]}人・<b>1980年代{dec[1980]}人</b>・1990年代{dec[1990]}人。半分以上が1980年代生まれ</li>'
+             f'<li>いちばん上は1970年生まれの瀬戸熊直樹、いちばん下は1996年生まれの阿久津翔太で、<b>26歳差</b>。{"・".join(f"{y}年" for y in none)}生まれは0人</li>'
+             + "".join(f'<li>誕生日が同じ<b>{int(k[:2])}月{int(k[3:])}日</b>：{"・".join(f"{n}（{MT.BIRTH[n][:4]}年）" for n in v)}</li>' for k, v in same)
+             + '</ul>')
     return page("同い年の現Mリーガーは誰？", f"2026-27シーズンの現Mリーガーを生まれた年ごとに、誕生日つき。いちばん多いのは{most}年生まれの{len(G[most])}人", cards(groups, 10, extra), CARD_CSS,
                 "生年月日は Wikipedia の各選手の記事（2026-11-22 に確認）。黒沢咲は生年月日を公表していないので入れていない。学年ではなく、生まれた年（1〜12月）で分けた。")
 
@@ -282,27 +319,40 @@ def onaidoshi():
 # ---------------- 7 ドラフトの歴史 ----------------
 DRAFT = json.load(open(os.path.join(ROOT, "tools", "data", "mleague_draft.json"), encoding="utf-8"))      # 2018〜2026年の指名の全員（Wikipedia「Mリーグ20xx-yy」各シーズンの記事）
 NOWTEAM = {p: t for t, ps in MT.TEAMS for p, _ in ps}
+YEARCOL = ["#E75620", "#177083", "#4261AA", "#16804A", "#7B4BA8", "#C92F42", "#B8860B", "#0E7C9A", "#5E6B2E"]
+def stay(n, t):
+    """その人がそのチームにいた年（MT.PAST）。今もいる人は「2026-27も出場」"""
+    if NOWTEAM.get(n) == t: return '<span style="white-space:nowrap;font-size:7.5px">2026-27も出場</span>'
+    for pn, _, y0, y1, to in MT.PAST.get(t, []):
+        if pn == n: return f"{y0}〜{y1}年" + (f"<br>→{to}へ" if to and to != "復帰" else "")
+    return ""
 def draft():
-    order = sorted(MT.INFO, key=lambda t: (MT.INFO[t][2], list(MT.INFO).index(t)))      # 参入の古いチームから
     groups = []
-    for t in order:
-        ds = [d for d in DRAFT if d["team"] == t]
-        if not ds: continue
+    for k, y in enumerate(sorted({d["year"] for d in DRAFT})):
+        ds = [d for d in DRAFT if d["year"] == y]
+        if y == 2018: tord = list(dict.fromkeys(d["team"] for d in ds))      # 2018年は表の順（全体の順番がない）
+        else: tord = sorted({d["team"] for d in ds}, key=lambda t: min(d["overall"] for d in ds if d["team"] == t))
         subs = []
-        for r in sorted({d["round"] for d in ds}):
-            xs = sorted([d for d in ds if d["round"] == r], key=lambda d: d["year"])
-            subs.append((f'<b>{r}</b><small>巡目</small><i>{len(xs)}人</i>',
-                         [tile(d["name"], f'{d["year"]}<small>年</small>', f'全体{d["overall"]}番目' if d["overall"] else "", team=t,
-                               tag='<span class="now">現</span>' if NOWTEAM.get(d["name"]) == t else "") for d in xs]))
-        groups.append((tc(t), f'{MT.logo(MT.INFO[t][0], t)}<b style="font-family:Noto Sans JP;font-size:13.5px">{SHORT[t]}</b><i>{len(ds)}人</i>', subs))
+        for t in tord:
+            xs = sorted([d for d in ds if d["team"] == t], key=lambda d: d["round"])
+            subs.append((f'{MT.logo(MT.INFO[t][0], t)}<b class="tn">{SHORT[t]}</b>',
+                         [tile(d["name"], f'{d["round"]}<small>巡目</small>', f'全体{d["overall"]}番目' if d["overall"] else "", team=t,
+                               tag='<span class="now">現</span>' if NOWTEAM.get(d["name"]) == t else "", memo=stay(d["name"], t)) for d in xs]))
+        groups.append((YEARCOL[k % len(YEARCOL)], f'<b>{y}</b><small class="l">年のドラフト</small><small class="s">年</small><i>{len(ds)}人</i>', subs))
     n = len(DRAFT); now = sum(1 for d in DRAFT if NOWTEAM.get(d["name"]) == d["team"])
-    extra = (f'<h3>ひとことメモ</h3>2018〜2026年のドラフトで指名されたのは<b>のべ{n}人</b>。'
-             f'「現」は、指名したチームで2026-27シーズンも出場中の現Mリーガー（{now}人）。'
-             '2回指名された人も（朝倉康心・東城りお・滝沢和典・内川幸太郎）。顔のない人は、これから作る')
+    by_team = defaultdict(int)
+    for d in DRAFT: by_team[d["team"]] += 1
+    top = max(by_team, key=by_team.get)
+    extra = (f'<h3>ひとことメモ</h3><ul><li>2018〜2026年の9回のドラフトで、指名は<b>のべ{n}人</b>。そのうち<b>{now}人</b>が、指名したチームで2026-27シーズンも出場中の現Mリーガー（「現」の印）</li>'
+             '<li>最初の2018年は7チームが3人ずつ<b>21人</b>。3巡目で鈴木たろうをドリブンズ・ABEMAS・Piratesの3チームが指名し、抽選でドリブンズに。重なって指名されたのは、今もこの1回だけ</li>'
+             '<li>2019年からは前のシーズンの下位から1人ずつ指名する順番に。新しく入ったチームは最初に4人まとめて（2023年 BEAST X・2025年 JETS）</li>'
+             '<li>2020年は<b>堀慎吾の1人だけ</b>。指名がいちばん少ない年</li>'
+             f'<li>指名がいちばん多いチームは{SHORT[top]}の<b>のべ{by_team[top]}人</b></li>'
+             '<li>2回指名された人も4人（朝倉康心・東城りお・滝沢和典・内川幸太郎）。札の下の小さな字は、そのチームにいた年と、移った先。顔のない人は、これから作る</li></ul>')
     css = CARD_CSS + """.ft .now { position: absolute; top: 2px; left: 2px; font-size: 9px; font-weight: 900; color: #fff; background: var(--c); border-radius: 4px; padding: 0 3px 1px; line-height: 1.3; }
-.ft .sub { font-size: 7.5px; }"""
-    return page("Mリーグ ドラフト指名の全員", f"2018〜2026年、のべ{n}人。チームごとに、何巡目で指名されたか", cards(groups, 10, extra, inline=True), css,
-                "指名の年・巡目・全体の順番・チームは Wikipedia「Mリーグ2018-19」〜「Mリーグ2026-27」の記事のドラフトの表（2026-12-16 に確認）。2018年は全体の順番がない。2019年のサクラナイツは新チームとして1〜3番目を続けて指名。BEAST Japanext（2023年）は今の BEAST X で書いた。")
+.ft .sub { font-size: 7.5px; } .sl b.tn { font-family: 'Noto Sans JP'; font-size: 11.5px; } .sl.n b.tn { font-size: 9.5px; } .sl.n img { display: none; } .sl img { height: 15px; max-width: 24px; object-fit: contain; background: #fff; border-radius: 3px; padding: 1px; margin-right: 3px; }"""
+    return page("Mリーグ ドラフト指名の全員", f"2018〜2026年の9回、のべ{n}人。年ごとに、指名したチームと何巡目か", cards(groups, 10, extra, inline=True), css,
+                "指名の年・巡目・全体の順番・チームは Wikipedia「Mリーグ2018-19」〜「Mリーグ2026-27」の記事のドラフトの表（2026-12-16 に確認）。2018年は全体の順番がない。BEAST Japanext（2023年）は今の BEAST X で書いた。在籍の年は「始めのシーズンの始まりの年〜最後のシーズンの終わりの年」。")
 
 
 # ---------------- 9 YouTube ----------------
