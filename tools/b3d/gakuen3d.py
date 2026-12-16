@@ -310,11 +310,16 @@ def build_sets():
             wallbox(key, o, 7, 6, 2.8, s["wall"], TILEF)
             pos = [o + Vector((x, y, 0)) for y in (.8, -.9) for x in (-2.2, -.7, .8, 2.3)]
             for j, p in enumerate(pos):
-                cube(f"bas{j}", (.9, .55, .14), p + Vector((0, 0, .7)), M("bas", "#FFFFFF", .4), .05)
-                cube(f"basin{j}", (.8, .45, .05), p + Vector((0, 0, .92)), M("blanket" + str(j % 3), ["#FBD3DF", "#CFE7F7", "#FFF0B8"][j % 3], .8), .02)
-                for sx in (-1, 1): flimb(f"basl{j}{sx}", (p.x + sx * .38, p.y, 0), (p.x + sx * .38, p.y, .6), .02, METAL)
-                if j != 1: fsphere(f"mbaby{j}", .1, p + Vector((-.22, 0, 1.0)), MOB)
-            place_player(who[0], pos[1] + Vector((0, -.12, .5)), 0, sc, "baby", desk=False, chair=False)      # ベッドの中で起きあがって見える高さ
+                # ベビーベッド: 底板＋低いふち（上が開いた箱）。中に毛布。ふちは赤ちゃんの肩より下
+                BW = M("bas", "#FFFFFF", .4); cube(f"bas{j}", (.9, .55, .08), p + Vector((0, 0, .6)), BW, .02)
+                for sy in (-1, 1): cube(f"basf{j}{sy}", (.9, .04, .18), p + Vector((0, sy * .255, .73)), BW, .015)
+                for sx in (-1, 1): cube(f"bass{j}{sx}", (.04, .55, .18), p + Vector((sx * .43, 0, .73)), BW, .015)
+                cube(f"basin{j}", (.82, .47, .05), p + Vector((0, 0, .665)), M("blanket" + str(j % 3), ["#FBD3DF", "#CFE7F7", "#FFF0B8"][j % 3], .8), .02)
+                for sx in (-1, 1):
+                    for sy in (-1, 1): flimb(f"basl{j}{sx}{sy}", (p.x + sx * .4, p.y + sy * .22, 0), (p.x + sx * .4, p.y + sy * .22, .56), .018, METAL)
+                if j != 1: fsphere(f"mbaby{j}", .1, p + Vector((-.22, 0, .76)), MOB); fsphere(f"mbabyb{j}", .14, p + Vector((.05, 0, .72)), MOB, (1, .8, .5))
+            place_player(who[0], pos[1] + Vector((0, -.12, .52)), 0, sc, "baby", desk=False, chair=False)      # ベッドの中で起きあがって、肩から上がふちの上に出る高さ
+            cube("lapbl", (.4, .26, .07), pos[1] + Vector((0, .02, .74)), M("blanket1", "#CFE7F7", .8), .03)      # ひざの毛布
             mob(o + Vector((2.6, -2.2, 0)), math.radians(150), 1.0, "stand")
             s["targets"] = [pos[1] + Vector((0, 0, .52))]
             for j in range(3): fsphere(f"mobile{j}", .07, pos[1] + Vector((-.15 + j * .15, 0, 1.75)), M(f"mobl{j}", ["#FF9DB5", "#9FD8F2", "#FFE07A"][j], .4, .3))
@@ -505,7 +510,7 @@ def cam_in(key, u):
     if s.get("dyn"):         # 走る人のまん中を、少し上から追う
         rs = [PEOPLE[n]["root"].location for n in s["people"]]; m_ = sum(rs, Vector()) / len(rs)
         return m_ + Vector((0, -3.3, 1.6)), m_ + Vector((0, 0, .8)), 30
-    if key == "newborn": return p + Vector((.15, 1.15, 1.3)), p + Vector((0, 0, .5)), 42
+    if key == "newborn": return p + Vector((.12, 1.05, .85)), p + Vector((0, -.08, .42)), 40      # 少し上から、ふちごしに顔を
     if key == "e4": return p + Vector((.3, -2.2 - 1.0 * sc_, 1.55)), p + Vector((0, 0, 1.15 * sc_)), 34
     dy = min(1.9 + 1.2 * sc_, FRONT.get(key, 1e9) - .35 - p.y)      # 前の壁の内がわ
     return p + Vector((.35, dy, eye + .55 + max(0, 1.9 + 1.2 * sc_ - dy) * .35)), p + Vector((0, 0, eye - .05)), 34 if dy > 1.6 else 28
