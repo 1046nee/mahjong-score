@@ -12,7 +12,7 @@ import datetime as dt, io, os, sys
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mleague_teams_sheet as MT  # noqa: E402
-from mleague_career_sheets import page, face, npill, flow, tile, FLOW_CSS, BLOB_JS, DECCOL, OUT as _O  # noqa: E402
+from mleague_career_sheets import page, face, npill, cards, tile, CARD_CSS, DECCOL, OUT as _O  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-gakuen")
@@ -86,8 +86,8 @@ def klass():
     most = max(G, key=lambda y: len(G[y]))
     extra = (f'<h3>ひとことメモ</h3>いちばん大きいのは<b>{most}年度生まれ組の{len(G[most])}人</b>。1〜3月生まれは前の年の組に入る'
              f'（たとえば勝又健志は1981年3月生まれで1980年度組）。黒沢咲は生年月日を公表していないので、名簿には入れていない')
-    return page("空想「Mリーグ学園」クラス名簿", f"同じ学年＝同級生でクラス分け。いちばん大きいのは{most}年度生まれ組の{len(G[most])}人",
-                f'<div class="fl" style="--cols:10">{"".join(flow(groups, 10, extra))}</div>', FLOW_CSS,
+    return page("空想「Mリーグ学園」クラス名簿", f"2026-27シーズンの現Mリーガーを同じ学年＝同級生でクラス分け。いちばん大きいのは{most}年度生まれ組の{len(G[most])}人",
+                cards(groups, 10, extra), CARD_CSS,
                 "学年は生年月日から出した（4月2日〜翌4月1日生まれが同じ学年。1〜3月生まれは前の年の組）。生年月日は Wikipedia の各選手の記事。黒沢咲は生年月日を公表していないので入れていない。")
 
 def render():
@@ -99,7 +99,7 @@ def render():
         for k, f in (("gakuen", gakuen), ("class", klass)):
             hp = os.path.join(OUT, f"_{k}.html"); io.open(hp, "w", encoding="utf-8").write(f())
             pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
-            pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400); pg.evaluate(BLOB_JS)
+            pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
             h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
             print(k, "高さ", h, "ずれ", pg.evaluate(CENTER_JS)[:5], "重なり", pg.evaluate(OVERLAP_JS))
             pg.set_viewport_size({"width": 794, "height": h})
