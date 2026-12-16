@@ -90,11 +90,9 @@ def klass():
         for n in G[y]: d[TEAM[n]].append(n)
         same += [(y, v) for v in d.values() if len(v) > 1]
     early = [n for n in B if B[n].month <= 3 or (B[n].month == 4 and B[n].day == 1)]
-    extra = (f'<h3>ひとことメモ</h3><ul><li>いちばん大きいのは<b>{most}年度生まれ組の{len(G[most])}人</b>（{"・".join(G[most])}）</li>'
-             f'<li>1〜4月1日生まれは前の年度の組に入る。そういう「早生まれ」は<b>{len(early)}人</b>（{"・".join(sorted(early, key=B.get))}）</li>'
-             '<li>たとえば勝又健志は1981年3月生まれなので、1981年生まれの二階堂亜樹・内川幸太郎・鈴木優とは学年が1つ上の1980年度組</li>'
-             f'<li>同じ組で同じチームなのは、{"、".join(f"{y}年度組の{chr(12539).join(v)}（{SHORT[TEAM[v[0]]]}）" for y, v in same)}</li>'
-             '<li>黒沢咲は生年月日を公表していないので、名簿には入れていない</li></ul>')
+    extra = (f'<h3>ひとことメモ</h3><ul><li>最大は<b>{most}年度組の{len(G[most])}人</b></li>'
+             f'<li>1月〜4月1日生まれ（早生まれ）は前の年度の組に。{len(early)}人いる</li>'
+             '<li>黒沢咲は生年月日を公表していないので入れていない</li></ul>')
     return page("空想「Mリーグ学園」クラス名簿", f"2026-27シーズンの現Mリーガーを同じ学年＝同級生でクラス分け。いちばん大きいのは{most}年度生まれ組の{len(G[most])}人",
                 cards(groups, 10, extra), CARD_CSS,
                 "学年は生年月日から出した（4月2日〜翌4月1日生まれが同じ学年。1〜3月生まれは前の年の組）。生年月日は Wikipedia の各選手の記事。黒沢咲は生年月日を公表していないので入れていない。")

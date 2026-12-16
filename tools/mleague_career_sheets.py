@@ -120,7 +120,7 @@ CARD_CSS = """
 .ft .mm { font-size: 8px; font-weight: 800; color: #33403D; line-height: 1.25; text-align: center; margin-top: 2px; padding: 2px 2px 0; border-top: 1.5px dotted color-mix(in srgb, var(--c) 45%, #fff); width: 92%; word-break: keep-all; }
 .ft .ph { width: 46px; height: 46px; border-radius: 50%; background: #DCE5E2; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
 .ft .ph svg { width: 34px; height: 38px; }
-.fx { flex: 1 1 100%; align-self: stretch; border: 3px dashed #9DB9B2; border-radius: 12px; background: #F6FBF9; padding: 10px 14px; font-size: 11.5px; font-weight: 700; color: #33403D; line-height: 1.65; display: flex; flex-direction: column; justify-content: center; }
+.fx { flex: 1 1 330px; align-self: stretch; border: 3px dashed #9DB9B2; border-radius: 12px; background: #F6FBF9; padding: 10px 14px; font-size: 11.5px; font-weight: 700; color: #33403D; line-height: 1.65; display: flex; flex-direction: column; justify-content: center; }
 .fx ul { list-style: none; } .fx li { padding-left: 1em; text-indent: -1em; } .fx li::before { content: "・"; color: #E75620; font-weight: 900; }
 .fx b { color: #177083; font-weight: 900; } .fx h3 { font-size: 12.5px; font-weight: 900; color: #177083; margin-bottom: 2px; }
 """
@@ -198,11 +198,9 @@ def proage():
     avg = sum(a for a, _ in items) / len(items)
     cnt = {d: sum(1 for a, _ in items if a // 10 * 10 == d) for d in (10, 20, 30, 40)}
     late = [p for a, p in items if a >= 30]
-    extra = (f'<h3>ひとことメモ</h3><ul><li>39人の平均は<b>{avg:.1f}歳</b>。いちばん多いのは<b>23歳の6人</b>で、20代でプロになった人が<b>{cnt[20]}人</b>と7割</li>'
-             '<li>いちばん若いのは<b>18歳</b>の二階堂亜樹・勝又健志（どちらも1999年に連盟）</li>'
-             '<li>いちばん上は<b>49歳</b>の鈴木大介。将棋のプロ棋士で、2023年に連盟に入ってすぐBEAST Xからドラフト3巡目</li>'
-             f'<li>萩原聖人は俳優で、<b>47歳</b>でプロになったその年（2018年）にドラフト1巡目。30代・40代でプロになった{len(late)}人のうち<b>{sum(1 for p in late if p["draft_year"] - p["pro_year"] <= 5)}人</b>は、プロになって5年以内にMリーガーに（その年のうちに指名は{sum(1 for p in late if p["draft_year"] == p["pro_year"])}人）</li>'
-             '<li>札の下は、プロになった年と、今の所属団体（堀慎吾は協会でプロになり、今は連盟）</li></ul>')
+    extra = (f'<h3>ひとことメモ</h3><ul><li>平均<b>{avg:.1f}歳</b>。7割が20代でプロに</li>'
+             '<li>最年少18歳は二階堂亜樹・勝又健志、最年長49歳は将棋棋士の鈴木大介</li>'
+             '<li>萩原聖人は<b>47歳</b>でプロになったその年にドラフト1巡目</li></ul>')
     return page("何歳でプロになった？ 現Mリーガー39人", "2026-27シーズンの現Mリーガー。いちばん若いのは18歳、40代でプロになった人も", cards(groups, 10, extra), CARD_CSS,
                 "年齢は「プロになった年 − 生まれた年」で数えた（誕生日の前後で1歳ずれることがある）。プロになった年・生年月日は Wikipedia の各選手の記事（2026-12-16 に確認）。黒沢咲は生年月日を公表していない・仲林圭はプロになった年が確かめられないので入れていない。")
 
@@ -236,12 +234,9 @@ def hometown():
         groups.append((col, f'<b style="font-family:Noto Sans JP;font-size:14px">{reg}</b><i>{sum(len(G[k]) for k in ks)}人</i>', subs))
     kanto = sum(len(G[k]) for k in REGION[1][2] if k in G)
     rank = sorted(G, key=lambda k: -len(G[k]))
-    memo = (f'<h3>ひとことメモ</h3><ul><li>関東が<b>{kanto}人</b>で半分以上。いちばん多いのは<b>{rank[0]}の{len(G[rank[0]])}人</b>、次が{rank[1]}の{len(G[rank[1]])}人</li>'
-            '<li>生まれ・育ちが出身とちがう人（※の印）：黒沢咲は<b>札幌市生まれ・世田谷区出身</b>（Mリーグ公式の出身地は北海道）、中田花奈は<b>大阪府生まれ・埼玉県出身</b>、'
-            '岡田紗佳は世田谷区出身で<b>6歳から6年間は上海</b>で暮らした</li>'
-            '<li>東城りおの潟上市は旧・飯田川町、鈴木たろうの常総市は旧・水海道市</li>'
-            '<li>中国・四国の出身はまだ<b>0人</b>。九州は長崎県佐世保市の瑞原明奈だけ</li>'
-            f'<li>40人で<b>{len(G)}の都道府県</b>（北から順に並べた）</li></ul>')
+    memo = (f'<h3>ひとことメモ</h3><ul><li>関東が<b>{kanto}人</b>で半分以上。最多は{rank[0]}の{len(G[rank[0]])}人</li>'
+            '<li>※黒沢咲は札幌市生まれ、中田花奈は大阪府生まれ、岡田紗佳は6〜12歳を上海で</li>'
+            '<li>中国・四国は<b>0人</b>。九州は佐世保市の瑞原明奈だけ</li></ul>')
     body = cards(groups, 10, memo, inline=True)
     css = CARD_CSS + """.ft .mm { padding-top: 3px; } .ft .bn { display: block; font-size: 7.5px; color: #C92F42; font-weight: 900; }
 .ft .na { color: #9AA7A4; font-weight: 700; }"""
@@ -316,11 +311,9 @@ def onaidoshi():
     for n in G[most]: pairs[BY[n]["team"]].append(n)
     dup = [v for v in pairs.values() if len(v) >= 2]
     none = [y for y in range(min(G), max(G) + 1) if y not in G]
-    extra = (f'<h3>ひとことメモ</h3><ul><li>いちばん多いのは<b>{most}年生まれの{len(G[most])}人</b>。{len(tm86)}チームに分かれていて、'
-             + ("".join(f'{"・".join(v)}は同じ{SHORT[BY[v[0]]["team"]]}の同い年' for v in dup) or "同じチームの同い年はいない") + '</li>'
-             f'<li>年代で見ると1970年代{dec[1970]}人・<b>1980年代{dec[1980]}人</b>・1990年代{dec[1990]}人。半分以上が1980年代生まれ</li>'
-             f'<li>いちばん上は1970年生まれの瀬戸熊直樹、いちばん下は1996年生まれの阿久津翔太で、<b>26歳差</b>。{"・".join(f"{y}年" for y in none)}生まれは0人</li>'
-             + "".join(f'<li>誕生日が同じ<b>{int(k[:2])}月{int(k[3:])}日</b>：{"・".join(f"{n}（{MT.BIRTH[n][:4]}年）" for n in v)}</li>' for k, v in same)
+    extra = (f'<h3>ひとことメモ</h3><ul><li>最多は<b>{most}年生まれの{len(G[most])}人</b>。半分以上が1980年代生まれ</li>'
+             '<li>最年長の瀬戸熊直樹（1970年）と最年少の阿久津翔太（1996年）は<b>26歳差</b></li>'
+             + "".join(f'<li>誕生日が同じ<b>{int(k[:2])}月{int(k[3:])}日</b>：{"・".join(v)}</li>' for k, v in same)
              + '</ul>')
     return page("同い年の現Mリーガーは誰？", f"2026-27シーズンの現Mリーガーを生まれた年ごとに、誕生日つき。いちばん多いのは{most}年生まれの{len(G[most])}人", cards(groups, 10, extra), CARD_CSS,
                 "生年月日は Wikipedia の各選手の記事（2026-11-22 に確認）。黒沢咲は生年月日を公表していないので入れていない。学年ではなく、生まれた年（1〜12月）で分けた。")
@@ -354,13 +347,9 @@ def draft():
     by_team = defaultdict(int)
     for d in DRAFT: by_team[d["team"]] += 1
     top = max(by_team, key=by_team.get)
-    extra = (f'<h3>ひとことメモ</h3><ul><li>2018〜2026年の9回のドラフトで、指名は<b>のべ{n}人</b>。そのうち<b>{now}人</b>が、指名したチームで2026-27シーズンも出場中の現Mリーガー（「現」の印）</li>'
-             '<li>最初の2018年は7チームが3人ずつ<b>21人</b>。3巡目で鈴木たろうをドリブンズ・ABEMAS・Piratesの3チームが指名し、抽選でドリブンズに。重なって指名されたのは、今もこの1回だけ</li>'
-             '<li>2019年からは前のシーズンの下位から1人ずつ指名する順番に。新しく入ったチームは<b>最初にまとめて指名</b>（2019年サクラナイツ3人・2023年 BEAST X 4人・2025年 JETS 4人）。'
-             'このまとめての指名には「巡目」がなく、公式の発表も指名の順番だけなので、その年の何番目に指名されたかで書いた。2019年・2020年も1人ずつの1回だけなので巡目なし</li>'
-             '<li>2020年は<b>堀慎吾の1人だけ</b>。指名がいちばん少ない年</li>'
-             f'<li>指名がいちばん多いチームは{SHORT[top]}の<b>のべ{by_team[top]}人</b></li>'
-             '<li>2回指名された人も4人（朝倉康心・東城りお・滝沢和典・内川幸太郎）。顔のない人は、これから作る</li></ul>')
+    extra = (f'<h3>ひとことメモ</h3><ul><li>9回で<b>のべ{n}人</b>。「現」は今も指名したチームにいる{now}人</li>'
+             '<li>2018年、鈴木たろうは3チームが重なって指名し、抽選でドリブンズに</li>'
+             '<li>新チームの最初の指名と2019・2020年は巡目なし（〇番目で表示）</li></ul>')
     css = CARD_CSS + """.ft .now { position: absolute; top: 2px; left: 2px; font-size: 9px; font-weight: 900; color: #fff; background: var(--c); border-radius: 4px; padding: 0 3px 1px; line-height: 1.3; }
 .ft .sub { font-size: 7.5px; } .sl b.tn { font-family: 'Noto Sans JP'; font-size: 11.5px; } .sl.n b.tn { font-size: 9.5px; } .sl.n img { display: none; } .sl img { height: 15px; max-width: 24px; object-fit: contain; background: #fff; border-radius: 3px; padding: 1px; margin-right: 3px; }"""
     return page("Mリーグ ドラフト指名の全員", f"2018〜2026年の9回、のべ{n}人。年ごとに、指名したチームと何巡目・何番目か", cards(groups, 10, extra, inline=True), css,
