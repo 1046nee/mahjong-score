@@ -59,7 +59,7 @@ PAPER = M("g_paper", "#FAFAF5", .8)
 
 # ---------------- 場面（セット） ----------------
 SETS = [
-    dict(key="newborn", place="産院", room="新生児室", label="生まれたその日・0歳", people=ppl(-6), act="baby", sc=.33, wall="#FCE8EE"),
+    dict(key="newborn", place="産院", room="新生児室", label="生まれたその日・0歳", people=ppl(-6), act="baby", sc=.40, wall="#FCE8EE"),
     dict(key="toddler", place="保育園", room="ひよこ組", label="1歳・2歳", people=ppl(-4, -3), act="blocks", sc=.48, wall="#FFF1C7"),
     dict(key="kinder", place="保育園", room="ゆり組", label="年少〜年長・3〜5歳", people=ppl(-2, -1, 0), act="draw", sc=.58, wall="#FDE7D2"),
     # 小学生は学年ごとにやっていることを変える（2026-12-16 ユーザーの指定: 国語・理科の実験・虫取り・おにごっこ）
@@ -314,7 +314,7 @@ def build_sets():
                 cube(f"basin{j}", (.8, .45, .05), p + Vector((0, 0, .92)), M("blanket" + str(j % 3), ["#FBD3DF", "#CFE7F7", "#FFF0B8"][j % 3], .8), .02)
                 for sx in (-1, 1): flimb(f"basl{j}{sx}", (p.x + sx * .38, p.y, 0), (p.x + sx * .38, p.y, .6), .02, METAL)
                 if j != 1: fsphere(f"mbaby{j}", .1, p + Vector((-.22, 0, 1.0)), MOB)
-            place_player(who[0], pos[1] + Vector((0, -.15, .52)), 0, sc, "baby", desk=False, chair=False)
+            place_player(who[0], pos[1] + Vector((0, -.12, .5)), 0, sc, "baby", desk=False, chair=False)      # ベッドの中で起きあがって見える高さ
             mob(o + Vector((2.6, -2.2, 0)), math.radians(150), 1.0, "stand")
             s["targets"] = [pos[1] + Vector((0, 0, .52))]
             for j in range(3): fsphere(f"mobile{j}", .07, pos[1] + Vector((-.15 + j * .15, 0, 1.75)), M(f"mobl{j}", ["#FF9DB5", "#9FD8F2", "#FFE07A"][j], .4, .3))
@@ -504,8 +504,8 @@ def cam_in(key, u):
     eye = .95 * sc_ + .35
     if s.get("dyn"):         # 走る人のまん中を、少し上から追う
         rs = [PEOPLE[n]["root"].location for n in s["people"]]; m_ = sum(rs, Vector()) / len(rs)
-        return m_ + Vector((0, -4.2, 2.1)), m_ + Vector((0, 0, .9)), 32
-    if key == "newborn": return p + Vector((.25, .9, 1.55)), p + Vector((0, 0, .5)), 38
+        return m_ + Vector((0, -3.3, 1.6)), m_ + Vector((0, 0, .8)), 30
+    if key == "newborn": return p + Vector((.15, 1.15, 1.3)), p + Vector((0, 0, .5)), 42
     if key == "e4": return p + Vector((.3, -2.2 - 1.0 * sc_, 1.55)), p + Vector((0, 0, 1.15 * sc_)), 34
     dy = min(1.9 + 1.2 * sc_, FRONT.get(key, 1e9) - .35 - p.y)      # 前の壁の内がわ
     return p + Vector((.35, dy, eye + .55 + max(0, 1.9 + 1.2 * sc_ - dy) * .35)), p + Vector((0, 0, eye - .05)), 34 if dy > 1.6 else 28
