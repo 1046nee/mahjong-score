@@ -213,10 +213,11 @@ PREF_LL = {"北海道": (141.35, 43.06), "秋田県": (140.10, 39.72), "宮城�
            "福井県": (136.22, 36.07), "滋賀県": (135.87, 35.00), "大阪府": (135.52, 34.69), "兵庫県": (135.18, 34.69), "長崎県": (129.87, 32.75)}
 REGIONS_ORDER = ["北海道", "秋田県", "宮城県", "茨城県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "長野県", "福井県", "愛知県", "滋賀県", "大阪府", "兵庫県", "長崎県"]
 HOME = {x["name"]: x for x in json.load(open(os.path.join(ROOT, "tools", "data", "mleague_hometown.json"), encoding="utf-8"))["players"]}
+BORNNOTE = {"黒沢咲": "※札幌市生まれ", "中田花奈": "※大阪府生まれ", "岡田紗佳": "※6〜12歳は上海"}      # 生まれ・育ちが出身とちがう人だけ
 def bornhome(n):
-    """札の下の2行: 生まれ（書いてある出典があるときだけ）と出身（出典の「出身地」）。分からないときは「情報なし」"""
-    h = HOME.get(n, {}); na = '<span class="na">情報なし</span>'
-    return f'<span class="bh"><i>生まれ</i>{h.get("born") or na}</span><span class="bh"><i>出身</i>{h.get("home") or na}</span>'
+    """札の下: 出身の市区町村（分からないときは「情報なし」）。生まれ・育ちがちがう人だけ注釈"""
+    h = HOME.get(n, {}); home = (h.get("home") or "").replace("・上海", "")
+    return (home or '<span class="na">情報なし</span>') + (f'<span class="bn">{BORNNOTE[n]}</span>' if n in BORNNOTE else "")
 REGION = [("北海道・東北", "#4261AA", {"北海道", "秋田県", "宮城県"}), ("関東", "#E75620", {"茨城県", "埼玉県", "千葉県", "東京都", "神奈川県"}),
           ("中部", "#177083", {"新潟県", "富山県", "長野県", "福井県", "愛知県"}), ("近畿", "#16804A", {"滋賀県", "大阪府", "兵庫県"}), ("九州", "#7B4BA8", {"長崎県"})]
 def hometown():
@@ -235,19 +236,17 @@ def hometown():
         groups.append((col, f'<b style="font-family:Noto Sans JP;font-size:14px">{reg}</b><i>{sum(len(G[k]) for k in ks)}人</i>', subs))
     kanto = sum(len(G[k]) for k in REGION[1][2] if k in G)
     rank = sorted(G, key=lambda k: -len(G[k]))
-    nb = sum(1 for x in HOME.values() if x["born"])
     memo = (f'<h3>ひとことメモ</h3><ul><li>関東が<b>{kanto}人</b>で半分以上。いちばん多いのは<b>{rank[0]}の{len(G[rank[0]])}人</b>、次が{rank[1]}の{len(G[rank[1]])}人</li>'
-            '<li>生まれた所と出身がちがう人：黒沢咲は<b>札幌市生まれ・世田谷区出身</b>（Mリーグ公式の出身地は北海道）、中田花奈は<b>大阪府生まれ・埼玉県出身</b>。'
-            '岡田紗佳は日本で生まれ、<b>6歳から6年間は上海</b>で暮らした（出身は世田谷区）。東城りおは秋田県潟上市（旧・飯田川町）、鈴木たろうは常総市（旧・水海道市）</li>'
-            f'<li>「〇〇生まれ」と書いてある出典が見つかったのは<b>{nb}人</b>。ほかの人は、どのプロフィールも「出身地」だけ（生まれは情報なし）</li>'
+            '<li>生まれ・育ちが出身とちがう人（※の印）：黒沢咲は<b>札幌市生まれ・世田谷区出身</b>（Mリーグ公式の出身地は北海道）、中田花奈は<b>大阪府生まれ・埼玉県出身</b>、'
+            '岡田紗佳は世田谷区出身で<b>6歳から6年間は上海</b>で暮らした</li>'
+            '<li>東城りおの潟上市は旧・飯田川町、鈴木たろうの常総市は旧・水海道市</li>'
             '<li>中国・四国の出身はまだ<b>0人</b>。九州は長崎県佐世保市の瑞原明奈だけ</li>'
             f'<li>40人で<b>{len(G)}の都道府県</b>（北から順に並べた）</li></ul>')
     body = cards(groups, 10, memo, inline=True)
-    css = CARD_CSS + """.ft .mm { padding-top: 3px; } .bh { display: flex; gap: 3px; justify-content: center; align-items: baseline; line-height: 1.6; text-align: left; }
-.bh i { font-style: normal; font-size: 7px; font-weight: 900; color: #fff; background: color-mix(in srgb, var(--c) 70%, #fff); border-radius: 3px; padding: 0 2px; flex: none; }
-.bh .na { color: #9AA7A4; font-weight: 700; }"""
+    css = CARD_CSS + """.ft .mm { padding-top: 3px; } .ft .bn { display: block; font-size: 7.5px; color: #C92F42; font-weight: 900; }
+.ft .na { color: #9AA7A4; font-weight: 700; }"""
     return page("現Mリーガー40人の出身地", "あなたの地元のMリーガーは？ 2026-27シーズンの現Mリーガー40人を地方・都道府県ごとに", body, css,
-                "都道府県はMリーグ公式サイトの各チームの選手紹介（2026年指名の3人と黒沢咲は Wikipedia・キンマWeb）。生まれ・出身は Wikipedia の各選手の記事・キンマWebの雀士名鑑・最高位戦の会員ページ・本人の公式サイトなどをくらべた（2026-12-16 に確認）。「生まれ」は「〇〇生まれ」と書いてある出典があるときだけ。")
+                "都道府県はMリーグ公式サイトの各チームの選手紹介（2026年指名の3人と黒沢咲は Wikipedia・キンマWeb）。市区町村と生まれは Wikipedia の各選手の記事・キンマWebの雀士名鑑・最高位戦の会員ページ・本人の公式サイトなどをくらべた（2026-12-16 に確認）。市区町村がどの出典にもない人は「情報なし」。")
 
 
 # ---------------- 4 つながり図 ----------------
@@ -347,8 +346,8 @@ def draft():
         for t in tord:
             xs = sorted([d for d in ds if d["team"] == t], key=lambda d: (d["overall"] or 0, d["round"] or 0))
             subs.append((f'{MT.logo(MT.INFO[t][0], t)}<b class="tn">{SHORT[t]}</b>',
-                         [tile(d["name"], f'{d["round"]}<small>巡目</small>' if d["has_round"] else f'全体{d["overall"]}<small>番目</small>',
-                               (f'全体{d["overall"]}番目' if d["overall"] else "") if d["has_round"] else ("新チームの指名" if d["expansion"] else ""), team=t,
+                         [tile(d["name"], f'{d["round"]}<small>巡目</small>' if d["has_round"] else f'{d["overall"]}<small>番目</small>',
+                               (f'{d["overall"]}番目' if d["overall"] else "") if d["has_round"] else ("新チームの指名" if d["expansion"] else ""), team=t,
                                tag='<span class="now">現</span>' if NOWTEAM.get(d["name"]) == t else "") for d in xs]))
         groups.append((YEARCOL[k % len(YEARCOL)], f'<b>{y}</b><small class="l">年のドラフト</small><small class="s">年</small><i>{len(ds)}人</i>', subs))
     n = len(DRAFT); now = sum(1 for d in DRAFT if NOWTEAM.get(d["name"]) == d["team"])
@@ -358,13 +357,13 @@ def draft():
     extra = (f'<h3>ひとことメモ</h3><ul><li>2018〜2026年の9回のドラフトで、指名は<b>のべ{n}人</b>。そのうち<b>{now}人</b>が、指名したチームで2026-27シーズンも出場中の現Mリーガー（「現」の印）</li>'
              '<li>最初の2018年は7チームが3人ずつ<b>21人</b>。3巡目で鈴木たろうをドリブンズ・ABEMAS・Piratesの3チームが指名し、抽選でドリブンズに。重なって指名されたのは、今もこの1回だけ</li>'
              '<li>2019年からは前のシーズンの下位から1人ずつ指名する順番に。新しく入ったチームは<b>最初にまとめて指名</b>（2019年サクラナイツ3人・2023年 BEAST X 4人・2025年 JETS 4人）。'
-             'このまとめての指名には「巡目」がなく、公式の発表も指名の順番だけなので、全体の何番目かで書いた。2019年・2020年も1人ずつの1回だけなので巡目なし</li>'
+             'このまとめての指名には「巡目」がなく、公式の発表も指名の順番だけなので、その年の何番目に指名されたかで書いた。2019年・2020年も1人ずつの1回だけなので巡目なし</li>'
              '<li>2020年は<b>堀慎吾の1人だけ</b>。指名がいちばん少ない年</li>'
              f'<li>指名がいちばん多いチームは{SHORT[top]}の<b>のべ{by_team[top]}人</b></li>'
              '<li>2回指名された人も4人（朝倉康心・東城りお・滝沢和典・内川幸太郎）。顔のない人は、これから作る</li></ul>')
     css = CARD_CSS + """.ft .now { position: absolute; top: 2px; left: 2px; font-size: 9px; font-weight: 900; color: #fff; background: var(--c); border-radius: 4px; padding: 0 3px 1px; line-height: 1.3; }
 .ft .sub { font-size: 7.5px; } .sl b.tn { font-family: 'Noto Sans JP'; font-size: 11.5px; } .sl.n b.tn { font-size: 9.5px; } .sl.n img { display: none; } .sl img { height: 15px; max-width: 24px; object-fit: contain; background: #fff; border-radius: 3px; padding: 1px; margin-right: 3px; }"""
-    return page("Mリーグ ドラフト指名の全員", f"2018〜2026年の9回、のべ{n}人。年ごとに、指名したチームと何巡目・全体の何番目か", cards(groups, 10, extra, inline=True), css,
+    return page("Mリーグ ドラフト指名の全員", f"2018〜2026年の9回、のべ{n}人。年ごとに、指名したチームと何巡目・何番目か", cards(groups, 10, extra, inline=True), css,
                 "指名の年・巡目・全体の順番・チームは Wikipedia「Mリーグ2018-19」〜「Mリーグ2026-27」の記事のドラフトの表（2026-12-16 に確認）。2018年は全体の順番がない。BEAST Japanext（2023年）は今の BEAST X で書いた。新チームのまとめての指名は、Mリーグ公式の発表（2025年）・BEAST Japanext の発表（2023年）とも指名の順番だけで巡目がない。")
 
 
