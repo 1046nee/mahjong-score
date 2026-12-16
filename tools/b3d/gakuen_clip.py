@@ -65,22 +65,20 @@ def stage_rail(d, t, p):
         text_c(d, x + 32, cy - 2, lab, font(30, 900), (*WHITE, 255 if on else 140))
 
 def name_tags(d, f):
-    """選手の頭の上に、名前と「学年・年齢」の札（学校の色）。近い人ほど大きく。重なったら上へずらす"""
-    tags = TAGS.get(str(f), []); placed = []
+    """選手の名札（名前と「学年・年齢」）。gakuen3d.py が書く位置（座る人は前の机のふち・立つ人は腰の前）に札の上の辺を合わせる。
+    人から動かさない（ずらさない・画面の中へ寄せない）。頭の上に出さないので、うしろの人の顔をかくさない（2026-12-16 ユーザーの指摘）"""
+    tags = TAGS.get(str(f), [])
     p = cur_plan(f / FPS); col = PCOL.get(p.get("place"), GR)
-    for nm, gl, x, y, z in sorted(tags, key=lambda r: r[4]):
-        s = max(.75, min(1.2, 3.2 / max(z, .5)))
-        f1 = font(int(40 * s), 900); f2 = font(int(26 * s), 900)
-        w1 = d.textlength(nm, font=f1); w2 = d.textlength(gl, font=f2); w = max(w1, w2) + 44 * s; h = 96 * s
-        cx = min(max(x * W, w / 2 + 16), W - w / 2 - 110); cy = y * H - h / 2 - 10
-        for bx in placed:
-            if abs(bx[0] - cx) < (bx[2] + w) / 2 and abs(bx[1] - cy) < h: cy = bx[1] - h - 6
-        placed.append((cx, cy, w))
-        d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), radius=22 * s, fill=(*WHITE, 245), outline=(*col, 255), width=max(3, int(5 * s)))
-        text_c(d, cx, cy - 18 * s, nm, f1, (31, 42, 40, 255))
-        d.rounded_rectangle((cx - w2 / 2 - 10 * s, cy + 8 * s, cx + w2 / 2 + 10 * s, cy + 40 * s), radius=10 * s, fill=(*col, 255))
-        text_c(d, cx, cy + 23 * s, gl, f2, (*WHITE, 255))
-        d.polygon([(cx - 10 * s, cy + h / 2 - 1), (cx + 10 * s, cy + h / 2 - 1), (cx, cy + h / 2 + 14 * s)], fill=(*col, 255))
+    for nm, gl, x, y, z in sorted(tags, key=lambda r: -r[4]):      # 遠い人から描く（近い人の札が上）
+        s = max(.62, min(1.0, 2.4 / max(z, .5)))
+        f1 = font(int(38 * s), 900); f2 = font(int(24 * s), 900)
+        w1 = d.textlength(nm, font=f1); w2 = d.textlength(gl, font=f2); w = max(w1, w2 + 20 * s) + 30 * s; h = 84 * s
+        cx = x * W; top = y * H + 12 * s
+        d.polygon([(cx - 9 * s, top + 1), (cx + 9 * s, top + 1), (cx, top - 12 * s)], fill=(*col, 255))
+        d.rounded_rectangle((cx - w / 2, top, cx + w / 2, top + h), radius=16 * s, fill=(*WHITE, 240), outline=(*col, 255), width=max(3, int(4 * s)))
+        text_c(d, cx, top + 26 * s, nm, f1, (31, 42, 40, 255))
+        d.rounded_rectangle((cx - w2 / 2 - 10 * s, top + 48 * s, cx + w2 / 2 + 10 * s, top + 76 * s), radius=9 * s, fill=(*col, 255))
+        text_c(d, cx, top + 62 * s, gl, f2, (*WHITE, 255))
 
 def date_chip(d):
     tx = "1996.4.23"; ft = font(34, 900); w = d.textlength(tx, font=ft) + 40
