@@ -1166,6 +1166,10 @@ if SHEET:
         r.filepath = os.path.join(OUT, f"{SHEET}_{nm}.png"); bpy.ops.render.render(write_still=True); print("SHEET", SHEET, nm, flush=True)
     sys.exit(0)
 
+if SCENE == "gakuen":      # 空想「Mリーグ学園」（2026-12-16〜）。会場・卓は作らず、学校と40人は gakuen3d.py
+    os.makedirs(OUT, exist_ok=True)
+    exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gakuen3d.py"), encoding="utf-8").read(), "gakuen3d.py", "exec"))
+    sys.exit(0)
 build_venue(); build_table(); NAMED = {} if SCENE == "tezumi" else build_tiles()      # tezumi＝牌は tezumi.py で136枚を作る
 ARMS = [build_player(i, P) for i, P in enumerate(PLAYERS)]
 
