@@ -506,7 +506,7 @@ def build_sets():
                 panel(f"bcard{j}", .2, .13, p + V((0, .28, .76)), "+y", imat(f"babycard{j % 2}", (1, 1), .6))
                 if j != 1: fsphere(f"mbaby{j}", .1, p + V((-.22, 0, .76)), MOB); fsphere(f"mbabyb{j}", .14, p + V((.05, 0, .72)), M("blanketm" + str(j % 3), ["#FBD3DF", "#CFE7F7", "#FFF0B8"][j % 3], .8), (1, .8, .5))
             place_player(who[0], pos[1] + V((0, -.12, .52)), 0, sc, "baby", desk=False, chair=False)
-            PEOPLE[who[0]]["anc_w"] = pos[1] + V((0, .3, .55))
+            PEOPLE[who[0]]["anc_w"] = pos[1] + V((.25, .3, .84))
             cube("lapbl", (.4, .26, .07), pos[1] + V((0, .02, .74)), M("blanket1", "#CFE7F7", .8), 0)
             mob(o + V((2.6, -1.6, 0)), math.radians(150), 1.0, "stand")
             s["targets"] = [pos[1] + V((0, 0, .52))]
@@ -573,21 +573,21 @@ def build_sets():
                 flimb(f"stm{j}", (p_.x, p_.y, 0), (p_.x, p_.y, .2), .008, M("stem", "#3E8E3E", .7))
             for j in range(50): fsphere(f"tuft{j}", .14, o + V((rnd.uniform(-7, 7), rnd.uniform(-5, 5), .03)), M("tuft", "#5E9E4C", .9), (1.3, 1.3, .5))
             fm = M("fence", "#3D7A5A", .5)
-            for j in range(31): flimb(f"fp{j}", o + V((-9 + j * .6, -5.0, 0)), o + V((-9 + j * .6, -5.0, 1.8)), .02, fm)
-            for zz in (.6, 1.2, 1.8): flimb(f"fh{zz}", o + V((-9, -5.0, zz)), o + V((9, -5.0, zz)), .015, fm)
-            hut = o + V((-4.2, -3.6, 0)); cube("hut", (2.2, 1.4, 1.8), hut + V((0, 0, .9)), M("hutw", "#E9DCC0", .7), 0); cube("hutr", (2.5, 1.7, .1), hut + V((0, 0, 1.85)), M("hutr", "#4A7FA8", .6), 0, (math.radians(-6), 0, 0))
-            for j in range(10): flimb(f"hutm{j}", hut + V((-.9 + j * .2, .72, .3)), hut + V((-.9 + j * .2, .72, 1.6)), .008, METAL)
-            hy = o + V((4.4, -3.4, 0)); cube("hyaku", (.7, .6, .8), hy + V((0, 0, 1.4)), WHITE, 0); cube("hyakur", (.8, .7, .06), hy + V((0, 0, 1.83)), WHITE, 0)
+            for j in range(31): flimb(f"fp{j}", o + V((-9 + j * .6, 5.0, 0)), o + V((-9 + j * .6, 5.0, 1.8)), .02, fm)
+            for zz in (.6, 1.2, 1.8): flimb(f"fh{zz}", o + V((-9, 5.0, zz)), o + V((9, 5.0, zz)), .015, fm)
+            hut = o + V((-4.6, 3.9, 0)); cube("hut", (2.2, 1.4, 1.8), hut + V((0, 0, .9)), M("hutw", "#E9DCC0", .7), 0); cube("hutr", (2.5, 1.7, .1), hut + V((0, 0, 1.85)), M("hutr", "#4A7FA8", .6), 0, (math.radians(6), 0, 0))
+            for j in range(10): flimb(f"hutm{j}", hut + V((-.9 + j * .2, -.72, .3)), hut + V((-.9 + j * .2, -.72, 1.6)), .008, METAL)
+            hy = o + V((4.6, 3.7, 0)); cube("hyaku", (.7, .6, .8), hy + V((0, 0, 1.4)), WHITE, 0); cube("hyakur", (.8, .7, .06), hy + V((0, 0, 1.83)), WHITE, 0)
             for sx in (-1, 1):
                 for sy in (-1, 1): flimb(f"hyl{sx}{sy}", hy + V((sx * .3, sy * .25, 0)), hy + V((sx * .3, sy * .25, 1.0)), .03, WHITE)
-            for j in range(5): cube(f"brick{j}", (1.2, .2, .25), o + V((-2.6 + j * 1.25, -2.6, .125)), M("brick", "#B5553C", .8), 0)
-            for j in range(12): fsphere(f"tulip{j}", .07, o + V((-3.0 + j * .5, -2.9, .45)), M(f"tul{j % 3}", ["#FF4D6D", "#FFD23F", "#FFFFFF"][j % 3], .5), (1, 1, 1.3)); flimb(f"tuls{j}", o + V((-3.0 + j * .5, -2.9, .2)), o + V((-3.0 + j * .5, -2.9, .4)), .01, M("stem", "#3E8E3E", .7))
-            for j in range(6): tree(f"yt{j}", o + V((-8 + j * 3.2, -6.5 - (j % 2), 0)), 1.0)
+            for j in range(5): cube(f"brick{j}", (1.2, .2, .25), o + V((-2.6 + j * 1.25, 1.5, .125)), M("brick", "#B5553C", .8), 0)
+            for j in range(12): fsphere(f"tulip{j}", .07, o + V((-3.0 + j * .5, 1.5, .45)), M(f"tul{j % 3}", ["#FF4D6D", "#FFD23F", "#FFFFFF"][j % 3], .5), (1, 1, 1.3)); flimb(f"tuls{j}", o + V((-3.0 + j * .5, 1.5, .27)), o + V((-3.0 + j * .5, 1.5, .4)), .01, M("stem", "#3E8E3E", .7))
+            for j in range(6): tree(f"yt{j}", o + V((-8 + j * 3.2, 6.8 + (j % 2), 0)), 1.0)
             spots = [o + V((x, y_, 0)) for x, y_ in ((-1.5, .3), (-.5, .7), (.5, .3), (1.5, .7))]
             for j, (nm, sp) in enumerate(zip(who, spots)): place_player(nm, sp, math.radians(180 + (-15 + 10 * j)), sc, "net", desk=False, chair=False, stand=True)
-            for j in range(5): mob(o + V((-4 + j * 2.0, -1.4 - (j % 2) * .8, 0)), math.radians(rnd.uniform(-40, 40)), .72, "stand")
+            for j in range(6): mob(o + V((-4.5 + j * 1.8, 2.2 + (j % 2) * 1.2, 0)), math.radians(180 + rnd.uniform(-50, 50)), .72, "stand")      # 友だちは選手のうしろ（カメラの前をふさがない）
             for j in range(4): fsphere(f"btf{j}", .05, o + V((-1.2 + j * .9, 1.6, 1.2 + .2 * j)), M(f"btf{j % 3}", ["#FFD23F", "#FFFFFF", "#FF9F1C"][j % 3], .4, .4), (2.2, .4, 1))
-            building("bge4", o + V((0, -16, 0)), 30, 8, 3, "#FFF7E6", "#C0624A", fac="fa_elem")
+            building("bge4", o + V((0, 18, 0)), 30, 8, 3, "#FFF7E6", "#C0624A", fac="fa_elem")
             s["targets"] = spots[:len(who)]
         elif key == "e3":         # 昼休みの校庭: おにごっこ。こちらへ走ってくる2人を、うしろ向きに下がりながら映す。うしろに校舎・遊具
             panel("field_s", 80, 80, o + V((0, 0, .001)), "up", imat("soil", (24, 24), .95))
@@ -851,9 +851,9 @@ def cam_in(key, u):
         return m_ + Vector((.2, -1.75, 1.05)), m_ + Vector((0, 0, .7)), 30
     if key == "newborn": return p + Vector((.12, 1.05, .85)), p + Vector((0, -.08, .42)), 40      # 少し上から、ふちごしに顔を
     if key == "e5": return p + Vector((.2, 2.1, eye + .85)), p + Vector((0, 0, eye - .1)), 30      # 実験台ごしに少し上から
-    if key == "e4": return p + Vector((.3, -1.7 - .6 * sc_, 1.25)), p + Vector((0, 0, 1.0 * sc_)), 30
-    dist = min(1.25 + .5 * sc_, FRONT.get(key, 1e9) - .3 - p.y)      # 近くから（前の壁の内がわ）
-    return p + Vector((.25, dist, eye + .3)), p + Vector((0, 0, eye - .1)), 28
+    if key == "e4": return p + Vector((.2, -1.55, 1.15)), p + Vector((0, 0, .95 * sc_)), 30
+    dist = min(.55 + 1.1 * sc_, FRONT.get(key, 1e9) - .3 - p.y)      # 近くから（前の壁の内がわ）。小さい子ほど近く
+    return p + Vector((.25 * sc_, dist, eye + .2 + .1 * sc_)), p + Vector((0, 0, eye - .1)), 28
 def cam_at(t):
     i = max(j for j in range(len(PLAN)) if T0[j] <= t) if t < T_END else len(PLAN) - 1
     k, key = PLAN[i]; u = min(1, (t - T0[i]) / DUR[i])
