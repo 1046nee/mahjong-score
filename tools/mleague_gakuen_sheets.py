@@ -12,7 +12,7 @@ import datetime as dt, io, os, sys
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mleague_teams_sheet as MT  # noqa: E402
-from mleague_career_sheets import page, face, npill, flow, tile, FLOW_CSS, BLOB_JS, OUT as _O  # noqa: E402
+from mleague_career_sheets import page, face, npill, flow, tile, FLOW_CSS, BLOB_JS, DECCOL, OUT as _O  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-gakuen")
@@ -78,8 +78,11 @@ def gakuen():
 def klass():
     G = defaultdict(list)
     for n in sorted(B, key=B.get): G[fy(B[n])].append(n)
-    groups = [("#E75620" if len(ns) >= 3 else "#177083", f'<b>{y}</b><small class="l">年度生まれ組</small><small class="s">年度</small><i>{len(ns)}人</i>',
-               [tile(n, sub=f"{B[n].month}/{B[n].day}生まれ") for n in ns]) for y, ns in sorted(G.items())]
+    groups = []
+    for dec in sorted({y // 10 * 10 for y in G}):
+        ys = [y for y in sorted(G) if y // 10 * 10 == dec]
+        subs = [(f'<b>{y}</b><small class="l">年度組</small><small class="s">年度</small><i>{len(G[y])}人</i>', [tile(n, sub=f"{B[n].month}/{B[n].day}生まれ") for n in G[y]]) for y in ys]
+        groups.append((DECCOL[dec], f'<b>{dec}</b><small class="l">年代の学年</small><small class="s">年代</small><i>{sum(len(G[y]) for y in ys)}人</i>', subs))
     most = max(G, key=lambda y: len(G[y]))
     extra = (f'<h3>ひとことメモ</h3>いちばん大きいのは<b>{most}年度生まれ組の{len(G[most])}人</b>。1〜3月生まれは前の年の組に入る'
              f'（たとえば勝又健志は1981年3月生まれで1980年度組）。黒沢咲は生年月日を公表していないので、名簿には入れていない')

@@ -102,51 +102,50 @@ FLOW_CSS = """
 .fl { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 0; margin-top: 8px; position: relative; }
 .fl > * { position: relative; z-index: 1; min-width: 0; }
 .fl > svg.blob { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
-.fb { margin: 7px 4px 0; height: 25px; align-self: start; border-radius: 7px; background: var(--c); color: #fff; display: flex; align-items: baseline; justify-content: center; gap: 2px; white-space: nowrap; padding-top: 2px; z-index: 2;
-  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.14) 0 6px, transparent 6px 12px); }
+.fb { align-self: start; height: 30px; margin: 3px 3px 0; color: #fff; display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; z-index: 2; }
 .fb b { font: 900 16px Montserrat, 'Noto Sans JP'; } .fb small { font-size: 10.5px; font-weight: 800; } .fb i { font-style: normal; font-size: 11px; font-weight: 900; margin-left: 5px; background: rgba(255,255,255,.25); border-radius: 5px; padding: 0 5px 1px; }
-.fb .s { display: none; } .fb.n .l, .fb.n i { display: none; } .fb.n .s { display: inline; } .fb.n b { font-size: 14px; }
-.ft.top { margin-top: 36px; }
-.fh { margin: 7px 6px; border-radius: 9px; background: var(--c); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4px 2px; min-height: 88px;
-  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.12) 0 6px, transparent 6px 12px); }
-.fh b { font-size: 15px; font-weight: 900; line-height: 1.15; } .fh b.num { font-size: 22px; } .fh small { font-size: 10px; font-weight: 800; opacity: .9; margin-top: 2px; } .fh i { font-style: normal; font-size: 12px; font-weight: 900; margin-top: 3px; background: rgba(255,255,255,.22); border-radius: 5px; padding: 0 6px 1px; }
-.ft { margin: 7px 4px; background: #fff; border-radius: 9px; display: flex; flex-direction: column; align-items: center; padding: 4px 2px 3px; min-height: 88px; box-shadow: 0 1.5px 0 rgba(0,0,0,.08); }
+.fb .s, .fm .s { display: none; } .fb.n .l, .fb.n i, .fm.n .l, .fm.n i { display: none; } .fb.n .s, .fm.n .s { display: inline; } .fb.n b { font-size: 14px; }
+.fm { align-self: start; height: 19px; margin: 0 7px; border-radius: 6px; background: color-mix(in srgb, var(--c) 16%, #fff); color: var(--c); display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; z-index: 2; }
+.fm b { font: 900 12.5px Montserrat, 'Noto Sans JP'; } .fm small { font-size: 9.5px; font-weight: 800; } .fm i { font-style: normal; font-size: 9.5px; font-weight: 900; margin-left: 4px; }
+.ft { align-self: end; margin: 0 4px 7px; background: #fff; border-radius: 9px; display: flex; flex-direction: column; align-items: center; padding: 4px 2px 3px; box-shadow: 0 1.5px 0 rgba(0,0,0,.08); }
 .ft .f { width: 46px; height: 46px; --c: var(--c); } .ft .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 3px; max-width: 100%; overflow: hidden; }
 .ft em { font-style: normal; font: 900 11px Montserrat; color: var(--c); margin-top: 2px; white-space: nowrap; } .ft em small { font-family: 'Noto Sans JP'; font-size: 8.5px; }
 .ft .sub { font-size: 8.5px; font-weight: 800; color: #5C6B68; margin-top: 1px; white-space: nowrap; }
 .fx { padding: 10px 14px; font-size: 11.5px; font-weight: 700; color: #33403D; line-height: 1.55; display: flex; flex-direction: column; justify-content: center; }
-.fx b { color: #177083; font-weight: 900; } .fx h3 { font-size: 12.5px; display: block; font-weight: 900; color: #177083; margin-bottom: 2px; }
+.fx b { color: #177083; font-weight: 900; } .fx h3 { font-size: 12.5px; font-weight: 900; color: #177083; margin-bottom: 2px; display: block; }
 """
-# グループごとに、マスをつなげた凸凹の形（ブロブ）を下に描く。マスの位置は data-g / data-r / data-c / data-w / data-h
+# 大きいグループ（上位）: マスをつなげた凸凹の形を太い色の枠で描き、帯はその形に合わせて切り抜く（角は枠に沿う）。
+# 中のグループ（中位）: 枠は描かず、うすい名札（.fm）と、となりの中グループとの間の細い点線だけ。
 BLOB_JS = r"""() => { for (const g of document.querySelectorAll('.fl')) {
   g.querySelectorAll('svg.blob').forEach(e => e.remove());
   const cs = getComputedStyle(g), cw = cs.gridTemplateColumns.split(' ').map(parseFloat), rh = cs.gridTemplateRows.split(' ').map(parseFloat);
   const X = [0], Y = [0]; cw.forEach(w => X.push(X.at(-1) + w)); rh.forEach(h => Y.push(Y.at(-1) + h));
-  const grp = {};
-  for (const e of g.querySelectorAll('[data-g]')) { const k = e.dataset.g, r = +e.dataset.r, c = +e.dataset.c, w = +(e.dataset.w || 1), h = +(e.dataset.h || 1);
+  const grp = {}, sub = {}, tb = new Set();
+  for (const e of g.querySelectorAll('[data-r]')) { const k = e.dataset.g; if (k === undefined) continue; const r = +e.dataset.r, c = +e.dataset.c, w = +(e.dataset.w || 1), h = +(e.dataset.h || 1);
     (grp[k] = grp[k] || { col: e.dataset.col, dash: e.dataset.dash, cells: new Set() });
-    for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) grp[k].cells.add((r + i) + ',' + (c + j)); }
+    if (e.dataset.t) tb.add(r + ',' + c);
+    for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) { grp[k].cells.add((r + i) + ',' + (c + j)); if (e.dataset.s !== undefined) sub[(r + i) + ',' + (c + j)] = k + '.' + e.dataset.s; } }
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'blob'); svg.setAttribute('width', X.at(-1)); svg.setAttribute('height', Y.at(-1));
-  const D = 3, R = 11;
+  const defs = document.createElementNS(ns, 'defs'); svg.appendChild(defs);
+  defs.innerHTML = '<pattern id="stp" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="12" fill="#fff" fill-opacity=".14"/></pattern>';
+  const gr = g.getBoundingClientRect(), D = 3, R = 11; let ci = 0;
   for (const k in grp) { const S = grp[k].cells, has = (r, c) => S.has(r + ',' + c), E = new Map();
     const add = (a, b) => { const key = a.join(','); (E.get(key) || E.set(key, []).get(key)).push(b); };
-    for (const s of S) { const [r, c] = s.split(',').map(Number);   // 中が右手側になる向き（y は下向き）
+    for (const s of S) { const [r, c] = s.split(',').map(Number);
       if (!has(r - 1, c)) add([c, r], [c + 1, r]); if (!has(r, c + 1)) add([c + 1, r], [c + 1, r + 1]);
       if (!has(r + 1, c)) add([c + 1, r + 1], [c, r + 1]); if (!has(r, c - 1)) add([c, r + 1], [c, r]); }
     let d = '';
     while (E.size) { const k0 = E.keys().next().value; let cur = k0.split(',').map(Number), pts = [cur], dir = null;
       for (let guard = 0; guard < 999; guard++) { const key = cur.join(','), outs = E.get(key); if (!outs) break;
-        let pick = 0; if (outs.length > 1 && dir) {   // くびれでは右に曲がる方
-          const rt = [-dir[1], dir[0]]; pick = Math.max(0, outs.findIndex(o => (o[0] - cur[0]) === rt[0] && (o[1] - cur[1]) === rt[1])); }
+        let pick = 0; if (outs.length > 1 && dir) { const rt = [-dir[1], dir[0]]; pick = Math.max(0, outs.findIndex(o => (o[0] - cur[0]) === rt[0] && (o[1] - cur[1]) === rt[1])); }
         const nx = outs.splice(pick, 1)[0]; if (!outs.length) E.delete(key);
         dir = [nx[0] - cur[0], nx[1] - cur[1]]; cur = nx; if (cur.join(',') === k0) break; pts.push(cur); }
-      // 同じ向きの点を省く
       const n = pts.length, V = [];
       for (let i = 0; i < n; i++) { const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
         const d1 = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])], d2 = [Math.sign(c[0] - b[0]), Math.sign(c[1] - b[1])];
         if (d1[0] === d2[0] && d1[1] === d2[1]) continue;
-        const n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]];   // 内向きの法線
+        const n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]];
         V.push([X[b[0]] + D * (n1[0] + n2[0]), Y[b[1]] + D * (n1[1] + n2[1])]); }
       const m = V.length;
       for (let i = 0; i < m; i++) { const a = V[(i - 1 + m) % m], b = V[i], c = V[(i + 1) % m];
@@ -154,39 +153,94 @@ BLOB_JS = r"""() => { for (const g of document.querySelectorAll('.fl')) {
         const p1 = [b[0] + (a[0] - b[0]) * r / la, b[1] + (a[1] - b[1]) * r / la], p2 = [b[0] + (c[0] - b[0]) * r / lc, b[1] + (c[1] - b[1]) * r / lc];
         d += (i ? 'L' : 'M') + p1.join(' ') + 'Q' + b.join(' ') + ' ' + p2.join(' '); }
       d += 'Z'; }
-    const pa = document.createElementNS(ns, 'path'); pa.setAttribute('d', d); pa.setAttribute('fill-rule', 'evenodd');
-    const col = grp[k].col;
-    if (grp[k].dash) { pa.setAttribute('fill', '#F6FBF9'); pa.setAttribute('stroke', '#9DB9B2'); pa.setAttribute('stroke-dasharray', '7 5'); }
-    else { pa.setAttribute('fill', col); pa.setAttribute('fill-opacity', '.2'); pa.setAttribute('stroke', col); }
-    pa.setAttribute('stroke-width', '3'); svg.appendChild(pa); }
+    const col = grp[k].col, mk = (t, at) => { const e = document.createElementNS(ns, t); for (const a in at) e.setAttribute(a, at[a]); return e; };
+    if (grp[k].dash) { svg.appendChild(mk('path', { d, fill: '#F6FBF9', stroke: '#9DB9B2', 'stroke-dasharray': '7 5', 'stroke-width': 3 })); continue; }
+    svg.appendChild(mk('path', { d, fill: col, 'fill-opacity': .16 }));
+    const cid = 'cp' + (ci++), cp = mk('clipPath', { id: cid }); cp.appendChild(mk('path', { d })); defs.appendChild(cp);
+    for (const e of g.querySelectorAll('.fb[data-bg="' + k + '"]')) { const q = e.getBoundingClientRect();     // 帯: 枠の形で切り抜く
+      const x0 = q.left - gr.left - 6, y0 = 0, y1 = q.bottom - gr.top;
+      const gg = mk('g', { 'clip-path': 'url(#' + cid + ')' });
+      gg.appendChild(mk('rect', { x: x0, y: Math.min(y0, q.top - gr.top - 6), width: q.width + 12, height: y1 - Math.min(y0, q.top - gr.top - 6), fill: col }));
+      gg.appendChild(mk('rect', { x: x0, y: Math.min(y0, q.top - gr.top - 6), width: q.width + 12, height: y1 - Math.min(y0, q.top - gr.top - 6), fill: 'url(#stp)' }));
+      // 帯の上の端は、その段の上のマス目の線まで（上につながったマスがある段には帯を置かないので、はみ出さない）
+      const top = Y[+e.dataset.br]; gg.firstChild.setAttribute('y', top); gg.lastChild.setAttribute('y', top);
+      gg.firstChild.setAttribute('height', y1 - top); gg.lastChild.setAttribute('height', y1 - top);
+      svg.appendChild(gg); }
+    for (const s of S) { const [r, c] = s.split(',').map(Number), me = sub[s]; if (me === undefined) continue;     // 中グループの間の細い点線
+      const rt = r + ',' + (c + 1), dn = (r + 1) + ',' + c;
+      if (S.has(rt) && sub[rt] !== undefined && sub[rt] !== me) svg.appendChild(mk('line', { x1: X[c + 1], x2: X[c + 1], y1: Y[r] + (tb.has(s) ? 38 : 8), y2: Y[r + 1] - 8, stroke: col, 'stroke-width': 2, 'stroke-dasharray': '3 4', 'stroke-linecap': 'round', 'stroke-opacity': .7 }));
+      if (S.has(dn) && sub[dn] !== undefined && sub[dn] !== me) svg.appendChild(mk('line', { x1: X[c] + 8, x2: X[c + 1] - 8, y1: Y[r + 1], y2: Y[r + 1], stroke: col, 'stroke-width': 2, 'stroke-dasharray': '3 4', 'stroke-linecap': 'round', 'stroke-opacity': .7 })); }
+    svg.appendChild(mk('path', { d, fill: 'none', stroke: col, 'stroke-width': 3.2 })); }
   g.prepend(svg); } }"""
-def flow(groups, cols=10, extra=None, block=()):
-    """groups: [(色, 見出しのHTML, [札のHTML…])]。グループのマスはつなげて1つの凸凹の形に描く（BLOB_JS）。
-    extra: 余った所に入れる補足（HTML）。block: 先に埋まっているマス {(行, 列)}（地図など）"""
-    occ = set(block); out = []; pos = [0]
+def flow(groups, cols=10, extra=None, block=(), minleft=3):
+    """groups: [(色, 見出しのHTML, 中身)]。中身は札のHTMLの列、または [(中見出しのHTML, [札…]), …]（2段の分け方）。
+    1つのグループはマスをつなげた凸凹の形（BLOB_JS）。行の残りが minleft マスより少なくて入りきらないときは次の行から（1人だけはみ出さない）。
+    extra: 余った所の補足（HTML）。block: 先に埋まっているマス {(行, 列)}（地図など）"""
+    occ = set(block); pos = [0]; out = []; holes = []
+    def free(p):
+        while (p // cols, p % cols) in occ: p += 1
+        return p
+    def left_in_row(p):
+        r = p // cols; return sum(1 for c in range(p % cols, cols) if (r, c) not in occ)
+    def newrow():
+        p = free(pos[0])
+        if p % cols: pos[0] = (p // cols + 1) * cols
     def nxt():
-        while (pos[0] // cols, pos[0] % cols) in occ: pos[0] += 1
-        r, c = divmod(pos[0], cols); pos[0] += 1; return r, c
-    for gi, (col, head, tiles) in enumerate(groups):
-        segs = []      # 段ごとの、続いているマスのかたまり。どのかたまりの上にも帯を置く（いちばん広い所は全部の文字）
-        for k, h in enumerate(tiles):
-            r, c = nxt()
-            if segs and segs[-1][0][0] == r and segs[-1][-1][1] == c - 1: segs[-1].append((r, c))
-            else: segs.append([(r, c)])
-            out.append(h.replace('class="ft"', f'class="ft top" data-g="{gi}" data-col="{col}" data-r="{r}" data-c="{c}" style="--c:{col};grid-row:{r + 1};grid-column:{c + 1}"', 1))
-        wide = max(range(len(segs)), key=lambda i: len(segs[i]))
-        for i, sg in enumerate(segs):
-            (r0, c0), n = sg[0], len(sg)
-            out.append(f'<div class="fb{" n" if n == 1 or i != wide else ""}" style="--c:{col};grid-row:{r0 + 1};grid-column:{c0 + 1} / span {n}">{head}</div>')
+        pos[0] = free(pos[0]); r, c = divmod(pos[0], cols); pos[0] += 1; return r, c
+    for gi, (col, head, items) in enumerate(groups):
+        subs = items if items and isinstance(items[0], tuple) else [(None, items)]
+        total = sum(len(t) for _, t in subs); p = free(pos[0]); lf = left_in_row(p)
+        if p % cols and total > lf and (lf < minleft or (total - lf) % cols == 1 or total <= left_in_row((p // cols + 1) * cols)):      # 1行に入るなら分けない      # 次の行に1人だけ、や、前の行に少しだけ、を作らない
+            r0 = p // cols; holes.append([(r0, c) for c in range(p % cols, cols) if (r0, c) not in occ]); newrow()
+        cell = {}      # (r, c) → 中グループの番号（-1 は 空きマス）
+        for si, (sh, tiles) in enumerate(subs):
+            p = free(pos[0]); lf = left_in_row(p)
+            nxt_cap = left_in_row((p // cols + 1) * cols)
+            if sh is not None and si and p % cols and len(tiles) > lf and (lf < 2 or (lf < 3 and len(tiles) <= nxt_cap)):      # 中グループも1人だけはみ出さない（空きマスは上位の形にふくめる）
+                while free(pos[0]) % cols: r, c = nxt(); cell[(r, c)] = (si - 1, None)
+            for t in tiles: r, c = nxt(); cell[(r, c)] = (si, t)
+        # 帯: 上位は、上にこのグループのマスがない段のかたまりごと。中位も同じ
+        def runs(keys):
+            rs = []
+            for (r, c) in sorted(keys):
+                if rs and rs[-1][-1] == (r, c - 1): rs[-1].append((r, c))
+                else: rs.append([(r, c)])
+            return rs
+        topb = {}
+        rs = [x for x in runs(cell) if not any((r - 1, c) in cell for r, c in x)]
+        wide = max(range(len(rs)), key=lambda i: len(rs[i])) if rs else -1
+        for i, run in enumerate(rs):
+            (r0, c0), n = run[0], len(run)
+            for rc in run: topb[rc] = True
+            out.append(f'<div class="fb{" n" if n == 1 or (i != wide and n < 3) else ""}" data-bg="{gi}" data-br="{r0}" style="grid-row:{r0 + 1};grid-column:{c0 + 1} / span {n}">{head}</div>')
+        midb = {}
+        if subs[0][0] is not None:
+            for si, (sh, tiles) in enumerate(subs):
+                mine = [rc for rc, v in cell.items() if v[0] == si and v[1] is not None]
+                rs2 = [x for x in runs(mine) if not any((r - 1, c) in mine for r, c in x)]
+                for run in rs2:
+                    (r0, c0), n = run[0], len(run)
+                    for rc in run: midb[rc] = True
+                    mt = 36 if (r0, c0) in topb else 6
+                    out.append(f'<div class="fm{" n" if n == 1 else ""}" style="--c:{col};grid-row:{r0 + 1};grid-column:{c0 + 1} / span {n};margin-top:{mt}px">{sh}</div>')
+        for (r, c), (si, t) in cell.items():
+            attr = f'data-g="{gi}" data-col="{col}" data-r="{r}" data-c="{c}"' + (f' data-s="{si}"' if subs[0][0] is not None else "") + (' data-t="1"' if (r, c) in topb else "")
+            mt = (36 if (r, c) in topb else 0) + (23 if (r, c) in midb else 0) + (0 if (r, c) in topb or (r, c) in midb else 7)
+            if t is None: out.append(f'<div class="fe" {attr} style="grid-row:{r + 1};grid-column:{c + 1}"></div>'); continue
+            out.append(t.replace('class="ft"', f'class="ft" {attr} style="--c:{col};grid-row:{r + 1};grid-column:{c + 1};margin-top:{mt + 4}px"', 1))
     if extra:
-        r, c = divmod(pos[0], cols)
-        if c == 0: r, c = r, 0
-        w = cols - c
-        if w < 3: r, c, w = r + 1, 0, cols     # 余りが狭いときは次の段をまるごと
+        hs = [h for h in holes if len(h) >= 4]
+        if hs: (r, c), w = hs[0][0], len(hs[0])      # 空いたままのマスに補足を入れる
+        else:
+            newrow() if left_in_row(free(pos[0])) < 3 else None
+            p = free(pos[0]); r, c = divmod(p, cols); w = left_in_row(p)
         out.append(f'<div class="fx" data-g="x" data-dash="1" data-r="{r}" data-c="{c}" data-w="{w}" style="grid-row:{r + 1};grid-column:{c + 1} / span {w}"><div>{extra}</div></div>')
     return out
 def tile(n, em="", sub=""):
     return f'<div class="ft">{face(n, "bu bu3 f")}{npill(n)}{f"<em>{em}</em>" if em else ""}{f"<span class=sub>{sub}</span>" if sub else ""}</div>'
+
+
+DECCOL = {1970: "#4261AA", 1980: "#E75620", 1990: "#177083"}      # 年代の色
 
 
 # ---------------- 2 何歳でプロになった？ ----------------
@@ -214,20 +268,36 @@ PREF_LL = {"北海道": (141.35, 43.06), "秋田県": (140.10, 39.72), "宮城�
            "東京都": (139.69, 35.69), "神奈川県": (139.64, 35.45), "新潟県": (139.02, 37.90), "富山県": (137.21, 36.70), "長野県": (138.18, 36.65), "愛知県": (136.91, 35.18),
            "福井県": (136.22, 36.07), "滋賀県": (135.87, 35.00), "大阪府": (135.52, 34.69), "兵庫県": (135.18, 34.69), "長崎県": (129.87, 32.75)}
 REGIONS_ORDER = ["北海道", "秋田県", "宮城県", "茨城県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "長野県", "福井県", "愛知県", "滋賀県", "大阪府", "兵庫県", "長崎県"]
+REGION = [("北海道・東北", "#4261AA", {"北海道", "秋田県", "宮城県"}), ("関東", "#E75620", {"茨城県", "埼玉県", "千葉県", "東京都", "神奈川県"}),
+          ("中部", "#177083", {"新潟県", "富山県", "長野県", "福井県", "愛知県"}), ("近畿", "#16804A", {"滋賀県", "大阪府", "兵庫県"}), ("九州", "#7B4BA8", {"長崎県"})]
 def hometown():
     G = defaultdict(list)
     for p in P: G[p["pref"]].append(p["name"])
     order = [k for k in REGIONS_ORDER if k in G]      # 北から順に
     svg = japan_svg([]).replace("</svg>", "".join(
-        f'<circle cx="{jpos(*PREF_LL[k])[0]:.0f}" cy="{jpos(*PREF_LL[k])[1]:.0f}" r="{12 + 6 * len(G[k])}" fill="{"#E75620" if len(G[k]) >= 3 else "#177083"}" fill-opacity=".85" stroke="#fff" stroke-width="5"/>'
+        f'<circle cx="{jpos(*PREF_LL[k])[0]:.0f}" cy="{jpos(*PREF_LL[k])[1]:.0f}" r="{12 + 6 * len(G[k])}" fill="{next(c for _, c, ps in REGION if k in ps)}" fill-opacity=".85" stroke="#fff" stroke-width="5"/>'
         f'<text x="{jpos(*PREF_LL[k])[0]:.0f}" y="{jpos(*PREF_LL[k])[1] + 13:.0f}" text-anchor="middle" font-size="{30 + 3 * len(G[k])}" font-weight="900" fill="#fff" font-family="Montserrat">{len(G[k])}</text>'
         for k in G) + "</svg>")
-    groups = [("#E75620" if len(G[k]) >= 3 else "#177083", f'<b style="font-family:Noto Sans JP;font-size:13.5px">{k}</b><i>{len(G[k])}人</i>', [tile(n) for n in G[k]]) for k in order]
-    COLS, MAPW, MAPH = 10, 5, 4      # 地図は左上の 5×4 マス
-    cells = flow(groups, COLS, '<h3>ひとことメモ</h3>関東が<b>22人</b>で半分以上。中国・四国の出身はまだ0人。九州は長崎県の瑞原明奈だけ', block={(r, c) for r in range(MAPH) for c in range(MAPW)})
-    body = (f'<div class="fl" style="--cols:{COLS}"><div class="mapbox" style="grid-column:1 / span {MAPW};grid-row:1 / span {MAPH}">{svg}'
-            f'<p>いちばん多いのは<b>東京都の{len(G["東京都"])}人</b>。40人の出身地は{len(G)}の都道府県に（北から順に並べた）。</p></div>{"".join(cells)}</div>')
-    css = FLOW_CSS + """.mapbox { margin: 3px; background: #fff; border: 3px solid #177083; border-radius: 12px; padding: 4px; display: flex; flex-direction: column; } .map { width: 100%; flex: 1; min-height: 0; }
+    groups = []
+    for reg, col, prefs in REGION:
+        ks = [k for k in order if k in prefs]
+        if not ks: continue
+        subs = [(f'<b style="font-family:Noto Sans JP">{k}</b><i>{len(G[k])}人</i>', [tile(n) for n in G[k]]) for k in ks]
+        groups.append((col, f'<b style="font-family:Noto Sans JP;font-size:14px">{reg}</b><i>{sum(len(G[k]) for k in ks)}人</i>', subs))
+    COLS, MAPW, MAPH = 10, 4, 3      # 地図は 4×3 マス。置く場所は、全体がいちばん詰まる所を探す
+    memo = '<h3>ひとことメモ</h3>関東が<b>22人</b>で半分以上。中国・四国の出身はまだ0人。九州は長崎県の瑞原明奈だけ'
+    best = None
+    for R in range(0, 6):
+        for C in (0, COLS - MAPW):
+            blk = {(r, c) for r in range(R, R + MAPH) for c in range(C, C + MAPW)}
+            cells = flow(groups, COLS, memo, block=blk)
+            rows = max(int(re.search(r"grid-row:(\d+)", x).group(1)) for x in cells if "grid-row:" in x)
+            rows = max(rows, R + MAPH)
+            if best is None or rows < best[0]: best = (rows, R, C, cells)
+    _, R, C, cells = best
+    body = (f'<div class="fl" style="--cols:{COLS}"><div class="mapbox" style="grid-column:{C + 1} / span {MAPW};grid-row:{R + 1} / span {MAPH}"><div class="mw">{svg}</div>'
+            f'<p>いちばん多いのは<b>東京都の{len(G["東京都"])}人</b>。{len(G)}の都道府県から（北から順に並べた）。</p></div>{"".join(cells)}</div>')
+    css = FLOW_CSS + """.mapbox { margin: 3px; background: #fff; border: 3px solid #177083; border-radius: 12px; padding: 4px; display: flex; flex-direction: column; } .mw { flex: 1; position: relative; min-height: 0; } .mw .map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mapbox p { font-size: 11px; font-weight: 800; color: #33403D; padding: 3px 6px 1px; line-height: 1.45; } .mapbox p b { color: #E75620; }"""
     return page("Mリーガー40人の出身地マップ", "あなたの地元のMリーガーは？ 2026-27シーズンの40人", body, css,
                 "出身地は Wikipedia の各選手の記事（2026-12-16 に確認）。中田花奈は大阪府生まれ・埼玉県出身。地図の形は Natural Earth（world-atlas・ISC）から作った。")
@@ -284,10 +354,11 @@ def onaidoshi():
         b = by(p["name"])
         if b: G[b].append(p["name"])
     groups = []
-    for y in sorted(G):
-        ns = sorted(G[y], key=lambda n: MT.BIRTH[n]); big = len(ns) >= 3
-        groups.append(("#E75620" if big else "#177083", f'<b>{y}</b><small class="l">年生まれ</small><small class="s">年</small><i>{len(ns)}人</i>',
-                       [tile(n, f'{int(MT.BIRTH[n][5:7])}/{int(MT.BIRTH[n][8:10])}') for n in ns]))
+    for dec in sorted({y // 10 * 10 for y in G}):
+        ys = [y for y in sorted(G) if y // 10 * 10 == dec]
+        subs = [(f'<b>{y}</b><small class="l">年生まれ</small><small class="s">年</small><i>{len(G[y])}人</i>',
+                 [tile(n, f'{int(MT.BIRTH[n][5:7])}/{int(MT.BIRTH[n][8:10])}') for n in sorted(G[y], key=lambda n: MT.BIRTH[n])]) for y in ys]
+        groups.append((DECCOL[dec], f'<b>{dec}</b><small class="l">年代生まれ</small><small class="s">年代</small><i>{sum(len(G[y]) for y in ys)}人</i>', subs))
     most = max(G, key=lambda y: len(G[y]))
     extra = f'<h3>ひとことメモ</h3>いちばん多いのは<b>{most}年生まれの{len(G[most])}人</b>。いちばん上は1970年生まれの瀬戸熊直樹、いちばん下は1996年生まれの阿久津翔太で、<b>26歳差</b>'
     body = f'<div class="fl" style="--cols:10">{"".join(flow(groups, 10, extra))}</div>'
