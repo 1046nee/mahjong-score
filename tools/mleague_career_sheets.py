@@ -97,77 +97,138 @@ def road():
                 "プロになった年・ドラフトの年は Wikipedia の各選手の記事（2026-12-16 に確認）。ほかの団体から移った人は、最初にプロになった年。仲林圭はプロになった年が確かめられないので入れていない。")
 
 
+# ---------------- 敷きつめ（2026-12-16 ユーザーの指定）: 同じ大きさの札を左から順に。組の頭に色の札（見出し）を置いて、組が変わっても続けて並べる ----------------
+FLOW_CSS = """
+.fl { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 0; margin-top: 8px; position: relative; }
+.fl > * { position: relative; z-index: 1; min-width: 0; }
+.fl > svg.blob { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
+.fb { margin: 7px 4px 0; height: 25px; align-self: start; border-radius: 7px; background: var(--c); color: #fff; display: flex; align-items: baseline; justify-content: center; gap: 2px; white-space: nowrap; padding-top: 2px; z-index: 2;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.14) 0 6px, transparent 6px 12px); }
+.fb b { font: 900 16px Montserrat, 'Noto Sans JP'; } .fb small { font-size: 10.5px; font-weight: 800; } .fb i { font-style: normal; font-size: 11px; font-weight: 900; margin-left: 5px; background: rgba(255,255,255,.25); border-radius: 5px; padding: 0 5px 1px; }
+.fb .s { display: none; } .fb.n .l, .fb.n i { display: none; } .fb.n .s { display: inline; } .fb.n b { font-size: 14px; }
+.ft.top { margin-top: 36px; }
+.fh { margin: 7px 6px; border-radius: 9px; background: var(--c); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4px 2px; min-height: 88px;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.12) 0 6px, transparent 6px 12px); }
+.fh b { font-size: 15px; font-weight: 900; line-height: 1.15; } .fh b.num { font-size: 22px; } .fh small { font-size: 10px; font-weight: 800; opacity: .9; margin-top: 2px; } .fh i { font-style: normal; font-size: 12px; font-weight: 900; margin-top: 3px; background: rgba(255,255,255,.22); border-radius: 5px; padding: 0 6px 1px; }
+.ft { margin: 7px 4px; background: #fff; border-radius: 9px; display: flex; flex-direction: column; align-items: center; padding: 4px 2px 3px; min-height: 88px; box-shadow: 0 1.5px 0 rgba(0,0,0,.08); }
+.ft .f { width: 46px; height: 46px; --c: var(--c); } .ft .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 3px; max-width: 100%; overflow: hidden; }
+.ft em { font-style: normal; font: 900 11px Montserrat; color: var(--c); margin-top: 2px; white-space: nowrap; } .ft em small { font-family: 'Noto Sans JP'; font-size: 8.5px; }
+.ft .sub { font-size: 8.5px; font-weight: 800; color: #5C6B68; margin-top: 1px; white-space: nowrap; }
+.fx { padding: 10px 14px; font-size: 11.5px; font-weight: 700; color: #33403D; line-height: 1.55; display: flex; flex-direction: column; justify-content: center; }
+.fx b { color: #177083; font-weight: 900; } .fx h3 { font-size: 12.5px; display: block; font-weight: 900; color: #177083; margin-bottom: 2px; }
+"""
+# グループごとに、マスをつなげた凸凹の形（ブロブ）を下に描く。マスの位置は data-g / data-r / data-c / data-w / data-h
+BLOB_JS = r"""() => { for (const g of document.querySelectorAll('.fl')) {
+  g.querySelectorAll('svg.blob').forEach(e => e.remove());
+  const cs = getComputedStyle(g), cw = cs.gridTemplateColumns.split(' ').map(parseFloat), rh = cs.gridTemplateRows.split(' ').map(parseFloat);
+  const X = [0], Y = [0]; cw.forEach(w => X.push(X.at(-1) + w)); rh.forEach(h => Y.push(Y.at(-1) + h));
+  const grp = {};
+  for (const e of g.querySelectorAll('[data-g]')) { const k = e.dataset.g, r = +e.dataset.r, c = +e.dataset.c, w = +(e.dataset.w || 1), h = +(e.dataset.h || 1);
+    (grp[k] = grp[k] || { col: e.dataset.col, dash: e.dataset.dash, cells: new Set() });
+    for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) grp[k].cells.add((r + i) + ',' + (c + j)); }
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'blob'); svg.setAttribute('width', X.at(-1)); svg.setAttribute('height', Y.at(-1));
+  const D = 3, R = 11;
+  for (const k in grp) { const S = grp[k].cells, has = (r, c) => S.has(r + ',' + c), E = new Map();
+    const add = (a, b) => { const key = a.join(','); (E.get(key) || E.set(key, []).get(key)).push(b); };
+    for (const s of S) { const [r, c] = s.split(',').map(Number);   // 中が右手側になる向き（y は下向き）
+      if (!has(r - 1, c)) add([c, r], [c + 1, r]); if (!has(r, c + 1)) add([c + 1, r], [c + 1, r + 1]);
+      if (!has(r + 1, c)) add([c + 1, r + 1], [c, r + 1]); if (!has(r, c - 1)) add([c, r + 1], [c, r]); }
+    let d = '';
+    while (E.size) { const k0 = E.keys().next().value; let cur = k0.split(',').map(Number), pts = [cur], dir = null;
+      for (let guard = 0; guard < 999; guard++) { const key = cur.join(','), outs = E.get(key); if (!outs) break;
+        let pick = 0; if (outs.length > 1 && dir) {   // くびれでは右に曲がる方
+          const rt = [-dir[1], dir[0]]; pick = Math.max(0, outs.findIndex(o => (o[0] - cur[0]) === rt[0] && (o[1] - cur[1]) === rt[1])); }
+        const nx = outs.splice(pick, 1)[0]; if (!outs.length) E.delete(key);
+        dir = [nx[0] - cur[0], nx[1] - cur[1]]; cur = nx; if (cur.join(',') === k0) break; pts.push(cur); }
+      // 同じ向きの点を省く
+      const n = pts.length, V = [];
+      for (let i = 0; i < n; i++) { const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n];
+        const d1 = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])], d2 = [Math.sign(c[0] - b[0]), Math.sign(c[1] - b[1])];
+        if (d1[0] === d2[0] && d1[1] === d2[1]) continue;
+        const n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]];   // 内向きの法線
+        V.push([X[b[0]] + D * (n1[0] + n2[0]), Y[b[1]] + D * (n1[1] + n2[1])]); }
+      const m = V.length;
+      for (let i = 0; i < m; i++) { const a = V[(i - 1 + m) % m], b = V[i], c = V[(i + 1) % m];
+        const la = Math.hypot(b[0] - a[0], b[1] - a[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(R, la / 2, lc / 2);
+        const p1 = [b[0] + (a[0] - b[0]) * r / la, b[1] + (a[1] - b[1]) * r / la], p2 = [b[0] + (c[0] - b[0]) * r / lc, b[1] + (c[1] - b[1]) * r / lc];
+        d += (i ? 'L' : 'M') + p1.join(' ') + 'Q' + b.join(' ') + ' ' + p2.join(' '); }
+      d += 'Z'; }
+    const pa = document.createElementNS(ns, 'path'); pa.setAttribute('d', d); pa.setAttribute('fill-rule', 'evenodd');
+    const col = grp[k].col;
+    if (grp[k].dash) { pa.setAttribute('fill', '#F6FBF9'); pa.setAttribute('stroke', '#9DB9B2'); pa.setAttribute('stroke-dasharray', '7 5'); }
+    else { pa.setAttribute('fill', col); pa.setAttribute('fill-opacity', '.2'); pa.setAttribute('stroke', col); }
+    pa.setAttribute('stroke-width', '3'); svg.appendChild(pa); }
+  g.prepend(svg); } }"""
+def flow(groups, cols=10, extra=None, block=()):
+    """groups: [(色, 見出しのHTML, [札のHTML…])]。グループのマスはつなげて1つの凸凹の形に描く（BLOB_JS）。
+    extra: 余った所に入れる補足（HTML）。block: 先に埋まっているマス {(行, 列)}（地図など）"""
+    occ = set(block); out = []; pos = [0]
+    def nxt():
+        while (pos[0] // cols, pos[0] % cols) in occ: pos[0] += 1
+        r, c = divmod(pos[0], cols); pos[0] += 1; return r, c
+    for gi, (col, head, tiles) in enumerate(groups):
+        segs = []      # 段ごとの、続いているマスのかたまり。どのかたまりの上にも帯を置く（いちばん広い所は全部の文字）
+        for k, h in enumerate(tiles):
+            r, c = nxt()
+            if segs and segs[-1][0][0] == r and segs[-1][-1][1] == c - 1: segs[-1].append((r, c))
+            else: segs.append([(r, c)])
+            out.append(h.replace('class="ft"', f'class="ft top" data-g="{gi}" data-col="{col}" data-r="{r}" data-c="{c}" style="--c:{col};grid-row:{r + 1};grid-column:{c + 1}"', 1))
+        wide = max(range(len(segs)), key=lambda i: len(segs[i]))
+        for i, sg in enumerate(segs):
+            (r0, c0), n = sg[0], len(sg)
+            out.append(f'<div class="fb{" n" if n == 1 or i != wide else ""}" style="--c:{col};grid-row:{r0 + 1};grid-column:{c0 + 1} / span {n}">{head}</div>')
+    if extra:
+        r, c = divmod(pos[0], cols)
+        if c == 0: r, c = r, 0
+        w = cols - c
+        if w < 3: r, c, w = r + 1, 0, cols     # 余りが狭いときは次の段をまるごと
+        out.append(f'<div class="fx" data-g="x" data-dash="1" data-r="{r}" data-c="{c}" data-w="{w}" style="grid-row:{r + 1};grid-column:{c + 1} / span {w}"><div>{extra}</div></div>')
+    return out
+def tile(n, em="", sub=""):
+    return f'<div class="ft">{face(n, "bu bu3 f")}{npill(n)}{f"<em>{em}</em>" if em else ""}{f"<span class=sub>{sub}</span>" if sub else ""}</div>'
+
+
 # ---------------- 2 何歳でプロになった？ ----------------
 def proage():
     items = []
     for p in P:
         b = by(p["name"])
         if p["pro_year"] and b: items.append((p["pro_year"] - b, p))
+    items.sort(key=lambda x: (x[0], x[1]["pro_year"]))
     G = [("10代", 0, 19, "#4261AA"), ("20〜24歳", 20, 24, "#177083"), ("25〜29歳", 25, 29, "#16804A"), ("30代", 30, 39, "#E75620"), ("40代", 40, 49, "#C92F42")]
-    cardsG = []
+    groups = []
     for lab, a, b_, c in G:
-        g = sorted([x for x in items if a <= x[0] <= b_], key=lambda x: x[0])
-        cards = "".join(f'<div class="pc tile">{face(p["name"], "bu bu3 f")}<b class="num">{age}<small>歳</small></b>{npill(p["name"])}<em>{p["pro_year"]}年</em></div>' for age, p in g)
-        cardsG.append(f'<div class="grp cy" style="--c:{c}"><div class="hd"><span>{lab}</span><span class="cnt"><b class="num">{len(g)}</b>人</span></div><span class="wmt">{lab[:2]}</span><div class="pcs">{cards}</div></div>')
-    late = sorted(items, key=lambda x: -x[0])[:3]
-    hl = "".join(f'<div class="lt">{face(p["name"], "bu bu3 f")}<div><b class="num">{age}<small>歳</small></b>{npill(p["name"])}<p>{NOTE_LATE.get(p["name"], "")}</p></div></div>' for age, p in late)
-    css = """
-.flow { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; } .flow > * { flex: 1 1 auto; }
-.late { border: 3px solid #C92F42; border-radius: 12px; background: repeating-linear-gradient(135deg, #FDE7EA 0 8px, #FFF5F6 8px 16px); padding: 6px 8px 8px; max-width: 420px; }
-.late h2 { font-size: 15px; font-weight: 900; color: #C92F42; margin: 0 2px 5px; } .lts { display: flex; flex-direction: column; gap: 5px; }
-.lt { display: flex; gap: 7px; align-items: center; background: #fff; border-radius: 9px; padding: 5px 6px; } .lt .f { width: 50px; height: 50px; --c: #C92F42; flex: none; }
-.lt > div { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; } .lt b { font-size: 26px; line-height: 1; color: #C92F42; } .lt b small { font-size: 13px; }
-.lt .pill { justify-self: start; } .lt p { grid-column: 1 / -1; font-size: 10px; font-weight: 700; color: #5C6B68; margin-top: 3px; line-height: 1.35; }
-.grp .hd { font-size: 15px; justify-content: space-between; } .cnt { font-size: 12px; } .cnt b { font-size: 17px; }
-.grp .wmt { font-size: 90px; bottom: -16px; }
-.pcs { position: relative; display: flex; flex-wrap: wrap; gap: 5px; padding: 6px; }
-.pc { flex: 1 1 76px; display: flex; flex-direction: column; align-items: center; padding: 5px 3px 4px; } .pc .f { width: 46px; height: 46px; --c: var(--c); }
-.pc b { font-size: 19px; line-height: 1.05; margin-top: 3px; color: var(--c); } .pc b small { font-size: 10px; } .pc .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 2px; max-width: 100%; overflow: hidden; }
-.pc em { font-style: normal; font-size: 9px; font-weight: 800; color: #6B7A77; margin-top: 2px; }
-"""
-    body = f'<div class="flow">{cardsG[0]}<div class="late"><h2>遅咲きトップ3</h2><div class="lts">{hl}</div></div>{"".join(cardsG[1:])}</div>'
-    return page("何歳でプロになった？ Mリーガー39人", "いちばん若いのは18歳。40代でプロになって、Mリーガーになった人も", body, css,
+        g = [x for x in items if a <= x[0] <= b_]
+        groups.append((c, f'<b>{lab}</b><i>{len(g)}人</i>', [tile(p["name"], f'{age}<small>歳</small>', f'{p["pro_year"]}年') for age, p in g]))
+    avg = sum(a for a, _ in items) / len(items)
+    extra = (f'<h3>ひとことメモ</h3>39人の平均は<b>{avg:.1f}歳</b>。いちばん若いのは<b>18歳</b>（二階堂亜樹・勝又健志）、'
+             f'いちばん上は<b>49歳</b>（鈴木大介。将棋のプロ棋士と二刀流）。萩原聖人は俳優で、47歳でプロになったその年にドラフト1位')
+    body = f'<div class="fl" style="--cols:10">{"".join(flow(groups, 10, extra))}</div>'
+    return page("何歳でプロになった？ Mリーガー39人", "いちばん若いのは18歳。40代でプロになって、Mリーガーになった人も", body, FLOW_CSS,
                 "年齢は「プロになった年 − 生まれた年」で数えた（誕生日の前後で1歳ずれることがある）。プロになった年・生年月日は Wikipedia の各選手の記事（2026-12-16 に確認）。黒沢咲は生年月日を公表していない・仲林圭はプロになった年が確かめられないので入れていない。")
-NOTE_LATE = {"鈴木大介": "将棋のプロ棋士と二刀流。2023年に麻雀のプロに", "萩原聖人": "俳優。2018年に連盟に入り、その年にドラフト1位", "渡辺太": "2023年にプロ、その年にドラフトで指名"}
 
 
 # ---------------- 3 出身地マップ ----------------
 PREF_LL = {"北海道": (141.35, 43.06), "秋田県": (140.10, 39.72), "宮城県": (140.87, 38.27), "茨城県": (140.45, 36.34), "埼玉県": (139.65, 35.86), "千葉県": (140.12, 35.60),
            "東京都": (139.69, 35.69), "神奈川県": (139.64, 35.45), "新潟県": (139.02, 37.90), "富山県": (137.21, 36.70), "長野県": (138.18, 36.65), "愛知県": (136.91, 35.18),
            "福井県": (136.22, 36.07), "滋賀県": (135.87, 35.00), "大阪府": (135.52, 34.69), "兵庫県": (135.18, 34.69), "長崎県": (129.87, 32.75)}
+REGIONS_ORDER = ["北海道", "秋田県", "宮城県", "茨城県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "長野県", "福井県", "愛知県", "滋賀県", "大阪府", "兵庫県", "長崎県"]
 def hometown():
     G = defaultdict(list)
     for p in P: G[p["pref"]].append(p["name"])
-    order = sorted(G, key=lambda k: (-len(G[k]), -PREF_LL[k][0]))
-    marks = [(PREF_LL[k][0], PREF_LL[k][1], "", "#E75620" if len(G[k]) >= 3 else "#177083", (0, 0), "l" if len(G[k]) >= 3 else "m", False) for k in G]
-    svg = japan_svg([]) .replace("</svg>", "".join(
+    order = [k for k in REGIONS_ORDER if k in G]      # 北から順に
+    svg = japan_svg([]).replace("</svg>", "".join(
         f'<circle cx="{jpos(*PREF_LL[k])[0]:.0f}" cy="{jpos(*PREF_LL[k])[1]:.0f}" r="{12 + 6 * len(G[k])}" fill="{"#E75620" if len(G[k]) >= 3 else "#177083"}" fill-opacity=".85" stroke="#fff" stroke-width="5"/>'
         f'<text x="{jpos(*PREF_LL[k])[0]:.0f}" y="{jpos(*PREF_LL[k])[1] + 13:.0f}" text-anchor="middle" font-size="{30 + 3 * len(G[k])}" font-weight="900" fill="#fff" font-family="Montserrat">{len(G[k])}</text>'
         for k in G) + "</svg>")
-    cards = ""
-    for k in order:
-        c = "#E75620" if len(G[k]) >= 3 else "#177083"
-        ppl = "".join(f'<div class="pp">{face(n, "bu bu3 f")}{npill(n)}</div>' for n in G[k])
-        cards += f'<div class="pf cy{" w2" if len(G[k]) >= 4 else ""}" style="--c:{c}"><div class="hd"><span>{k}</span><span class="cnt"><b class="num">{len(G[k])}</b>人</span></div><div class="pps">{ppl}</div></div>'
-    css = """
-.wrap { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-flow: row dense; gap: 6px; margin-top: 8px; align-items: stretch; }
-.mapbox { grid-column: span 2; grid-row: span 3; } .pf.w2 { grid-column: span 2; }
-.rgs { grid-column: span 3; } .rgw { position: relative; display: flex; gap: 6px; padding: 8px; } .rg { flex: 1; background: #fff; border-radius: 9px; text-align: center; padding: 6px 2px; }
-.rg b { display: block; font-size: 11px; font-weight: 900; color: #4261AA; } .rg .num { font-size: 26px; color: #1F2A28; } .rg em { font-style: normal; font-size: 11px; font-weight: 800; }
-.mapbox { background: #fff; border: 3px solid #177083; border-radius: 12px; padding: 4px; position: sticky; } .map { width: 100%; display: block; }
-.mapbox p { font-size: 11px; font-weight: 800; color: #33403D; padding: 4px 6px 2px; line-height: 1.45; } .mapbox p b { color: #E75620; }
-.pfs { display: contents; }
-.pf .hd { font-size: 13px; justify-content: space-between; } .cnt { font-size: 11px; } .cnt b { font-size: 15px; }
-.pps { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; }
-.pp { display: flex; flex-direction: column; align-items: center; flex: 1 1 60px; max-width: 84px; } .pp .f { width: 44px; height: 44px; --c: var(--c); } .pp .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 2px; max-width: 80px; overflow: hidden; }
-"""
-    top = order[0]
-    REG = {"北海道・東北": ["北海道", "秋田県", "宮城県"], "関東": ["茨城県", "埼玉県", "千葉県", "東京都", "神奈川県"], "中部": ["新潟県", "富山県", "長野県", "愛知県", "福井県"],
-           "近畿": ["滋賀県", "大阪府", "兵庫県"], "九州": ["長崎県"]}
-    reg = "".join(f'<div class="rg"><b>{r}</b><span class="num">{sum(len(G[k]) for k in ks if k in G)}</span><em>人</em></div>' for r, ks in REG.items())
-    cards += f'<div class="pf cy rgs" style="--c:#4261AA"><div class="hd"><span>地方べつ</span><span class="cnt">中国・四国は0人</span></div><div class="rgw">{reg}</div></div>'
-    body = (f'<div class="wrap"><div class="mapbox">{svg}<p>いちばん多いのは<b>{top}の{len(G[top])}人</b>。'
-            f'40人の出身地は{len(G)}の都道府県に。</p></div><div class="pfs">{cards}</div></div>')
+    groups = [("#E75620" if len(G[k]) >= 3 else "#177083", f'<b style="font-family:Noto Sans JP;font-size:13.5px">{k}</b><i>{len(G[k])}人</i>', [tile(n) for n in G[k]]) for k in order]
+    COLS, MAPW, MAPH = 10, 5, 4      # 地図は左上の 5×4 マス
+    cells = flow(groups, COLS, '<h3>ひとことメモ</h3>関東が<b>22人</b>で半分以上。中国・四国の出身はまだ0人。九州は長崎県の瑞原明奈だけ', block={(r, c) for r in range(MAPH) for c in range(MAPW)})
+    body = (f'<div class="fl" style="--cols:{COLS}"><div class="mapbox" style="grid-column:1 / span {MAPW};grid-row:1 / span {MAPH}">{svg}'
+            f'<p>いちばん多いのは<b>東京都の{len(G["東京都"])}人</b>。40人の出身地は{len(G)}の都道府県に（北から順に並べた）。</p></div>{"".join(cells)}</div>')
+    css = FLOW_CSS + """.mapbox { margin: 3px; background: #fff; border: 3px solid #177083; border-radius: 12px; padding: 4px; display: flex; flex-direction: column; } .map { width: 100%; flex: 1; min-height: 0; }
+.mapbox p { font-size: 11px; font-weight: 800; color: #33403D; padding: 3px 6px 1px; line-height: 1.45; } .mapbox p b { color: #E75620; }"""
     return page("Mリーガー40人の出身地マップ", "あなたの地元のMリーガーは？ 2026-27シーズンの40人", body, css,
                 "出身地は Wikipedia の各選手の記事（2026-12-16 に確認）。中田花奈は大阪府生まれ・埼玉県出身。地図の形は Natural Earth（world-atlas・ISC）から作った。")
 
@@ -222,23 +283,15 @@ def onaidoshi():
     for p in P:
         b = by(p["name"])
         if b: G[b].append(p["name"])
-    cards = ""
+    groups = []
     for y in sorted(G):
         ns = sorted(G[y], key=lambda n: MT.BIRTH[n]); big = len(ns) >= 3
-        ppl = "".join(f'<div class="pp">{face(n, "bu bu3 f")}{npill(n)}<em>{int(MT.BIRTH[n][5:7])}/{int(MT.BIRTH[n][8:10])}</em></div>' for n in ns)
-        cards += (f'<div class="yc cy{" big" if big else ""}" style="--c:{"#E75620" if big else "#177083"};flex:{len(ns)} 1 {max(150, min(len(ns), 6) * 82 + 14)}px"><div class="hd"><span class="num">{y}</span><span>年生まれ</span>'
-                  f'<span class="cnt"><b class="num">{len(ns)}</b>人</span></div><span class="wmt">{str(y)[2:]}</span><div class="pps">{ppl}</div></div>')
-    css = """
-.ys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .ys > * { flex: 1 1 auto; }
-.pp em { font-style: normal; font: 900 11px Montserrat; color: var(--c); margin-top: 1px; }
-.yc .hd { font-size: 12px; gap: 3px; white-space: nowrap; } .yc .hd .num { font-size: 17px; } .yc .cnt { margin-left: auto; font-size: 11px; } .yc .cnt b { font-size: 15px; }
-.yc .wmt { font-size: 80px; bottom: -14px; }
-.pps { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; }
-.pp { display: flex; flex-direction: column; align-items: center; flex: 1 1 66px; max-width: 90px; } .pp .f { width: 44px; height: 44px; --c: var(--c); } .pp .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 2px; max-width: 72px; overflow: hidden; }
-"""
-    body = f'<div class="ys">{cards}</div>'
+        groups.append(("#E75620" if big else "#177083", f'<b>{y}</b><small class="l">年生まれ</small><small class="s">年</small><i>{len(ns)}人</i>',
+                       [tile(n, f'{int(MT.BIRTH[n][5:7])}/{int(MT.BIRTH[n][8:10])}') for n in ns]))
     most = max(G, key=lambda y: len(G[y]))
-    return page("同い年のMリーガーは誰？", f"生まれた年ごとに、誕生日つき。いちばん多いのは{most}年生まれの{len(G[most])}人", body, css,
+    extra = f'<h3>ひとことメモ</h3>いちばん多いのは<b>{most}年生まれの{len(G[most])}人</b>。いちばん上は1970年生まれの瀬戸熊直樹、いちばん下は1996年生まれの阿久津翔太で、<b>26歳差</b>'
+    body = f'<div class="fl" style="--cols:10">{"".join(flow(groups, 10, extra))}</div>'
+    return page("同い年のMリーガーは誰？", f"生まれた年ごとに、誕生日つき。いちばん多いのは{most}年生まれの{len(G[most])}人", body, FLOW_CSS,
                 "生年月日は Wikipedia の各選手の記事（2026-11-22 に確認）。黒沢咲は生年月日を公表していないので入れていない。学年ではなく、生まれた年（1〜12月）で分けた。")
 
 
@@ -246,19 +299,15 @@ def onaidoshi():
 def draft():
     G = defaultdict(list)
     for p in P: G[p["draft_year"]].append(p)
-    cols = ""
+    groups = []
     for y in sorted(G):
         ps = sorted(G[y], key=lambda p: (MT.INFO[p["draft_team"]][2] if p["draft_team"] in MT.INFO else "", p["draft_pick"]))
-        rows = "".join(f'<div class="dp tile" style="--c:{tc(p["draft_team"])}">{face(p["name"], "bu bu3 f")}<div><b>{p["name"]}</b><span class="pill" style="--c:{tc(p["draft_team"])};--f:{fg(p["draft_team"])}">{SHORT[p["draft_team"]]}</span><em>{p["draft_pick"]}</em></div></div>' for p in ps)
-        cols += f'<div class="yr cy{" first" if y == 2018 else ""}" style="--c:{"#E75620" if y == 2018 else "#177083"};flex:{min(len(ps), 4)} 1 {max(185, min(len(ps), 4) * 138)}px"><div class="hd"><span class="num">{y}</span><span>年のドラフト</span><span class="cnt"><b class="num">{len(ps)}</b>人</span></div><div class="dps">{rows}</div></div>'
-    css = """
-.yrs { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; } .yrs > * { flex: 1 1 auto; } .yr .hd { font-size: 12.5px; gap: 4px; white-space: nowrap; } .yr .hd .num { font-size: 18px; } .yr .cnt { margin-left: auto; } .yr .cnt b { font-size: 15px; }
-.dps { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; }
-.dp { flex: 1 1 128px; display: flex; gap: 5px; align-items: center; padding: 4px; border-left: 0; min-width: 0; } .dp .f { width: 38px; height: 38px; flex: none; --c: var(--c); }
-.dp b { display: block; font-size: 12px; font-weight: 900; line-height: 1.2; white-space: nowrap; } .dp .pill { font-size: 9px; padding: 0 4px 1px; display: inline-block; margin-top: 1px; }
-.dp em { display: block; font-style: normal; font-size: 9px; font-weight: 800; color: #5C6B68; margin-top: 1px; white-space: nowrap; }
-"""
-    body = f'<div class="yrs">{cols}</div>'
+        tl = [f'<div class="ft">{face(p["name"], "bu bu3 f")}{npill(p["name"])}<span class="pill tm" style="--c:{tc(p["draft_team"])};--f:{fg(p["draft_team"])}">{SHORT[p["draft_team"]]}</span><span class="sub">{p["draft_pick"]}</span></div>' for p in ps]
+        groups.append(("#E75620" if y == 2018 else "#177083", f'<b>{y}</b><small class="l">年のドラフト</small><small class="s">年</small><i>{len(ps)}人</i>', tl))
+    extra = ('<h3>ひとことメモ</h3>2018年の最初のドラフトから、<b>15人</b>が今もMリーガー。'
+             'チームを移った人（内川幸太郎・滝沢和典・東城りお）は、最初に指名したチームで書いた')
+    body = f'<div class="fl" style="--cols:8">{"".join(flow(groups, 8, extra))}</div>'
+    css = FLOW_CSS + ".ft .pill.tm { font-size: 8.5px; margin-top: 2px; } .ft { min-height: 112px; } .fh { min-height: 112px; } .ft .sub { font-size: 8px; }"
     n18 = len(G[2018])
     return page("今のMリーガー、いつ指名された？", f"ドラフトの歴史。2018年の最初のドラフトで指名された人のうち{n18}人が、今もMリーガー", body, css,
                 "ドラフトの年・順位・指名したチームは Wikipedia の各選手の記事（2026-12-16 に確認）。順位の書き方は年によってちがう（〇巡目・全体〇番目）。チームを移った人は、最初に指名したチーム。")
@@ -323,7 +372,7 @@ def render(keys):
         for k in keys:
             hp = os.path.join(OUT, f"_{k}.html"); io.open(hp, "w", encoding="utf-8").write(SHEETS[k]())
             pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
-            pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
+            pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400); pg.evaluate(BLOB_JS)
             h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
             over = pg.evaluate("[...document.querySelectorAll('.pill, b, .lk, .cn')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map(e => e.textContent.slice(0, 14))")
             print(k, "高さ", h, "ずれ", pg.evaluate(CENTER_JS)[:5], "重なり", pg.evaluate(OVERLAP_JS), "はみ出し", over[:6])

@@ -12,7 +12,7 @@ import datetime as dt, io, os, sys
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mleague_teams_sheet as MT  # noqa: E402
-from mleague_career_sheets import page, face, npill, OUT as _O  # noqa: E402
+from mleague_career_sheets import page, face, npill, flow, tile, FLOW_CSS, BLOB_JS, OUT as _O  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "まじゃすこ素材", "x", "mleague-gakuen")
@@ -78,23 +78,14 @@ def gakuen():
 def klass():
     G = defaultdict(list)
     for n in sorted(B, key=B.get): G[fy(B[n])].append(n)
-    cards = ""
-    for y in sorted(G):
-        ns = G[y]; big = len(ns) >= 3; col = "#E75620" if big else "#177083"
-        ppl = "".join(f'<div class="pp">{face(n, "bu bu3 f")}{npill(n)}</div>' for n in ns)
-        cards += (f'<div class="kc cy{" big" if big else ""}" style="--c:{col};flex:{len(ns)} 1 {max(150, min(len(ns), 6) * 82 + 14)}px"><div class="hd"><span class="num">{y}</span><span>年度生まれ組</span><span class="cnt"><b class="num">{len(ns)}</b>人</span></div>'
-                  f'<span class="wmt">{str(y)[2:]}</span><div class="pps">{ppl}</div></div>')
-    css = """
-.ks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .ks > * { flex: 1 1 auto; }
-.kc .hd { font-size: 11.5px; gap: 3px; white-space: nowrap; } .kc .hd .num { font-size: 17px; } .kc .cnt { margin-left: auto; font-size: 11px; } .kc .cnt b { font-size: 15px; }
-.kc .wmt { font-size: 80px; bottom: -14px; }
-.pps { position: relative; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; }
-.pp { display: flex; flex-direction: column; align-items: center; flex: 1 1 66px; max-width: 90px; } .pp .f { width: 44px; height: 44px; --c: var(--c); } .pp .pill { font-size: 9.5px; padding: 0 4px 1px; margin-top: 2px; max-width: 68px; overflow: hidden; }
-"""
+    groups = [("#E75620" if len(ns) >= 3 else "#177083", f'<b>{y}</b><small class="l">年度生まれ組</small><small class="s">年度</small><i>{len(ns)}人</i>',
+               [tile(n, sub=f"{B[n].month}/{B[n].day}生まれ") for n in ns]) for y, ns in sorted(G.items())]
     most = max(G, key=lambda y: len(G[y]))
-    return page("空想「Mリーグ学園」クラス名簿", f"同じ学年＝同級生でクラス分け。いちばん大きいのは{most}年度生まれ組の{len(G[most])}人", f'<div class="ks">{cards}</div>', css,
+    extra = (f'<h3>ひとことメモ</h3>いちばん大きいのは<b>{most}年度生まれ組の{len(G[most])}人</b>。1〜3月生まれは前の年の組に入る'
+             f'（たとえば勝又健志は1981年3月生まれで1980年度組）。黒沢咲は生年月日を公表していないので、名簿には入れていない')
+    return page("空想「Mリーグ学園」クラス名簿", f"同じ学年＝同級生でクラス分け。いちばん大きいのは{most}年度生まれ組の{len(G[most])}人",
+                f'<div class="fl" style="--cols:10">{"".join(flow(groups, 10, extra))}</div>', FLOW_CSS,
                 "学年は生年月日から出した（4月2日〜翌4月1日生まれが同じ学年。1〜3月生まれは前の年の組）。生年月日は Wikipedia の各選手の記事。黒沢咲は生年月日を公表していないので入れていない。")
-
 
 def render():
     from playwright.sync_api import sync_playwright
@@ -105,7 +96,7 @@ def render():
         for k, f in (("gakuen", gakuen), ("class", klass)):
             hp = os.path.join(OUT, f"_{k}.html"); io.open(hp, "w", encoding="utf-8").write(f())
             pg = b.new_page(viewport={"width": 794, "height": 1200}, device_scale_factor=2)
-            pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400)
+            pg.goto("file:///" + hp.replace("\\", "/").lstrip("/")); pg.evaluate("document.fonts.ready"); pg.wait_for_function("document.body.dataset.fit"); pg.wait_for_timeout(400); pg.evaluate(BLOB_JS)
             h = pg.evaluate("Math.ceil(document.body.getBoundingClientRect().height)")
             print(k, "高さ", h, "ずれ", pg.evaluate(CENTER_JS)[:5], "重なり", pg.evaluate(OVERLAP_JS))
             pg.set_viewport_size({"width": 794, "height": h})
