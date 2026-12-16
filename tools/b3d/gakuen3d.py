@@ -549,8 +549,10 @@ def build_sets():
             front_wall(key, o, w, d, "bb_e5", "goal_e"); hall_wall(key, o, w, d, 3.0, 5, ["notice_lab", "notice_hoken"])
             y = o.y - d / 2 + .06
             for j in range(3):
-                cube(f"chem_{key}{j}", (1.6, .4, 2.0), V((o.x - 2.6 + j * 1.8, y + .22, 1.0)), WOODD, 0)
-                for b_ in range(12): flimb(f"jar_{key}{j}{b_}", V((o.x - 3.2 + j * 1.8 + (b_ % 4) * .38, y + .25, .7 + (b_ // 4) * .55)), V((o.x - 3.2 + j * 1.8 + (b_ % 4) * .38, y + .25, .95 + (b_ // 4) * .55)), .07, M(f"jarc{b_ % 4}", ["#BFE3F2", "#E8D8A8", "#C9E8C0", "#F2C6CF"][b_ % 4], .1, .25))
+                cube(f"chem_{key}{j}", (1.6, .04, 2.0), V((o.x - 2.6 + j * 1.8, y + .04, 1.0)), WOODD, 0)      # 薬品の棚（前があいた棚）
+                for zz in (.02, .55, 1.1, 1.65, 2.0): cube(f"chs_{key}{j}{zz}", (1.6, .4, .03), V((o.x - 2.6 + j * 1.8, y + .22, zz)), WOODD, 0)
+                for sx in (-1, 1): cube(f"chv_{key}{j}{sx}", (.03, .4, 2.0), V((o.x - 2.6 + j * 1.8 + sx * .8, y + .22, 1.0)), WOODD, 0)
+                for b_ in range(12): flimb(f"jar_{key}{j}{b_}", V((o.x - 3.17 + j * 1.8 + (b_ % 4) * .38, y + .25, .58 + (b_ // 4) * .55)), V((o.x - 3.17 + j * 1.8 + (b_ % 4) * .38, y + .25, .58 + .1 + .14 * (b_ % 3) + (b_ // 4) * .55)), .07, M(f"jarc{b_ % 4}", ["#BFE3F2", "#E8D8A8", "#C9E8C0", "#F2C6CF"][b_ % 4], .1, .25))
             poster(f"lab2_{key}", "notice_lab", .55, .5, V((o.x + 2.9, y + .02, 1.6)), "+y")
             seats = []
             for gx, gy in ((-2.0, 1.4), (2.0, 1.4), (-2.0, -1.4), (2.0, -1.4)):
@@ -617,7 +619,7 @@ def build_sets():
             seats = classroom(s, o, "j", "bb_j1", "goal_j", 3, ["notice_bukatsu", "notice_hoken", "notice_kondate"])
             ymax = max(p_.y for p_ in seats); cxs = sorted([p_ for p_ in seats if abs(p_.y - ymax) < .01], key=lambda p_: p_.x)
             c0 = (cxs[2] + cxs[3]) / 2
-            for j, nm in enumerate(who): place_player(nm, c0 + V(((j - .5) * .78, 0, 0)), math.radians(-28 if j == 0 else 28), sc, "talk")
+            for j, nm in enumerate(who): place_player(nm, c0 + V(((j - .5) * 1.0, 0, 0)), math.radians(-22 if j == 0 else 22), sc, "talk")
             for p_ in seats:
                 if abs(p_.y - ymax) < .01 and abs(p_.x - c0.x) < 1.0: continue
                 if rnd.random() < .45: mob(p_, 0, sc * .95, "sit")
@@ -846,8 +848,9 @@ def cam_in(key, u):
     eye = .95 * sc_ + .35
     if s.get("dyn"):         # おにごっこ: 走ってくる2人の前を、うしろ向きに下がりながら
         rs = [PEOPLE[n]["root"].location for n in s["people"]]; m_ = sum(rs, Vector()) / len(rs)
-        return m_ + Vector((.3, -2.5, 1.25)), m_ + Vector((0, 0, .72)), 30
+        return m_ + Vector((.2, -1.75, 1.05)), m_ + Vector((0, 0, .7)), 30
     if key == "newborn": return p + Vector((.12, 1.05, .85)), p + Vector((0, -.08, .42)), 40      # 少し上から、ふちごしに顔を
+    if key == "e5": return p + Vector((.2, 2.1, eye + .85)), p + Vector((0, 0, eye - .1)), 30      # 実験台ごしに少し上から
     if key == "e4": return p + Vector((.3, -1.7 - .6 * sc_, 1.25)), p + Vector((0, 0, 1.0 * sc_)), 30
     dist = min(1.25 + .5 * sc_, FRONT.get(key, 1e9) - .3 - p.y)      # 近くから（前の壁の内がわ）
     return p + Vector((.25, dist, eye + .3)), p + Vector((0, 0, eye - .1)), 28
