@@ -108,7 +108,7 @@ CARD_CSS = """
 .gb img { height: 21px; max-width: 34px; object-fit: contain; background: #fff; border-radius: 4px; padding: 1px 2px; margin-right: 4px; }
 .gb .s, .sl .s { display: none; } .gb.n .l, .gb.n i, .sl.n .l, .sl.n i { display: none; } .gb.n .s, .sl.n .s { display: inline; } .gb.n b { font-size: 14px; }
 .gbd { display: grid; grid-template-columns: repeat(var(--cols), 70px); gap: 6px 5px; padding: 6px 5px; }
-.sb { background: color-mix(in srgb, var(--c) 24%, #fff); border-radius: 8px; padding: 0 3px 3px; display: flex; flex-direction: column; }
+.sb { background: color-mix(in srgb, var(--c) 24%, #fff); border: 1.5px solid color-mix(in srgb, var(--c) 70%, #fff); border-radius: 8px; padding: 0 3px 3px; display: flex; flex-direction: column; }
 .sl { height: 21px; color: var(--c); display: flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
 .sl b { font: 900 13px Montserrat, 'Noto Sans JP'; } .sl small { font-size: 9.5px; font-weight: 800; } .sl i { font-style: normal; font-size: 9.5px; font-weight: 900; margin-left: 3px; }
 .sl.c { opacity: .75; }
@@ -228,7 +228,7 @@ def hometown():
         for k in G) + "</svg>")
     groups = []
     for reg, col, prefs in REGION:
-        ks = [k for k in order if k in prefs]
+        ks = sorted([k for k in order if k in prefs], key=lambda k: k != "東京都")      # 東京都をいちばん上に（2026-12-16 ユーザーの指定）
         if not ks: continue
         subs = [(f'<b style="font-family:Noto Sans JP">{k}</b><i>{len(G[k])}人</i>', [tile(n, memo=bornhome(n)) for n in G[k]]) for k in ks]
         groups.append((col, f'<b style="font-family:Noto Sans JP;font-size:14px">{reg}</b><i>{sum(len(G[k]) for k in ks)}人</i>', subs))
