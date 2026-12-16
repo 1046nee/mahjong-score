@@ -93,7 +93,7 @@ def road():
 .rw.zero .yr { color: #16804A; }
 """
     body = f'<div class="leg"><span><i class="a"></i>プロになった年</span><span><i class="b"></i>Mリーグのドラフトで指名された年</span></div><div class="ax">{ticks}</div><div class="list">{body}</div>'
-    return page("プロになってから、Mリーガーになるまで何年？", "今の39人の「プロ入り → ドラフト指名」。いちばん長いのは24年、プロになったその年に指名された人も", body, css,
+    return page("プロになってから、Mリーガーになるまで何年？", "2026-27シーズンの現Mリーガー39人の「プロ入り → ドラフト指名」。いちばん長いのは24年、プロになったその年に指名された人も", body, css,
                 "プロになった年・ドラフトの年は Wikipedia の各選手の記事（2026-12-16 に確認）。ほかの団体から移った人は、最初にプロになった年。仲林圭はプロになった年が確かめられないので入れていない。")
 
 
@@ -296,7 +296,7 @@ def tsunagari():
 .lk {{ position: absolute; transform: translate(-50%, -50%); max-width: 150px; text-align: center; font-size: 10.5px; font-weight: 900; line-height: 1.3; color: #fff; background: var(--c); border: 2.5px solid #fff; border-radius: 8px; padding: 3px 7px 4px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }}
 """
     body = f'<div class="leg">{leg}</div><div class="net"><svg width="{W}" height="{H}">{lines}</svg>{nodes}{labels}</div>'
-    return page("Mリーガー同士の、意外なつながり", "同期・同じ雀荘で働いた仲・プロになったきっかけ…チームをこえた縁", body, css,
+    return page("現Mリーガー同士の、意外なつながり", "2026-27シーズンの現Mリーガー。同期・同じ雀荘で働いた仲・プロになったきっかけ…チームをこえた縁", body, css,
                 "本人や記事で公に語られたものだけ（Wikipedia の各選手の記事。2026-12-16 に確認）。ほかにもつながりはたくさんある。")
 
 
@@ -373,7 +373,8 @@ def man(v): return f"{v / 10000:.1f}万"      # 細かい数は変わるので�
 def subs(s):
     s = s.replace(",", "")
     return int(float(s[:-1]) * 10000) if s.endswith("万") else int(s)
-FIXNAME = {"冥府ちゃん白鳥翔)": "冥府ちゃん（白鳥翔）"}      # ページの題の括弧が欠けていた
+FIXNAME = {"冥府ちゃん白鳥翔)": "冥府ちゃん（白鳥翔）"}
+def shortname(c): return "タキヒサ麻雀ラボ" if c.startswith("タキヒサ麻雀ラボ") else c      # 長い副題は落とす（枠に入らない）      # ページの題の括弧が欠けていた
 def youtube():
     ch = {}
     for p in P:
@@ -383,7 +384,7 @@ def youtube():
     rows = sorted(ch.values(), key=lambda c: -subs(c["subs"]))
     mx = subs(rows[0]["subs"]); body = ""; small = ""
     for k, c in enumerate(rows):
-        n = c["who"][0]; v = subs(c["subs"]); col = tc(BY[n]["team"]); c["name"] = FIXNAME.get(c["name"], c["name"])
+        n = c["who"][0]; v = subs(c["subs"]); col = tc(BY[n]["team"]); c["name"] = shortname(FIXNAME.get(c["name"], c["name"]))
         who = "".join(face(w, "bu bu3 f") for w in c["who"])
         tag = '<u>2人のチャンネル</u>' if c.get("joint") else ""
         val = man(v).replace("万", "<small>万</small>")
@@ -411,7 +412,7 @@ def youtube():
 .ys { display: flex; align-items: center; gap: 4px; padding: 4px 5px; border: 2px solid #F1E0E2; } .ys .rk { width: 20px; font-size: 13px; } .ys .fs .f { width: 30px; height: 30px; }
 .ys .mid .pill { font-size: 9px; padding: 0 3px 1px; } .ys .cn { font-size: 8.5px; } .ys .v { width: auto; font-size: 14px; } .ys .v small { font-size: 9px; }
 """
-    return page("Mリーガーの YouTube 登録者数ランキング", "麻雀の解説・配信・日常…チャンネルを持つMリーガー", f'<div class="list">{body}</div><div class="rest">{small}</div>', css,
+    return page("現Mリーガーの YouTube 登録者数ランキング", "2026-27シーズンの現Mリーガー。麻雀の解説・配信・日常…チャンネルを持つ人", f'<div class="list">{body}</div><div class="rest">{small}</div>', css,
                 f"{CHECKED}に各チャンネルのページで確かめた登録者数を、0.1万人の位まで（数は日々変わる）。本人のチャンネル・本人が出ている2人のチャンネル。チャンネルは Wikipedia の各選手の記事に載っているもの。")
 
 

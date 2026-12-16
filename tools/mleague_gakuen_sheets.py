@@ -71,7 +71,7 @@ def gakuen():
 """
     head = (f'<div class="day">{face(YOUNG, "bu bu3 f")}<div><b><span class="num">{DAY.year}</span>年<span class="num">{DAY.month}</span>月<span class="num">{DAY.day}</span>日、'
             f'{YOUNG}が生まれた日</b><p>今季いちばん若いMリーガー。この日、ほかの{len(B) - 1}人は何年生だった？</p></div></div>')
-    return page("空想「Mリーグ学園」 最年少が生まれた日、みんなは何年生？", "みんなが浪人・留年せずに進んだとしたら。いちばん上の瀬戸熊直樹は大学院の博士課程", head + html, css,
+    return page("空想「Mリーグ学園」 最年少が生まれた日、みんなは何年生？", "2026-27シーズンの現Mリーガーが、みんな浪人・留年せずに進んだとしたら。いちばん上の瀬戸熊直樹は大学院の博士課程", head + html, css,
                 "学年は生年月日から出した（4月2日〜翌4月1日生まれが同じ学年）。浪人・留年・就職の時期は考えない空想。「実は」は本当のその日の姿（Wikipedia の各選手の記事。2026-12-16 に確認）。黒沢咲は生年月日を公表していない。")
 
 
