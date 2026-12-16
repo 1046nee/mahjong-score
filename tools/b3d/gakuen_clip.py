@@ -65,22 +65,21 @@ def stage_rail(d, t, p):
         text_c(d, x + 32, cy - 2, lab, font(30, 900), (*WHITE, 255 if on else 140))
 
 def name_tags(d, f):
-    """選手の頭の上に、名前と年齢の札（学校の色）。近い人ほど大きく。重なったら上へずらす"""
+    """選手の頭の上に、名前と「学年・年齢」の札（学校の色）。近い人ほど大きく。重なったら上へずらす"""
     tags = TAGS.get(str(f), []); placed = []
     p = cur_plan(f / FPS); col = PCOL.get(p.get("place"), GR)
-    for nm, ag, gl, x, y, z in sorted(tags, key=lambda r: r[5]):
-        s = max(.75, min(1.25, 3.2 / max(z, .5)))
-        f1 = font(int(40 * s), 900); f2 = font(int(28 * s), 900)
-        at = f"{ag}歳" if ag is not None else "年齢ひみつ"
-        w1 = d.textlength(nm, font=f1); w2 = d.textlength(at, font=f2); w = w1 + w2 + 56 * s; h = 62 * s
-        cx = min(max(x * W, w / 2 + 16), W - w / 2 - 16); cy = y * H - h / 2 - 8
+    for nm, gl, x, y, z in sorted(tags, key=lambda r: r[4]):
+        s = max(.75, min(1.2, 3.2 / max(z, .5)))
+        f1 = font(int(40 * s), 900); f2 = font(int(26 * s), 900)
+        w1 = d.textlength(nm, font=f1); w2 = d.textlength(gl, font=f2); w = max(w1, w2) + 44 * s; h = 96 * s
+        cx = min(max(x * W, w / 2 + 16), W - w / 2 - 110); cy = y * H - h / 2 - 10
         for bx in placed:
             if abs(bx[0] - cx) < (bx[2] + w) / 2 and abs(bx[1] - cy) < h: cy = bx[1] - h - 6
         placed.append((cx, cy, w))
-        d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), radius=h / 2, fill=(*WHITE, 245), outline=(*col, 255), width=max(3, int(5 * s)))
-        d.text((cx - w / 2 + 22 * s, cy - h / 2 + 8 * s), nm, font=f1, fill=(31, 42, 40, 255))
-        bx0 = cx - w / 2 + 30 * s + w1; d.rounded_rectangle((bx0, cy - 20 * s, bx0 + w2 + 18 * s, cy + 20 * s), radius=10 * s, fill=(*col, 255))
-        d.text((bx0 + 9 * s, cy - 18 * s), at, font=f2, fill=(*WHITE, 255))
+        d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), radius=22 * s, fill=(*WHITE, 245), outline=(*col, 255), width=max(3, int(5 * s)))
+        text_c(d, cx, cy - 18 * s, nm, f1, (31, 42, 40, 255))
+        d.rounded_rectangle((cx - w2 / 2 - 10 * s, cy + 8 * s, cx + w2 / 2 + 10 * s, cy + 40 * s), radius=10 * s, fill=(*col, 255))
+        text_c(d, cx, cy + 23 * s, gl, f2, (*WHITE, 255))
         d.polygon([(cx - 10 * s, cy + h / 2 - 1), (cx + 10 * s, cy + h / 2 - 1), (cx, cy + h / 2 + 14 * s)], fill=(*col, 255))
 
 def date_chip(d):

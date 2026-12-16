@@ -37,26 +37,35 @@ PAPER = M("g_paper", "#FAFAF5", .8)
 
 # ---------------- 場面（セット） ----------------
 SETS = [
-    dict(key="newborn", place="産院", room="新生児室", label="0歳（生まれたその日）", people=ppl(-6), act="baby", sc=.33, wall="#FCE8EE"),
-    dict(key="toddler", place="保育園", room="ひよこ組", label="1〜2歳", people=ppl(-4, -3), act="blocks", sc=.48, wall="#FFF1C7"),
-    dict(key="yard", place="保育園", room="園庭", label="3〜5歳", people=ppl(-2, -1, 0), act="sand", sc=.58, wall=None),
+    dict(key="newborn", place="産院", room="新生児室", label="生まれたその日・0歳", people=ppl(-6), act="baby", sc=.33, wall="#FCE8EE"),
+    dict(key="toddler", place="保育園", room="ひよこ組", label="1歳・2歳", people=ppl(-4, -3), act="blocks", sc=.48, wall="#FFF1C7"),
+    dict(key="kinder", place="保育園", room="ゆり組", label="年少〜年長・3〜5歳", people=ppl(-2, -1, 0), act="draw", sc=.58, wall="#FDE7D2"),
     # 小学生は学年ごとにやっていることを変える（2026-12-16 ユーザーの指定: 国語・理科の実験・虫取り・おにごっこ）
-    dict(key="e2", place="小学校", room="2年1組", label="小学2年生・国語", people=ppl(2), act="read", sc=.70, wall="#E8F4E4"),
-    dict(key="e3", place="小学校", room="理科室", label="小学3年生・理科の実験", people=ppl(3), act="exp", sc=.72, wall="#E9EEF0"),
-    dict(key="e4", place="小学校", room="校庭のすみ", label="小学4年生・虫取り", people=ppl(4), act="net", sc=.75, wall=None),
-    dict(key="e5", place="小学校", room="校庭", label="小学5年生・昼休みのおにごっこ", people=ppl(5), act="run", sc=.78, wall=None),
-    dict(key="j1", place="中学校", room="1年A組", label="中学1年生・休み時間", people=ppl(7), act="talk", sc=.86, wall="#E4EEF8"),
-    dict(key="j2", place="中学校", room="図書室", label="中学2年生", people=ppl(8), act="read", sc=.88, wall="#EFE6D8"),
-    dict(key="j3", place="中学校", room="3年A組", label="中学3年生・受験勉強", people=ppl(9), act="study", sc=.90, wall="#E4EEF8"),
-    dict(key="h1", place="高校", room="1年1組", label="高校1年生", people=ppl(10) + SECRET, act="write", sc=.95, wall="#F1E9F8"),
-    dict(key="h2", place="高校", room="2年1組", label="高校2年生", people=ppl(11), act="sleep", sc=.97, wall="#F1E9F8"),
-    dict(key="u", place="大学", room="大講義室", label="大学2〜4年生", people=ppl(14, 15, 16), act="lecture", sc=1.0, wall="#F4EFE6"),
-    dict(key="g", place="大学院", room="研究室", label="大学院 修士・博士", people=ppl(17, 19, 20), act="lab", sc=1.0, wall="#E6EEF0"),
+    dict(key="e2", place="小学校", room="2年1組 国語", label="小学2年生・7歳", people=ppl(2), act="read", sc=.70, wall="#E8F4E4"),
+    dict(key="e3", place="小学校", room="昼休みの校庭", label="小学3年生・8歳", people=ppl(3), act="run", sc=.72, wall=None),
+    dict(key="e4", place="小学校", room="校庭のすみ", label="小学4年生・9歳", people=ppl(4), act="net", sc=.75, wall=None),
+    dict(key="e5", place="小学校", room="理科室", label="小学5年生・10歳", people=ppl(5), act="exp", sc=.78, wall="#E9EEF0"),
+    dict(key="j1", place="中学校", room="1年A組 休み時間", label="中学1年生・12歳", people=ppl(7), act="talk", sc=.86, wall="#E4EEF8"),
+    dict(key="j2", place="中学校", room="図書室", label="中学2年生・13歳", people=ppl(8), act="read", sc=.88, wall="#EFE6D8"),
+    dict(key="j3", place="中学校", room="3年A組", label="中学3年生・14歳", people=ppl(9), act="study", sc=.90, wall="#E4EEF8"),
+    dict(key="h1", place="高校", room="1年1組", label="高校1年生・15歳", people=ppl(10) + SECRET, act="write", sc=.95, wall="#F1E9F8"),
+    dict(key="h2", place="高校", room="2年1組", label="高校2年生・16歳", people=ppl(11), act="sleep", sc=.97, wall="#F1E9F8"),
+    dict(key="u", place="大学", room="大講義室", label="大学2〜4年生・19〜21歳", people=ppl(14, 15, 16), act="lecture", sc=1.0, wall="#F4EFE6"),
+    dict(key="g", place="大学院", room="研究室", label="大学院 修士・博士・22〜25歳", people=ppl(17, 19, 20), act="lab", sc=1.0, wall="#E6EEF0"),
 ]
 SPECIAL = {"鈴木大介": "shogi", "萩原聖人": "script", "多井隆晴": "mahjong", "黒沢咲": "transfer", "瀬戸熊直樹": "pc", "鈴木たろう": "pc"}
-GLABEL = {}      # 名前の札の下の小さな字（学年）
-for s_ in SETS:
-    for n in s_["people"]: GLABEL[n] = s_["label"].split("・")[0]
+def gname(g):
+    if g <= -5: return "赤ちゃん"
+    if g <= -3: return f"{g + 5}歳児"
+    if g <= 0: return {-2: "年少", -1: "年中", 0: "年長"}[g]
+    if g <= 6: return f"小学{g}年"
+    if g <= 9: return f"中学{g - 6}年"
+    if g <= 12: return f"高校{g - 9}年"
+    if g <= 16: return f"大学{g - 12}年"
+    if g <= 18: return f"修士{g - 16}年"
+    return f"博士{g - 18}年"
+GLABEL = {n: f"{gname(grade(n))}・{max(0, grade(n) + 5)}歳" for n in BIRTH}      # 学年＋その学年の年齢（学年＋5歳）
+for n in SECRET: GLABEL[n] = "高校1年・転校生"
 
 # ---------------- 人（選手）と、グレーのモブ ----------------
 PEOPLE = {}
@@ -161,6 +170,10 @@ def add_props(nm, root, idx):
         bpy.ops.mesh.primitive_torus_add(major_radius=.16, minor_radius=.012, location=(0, .05, 1.05)); tr = bpy.context.object; tr.name = f"netr{idx}"; tr.data.materials.append(M("netring", "#F4F4F4", .4)); tr.parent = hn
         sphere(f"netb{idx}", .15, Vector((0, .05, .95)), M("netmesh", "#E8F6EE", .9), (1, 1, 1.1), hn)
         cube(f"kago{idx}", (.18, .12, .16), Vector((-.25, -.75, .55)), M("kago", "#7FC8A9", .5), .03, parent=root)
+    if a == "plush":         # 机の上にぬいぐるみ（くま）
+        sphere(f"plb{idx}", .1, Vector((0, -.45, TOP + .1)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), (1, .9, 1.1), root)
+        sphere(f"plh{idx}", .075, Vector((0, -.45, TOP + .24)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), parent=root)
+        for sx in (-1, 1): sphere(f"ple{idx}{sx}", .03, Vector((sx * .05, -.45, TOP + .31)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), parent=root)
     if a == "blocks":
         for j in range(6): on(f"tsumiki{j}", (.08, .08, .08), (-.15 + (j % 3) * .1, -.45, TOP + .04 + (j // 3) * .08), M(f"tk{j % 4}", ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6C5CE7"][j % 4], .5))
 
@@ -192,6 +205,8 @@ def pose_person(nm, t):
         pose_body(B, Vector((.04 * math.sin(t * 4), -.5, TOP + .06)), Vector((-.08, -.5, TOP + .06))); head.rotation_euler = (math.radians(22), 0, 0)
     elif a == "pc":
         pose_body(B, Vector((.08, -.46, TOP + .04 + .01 * abs(math.sin(t * 12 + ph)))), Vector((-.08, -.46, TOP + .04 + .01 * abs(math.sin(t * 11))))); head.rotation_euler = (math.radians(10), 0, 0)
+    elif a == "plush":       # ぬいぐるみをなでる
+        k = (math.sin(t * 2.5 + ph) + 1) / 2; pose_body(B, Vector((.06, -.47, TOP + .2 + .06 * k)), Vector((-.06, -.47, TOP + .14))); head.rotation_euler = (math.radians(16), 0, math.radians(8 * math.sin(t + ph)))
     elif a in ("blocks", "sand"):
         k = (math.sin(t * 2.2 + ph) + 1) / 2; pose_body(B, R.lerp(Vector((.0, -.45, TOP + .18)), k), None)
     elif a == "exp":
@@ -274,20 +289,21 @@ def build_sets():
             fill(s, [o + Vector((x, y, 0)) for y in (.6, -.6) for x in (-1.8, -.6, .6, 1.8)], who, sc, "blocks")
             mob(o + Vector((2.8, -1.5, 0)), math.radians(200), 1.0, "stand")
             for j in range(8): cube(f"floorblk{j}", (.12, .12, .12), o + Vector((-2.5 + j * .7, 1.8 - (j % 2) * .4, .06)), M(f"tk{j % 4}", ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6C5CE7"][j % 4], .5), .01)
-        elif key == "yard":       # 園庭: 砂場をかこんで座る。すべり台。外の光
-            cube("yard_g", (30, 30, .1), o + Vector((0, 0, -.05)), M("yardg", "#D9C29A", .9), 0)
-            cube("sandbox", (3.4, 2.4, .25), o + Vector((0, 0, .12)), M("sandf", "#B98B57", .7), .03)
-            cube("sand", (3.1, 2.1, .06), o + Vector((0, 0, .26)), M("sandd", "#E8D6A6", .95), 0)
-            sphere("sandhill", .45, o + Vector((.3, .1, .25)), M("sandd2", "#E8D6A6", .95), (1.2, 1, .45))
-            cube("slide", (.6, 3.2, .08), o + Vector((5, -2, 1.0)), M("slidec", "#FF6B6B", .4), .02, rot=(math.radians(28), 0, 0))
-            cube("ladder", (.6, .1, 2.0), o + Vector((5, -3.6, 1.0)), M("ladc", "#4ECDC4", .5), .02)
-            cube("fence", (12, .08, .9), o + Vector((0, 5.5, .45)), M("fence", "#FFFFFF", .5), .01)
-            seats = [o + Vector((x, y, 0)) for x, y in ((-1.1, 1.8), (.1, 1.9), (1.3, 1.8), (2.4, .2), (-2.4, -.3), (-1, -1.8), (.4, -1.9))]
-            for nm, sp in zip(who, seats): place_player(nm, sp, math.radians(180), sc, "sand", desk=False)      # 砂場（-Y）を向く＝カメラ（+Y）から顔が見える
-            for sp in seats[len(who):]: mob(sp, 0 if sp.y < 0 else math.radians(180), sc, "sit", desk=False)
-            for j in range(5): mob(o + Vector((-4 + j * 1.8, -3.5 - (j % 2) * .8, 0)), rnd.uniform(0, 6.28), .6, "stand")
-            s["targets"] = seats[:len(who)]
-        elif key == "e3":         # 理科室: 黒い天板の実験台（4人ずつ）。ビーカー・フラスコ・人体模型の代わりの骨格標本は無し
+        elif key == "kinder":     # 年少〜年長: 低い机でお絵かき・ぬいぐるみ遊び。壁に子どもの絵
+            wallbox(key, o, 8, 7, 2.8, s["wall"])
+            for j in range(6): cube(f"kd_pic{j}", (.6, .02, .45), o + Vector((-3 + j * 1.2, -3.43, 1.7)), M(f"pic{j % 3}", ["#FFD6A5", "#CAFFBF", "#A0C4FF"][j % 3], .7), 0)
+            cube("kd_rug", (5, 3.2, .03), o + Vector((0, .2, .015)), M("kdrug", "#FFD1DC", .8), 0)
+            seats = [o + Vector((x, y, 0)) for y in (.7, -.7) for x in (-1.8, -.6, .6, 1.8)]
+            acts = ["draw", "plush", "draw", "plush"]
+            cx_ = sum(p_.x for p_ in seats) / len(seats); order_ = sorted(range(len(seats)), key=lambda k: abs(seats[k].x - cx_) + (max(p_.y for p_ in seats) - seats[k].y) * .9)
+            chosen = order_[:len(who)]
+            for j, (nm, k) in enumerate(zip(who, sorted(chosen, key=lambda k: seats[k].x))): place_player(nm, seats[k], 0, sc, acts[j % 4])
+            for k, sp in enumerate(seats):
+                if k not in chosen: mob(sp, 0, sc * .95, "sit")
+            s["targets"] = [seats[k] for k in chosen]
+            for j in range(5): sphere(f"kd_bear{j}", .16, o + Vector((-2.6 + j * 1.3, -2.4, .16)), M(f"bear{j % 3}", ["#C68B59", "#F2C6DE", "#FFFFFF"][j % 3], .9), (1, .9, 1.1))
+            mob(o + Vector((2.9, -1.4, 0)), math.radians(200), 1.0, "stand")
+        elif s["act"] == "exp":   # 理科室: 黒い天板の実験台（4人ずつ）。ビーカー・フラスコ・人体模型の代わりの骨格標本は無し
             wallbox(key, o, 9, 8.5, 3.0, s["wall"], TILEF); blackboard(key, o, 8.5)
             seats = []
             for gx, gy in ((-2.2, 1.2), (2.2, 1.2), (-2.2, -1.8), (2.2, -1.8)):
@@ -295,7 +311,7 @@ def build_sets():
                 cube(f"ltb{gx}{gy}", (1.8, .9, TOP - .1), o + Vector((gx, gy, (TOP - .1) / 2)), M("labbase", "#D9D2C2", .6), .01)
                 limb(f"tap{gx}{gy}", (o.x + gx, o.y + gy, TOP), (o.x + gx, o.y + gy, TOP + .35), .02, METAL)
                 for dx in (-.5, .5): seats += [(o + Vector((gx + dx, gy - .95, 0)), 0.0), (o + Vector((gx + dx, gy + .95, 0)), math.pi)]
-            chosen = [0, 2][:len(who)]
+            chosen = [0, 2, 4, 6, 8, 10][:len(who)]      # 黒板の反対がわに座る席（顔がカメラ＝黒板の側に向く）
             for nm, k in zip(who, chosen): place_player(nm, seats[k][0], seats[k][1], sc, "exp", desk=False)
             for k, (sp, th) in enumerate(seats):
                 if k not in chosen: mob(sp, th, sc * .95, "sit", desk=False)
@@ -314,7 +330,7 @@ def build_sets():
             for j in range(6): mob(o + Vector((-4 + j * 1.6, -1.6 - (j % 2) * .9, 0)), math.radians(rnd.uniform(-40, 40)), .72, "stand")
             for j in range(3): sphere(f"btf{j}", .05, o + Vector((-1.5 + j * 1.7, 0, 1.4 + .2 * j)), M(f"btf{j}", ["#FFD23F", "#FFFFFF", "#FF9F1C"][j], .4, .4), (2.2, .4, 1))
             s["targets"] = spots[:len(who)]
-        elif key == "e5":         # 昼休みの校庭: おにごっこ。みんな走る（だ円の道すじ）。うしろに校舎
+        elif s["act"] == "run":   # 昼休みの校庭: おにごっこ。みんな走る（だ円の道すじ）。うしろに校舎
             cube("field_s", (50, 50, .1), o + Vector((0, 0, -.05)), M("fields", "#CFAE7E", .95), 0)
             building("bgschool", o + Vector((0, 14, 0)), 30, 8, 3, "#FFF7E6", "#C0624A")
             for j in range(3): cube(f"line5{j}", (14, .2, .02), o + Vector((0, -2 + j * 2.5, .02)), M("line5", "#FFFFFF", .6), 0)
@@ -442,7 +458,6 @@ def cam_in(key, u):
     xs = sorted(T, key=lambda v: v.x); a, b = xs[0], xs[-1]
     p = a.lerp(b, .5 - .5 * math.cos(math.pi * u)) if len(xs) > 1 else a
     eye = .95 * sc_ + .35
-    if key == "yard": return p + Vector((.6, -2.4 - .6 * sc_, 1.7)), p + Vector((0, 0, .8 * sc_)), 32
     if s.get("dyn"):         # 走る人のまん中を、少し上から追う
         rs = [PEOPLE[n]["root"].location for n in s["people"]]; m_ = sum(rs, Vector()) / len(rs)
         return m_ + Vector((0, -6.5, 3.0)), m_ + Vector((0, 0, .9)), 30
@@ -488,7 +503,7 @@ def tags_now():
         hw = p["body"]["head"].matrix_world.translation + Vector((0, 0, .3 * p["sc"]))
         v = world_to_camera_view(sc, cam, hw)
         if 0 < v.z < 9 and -.05 < v.x < 1.05 and -.05 < v.y < 1.1:
-            out.append([nm, age(nm) if nm in BIRTH else None, GLABEL.get(nm, ""), round(v.x, 4), round(1 - v.y, 4), round(v.z, 2)])
+            out.append([nm, GLABEL.get(nm, ""), round(v.x, 4), round(1 - v.y, 4), round(v.z, 2)])
     return out
 for f in todo:
     fp = os.path.join(OUT, f"f{f:04d}.png")
