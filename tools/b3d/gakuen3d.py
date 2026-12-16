@@ -29,7 +29,29 @@ def hide_tree(o, v=True):
     o.hide_render = v
     for c in o.children: hide_tree(c, v)
 def M(name, col, rough=.6, emit=0.0): return mat(name, col, rough, emit)
-def cube(name, size, loc, m, bevel=.01, rot=(0, 0, 0), parent=None): return box(name, size, loc, m, bevel=bevel, rot=rot, parent=parent)
+# 速く作る: 同じ形（立方体・円柱・球）のメッシュを材質ごとに1つだけ作って使い回す（bpy.ops は物が増えるほど遅くなり、モブ数百人で40分以上かかった）
+_MESH = {}
+def _mesh(kind, m):
+    k = (kind, m.name)
+    if k not in _MESH:
+        if kind == "cube": bpy.ops.mesh.primitive_cube_add(size=1)
+        elif kind == "cyl": bpy.ops.mesh.primitive_cylinder_add(radius=1, depth=1, vertices=12)
+        else: bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=16, ring_count=8)
+        o = bpy.context.object; me = o.data; me.materials.append(m)
+        for poly in me.polygons: poly.use_smooth = kind != "cube"
+        bpy.data.objects.remove(o, do_unlink=True); _MESH[k] = me
+    return _MESH[k]
+def _obj(name, me, parent):
+    o = bpy.data.objects.new(name, me); add(o)
+    if parent: o.parent = parent
+    return o
+def cube(name, size, loc, m, bevel=.01, rot=(0, 0, 0), parent=None):
+    o = _obj(name, _mesh("cube", m), parent); o.location = Vector(loc); o.scale = size; o.rotation_euler = rot; return o
+def flimb(name, a, b, r, m, parent=None):
+    a, b = Vector(a), Vector(b); d = b - a; o = _obj(name, _mesh("cyl", m), parent)
+    o.location = (a + b) / 2; o.scale = (r, r, max(d.length, 1e-4)); o.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); return o
+def fsphere(name, r, loc, m, scale=(1, 1, 1), parent=None):
+    o = _obj(name, _mesh("sph", m), parent); o.location = Vector(loc); o.scale = (r * scale[0], r * scale[1], r * scale[2]); return o
 WHITE = M("g_white", "#F7F5EF", .7); WOOD = M("g_wood", "#C99A63", .55); WOODD = M("g_woodd", "#8A5E35", .5); METAL = M("g_metal", "#9AA3A8", .35)
 BOARD = M("g_board", "#1F4F3A", .8); CHALK = M("g_chalk", "#F2F2E8", .9, .2); GLASS = M("g_glass", "#BFE3F2", .1, .6)
 FLOORW = M("g_floor", "#D9B98C", .5); TILEF = M("g_tilef", "#E8E4D8", .5); MOB = M("g_mob", "#A3A9AC", .75); MOBD = M("g_mobd", "#8E9497", .75)
@@ -75,7 +97,7 @@ def school_chair(name, parent, local):
     cube(name + "s", (.42, .40, .04), Vector((0, 0, .46)), WOOD, .01, parent=e)
     cube(name + "b", (.42, .04, .32), Vector((0, -.2, .72)), WOOD, .01, parent=e)
     for sx in (-1, 1):
-        for sy in (-1, 1): limb(name + f"l{sx}{sy}", (sx * .18, sy * .17, 0), (sx * .18, sy * .17, .45), .014, METAL, e)
+        for sy in (-1, 1): flimb(name + f"l{sx}{sy}", (sx * .18, sy * .17, 0), (sx * .18, sy * .17, .45), .014, METAL, e)
     return e
 PANTS = M("g_pants", "#2E3A48", .7); SHOE = M("g_shoe", "#F2F2F2", .5)
 def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=None):
@@ -90,13 +112,13 @@ def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=
         cube(f"desk{idx}", (.64, .46, .03), Vector((0, -.43, TOP - .015)), WOOD, .01, parent=root)
         cube(f"deskb{idx}", (.6, .42, .12), Vector((0, -.40, TOP - .1)), M("deskbox", "#9AA3A8", .5), .005, parent=root)
         for sx in (-1, 1):
-            for sy in (-1, 1): limb(f"dl{idx}{sx}{sy}", (sx * .29, -.43 + sy * .19, 0), (sx * .29, -.43 + sy * .19, TOP - .04), .014, METAL, root)
+            for sy in (-1, 1): flimb(f"dl{idx}{sx}{sy}", (sx * .29, -.43 + sy * .19, 0), (sx * .29, -.43 + sy * .19, TOP - .04), .014, METAL, root)
     root.rotation_euler = (0, 0, th); root.scale = (sc, sc, sc)
     root.location = Vector(loc) - Vector((.8 * sc * math.sin(th), -.8 * sc * math.cos(th), 0))      # 体（体の中の y=-.8）が loc に来るように
     if stand:        # 立つ: 体を持ち上げて、ズボンの脚と靴をつける
         root.location.z += .34 * sc
         for sx in (-1, 1):
-            limb(f"leg{idx}{sx}", (sx * .09, -.8, .66), (sx * .09, -.8, -.30), .075, PANTS, root)
+            flimb(f"leg{idx}{sx}", (sx * .09, -.8, .66), (sx * .09, -.8, -.30), .075, PANTS, root)
             cube(f"shoe{idx}{sx}", (.11, .2, .07), Vector((sx * .09, -.76, -.31)), SHOE, .02, parent=root)
     PEOPLE[nm] = dict(root=root, body=body, act=SPECIAL.get(nm, act), idx=idx, sc=sc, base=root.location.copy(), th=th, path=path, stand=stand)
     add_props(nm, root, idx)
@@ -119,20 +141,20 @@ def mob(loc, th, sc, pose="sit", desk=True, path=None):
         school_chair(f"mch{i}", r, Vector((0, -.03, 0)))
         cube(f"mt{i}", (.36, .22, .48), Vector((0, 0, .74)), m, .08, parent=r)
         cube(f"mth{i}", (.32, .42, .12), Vector((0, .17, .52)), m, .05, parent=r)          # もも
-        for sx in (-1, 1): limb(f"msh{i}{sx}", (sx * .08, .36, .5), (sx * .08, .38, .04), .05, m, r)
+        for sx in (-1, 1): flimb(f"msh{i}{sx}", (sx * .08, .36, .5), (sx * .08, .38, .04), .05, m, r)
         hz = 1.18
         if desk:
             cube(f"md{i}", (.64, .46, .03), Vector((0, .40, TOP - .015)), WOOD, .01, parent=r)
             for sx in (-1, 1):
-                for sy in (-1, 1): limb(f"mdl{i}{sx}{sy}", (sx * .29, .40 + sy * .19, 0), (sx * .29, .40 + sy * .19, TOP - .04), .014, METAL, r)
-        for sx in (-1, 1): limb(f"ma{i}{sx}", (sx * .2, 0, .92), (sx * .16, .32, TOP + .03), .045, m, r)
+                for sy in (-1, 1): flimb(f"mdl{i}{sx}{sy}", (sx * .29, .40 + sy * .19, 0), (sx * .29, .40 + sy * .19, TOP - .04), .014, METAL, r)
+        for sx in (-1, 1): flimb(f"ma{i}{sx}", (sx * .2, 0, .92), (sx * .16, .32, TOP + .03), .045, m, r)
     else:
-        for sx in (-1, 1): limb(f"ml{i}{sx}", (sx * .09, 0, 0), (sx * .09, 0, .82), .06, m, r)
+        for sx in (-1, 1): flimb(f"ml{i}{sx}", (sx * .09, 0, 0), (sx * .09, 0, .82), .06, m, r)
         cube(f"mt{i}", (.38, .22, .56), Vector((0, 0, 1.1)), m, .08, parent=r)
-        for sx in (-1, 1): limb(f"ma{i}{sx}", (sx * .22, 0, 1.34), (sx * .26, .06, .86), .045, m, r)
+        for sx in (-1, 1): flimb(f"ma{i}{sx}", (sx * .22, 0, 1.34), (sx * .26, .06, .86), .045, m, r)
         hz = 1.55
     hd = bpy.data.objects.new(f"mh{i}", None); add(hd); hd.parent = r; hd.location = (0, 0, hz)
-    sphere(f"mhs{i}", .14, Vector((0, 0, 0)), m, (1, 1, 1.1), hd)
+    fsphere(f"mhs{i}", .14, Vector((0, 0, 0)), m, (1, 1, 1.1), hd)
     MOBS.append((r, hd, pose, rnd.random() * 6.28))
     if path: MOBRUN.append((r, path, sc))
     return r
@@ -149,9 +171,9 @@ def add_props(nm, root, idx):
         for j in range(4): on(f"cray{j}", (.08, .012, .012), (.18, -.5 + j * .03, TOP + .01), M(f"cr{j}", ["#E63946", "#2A9D8F", "#F4A261", "#457B9D"][j], .5))
     if a == "eat":
         on("tray", (.44, .32, .015), (0, -.42, TOP + .008), M("tray", "#E9C46A", .5))
-        sphere(f"rice{idx}", .06, Vector((-.1, -.46, TOP + .04)), M("rice", "#FBFBF6", .7), (1, 1, .6), root)
-        sphere(f"okazu{idx}", .055, Vector((.08, -.46, TOP + .04)), M("okazu", "#C0632F", .6), (1, 1, .55), root)
-        limb(f"milk{idx}", (.15, -.33, TOP + .01), (.15, -.33, TOP + .12), .03, M("milk", "#FFFFFF", .5), root)
+        fsphere(f"rice{idx}", .06, Vector((-.1, -.46, TOP + .04)), M("rice", "#FBFBF6", .7), (1, 1, .6), root)
+        fsphere(f"okazu{idx}", .055, Vector((.08, -.46, TOP + .04)), M("okazu", "#C0632F", .6), (1, 1, .55), root)
+        flimb(f"milk{idx}", (.15, -.33, TOP + .01), (.15, -.33, TOP + .12), .03, M("milk", "#FFFFFF", .5), root)
     if a == "shogi":
         on("ban", (.36, .36, .06), (0, -.42, TOP + .03), M("ban", "#E8C27A", .5))
         for j in range(8): on(f"koma{j}", (.03, .03, .012), (-.14 + (j % 4) * .09, -.5 + (j // 4) * .14, TOP + .066), M("koma", "#F3DFA2", .5))
@@ -161,19 +183,19 @@ def add_props(nm, root, idx):
         on("pcb", (.34, .24, .015), (0, -.42, TOP + .008), METAL)
         on("pcs", (.34, .015, .22), (0, -.32, TOP + .12), M("pcs", "#2A6FB0", .3, .8), (math.radians(-12), 0, 0))
     if a == "exp":           # ビーカーとフラスコ（色の水）
-        limb(f"beak{idx}", (.1, -.5, TOP), (.1, -.5, TOP + .14), .05, GLASS, root)
-        limb(f"beakw{idx}", (.1, -.5, TOP + .005), (.1, -.5, TOP + .07), .045, M("chem" + str(idx % 3), ["#59C3F0", "#F07CA8", "#8BE07A"][idx % 3], .1, .6), root)
-        sphere(f"flask{idx}", .06, Vector((-.12, -.48, TOP + .06)), GLASS, parent=root); limb(f"flaskn{idx}", (-.12, -.48, TOP + .1), (-.12, -.48, TOP + .2), .018, GLASS, root)
+        flimb(f"beak{idx}", (.1, -.5, TOP), (.1, -.5, TOP + .14), .05, GLASS, root)
+        flimb(f"beakw{idx}", (.1, -.5, TOP + .005), (.1, -.5, TOP + .07), .045, M("chem" + str(idx % 3), ["#59C3F0", "#F07CA8", "#8BE07A"][idx % 3], .1, .6), root)
+        fsphere(f"flask{idx}", .06, Vector((-.12, -.48, TOP + .06)), GLASS, parent=root); flimb(f"flaskn{idx}", (-.12, -.48, TOP + .1), (-.12, -.48, TOP + .2), .018, GLASS, root)
     if a == "net":           # 虫取りあみ（右手に）
         hn = PEOPLE[nm]["body"]["R"]["hand"]
-        limb(f"netp{idx}", (0, 0, 0), (0, .05, .9), .012, M("netpole", "#E9C46A", .5), hn)
+        flimb(f"netp{idx}", (0, 0, 0), (0, .05, .9), .012, M("netpole", "#E9C46A", .5), hn)
         bpy.ops.mesh.primitive_torus_add(major_radius=.16, minor_radius=.012, location=(0, .05, 1.05)); tr = bpy.context.object; tr.name = f"netr{idx}"; tr.data.materials.append(M("netring", "#F4F4F4", .4)); tr.parent = hn
-        sphere(f"netb{idx}", .15, Vector((0, .05, .95)), M("netmesh", "#E8F6EE", .9), (1, 1, 1.1), hn)
+        fsphere(f"netb{idx}", .15, Vector((0, .05, .95)), M("netmesh", "#E8F6EE", .9), (1, 1, 1.1), hn)
         cube(f"kago{idx}", (.18, .12, .16), Vector((-.25, -.75, .55)), M("kago", "#7FC8A9", .5), .03, parent=root)
     if a == "plush":         # 机の上にぬいぐるみ（くま）
-        sphere(f"plb{idx}", .1, Vector((0, -.45, TOP + .1)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), (1, .9, 1.1), root)
-        sphere(f"plh{idx}", .075, Vector((0, -.45, TOP + .24)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), parent=root)
-        for sx in (-1, 1): sphere(f"ple{idx}{sx}", .03, Vector((sx * .05, -.45, TOP + .31)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), parent=root)
+        fsphere(f"plb{idx}", .1, Vector((0, -.45, TOP + .1)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), (1, .9, 1.1), root)
+        fsphere(f"plh{idx}", .075, Vector((0, -.45, TOP + .24)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), parent=root)
+        for sx in (-1, 1): fsphere(f"ple{idx}{sx}", .03, Vector((sx * .05, -.45, TOP + .31)), M("plush" + str(idx % 3), ["#C68B59", "#F2C6DE", "#9AD0EC"][idx % 3], .9), parent=root)
     if a == "blocks":
         for j in range(6): on(f"tsumiki{j}", (.08, .08, .08), (-.15 + (j % 3) * .1, -.45, TOP + .04 + (j // 3) * .08), M(f"tk{j % 4}", ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6C5CE7"][j % 4], .5))
 
@@ -275,12 +297,12 @@ def build_sets():
             for j, p in enumerate(pos):
                 cube(f"bas{j}", (.9, .55, .3), p + Vector((0, 0, .75)), M("bas", "#FFFFFF", .4), .05)
                 cube(f"basin{j}", (.8, .45, .05), p + Vector((0, 0, .92)), M("blanket" + str(j % 3), ["#FBD3DF", "#CFE7F7", "#FFF0B8"][j % 3], .8), .02)
-                for sx in (-1, 1): limb(f"basl{j}{sx}", (p.x + sx * .38, p.y, 0), (p.x + sx * .38, p.y, .6), .02, METAL)
-                if j != 1: sphere(f"mbaby{j}", .1, p + Vector((-.22, 0, 1.0)), MOB)
+                for sx in (-1, 1): flimb(f"basl{j}{sx}", (p.x + sx * .38, p.y, 0), (p.x + sx * .38, p.y, .6), .02, METAL)
+                if j != 1: fsphere(f"mbaby{j}", .1, p + Vector((-.22, 0, 1.0)), MOB)
             place_player(who[0], pos[1] + Vector((0, -.15, .52)), 0, sc, "baby", desk=False, chair=False)
             mob(o + Vector((2.6, -2.2, 0)), math.radians(150), 1.0, "stand")
             s["targets"] = [pos[1] + Vector((0, 0, .52))]
-            for j in range(3): sphere(f"mobile{j}", .07, pos[1] + Vector((-.15 + j * .15, 0, 1.75)), M(f"mobl{j}", ["#FF9DB5", "#9FD8F2", "#FFE07A"][j], .4, .3))
+            for j in range(3): fsphere(f"mobile{j}", .07, pos[1] + Vector((-.15 + j * .15, 0, 1.75)), M(f"mobl{j}", ["#FF9DB5", "#9FD8F2", "#FFE07A"][j], .4, .3))
         elif key == "toddler":    # 保育園の部屋: マットの上の低い机で積み木。保育士
             wallbox(key, o, 8, 7, 2.8, s["wall"])
             for j, cc in enumerate(["#FF9DB5", "#9FD8F2", "#FFE07A", "#A8E6A1"]): cube(f"mat{j}", (1.8, 1.8, .03), o + Vector((-2.7 + j * 1.8, 0, .015)), M(f"mt{j}", cc, .8), 0)
@@ -301,7 +323,7 @@ def build_sets():
             for k, sp in enumerate(seats):
                 if k not in chosen: mob(sp, 0, sc * .95, "sit")
             s["targets"] = [seats[k] for k in chosen]
-            for j in range(5): sphere(f"kd_bear{j}", .16, o + Vector((-2.6 + j * 1.3, -2.4, .16)), M(f"bear{j % 3}", ["#C68B59", "#F2C6DE", "#FFFFFF"][j % 3], .9), (1, .9, 1.1))
+            for j in range(5): fsphere(f"kd_bear{j}", .16, o + Vector((-2.6 + j * 1.3, -2.4, .16)), M(f"bear{j % 3}", ["#C68B59", "#F2C6DE", "#FFFFFF"][j % 3], .9), (1, .9, 1.1))
             mob(o + Vector((2.9, -1.4, 0)), math.radians(200), 1.0, "stand")
         elif s["act"] == "exp":   # 理科室: 黒い天板の実験台（4人ずつ）。ビーカー・フラスコ・人体模型の代わりの骨格標本は無し
             wallbox(key, o, 9, 8.5, 3.0, s["wall"], TILEF); blackboard(key, o, 8.5)
@@ -309,7 +331,7 @@ def build_sets():
             for gx, gy in ((-2.2, 1.2), (2.2, 1.2), (-2.2, -1.8), (2.2, -1.8)):
                 cube(f"lt{gx}{gy}", (2.0, 1.1, .08), o + Vector((gx, gy, TOP - .04)), M("labtop", "#22282B", .4), .01)
                 cube(f"ltb{gx}{gy}", (1.8, .9, TOP - .1), o + Vector((gx, gy, (TOP - .1) / 2)), M("labbase", "#D9D2C2", .6), .01)
-                limb(f"tap{gx}{gy}", (o.x + gx, o.y + gy, TOP), (o.x + gx, o.y + gy, TOP + .35), .02, METAL)
+                flimb(f"tap{gx}{gy}", (o.x + gx, o.y + gy, TOP), (o.x + gx, o.y + gy, TOP + .35), .02, METAL)
                 for dx in (-.5, .5): seats += [(o + Vector((gx + dx, gy - .95, 0)), 0.0), (o + Vector((gx + dx, gy + .95, 0)), math.pi)]
             chosen = [0, 2, 4, 6, 8, 10][:len(who)]      # 黒板の反対がわに座る席（顔がカメラ＝黒板の側に向く）
             for nm, k in zip(who, chosen): place_player(nm, seats[k][0], seats[k][1], sc, "exp", desk=False)
@@ -317,18 +339,18 @@ def build_sets():
                 if k not in chosen: mob(sp, th, sc * .95, "sit", desk=False)
             s["targets"] = [seats[k][0] for k in chosen]
             cube("shelfj", (2.4, .4, 1.8), o + Vector((-3.0, -3.9, .9)), WOODD, .02)
-            for j in range(8): limb(f"jar{j}", (o.x - 4 + j * .28, o.y - 3.85, 1.0), (o.x - 4 + j * .28, o.y - 3.85, 1.25), .06, GLASS)
+            for j in range(8): flimb(f"jar{j}", (o.x - 4 + j * .28, o.y - 3.85, 1.0), (o.x - 4 + j * .28, o.y - 3.85, 1.25), .06, GLASS)
         elif key == "e4":         # 校庭のすみの草むら: 虫取りあみをふる。木・花・ちょうちょ
             cube("grass_g", (40, 40, .1), o + Vector((0, 0, -.05)), M("grassg", "#7CC36A", .9), 0)
             for j in range(40):
-                p_ = o + Vector((rnd.uniform(-6, 6), rnd.uniform(-5, 5), 0)); sphere(f"flw{j}", .07, p_ + Vector((0, 0, .25)), M(f"flw{j % 4}", ["#FF7AA2", "#FFE14D", "#FFFFFF", "#B48CFF"][j % 4], .5))
-                limb(f"stm{j}", (p_.x, p_.y, 0), (p_.x, p_.y, .22), .008, M("stem", "#3E8E3E", .7))
+                p_ = o + Vector((rnd.uniform(-6, 6), rnd.uniform(-5, 5), 0)); fsphere(f"flw{j}", .07, p_ + Vector((0, 0, .25)), M(f"flw{j % 4}", ["#FF7AA2", "#FFE14D", "#FFFFFF", "#B48CFF"][j % 4], .5))
+                flimb(f"stm{j}", (p_.x, p_.y, 0), (p_.x, p_.y, .22), .008, M("stem", "#3E8E3E", .7))
             for j in range(6): tree(f"yt{j}", o + Vector((-7 + j * 2.8, -5.5 - (j % 2), 0)), 1.0)
-            for j in range(4): sphere(f"bush{j}", .8, o + Vector((-5 + j * 3.3, 3.8, .4)), M("bush", "#4E9A4A", .8), (1.4, 1, .7))
+            for j in range(4): fsphere(f"bush{j}", .8, o + Vector((-5 + j * 3.3, 3.8, .4)), M("bush", "#4E9A4A", .8), (1.4, 1, .7))
             spots = [o + Vector((x, y, 0)) for x, y in ((-2.1, .6), (-.6, 1.0), (.9, .5), (2.3, .9))]
             for j, (nm, sp) in enumerate(zip(who, spots)): place_player(nm, sp, math.radians(180 + (-20 + 13 * j)), sc, "net", desk=False, chair=False, stand=True)
             for j in range(6): mob(o + Vector((-4 + j * 1.6, -1.6 - (j % 2) * .9, 0)), math.radians(rnd.uniform(-40, 40)), .72, "stand")
-            for j in range(3): sphere(f"btf{j}", .05, o + Vector((-1.5 + j * 1.7, 0, 1.4 + .2 * j)), M(f"btf{j}", ["#FFD23F", "#FFFFFF", "#FF9F1C"][j], .4, .4), (2.2, .4, 1))
+            for j in range(3): fsphere(f"btf{j}", .05, o + Vector((-1.5 + j * 1.7, 0, 1.4 + .2 * j)), M(f"btf{j}", ["#FFD23F", "#FFFFFF", "#FF9F1C"][j], .4, .4), (2.2, .4, 1))
             s["targets"] = spots[:len(who)]
         elif s["act"] == "run":   # 昼休みの校庭: おにごっこ。みんな走る（だ円の道すじ）。うしろに校舎
             cube("field_s", (50, 50, .1), o + Vector((0, 0, -.05)), M("fields", "#CFAE7E", .95), 0)
@@ -400,26 +422,26 @@ def building(name, c, w, d, floors, col, roofc="#8A9BA3", fh=3.4, winc="#BFE3F2"
             cube(f"{name}w{f}_{k}", (w / n * .55, .06, fh * .45), c + Vector((x, -d / 2 - .03, f * fh + fh * .55)), gm, 0)
     return h
 def tree(name, p, s=1.0):
-    limb(name + "t", (p.x, p.y, p.z), (p.x, p.y, p.z + 1.6 * s), .15 * s, M("trunk", "#7A5230", .8))
-    sphere(name + "c", 1.3 * s, Vector((p.x, p.y, p.z + 2.5 * s)), M("leaf", "#4E9A4A", .8), (1, 1, 1.15))
+    flimb(name + "t", (p.x, p.y, p.z), (p.x, p.y, p.z + 1.6 * s), .15 * s, M("trunk", "#7A5230", .8))
+    fsphere(name + "c", 1.3 * s, Vector((p.x, p.y, p.z + 2.5 * s)), M("leaf", "#4E9A4A", .8), (1, 1, 1.15))
 def build_town():
     cube("ground", (700, 700, .1), Vector((0, 0, -.06)), M("ground", "#7DB36A", .9), 0)
     cube("road", (420, 8, .02), Vector((40, -34, .0)), M("road", "#6B7072", .8), 0)
     c = Vector((-95, 0, 0)); TOWN["産院"] = (c, building("clinic", c, 14, 10, 3, "#F6F3EE", "#C9D6DC")); cube("clinic_sign", (5, .3, 1.2), c + Vector((0, -5.3, 8.5)), M("clsign", "#E58FA8", .5, .2), .05)
     c = Vector((-62, 0, 0)); TOWN["保育園"] = (c, building("hoiku", c, 14, 9, 1, "#FFE3A3", "#F08A5D", 3.6))
     cube("hoiku_yard", (14, 10, .04), c + Vector((0, -10, .0)), M("hyard", "#D9C29A", .9), 0)
-    for j, x in enumerate((-5, 0, 5)): sphere(f"hball{j}", .6, c + Vector((x, -10, .6)), M(f"hb{j}", ["#FF6B6B", "#4ECDC4", "#FFD93D"][j], .4))
+    for j, x in enumerate((-5, 0, 5)): fsphere(f"hball{j}", .6, c + Vector((x, -10, .6)), M(f"hb{j}", ["#FF6B6B", "#4ECDC4", "#FFD93D"][j], .4))
     c = Vector((0, 0, 0)); TOWN["小学校"] = (c + Vector((-14, 6, 0)), building("elem", c + Vector((-14, 6, 0)), 24, 9, 3, "#FFF7E6", "#C0624A"))
     TOWN["中学校"] = (c + Vector((16, 6, 0)), building("junior", c + Vector((16, 6, 0)), 22, 9, 3, "#E8EEF4", "#56708A"))
     cube("field", (52, 26, .04), c + Vector((1, -14, .0)), M("field", "#CFAE7E", .95), 0)
     for j in range(4): cube(f"track{j}", (40 - j * 6, .25, .02), c + Vector((1, -14 + (j - 1.5) * 4, .03)), M("line", "#FFFFFF", .6), 0)
     for k in range(10): tree(f"et{k}", c + Vector((-26 + k * 5.8, -29, 0)), .9)
-    c = Vector((62, 40, 4)); sphere("hill", 24, Vector((62, 40, -15)), M("hillm", "#86BB70", .9), (1.4, 1.1, .8))
+    c = Vector((62, 40, 4)); fsphere("hill", 24, Vector((62, 40, -15)), M("hillm", "#86BB70", .9), (1.4, 1.1, .8))
     TOWN["高校"] = (c, building("high", c, 26, 10, 4, "#EDE6F2", "#6E5A8A")); cube("clock", (4, 4, 6), c + Vector((0, 0, 16.6)), M("clockm", "#EDE6F2", .8), .05)
-    sphere("clockface", 1.2, c + Vector((0, -2.05, 18)), M("clockf", "#FFFFFF", .4, .3), (1, .1, 1))
+    fsphere("clockface", 1.2, c + Vector((0, -2.05, 18)), M("clockf", "#FFFFFF", .4, .3), (1, .1, 1))
     c = Vector((150, 20, 0)); cube("lawn", (90, 60, .04), c + Vector((0, -10, .0)), M("lawn", "#6FB45E", .9), 0)
     TOWN["大学"] = (c + Vector((-18, 4, 0)), building("hall", c + Vector((-18, 4, 0)), 30, 16, 2, "#E9DCC8", "#8A6A4A", 4.5))
-    for k in range(6): limb(f"col{k}", (c.x - 30 + k * 5, c.y - 4.6, 0), (c.x - 30 + k * 5, c.y - 4.6, 8.5), .45, M("colm", "#F4EEE2", .6))
+    for k in range(6): flimb(f"col{k}", (c.x - 30 + k * 5, c.y - 4.6, 0), (c.x - 30 + k * 5, c.y - 4.6, 8.5), .45, M("colm", "#F4EEE2", .6))
     TOWN["大学院"] = (c + Vector((22, 10, 0)), building("lab", c + Vector((22, 10, 0)), 18, 12, 5, "#D7E2E6", "#3E5E6A"))
     for k in range(12): tree(f"ut{k}", c + Vector((-38 + k * 7, -24, 0)), 1.2)
 
