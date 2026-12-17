@@ -274,7 +274,7 @@ T0 = [0.0]
 for _, _, d in PLAN: T0.append(T0[-1] + d)
 T_END = T0[-1]; FLY = 1.1      # 場所から場所へ飛ぶ秒数（つぎの場面のはじめ）
 # 地方ごとの撮り方（2026-12-17 ユーザーの指定: 斜め上からだけでなく、正面・手前・奥・近さを変える）: (動き, カメラの向き[度。0＝東から・-90＝南から], レンズ)
-STOPCAM = {"北海道": ("front", -100, 32), "東北": ("orbit", -60, 28), "茨城": ("low", -120, 24), "埼玉・千葉": ("track", -90, 30), "東京": ("crane", -95, 28),
+STOPCAM = {"北海道": ("front", -100, 32), "東北": ("orbit", -60, 28), "茨城": ("front", -55, 28), "埼玉・千葉": ("track", -90, 30), "東京": ("crane", -95, 28),
            "神奈川": ("low", 10, 24), "新潟・富山": ("close", -80, 40), "長野": ("front", -70, 26), "福井・愛知・滋賀": ("orbit", -110, 28), "大阪・兵庫": ("front", -80, 30), "長崎": ("close", -100, 38)}
 EYE = .38 + 1.45 * SC
 def stop_view(prefs, u, key=None):
@@ -302,8 +302,8 @@ def clear(loc, tg):
             if d < r and loc.z < c.z + h * (1 - d / r) + .8: loc.z = c.z + h * (1 - d / r) + .8; bad = True
         for n in WHO:
             p = POS[n]; d = Vector((loc.x - p.x, loc.y - p.y, 0)).length
-            if d < 1.6 and loc.z < p.z + .38 + 1.75 * SC:      # 人の近く → 見る点から遠ざかる向きへ下がる
-                v = loc - tg; v.z = 0; loc += v.normalized() * (1.7 - d) if v.length > 1e-4 else Vector((0, -1, 0)); bad = True
+            if d < 2.8 and loc.z < p.z + .38 + 1.9 * SC:      # 人の近く（頭が大きいので広めに）→ 見る点から遠ざかる向きへ下がる
+                v = loc - tg; v.z = 0; loc += v.normalized() * (2.9 - d) if v.length > 1e-4 else Vector((0, -1, 0)); bad = True
         if not bad: break
     return loc
 JC = lonlat(137.6, 37.4)
