@@ -72,7 +72,7 @@ def stand(names, c):
         pos = [c + Vector(((i - (f - 1) / 2) * .85, -.3, 0)) for i in range(f)] + [c + Vector(((i - (b - 1) / 2) * .85 + .42, .5, 0)) for i in range(b)]
     for nm, p in zip(names, pos):
         place_player(nm, p + Vector((0, 0, TOPZ)), math.radians(180 + rnd.uniform(-10, 10)), 1.0, "wave", desk=False, chair=False, stand=True)
-        PEOPLE[nm]["anc_w"] = p + Vector((0, -.35, TOPZ + .02))
+        PEOPLE[nm]["anc_w"] = p + Vector((0, -.3, TOPZ + .5))      # 名札はひざの高さ（足もとの年の数字にかからない）
 def build_road():
     for y in range(Y0, Y1 + 1): year_tile(y)
     year_tile(1999, "？")

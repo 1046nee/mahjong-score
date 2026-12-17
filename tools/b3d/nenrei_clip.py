@@ -59,7 +59,7 @@ def ending(d, t, c):
     d.rounded_rectangle((90, y, W - 90, y + 330), radius=48, fill=(*WHITE, int(a * .96)), outline=(*OR, a), width=9)
     text_c(d, W / 2, y + 80, "いちばん上と下で", font(46, 900), (*GR, a)); text_c(d, W / 2, y + 175, "25歳差", font(110, 900), (*OR, a))
     text_c(d, W / 2, y + 275, "あなたは何年生まれ？", font(46, 900), (31, 42, 40, a))
-SUB_Y = 1440
+SUB_Y = 1660      # 牌の上の年の数字にかからない高さ
 def sub(d, tx, k):
     plain = "".join(p for p, r, t in MC.ruby_parts(tx)); size = 64
     while d.textlength(plain, font=font(size, 900)) > W - 110 and size > 40: size -= 2
