@@ -1013,6 +1013,7 @@ def build_town_extra():
     for j in range(3): d_ = V((-150 + j * 120, -38.6, 0)); cube(f"dog{j}", (.7, .3, .35), d_ + V((1, 0, .4)), M("dog", "#C68B59", .8), 0); fsphere(f"dogh{j}", .2, d_ + V((1.4, 0, .65)), M("dog", "#C68B59", .8))
 
 # ---------------- 組み立て ----------------
+if globals().get("GK_LIB_ONLY"): raise _GkLib()      # 出身地の地図など（chizu3d.py）は、ここまでの関数だけ使う
 for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_, do_unlink=True)
 w = bpy.data.worlds.new("gw"); sc.world = w; w.use_nodes = True
 # 空: 地平線は白っぽく、上ほど青く（見る向きの z で色を変える）

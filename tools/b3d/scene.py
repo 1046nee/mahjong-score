@@ -1166,6 +1166,13 @@ if SHEET:
         r.filepath = os.path.join(OUT, f"{SHEET}_{nm}.png"); bpy.ops.render.render(write_still=True); print("SHEET", SHEET, nm, flush=True)
     sys.exit(0)
 
+class _GkLib(Exception): pass
+if SCENE in ("chizu",):    # Mリーガーの出身地の日本地図（2026-12-17〜）。人の作り・動きは gakuen3d.py の関数を使う（GK_LIB_ONLY で組み立ての前で止める）
+    os.makedirs(OUT, exist_ok=True); GK_LIB_ONLY = True
+    try: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gakuen3d.py"), encoding="utf-8").read(), "gakuen3d.py", "exec"))
+    except _GkLib: pass
+    exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), SCENE + "3d.py"), encoding="utf-8").read(), SCENE + "3d.py", "exec"))
+    sys.exit(0)
 if SCENE == "gakuen":      # 空想「Mリーグ学園」（2026-12-16〜）。会場・卓は作らず、学校と40人は gakuen3d.py
     os.makedirs(OUT, exist_ok=True)
     exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gakuen3d.py"), encoding="utf-8").read(), "gakuen3d.py", "exec"))
