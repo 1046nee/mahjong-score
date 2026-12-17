@@ -188,7 +188,13 @@ def mob(loc, th, sc, pose="sit", desk=True, path=None):
         cube(f"mth{i}", (.32, .42, .12), Vector((0, .17, .52)), m, .05, parent=r)          # もも
         for sx in (-1, 1): flimb(f"msh{i}{sx}", (sx * .08, .36, .5), (sx * .08, .38, .04), .05, m, r)
         hz = 1.18
-        if desk: school_desk(f"md{i}", r, Vector((0, .40, 0)), items=rnd.choice((0, 1, 2)))
+        if desk: school_desk(f"md{i}", r, Vector((0, .40, 0)), items=rnd.choice((1, 2, 2)))
+        elif key_ in ("u", "g", "j2") and rnd.random() < .75:      # 長い机の上の物（ノート・ノートパソコン・スマホ・ペットボトル）
+            q = rnd.random()
+            if q < .35: cube(f"mlap{i}", (.32, .22, .015), Vector((0, .42, TOP + .008)), METAL, 0, parent=r); cube(f"mlaps{i}", (.32, .015, .2), Vector((0, .53, TOP + .1)), M("lapsc", "#2E3A48", .3, .3), 0, (math.radians(-15), 0, 0), r)
+            elif q < .7: cube(f"mnote{i}", (.22, .3, .01), Vector((0, .38, TOP + .005)), PAPER, 0, parent=r)
+            else: cube(f"mph{i}", (.07, .14, .01), Vector((.12, .36, TOP + .005)), M("phone", "#1C1F22", .25), 0, parent=r)
+            if rnd.random() < .3: flimb(f"mbtl{i}", (-.2, .5, TOP), (-.2, .5, TOP + .2), .03, M("petb", "#CFEAF5", .1, .2), r)
         for sx in (-1, 1): flimb(f"ma{i}{sx}", (sx * .2, 0, .92), (sx * .16, .32, TOP + .03), .045, m, r)
     elif pose == "floor":     # 床にすわる（保育園）
         cube(f"mt{i}", (.36, .22, .46), Vector((0, 0, .36)), m, .08, parent=r)
@@ -198,7 +204,13 @@ def mob(loc, th, sc, pose="sit", desk=True, path=None):
     else:
         for sx in (-1, 1): flimb(f"ml{i}{sx}", (sx * .09, 0, 0), (sx * .09, 0, .82), .06, m, r)
         cube(f"mt{i}", (.38, .22, .56), Vector((0, 0, 1.1)), m, .08, parent=r)
-        for sx in (-1, 1): flimb(f"ma{i}{sx}", (sx * .22, 0, 1.34), (sx * .26, .06, .86), .045, m, r)
+        q = rnd.random(); big = sc >= .85
+        if big and q < .3:      # スマホを見る（右手を胸の前へ）
+            flimb(f"ma{i}1", (.22, 0, 1.34), (.12, .25, 1.12), .045, m, r); flimb(f"ma{i}-1", (-.22, 0, 1.34), (-.26, .06, .86), .045, m, r)
+            cube(f"mph{i}", (.08, .02, .15), Vector((.1, .3, 1.2)), M("phone", "#1C1F22", .25), 0, (math.radians(-30), 0, 0), r)
+        else:
+            for sx in (-1, 1): flimb(f"ma{i}{sx}", (sx * .22, 0, 1.34), (sx * .26, .06, .86), .045, m, r)
+        if q > .65: cube(f"mbag{i}", (.12, .32, .3), Vector((.27, 0, .95)), M(f"mbagc{i % 4}", ["#1F2A36", "#3B4E7A", "#8E2B3D", "#6B4A2E"][i % 4], .6), 0, parent=r); flimb(f"mbst{i}", (.25, 0, 1.1), (-.12, 0, 1.38), .015, M("strap", "#1F2A36", .6), r)
         hz = 1.55
     hd = bpy.data.objects.new(f"mh{i}", None); add(hd); hd.parent = r; hd.location = (0, 0, hz)
     fsphere(f"mhs{i}", .14, Vector((0, 0, 0)), m, (1, 1, 1.1), hd)
@@ -209,6 +221,12 @@ def mob(loc, th, sc, pose="sit", desk=True, path=None):
 def add_props(nm, root, idx):
     a = PEOPLE[nm]["act"]
     def on(name, size, loc, m, rot=(0, 0, 0)): return cube(f"{name}{idx}", size, Vector(loc), m, .005, rot=rot, parent=root)
+    if key_ in ("e2", "j3", "h1", "j1", "h2") and a not in ("transfer",):       # 筆箱・横にかけたかばん（ランドセル／スクールバッグ）
+        on("pcs", (.2, .06, .035), (.22, -.3, TOP + .018), M(f"pcase{idx % 4}", ["#3B6FB6", "#E46A8E", "#2E2E2E", "#6BB26B"][idx % 4], .5))
+        if key_ == "e2": on("rand", (.24, .3, .32), (.4, -.75, .3), M(f"bag{idx % 7}", BAGC[idx % 7], .45))
+        else: on("sbag", (.1, .42, .3), (.36, -.55, .28), M(f"sbag{idx % 3}", ["#1F2A36", "#3B4E7A", "#2B2F3A"][idx % 3], .6)); on("kh", (.04, .04, .06), (.36, -.4, .46), M(f"kh{idx % 3}", ["#FF8FA3", "#FFD166", "#7FC8F8"][idx % 3], .6))
+    if key_ in ("j1", "h1", "u", "g") and a not in ("transfer", "pc"): on("sph", (.07, .14, .01), (-.24, -.36, TOP + .005), M("phone", "#1C1F22", .25), (0, 0, .4))
+    if key_ in ("u", "g"): flimb(f"pbtl{idx}", (.27, -.3, TOP), (.27, -.3, TOP + .2), .03, M("petb", "#CFEAF5", .1, .2), root); on("pmug", (.07, .07, .09), (-.3, -.25, TOP + .045), M("mug", "#F2EBDD", .5))
     if a in ("read", "study", "script"): on("book", (.34, .24, .02), (0, -.42, TOP + .05), M("bookc" + a, {"read": "#2E5E8C", "study": "#B23A48", "script": "#F2F2EE"}[a], .6), (math.radians(28), 0, 0))
     if a == "study":
         for j in range(3): on(f"stk{j}", (.26, .2, .05), (.22, -.36, TOP + .025 + j * .05), M(f"stk{j}", ["#3D7A4C", "#E0A82E", "#2E5E8C"][j], .6))
@@ -307,7 +325,7 @@ def move_runners(t):
     for r, path, sc_ in MOBRUN:
         q, th = path(t); r.location = q + Vector((0, 0, .03 * abs(math.sin(t * 9 + q.x)))); r.rotation_euler = (0, 0, th)
 def pose_mobs(t):
-    move_runners(t)
+    move_runners(t); fly_birds(t)
     for r, hd, pose, ph in MOBS:
         hd.rotation_euler = (math.radians(6 * math.sin(t * 2 + ph)), 0, math.radians(35 * math.sin(t * .9 + ph)))      # 横を向いておしゃべり
         hd.location.z = {"sit": 1.18, "floor": .8}.get(pose, 1.55) + .015 * abs(math.sin(t * 6 + ph))
@@ -404,6 +422,18 @@ def back_wall(key, o, w, d, h, kind):
         cube(f"lks_{key}{r}", (n * .62 + .04, .42, .03), V((x0 + (n - 1) * .31, y + .21, .43 * r + .44)), M("lockert", "#E6CFA5", .5), 0)
     for c in range(n + 1): cube(f"lkd_{key}{c}", (.03, .42, .87), V((x0 - .31 + c * .62, y + .21, .44)), M("lockert", "#E6CFA5", .5), 0)
     cube(f"soji_{key}", (.6, .45, 1.85), V((o.x + w / 2 - .45, y + .25, .925)), M("soji", "#9AA4AA", .45), 0)
+    tz = .9; aq = V((x0 + .3, y + .22, tz))      # ロッカーの上
+    cube(f"aq_{key}", (.6, .3, .36), aq + V((0, 0, .18)), M("aqg", "#CFEFF7", .05, .15), 0); cube(f"aqw_{key}", (.56, .26, .26), aq + V((0, 0, .14)), M("aqw", "#5CC3E8", .1, .4), 0)
+    for j in range(3): fsphere(f"fish_{key}{j}", .03, aq + V((-.15 + j * .14, .14, .14 + .05 * (j % 2))), M("fish", "#FF7A1A", .4, .5), (1.6, 1, 1))
+    for j in range(3): flimb(f"lpot_{key}{j}", V((x0 + 1.4 + j * .5, y + .22, tz)), V((x0 + 1.4 + j * .5, y + .22, tz + .14)), .07, M("pot", "#B5653A", .7)); fsphere(f"lplt_{key}{j}", .12, V((x0 + 1.4 + j * .5, y + .22, tz + .26)), M("leafs", "#4E8F45", .8), (1, 1, 1.3))
+    for j in range(8): cube(f"bunko_{key}{j}", (.05, .2, .26), V((x0 + 3.0 + j * .07, y + .22, tz + .13)), M(f"rtbk{j % 3}", ["#B23A48", "#2E5E8C", "#3D7A4C"][j % 3], .6), 0)
+    bk = V((o.x + w / 2 - 1.2, y + .7, 0)); cube(f"ballk_{key}", (.6, .6, .5), bk + V((0, 0, .25)), M("ballk", "#5A6B7A", .6), 0)
+    for j in range(3): fsphere(f"ballx_{key}{j}", .13, bk + V((-.15 + j * .15, 0, .58)), M(f"bx{j}", ["#F4F4F4", "#E8A33D", "#D9534F"][j], .5))
+    gb = V((o.x - w / 2 + .5, y + .5, 0)); cube(f"gomi_{key}", (.36, .36, .5), gb + V((0, 0, .25)), M("gomi", "#2F7D5B", .6), 0); cube(f"gomi2_{key}", (.36, .36, .5), gb + V((.42, 0, .25)), M("gomi2", "#2E5E8C", .6), 0)
+    us = V((o.x + w / 2 - .5, o.y - d / 2 + 1.6, 0)); cube(f"kasa_{key}", (.3, .5, .5), us + V((0, 0, .25)), METAL, 0)
+    for j in range(3): flimb(f"umb_{key}{j}", us + V((0, -.15 + j * .15, .1)), us + V((.05 * j, -.15 + j * .15, .9)), .03, M(f"umb{j}", ["#2E86C1", "#E46A8E", "#3A3A3A"][j], .5))
+    for j in range(6): cube(f"tais_{key}{j}", (.22, .04, .28), V((x0 + j * .62, y + .44, .62)), M(f"tais{j % 3}", ["#E9E4F6", "#FBE3D0", "#DCEEDC"][j % 3], .8), 0)       # ロッカーの前の体操服袋
+    for j in (-1, 1): ce = o + V((j * w / 4, 0, h - .25)); flimb(f"fanp_{key}{j}", ce + V((0, 0, .25)), ce, .02, WHITE); [cube(f"fanb_{key}{j}{q}", (.55, .09, .01), ce + V((.27 * math.cos(q * 2.09), .27 * math.sin(q * 2.09), 0)), WHITE, 0, (0, 0, q * 2.09)) for q in range(3)]
     if kind == "e":
         for j in range(8): poster(f"shuji_{key}{j}", f"shuji{j % 6}", .3, .76, V((o.x - 2.6 + j * .62, y + .02, 1.62)), "+y")
         poster(f"kd_{key}", "notice_kondate", .4, .5, V((o.x + 2.2, y + .02, 1.62)), "+y")
@@ -423,7 +453,11 @@ def school_desk(name, parent, local, items=0):
         flimb(name + f"f{sx}", (sx * .28, -.19, .06), (sx * .28, .19, .06), .01, METAL, e)
     if items:
         cube(name + "n", (.22, .3, .012), V((-.08, -.02, TOP + .006)), M(f"note{rnd.randrange(3)}", ["#F7F3E6", "#DDEBF7", "#F9E2E6"][rnd.randrange(3)], .7), 0, rot=(0, 0, rnd.uniform(-.2, .2)), parent=e)
+        if rnd.random() < .6: cube(name + "tb", (.2, .27, .02), V((-.1, .0, TOP + .022)), M(f"tbook{rnd.randrange(4)}", ["#E07A5F", "#3D85C6", "#81B29A", "#F2CC8F"][rnd.randrange(4)], .6), 0, rot=(0, 0, rnd.uniform(-.3, .3)), parent=e)
         if items > 1: cube(name + "p", (.2, .06, .035), V((.18, .1, TOP + .018)), M(f"pcase{rnd.randrange(4)}", ["#3B6FB6", "#E46A8E", "#2E2E2E", "#6BB26B"][rnd.randrange(4)], .5), 0, parent=e)
+        if rnd.random() < .5: flimb(name + "pen", (.05, -.05, TOP + .006), (.17, .02, TOP + .006), .005, M(f"pen{rnd.randrange(3)}", ["#F2C230", "#2E86C1", "#C0392B"][rnd.randrange(3)], .5), e); cube(name + "er", (.05, .025, .02), V((.2, -.1, TOP + .01)), WHITE, 0, parent=e)
+        if key_ in ("e2", "j3") and rnd.random() < .3: flimb(name + "sui", (-.26, .12, TOP), (-.26, .12, TOP + .2), .035, M(f"suito{rnd.randrange(3)}", ["#4DB6E8", "#F28CB1", "#7BC67E"][rnd.randrange(3)], .4), e)
+        if key_ in ("j1", "h1", "h2") and rnd.random() < .35: cube(name + "sp", (.07, .14, .01), V((.16, -.1, TOP + .005)), M("phone", "#1C1F22", .25), 0, rot=(0, 0, rnd.uniform(-.5, .5)), parent=e)
     if rnd.random() < .5: cube(name + "h", (.18, .05, .24), V((.33, -.05, TOP - .26)), M(f"kinchaku{rnd.randrange(3)}", ["#5D86C4", "#E08A4A", "#7C5BA6"][rnd.randrange(3)], .8), 0, parent=e)      # 横のフックの袋
     return e
 def grid_seats(o, cols, rows, dx, dy, y0):
@@ -483,6 +517,21 @@ def cubbies(key, o, w, y, rows=3, cols=8, h0=.1, z0=.0):
             cube(f"cbi_{key}{r}{c}", (.4, .3, .33), p + V((0, 0, .17)), M("cubin", "#E2CDA6", .7), 0)
             cube(f"cbg_{key}{r}{c}", (.26, .14, .22), p + V((0, .1, .12)), M(f"kb{(r * cols + c) % 6}", ["#FF8FA3", "#7FC8F8", "#FFD166", "#95D5B2", "#C3A6FF", "#FFB570"][(r * cols + c) % 6], .7), 0)
             cube(f"cbn_{key}{r}{c}", (.12, .01, .06), p + V((0, .19, .3)), M(f"sticker{c % 3}", ["#FFFFFF", "#FFF3B0", "#FFE0EC"][c % 3], .6), 0)
+def toys(key, o, c):
+    """保育園の床のおもちゃ: 車・あひる・ボール・絵本・ぬいぐるみ・木琴・おままごとの台所"""
+    TC = ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6C5CE7", "#FF9F1C"]
+    for j in range(5):      # おもちゃの車
+        p = c + V((rnd.uniform(-2.8, 2.8), rnd.uniform(-1.6, -.6), 0)); cube(f"tcar_{key}{j}", (.22, .12, .08), p + V((0, 0, .07)), M(f"tc{j % 5}", TC[j % 5], .4), 0, (0, 0, rnd.uniform(0, 6)))
+        for q in range(4): fsphere(f"tcw_{key}{j}{q}", .03, p + V(((q % 2 - .5) * .14, (q // 2 - .5) * .1, .03)), M("tire", "#1A1A1A", .8))
+    for j in range(3): p = c + V((-2.2 + j * 1.9, -2.0, 0)); fsphere(f"duck_{key}{j}", .08, p + V((0, 0, .08)), M("duck", "#FFD93D", .4), (1.3, 1, .9)); fsphere(f"duckh_{key}{j}", .05, p + V((.07, 0, .17)), M("duck", "#FFD93D", .4)); cube(f"duckb_{key}{j}", (.04, .03, .015), p + V((.12, 0, .17)), M("beak", "#FF8C1A", .4), 0)
+    for j in range(6): cube(f"ehon_{key}{j}", (.26, .2, .015), c + V((rnd.uniform(-3, 3), rnd.uniform(-2.2, .6), .008)), M(f"ehon{j % 4}", ["#F7C8D8", "#BDE0FE", "#FFE5A0", "#C8F0C0"][j % 4], .6), 0, (0, 0, rnd.uniform(0, 6)))
+    for j in range(4): fsphere(f"tbl_{key}{j}", .1, c + V((rnd.uniform(-3, 3), rnd.uniform(-2.2, .4), .1)), M(f"tb{j % 3}", ["#FF6B6B", "#4ECDC4", "#FFD93D"][j % 3], .4))
+    k_ = o + V((-3.3, 1.9, 0)); cube(f"kit_{key}", (.9, .45, .6), k_ + V((0, 0, .3)), M("kitchen", "#FBE7C6", .5), 0)      # おままごとの台所
+    for q in range(2): flimb(f"kitb_{key}{q}", k_ + V((-.2 + q * .4, 0, .6)), k_ + V((-.2 + q * .4, 0, .62)), .1, M("burner", "#3A3A3A", .5))
+    cube(f"kitd_{key}", (.4, .02, .35), k_ + V((0, -.235, .28)), M("kitdoor", "#F7B2C4", .5), 0)
+    xy = o + V((3.2, 1.6, 0)); cube(f"xylo_{key}", (.5, .25, .05), xy + V((0, 0, .05)), WOOD, 0)
+    for q in range(6): cube(f"xylk_{key}{q}", (.06, .2 - q * .015, .02), xy + V((-.2 + q * .08, 0, .09)), M(f"xk{q % 5}", TC[q % 5], .4), 0)
+    for j in range(3): b_ = o + V((-1.5 + j * 1.5, 2.6, 0)); fsphere(f"pl_{key}{j}", .14, b_ + V((0, 0, .14)), M(f"bear{j % 3}", ["#C68B59", "#F2C6DE", "#FFFFFF"][j % 3], .9), (1, .9, 1.1)); fsphere(f"plh_{key}{j}", .1, b_ + V((0, 0, .32)), M(f"bear{j % 3}", ["#C68B59", "#F2C6DE", "#FFFFFF"][j % 3], .9))
 def piano(key, p, th):
     e = bpy.data.objects.new(f"piano_{key}", None); add(e); e.location = p; e.rotation_euler = (0, 0, th)
     cube(f"pb_{key}", (1.4, .55, 1.15), V((0, 0, .575)), M("pianob", "#2A1E1A", .25), 0, parent=e)
@@ -561,6 +610,7 @@ def build_sets():
                 mob(o + V((0, -2.0, 0)), 0, 1.0, "stand")      # 保育士さん（うしろで見守る）
                 for j in range(10): cube(f"floorblk{j}", (.12, .12, .12), o + V((-2.5 + j * .55, 2.0 - (j % 2) * .5, .06)), M(f"tk{j % 4}", ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6C5CE7"][j % 4], .5), 0, (0, 0, j * .5))
                 mob(o + V((2.7, -1.0, 0)), math.radians(200), 1.0, "stand")
+                toys(key, o, c0)
             else:
                 cube("kd_rug", (5, 3.2, .03), o + V((0, .4, .015)), M("kdrug", "#FFD1DC", .8), 0)
                 for j in range(6): poster(f"kdp_{key}{j}", f"draw{j}", .5, .375, V((o.x + w / 2 - .075, o.y - 2.3 + j * .62, 1.55 + (j % 2) * .45)), "-x")
@@ -585,6 +635,8 @@ def build_sets():
                 for j in range(4): mob(c1 + V((-1.0 + j * .65, .9 * sc + .45, 0)), math.pi, sc * .95, "sit", desk=False)
                 for j in range(5): fsphere(f"kd_bear{j}", .16, o + V((-2.6 + j * 1.3, -2.2, .16)), M(f"bear{j % 3}", ["#C68B59", "#F2C6DE", "#FFFFFF"][j % 3], .9), (1, .9, 1.1))
                 mob(o + V((2.9, -.6, 0)), math.radians(200), 1.0, "stand")
+                toys(key, o, c0 + V((0, -.9, 0)))
+                for j in range(n_ + 2): cube(f"crbox{j}", (.16, .1, .03), c0 + V((-(n_ * sp_ + .9) / 2 + .3 + j * .5, .62 * sc, TOP * sc + .015)), M(f"crb{j % 3}", ["#F2C230", "#E46A8E", "#3D85C6"][j % 3], .5), 0)
         elif key == "e5":         # 理科室: 黒い天板の実験台（流し・蛇口・ガス栓・試験管・アルコールランプ）・薬品の棚・暗幕・約束の掲示
             w, d = 9, 8.5; room(key, o, w, d, 3.0, s["wall"], "floor_tile", 1.2, cur="#3E5B4A", wains="#B9C4C0")
             front_wall(key, o, w, d, "bb_e5", "goal_e"); hall_wall(key, o, w, d, 3.0, 5, ["notice_lab", "notice_hoken"])
@@ -834,6 +886,8 @@ def build_town():
         for xv in (-78, -30, 46, 110):
             if abs(x - xv) < 7.5 and y > -30: return False
         if -116 < x < -46 and -31 < y < 14: return False          # 産院・保育園（前の駐車場・園庭も）
+        if -176 < x < -140 and 42 < y < 100: return False          # 公園と神社
+        if 30 < x < 50 and -86 < y < -70: return False             # 給水塔
         if -30 < x < 38 and -32 < y < 32: return False             # 小中学校
         if 30 < x < 96 and 14 < y < 66: return False               # 高校の丘
         if 96 < x < 205 and -36 < y < 46: return False             # 大学
@@ -900,15 +954,78 @@ def build_town():
     for k in range(14): tree(f"ut{k}", c + V((-40 + k * 7, -26, 0)), 1.2, "#6DAE4F" if k % 2 else "#89B947")
     for j in range(12): mob(c + V((rnd.uniform(-30, 30), rnd.uniform(-24, -8), 0)), rnd.uniform(0, 6.28), 1.0, "stand")
 
+BIRDS = []       # (根, 中心, 半径, 速さ, 位相, 高さ)
+def build_sky():
+    """2026-12-17 ユーザーの指摘: 世界の奥・空に遊びを。雲・鳥・飛行機・気球・凧・遠くの山"""
+    CL = M("cloud", "#FFFFFF", .9, .35); CL2 = M("cloud2", "#F1F5F8", .9, .25)
+    def cloud(name, c, s_):
+        for j in range(6): fsphere(f"{name}{j}", s_ * rnd.uniform(.7, 1.2), c + V((rnd.uniform(-1.6, 1.6) * s_, rnd.uniform(-.6, .6) * s_, rnd.uniform(-.2, .4) * s_)), CL if j % 2 else CL2, (1.6, 1.0, .55))
+    for j in range(34): cloud(f"cl{j}", V((rnd.uniform(-420, 520), rnd.uniform(-200, 520), rnd.uniform(70, 150))), rnd.uniform(7, 16))
+    for j in range(26): cloud(f"cls{j}", V((rnd.uniform(-80, 900), rnd.uniform(330, 520), rnd.uniform(28, 70))), rnd.uniform(5, 11))      # 外の場面（y=300 あたり）から見える低めの雲
+    for j in range(46):      # 山並み（青みがかった遠くの山）
+        x_ = -500 + j * 34 + rnd.uniform(-8, 8); hh = rnd.uniform(50, 120)
+        fsphere(f"mt{j}", 1, V((x_, 700 + rnd.uniform(-40, 40), -hh * .25)), M(f"mtn{j % 3}", ["#8FB2C4", "#9CBCCB", "#86A9BA"][j % 3], .95), (rnd.uniform(45, 80), 40, hh))
+    for j in range(10): fsphere(f"mts{j}", 1, V((-420 + j * 70, -420, -10)), M("mtn0", "#8FB2C4", .95), (60, 40, 70))
+    BM = M("bird", "#2F3A40", .6)
+    for f_, (cx, cy, cz) in enumerate(((-40, 20, 34), (120, 10, 40), (260, 330, 16), (310, 320, 14), (-90, -10, 26))):      # 鳥の群れ（輪をかいて飛ぶ）
+        for j in range(5):
+            r = bpy.data.objects.new(f"bird{f_}{j}", None); add(r)
+            for sx in (-1, 1): cube(f"bw{f_}{j}{sx}", (.55, .14, .03), V((sx * .25, 0, .06)), BM, 0, (0, sx * .45, 0), r)
+            r.scale = (1.6, 1.6, 1.6) if cz > 20 else (.8, .8, .8)
+            BIRDS.append((r, V((cx, cy, cz)), 10 + j * 1.6, .25 + .03 * j, j * .5, rnd.uniform(-1.5, 1.5)))
+    pl_ = V((60, 260, 160)); flimb("plane", pl_, pl_ + V((14, 0, 0)), 1.1, WHITE); cube("planew", (5, 16, .3), pl_ + V((6, 0, 0)), WHITE, 0)
+    cube("planet", (2, 6, .25), pl_ + V((13, 0, .5)), WHITE, 0); cube("planef", (2.5, .3, 3), pl_ + V((13.5, 0, 1.6)), M("planef", "#2E86C1", .4), 0)
+    for j in range(2): flimb(f"trail{j}", pl_ + V((14, -2.5 + 5 * j, 0)), pl_ + V((260, -2.5 + 5 * j + 30, -12)), .5 + .4 * j, M("trail", "#FFFFFF", .9, .4))
+    bl = V((-140, 60, 55)); fsphere("balloon", 7, bl, M("balloonm", "#F28C28", .5), (1, 1, 1.15))      # 気球（しま模様）
+    for j in range(3): flimb(f"balb{j}", bl + V((0, 0, -4 + j * 3.2)), bl + V((0, 0, -3.7 + j * 3.2)), 7.05 * math.cos(math.asin((-4 + j * 3.2) / 8.05)), M("balloonb", "#FFE07A", .5))
+    cube("basket", (2, 2, 1.6), bl + V((0, 0, -10)), M("basketm", "#8A5E35", .8), 0)
+    for sx in (-1, 1): flimb(f"brope{sx}", bl + V((sx * .9, 0, -9.2)), bl + V((sx * 3, 0, -6.5)), .05, M("rope", "#6B5A44", .8))
+    for j, (kx, ky, kz, cc) in enumerate(((246, 324, 18, "#E63946"), (296, 318, 15, "#2A9D8F"), (-10, -20, 30, "#F4A261"))):      # 凧
+        cube(f"kite{j}", (1.4, .05, 1.8), V((kx, ky, kz)), M(f"kite{j}", cc, .5), 0, (0, math.radians(45), 0))
+        flimb(f"kites{j}", V((kx, ky, kz - .8)), V((kx - 6, ky - 14, 1.5)), .015, M("string", "#EEEEEE", .8))
+def fly_birds(t):
+    for r, c, rad, w_, ph, dz in BIRDS:
+        a = w_ * t + ph; r.location = c + V((rad * math.cos(a), rad * math.sin(a), dz + .6 * math.sin(t * 2 + ph)))
+        r.rotation_euler = (0, 0, a + math.pi); flap = .45 * math.sin(t * 9 + ph * 3)
+        for ch in r.children: ch.rotation_euler = (0, (1 if ch.location.x > 0 else -1) * flap, 0)
+def build_town_extra():
+    """町の中の遊び: 公園（池・木・ベンチ・すべり台）・神社（鳥居）・給水塔・鉄塔と電線・線路と電車・歩く人・自転車・犬"""
+    pk = V((-158, 70, 0)); panel("park", 34, 56, pk + V((0, 0, .015)), "up", imat("grass", (6, 10), .9))
+    fsphere("pond", 7, pk + V((2, 6, -.3)), M("pondw", "#5BA7C9", .1, .1), (1, .7, .06))
+    for j in range(5): fsphere(f"lily{j}", .5, pk + V((rnd.uniform(-3, 6), rnd.uniform(3, 9), .1)), M("lily", "#5E9E4C", .8), (1, 1, .1))
+    for j in range(14): tree(f"pt{j}", pk + V((rnd.uniform(-15, 15), rnd.uniform(-25, 25), 0)), rnd.uniform(1.0, 1.5), ["#4E8F45", "#6BAF5B", "#E9A0B8"][j % 3])
+    for j in range(4): cube(f"pbench{j}", (2, .6, .5), pk + V((-10 + j * 6, -12, .45)), WOODD, 0)
+    tor = pk + V((0, -26, 0)); TR = M("torii", "#D2402F", .5)
+    for sx in (-1, 1): flimb(f"tor{sx}", tor + V((sx * 2.2, 0, 0)), tor + V((sx * 2.2, 0, 5)), .28, TR)
+    cube("tork", (6.4, .6, .45), tor + V((0, 0, 5.2)), M("toriik", "#2A2A2A", .5), 0); cube("torn", (5.2, .4, .35), tor + V((0, 0, 4.3)), TR, 0)
+    wt = V((40, -78, 0)); flimb("wtower", wt, wt + V((0, 0, 18)), .8, M("wt", "#C9D3D8", .6)); fsphere("wtank", 4.2, wt + V((0, 0, 21)), M("wt", "#C9D3D8", .6), (1, 1, .7))
+    for j in range(5):      # 鉄塔と電線（遠く）
+        b_ = V((-260 + j * 120, 200, 0)); flimb(f"tt{j}a", b_ + V((-3, 0, 0)), b_ + V((0, 0, 40)), .4, M("ttm", "#B9BFC3", .5)); flimb(f"tt{j}b", b_ + V((3, 0, 0)), b_ + V((0, 0, 40)), .4, M("ttm", "#B9BFC3", .5))
+        cube(f"tt{j}c", (10, .4, .4), b_ + V((0, 0, 34)), M("ttm", "#B9BFC3", .5), 0)
+        if j < 4: flimb(f"tw{j}", b_ + V((0, 0, 33)), b_ + V((120, 0, 33)), .08, M("wire", "#333333", .7))
+    ry = -120; panel("rail", 500, 6, V((30, ry, .02)), "up", M("ballast", "#8E8A84", .9))
+    for sy in (-.75, .75): cube(f"railr{sy}", (500, .12, .15), V((30, ry + sy, .12)), METAL, 0)
+    for j in range(4): cube(f"train{j}", (19, 3, 3.6), V((-40 + j * 19.6, ry, 2.1)), M("trainm", "#E8EEF0", .4), 0); cube(f"trainb{j}", (19.05, 3.05, .5), V((-40 + j * 19.6, ry, 1.7)), M("trainb", "#2E9E5A", .4), 0)
+    for j in range(40):      # 歩く人・自転車（歩道）
+        x_ = -165 + j * 10 + rnd.uniform(-3, 3); y_ = rnd.choice((-29.6, -38.4))
+        if rnd.random() < .7: mob(V((x_, y_, 0)), rnd.choice((math.pi / 2, -math.pi / 2)), rnd.uniform(.9, 1.05), "stand")
+        else: cube(f"cyc{j}", (1.7, .45, 1.0), V((x_, y_, .5)), M("bike" + str(j % 3), ["#C0392B", "#2E86C1", "#7F8C8D"][j % 3], .5), 0)
+    for j in range(3): d_ = V((-150 + j * 120, -38.6, 0)); cube(f"dog{j}", (.7, .3, .35), d_ + V((1, 0, .4)), M("dog", "#C68B59", .8), 0); fsphere(f"dogh{j}", .2, d_ + V((1.4, 0, .65)), M("dog", "#C68B59", .8))
+
 # ---------------- 組み立て ----------------
 for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_, do_unlink=True)
 w = bpy.data.worlds.new("gw"); sc.world = w; w.use_nodes = True
-w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#BFE3F5"); w.node_tree.nodes["Background"].inputs[1].default_value = .9
+# 空: 地平線は白っぽく、上ほど青く（見る向きの z で色を変える）
+_wn = w.node_tree; _bg = _wn.nodes["Background"]; _bg.inputs[1].default_value = .95
+_tc = _wn.nodes.new("ShaderNodeTexCoord"); _sp = _wn.nodes.new("ShaderNodeSeparateXYZ"); _cr = _wn.nodes.new("ShaderNodeValToRGB")
+_wn.links.new(_tc.outputs["Generated"], _sp.inputs["Vector"]); _wn.links.new(_sp.outputs["Z"], _cr.inputs["Fac"]); _wn.links.new(_cr.outputs["Color"], _bg.inputs[0])
+_cr.color_ramp.elements[0].position = 0.0; _cr.color_ramp.elements[0].color = hexc("#E9F3F7"); _cr.color_ramp.elements[1].position = .45; _cr.color_ramp.elements[1].color = hexc("#6FB4E6")
+_e = _cr.color_ramp.elements.new(.08); _e.color = hexc("#CFE8F6")
 sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 3.0; sun.angle = math.radians(3); so = bpy.data.objects.new("sun", sun); add(so); so.rotation_euler = (0, math.radians(-50), math.radians(40))      # 左（-X）の窓から入る
 # bpy.ops は呼ぶたびに場面全体を計算しなおす（物の数に比例。選手40人と町で1時間をこえた）。組み立てのあいだだけ止めて、最後に1回だけ計算する
 import bpy.ops as _bo
 _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
-prebuild(); build_sets(); build_town()      # 選手の体（bpy.ops で作る）を先に
+prebuild(); build_sets(); build_town(); build_town_extra(); build_sky()      # 選手の体（bpy.ops で作る）を先に
 _bo._BPyOpsSubModOp._view_layer_update = _vlu; bpy.context.view_layer.update()
 print("PEOPLE", len(PEOPLE), "MOBS", len(MOBS), flush=True)
 
@@ -931,10 +1048,21 @@ SET = {s["key"]: s for s in SETS}
 def look_at(loc, tgt): return (tgt - loc).to_track_quat("-Z", "Y").to_euler()
 def cam_air(u):
     c = Vector((25, 10, 0)); a = math.radians(-120 + 50 * u); d = 170 - 40 * u
-    return c + Vector((math.cos(a) * d, math.sin(a) * d, 80 - 20 * u)), c + Vector((0, 0, 4)), 30
+    loc, tg = c + Vector((math.cos(a) * d, math.sin(a) * d, 80 - 20 * u)), c + Vector((0, 0, 4))
+    if u > .7: q = _ease((u - .7) / .3); tg = tg.lerp(Vector((-95, 0, 4)), q); return loc.lerp(Vector((-80, -60, 40)), q * .6), tg, 30 + 12 * q
+    return loc, tg, 30
+EXT = {"産院": "crane", "保育園": "low", "小学校": "track", "中学校": "push", "高校": "low", "大学": "rise", "大学院": "zoom"}
 def cam_ext(place, u):
-    c, h = TOWN[place]; d = 17 - 5 * u + h * .45      # 近くから・少し見上げる高さ
-    return c + Vector((-7 + 10 * u, -d, 3.4 + h * .35 - 1 * u)), c + Vector((0, 0, h * .5)), 26
+    c, h = TOWN[place]; m = EXT.get(place, "push"); k = _ease(u); door = c + V((0, 0, min(h * .3, 3.0)))
+    if m == "crane":   loc = c + V((-4 + 6 * k, -24 + 8 * k, 28 - 24 * k)); tg = c + V((0, 0, h * (.6 - .3 * k))); ln = 26
+    elif m == "low":   loc = c + V((-6 + 8 * k, (-21 + 5 * k) if place == "保育園" else (-11.5 + 2 * k), 1.1)); tg = c + V((0, 0, h * .75)); ln = 22      # 高校は木の列より内がわから見上げる
+    elif m == "track": loc = c + V((-16 + 26 * k, -19, 3.0)); tg = c + V((-6 + 18 * k, 0, h * .4)); ln = 26
+    elif m == "rise":  loc = c + V((2, -16 - 14 * k, 1.6 + 14 * k)); tg = c + V((0, 0, h * .5)); ln = 24
+    elif m == "zoom":  loc = c + V((-10, -46, 6)); tg = c + V((0, 0, h * .5)); ln = 20 + 40 * k
+    else:              loc = c + V((5 - 5 * k, -30 + 14 * k, 4.5 - 1.5 * k)); tg = c + V((0, 0, h * .45)); ln = 26
+    if u > .78:        # 最後は入口へググっと（つぎの部屋へズームでつなぐ）
+        q = ((u - .78) / .22) ** 2; loc = loc.lerp(door + V((0, -6, .5)), q * .7); tg = tg.lerp(door, q)
+    return loc, tg, ln
 # 2026-12-17 ユーザーの指摘: 1コマに全員が入っていない瞬間がある・もっと寄る・少し上からだけでなく目の高さからも。
 # → 部屋ごとに「その場面の選手全員（頭の上〜名札）が画面に入る、いちばん近い位置」を毎コマ計算する。向き（左右のふり）と高さ（目の高さ〜少し上）は場面ごとに変える
 HEADBOX = {}
@@ -981,30 +1109,53 @@ def fit_cam(tops, bots, ctr, fdir, hz, lens, dmin=.6, front=None):
             if best: return best[1], best[2], best[3]
             d += .05
     return ctr + fdir * 3 + Vector((0, 0, hz - ctr.z)), ctr, lens
-# 場面ごとの撮り方: (左右のふり 始め→終わり [度], 高さ 始め→終わり [目の高さからのm], 引き→寄り, レンズ)
-SHOT = {"newborn": (-14, 10, .05, .3, 1.2, 34), "toddler": (16, -12, 0, .25, 1.15, 26), "kinder": (-15, 12, .35, .05, 1.15, 26),
-        "e2": (18, -14, 0, .3, 1.15, 28), "e3": (0, 0, -.05, .15, 1.0, 26), "e4": (-16, 14, .3, 0, 1.12, 26), "e5": (12, -12, .6, .35, 1.12, 26),
-        "j1": (-18, 16, .05, .25, 1.15, 30), "j2": (16, -14, .25, 0, 1.15, 28), "j3": (-14, 14, .35, .1, 1.15, 28),
-        "h1": (12, -12, .05, .3, 1.12, 28), "h2": (-16, 14, 0, .25, 1.15, 30), "u": (-12, 12, .8, .5, 1.12, 26), "g": (14, -12, .7, .45, 1.12, 26)}
+# 場面ごとの撮り方: (左右のふり 始め→終わり [度], 高さ 始め→終わり [目の高さからのm], 引き→寄り, レンズ, 動き)
+# 2026-12-17 ユーザーの指摘: カメラワークが一緒すぎる。横に動くだけでなく、ズーム・引き・ググっと寄る。そろえる所と変える所をつくる
+#  そろえる所: どの動きでも、終わり（または いちばん寄った所）は「選手全員が入る いちばん近い位置」（fit_cam）。目の高さの近くで撮る
+#  変える所（動き）:
+#   orbit  左右に回りこみながら寄る        push  まっすぐググっと寄る（遠くから）      pullout  寄った所から引いて部屋を見せる
+#   zoom   カメラは止めてレンズでズーム    crane 上から目の高さへ下りる               low      下から見上げて寄る
+#   snap   はじめは引き・途中で一気に寄る  track 横へ平行に動く
+SHOT = {"newborn": (0, 6, .9, .05, 1.0, 34, "crane"), "toddler": (14, -8, -.05, .1, 1.7, 26, "push"), "kinder": (-10, 10, .2, .3, 1.0, 26, "pullout"),
+        "e2": (-20, 20, .05, .15, 1.0, 28, "track"), "e3": (0, 0, -.05, .15, 1.0, 26, "orbit"), "e4": (0, 4, -.35, -.25, 1.25, 24, "low"), "e5": (10, -6, .55, .4, 1.0, 26, "zoom"),
+        "j1": (-16, 12, .05, .1, 1.9, 30, "snap"), "j2": (8, -4, .0, .05, 1.0, 30, "zoom"), "j3": (-14, 14, .35, .1, 1.15, 28, "orbit"),
+        "h1": (14, -8, .05, .2, 1.6, 28, "push"), "h2": (-4, 4, -.25, -.15, 1.9, 30, "snap"), "u": (-6, 6, .5, 1.3, 1.0, 26, "pullout"), "g": (16, -14, .65, .25, 1.2, 26, "crane")}
+FSTOP = {"newborn": 2.4, "j1": 2.8, "j2": 2.4, "h2": 2.4, "e5": 3.2, "toddler": 3.2, "h1": 3.2}
+def _ease(k): return k * k * (3 - 2 * k)
 def cam_group(key, u):
     s = SET[key]; who = [n for n in s["people"] if n in PEOPLE and n not in SECRET]
-    a0, a1, h0, h1, pull, lens = SHOT.get(key, (-15, 15, 0, .3, 1.3, 28)); k = u * u * (3 - 2 * u)
+    a0, a1, h0, h1, pull, lens, mode = SHOT.get(key, (-15, 15, 0, .3, 1.3, 28, "orbit")); k = _ease(u)
     tops, bots = [], []
     for n in who:
         t_, b_ = head_pts(n); tops.append(t_); bots.append(PEOPLE[n].get("anc_w") or (PEOPLE[n]["root"].matrix_world @ PEOPLE[n]["anc"]))
     for e_ in s.get("extra", []): tops.append(e_ + Vector((0, 0, .15)))
     ctr = sum(tops + bots, Vector()) / len(tops + bots)
     fx = sum((-math.sin(PEOPLE[n]["root"].rotation_euler.z) for n in who)) ; fy = sum((math.cos(PEOPLE[n]["root"].rotation_euler.z) for n in who))
-    base = math.atan2(fy, fx); ang = base + math.radians(a0 + (a1 - a0) * k)
+    base = math.atan2(fy, fx)
+    if mode in ("orbit", "crane", "low", "push", "pullout", "snap"): ang = base + math.radians(a0 + (a1 - a0) * k)
+    else: ang = base + math.radians((a0 + a1) / 2)
     fdir = Vector((math.cos(ang), math.sin(ang), 0))
     eye = sum(t.z for t in tops) / len(tops) - .1
     hz = eye + h0 + (h1 - h0) * k
-    dmin = .5 + .5 * s["sc"]
-    loc, tg, ln = fit_cam(tops, bots, ctr, fdir, hz, lens, dmin, (FRONT.get(key, 1e9) - .3) if fdir.y > .3 else None)
-    pl = pull + (1 - pull) * k
+    dmin = .5 + .5 * s["sc"]; front = (FRONT.get(key, 1e9) - .3) if fdir.y > .3 else None
+    if mode == "track":       # 横へ平行に: 見る点を横にずらしながら、カメラも同じだけ横へ
+        side = Vector((-fdir.y, fdir.x, 0)); off = side * (1.1 * (k - .5) * 2)
+        loc, tg, ln = fit_cam(tops, bots, ctr + off * .25, fdir, hz, lens, dmin, front)
+        loc = loc + off * .75; return loc, tg, ln
+    loc, tg, ln = fit_cam(tops, bots, ctr, fdir, hz, lens, dmin, front)
+    if mode == "zoom":        # カメラは遠くで止めて、レンズだけ長くする（はじめは広く・おわりに全員がちょうど入る）
+        F = 2.2; far = tg + (loc - tg) * F
+        if front is not None and far.y > front: F = max(1.0, (front - tg.y) / max(1e-3, loc.y - tg.y)); far = tg + (loc - tg) * F
+        z_ = .45 + .55 * (1 - (1 - u) ** 2.2)
+        return far, tg, ln * F * z_
+    if mode == "push": pl = pull + (1 - pull) * (1 - (1 - u) ** 2.4)
+    elif mode == "pullout": pl = 1.0 + (pull + .75 - 1.0) * _ease(max(0, (u - .15) / .85))
+    elif mode == "snap":      # 前半は引き（部屋の様子）・.42〜.58 で一気に寄って、そのまま
+        q = min(1, max(0, (u - .42) / .16)); pl = pull + (1 - pull) * (1 - (1 - q) ** 3)
+    else: pl = pull + (1 - pull) * k
     if fdir.y > .3 and key in FRONT and loc.y > tg.y: pl = min(pl, max(1.0, (FRONT[key] - .3 - tg.y) / (loc.y - tg.y)))      # 前の壁の外へ出ない
     loc = tg + (loc - tg) * pl
-    if os.environ.get("GK_DEBUG"): print("CAMDBG", key, [tuple(round(c, 2) for c in t) for t in tops], [tuple(round(c, 2) for c in b) for b in bots], tuple(round(c, 2) for c in loc), tuple(round(c, 2) for c in tg), ln, flush=True)
+    if os.environ.get("GK_DEBUG"): print("CAMDBG", key, mode, round(u, 2), tuple(round(c, 2) for c in loc), tuple(round(c, 2) for c in tg), round(ln, 1), flush=True)
     return loc, tg, ln
 def cam_in(key, u):
     s = SET[key]; T = sorted(s["targets"], key=lambda v: v.x); sc_ = s["sc"]
@@ -1041,6 +1192,9 @@ def pose(t):
     for nm in PEOPLE: pose_person(nm, t)
     pose_mobs(t); bpy.context.view_layer.update()
     loc, tgt, lens = cam_at(t); cam.location = loc; cam.rotation_euler = look_at(loc, tgt); cam_data.lens = lens
+    i = max(j for j in range(len(PLAN)) if T0[j] <= t) if t < T_END else len(PLAN) - 1; k_, key = PLAN[i]
+    cam_data.dof.use_dof = k_ == "in"
+    if k_ == "in": cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = FSTOP.get(key, 4.0) * lens / 28
 
 def _plan_info(k, key):
     if k == "in": return {"place": SET[key]["place"], "room": SET[key]["room"], "label": SET[key]["label"]}
@@ -1067,7 +1221,8 @@ def tags_now():
         hw = p.get("anc_w") or (p["root"].matrix_world @ p["anc"])      # 名札の上の辺（机のふち・腰の前）
         v = world_to_camera_view(sc, cam, hw)
         if 0 < v.z < 9 and .06 < v.x < .94 and .05 < v.y < 1.0:
-            out.append([nm, GLABEL.get(nm, ""), round(v.x, 4), round(1 - v.y, 4), round(v.z, 2)])
+            ht, hb = head_pts(nm); vt = world_to_camera_view(sc, cam, ht); vb = world_to_camera_view(sc, cam, hb)      # 顔の位置（名札が ほかの人の顔にかからないように）
+            out.append([nm, GLABEL.get(nm, ""), round(v.x, 4), round(1 - v.y, 4), round(v.z, 2), round(vt.x, 4), round(1 - vt.y, 4), round(vb.x, 4), round(1 - vb.y, 4)])
     return out
 for f in todo:
     fp = os.path.join(OUT, f"f{f:04d}.png")
