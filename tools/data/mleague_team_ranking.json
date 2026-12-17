@@ -1,0 +1,77 @@
+{
+ "source": "Mリーグ公式サイトのチーム順位（m-league.jp/api/mleague/data?kind=ranking）",
+ "checked": "2026-12-17",
+ "season": "2026-27レギュラーシーズン",
+ "teams": [
+  {
+   "name": "赤坂ドリブンズ",
+   "key": "drivens",
+   "points": 514,
+   "games": 84,
+   "rank": 1
+  },
+  {
+   "name": "KADOKAWAサクラナイツ",
+   "key": "sakura",
+   "points": 397.6,
+   "games": 84,
+   "rank": 2
+  },
+  {
+   "name": "セガサミーフェニックス",
+   "key": "phoenix",
+   "points": 225.4,
+   "games": 84,
+   "rank": 3
+  },
+  {
+   "name": "TEAM RAIDEN / 雷電",
+   "key": "raiden",
+   "points": 164.7,
+   "games": 82,
+   "rank": 4
+  },
+  {
+   "name": "EARTH JETS",
+   "key": "earthjets",
+   "points": -3.9,
+   "games": 84,
+   "rank": 5
+  },
+  {
+   "name": "KONAMI麻雀格闘倶楽部",
+   "key": "konami",
+   "points": -24.6,
+   "games": 82,
+   "rank": 6
+  },
+  {
+   "name": "EX風林火山",
+   "key": "furinkazan",
+   "points": -119.7,
+   "games": 82,
+   "rank": 7
+  },
+  {
+   "name": "U-NEXT Pirates",
+   "key": "pirates",
+   "points": -140.5,
+   "games": 82,
+   "rank": 8
+  },
+  {
+   "name": "BEAST X",
+   "key": "beastx",
+   "points": -349.2,
+   "games": 84,
+   "rank": 9
+  },
+  {
+   "name": "渋谷ABEMAS",
+   "key": "abemas",
+   "points": -663.8,
+   "games": 84,
+   "rank": 10
+  }
+ ]
+}

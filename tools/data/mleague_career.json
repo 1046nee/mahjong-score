@@ -2,7 +2,7 @@
  "checked": "2026-12-16",
  "sources": {
   "profile": "Wikipedia 日本語版の各選手の記事（出身地・プロ入会・ドラフト年・順位・所属歴。2026-12-16 に確認）",
-  "youtube": "各チャンネルのページの登録者数（2026-12-16 に確認）",
+  "youtube": "各チャンネルのページの登録者数と動画の本数（2026-12-17 に確かめなおした）",
   "note": "仲林圭はプロ入りの年が確かめられないので、年の図から外す。黒沢咲は生年月日を公表していないので年齢の図から外す",
   "pref_note": "出身地はMリーグ公式サイトの各チームの選手紹介・Wikipedia・キンマWebの雀士名鑑をくらべた（2026-12-16）。黒沢咲は公式が北海道、Wikipedia・キンマWebが東京都世田谷区（札幌市生まれ）なので東京都。"
  },
@@ -21,7 +21,8 @@
      "name": "石井一馬のづまチャンネル",
      "subs": "7,540",
      "url": "https://www.youtube.com/@いしいかづま",
-     "joint": false
+     "joint": false,
+     "videos": "123"
     }
    ]
   },
@@ -61,7 +62,8 @@
      "name": "ひろしばチャンネル",
      "subs": "2,930",
      "url": "https://www.youtube.com/@hiro-shibata",
-     "joint": false
+     "joint": false,
+     "videos": "124"
     }
    ]
   },
@@ -79,7 +81,8 @@
      "name": "その研 -園田賢の麻雀研究所-",
      "subs": "7.82万",
      "url": "https://www.youtube.com/@その研",
-     "joint": false
+     "joint": false,
+     "videos": "1155"
     }
    ]
   },
@@ -97,7 +100,8 @@
      "name": "鈴木たろうちゃんねる",
      "subs": "4.46万",
      "url": "https://www.youtube.com/@SuzukiTaro_CH",
-     "joint": false
+     "joint": false,
+     "videos": "383"
     }
    ]
   },
@@ -126,7 +130,8 @@
      "name": "ないおトン【渡辺太】",
      "subs": "2.96万",
      "url": "https://www.youtube.com/@naioton1989",
-     "joint": false
+     "joint": false,
+     "videos": "298"
     }
    ]
   },
@@ -144,7 +149,8 @@
      "name": "るみあきchanねる",
      "subs": "12.3万",
      "url": "https://www.youtube.com/@rumiakichannel0222",
-     "joint": true
+     "joint": true,
+     "videos": "1881"
     }
    ]
   },
@@ -184,7 +190,8 @@
      "name": "内川幸太郎チャンネル",
      "subs": "1.67万",
      "url": "https://www.youtube.com/@kotarouchikawa",
-     "joint": false
+     "joint": false,
+     "videos": "4"
     }
    ]
   },
@@ -202,7 +209,8 @@
      "name": "岡田紗佳のぴぴぴちゃんねる",
      "subs": "23.4万",
      "url": "https://www.youtube.com/@okadasayakayoutube",
-     "joint": false
+     "joint": false,
+     "videos": "155"
     }
    ]
   },
@@ -231,7 +239,8 @@
      "name": "阿久津翔太の麻雀部屋",
      "subs": "2,890",
      "url": "https://www.youtube.com/@阿久津翔太の麻雀部屋",
-     "joint": false
+     "joint": false,
+     "videos": "149"
     }
    ]
   },
@@ -260,7 +269,8 @@
      "name": "タキヒサ麻雀ラボ ガイドチャンネル",
      "subs": "3.04万",
      "url": "https://www.youtube.com/@タキヒサ麻雀ラボガイドチャンネル",
-     "joint": true
+     "joint": true,
+     "videos": "56"
     }
    ]
   },
@@ -278,7 +288,8 @@
      "name": "高宮まりのまりさんぽ",
      "subs": "6.22万",
      "url": "https://www.youtube.com/@marisanpo",
-     "joint": false
+     "joint": false,
+     "videos": "318"
     }
    ]
   },
@@ -307,7 +318,8 @@
      "name": "タキヒサ麻雀ラボ ガイドチャンネル",
      "subs": "3.04万",
      "url": "https://www.youtube.com/@タキヒサ麻雀ラボガイドチャンネル",
-     "joint": true
+     "joint": true,
+     "videos": "56"
     }
    ]
   },
@@ -325,7 +337,8 @@
      "name": "たかちゃんねる",
      "subs": "29.2万",
      "url": "https://www.youtube.com/@takachan0317",
-     "joint": false
+     "joint": false,
+     "videos": "2544"
     }
    ]
   },
@@ -343,7 +356,8 @@
      "name": "冥府ちゃん白鳥翔)",
      "subs": "3.8万",
      "url": "https://www.youtube.com/@shochannel0827",
-     "joint": false
+     "joint": false,
+     "videos": "819"
     }
    ]
   },
@@ -361,7 +375,8 @@
      "name": "松本吉弘-まつもとぐみ",
      "subs": "7.22万",
      "url": "https://www.youtube.com/@松本_吉弘",
-     "joint": false
+     "joint": false,
+     "videos": "160"
     }
    ]
   },
@@ -390,7 +405,8 @@
      "name": "さやチャンネルω",
      "subs": "4.38万",
      "url": "https://www.youtube.com/@sayachannel0504",
-     "joint": false
+     "joint": false,
+     "videos": "474"
     }
    ]
   },
@@ -408,7 +424,8 @@
      "name": "醍醐大冒険",
      "subs": "1.14万",
      "url": "https://www.youtube.com/@醍醐大冒険",
-     "joint": false
+     "joint": false,
+     "videos": "173"
     }
    ]
   },
@@ -437,7 +454,8 @@
      "name": "佐野ひなこ",
      "subs": "13.8万",
      "url": "https://www.youtube.com/@hinako_sano",
-     "joint": false
+     "joint": false,
+     "videos": "220"
     }
    ]
   },
@@ -455,7 +473,8 @@
      "name": "はぎわーるど",
      "subs": "1.27万",
      "url": "https://www.youtube.com/@rmo649",
-     "joint": false
+     "joint": false,
+     "videos": "228"
     }
    ]
   },
@@ -484,7 +503,8 @@
      "name": "Kurosawa ch",
      "subs": "2.04万",
      "url": "https://www.youtube.com/@kurosawach6087",
-     "joint": false
+     "joint": false,
+     "videos": "121"
     }
    ]
   },
@@ -513,7 +533,8 @@
      "name": "【二刀流･鈴木大介】 Dの流儀",
      "subs": "2.55万",
      "url": "https://www.youtube.com/@Dsuke_213",
-     "joint": false
+     "joint": false,
+     "videos": "157"
     }
    ]
   },
@@ -542,7 +563,8 @@
      "name": "下石戟です^_^",
      "subs": "1.52万",
      "url": "https://www.youtube.com/@gekitech",
-     "joint": false
+     "joint": false,
+     "videos": "248"
     }
    ]
   },
@@ -558,9 +580,10 @@
    "youtube": [
     {
      "name": "りおぱらTV",
-     "subs": "2,940",
+     "subs": "3,340",
      "url": "https://www.youtube.com/@りおぱらTV",
-     "joint": false
+     "joint": false,
+     "videos": "2"
     }
    ]
   },
@@ -576,9 +599,10 @@
    "youtube": [
     {
      "name": "ミズハラちゃんねる",
-     "subs": "7.57万",
+     "subs": "7.56万",
      "url": "https://www.youtube.com/@mizuhara_channel",
-     "joint": false
+     "joint": false,
+     "videos": "251"
     }
    ]
   },
@@ -596,7 +620,8 @@
      "name": "鈴木優の戦闘優ちゅ〜ぶちゃんねる",
      "subs": "1.43万",
      "url": "https://www.youtube.com/@yu-abc",
-     "joint": false
+     "joint": false,
+     "videos": "167"
     }
    ]
   },
@@ -614,7 +639,8 @@
      "name": "じゃがちゃんねる【仲林圭】",
      "subs": "3.73万",
      "url": "https://www.youtube.com/@じゃがちゃんねる仲林圭",
-     "joint": false
+     "joint": false,
+     "videos": "583"
     }
    ]
   },
