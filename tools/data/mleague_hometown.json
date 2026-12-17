@@ -1,6 +1,6 @@
 {
  "checked": "2026-12-16",
- "note": "都道府県はMリーグ公式の各チームの選手紹介。生まれ＝「〇〇生まれ」と書いてある出典があるときだけ（ないときは情報なし）。出身＝各出典の「出身地」。キンマWebは https://kinmaweb.jp/janshi/ 、最高位戦は https://saikouisen.com/members/ 、伊達朱里紗は https://datearisa.com/profiles",
+ "note": "都道府県はMリーグ公式の各チームの選手紹介。生まれ＝「〇〇生まれ」と書いてある出典があるときだけ（ないときは情報なし）。出身＝各出典の「出身地」。キンマWebは https://kinmaweb.jp/janshi/ 、最高位戦は https://saikouisen.com/members/ 、伊達朱里紗は https://datearisa.com/profiles 石井一馬・尻無濱航・高宮まり・逢川恵夢・下石戟の市区町村は2026-12-17にユーザーから（高宮まりは「取手市あたり」）。",
  "players": [
   {
    "name": "茅森早香",
@@ -41,8 +41,8 @@
    "name": "高宮まり",
    "born": null,
    "born_src": "",
-   "home": null,
-   "home_src": "Wikipedia・キンマWeb 雀士名鑑・Mリーグ公式は茨城県まで"
+   "home": "取手市",
+   "home_src": "ユーザーからの情報（2026-12-17）・取手市あたり（要確認）"
   },
   {
    "name": "浅見真紀",
@@ -83,8 +83,8 @@
    "name": "石井一馬",
    "born": null,
    "born_src": "",
-   "home": null,
-   "home_src": "Wikipedia・キンマWeb 雀士名鑑・最高位戦 会員ページ・Mリーグ公式は東京都まで"
+   "home": "足立区",
+   "home_src": "ユーザーからの情報（2026-12-17）"
   },
   {
    "name": "勝又健志",
@@ -160,8 +160,8 @@
    "name": "尻無濱航",
    "born": null,
    "born_src": "",
-   "home": null,
-   "home_src": "Wikipedia・キンマWeb 雀士名鑑・日本プロ麻雀協会は神奈川県まで"
+   "home": "川崎市",
+   "home_src": "ユーザーからの情報（2026-12-17）"
   },
   {
    "name": "松本吉弘",
@@ -251,15 +251,15 @@
    "name": "下石戟",
    "born": null,
    "born_src": "",
-   "home": null,
-   "home_src": "Wikipedia・Mリーグ公式・麻雀ウォッチは滋賀県まで"
+   "home": "近江八幡市",
+   "home_src": "ユーザーからの情報（2026-12-17）"
   },
   {
    "name": "逢川恵夢",
    "born": "大阪府",
    "born_src": "キンマWeb 雀士名鑑",
-   "home": null,
-   "home_src": "Wikipedia・キンマWeb 雀士名鑑・Mリーグ公式は大阪府まで"
+   "home": "豊中市",
+   "home_src": "ユーザーからの情報（2026-12-17）"
   },
   {
    "name": "園田賢",
