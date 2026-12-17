@@ -138,7 +138,9 @@ def text3d(name, txt, loc, size, col, rot_z=0.0, ext=.25):
     if not FONT or not os.path.exists(FONT): return None
     cu = bpy.data.curves.new(name, "FONT"); cu.body = txt; cu.font = bpy.data.fonts.load(FONT, check_existing=True); cu.size = size; cu.extrude = ext; cu.align_x = "CENTER"
     o = bpy.data.objects.new(name, cu); add(o); o.location = loc; o.rotation_euler = (math.radians(90), 0, rot_z); o.data.materials.append(M("tx" + col, col, .5)); return o
+CONES = []      # (中心, 半径, 高さ)。カメラが山の中に入らないように（長野で画面がまっ黒になった）
 def cone(name, p, r, h, col, snow=False):
+    CONES.append((p.copy(), r, h))
     bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=0, depth=h, vertices=10, location=(p.x, p.y, p.z + h / 2)); o = bpy.context.object; o.name = name; o.data.materials.append(M("mt" + col, col, .9))
     if snow: bpy.ops.mesh.primitive_cone_add(radius1=r * .34, radius2=0, depth=h * .34 + .02, vertices=10, location=(p.x, p.y, p.z + h - h * .17)); s_ = bpy.context.object; s_.data.materials.append(M("snow", "#FFFFFF", .6))
     return o
@@ -272,7 +274,7 @@ for _, _, d in PLAN: T0.append(T0[-1] + d)
 T_END = T0[-1]; FLY = 1.1      # 場所から場所へ飛ぶ秒数（つぎの場面のはじめ）
 # 地方ごとの撮り方（2026-12-17 ユーザーの指定: 斜め上からだけでなく、正面・手前・奥・近さを変える）: (動き, カメラの向き[度。0＝東から・-90＝南から], レンズ)
 STOPCAM = {"北海道": ("front", -100, 32), "東北": ("orbit", -60, 28), "茨城": ("low", -120, 24), "埼玉・千葉": ("track", -90, 30), "東京": ("crane", -95, 28),
-           "神奈川": ("low", 10, 24), "新潟・富山": ("close", -80, 40), "長野": ("low", -70, 22), "福井・愛知・滋賀": ("orbit", -110, 28), "大阪・兵庫": ("front", -80, 30), "長崎": ("close", -100, 38)}
+           "神奈川": ("low", 10, 24), "新潟・富山": ("close", -80, 40), "長野": ("front", -70, 26), "福井・愛知・滋賀": ("orbit", -110, 28), "大阪・兵庫": ("front", -80, 30), "長崎": ("close", -100, 38)}
 EYE = .38 + 1.45 * SC
 def stop_view(prefs, u, key=None):
     ms = group(prefs); ps = [POS[n] for n in ms]; c = sum(ps, Vector()) / len(ps)
@@ -289,7 +291,20 @@ def stop_view(prefs, u, key=None):
     loc = tg + Vector((math.cos(a) * math.cos(el) * d, math.sin(a) * math.cos(el) * d, math.sin(el) * d))
     if mode == "track": side = Vector((-math.sin(a), math.cos(a), 0)); off = side * (r + 2) * (k - .5) * 1.6; loc += off; tg += off * .7
     loc.z = max(loc.z, LAND_T + .6)
-    return loc, tg, ln
+    return clear(loc, tg), tg, ln
+def clear(loc, tg):
+    """カメラを山・人の中に入れない（茨城で人の体の中、長野で山の中に入った）"""
+    for _ in range(30):
+        bad = False
+        for c, r, h in CONES:
+            d = Vector((loc.x - c.x, loc.y - c.y, 0)).length
+            if d < r and loc.z < c.z + h * (1 - d / r) + .8: loc.z = c.z + h * (1 - d / r) + .8; bad = True
+        for n in WHO:
+            p = POS[n]; d = Vector((loc.x - p.x, loc.y - p.y, 0)).length
+            if d < 1.6 and loc.z < p.z + .38 + 1.75 * SC:      # 人の近く → 見る点から遠ざかる向きへ下がる
+                v = loc - tg; v.z = 0; loc += v.normalized() * (1.7 - d) if v.length > 1e-4 else Vector((0, -1, 0)); bad = True
+        if not bad: break
+    return loc
 JC = lonlat(137.6, 37.4)
 def overview(u): return JC + Vector((0, -150 + 20 * u, 330 - 30 * u)), JC + Vector((0, 8, 0)), 34
 def cam_at(t):
