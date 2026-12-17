@@ -3,7 +3,7 @@
   はじめ: 題「現Mリーガー40人 出身地マップ」
   地方に寄るたび: 左上に地方の名前を大きく＋人数、選手に名前と出身地の札（tagcards.py。人の顔・ほかの札にかからない所へ）
   おわり: 「いちばん多いのは東京都」・「あなたの地元のMリーガーは？」
-今の点数・成績は出さない（ユーザーの指定）。GK_NONAME=1 で名札を出さない。
+今の点数・成績は出さない（ユーザーの指定）。名前は、題に「Mリーグ」と明記しているので出す（2026-12-17 ユーザーの判断）。GK_NONAME=1 で名札を出さない。
 実行: NOTO_JP_STATIC=<フォント> python tools/b3d/chizu_clip.py <コマのフォルダ> <出力.mp4>（GK_ONLY=10,40 でそのコマの絵だけ ov/ に）
 """
 import collections, json, math, os, subprocess, sys
@@ -27,7 +27,7 @@ def cur(t): return next((p for p in PLAN if p["t"][0] <= t < p["t"][1]), PLAN[-1
 def title(d, t):
     a = int(255 * min(1, t / .5)); k = ease(t / .6); dy = (1 - k) * 60
     d.rounded_rectangle((80, 330 - dy, W - 80, 700 - dy), radius=50, fill=(*GR, int(a * .93)), outline=(*WHITE, a), width=8)
-    text_c(d, W / 2, 420 - dy, "2026-27シーズン 現Mリーガー40人", font(42, 900), (255, 230, 150, a))
+    text_c(d, W / 2, 420 - dy, "Mリーグ 2026-27シーズン 現Mリーガー40人", font(40, 900), (255, 230, 150, a))      # 名前を出す動画は「Mリーグ」と明記する（2026-12-17 ユーザーの判断）
     text_c(d, W / 2, 530 - dy, "出身地マップ", font(124, 900), (*WHITE, a))
     text_c(d, W / 2, 635 - dy, "みんな、どこの出身？", font(44, 800), (*WHITE, a))
 

@@ -4,7 +4,7 @@ scene.py --scene chizu から読む（人の作り・動きは gakuen3d.py の�
   宇宙から地球 → 日本に下りる → 北から南へ、地方ごとに寄る（その土地に選手が立って手をふる）→ 最後に全体を引きで
 地図は tools/data/japan_outline.json（Natural Earth・world-atlas 2.0.2・ISC。メルカトルの SVG パス）を押し出した板。地方ごとに地の色を変える（japan_map.REGIONS と同じ色）。
 出身地は tools/data/mleague_career.json の pref（Mリーグ公式の選手紹介）と tools/data/mleague_hometown.json の home（市区町村）。市区町村の緯度経度は下の CITY（役所のおおよその位置）。
-今の点数・成績は出さない（2026-12-17 ユーザーの指定）。名前を出すかは相談中（GK_NONAME=1 で名札を出さない）。
+今の点数・成績は出さない（2026-12-17 ユーザーの指定）。名前は出す（題に「Mリーグ」と明記した動画だけ出してよい。2026-12-17 ユーザーの判断）。GK_NONAME=1 で名札を出さない。
 書き出し: コマ f0000.png… と gk_timeline.json・gk_tags.json（gakuen_clip.py と同じ形）→ tools/b3d/chizu_clip.py で字と音をのせる
 """
 import bmesh, re
