@@ -23,6 +23,7 @@ ST = json.load(open(os.path.join(ROOT, "tools", "data", "mleague_stats.json"), e
 CUR, CAR = ST["current"], ST["career"]
 MC.CHECKED = "2026年12月17日"
 face, npill, tc, SHORT = MC.face, MC.npill, MC.tc, MC.SHORT
+PREFIX = "mleague-"      # 出力の名前の頭（majasco_play_posts.py は majasco-）
 MING = 10           # 率の部門は 10試合以上の人だけ（試合が少ないと率がぶれる）
 SEASON = "2026-27シーズン"
 
@@ -209,7 +210,7 @@ def render(keys):
             over = pg.evaluate("[...document.querySelectorAll('.pill, b, em')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map(e => e.textContent.slice(0, 14))")
             print(k, "高さ", h, "ずれ", pg.evaluate(CENTER_JS)[:5], "重なり", pg.evaluate(OVERLAP_JS), "はみ出し", over[:6])
             pg.set_viewport_size({"width": 794, "height": h})
-            pg.screenshot(path=os.path.join(OUT, f"mleague-{k}.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); pg.close()
+            pg.screenshot(path=os.path.join(OUT, f"{PREFIX}{k}.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); pg.close()
             os.remove(hp)
         b.close()
 
