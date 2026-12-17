@@ -1167,7 +1167,7 @@ if SHEET:
     sys.exit(0)
 
 class _GkLib(Exception): pass
-if SCENE in ("chizu",):    # Mリーガーの出身地の日本地図（2026-12-17〜）。人の作り・動きは gakuen3d.py の関数を使う（GK_LIB_ONLY で組み立ての前で止める）
+if SCENE in ("chizu", "nenrei"):    # 出身地の日本地図・生まれた順（nenrei）（2026-12-17〜）。人の作り・動きは gakuen3d.py の関数を使う（GK_LIB_ONLY で組み立ての前で止める）
     os.makedirs(OUT, exist_ok=True); GK_LIB_ONLY = True
     try: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gakuen3d.py"), encoding="utf-8").read(), "gakuen3d.py", "exec"))
     except _GkLib: pass
