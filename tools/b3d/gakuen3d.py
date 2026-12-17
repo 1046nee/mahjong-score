@@ -80,10 +80,11 @@ def imat(name, rep=(1, 1), rough=.75, emit=0.0):
     nt.links.new(tx.outputs["Color"], bs.inputs["Base Color"]); bs.inputs["Roughness"].default_value = rough
     if emit: nt.links.new(tx.outputs["Color"], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = emit
     _IMAT[k] = m; return m
-FACE = {"-y": (math.pi / 2, 0, 0), "+y": (math.pi / 2, 0, math.pi), "+x": (math.pi / 2, 0, math.pi / 2), "-x": (math.pi / 2, 0, -math.pi / 2), "up": (0, 0, 0)}
+# 板の向き。名前を FACE にすると scene.py の FACE（目・鼻・口）を上書きして、鼻と口が消える
+PLANE_DIR = {"-y": (math.pi / 2, 0, 0), "+y": (math.pi / 2, 0, math.pi), "+x": (math.pi / 2, 0, math.pi / 2), "-x": (math.pi / 2, 0, -math.pi / 2), "up": (0, 0, 0)}
 def panel(name, w, h, loc, face, m, parent=None):
     """絵を貼る板。face＝おもての向き（-y・+y・+x・-x・up）"""
-    o = _obj(name, _mesh("plane", m), parent); o.location = Vector(loc); o.scale = (w, h, 1); o.rotation_euler = FACE[face]; return o
+    o = _obj(name, _mesh("plane", m), parent); o.location = Vector(loc); o.scale = (w, h, 1); o.rotation_euler = PLANE_DIR[face]; return o
 
 # ---------------- 場面（セット） ----------------
 SETS = [

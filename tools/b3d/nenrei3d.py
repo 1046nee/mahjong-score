@@ -177,7 +177,8 @@ def pose_people(t):
     for n, p in PEOPLE.items():
         B = p["body"]; ph = (p["idx"] * .9) % 6.28
         if n in HERO:      # 主役は手をふる・少しはねる
-            k = math.sin(t * 7 + ph); pose_body(B, Vector((.28 + .07 * k, -.62, 1.62)), None); B["head"].rotation_euler = (math.radians(-6), 0, math.radians(8 * math.sin(t * 1.3 + ph)))
+            # 手は体の近くに上げる。顔は少し上向き（NR_TILT で試せる）
+            k = math.sin(t * 7 + ph); pose_body(B, Vector((.30 + .06 * k, -.76, 1.52)), None); B["head"].rotation_euler = (math.radians(float(os.environ.get("NR_TILT", "-12"))), 0, math.radians(8 * math.sin(t * 1.3 + ph)))
             p["root"].location.z = p["base"].z + .05 * abs(math.sin(t * 3.5 + ph))
         else: pose_body(B, Vector(B["R"]["rest"]), None); B["head"].rotation_euler = (math.radians(4), 0, 0); p["root"].location.z = p["base"].z
 
@@ -217,11 +218,11 @@ def cam_at(t):
         c = Vector((SECRET_X, 0, TOPZ + 1.0)); loc = c + Vector((math.sin(math.radians(sgn * (8 - 16 * k))) * 3.4, -3.4 + .4 * k, -.25)); return loc, c + Vector((0, 0, .2)), 40, None
     if len(ys) > 1:         # 何年かまとめた文: 年から年へ横に流れる
         xs = [X(y) for y in ys]; x = xs[0] + (xs[-1] - xs[0]) * k; c = Vector((x, 0, TOPZ + .95))
-        return c + Vector((0, -4.3, 1.05)), c + Vector((0, 0, -.25)), 40, None
+        return c + Vector((0, -4.3, .6)), c + Vector((0, 0, -.15)), 40, None
     ms = members(ys); c = Vector((X(ys[0]), 0, TOPZ + (.95 if ms else .4)))
     r = max([abs(PEOPLE[n]["base"].x - c.x) for n in ms] + [.6]) + (.4 if len(ms) > 4 else 0)
     d = (1.95 + r * 1.25) * (1.08 - .12 * k); a = math.radians(sgn * (7 - 14 * k))      # その年の人が画面の6〜8割に入るまで寄り、ゆっくり回りこむ。少し上から＝足もとの年の数字が読める
-    return c + Vector((math.sin(a) * d, -math.cos(a) * d, 1.05)), c + Vector((0, 0, -.25)), 40, None
+    return c + Vector((math.sin(a) * d, -math.cos(a) * d, .6)), c + Vector((0, 0, -.15)), 40, None      # 見下ろしすぎると鼻と口が見えない → 顔の少し上の高さ
 cam_data = bpy.data.cameras.new("ncam"); cam_data.sensor_fit = "HORIZONTAL"; cam_data.sensor_width = 36; cam_data.clip_end = 600; cam_data.clip_start = .05
 cam = bpy.data.objects.new("ncam", cam_data); add(cam); sc.camera = cam
 def pose(t):
@@ -229,6 +230,8 @@ def pose(t):
     HERO.clear(); HERO.update(members(ys) if ys else (SECRETS if key == "secret" else WHO if key in ("intro", "outro") else []))
     move_all(t); pose_people(t)
     loc, tgt, lens, _ = cam_at(t); cam.location = loc; cam.rotation_euler = look_at(loc, tgt); cam_data.lens = lens
+    if os.environ.get("NR_FACECHECK") and HERO:      # 確かめ用: 主役の顔の正面にカメラを置く
+        ht, hb = head_pts(sorted(HERO)[0]); f_ = (ht + hb) / 2; loc = f_ + Vector((0, -1.2, .05)); cam.location = loc; cam.rotation_euler = look_at(loc, f_); cam_data.lens = 50; tgt = f_
     cam_data.dof.use_dof = key not in ("intro", "outro"); cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = 2.2
     bpy.context.view_layer.update()
 LABEL = {n: f"{bdate(n).year}年生まれ・{age_of(n)}歳" for n in KNOWN}; LABEL.update({n: "生まれ年はひみつ" for n in SECRETS})
