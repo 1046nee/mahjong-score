@@ -400,7 +400,7 @@ def youtube():
 .yr { display: flex; align-items: center; gap: 7px; padding: 4px 2px; border-bottom: 1px solid #F1E9EA; } .yr:last-child { border: 0; }
 .yr.t3 { background: repeating-linear-gradient(135deg, #FFF4D6 0 8px, #FFFBEF 8px 16px); border-radius: 8px; }
 .rk { width: 26px; text-align: center; font-size: 17px; color: #8A9A97; flex: none; } .t3 .rk { color: #D4A017; font-size: 21px; }
-.fs { display: flex; flex: none; } .fs .f { width: 38px; height: 38px; --c: var(--c); } .fs .f + .f { margin-left: -8px; }
+.fs { display: flex; flex: none; } .fs .f { width: 52px; height: 52px; --c: var(--c); } .fs .f + .f { margin-left: -8px; }
 .mid { flex: 1; min-width: 0; } .tt { display: flex; gap: 4px; align-items: center; } .tt .pill { font-size: 10px; padding: 0 5px 1px; }
 .tt u { text-decoration: none; font-size: 9px; font-weight: 900; color: #7B4BA8; border: 1.5px solid #7B4BA8; border-radius: 5px; padding: 0 4px 1px; }
 .cn { display: block; font-size: 11px; font-weight: 800; color: #33403D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
@@ -409,7 +409,7 @@ def youtube():
 """
     css += """
 .rest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
-.ys { display: flex; align-items: center; gap: 4px; padding: 4px 5px; border: 2px solid #F1E0E2; } .ys .rk { width: 20px; font-size: 13px; } .ys .fs .f { width: 30px; height: 30px; }
+.ys { display: flex; align-items: center; gap: 4px; padding: 4px 5px; border: 2px solid #F1E0E2; } .ys .rk { width: 20px; font-size: 13px; } .ys .fs .f { width: 42px; height: 42px; }
 .ys .mid .pill { font-size: 9px; padding: 0 3px 1px; } .ys .cn { font-size: 8.5px; } .ys .v { width: auto; font-size: 14px; } .ys .v small { font-size: 9px; }
 """
     return page("現Mリーガーの YouTube 登録者数ランキング", "2026-27シーズンの現Mリーガー。麻雀の解説・配信・日常…チャンネルを持つ人", f'<div class="list">{body}</div><div class="rest">{small}</div>', css,

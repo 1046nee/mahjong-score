@@ -44,8 +44,8 @@ def sedai():
 .tot { margin-left: auto; font-size: 26px; } .tot small { font-size: 13px; margin-left: 2px; }
 .sub2 { padding: 4px 12px 0; font-size: 12px; font-weight: 800; color: #5C6B68; } .sub2 b { font-size: 15px; color: var(--c); }
 .mems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 6px 10px 10px; }
-.m { display: flex; align-items: center; gap: 5px; background: #fff; border-radius: 8px; padding: 3px 5px; } .m .f { width: 34px; height: 34px; flex: none; }
-.m .pill { font-size: 10.5px; } .m em { display: block; font-style: normal; font-size: 13px; margin-top: 1px; } .m em.p { color: #1A237E; } .m em.m { color: #C62828; }
+.m { display: flex; align-items: center; gap: 5px; background: #fff; border-radius: 8px; padding: 3px 5px; } .m .f { width: 54px; height: 54px; flex: none; }
+.m .pill { font-size: 12.5px; } .m em { display: block; font-style: normal; font-size: 16px; margin-top: 2px; } .m em.p { color: #1A237E; } .m em.m { color: #C62828; }
 """
     return MC.page("世代でチームを組んだら、どこが強い？", f"2026-27シーズンの現Mリーガーを生まれた年で4つに分け、今季のポイントを足した（{MC.CHECKED}時点）", body, css,
                    f"今季のポイントはMリーグ公式サイトの成績データ（2026-27レギュラーシーズンの途中経過）。人数がちがうので「1人あたり」も。{NOTE}")
@@ -60,20 +60,25 @@ def heikin():
     def X(a): return (a - A0) / (A1 - A0) * 100
     for k, (team, ms) in enumerate(rows):
         avg = sum(age(n) for n in ms) / len(ms); c = tc(team)
-        dots = "".join(f'<span class="dt" style="left:{X(age(n)):.1f}%">{face(n, "bu bu3 f")}<i class="num">{age(n)}</i></span>' for n in sorted(ms, key=age))
+        dots = ""; last = {False: -99, True: -99}; shown = set()
+        for n in sorted(ms, key=age):      # 数字は年齢ごとに1つ。近い数字は上と下に分けて重ねない
+            x = X(age(n)); lab = age(n) not in shown; shown.add(age(n)); up = False
+            if lab:
+                up = x - last[False] < 6 and x - last[True] >= 6; last[up] = x
+            dots += f'<span class="dt{" up" if up else ""}" style="left:{x:.1f}%">{face(n, "bu bu3 f")}<i class="num"{"" if lab else " style=visibility:hidden"}>{age(n)}</i></span>'
         body += (f'<div class="tr" style="--c:{c}"><span class="rk num">{k + 1}</span><div class="tn"><b>{team}</b><em>{len(ms)}人{"（黒沢咲をのぞく）" if team == "TEAM RAIDEN / 雷電" else ""}</em></div>'
                  f'<div class="ax"><span class="rg" style="left:{X(min(age(n) for n in ms)):.1f}%;width:{X(max(age(n) for n in ms)) - X(min(age(n) for n in ms)):.1f}%"></span>'
                  f'<span class="av" style="left:{X(avg):.1f}%"></span>{dots}</div><b class="v num">{avg:.1f}<small>歳</small></b></div>')
     ticks = "".join(f'<i style="left:{X(a):.1f}%"><b>{a}歳</b></i>' for a in range(30, 58, 5))
     css = """
 .list { background: #fff; border: 3px solid #177083; border-radius: 12px; padding: 4px 8px; margin-top: 4px; }
-.tr { display: flex; align-items: center; gap: 8px; height: 62px; border-bottom: 1px solid #EEF3F1; } .tr:last-child { border: 0; }
+.tr { display: flex; align-items: center; gap: 8px; height: 78px; border-bottom: 1px solid #EEF3F1; } .tr:last-child { border: 0; }
 .rk { width: 24px; text-align: center; font-size: 17px; color: #8A9A97; flex: none; }
 .tn { width: 168px; flex: none; } .tn b { display: block; font-size: 13px; font-weight: 900; color: var(--c); line-height: 1.25; } .tn em { font-style: normal; font-size: 9.5px; font-weight: 800; color: #6B7A77; }
-.ax { position: relative; flex: 1; height: 100%; } .rg { position: absolute; top: 29px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--c) 35%, #fff); }
-.av { position: absolute; top: 18px; width: 4px; height: 26px; margin-left: -2px; background: #E75620; border-radius: 2px; }
-.dt { position: absolute; top: 5px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; } .dt .f { width: 30px; height: 30px; --c: var(--c); }
-.dt i { font-style: normal; font-size: 10px; color: #33403D; margin-top: 1px; }
+.ax { position: relative; flex: 1; height: 100%; } .rg { position: absolute; top: 24px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--c) 35%, #fff); }
+.av { position: absolute; top: 12px; width: 4px; height: 26px; margin-left: -2px; background: #E75620; border-radius: 2px; }
+.dt { position: absolute; top: 4px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; } .dt .f { width: 44px; height: 44px; --c: var(--c); }
+.dt.up { flex-direction: column-reverse; top: -10px; } .dt i { font-style: normal; font-size: 12px; color: #33403D; margin-top: 1px; }
 .v { width: 74px; text-align: right; font-size: 22px; color: #1F2A28; flex: none; } .v small { font-size: 11px; font-family: 'Noto Sans JP'; }
 .tk { position: relative; height: 20px; margin: 8px 82px 0 208px; } .tk i { position: absolute; top: 0; height: 20px; border-left: 1px dashed #9DB9B2; } .tk b { position: absolute; left: 3px; top: 2px; font: 900 10.5px Montserrat; color: #5C7A73; white-space: nowrap; }
 .leg { font-size: 11px; font-weight: 800; color: #5C6B68; margin-top: 6px; } .leg i { display: inline-block; width: 4px; height: 13px; background: #E75620; border-radius: 2px; vertical-align: -2px; margin: 0 3px; }
@@ -109,7 +114,7 @@ def toshinosa():
 .prs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .pr { background: #fff; border: 2px solid var(--c); border-radius: 10px; padding: 4px 8px 6px; }
 .pr .tm { display: block; font-size: 11px; font-weight: 900; color: var(--c); } .row { display: flex; align-items: center; gap: 6px; }
-.a { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; } .a .f { width: 40px; height: 40px; flex: none; } .a .pill { font-size: 11px; }
+.a { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; } .a .f { width: 58px; height: 58px; flex: none; } .a .pill { font-size: 13px; }
 .a em { display: block; font-style: normal; font-size: 9.5px; font-weight: 700; color: #6B7A77; margin-top: 1px; }
 .gap { flex: none; text-align: center; font-size: 11px; font-weight: 900; color: #E75620; } .gap b { font-size: 26px; display: block; line-height: 1; }
 """

@@ -54,7 +54,7 @@ def now():
                             f'{bar}<b class="v num {"p" if v >= 0 else "m"}">{pt(v)}</b></div>')
     css = BASE_CSS + """
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .two .list { padding: 3px 6px; }
-.r .f { width: 30px; height: 30px; } .nm { width: 98px; } .nm .pill { font-size: 10.5px; } .v { width: 60px; font-size: 14.5px; }
+.r .f { width: 46px; height: 46px; } .nm { width: 112px; } .nm .pill { font-size: 13px; } .nm em { font-size: 9.5px; } .v { width: 66px; font-size: 16.5px; } .r { padding: 2px 1px; gap: 5px; } .rk { width: 22px; font-size: 14px; } .t3 .rk { font-size: 17px; }
 .zb { position: relative; flex: 1; height: 12px; } .zb::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1.5px solid #B8C6C2; }
 .zb i { position: absolute; top: 2px; height: 8px; border-radius: 4px; background: var(--c); } .r .bar i { background: var(--c); } .zb i.p { left: 50%; } .zb i.m { right: 50%; opacity: .55; }
 """
@@ -82,13 +82,13 @@ def leaders():
     css = """
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
 .cat .hd { font-size: 17px; } .cat .hd small { font-size: 10.5px; font-weight: 700; opacity: .9; margin-left: auto; }
-.one { display: flex; gap: 10px; align-items: center; padding: 8px 10px 4px; } .one .big { width: 92px; height: 92px; flex: none; }
+.one { display: flex; gap: 14px; align-items: center; padding: 8px 12px 4px; } .one .big { width: 132px; height: 132px; flex: none; }
 .crown { display: inline-block; font-size: 12px; font-weight: 900; color: #fff; background: var(--c); border-radius: 5px; padding: 0 7px 1px; margin-bottom: 4px; }
-.one .pill { font-size: 16px; display: table; } .one em { display: block; font-style: normal; font-size: 10.5px; font-weight: 800; color: #5C6B68; margin-top: 3px; }
-.bv { display: block; font-size: 34px; color: var(--c); line-height: 1.1; margin-top: 2px; } .bv small { font-size: 15px; font-family: 'Noto Sans JP'; }
+.one .pill { font-size: 20px; display: table; } .one em { display: block; font-style: normal; font-size: 12px; font-weight: 800; color: #5C6B68; margin-top: 3px; }
+.bv { display: block; font-size: 44px; color: var(--c); line-height: 1.1; margin-top: 2px; } .bv small { font-size: 15px; font-family: 'Noto Sans JP'; }
 .sub { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 2px 8px 8px; }
 .s2 { display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 7px; padding: 3px 5px; } .s2 > .n { font-style: normal; font-size: 12px; color: #8A9A97; }
-.s2 .f { width: 26px; height: 26px; } .s2 .pill { font-size: 9.5px; padding: 0 4px 1px; } .s2 b { margin-left: auto; font-size: 13px; } .s2 b small { font-size: 8px; }
+.s2 .f { width: 36px; height: 36px; flex: none; } .s2 .pill { font-size: 9.5px; padding: 0 3px 1px; white-space: nowrap; } .s2 b { margin-left: auto; font-size: 13px; white-space: nowrap; } .s2 { gap: 3px; } .s2 b small { font-size: 8.5px; }
 """
     return MC.page("今季の部門別1位は誰？", f"{SEASON} レギュラーシーズンの途中経過（{MC.CHECKED}時点）。8つの数字の1位と2位・3位", f'<div class="grid">{body}</div>', css,
                    f"Mリーグ公式サイトの成績データ（{ST['current_season']}）。ベストスコア以外は {MING}試合以上の人だけ。放銃率は低いほど上。シーズンの途中なので数字は変わる。")
@@ -103,7 +103,7 @@ def career():
                  f'<span class="bar"><i style="width:{max(2, c["point"] / mx * 100):.1f}%;--c:{tc(team_of(n))}"></i></span><b class="v num p">{pt(c["point"])}</b></div>')
     css = BASE_CSS + """
 .bar { flex: 1; height: 12px; background: #EEF3F1; border-radius: 6px; } .bar i { display: block; height: 100%; border-radius: 6px; background: var(--c); }
-.r .f { width: 40px; height: 40px; } .nm { width: 150px; } .nm .pill { font-size: 13px; } .nm em { font-size: 10px; } .v { width: 100px; font-size: 21px; }
+.r .f { width: 56px; height: 56px; } .nm { width: 160px; } .nm .pill { font-size: 15px; } .nm em { font-size: 10px; } .v { width: 100px; font-size: 21px; }
 """
     return MC.page("Mリーグ通算ポイント TOP15", f"2026-27シーズンの現Mリーガー。2018-19の開幕から今季（{MC.CHECKED}）までの合計", f'<div class="list">{body}</div>', css,
                    "Mリーグ公式サイトの成績データを、シーズンごとにレギュラーシーズン・セミファイナル・ファイナルを足した。今季はレギュラーシーズンの途中まで。")
@@ -129,15 +129,15 @@ def records():
     body9 = "".join(f'<span class="nn">{face(n, "bu bu3 f")}{npill(n)}</span>' for n in sorted(nine, key=lambda n: -CAR[n]["games"]))
     css = """
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
-.cat .hd { font-size: 16px; } .one { display: flex; gap: 10px; align-items: center; padding: 8px 10px 4px; } .one .big { width: 84px; height: 84px; flex: none; }
+.cat .hd { font-size: 16px; } .one { display: flex; gap: 14px; align-items: center; padding: 8px 12px 4px; } .one .big { width: 124px; height: 124px; flex: none; }
 .crown { display: inline-block; font-size: 12px; font-weight: 900; color: #fff; background: var(--c); border-radius: 5px; padding: 0 7px 1px; margin-bottom: 4px; }
-.one .pill { font-size: 16px; display: table; } .one em { display: block; font-style: normal; font-size: 10.5px; font-weight: 800; color: #5C6B68; margin-top: 3px; }
-.bv { display: block; font-size: 32px; color: var(--c); line-height: 1.1; margin-top: 2px; } .bv small { font-size: 14px; font-family: 'Noto Sans JP'; }
+.one .pill { font-size: 20px; display: table; } .one em { display: block; font-style: normal; font-size: 12px; font-weight: 800; color: #5C6B68; margin-top: 3px; }
+.bv { display: block; font-size: 40px; color: var(--c); line-height: 1.1; margin-top: 2px; } .bv small { font-size: 14px; font-family: 'Noto Sans JP'; }
 .sub { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 2px 8px 8px; }
 .s2 { display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 7px; padding: 3px 5px; } .s2 > .n { font-style: normal; font-size: 12px; color: #8A9A97; }
-.s2 .f { width: 26px; height: 26px; } .s2 .pill { font-size: 9.5px; padding: 0 4px 1px; } .s2 b { margin-left: auto; font-size: 13px; } .s2 b small { font-size: 8px; }
+.s2 .f { width: 36px; height: 36px; flex: none; } .s2 .pill { font-size: 9.5px; padding: 0 3px 1px; white-space: nowrap; } .s2 b { margin-left: auto; font-size: 13px; white-space: nowrap; } .s2 { gap: 3px; } .s2 b small { font-size: 8.5px; }
 .nine { margin-top: 9px; } .nine .hd { font-size: 15px; } .nine .in { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; }
-.nn { display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 7px; padding: 3px 7px 3px 3px; } .nn .f { width: 28px; height: 28px; } .nn .pill { font-size: 11px; }
+.nn { display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 7px; padding: 3px 7px 3px 3px; } .nn .f { width: 48px; height: 48px; } .nn .pill { font-size: 13px; } .nine .in { display: grid; grid-template-columns: repeat(5, 1fr); }
 """
     body += ""
     full = f'<div class="grid">{body}</div><div class="cy nine" style="--c:#177083"><div class="hd"><span>開幕の2018-19から今季まで、9シーズンずっと出ている{len(nine)}人</span></div><div class="in">{body9}</div></div>'
@@ -158,11 +158,11 @@ def teams():
     css = BASE_CSS + """
 .tr { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #EEF3F1; } .tr:last-child { border: 0; }
 .tr.t3 { background: repeating-linear-gradient(135deg, #E4F3EC 0 8px, #F3FAF6 8px 16px); border-radius: 8px; }
-.lg { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; } .lg img, .lg svg, .lg > * { max-width: 48px; max-height: 48px; }
-.tn { width: 230px; flex: none; } .tn b { display: block; font-size: 14px; font-weight: 900; color: var(--c); white-space: nowrap; } .mem { display: flex; gap: 2px; margin-top: 2px; } .mem .f { width: 26px; height: 26px; }
+.lg { width: 80px; height: 80px; flex: none; display: flex; align-items: center; justify-content: center; } .lg img, .lg svg, .lg > * { max-width: 80px; max-height: 80px; }
+.tn { width: 262px; flex: none; } .tn b { display: block; font-size: 17px; font-weight: 900; color: var(--c); white-space: nowrap; } .mem { display: flex; gap: 5px; margin-top: 3px; } .mem .f { width: 58px; height: 58px; }
 .zb { position: relative; flex: 1; height: 16px; } .zb::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 1.5px solid #B8C6C2; }
 .zb i { position: absolute; top: 2px; height: 12px; border-radius: 6px; background: var(--c); } .zb i.p { left: 50%; } .zb i.m { right: 50%; opacity: .55; }
-.v { width: 84px; font-size: 20px; } .leg2 { font-size: 11px; font-weight: 800; color: #16804A; margin-top: 6px; }
+.v { width: 96px; font-size: 24px; } .leg2 { font-size: 11px; font-weight: 800; color: #16804A; margin-top: 6px; }
 """
     body = f'<div class="list">{body}</div><p class="leg2">緑のしま＝今の6位まで（レギュラーシーズンの上位6チームがセミファイナルへ進む）</p>'
     return MC.page("今季のチーム順位", f"{SEASON} レギュラーシーズンの途中経過（{MC.CHECKED}時点）。顔は今季ポイントの順", body, css,
@@ -184,8 +184,8 @@ def ytvideos():
         body += (f'<div class="r{" t3" if k < 3 else ""}" style="--c:{tc(team_of(n))}"><span class="rk num">{k + 1}</span><span class="fs">{who}</span><div class="nm">{"".join(npill(w) for w in c["who"])}<em>{nm}</em></div>'
                  f'<span class="bar"><i style="width:{max(2, v / mx * 100):.1f}%"></i></span><b class="v num">{v:,}<small>本</small></b></div>')
     css = BASE_CSS + """
-.fs { display: flex; flex: none; } .fs .f + .f { margin-left: -8px; } .r .f { width: 36px; height: 36px; }
-.nm { width: 190px; } .nm em { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs { display: flex; flex: none; } .fs .f + .f { margin-left: -10px; } .r .f { width: 52px; height: 52px; }
+.nm { width: 200px; } .nm .pill { font-size: 14px; } .nm em { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar { flex: 1; height: 12px; background: #F3ECEC; border-radius: 6px; } .r .bar i { display: block; height: 100%; border-radius: 6px; background: #C92F42; }
 .v { width: 96px; font-size: 21px; }
 """
