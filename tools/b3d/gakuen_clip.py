@@ -69,8 +69,19 @@ def name_tags(d, f):
     人から動かさない（ずらさない・画面の中へ寄せない）。頭の上に出さないので、うしろの人の顔をかくさない（2026-12-16 ユーザーの指摘）"""
     tags = TAGS.get(str(f), [])
     p = cur_plan(f / FPS); col = PCOL.get(p.get("place"), GR)
+    # となりの札と重ならない大きさにそろえる（その コマの札は全部同じ大きさ。人の間がつまると小さく）
+    f1_, f2_ = font(38, 900), font(24, 900); ws = {}
+    for nm, gl, x, y, z in tags: ws[nm] = max(d.textlength(nm, font=f1_), d.textlength(gl, font=f2_) + 20) + 30
+    sf = 1.0; st = sorted(tags, key=lambda r: r[2])
+    for i in range(len(st)):
+        for j in range(i + 1, len(st)):
+            a_, b_ = st[i], st[j]
+            if abs(a_[3] - b_[3]) * H > 90: continue
+            need = (ws[a_[0]] + ws[b_[0]]) / 2 + 10
+            sf = min(sf, abs(b_[2] - a_[2]) * W / need)
+    sf = max(.55, sf)
     for nm, gl, x, y, z in sorted(tags, key=lambda r: -r[4]):      # 遠い人から描く（近い人の札が上）
-        s = max(.62, min(1.0, 2.4 / max(z, .5)))
+        s = sf
         f1 = font(int(38 * s), 900); f2 = font(int(24 * s), 900)
         w1 = d.textlength(nm, font=f1); w2 = d.textlength(gl, font=f2); w = max(w1, w2 + 20 * s) + 30 * s; h = 84 * s
         cx = x * W; top = y * H + 12 * s
