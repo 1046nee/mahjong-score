@@ -45,7 +45,7 @@ def facade(name, wall, glass="#2B3440", lit="#FFD9A0", lit_frac=.0, win=(1.6, 3.
     key = f"{name}";
     if key in _PM: return _PM[key]
     m = bpy.data.materials.new(key); m.use_nodes = True; nt, bs = _nodes(m)
-    tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sp.inputs["Vector"])
+    tc = nt.nodes.new("ShaderNodeNewGeometry"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Position"], sp.inputs["Vector"])      # 世界の座標（物の座標だと大きな物ほど窓がのびた）
     ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; nt.links.new(sp.outputs["X"], ad.inputs[0]); nt.links.new(sp.outputs["Y"], ad.inputs[1])
     cb = nt.nodes.new("ShaderNodeCombineXYZ"); nt.links.new(ad.outputs[0], cb.inputs["X"]); nt.links.new(sp.outputs["Z"], cb.inputs["Y"])
     br = nt.nodes.new("ShaderNodeTexBrick"); br.offset = 0; br.squash = 1
@@ -277,6 +277,77 @@ def fog(name, O, size, dens=.006, col="#C9D6E2"):
     nt = m.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"]); v = nt.nodes.new("ShaderNodeVolumePrincipled"); v.inputs["Density"].default_value = dens; v.inputs["Color"].default_value = hexc(col)
     nt.links.new(v.outputs[0], nt.nodes["Material Output"].inputs["Volume"]); o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(m); return o
 
+# ---------------- 素材（Poly Haven・CC0）と仕上げ ----------------
+import importlib, sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else "tools/b3d")
+try: import polyhaven as PH
+except Exception: PH = None
+def ph_ok(): return PH is not None and os.environ.get("PH_CACHE")
+def pbr(name, tex_id, scale=1.0, rough=1.0, wet=0.0, tint=None, res="1k"):
+    """写真から作った質感（色・粗さ・凹凸）。wet＝水たまり（ノイズで粗さを下げ、色を暗く。夜の道に光が映る）"""
+    if name in _PM: return _PM[name]
+    T = PH.texture(tex_id, res); m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m)
+    tc = nt.nodes.new("ShaderNodeNewGeometry"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale, scale, scale)
+    nt.links.new(tc.outputs["Position"], mp.inputs["Vector"])      # 世界の座標で貼る（物の大きさで絵がのびない）
+    def img(path, col=True):
+        n = nt.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(path, check_existing=True); n.projection = "BOX"; n.projection_blend = .2
+        if not col: n.image.colorspace_settings.name = "Non-Color"
+        nt.links.new(mp.outputs["Vector"], n.inputs["Vector"]); return n
+    d = img(T["diff"]); r = img(T["rough"], False); nm = nt.nodes.new("ShaderNodeNormalMap"); nn = img(T["nor"], False); nt.links.new(nn.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], bs.inputs["Normal"])
+    col = d.outputs["Color"]
+    if tint:
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 1; nt.links.new(col, mx.inputs[6]); mx.inputs[7].default_value = hexc(tint); col = mx.outputs[2]
+    rm = nt.nodes.new("ShaderNodeMath"); rm.operation = "MULTIPLY"; rm.inputs[1].default_value = rough; nt.links.new(r.outputs["Color"], rm.inputs[0]); rout = rm.outputs[0]
+    if wet:
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = .35; nz.inputs["Detail"].default_value = 4; nt.links.new(tc.outputs["Position"], nz.inputs["Vector"])
+        cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].position = .5 - wet * .2; cr.color_ramp.elements[1].position = .56 - wet * .2; nt.links.new(nz.outputs["Fac"], cr.inputs["Fac"])
+        mr = nt.nodes.new("ShaderNodeMix"); mr.data_type = "FLOAT"; nt.links.new(cr.outputs["Color"], mr.inputs["Factor"]); mr.inputs[2].default_value = .03; nt.links.new(rout, mr.inputs[3]); rout = mr.outputs[0]
+        mc = nt.nodes.new("ShaderNodeMix"); mc.data_type = "RGBA"; mc.blend_type = "MULTIPLY"; nt.links.new(cr.outputs["Color"], mc.inputs["Factor"]); nt.links.new(col, mc.inputs[6]); mc.inputs[7].default_value = (.35, .35, .4, 1); col = mc.outputs[2]      # 水たまりは色を暗く
+    nt.links.new(col, bs.inputs["Base Color"]); nt.links.new(rout, bs.inputs["Roughness"])
+    _PM[name] = m; return m
+
+def ph_model(name, id_, loc, rot=0.0, scale=1.0, res="1k"):
+    """Poly Haven の3Dモデルを読みこむ（いくつも置くときは最初の1つを複製する）"""
+    key = "_phm_" + id_
+    if key not in _PM:
+        before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=PH.model(id_, res)); new = [o for o in bpy.data.objects if o not in before]
+        for o in new: o.hide_render = True; o.hide_viewport = True
+        _PM[key] = [o for o in new if o.type == "MESH"]
+    root = bpy.data.objects.new(name, None); add(root); root.location = loc; root.rotation_euler = (0, 0, rot); root.scale = (scale, scale, scale)
+    for o in _PM[key]:
+        c = bpy.data.objects.new(name + "_" + o.name, o.data); add(c); c.matrix_world = o.matrix_world.copy(); c.parent = root
+    return root
+
+def world_hdri(id_, strength=1.0, rot=0.0, bg_kind=None):
+    """空の写真（HDRI）で照らす。画面に映る空は自分で作った空（bg_kind）にもできる（外国の町並みを映さない）"""
+    w = bpy.context.scene.world; nt = w.node_tree; bg = nt.nodes["Background"]; out = nt.nodes["World Output"]
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, rot)
+    env = nt.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(PH.hdri(id_), check_existing=True)
+    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], env.inputs["Vector"])
+    b2 = nt.nodes.new("ShaderNodeBackground"); b2.inputs[1].default_value = strength; nt.links.new(env.outputs["Color"], b2.inputs["Color"])
+    if bg_kind:      # カメラに映る空だけ、もとの（自分の）空
+        lp = nt.nodes.new("ShaderNodeLightPath"); mx = nt.nodes.new("ShaderNodeMixShader"); mxm = nt.nodes.new("ShaderNodeMath"); mxm.operation = "MAXIMUM"
+        nt.links.new(lp.outputs["Is Camera Ray"], mxm.inputs[0]); nt.links.new(lp.outputs["Is Glossy Ray"], mxm.inputs[1])      # 映りこみ（水たまり・ガラス）にも自分の空
+        nt.links.new(mxm.outputs[0], mx.inputs["Fac"]); nt.links.new(b2.outputs[0], mx.inputs[1]); nt.links.new(bg.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    else: nt.links.new(b2.outputs[0], out.inputs["Surface"])
+
+def post(bloom=.6, threshold=1.0, disp=.006, warm=0.0):
+    """仕上げ: 光のにじみ（ブルーム）・レンズの色のずれ・色。ここが無いと CG くさい"""
+    sc_ = bpy.context.scene; ng = bpy.data.node_groups.new("post", "CompositorNodeTree"); sc_.compositing_node_group = ng
+    ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = ng.nodes.new("CompositorNodeRLayers"); gl = ng.nodes.new("CompositorNodeGlare"); gl.inputs["Type"].default_value = "Bloom"
+    gl.inputs["Threshold"].default_value = threshold; gl.inputs["Strength"].default_value = bloom; gl.inputs["Size"].default_value = .7
+    ld = ng.nodes.new("CompositorNodeLensdist"); ld.inputs["Dispersion"].default_value = disp; ld.inputs["Distortion"].default_value = -.008
+    cb = ng.nodes.new("CompositorNodeColorBalance"); go = ng.nodes.new("NodeGroupOutput")
+    if warm:
+        g_ = [i for i in cb.inputs if i.name == "Gain"][-1]
+        try: g_.default_value = (1 + warm * .06, 1.0, 1 - warm * .08, 1)
+        except Exception: pass
+    ng.links.new(rl.outputs["Image"], gl.inputs["Image"]); ng.links.new(gl.outputs[0], ld.inputs["Image"]); ng.links.new(ld.outputs[0], cb.inputs["Image"]); ng.links.new(cb.outputs[0], go.inputs[0])
+    sc_.render.use_motion_blur = True; sc_.render.motion_blur_shutter = .5
+
 # ================================================================
 # 町
 # ================================================================
@@ -284,16 +355,16 @@ def town_sumida(O):
     """墨田区（勝又健志）: 夜。隅田川の土手から、川の向こうに東京スカイツリー（「粋」の青い光）。川に屋形船（提灯）、空に隅田川の花火。
     手前は下町の路地（電柱と電線・自販機・提灯・木の電柱の住所札）、両国の相撲ののぼり。"""
     kit()
-    ground("sm_g", O + Vector((0, -6, 0)), 60, 40, M_ASPH)      # 道（川の手前 y<14 まで）
+    ground("sm_g", O + Vector((0, -6, 0)), 60, 40, pbr("sm_asph", "granite_tile_02", .35, .55, wet=1.3, tint="#A8A8AC") if ph_ok() else M_ASPH)      # 道（川の手前 y<14 まで）。雨上がりの水たまりに光が映る
     # 川（手前から奥へ: 道・土手の手すり・護岸・川・向こう岸）
     RY = 14.0
     bbox("sm_river", (400, 60, .2), O + Vector((0, RY + 30, -2.2)), water("sm_w", "#0E1B2E", .04, 1.2, .5), r=0)
-    stone_wall("sm_wall", O + Vector((-30, RY, -2.4)), O + Vector((30, RY, -2.4)), 2.4, pmat("t_conc2", "#6E6C66", .85, .25, 10, .3), .8)
+    stone_wall("sm_wall", O + Vector((-30, RY, -2.4)), O + Vector((30, RY, -2.4)), 2.4, pbr("sm_conc", "concrete_wall_008", .5, 1.0, tint="#9A968E") if ph_ok() else pmat("t_conc2", "#6E6C66", .85, .25, 10, .3), .8)
     fence("sm_fence", O + Vector((-30, RY - .3, 0)), O + Vector((30, RY - .3, 0)), 1.1, M_METALK, 1.5)
     bbox("sm_far", (400, 30, 3), O + Vector((0, RY + 75, -1)), M_CONC, r=0)
     for j in range(40):      # 向こう岸のビル（窓が光る）
         x = -120 + j * 6 + TR.uniform(-2, 2); h = TR.uniform(8, 40)
-        building(f"sm_fb{j}", O + Vector((x, RY + 70 + TR.uniform(0, 20), .5)), TR.uniform(4, 8), TR.uniform(5, 9), h, TR.choice(("#8E949A", "#A8A49A", "#6F7780")), lit=.35)
+        building(f"sm_fb{j}", O + Vector((x * 1.6, RY + 150 + TR.uniform(0, 60), .5)), TR.uniform(8, 16), TR.uniform(8, 14), h * .7, TR.choice(("#8E949A", "#A8A49A", "#6F7780")), lit=.35)
     # 東京スカイツリー（634m。川の向こう約900m）: 鉄骨の格子（下は三角・上は丸）・展望台2つ・アンテナ
     T = O + Vector((60, 520, 0)); H = 634.0; ST = glow("sk_blue", "#6FB6FF", 3.5); WHT = pmat("sk_w", "#DDE6EE", .4, .05, metal=.3)
     def rad(z): return 34 * (1 - z / H) ** .9 + 6
@@ -327,7 +398,8 @@ def town_sumida(O):
     ANIMS.append(("sumida", lambda t, r=YK, x0=O.x - 10: setattr(r.location, "x", x0 + 1.8 * t)))
     # 花火（大きな菊の玉が2つ。開いて広がり、消えていく）
     FW = []
-    for j, (c, col, t0) in enumerate((((-60, 700, 260), "#FFC26A", .3), ((90, 650, 300), "#FF7AB8", 1.6), ((10, 800, 330), "#9FE0FF", 2.6))):
+    for j, (c, col, t0) in enumerate((((-60, 700, 260), "#FFC26A", .3), ((90, 650, 300), "#FF7AB8", 1.6), ((10, 800, 330), "#9FE0FF", 2.6),
+                                     ((-140, 760, 560), "#FFE08A", .9), ((40, 720, 640), "#FF8A5C", 2.0), ((150, 820, 520), "#B8FF9A", 1.2))):      # 空の上のほうにも（何もない空にしない）
         root = bpy.data.objects.new(f"sm_fw{j}", None); add(root); root.location = O + Vector(c)
         m = pmat(f"fw{col}", col, .5, 0, emit=0.0001, ecol=col)
         for q in range(70):
@@ -343,22 +415,40 @@ def town_sumida(O):
     # 手前の下町の路地（カメラのうしろ〜横）: 家・電柱・電線・自販機・提灯・木
     tops = []
     for i, x in enumerate((-22, -10, 2, 14, 26)):
-        tops.append(pole(f"sm_pole{i}", O + Vector((x, 9.0, 0))))
+        tops.append(pole(f"sm_pole{i}", O + Vector((x, -1.5, 0))))      # 電柱はカメラのうしろの通り（川の前をふさがない）
     for i in range(len(tops) - 1): wires(f"sm_wr{i}", tops[i], tops[i + 1])
     for i, x in enumerate((-26, -17, -8, 8, 17, 26)):
         house(f"sm_h{i}", O + Vector((x, -6, 0)), TR.uniform(6.5, 8), 7, TR.uniform(5.4, 6.4), math.pi, TR.choice(("#E6E0D4", "#D9D2C2", "#C7CCC9", "#E9DCC6")), lit=.7)
-    vending("sm_vm", O + Vector((5.5, 6.8, 0)), math.radians(180)); vending("sm_vm2", O + Vector((6.6, 6.8, 0)), math.radians(180), "#C8362E")
-    for i in range(12): chochin(f"sm_cl{i}", O + Vector((-16 + i * 3.0, 9.6, 3.4 + .35 * math.sin(i))), "#FF6A3C", 5)
-    curve_line("sm_clw", [O + Vector((-17 + i * 3.0, 9.6, 3.75 + .35 * math.sin(i) - .05)) for i in range(13)], .01, M_WIRE)
+    vending("sm_vm", O + Vector((7.5, 8.8, 0)), math.radians(90)); vending("sm_vm2", O + Vector((7.5, 9.9, 0)), math.radians(90), "#C8362E")
+    for i in range(12): chochin(f"sm_cl{i}", O + Vector((-22 + i * 2.6, 13.0, 2.6 + .25 * math.sin(i))), "#FF6A3C", 5, .55)      # 手すりにそって提灯（人のうしろ）
+    curve_line("sm_clw", [O + Vector((-22 + i * 2.6, 13.0, 2.85 + .25 * math.sin(i))) for i in range(12)], .01, M_WIRE)
     flags("sm_nobo", O + Vector((-20, 12.6, 0)), O + Vector((-6, 12.6, 0)), 6, ("#C8362E", "#F2EADA", "#1F3E6E", "#E8B923"))      # 両国の相撲ののぼり
     for i, x in enumerate((-28, 20, 30)): tree(f"sm_tr{i}", O + Vector((x, 11.5, 0)), 6, 3)
     for i in range(6): person_mob(f"sm_mob{i}", O + Vector((TR.uniform(-25, 25), TR.uniform(10.5, 12.8), 0)), TR.uniform(0, 6.28))
     streetlamp("sm_lamp", O + Vector((-4, 12.8, 0)))
-    light("sm_L1", O + Vector((-3, 12.6, 5.4)), 900, "#FFD9A0", .4); light("sm_L2", O + Vector((5.5, 6.2, 1.4)), 120, "#DDEBFF", .5)      # 街灯・自販機の明かり
+    light("sm_L1", O + Vector((-3, 12.6, 5.4)), 900, "#FFD9A0", .4); light("sm_L2", O + Vector((6.8, 9.3, 1.4)), 160, "#DDEBFF", .5)      # 街灯・自販機の明かり
+    light("sm_rim", O + Vector((-1.5, 13.5, 2.6)), 300, "#7FB2FF", .6)      # うしろから輪郭を縁どる青い光（川の光の照り返し）
+    light("sm_key", O + Vector((2.5, 8.0, 1.8)), 120, "#FFE2C0", 1.2)      # 顔を照らす弱い光（カメラの横から。自販機の明かりのつもり）
+    # 花火の煙は球で作ると灰色の円盤に見えた（2026-12-18）。作るなら霧（体積）で
+    if ph_ok(): world_hdri("night_bridge", .12, 0.0, bg_kind=True); post(.9, .9, .007)
+    # 手前の小物（ピントの外で奥行きを出す）: ベンチ・植えこみ・自転車
+    bn = O + Vector((-3.2, 8.4, 0)); bbox("sm_bench", (2.0, .5, .08), bn + Vector((0, 0, .45)), M_WOODK, r=.2)
+    for k in range(4): bbox(f"sm_benchs{k}", (2.0, .06, .1), bn + Vector((0, .2, .55 + k * .12)), M_WOODK, r=.2)
+    for sx in (-.85, .85): bbox(f"sm_benchl{sx}", (.08, .5, .45), bn + Vector((sx, 0, .22)), M_METALK, r=.2)
+    for i, x in enumerate((-6.5, 6.0)):
+        pb = O + Vector((x, 12.0, 0)); bbox(f"sm_plb{i}", (2.4, 1.0, .6), pb + Vector((0, 0, .3)), pbr("sm_conc", "concrete_wall_008", .5) if ph_ok() else M_CONC, r=.05)
+        for q in range(6): fsphere(f"sm_plt{i}{q}", .45, pb + Vector((-.9 + q * .36, TR.uniform(-.2, .2), .75)), M_LEAF, (1, 1, .8))
+    bk = bpy.data.objects.new("sm_bike", None); add(bk); bk.location = O + Vector((4.2, 7.6, 0)); bk.rotation_euler = (0, 0, math.radians(70))
+    for sx in (-.55, .55):
+        bpy.ops.mesh.primitive_torus_add(major_radius=.33, minor_radius=.025, location=(0, 0, 0)); tr_ = bpy.context.object; tr_.name = f"sm_bw{sx}"; tr_.data.materials.append(M_BLACKW); tr_.parent = bk; tr_.location = (sx, 0, .35); tr_.rotation_euler = (math.radians(90), 0, 0)
+    for a_, b_ in (((-.55, 0, .35), (0, 0, .75)), ((.55, 0, .35), (.35, 0, .9)), ((0, 0, .75), (.35, 0, .85)), ((-.55, 0, .35), (0, 0, .35)), ((0, 0, .35), (0, 0, .75))):
+        flimb("sm_bf", Vector(a_), Vector(b_), .02, pmat("bikeframe", "#B8352B", .3, .05, metal=.5), bk)
+    bbox("sm_bsaddle", (.22, .1, .05), Vector((0, 0, .8)), M_BLACKW, parent=bk, r=.3); flimb("sm_bbar", Vector((.3, -.22, .95)), Vector((.3, .22, .95)), .015, M_METALK, bk)
     light("sm_L3", O + Vector((2, 5, 3)), 250, "#AFC4FF", 2.0)      # 月明かりの弱い照り返し（顔が見えるように）
     fog("sm_fog", O + Vector((0, 400, 80)), (1400, 900, 200), .0009, "#30405E")
     TOWNS["sumida"] = dict(light="night", stand=[O + Vector((0, 11.0, 0))], face=0.0, members=["勝又健志"],
-                           cams=[dict(loc=O + Vector((1.8, 6.0, .9)), tgt=O + Vector((12, 120, 78)), lens=26, focus=O + Vector((0, 11, 1.4))),
+                           cams=[dict(loc=O + Vector((1.9, 8.6, .5)), tgt=O + Vector((16, 140, 66)), lens=28, focus=O + Vector((0, 11, 1.2)),
+                                      keep=[O + Vector((0, 11, .05)), O + Vector((0, 11, 1.7)), O + Vector((60, 520, 640))]),
                                  dict(loc=O + Vector((2.2, 7.6, 1.15)), tgt=O + Vector((0, 11, 1.3)), lens=40)])
 
 def town_kamakura(O):
@@ -496,6 +586,17 @@ def town_omihachiman(O):
                                 cams=[dict(loc=O + Vector((-9.0, .4, 1.3)), tgt=O + Vector((14, 10, 1.0)), lens=24, focus=O + Vector((-2, 2.6, 1.3))),
                                       dict(loc=O + Vector((-3.2, -1.2, 1.2)), tgt=O + Vector((-2, 2.0, 1.25)), lens=42)])
 
+def aim(cam, C):
+    """カメラの向き: C["keep"]（必ず画面に入れる点）が全部入る中で、C["tgt"] にいちばん近い向き（選手が画面から外れるのを防ぐ）"""
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    loc = C["loc"]; d0 = (C["tgt"] - loc).normalized(); keep = C.get("keep", [])
+    if not keep: cam.rotation_euler = d0.to_track_quat("-Z", "Y").to_euler(); return
+    dk = sum(((p - loc).normalized() for p in keep), Vector()).normalized()
+    for k in [i / 20 for i in range(21)]:
+        d = d0.lerp(dk, k).normalized(); cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); bpy.context.view_layer.update()
+        ok = all(.12 < v.x < .88 and .08 < v.y < .92 and v.z > 0 for v in (w2c(bpy.context.scene, cam, p) for p in keep))
+        if ok: return
+
 TOWN_FUNCS = {"sumida": town_sumida, "kamakura": town_kamakura, "omihachiman": town_omihachiman}
 
 # ---------------- ためし: 1つの町だけ組んで写す（CZ_TOWNTEST=名前、CZ_CAM=カメラの番号、--frames） ----------------
@@ -511,7 +612,7 @@ def town_test(key):
         PRE[n] = (100 + i, build_player(100 + i, person(_R, NAME2PID.get(n))))
         p = T["stand"][i]; place_player(n, p, math.radians(180) + T["face"], 1.0, "wave", desk=False, chair=False, stand=True)
     bpy.context.view_layer.update()
-    cd = bpy.data.cameras.new("tcam"); cd.sensor_width = 36; cd.clip_end = 5000; cam = bpy.data.objects.new("tcam", cd); add(cam); sc.camera = cam
+    cd = bpy.data.cameras.new("tcam"); cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36; cd.clip_end = 5000; cam = bpy.data.objects.new("tcam", cd); add(cam); sc.camera = cam
     ci = int(os.environ.get("CZ_CAM", "0")); C = T["cams"][ci]
     r_ = sc.render; r_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
     r_.resolution_x, r_.resolution_y = SIZE; r_.image_settings.file_format = "PNG"; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
@@ -522,7 +623,7 @@ def town_test(key):
             if k == key: fn(t)
         for n, p in PEOPLE.items():
             B = p["body"]; ph = (p["idx"] * .9) % 6.28; k_ = math.sin(t * 7 + ph); pose_body(B, Vector((.30 + .06 * k_, -.76, 1.52)), None); B["head"].rotation_euler = (math.radians(-12), 0, 0)
-        cam.location = C["loc"]; cam.rotation_euler = (C["tgt"] - C["loc"]).to_track_quat("-Z", "Y").to_euler(); cd.lens = C["lens"]
+        cam.location = C["loc"]; cd.lens = C["lens"]; aim(cam, C)
         cd.dof.use_dof = True; cd.dof.focus_distance = ((C.get("focus") or C["tgt"]) - C["loc"]).length; cd.dof.aperture_fstop = 2.8
         bpy.context.view_layer.update(); r_.filepath = os.path.join(OUT, f"{key}_c{ci}_f{f:04d}.png"); bpy.ops.render.render(write_still=True); print("FRAME", f, flush=True)
 
