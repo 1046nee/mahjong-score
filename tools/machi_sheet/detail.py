@@ -198,7 +198,7 @@ def sheet(sec_index, title, out, keep=(None, 0, 1, 2), cat1=None):
                   f'<div class="side"><div class="lb">横から（縦＝枚数）</div>{side_view(hand, ws, km)}</div></div></div>')
     if open_: cards += "</div>"
     leg = "".join(f'<span class="ex" style="--c:{c}"><b>{t}</b></span>' for t, c in TYPES) + '　<span style="background:#FDE3D5;padding:0 4px">初心者＝まず覚える</span>'
-    body = f"""<div class="leg"><span class="sol"></span>手にある牌　<span class="dot"></span>待ちの牌（残りの枚数。色は待ち方）　{leg}　例は筒子と東</div>{cards}"""
+    body = f"""<div class="leg"><span class="sol"></span>手にある牌　<span class="dot"></span>待ちの牌（残りの枚数。色は待ち方）　{leg}　例は萬子と東</div>{cards}"""
     solbg = {"hatch": "repeating-linear-gradient(45deg,#1F2A28 0 1.5px,#fff 1.5px 3.4px)", "hatch2": "repeating-linear-gradient(45deg,#1F2A28 0 1.5px,#5E6B69 1.5px 3.4px)"}.get(HSTY, "#1F2A28")
     css = f".leg .sol {{ background: {solbg} !important; border: 1.2px solid #1F2A28; }}" + M3.PAT_CSS + """ .hd small.nm { color: #6B7A77; font-size: 10.5px; }
 .leg { font-size: 11px; font-weight: 800; color: #4C5B58; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; } .leg .sol { width: 18px; height: 11px; background: #1F2A28; border-radius: 2px; display: inline-block; }
@@ -217,7 +217,7 @@ def sheet(sec_index, title, out, keep=(None, 0, 1, 2), cat1=None):
 .ck { width: 18px; height: 18px; border-radius: 50%; background: #177083; color: #fff; font-style: normal; font-size: 11px; font-weight: 900; line-height: 18px; text-align: center; align-self: center; } .hd small { font-size: 10px; font-weight: 800; color: #177083; } .hd .cnt { font-size: 11px; font-weight: 800; color: #4C5B58; } .hd .cnt em { font-style: normal; font-size: 15px; font-weight: 900; color: #E25A1C; }
 .hd .tx { margin-left: auto; font-size: 11px; font-weight: 700; color: #4C5B58; }
 .bd { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 3px 10px 4px; align-items: center; } .lb { font-size: 9.5px; font-weight: 900; color: #8A9A97; margin-bottom: 2px; }
-.row { display: flex; align-items: flex-end; gap: 2px; } .gap { display: inline-block; width: 8px; } .dt { display: inline-flex; align-items: center; justify-content: center; border: 2px dashed; border-radius: 4px; background: #fff; }
+.row { display: flex; align-items: flex-end; gap: 0; } .gap { display: inline-block; width: 8px; } .dt { display: inline-flex; align-items: center; justify-content: center; border: 2px dashed; border-radius: 4px; background: #fff; }
 .dt img { opacity: .75; } .exs { margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px 14px; } .ex { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; color: var(--c); } .ex b { background: var(--c); color: #fff; font-size: 11px; padding: 1px 7px; border-radius: 3px; }
 .ex.two span { color: #1F2A28; } .ex.two em { font-style: normal; font-size: 10px; font-weight: 700; color: #6B7A77; } .leg .ex { font-size: 10px; } .leg .ex b { font-size: 10px; padding: 0 5px; }"""
     render(page(title, f"アガると{m}面子＋1雀頭 ／ 待ちの牌がどこに来るか", f"{len(rows)}形を<br><span>図で解説</span>", body, css + f".grp.dk {{ border-color: {K47}; }} .grp.dk .gh {{ background: {K47}; }} .sub2 {{ border-left-color: {K47}; }}"), out)

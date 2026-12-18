@@ -390,9 +390,13 @@ if "--tileimgs" in sys.argv:      # 説明のカード・札に出す牌の絵�
         o_ = bpy.data.objects.new(f"T{k_}", ld); sc.collection.objects.link(o_); o_.location = loc_; o_.rotation_euler = [math.radians(v) for v in rot_]
     cd_ = bpy.data.cameras.new("tc"); cd_.lens = 85; cam_ = bpy.data.objects.new("tc", cd_); sc.collection.objects.link(cam_); sc.camera = cam_
     cam_.location = (0, -.21, TL / 2 + .075); tg_ = Vector((0, 0, TL / 2 + .002)); cam_.rotation_euler = (tg_ - Vector(cam_.location)).to_track_quat("-Z", "Y").to_euler()      # 正面から（斜めにしない。2026-11-25 ユーザーの指定）。少しだけ上から＝上のふちの厚みと背の青がわずかに見える
+    if "--front" in sys.argv:      # 真正面から（平行投影・ふちも背も見えない）。表に並べると牌どうしがぴったりくっつく（2026-12-18 ユーザーの指定「牌はすべて正面からの絵で」。待ちの形の表）
+        cd_.type = "ORTHO"; cd_.ortho_scale = TL * 1.04; sc.render.resolution_x, sc.render.resolution_y = 300, round(300 * TL / TW)      # 少し引いて角の丸みを入れる（ふちが白い表の地に溶けないように）。余白は書き出したあと透明の所で切る
+        w_.node_tree.nodes["Background"].inputs[1].default_value = .3      # 白い表の上で表の面が白く飛ばないように
+        cam_.location = (0, -.3, TL / 2); cam_.rotation_euler = (math.radians(90), 0, 0)
     codes_ = [f"{s_}{n_}" for s_ in "mps" for n_ in range(1, 10)] + ["m5r", "p5r", "s5r"] + [f"z{n_}" for n_ in range(1, 8)]
     for c_ in codes_:
-        if not os.path.exists(os.path.join(TEX, c_ + ".png")): continue
+        if not TILES3D and not os.path.exists(os.path.join(TEX, c_ + ".png")): continue
         o_ = tile(c_, (0, -TT, 0), None, "stand")
         sc.render.filepath = os.path.join(out_, c_ + ".png"); bpy.ops.render.render(write_still=True)
         bpy.data.objects.remove(o_, do_unlink=True); print("TILE", c_, flush=True)

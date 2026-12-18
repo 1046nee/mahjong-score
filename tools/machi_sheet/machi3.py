@@ -62,13 +62,13 @@ def waits(hand, m, p):
         l = list(c); l[t] += 1
         if dec(tuple(l), m, p): out.append((CODES[t], 4 - c[t]))
     return out
-P = lambda s: [f"p{ch}" for ch in s]
+P = lambda s: [f"m{ch}" for ch in s]      # 例は萬子（2026-12-18 ユーザーの指定。前は筒子）
 EAST = ["z1", "z1"]
 SECS = [("1面子1雀頭を作る形", "4枚形", 1, [
   ("両面", "リャンメン", P("45") + EAST, "両側の2種を待つ。いちばんの基本"),
   ("嵌張", "カンチャン", P("46") + EAST, "1つ飛びの間の1種だけを待つ"),
   ("辺張", "ペンチャン", P("12") + EAST, "端の2枚。片側の1種だけを待つ"),
-  ("双碰", "シャンポン", ["p2", "p2", "z1", "z1"], "対子2つのどちらかが刻子になる"),
+  ("双碰", "シャンポン", ["m2", "m2", "z1", "z1"], "対子2つのどちらかが刻子になる"),
   ("単騎", "タンキ", P("234") + ["z1"], "1枚で、同じ牌を雀頭として待つ"),
   ("延べ単", "ノベタン", P("3456"), "4枚つながり。両端が雀頭になる"),
   ("亜両面", "アリャンメン", P("3345"), "対子＋両面。両面より2枚少ない"),
@@ -138,7 +138,7 @@ body = f"""
 <thead><tr><th>形</th><th>牌の例</th><th>待ち</th><th>枚数</th><th>説明</th></tr></thead><tbody>{body_rows}</tbody></table>
 <div class="tip"><i class="kh2">✓</i> がついた形＝まず覚える基本の8つの形。名前の決まっていない形は、部品を左から「＋」でつないで表した（<b>空</b>＝1つ飛んだ数字。例: 暗刻＋1枚＋空＋順子＝二二二三・五六七）。<br><b>見方</b>　どの形も、アガリ牌が来ると「1面子＋1雀頭」か「2面子＋1雀頭」がそろう。上の段は、面子の部分と雀頭の部分が別々（例では雀頭を東にした）。下の段は、同じ色の牌がつながっていて、どこが雀頭になるかがアガリ牌で変わる。<br>
 <b>亜両面</b>は両面と同じ待ちの種類でも、手の中に1枚使っているので、両面より2枚少ない。</div>
-<p class="note">例は筒子と東。枚数は、形の中の牌を除いた残り（場に見えている牌は数えない）。待ちと枚数は計算で出した</p>"""
+<p class="note">例は萬子と東。枚数は、形の中の牌を除いた残り（場に見えている牌は数えない）。待ちと枚数は計算で出した</p>"""
 css = PAT_CSS + """
 td.hand, td.wt { text-align: center; white-space: nowrap; } .gap { display: inline-block; width: 7px; } td.n { text-align: center; font-size: 18px; font-weight: 900; color: #E25A1C; } td.n i { font-style: normal; font-size: 10px; color: #1F2A28; }
 td.tx { font-size: 11.5px; white-space: nowrap; letter-spacing: -.01em; } tr.gh td { background: #177083; color: #fff; font-size: 15px; font-weight: 900; padding: 3px 10px; } tr.sh td { background: #E4F3EC; color: #177083; font-size: 11.5px; font-weight: 900; padding: 2px 12px; }

@@ -44,7 +44,7 @@ header h1 small {{ display: block; font-size: 12.5px; font-weight: 700; color: #
 .lead {{ margin: 14px 2px 8px; font-size: 14px; font-weight: 900; }} .lead em {{ font-style: normal; color: {ORANGE}; }}
 .q {{ display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid #1F2A28; padding: 12px 12px; margin-top: -2px; }}
 .q b {{ width: 44px; font-size: 24px; font-weight: 900; color: {TEAL}; }}
-.q .hand {{ display: flex; gap: 2px; }} .q .hand img {{ display: block; }}
+.q .hand {{ display: flex; gap: 0; }} .q .hand img {{ display: block; }}
 .q .ask {{ margin-left: auto; font-size: 15px; font-weight: 900; color: {ORANGE}; border: 2px dashed {ORANGE}; border-radius: 6px; padding: 6px 8px; white-space: nowrap; }}
 .note {{ margin-top: 14px; font-size: 14px; font-weight: 700; line-height: 1.6; }}
 footer {{ position: absolute; left: 22px; right: 22px; bottom: 14px; display: flex; justify-content: space-between; font-size: 11px; color: #6E7F7B; font-weight: 700; }}
@@ -103,7 +103,7 @@ header h1 small {{ display: block; font-size: 12.5px; font-weight: 700; color: #
 .q {{ display: flex; align-items: center; gap: 6px; background: #fff; border: 2px solid #1F2A28; padding: 7px 8px 7px; margin-top: -2px; }}
 .q > b {{ width: 32px; flex: none; font-size: 21px; font-weight: 900; color: {TEAL}; }}
 .lt {{ flex: none; width: 184px; }} .rt {{ flex: 1; min-width: 0; }} .sv svg {{ display: block; }}
-.hand, .wt {{ display: flex; gap: 1px; }} .hand img, .wt img {{ display: block; }}
+.hand {{ display: flex; gap: 0; }} .wt {{ display: flex; gap: 3px; }} .hand img, .wt img {{ display: block; }}
 .ansl {{ display: flex; align-items: center; gap: 6px; margin-top: 7px; }}
 .wl {{ font-size: 11px; font-weight: 900; color: #fff; background: {ORANGE}; border-radius: 4px; padding: 2px 6px; white-space: nowrap; }}
 .wt {{ background: #FDE3D5; border-radius: 4px; padding: 2px; }}

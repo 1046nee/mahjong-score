@@ -6,7 +6,7 @@ import hai_sheets as H
 from sheet_logo import LOGO_CSS, logo_html
 T = "file:///" + os.path.join(ROOT, "assets", "tiles").replace("\\", "/").lstrip("/")
 TEAL, BLUE, ORANGE, INK, RED = "#177083", "#4261AA", "#E25A1C", "#1F2A28", "#C92F42"
-T3 = "file:///" + os.path.join(ROOT, "assets", "tiles3d").replace("\\", "/").lstrip("/")
+T3 = "file:///" + os.path.join(HERE, "tiles3d_front").replace("\\", "/").lstrip("/")      # アプリのコレクションの3Dの牌（glb）を真正面から撮った絵（scene.py --tileimgs --front）。並べると牌どうしがぴったりくっつく（2026-12-18 ユーザーの指定）
 def tsrc(code):
     """牌の絵は3Dの牌（assets/tiles3d/*.webp。2026-12-18 ユーザーの指定「3D牌の方で作り直して」）。NO3D=1 で前のイラストの牌"""
     return f"{T}/{code}.svg" if os.environ.get("NO3D") else f"{T3}/{code}.webp"
@@ -20,7 +20,7 @@ th.rh {{ background: #E9EFEE; color: {INK}; border: 1px solid #8FA29D; font-size
 .note {{ font-size: 11px; font-weight: 700; margin-top: 6px; line-height: 1.55; color: #33403D; }} .note b {{ color: {ORANGE}; }}
 .tip {{ margin-top: 8px; border: 1.5px solid {ORANGE}; border-radius: 6px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; line-height: 1.55; background: #FFF5EF; }} .tip b {{ color: {ORANGE}; }}
 .k {{ color: {TEAL}; font-weight: 900; }} .o {{ color: {ORANGE}; font-weight: 900; }}
-img.t {{ vertical-align: middle; }}
+img.t {{ vertical-align: middle; margin: 0; }}
 body {{ background: #EEF6F3 !important; }} table {{ background: #fff; }} .card {{ background: #fff; }}      /* 紙の地は薄い緑（役の出やすさランキングと同じ）。表の中は白のまま */
 """
 def page(title, sub, legend, body, css=""):

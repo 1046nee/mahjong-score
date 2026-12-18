@@ -30,12 +30,12 @@ def row(r, rank=None, tag=False, big=False, small=False):
     tw = (30 if len(r["hand"]) <= 5 else 25) if big else (((27 if len(r["hand"]) <= 5 else 25) if not DESC else (22 if len(r["hand"]) <= 5 else 19)) if small else (24 if len(r["hand"]) <= 5 else 21))
     tg = ""
     return ((f'<tr><td class="rk">{rank}</td>' if rank else "<tr>") + namecell(r) +
-            f'<td class="hand">{M.row_tiles(r["hand"], tw)}</td><td class="wt">{M.row_tiles(r["w"], 22 if big else ((22 if not DESC else 16) if small else 19))}</td>'
+            f'<td class="hand">{M.row_tiles(r["hand"], tw)}</td><td class="wt">{M.row_tiles(r["w"], 28 if big else ((26 if not DESC else 19) if small else 24))}</td>'
             f'<td class="n"><b>{r["n"]}<i>枚</i></b>{bar(r["n"])}</td>' + (f'<td class="kd"><em class="tg t{r["m"]}">{r["m"] * 3 + 1}枚形</em></td>' if tag else "") + (f'<td class="tx">{r["txt"]}</td>' if DESC else "") + '</tr>')
 def hero(cards):
     return '<div class="hero">' + "".join(f'<div class="hc" style="background:{c}"><small>{a}</small><b>{b}</b><span>{d}</span></div>' for a, b, d, c in cards) + "</div>"
 CSS = M.PAT_CSS + """
-td.hand, td.wt { text-align: center; white-space: nowrap; } .gap { display: inline-block; width: 7px; }
+td.hand, td.wt { text-align: center; white-space: nowrap; } .gap { display: inline-block; width: 7px; } td.wt img.t { margin: 0 2px; }      /* 手の牌はぴったりくっつける・待ちの牌は別々の牌なので少しあける */
 td.n { text-align: center; } td.n b { font-size: 18px; font-weight: 900; color: #E25A1C; } td.n b i { font-style: normal; font-size: 10px; color: #1F2A28; }
 .bar2 { height: 6px; background: #E9EFEE; border-radius: 3px; margin: 2px 6px 0; overflow: hidden; } .bar2 i { display: block; height: 100%; background: #E25A1C; border-radius: 3px; }
 td.tx { font-size: 11.5px; white-space: nowrap; letter-spacing: -.01em; } tbody tr { height: 44px; }
@@ -134,7 +134,7 @@ def sheet_B1(out):
 <thead><tr><th>形</th><th>牌の例</th><th>待ち</th><th>枚数</th><th>説明</th></tr></thead><tbody>{body}</tbody></table>
 <div class="tip"><b>形をよくする</b>　嵌張・辺張は、となりの牌を引いて両面に変えると待ちが2倍（4枚→8枚）。リーチの前に形を整えるとアガりやすい。<br>
 <b>亜両面</b>は両面と同じ待ちの種類でも、手の中に1枚使っているので、両面より2枚少ない。</div>
-<p class="note">例は筒子と東。枚数は、形の中の牌を除いた残り（場に見えている牌は数えない）。応用の形は、もう1枚の「応用の形」で</p>"""
+<p class="note">例は萬子と東。枚数は、形の中の牌を除いた残り（場に見えている牌は数えない）。応用の形は、もう1枚の「応用の形」で</p>"""
     render(page(f"待ちの形　基本の{NLV[1]}形", "まずはこれだけ。待ちの枚数が多い順", f"まず覚える<br><span>{NLV[1]}形</span>", html, CSS.replace("tbody tr { height: 44px; }", "tbody tr { height: 54px; }")), out)
 def sheet_B2(out):
     global ROWH
@@ -146,7 +146,7 @@ def sheet_B2(out):
     html = f"""<table><colgroup><col style="width:30px"><col style="width:138px"><col style="width:164px"><col style="width:104px"><col style="width:62px"><col style="width:56px"><col></colgroup>
 <thead><tr><th></th><th>形</th><th>牌の例</th><th>待ち</th><th>枚数</th><th>形</th><th>説明</th></tr></thead><tbody>{body}</tbody></table>
 <div class="tip"><b>読み方</b>　名前は、部品を左から「＋」でつないだもの（<b>空</b>＝1つ飛んだ数字）。<em class="tg t1">4枚形</em>はアガると1面子＋1雀頭、<em class="tg t2">7枚形</em>はアガると2面子＋1雀頭になる形。</div>
-<p class="note">例は筒子と東。枚数は、形の中の牌を除いた残り（場に見えている牌は数えない）。待ちと枚数は計算で出した</p>"""
+<p class="note">例は萬子と東。枚数は、形の中の牌を除いた残り（場に見えている牌は数えない）。待ちと枚数は計算で出した</p>"""
     render(page(f"待ちの形　応用の{NLV[4]}形", "暗刻が入ると待ちが広がる。待ちの枚数が多い順", f"脱初心者の<br><span>{NLV[4]}形</span>", html, CSS + "td.tx { font-size: 11px; letter-spacing: -.03em; }"), out)
 k = sys.argv[2]
 {"A": sheet_A, "A7": lambda o: sheet_A(o, 2), "B1": sheet_B1, "B2": sheet_B2}[k](sys.argv[1])

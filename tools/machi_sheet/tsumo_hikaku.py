@@ -39,7 +39,7 @@ def html():
         trs += (f'<tr class="r{rk}"><td class="rk"><b>{rk}<small>位</small></b></td><td class="dr">{tile(S + x, 20)}</td>'
                 f'<td class="hd"><div class="tl">{"".join(tile(c, 18) for c in hand)}</div></td>'
                 f'<td class="sv">{D.side_view(hand, ws, km, scale=0.58, honor=False)}</td>'
-                f'<td class="wt"><div class="tl">{"".join(tile(c, 16) for c, _ in ws)}</div></td>'
+                f'<td class="wt"><div class="tl">{"".join(tile(c, 18) for c, _ in ws)}</div></td>'
                 f'<td class="nn"><b>{n}</b>枚<span class="bar"><i style="width:{n / NMAX * 100:.0f}%"></i></span></td></tr>')
     leg = ('<span class="lg hd"><i></i>手にある牌</span>'
            + "".join(f'<span class="lg" style="--c:{c}"><i></i>{t}</span>' for t, c in D.TYPES))
@@ -53,7 +53,7 @@ header h1 {{ font-size: 24px; font-weight: 900; line-height: 1.15; }} header h1 
 header h1 small {{ display: block; font-size: 11.5px; font-weight: 700; color: #DDF0EC; margin-top: 3px; }}
 {LOGO_CSS} .logo-pill img {{ height: 28px; }}
 .base {{ display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; font-size: 12px; font-weight: 900; }}
-.base .tl {{ display: flex; gap: 1px; }} .base img {{ display: block; }} .base em {{ font-style: normal; color: #5E6B69; font-size: 11.5px; }}
+.base .tl {{ display: flex; gap: 0; }} .base img {{ display: block; }} .base em {{ font-style: normal; color: #5E6B69; font-size: 11.5px; }}
 .base .lab {{ color: #fff; background: #5E6B69; border-radius: 4px; padding: 1px 7px; font-size: 11px; }}
 .legend {{ display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin: 0 2px 5px; font-size: 8.5px; font-weight: 800; }}
 .lg {{ display: inline-flex; align-items: center; gap: 4px; color: var(--c); }} .lg i {{ width: 11px; height: 6px; border-radius: 2px; background: var(--c); opacity: .5; }}
@@ -61,9 +61,9 @@ header h1 small {{ display: block; font-size: 11.5px; font-weight: 700; color: #
 table {{ width: 100%; border-collapse: collapse; background: #fff; }}
 th {{ background: #1C4E5A; color: #fff; font-size: 11px; font-weight: 900; padding: 4px 0; border-left: 1px solid rgba(255,255,255,.3); }}
 td {{ border: 1px solid #B4C4C0; padding: 11px 4px; vertical-align: middle; text-align: center; }}
-.tl {{ display: flex; gap: 1px; justify-content: center; }} .tl img {{ display: block; }}
+.tl {{ display: flex; gap: 0; justify-content: center; }} td.wt .tl {{ gap: 2px; }} .tl img {{ display: block; }}
 td.dr img {{ display: block; margin: 0 auto; }}
-td.rk b {{ font-size: 19px; font-weight: 900; color: #6B7A77; }} td.rk small {{ font-size: 10px; }}
+td.rk {{ white-space: nowrap; }} td.rk b {{ font-size: 19px; font-weight: 900; color: #6B7A77; }} td.rk small {{ font-size: 10px; }}
 tr.r1 td {{ background: #FFF3EC; }} tr.r1 td.rk b {{ color: {ORANGE}; }} tr.r2 td.rk b {{ color: {TEAL}; }} tr.r3 td.rk b {{ color: #4261AA; }}
 td.sv svg {{ display: block; margin: 0 auto; }}
 td.nn {{ text-align: left; padding: 3px 6px; font-size: 10.5px; font-weight: 900; white-space: nowrap; }} td.nn b {{ font-size: 19px; color: {ORANGE}; }}
@@ -91,7 +91,7 @@ def main():
         pg.goto("file:///" + out.replace("\\", "/").lstrip("/") + ".html"); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(1200)
         gap = pg.evaluate("document.querySelector('footer').getBoundingClientRect().top - document.querySelector('.note').getBoundingClientRect().bottom")
         wide = pg.evaluate("document.querySelector('table').getBoundingClientRect().right > document.body.clientWidth - 19")
-        print("余白", round(gap)); assert gap > 0 and not wide, "はみ出す"
+        print("余白", round(gap), wide); assert gap > 0 and not wide, "はみ出す"
         pg.screenshot(path=out + ".png"); pg.close(); os.remove(out + ".html")
         b.close()
 
