@@ -6,7 +6,11 @@ import hai_sheets as H
 from sheet_logo import LOGO_CSS, logo_html
 T = "file:///" + os.path.join(ROOT, "assets", "tiles").replace("\\", "/").lstrip("/")
 TEAL, BLUE, ORANGE, INK, RED = "#177083", "#4261AA", "#E25A1C", "#1F2A28", "#C92F42"
-def tl(code, w=26, cls=""): return f'<img class="t {cls}" src="{T}/{code}.svg" style="width:{w}px">'
+T3 = "file:///" + os.path.join(ROOT, "assets", "tiles3d").replace("\\", "/").lstrip("/")
+def tsrc(code):
+    """牌の絵は3Dの牌（assets/tiles3d/*.webp。2026-12-18 ユーザーの指定「3D牌の方で作り直して」）。NO3D=1 で前のイラストの牌"""
+    return f"{T}/{code}.svg" if os.environ.get("NO3D") else f"{T3}/{code}.webp"
+def tl(code, w=26, cls=""): return f'<img class="t {cls}" src="{tsrc(code)}" style="width:{w}px">'
 BASE_CSS = f"""
 .bar {{ display: flex; align-items: baseline; gap: 10px; color: #fff; background: {TEAL}; border-radius: 6px 6px 0 0; padding: 4px 12px; font-size: 17px; font-weight: 900; margin-top: 10px; }}
 .bar small {{ font-size: 11.5px; font-weight: 700; color: #DDF0EC; }}
@@ -23,7 +27,7 @@ def page(title, sub, legend, body, css=""):
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">{H.FONT}<style>{H.CSS}{LOGO_CSS}{H.FIT_CSS}{BASE_CSS}{css}</style></head><body>
 <header><h1>{title}<small>{sub}</small></h1><div class="legend">{legend}</div>{logo_html()}</header>
 {body}
-<footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>牌のイラストは まじゃすこ オリジナル</span></footer></body></html>"""
+<footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>牌の絵は まじゃすこ オリジナル（3D）</span></footer></body></html>"""
 def render(html, out):
     io.open(out + ".html", "w", encoding="utf-8").write(html)
     from playwright.sync_api import sync_playwright

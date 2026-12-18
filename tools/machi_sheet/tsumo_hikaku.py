@@ -9,7 +9,7 @@
 """
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from base import ROOT, T, TEAL, ORANGE, INK
+from base import ROOT, T, tsrc, TEAL, ORANGE, INK
 from sheet_logo import LOGO_CSS, logo_html
 import machi3 as M
 import detail as D
@@ -17,7 +17,7 @@ import detail as D
 S = "s"; BASE = "333456"; DRAWS = "12345678"
 DIR = os.path.join(ROOT, "まじゃすこ素材", "x", "machi")
 def hand_of(s): return [S + c for c in s]
-def tile(code, w): return f'<img src="{T}/{code}.svg" style="width:{w}px">'
+def tile(code, w): return f'<img src="{tsrc(code)}" style="width:{w}px">'
 
 
 def shape(s):
@@ -84,7 +84,7 @@ footer b {{ color: {TEAL}; }}
 def main():
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
-        b = pw.chromium.launch()
+        b = pw.chromium.launch(**({"executable_path": "/opt/pw-browsers/chromium"} if os.path.exists("/opt/pw-browsers/chromium") else {}))
         out = os.path.join(DIR, "reply-333456-2")
         io.open(out + ".html", "w", encoding="utf-8").write(html())
         pg = b.new_page(viewport={"width": 540, "height": 675}, device_scale_factor=2)

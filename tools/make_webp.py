@@ -19,6 +19,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = re.compile(r'<img src="/assets/((?:hai|score|rules)/[a-z0-9-]+?)(?:\.png|-web\.webp)"(?: srcset="[^"]*")?')
 
 
+# 3Dの牌（assets/tiles3d）をたくさん並べた表。ロスレスのままだと blog-machi-katachi が上限を超えた（2026-12-18）
+Q256 = {"hai/machi-katachi-ichiran", "hai/machi-katachi-4mai", "hai/machi-katachi-7mai-1", "hai/machi-katachi-7mai-2"}
+
+
 def webp_paths(base):
     return (os.path.join(ROOT, "assets", base + "-web.webp"),)
 
@@ -29,6 +33,8 @@ def build(base):
     if not os.path.exists(src): src = os.path.join(ROOT, "assets", base + ".png")
     im = Image.open(src).convert("RGB")
     if im.width > 1588: im = im.resize((1588, round(im.height * 1588 / im.width)), Image.LANCZOS)
+    if base in Q256:      # 3Dの牌の陰影で色が増えた表は、256色にしぼってからロスレスにする（見た目はほぼ同じで、軽さは元のイラストの牌の時と同じくらい）
+        im = im.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
     im.save(webp_paths(base)[0], "WEBP", lossless=True, quality=100, method=6)
     return src
 

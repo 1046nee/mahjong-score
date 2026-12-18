@@ -7,7 +7,7 @@
 """
 import io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from base import ROOT, T, TEAL, ORANGE, INK
+from base import ROOT, T, tsrc, TEAL, ORANGE, INK
 from sheet_logo import LOGO_CSS, logo_html
 import machi3 as M
 
@@ -25,7 +25,7 @@ for suit, _, qs in SETS.values():
 DIR = os.path.join(ROOT, "まじゃすこ素材", "x", "machi")
 
 
-def tile(code, w): return f'<img src="{T}/{code}.svg" style="width:{w}px">'
+def tile(code, w): return f'<img src="{tsrc(code)}" style="width:{w}px">'
 
 
 def html(suit, sname, QS):
@@ -125,7 +125,7 @@ footer b {{ color: {TEAL}; }}
 def main():
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
-      b = pw.chromium.launch()
+      b = pw.chromium.launch(**({"executable_path": "/opt/pw-browsers/chromium"} if os.path.exists("/opt/pw-browsers/chromium") else {}))
       for key, (suit, sname, qs) in SETS.items():
         OUT = os.path.join(DIR, f"quiz-7mai-{key}" + ("-ans" if ANS else ""))
         io.open(OUT + ".html", "w", encoding="utf-8").write((html_ans if ANS else html)(suit, sname, qs))
