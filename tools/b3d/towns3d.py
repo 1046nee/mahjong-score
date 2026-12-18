@@ -260,13 +260,13 @@ def flags(name, a, b, n, cols, h=.9):
 def light(name, p, energy, col="#FFD9A0", r=.3, kind="POINT"):
     """本当に照らす光（光る材質だけでは人の顔が暗かった）"""
     L = bpy.data.lights.new(name, kind); L.energy = energy; L.color = hexc(col)[:3]; L.shadow_soft_size = r
-    o = bpy.data.objects.new(name, L); add(o); o.location = p; return o
+    o = bpy.data.objects.new(name, L); add(o); o.location = p; o.visible_camera = False; return o      # 光の玉そのものは映さない
 def set_light(kind):
     """kind: day / dusk / night。地図の空とは別に、町のときだけ使う"""
     w = bpy.context.scene.world; nt = w.node_tree; bg = nt.nodes["Background"]
     cr = [n for n in nt.nodes if n.type == "VALTORGB"][0]; els = cr.color_ramp.elements
     sky = {"day": ("#F2F6F8", "#9CC9EA", "#3E7FC1", 1.0, 3.2, (50, 0, 35)), "dusk": ("#FFD6A6", "#E59A7A", "#3A3F6E", .8, 2.4, (8, 0, -60)),
-           "night": ("#2A3560", "#141C3C", "#070A18", .9, .25, (35, 0, 150))}[kind]
+           "night": ("#4A3E5E", "#1A2246", "#060914", .9, .2, (35, 0, 150))}[kind]      # 地平線は街の明かりでうっすら明るい
     for e, c in zip(els, sky[:3]): e.color = hexc(c)
     bg.inputs[1].default_value = sky[3]
     sun = bpy.data.objects["sun"]; sun.data.energy = sky[4]; sun.rotation_euler = tuple(math.radians(a) for a in sky[5])
@@ -352,102 +352,124 @@ def post(bloom=.6, threshold=1.0, disp=.006, warm=0.0):
 # 町
 # ================================================================
 def town_sumida(O):
-    """墨田区（勝又健志）: 夜。隅田川の土手から、川の向こうに東京スカイツリー（「粋」の青い光）。川に屋形船（提灯）、空に隅田川の花火。
-    手前は下町の路地（電柱と電線・自販機・提灯・木の電柱の住所札）、両国の相撲ののぼり。"""
+    """墨田区（勝又健志）: 夏の花火の夜。隅田川テラス（濡れた石畳・LEDの手すり・提灯）から、川の向こうに東京スカイツリー（「粋」の青い光）と花火。
+    川に屋形船、手すりに見物の人（スマホの光）、花火の煙は霧（体積）で、花火の光が煙と川面を照らす。"""
     kit()
-    ground("sm_g", O + Vector((0, -6, 0)), 60, 40, pbr("sm_asph", "granite_tile_02", .35, .55, wet=1.3, tint="#A8A8AC") if ph_ok() else M_ASPH)      # 道（川の手前 y<14 まで）。雨上がりの水たまりに光が映る
-    # 川（手前から奥へ: 道・土手の手すり・護岸・川・向こう岸）
-    RY = 14.0
-    bbox("sm_river", (400, 60, .2), O + Vector((0, RY + 30, -2.2)), water("sm_w", "#0E1B2E", .04, 1.2, .5), r=0)
-    stone_wall("sm_wall", O + Vector((-30, RY, -2.4)), O + Vector((30, RY, -2.4)), 2.4, pbr("sm_conc", "concrete_wall_008", .5, 1.0, tint="#9A968E") if ph_ok() else pmat("t_conc2", "#6E6C66", .85, .25, 10, .3), .8)
-    fence("sm_fence", O + Vector((-30, RY - .3, 0)), O + Vector((30, RY - .3, 0)), 1.1, M_METALK, 1.5)
-    bbox("sm_far", (400, 30, 3), O + Vector((0, RY + 75, -1)), M_CONC, r=0)
-    for j in range(40):      # 向こう岸のビル（窓が光る）
-        x = -120 + j * 6 + TR.uniform(-2, 2); h = TR.uniform(8, 40)
-        building(f"sm_fb{j}", O + Vector((x * 1.6, RY + 150 + TR.uniform(0, 60), .5)), TR.uniform(8, 16), TR.uniform(8, 14), h * .7, TR.choice(("#8E949A", "#A8A49A", "#6F7780")), lit=.35)
-    # 東京スカイツリー（634m。川の向こう約900m）: 鉄骨の格子（下は三角・上は丸）・展望台2つ・アンテナ
-    T = O + Vector((60, 520, 0)); H = 634.0; ST = glow("sk_blue", "#6FB6FF", 3.5); WHT = pmat("sk_w", "#DDE6EE", .4, .05, metal=.3)
-    def rad(z): return 34 * (1 - z / H) ** .9 + 6
-    for k in range(3):      # 3本の主柱
-        a = math.radians(90 + 120 * k); pts = [T + Vector((math.cos(a) * rad(z), math.sin(a) * rad(z), z)) for z in (0, 120, 250, 350, 445)]
-        for i in range(len(pts) - 1): flimb(f"sk_leg{k}{i}", pts[i], pts[i + 1], 3.0, WHT)
-    for i, z in enumerate(range(0, 446, 18)):      # 輪と斜めの筋かい
-        r_ = rad(z); n = 18
-        for q in range(n):
-            a0 = 2 * math.pi * q / n; a1 = 2 * math.pi * (q + 1) / n; a2 = 2 * math.pi * (q + .5) / n
-            p0 = T + Vector((math.cos(a0) * r_, math.sin(a0) * r_, z)); p1 = T + Vector((math.cos(a1) * r_, math.sin(a1) * r_, z))
-            flimb(f"sk_r{i}_{q}", p0, p1, .9, ST if i % 3 == 0 else WHT)
-            if z + 18 <= 445:
-                r2 = rad(z + 18); p2 = T + Vector((math.cos(a2) * r2, math.sin(a2) * r2, z + 18)); flimb(f"sk_x{i}_{q}", p0, p2, .55, WHT)
-    cyl("sk_core", 9, 445, T, pmat("sk_core", "#BFC8D0", .5, .05))
-    for z, r_, hh in ((340, 22, 14), (445, 16, 10)):      # 展望台（光るガラスの帯）
-        cyl(f"sk_deck{z}", r_, hh, T + Vector((0, 0, z)), facade(f"sk_deckm{z}", "#C9D2DA", "#3B4E66", "#CFE6FF", .9, (1.2, 2.4), emit=2.5))
-        cyl(f"sk_deckr{z}", r_ + 1.5, 1.2, T + Vector((0, 0, z + hh)), WHT)
-    cyl("sk_ant", 3.5, 180, T + Vector((0, 0, 455)), WHT); fsphere("sk_tip", 2.5, T + Vector((0, 0, H)), glow("sk_red", "#FF4040", 8))
-    for z in range(470, 630, 30): cyl(f"sk_al{z}", 4.5, 1.2, T + Vector((0, 0, z)), ST)
-    # 屋形船（川を進む）: 黒い船体・白い屋根・ずらりと提灯
-    def yakata(nm, p):
-        r = bpy.data.objects.new(nm, None); add(r); r.location = p
-        bbox(nm + "h", (16, 4.0, 1.2), Vector((0, 0, .3)), pmat("yk_hull", "#1C1E22", .4, .1), parent=r, r=.15)
-        bbox(nm + "c", (13, 3.4, 2.0), Vector((-.5, 0, 1.9)), facade("yk_cab", "#3A2A22", "#2A2018", "#FFD08A", .9, (1.0, 1.4), emit=4), parent=r, r=.03)
-        bbox(nm + "r", (14, 4.0, .3), Vector((-.5, 0, 3.0)), pmat("yk_roof", "#E8E2D2", .6), parent=r, r=.1)
-        for q in range(11):
-            ch = fsphere(f"{nm}ch{q}", .22, Vector((-6.5 + q * 1.2, -2.05, 2.7)), glow("chR", "#FF5A3C", 5), (1, 1, 1.3), r)
-        return r
-    YK = yakata("sm_yk", O + Vector((-10, RY + 22, -1.8)))
-    ANIMS.append(("sumida", lambda t, r=YK, x0=O.x - 10: setattr(r.location, "x", x0 + 1.8 * t)))
-    # 花火（大きな菊の玉が2つ。開いて広がり、消えていく）
-    FW = []
-    for j, (c, col, t0) in enumerate((((-60, 700, 260), "#FFC26A", .3), ((90, 650, 300), "#FF7AB8", 1.6), ((10, 800, 330), "#9FE0FF", 2.6),
-                                     ((-140, 760, 560), "#FFE08A", .9), ((40, 720, 640), "#FF8A5C", 2.0), ((150, 820, 520), "#B8FF9A", 1.2))):      # 空の上のほうにも（何もない空にしない）
-        root = bpy.data.objects.new(f"sm_fw{j}", None); add(root); root.location = O + Vector(c)
-        m = pmat(f"fw{col}", col, .5, 0, emit=0.0001, ecol=col)
-        for q in range(70):
-            a = TR.uniform(0, 6.28); b = math.acos(TR.uniform(-1, 1)); v = Vector((math.sin(b) * math.cos(a), math.sin(b) * math.sin(a), math.cos(b)))
-            flimb(f"sm_fw{j}_{q}", v * .55, v, .012, m, root); fsphere(f"sm_fws{j}_{q}", .03, v, m, parent=root)
-        FW.append((root, m, t0))
-    def fw_anim(t):
-        for root, m, t0 in FW:
-            u = ((t - t0) % 3.4) / 3.4; s = 90 * (1 - (1 - u) ** 3)
-            root.scale = (s, s, s); root.location.z = root.location.z - 0 if u > 0 else root.location.z
-            m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 60 * max(0, 1 - u) ** 1.6 if u > .02 else 0
-    ANIMS.append(("sumida", fw_anim))
-    # 手前の下町の路地（カメラのうしろ〜横）: 家・電柱・電線・自販機・提灯・木
-    tops = []
-    for i, x in enumerate((-22, -10, 2, 14, 26)):
-        tops.append(pole(f"sm_pole{i}", O + Vector((x, -1.5, 0))))      # 電柱はカメラのうしろの通り（川の前をふさがない）
-    for i in range(len(tops) - 1): wires(f"sm_wr{i}", tops[i], tops[i + 1])
-    for i, x in enumerate((-26, -17, -8, 8, 17, 26)):
-        house(f"sm_h{i}", O + Vector((x, -6, 0)), TR.uniform(6.5, 8), 7, TR.uniform(5.4, 6.4), math.pi, TR.choice(("#E6E0D4", "#D9D2C2", "#C7CCC9", "#E9DCC6")), lit=.7)
-    vending("sm_vm", O + Vector((7.5, 8.8, 0)), math.radians(90)); vending("sm_vm2", O + Vector((7.5, 9.9, 0)), math.radians(90), "#C8362E")
-    for i in range(12): chochin(f"sm_cl{i}", O + Vector((-22 + i * 2.6, 13.0, 2.6 + .25 * math.sin(i))), "#FF6A3C", 5, .55)      # 手すりにそって提灯（人のうしろ）
-    curve_line("sm_clw", [O + Vector((-22 + i * 2.6, 13.0, 2.85 + .25 * math.sin(i))) for i in range(12)], .01, M_WIRE)
-    flags("sm_nobo", O + Vector((-20, 12.6, 0)), O + Vector((-6, 12.6, 0)), 6, ("#C8362E", "#F2EADA", "#1F3E6E", "#E8B923"))      # 両国の相撲ののぼり
-    for i, x in enumerate((-28, 20, 30)): tree(f"sm_tr{i}", O + Vector((x, 11.5, 0)), 6, 3)
-    for i in range(6): person_mob(f"sm_mob{i}", O + Vector((TR.uniform(-25, 25), TR.uniform(10.5, 12.8), 0)), TR.uniform(0, 6.28))
-    streetlamp("sm_lamp", O + Vector((-4, 12.8, 0)))
-    light("sm_L1", O + Vector((-3, 12.6, 5.4)), 900, "#FFD9A0", .4); light("sm_L2", O + Vector((6.8, 9.3, 1.4)), 160, "#DDEBFF", .5)      # 街灯・自販機の明かり
-    light("sm_rim", O + Vector((-1.5, 13.5, 2.6)), 300, "#7FB2FF", .6)      # うしろから輪郭を縁どる青い光（川の光の照り返し）
-    light("sm_key", O + Vector((2.5, 8.0, 1.8)), 120, "#FFE2C0", 1.2)      # 顔を照らす弱い光（カメラの横から。自販機の明かりのつもり）
-    # 花火の煙は球で作ると灰色の円盤に見えた（2026-12-18）。作るなら霧（体積）で
-    if ph_ok(): world_hdri("night_bridge", .12, 0.0, bg_kind=True); post(.9, .9, .007)
-    # 手前の小物（ピントの外で奥行きを出す）: ベンチ・植えこみ・自転車
-    bn = O + Vector((-3.2, 8.4, 0)); bbox("sm_bench", (2.0, .5, .08), bn + Vector((0, 0, .45)), M_WOODK, r=.2)
-    for k in range(4): bbox(f"sm_benchs{k}", (2.0, .06, .1), bn + Vector((0, .2, .55 + k * .12)), M_WOODK, r=.2)
-    for sx in (-.85, .85): bbox(f"sm_benchl{sx}", (.08, .5, .45), bn + Vector((sx, 0, .22)), M_METALK, r=.2)
-    for i, x in enumerate((-6.5, 6.0)):
-        pb = O + Vector((x, 12.0, 0)); bbox(f"sm_plb{i}", (2.4, 1.0, .6), pb + Vector((0, 0, .3)), pbr("sm_conc", "concrete_wall_008", .5) if ph_ok() else M_CONC, r=.05)
-        for q in range(6): fsphere(f"sm_plt{i}{q}", .45, pb + Vector((-.9 + q * .36, TR.uniform(-.2, .2), .75)), M_LEAF, (1, 1, .8))
-    bk = bpy.data.objects.new("sm_bike", None); add(bk); bk.location = O + Vector((4.2, 7.6, 0)); bk.rotation_euler = (0, 0, math.radians(70))
+    WET = pbr("sm_floor", "granite_tile_02", .35, .28, wet=1.6, tint="#6E6E76") if ph_ok() else M_ASPH
+    CONC = pbr("sm_conc", "concrete_wall_008", .5, 1.0, tint="#8E8A84") if ph_ok() else pmat("t_conc2", "#6E6C66", .85, .25, 10, .3)
+    RY = 13.6      # 手すりの線（ここから先が川）
+    bbox("sm_floor", (90, RY + 6, .3), O + Vector((0, (RY - 6) / 2, -.15)), WET, r=.001)
+    JM = pmat("joint", "#141416", .95)
+    for i in range(32):      # 石畳の目地（60cm 角の格子の細い溝。のっぺりした床にしない）
+        bbox(f"sm_joint{i}", (40, .01, .004), O + Vector((0, -5.5 + i * .6, -.0012)), JM, r=.1)
+    for i in range(66): bbox(f"sm_jointx{i}", (.01, 20, .004), O + Vector((-19.8 + i * .6, 4, -.0012)), JM, r=.1)
+    # 護岸と川
+    bbox("sm_bank", (90, 1.2, 3.0), O + Vector((0, RY + .6, -1.5)), CONC, r=.01)
+    bbox("sm_river", (900, 160, .2), O + Vector((0, RY + 80, -2.4)), water("sm_w", "#0A1422", .03, .9, .55), r=0)
+    # 手すり: 太い柱・上の手すり（下にLEDの光の線）・細い縦の棒
+    RL = pmat("sm_rail", "#3A3E44", .35, .05, metal=.6)
+    for i in range(41):
+        x = -40 + i * 2.0; bbox(f"sm_rp{i}", (.09, .09, 1.1), O + Vector((x, RY, .55)), RL, r=.2)
+    bbox("sm_rtop", (80, .16, .07), O + Vector((0, RY, 1.12)), RL, r=.3)
+    bbox("sm_rled", (80, .04, .02), O + Vector((0, RY - .05, 1.07)), glow("led", "#FFE9C8", 6), r=.3)
+    for i in range(240):
+        x = -20 + i * .167; cyl(f"sm_rb{i}", .012, 1.0, O + Vector((x, RY, .05)), RL)
+    # 手すりの提灯（ひもでつなぐ）と、見物の人（ゆかた・スマホの光）
+    for i in range(16): chochin(f"sm_cl{i}", O + Vector((-24 + i * 3.0, RY - .25, 2.5 + .18 * math.sin(i * 1.3))), "#FF6A3C", 5, .5)
+    curve_line("sm_clw", [O + Vector((-24 + i * 3.0, RY - .25, 2.75 + .18 * math.sin(i * 1.3))) for i in range(16)], .008, M_WIRE)
+    for i, x in enumerate((-15, -12.6, -9.8, -6.5, 4.8, 6.1, 9.4, 12.2, 15.5)):
+        col = TR.choice(("#2E4A7A", "#E8E0D0", "#B8486A", "#3E6A5A", "#E8B0C0", "#1E2A3A"))
+        mb = person_mob(f"sm_mob{i}", O + Vector((x + TR.uniform(-.4, .4), RY - .55, 0)), math.radians(180 + TR.uniform(-20, 20)), col, TR.uniform(.85, 1.0))
+        if i % 3 == 0: bbox(f"sm_phone{i}", (.08, .01, .15), Vector((.12, .25, 1.45)), glow("phone", "#DDEBFF", 4), parent=mb, r=.2)      # 花火をスマホで撮る
+    # 街灯（テラスの細い街灯・あんどんの形）と木
+    for i, x in enumerate((-9.0, 8.5, 26)):
+        p = O + Vector((x, RY - 1.6, 0)); cyl(f"sm_lp{i}", .06, 3.6, p, RL); bbox(f"sm_lh{i}", (.34, .34, .55), p + Vector((0, 0, 3.85)), glow("andon", "#FFD9A6", 4), r=.15)
+        bbox(f"sm_lc{i}", (.42, .42, .06), p + Vector((0, 0, 4.15)), RL, r=.2); light(f"sm_lpL{i}", p + Vector((0, 0, 3.7)), 140, "#FFD3A0", .25)
+    for i, x in enumerate((-22, 21)): tree(f"sm_tr{i}", O + Vector((x, RY - 3.0, 0)), 7, 3.4, n=12)
+    # 手前の小物（ピントの外）: ベンチ・自転車・植えこみ
+    bn = O + Vector((3.7, 10.2, 0)); bbox("sm_bench", (1.8, .5, .07), bn + Vector((0, 0, .45)), M_WOODK, (0, 0, math.radians(-12)), r=.2)
+    for sx in (-.75, .75): bbox(f"sm_benchl{sx}", (.08, .5, .45), bn + Vector((sx * math.cos(-.2), sx * math.sin(-.2), .22)), RL, (0, 0, math.radians(-12)), r=.2)
+    bk = bpy.data.objects.new("sm_bike", None); add(bk); bk.location = O + Vector((-2.6, 9.6, 0)); bk.rotation_euler = (0, 0, math.radians(100))
     for sx in (-.55, .55):
         bpy.ops.mesh.primitive_torus_add(major_radius=.33, minor_radius=.025, location=(0, 0, 0)); tr_ = bpy.context.object; tr_.name = f"sm_bw{sx}"; tr_.data.materials.append(M_BLACKW); tr_.parent = bk; tr_.location = (sx, 0, .35); tr_.rotation_euler = (math.radians(90), 0, 0)
     for a_, b_ in (((-.55, 0, .35), (0, 0, .75)), ((.55, 0, .35), (.35, 0, .9)), ((0, 0, .75), (.35, 0, .85)), ((-.55, 0, .35), (0, 0, .35)), ((0, 0, .35), (0, 0, .75))):
         flimb("sm_bf", Vector(a_), Vector(b_), .02, pmat("bikeframe", "#B8352B", .3, .05, metal=.5), bk)
     bbox("sm_bsaddle", (.22, .1, .05), Vector((0, 0, .8)), M_BLACKW, parent=bk, r=.3); flimb("sm_bbar", Vector((.3, -.22, .95)), Vector((.3, .22, .95)), .015, M_METALK, bk)
-    light("sm_L3", O + Vector((2, 5, 3)), 250, "#AFC4FF", 2.0)      # 月明かりの弱い照り返し（顔が見えるように）
-    fog("sm_fog", O + Vector((0, 400, 80)), (1400, 900, 200), .0009, "#30405E")
+    bbox("sm_bask", (.3, .25, .2), Vector((.42, 0, .95)), RL, parent=bk, r=.1)
+    # 向こう岸: 遊歩道の灯りの列・ビル（窓が光る・屋上の赤い灯）・高速道路の灯り
+    for i in range(60): fsphere(f"sm_fl{i}", .35, O + Vector((-220 + i * 8, RY + 155, 1.5)), glow("farlamp", "#FFD9A0", 8))
+    for i in range(80): fsphere(f"sm_hw{i}", .25, O + Vector((-300 + i * 7.5, RY + 175, 9 + .4 * math.sin(i * .2))), glow("hwlamp", "#FFC070", 10))
+    for j in range(70):
+        x = -300 + j * 9 + TR.uniform(-3, 3); h = TR.uniform(8, 30) * (1.3 if abs(x - 60) > 140 else 1)      # 向こう岸は中くらいの高さ（塔と花火を隠さない）
+        b = building(f"sm_fb{j}", O + Vector((x, RY + 230 + TR.uniform(0, 160), 0)), TR.uniform(9, 18), TR.uniform(9, 16), h, TR.choice(("#8E949A", "#A8A49A", "#6F7780", "#9A8E84")), lit=TR.uniform(.15, .35))
+        if h > 35: fsphere(f"sm_avl{j}", .8, O + Vector((x, RY + 190, h + 1)), glow("avred", "#FF2A2A", 12))
+    # 東京スカイツリー（634m・約520m先）: 24角の格子・X の筋かい・「粋」の青い光・2つの展望台・ゲイン塔
+    T = O + Vector((60, 520, 0)); H = 634.0
+    LAT = pmat("sk_lat", "#CFE0F0", .35, .03, metal=.4, emit=.7, ecol="#7FB8FF"); BLU = glow("sk_blue", "#6FB6FF", 5); WHT = glow("sk_white", "#F2F8FF", 7)
+    def rad(z): return 34 * (1 - z / 470) ** .8 + 7 if z < 450 else 7.5
+    N = 24; zs = list(range(0, 451, 12))
+    for i, z in enumerate(zs):
+        r_ = rad(z)
+        for q in range(N):
+            a0 = 2 * math.pi * q / N; a1 = 2 * math.pi * (q + 1) / N
+            p0 = T + Vector((math.cos(a0) * r_, math.sin(a0) * r_, z)); p1 = T + Vector((math.cos(a1) * r_, math.sin(a1) * r_, z))
+            flimb(f"sk_r{i}_{q}", p0, p1, .45, BLU if i % 6 == 0 else LAT)
+            if i + 1 < len(zs):
+                r2 = rad(zs[i + 1]); z2 = zs[i + 1]
+                p2 = T + Vector((math.cos(a1) * r2, math.sin(a1) * r2, z2)); p3 = T + Vector((math.cos(a0) * r2, math.sin(a0) * r2, z2))
+                flimb(f"sk_x{i}_{q}", p0, p2, .32, LAT); flimb(f"sk_y{i}_{q}", p1, p3, .32, LAT)
+                if q % 8 == 0: flimb(f"sk_v{i}_{q}", p0, p3, .9, WHT)      # 縦の光の線
+    cyl("sk_core", 8, 455, T, pmat("sk_core", "#9AA8B4", .5, .05))
+    for z, r_, hh, nm in ((340, 24, 16, "d1"), (445, 17, 10, "d2")):      # 展望台: 光るガラスの帯・上下の白い縁
+        cyl(f"sk_{nm}", r_, hh, T + Vector((0, 0, z)), facade(f"sk_{nm}m", "#C9D2DA", "#2B3E56", "#FFE7C0", .85, (1.0, 2.6), emit=3.0))
+        cyl(f"sk_{nm}t", r_ + 1.2, 1.4, T + Vector((0, 0, z + hh)), WHT); cyl(f"sk_{nm}b", r_ + .8, 1.0, T + Vector((0, 0, z - 1)), BLU)
+    cyl("sk_ant", 4.0, 175, T + Vector((0, 0, 458)), LAT); fsphere("sk_tip", 2.2, T + Vector((0, 0, H)), glow("sk_red", "#FF3030", 12))
+    for z in range(470, 630, 14): cyl(f"sk_al{z}", 4.8, .9, T + Vector((0, 0, z)), BLU if (z // 14) % 2 else WHT)
+    light("sk_flood", T + Vector((-60, -120, 30)), 4.0e6, "#9CC8FF", 30)      # 塔を照らす投光（川面に青い光が映る）
+    # 屋形船2そう（川をゆく・提灯がずらり）
+    def yakata(nm, p, rot=0.0):
+        r = bpy.data.objects.new(nm, None); add(r); r.location = p; r.rotation_euler = (0, 0, rot)
+        bbox(nm + "h", (17, 4.2, 1.3), Vector((0, 0, .3)), pmat("yk_hull", "#16181C", .35, .1), parent=r, r=.18)
+        bbox(nm + "c", (14, 3.6, 2.0), Vector((-.5, 0, 1.95)), facade("yk_cab", "#3A2A22", "#2A2018", "#FFD08A", .9, (1.0, 1.4), emit=5), parent=r, r=.03)
+        bbox(nm + "r", (15, 4.2, .3), Vector((-.5, 0, 3.05)), pmat("yk_roof", "#E8E2D2", .6), parent=r, r=.1)
+        for side in (-1, 1):
+            for q in range(12): fsphere(f"{nm}ch{side}{q}", .2, Vector((-7 + q * 1.25, side * 2.15, 2.75)), glow("chR", "#FF5A3C", 6), (1, 1, 1.3), r)
+        light(nm + "L", Vector((0, -3, 2.2)) + p, 800, "#FFB070", 3).parent = None
+        return r
+    Y1 = yakata("sm_yk", O + Vector((-6, RY + 34, -2.1))); Y2 = yakata("sm_yk2", O + Vector((70, RY + 75, -2.1)), math.pi)
+    ANIMS.append(("sumida", lambda t, a=Y1, b=Y2, x1=O.x - 6, x2=O.x + 70: (setattr(a.location, "x", x1 + 1.8 * t), setattr(b.location, "x", x2 - 1.4 * t))))
+    # 花火: 菊（線＋先の点）と牡丹（点だけ）。光で煙と川を照らす
+    FW = []
+    for j, (c, col, t0, kind) in enumerate((((-60, 700, 260), "#FFC26A", .3, "kiku"), ((90, 650, 300), "#FF7AB8", 1.6, "botan"), ((10, 800, 330), "#9FE0FF", 2.6, "kiku"),
+                                           ((-140, 760, 560), "#FFE08A", .9, "kiku"), ((40, 720, 640), "#FF8A5C", 2.0, "botan"), ((150, 820, 520), "#B8FF9A", 1.2, "kiku"))):
+        root = bpy.data.objects.new(f"sm_fw{j}", None); add(root); root.location = O + Vector(c)
+        m = pmat(f"fw{col}", col, .5, 0, emit=0.0001, ecol=col)
+        for q in range(110):
+            a = TR.uniform(0, 6.28); b = math.acos(TR.uniform(-1, 1)); v = Vector((math.sin(b) * math.cos(a), math.sin(b) * math.sin(a), math.cos(b)))
+            if kind == "kiku": flimb(f"sm_fw{j}_{q}", v * .45 + Vector((0, 0, -.05)), v, .01, m, root)      # 少し垂れる尾
+            fsphere(f"sm_fws{j}_{q}", .022 if kind == "kiku" else .03, v, m, parent=root)
+        L = light(f"sm_fwL{j}", O + Vector(c), 0, col, 20)
+        FW.append((root, m, t0, L))
+    def fw_anim(t):
+        for root, m, t0, L in FW:
+            u = ((t - t0) % 3.4) / 3.4; s = 135 * (1 - (1 - u) ** 3); root.scale = (s, s, s)
+            k = max(0, 1 - u) ** 1.6 if u > .02 else 0
+            m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 60 * k; L.data.energy = 2.5e7 * k * max(0, min(1, (u - .12) * 5))      # 開いたばかりの小さな玉の光で、煙に月のような玉ができた
+    ANIMS.append(("sumida", fw_anim))
+    # 花火の煙（体積の霧。ノイズでむらを出す）と川の上のもや
+    sm = bbox("sm_smoke", (900, 400, 700), O + Vector((0, 760, 450)), pmat("fogdummy", "#FFFFFF"), r=0); sm.data = sm.data.copy(); sm.data.materials.clear()
+    vm = bpy.data.materials.new("sm_smokem"); vm.use_nodes = True; nt = vm.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
+    v = nt.nodes.new("ShaderNodeVolumePrincipled"); v.inputs["Color"].default_value = hexc("#B8B0C0"); v.inputs["Anisotropy"].default_value = .3
+    tc = nt.nodes.new("ShaderNodeTexCoord"); nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 6
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"]); cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].position = .5; cr.color_ramp.elements[1].position = .75
+    cr.color_ramp.elements[1].color = (.0045, .0045, .0045, 1); nt.links.new(nz.outputs["Fac"], cr.inputs["Fac"]); nt.links.new(cr.outputs["Color"], v.inputs["Density"])
+    nt.links.new(v.outputs[0], nt.nodes["Material Output"].inputs["Volume"]); sm.data.materials.append(vm)
+    fog("sm_fog", O + Vector((0, 300, 40)), (1400, 560, 80), .0012, "#3A4868")
+    if ph_ok(): world_hdri("night_bridge", .1, 0.0, bg_kind=True)
+    post(1.0, .85, .008)
+    light("sm_rim", O + Vector((-1.2, 12.6, 2.4)), 260, "#7FB2FF", .5); light("sm_key", O + Vector((2.6, 8.4, 1.7)), 90, "#FFE2C0", 1.0)
     TOWNS["sumida"] = dict(light="night", stand=[O + Vector((0, 11.0, 0))], face=0.0, members=["勝又健志"],
-                           cams=[dict(loc=O + Vector((1.9, 8.6, .5)), tgt=O + Vector((16, 140, 66)), lens=28, focus=O + Vector((0, 11, 1.2)),
+                           cams=[dict(loc=O + Vector((1.25, 8.7, 1.3)), tgt=O + Vector((14, 140, 50)), lens=26, focus=O + Vector((0, 11, 1.2)), push=Vector((-.12, .35, -.06)),
                                       keep=[O + Vector((0, 11, .05)), O + Vector((0, 11, 1.7)), O + Vector((60, 520, 640))]),
                                  dict(loc=O + Vector((2.2, 7.6, 1.15)), tgt=O + Vector((0, 11, 1.3)), lens=40)])
 
@@ -623,7 +645,7 @@ def town_test(key):
             if k == key: fn(t)
         for n, p in PEOPLE.items():
             B = p["body"]; ph = (p["idx"] * .9) % 6.28; k_ = math.sin(t * 7 + ph); pose_body(B, Vector((.30 + .06 * k_, -.76, 1.52)), None); B["head"].rotation_euler = (math.radians(-12), 0, 0)
-        cam.location = C["loc"]; cd.lens = C["lens"]; aim(cam, C)
+        cam.location = C["loc"] + C.get("push", Vector()) * t; cd.lens = C["lens"]; aim(cam, dict(C, loc=cam.location.copy()))      # push＝1秒に動く量（ゆっくり寄る）
         cd.dof.use_dof = True; cd.dof.focus_distance = ((C.get("focus") or C["tgt"]) - C["loc"]).length; cd.dof.aperture_fstop = 2.8
         bpy.context.view_layer.update(); r_.filepath = os.path.join(OUT, f"{key}_c{ci}_f{f:04d}.png"); bpy.ops.render.render(write_still=True); print("FRAME", f, flush=True)
 
