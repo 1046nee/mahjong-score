@@ -429,19 +429,24 @@ def town_sumida(O):
     # 屋形船2そう（川をゆく・提灯がずらり）
     def yakata(nm, p, rot=0.0):
         r = bpy.data.objects.new(nm, None); add(r); r.location = p; r.rotation_euler = (0, 0, rot)
-        bbox(nm + "h", (17, 4.2, 1.3), Vector((0, 0, .3)), pmat("yk_hull", "#16181C", .35, .1), parent=r, r=.18)
-        bbox(nm + "c", (14, 3.6, 2.0), Vector((-.5, 0, 1.95)), facade("yk_cab", "#3A2A22", "#2A2018", "#FFD08A", .9, (1.0, 1.4), emit=5), parent=r, r=.03)
-        bbox(nm + "r", (15, 4.2, .3), Vector((-.5, 0, 3.05)), pmat("yk_roof", "#E8E2D2", .6), parent=r, r=.1)
+        HL = pmat("yk_hull", "#16181C", .35, .1)
+        bbox(nm + "h", (15, 4.2, 1.3), Vector((-1, 0, .3)), HL, parent=r, r=.18)
+        bow = bbox(nm + "bow", (4.2, 4.2, 1.3), Vector((7.2, 0, .55)), HL, (0, math.radians(-14), math.radians(45)), parent=r, r=.18); bow.scale = (4.2 * .72, 4.2 * .72, 1.3)      # 舳先（とがって少し上がる）
+        bbox(nm + "c", (13, 3.4, 1.8), Vector((-1, 0, 1.85)), facade("yk_cab", "#3A2A22", "#2A2018", "#FFC27A", .8, (.9, 1.2), emit=1.6), parent=r, r=.03)      # 障子の窓（明るすぎると光る箱に見えた）
+        for zz, dd in ((2.80, 4.6), (3.05, 4.2)): bbox(nm + f"r{zz}", (15, dd, .16), Vector((-1, 0, zz)), pmat("yk_roof", "#2A2622", .6), parent=r, r=.1)      # ひさし2段（黒い屋根の線で船の形を見せる）
+        bbox(nm + "rt", (13.6, 3.0, .35), Vector((-1, 0, 3.3)), pmat("yk_roof2", "#E8E2D2", .6), parent=r, r=.15)
+        for side in (-1, 1): bbox(nm + f"nr{side}", (13, .04, .35), Vector((-1, side * 1.72, 2.6)), pmat("yk_noren", "#B8302A", .7), parent=r, r=.1)      # 赤い幕
         for side in (-1, 1):
             for q in range(12): fsphere(f"{nm}ch{side}{q}", .2, Vector((-7 + q * 1.25, side * 2.15, 2.75)), glow("chR", "#FF5A3C", 6), (1, 1, 1.3), r)
         light(nm + "L", Vector((0, -3, 2.2)) + p, 800, "#FFB070", 3).parent = None
         return r
-    Y1 = yakata("sm_yk", O + Vector((-6, RY + 34, -2.1))); Y2 = yakata("sm_yk2", O + Vector((70, RY + 75, -2.1)), math.pi)
+    Y1 = yakata("sm_yk", O + Vector((-6, RY + 62, -2.1))); Y2 = yakata("sm_yk2", O + Vector((70, RY + 75, -2.1)), math.pi)
     ANIMS.append(("sumida", lambda t, a=Y1, b=Y2, x1=O.x - 6, x2=O.x + 70: (setattr(a.location, "x", x1 + 1.8 * t), setattr(b.location, "x", x2 - 1.4 * t))))
     # 花火: 菊（線＋先の点）と牡丹（点だけ）。光で煙と川を照らす
     FW = []
     for j, (c, col, t0, kind) in enumerate((((-60, 700, 260), "#FFC26A", .3, "kiku"), ((90, 650, 300), "#FF7AB8", 1.6, "botan"), ((10, 800, 330), "#9FE0FF", 2.6, "kiku"),
-                                           ((-140, 760, 560), "#FFE08A", .9, "kiku"), ((40, 720, 640), "#FF8A5C", 2.0, "botan"), ((150, 820, 520), "#B8FF9A", 1.2, "kiku"))):
+                                           ((-140, 760, 560), "#FFE08A", .9, "kiku"), ((40, 720, 640), "#FF8A5C", 2.0, "botan"), ((150, 820, 520), "#B8FF9A", 1.2, "kiku"),
+                                           ((-30, 900, 800), "#FFD27A", 1.9, "kiku"), ((110, 950, 760), "#FF9AD0", .6, "kiku"))):      # 上の2つ＝画面の上の空をうめる（2026-12-18）
         root = bpy.data.objects.new(f"sm_fw{j}", None); add(root); root.location = O + Vector(c)
         m = pmat(f"fw{col}", col, .5, 0, emit=0.0001, ecol=col)
         for q in range(110):
@@ -453,11 +458,22 @@ def town_sumida(O):
     def fw_anim(t):
         for root, m, t0, L in FW:
             u = ((t - t0) % 3.4) / 3.4; s = 135 * (1 - (1 - u) ** 3); root.scale = (s, s, s)
-            k = max(0, 1 - u) ** 1.6 if u > .02 else 0
+            k = (max(0, 1 - u) ** 1.6) * max(0, min(1, (u - .02) * 7)) if u > .02 else 0      # 開いた直後は弱く（小さな玉が強く光ると、煙の中に月のような白い点が残った。2026-12-18）
             m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 60 * k; L.data.energy = 2.5e7 * k * max(0, min(1, (u - .12) * 5))      # 開いたばかりの小さな玉の光で、煙に月のような玉ができた
     ANIMS.append(("sumida", fw_anim))
+    RISE = []      # 打ち上げ: 開く前の0.5秒、川から昇る細い光の尾
+    for j, (root, m, t0, L) in enumerate(FW):
+        tail = bpy.data.objects.new(f"sm_rise{j}", None); add(tail)
+        for q in range(6): fsphere(f"sm_rise{j}_{q}", 1.1 - q * .15, Vector((0, 0, -q * 6.0)), glow("rise", "#FFD9A0", 30 - q * 4), parent=tail)
+        RISE.append((tail, root.location.copy(), t0))
+    def rise_anim(t):
+        for tail, c, t0 in RISE:
+            u = ((t - t0) % 3.4) / 3.4; w = (u - (1 - .5 / 3.4)) / (.5 / 3.4)      # 開く0.5秒前〜開くまで
+            vis = 0 <= w <= 1; tail.hide_render = not vis
+            if vis: tail.location = c + Vector((0, 0, -260 * (1 - w) ** 1.5))
+    ANIMS.append(("sumida", rise_anim))
     # 花火の煙（体積の霧。ノイズでむらを出す）と川の上のもや
-    sm = bbox("sm_smoke", (900, 400, 700), O + Vector((0, 760, 450)), pmat("fogdummy", "#FFFFFF"), r=0); sm.data = sm.data.copy(); sm.data.materials.clear()
+    sm = bbox("sm_smoke", (1000, 450, 1100), O + Vector((0, 800, 650)), pmat("fogdummy", "#FFFFFF"), r=0); sm.data = sm.data.copy(); sm.data.materials.clear()
     vm = bpy.data.materials.new("sm_smokem"); vm.use_nodes = True; nt = vm.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
     v = nt.nodes.new("ShaderNodeVolumePrincipled"); v.inputs["Color"].default_value = hexc("#B8B0C0"); v.inputs["Anisotropy"].default_value = .3
     tc = nt.nodes.new("ShaderNodeTexCoord"); nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 6
@@ -467,9 +483,9 @@ def town_sumida(O):
     fog("sm_fog", O + Vector((0, 300, 40)), (1400, 560, 80), .0012, "#3A4868")
     if ph_ok(): world_hdri("night_bridge", .1, 0.0, bg_kind=True)
     post(1.0, .85, .008)
-    light("sm_rim", O + Vector((-1.2, 12.6, 2.4)), 260, "#7FB2FF", .5); light("sm_key", O + Vector((2.6, 8.4, 1.7)), 90, "#FFE2C0", 1.0)
+    light("sm_rim", O + Vector((-1.2, 12.6, 2.4)), 260, "#7FB2FF", .5); light("sm_key", O + Vector((2.6, 8.4, 1.7)), 240, "#FFE2C0", 1.0); light("sm_fill", O + Vector((-1.6, 8.9, 1.5)), 60, "#FFC8A0", .8)      # 顔が暗かった（2026-12-18）
     TOWNS["sumida"] = dict(light="night", stand=[O + Vector((0, 11.0, 0))], face=0.0, members=["勝又健志"],
-                           cams=[dict(loc=O + Vector((1.25, 8.7, 1.3)), tgt=O + Vector((14, 140, 50)), lens=26, focus=O + Vector((0, 11, 1.2)), push=Vector((-.12, .35, -.06)),
+                           cams=[dict(loc=O + Vector((1.25, 8.7, 1.8)), tgt=O + Vector((14, 140, 50)), lens=26, focus=O + Vector((0, 11, 1.2)), push=Vector((-.12, .35, -.06)),      # 高さ 1.3 だと川面と屋形船が手すりの線に隠れた（2026-12-18）
                                       keep=[O + Vector((0, 11, .05)), O + Vector((0, 11, 1.7)), O + Vector((60, 520, 640))]),
                                  dict(loc=O + Vector((2.2, 7.6, 1.15)), tgt=O + Vector((0, 11, 1.3)), lens=40)])
 
