@@ -1,0 +1,530 @@
+# -*- coding: utf-8 -*-
+"""出身地マップ v3 の「町」（2026-12-18 ユーザーの指定: 日本地図に寄ったら、その町の中に選手がいる。
+リアルな町の風景・風物詩・観光名所をしっかり描く。細かい所までこだわる。場所ごとに情景を設計する）。
+
+chizu3d.py の名前空間で exec される（gakuen3d.py・scene.py の道具を使う）。町は地図から遠い所（TOWN_ORIGIN）に1つずつ組み、
+地図に寄って雲を抜けたら、その町に切りかわる。1単位＝約1m（選手の背は約1.6m）。名所は本当の大きさに近く、遠くに置いて奥行きで見せる。
+町ごとの設計は docs/video-3d.md「出身地マップ」の表。ここでは:
+  道具（細かさの部品）: 角の丸い箱・材質（ノイズでむら・汚れ・瓦の段・窓の格子）・電柱と電線・自販機・街灯・木・あじさい・提灯・水面・石垣
+  町: town_<名前>(O) が組んで、TOWNS[名前] に立つ場所・カメラ・時間帯・動き（anim）を返す
+"""
+import math, random
+from mathutils import Vector
+
+TR = random.Random(2018)
+TOWNS = {}
+ANIMS = []          # (町の名前, f(t))。その町を写すコマだけ動かす
+
+# ---------------- 材質 ----------------
+_PM = {}
+def _nodes(m):
+    nt = m.node_tree; return nt, nt.nodes["Principled BSDF"]
+def pmat(name, col, rough=.6, var=.18, scale=6.0, bump=.0, metal=0.0, emit=0.0, ecol=None, dark=None):
+    """むらのある材質: ノイズで色を少し暗く・明るくまぜる（のっぺりした単色にしない）。bump＝細かい凹凸の強さ"""
+    if name in _PM: return _PM[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m)
+    c = hexc(col); d = hexc(dark) if dark else (c[0] * (1 - var), c[1] * (1 - var), c[2] * (1 - var), 1)
+    tc = nt.nodes.new("ShaderNodeTexCoord"); nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = scale; nz.inputs["Detail"].default_value = 8
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].color = d; cr.color_ramp.elements[1].color = c
+    cr.color_ramp.elements[0].position = .35; cr.color_ramp.elements[1].position = .65
+    nt.links.new(nz.outputs["Fac"], cr.inputs["Fac"]); nt.links.new(cr.outputs["Color"], bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = rough; bs.inputs["Metallic"].default_value = metal
+    if bump:
+        bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = bump; nt.links.new(nz.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], bs.inputs["Normal"])
+    if emit:
+        bs.inputs["Emission Color"].default_value = hexc(ecol or col); bs.inputs["Emission Strength"].default_value = emit
+    _PM[name] = m; return m
+
+def glow(name, col, k=6.0):
+    """光る物（提灯・窓・花火・ネオン）"""
+    return pmat(name, col, .5, 0, emit=k)
+
+def facade(name, wall, glass="#2B3440", lit="#FFD9A0", lit_frac=.0, win=(1.6, 3.2), frac=(.55, .5), emit=3.0):
+    """ビルの壁: 窓の格子（レンガの模様で作る。目地＝壁・レンガ＝窓）。夜は lit_frac の割合の窓が光る"""
+    key = f"{name}";
+    if key in _PM: return _PM[key]
+    m = bpy.data.materials.new(key); m.use_nodes = True; nt, bs = _nodes(m)
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sp.inputs["Vector"])
+    ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; nt.links.new(sp.outputs["X"], ad.inputs[0]); nt.links.new(sp.outputs["Y"], ad.inputs[1])
+    cb = nt.nodes.new("ShaderNodeCombineXYZ"); nt.links.new(ad.outputs[0], cb.inputs["X"]); nt.links.new(sp.outputs["Z"], cb.inputs["Y"])
+    br = nt.nodes.new("ShaderNodeTexBrick"); br.offset = 0; br.squash = 1
+    br.inputs["Scale"].default_value = 1.0; br.inputs["Brick Width"].default_value = win[0]; br.inputs["Row Height"].default_value = win[1]
+    br.inputs["Mortar Size"].default_value = min(win) * (1 - frac[0]) * .5; br.inputs["Mortar Smooth"].default_value = .02; br.inputs["Bias"].default_value = -1 + 2 * (1 - lit_frac) if lit_frac else -1
+    br.inputs["Color1"].default_value = hexc(lit); br.inputs["Color2"].default_value = hexc(glass); br.inputs["Mortar"].default_value = hexc(wall)
+    nt.links.new(cb.outputs["Vector"], br.inputs["Vector"]); nt.links.new(br.outputs["Color"], bs.inputs["Base Color"])
+    inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1; nt.links.new(br.outputs["Fac"], inv.inputs[1])
+    rg = nt.nodes.new("ShaderNodeMapRange"); nt.links.new(inv.outputs[0], rg.inputs["Value"]); rg.inputs["To Min"].default_value = .75; rg.inputs["To Max"].default_value = .12
+    nt.links.new(rg.outputs["Result"], bs.inputs["Roughness"])
+    if lit_frac:      # 光る窓: 窓の色の明るさ × 窓の部分
+        bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(br.outputs["Color"], bw.inputs["Color"])
+        th = nt.nodes.new("ShaderNodeMath"); th.operation = "GREATER_THAN"; th.inputs[1].default_value = .45; nt.links.new(bw.outputs["Val"], th.inputs[0])
+        mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; nt.links.new(th.outputs[0], mu.inputs[0]); nt.links.new(inv.outputs[0], mu.inputs[1])
+        mu2 = nt.nodes.new("ShaderNodeMath"); mu2.operation = "MULTIPLY"; mu2.inputs[1].default_value = emit; nt.links.new(mu.outputs[0], mu2.inputs[0])
+        bs.inputs["Emission Color"].default_value = hexc(lit); nt.links.new(mu2.outputs[0], bs.inputs["Emission Strength"])
+    _PM[key] = m; return m
+
+def kawara(name, col="#4A4F55", rows=.28):
+    """瓦の屋根: 縦の段（波の模様）＋凹凸"""
+    if name in _PM: return _PM[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m)
+    tc = nt.nodes.new("ShaderNodeTexCoord"); wv = nt.nodes.new("ShaderNodeTexWave"); wv.wave_type = "BANDS"; wv.bands_direction = "X"
+    wv.inputs["Scale"].default_value = 1 / rows; wv.inputs["Distortion"].default_value = .3; nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+    c = hexc(col); cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements[0].color = (c[0] * .55, c[1] * .55, c[2] * .55, 1); cr.color_ramp.elements[1].color = c
+    nt.links.new(wv.outputs["Fac"], cr.inputs["Fac"]); nt.links.new(cr.outputs["Color"], bs.inputs["Base Color"]); bs.inputs["Roughness"].default_value = .45
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .6; nt.links.new(wv.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], bs.inputs["Normal"])
+    _PM[name] = m; return m
+
+def water(name, col="#2C5E7A", rough=.06, scale=3.0, strength=.35):
+    if name in _PM: return _PM[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m)
+    bs.inputs["Base Color"].default_value = hexc(col); bs.inputs["Roughness"].default_value = rough
+    tc = nt.nodes.new("ShaderNodeTexCoord"); nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = scale; nz.inputs["Detail"].default_value = 6
+    mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1, 3.5, 1); nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = strength; nt.links.new(nz.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], bs.inputs["Normal"])
+    _PM[name] = m; return m
+
+# ---------------- 形 ----------------
+_BC = {}
+def bbox(name, size, loc, m, rot=(0, 0, 0), parent=None, r=.04):
+    """角の丸い箱（角がとがった箱はおもちゃに見える）。r＝丸みの大きさ（大きさに対する割合）"""
+    k = (m.name, round(r, 3))
+    if k not in _BC:
+        import bmesh
+        me = bpy.data.meshes.new("bc_" + m.name); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=r, segments=2, affect="EDGES"); bm.to_mesh(me); bm.free()
+        for p in me.polygons: p.use_smooth = True
+        me.materials.append(m); _BC[k] = me
+    o = bpy.data.objects.new(name, _BC[k]); add(o)
+    if parent: o.parent = parent
+    o.location = Vector(loc); o.scale = size; o.rotation_euler = rot; return o
+
+def prism(name, size, loc, m, rot=(0, 0, 0)):
+    """切妻の屋根（三角柱）。size＝(幅, 奥行き, 高さ)、loc＝屋根の底の中心"""
+    o = _obj(name, _mesh("prism", m), None); o.location = Vector(loc); o.scale = size; o.rotation_euler = rot; return o
+
+def cyl(name, r, h, loc, m, rot=(0, 0, 0), sx=1.0):
+    o = _obj(name, _mesh("cyl", m), None); o.location = Vector(loc) + Vector((0, 0, h / 2)); o.scale = (r * sx, r, h); o.rotation_euler = rot; return o
+
+def curve_line(name, pts, w, m):
+    cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = w; cu.bevel_resolution = 2
+    sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts): sp.points[i].co = (p.x, p.y, p.z, 1)
+    o = bpy.data.objects.new(name, cu); add(o); cu.materials.append(m); return o
+
+def sag(a, b, s, n=10):
+    """電線のたるみ（ゆるい放物線）"""
+    return [a.lerp(b, i / n) - Vector((0, 0, s * 4 * (i / n) * (1 - i / n))) for i in range(n + 1)]
+
+def ground(name, O, w, d, m, z=0.0):
+    bbox(name, (w, d, .2), O + Vector((0, 0, z - .1)), m, r=.002)
+
+# ---------------- 町の部品（細かさ） ----------------
+M_ASPH = None
+def kit():
+    global M_ASPH, M_CONC, M_WHITE, M_LINE, M_POLE, M_WIRE, M_LEAF, M_LEAF2, M_TRUNK, M_STONE, M_PLASTER, M_BLACKW, M_WOODK, M_GLASS, M_METALK, M_RED
+    M_ASPH = pmat("t_asph", "#4A4D52", .85, .22, 30, .15); M_CONC = pmat("t_conc", "#B9B6AE", .8, .2, 12, .1); M_WHITE = pmat("t_white", "#ECE9E1", .6, .06)
+    M_LINE = pmat("t_line", "#F2F0E8", .7, .05); M_POLE = pmat("t_pole", "#A9A69D", .7, .15, 20, .1); M_WIRE = pmat("t_wire", "#1E1E20", .5, 0)
+    M_LEAF = pmat("t_leaf", "#4E7A3A", .75, .35, 4, .4, dark="#2C4A22"); M_LEAF2 = pmat("t_leaf2", "#6C9446", .75, .35, 4, .4, dark="#3E5E2A"); M_TRUNK = pmat("t_trunk", "#5A4433", .9, .3, 8, .5)
+    M_STONE = pmat("t_stone", "#8F8B82", .9, .3, 5, .6, dark="#5E5A52"); M_PLASTER = pmat("t_plaster", "#F1EDE2", .8, .07, 3, .05); M_BLACKW = pmat("t_blackw", "#2B2622", .7, .2, 9, .2)
+    M_WOODK = pmat("t_woodk", "#7A5536", .7, .3, 14, .25); M_GLASS = pmat("t_glass", "#9CB8C6", .05, .1); M_METALK = pmat("t_metal", "#8E959B", .35, .1, 10, 0, metal=.7); M_RED = pmat("t_red", "#B8352B", .55, .15)
+
+def tree(name, p, h=5.0, w=2.2, leaf=None, n=7):
+    """木: 少し曲がった幹＋枝＋葉のかたまり（数を変えて形をそろえない）"""
+    leaf = leaf or (M_LEAF if TR.random() < .5 else M_LEAF2)
+    top = p + Vector((TR.uniform(-.2, .2), TR.uniform(-.2, .2), h * .55))
+    flimb(name + "t", p, top, .08 + h * .02, M_TRUNK)
+    for j in range(3):
+        a = TR.uniform(0, 6.28); flimb(f"{name}br{j}", top, top + Vector((math.cos(a) * w * .35, math.sin(a) * w * .35, h * .2)), .04 + h * .008, M_TRUNK)
+    for j in range(n):
+        q = top + Vector((TR.uniform(-w, w) * .45, TR.uniform(-w, w) * .45, TR.uniform(0, h * .45)))
+        fsphere(f"{name}l{j}", TR.uniform(.35, .55) * w, q, leaf, (1, 1, TR.uniform(.7, .9)))
+
+def pine(name, p, h=6.0):
+    """松: 曲がった幹に、平たい葉の段"""
+    a = TR.uniform(0, 6.28); pts = [p, p + Vector((math.cos(a) * .6, math.sin(a) * .6, h * .5)), p + Vector((math.cos(a) * 1.4, math.sin(a) * 1.2, h * .85))]
+    for i in range(2): flimb(f"{name}t{i}", pts[i], pts[i + 1], .16 - i * .04, M_TRUNK)
+    for j in range(5):
+        q = pts[1].lerp(pts[2], j / 4) + Vector((TR.uniform(-1.2, 1.2), TR.uniform(-1.2, 1.2), .2))
+        fsphere(f"{name}p{j}", TR.uniform(.9, 1.4), q, M_LEAF, (1.3, 1.1, .32))
+
+def pole(name, p, h=8.5):
+    """電柱: コンクリートの柱・腕木・がいし・変圧器（ときどき）。電線をつなぐ点を返す"""
+    cyl(name, .14, h, p, M_POLE)
+    arm = p + Vector((0, 0, h - .6)); bbox(name + "a", (1.6, .1, .1), arm, M_METALK, r=.1)
+    tops = []
+    for sx in (-.7, 0, .7):
+        cyl(f"{name}g{sx}", .045, .14, arm + Vector((sx, 0, .05)), M_WHITE); tops.append(arm + Vector((sx, 0, .18)))
+    if TR.random() < .4: cyl(name + "tr", .26, .7, p + Vector((.32, 0, h - 2.4)), pmat("t_trans", "#9DA3A6", .5, .1))
+    bbox(name + "sg", (.02, .3, .9), p + Vector((-.15, 0, 2.2)), pmat("t_polesign", "#E8E2C8", .6, .05), r=.1)      # 住所の札
+    for k in range(6): bbox(f"{name}st{k}", (.22, .04, .04), p + Vector((0, 0, 2.0 + k * .45)), M_METALK, r=.2)      # 足場の釘
+    return tops
+
+def wires(name, a_tops, b_tops, s=.35):
+    for i, (a, b) in enumerate(zip(a_tops, b_tops)): curve_line(f"{name}{i}", sag(a, b, s), .012, M_WIRE)
+
+def vending(name, p, rot=0.0, col="#D7DCE0", lit=True):
+    """自動販売機: 光る商品の段・取り出し口・ボタンの列"""
+    o = bpy.data.objects.new(name, None); add(o); o.location = p; o.rotation_euler = (0, 0, rot)
+    bbox(name + "b", (1.0, .8, 1.8), Vector((0, 0, .9)), pmat("vm" + col, col, .4, .05), parent=o)
+    bbox(name + "w", (.86, .02, .82), Vector((0, -.41, 1.28)), glow("vmw", "#E8F2FF", 2.5 if lit else 0), parent=o)
+    for r_ in range(3):
+        for c_ in range(6): bbox(f"{name}c{r_}{c_}", (.08, .03, .18), Vector((-.32 + c_ * .13, -.43, .98 + r_ * .27)), pmat(f"can{(r_ + c_) % 4}", ["#C8362E", "#2E6FB7", "#E8B923", "#3E9A4A"][(r_ + c_) % 4], .3), parent=o)
+    bbox(name + "o", (.7, .03, .2), Vector((0, -.41, .25)), M_BLACKW, parent=o)
+    bbox(name + "bt", (.8, .03, .05), Vector((0, -.42, .78)), glow("vmbtn", "#7CF0A8", 2), parent=o)
+    return o
+
+def streetlamp(name, p, h=5.5, k=4.0, col="#FFE2B0"):
+    cyl(name, .07, h, p, M_METALK); flimb(name + "a", p + Vector((0, 0, h)), p + Vector((.9, 0, h + .2)), .05, M_METALK)
+    bbox(name + "l", (.5, .22, .1), p + Vector((1.0, 0, h + .12)), glow("lamp" + col, col, k))
+
+def chochin(name, p, col="#E8452E", k=4.0, s=1.0):
+    """提灯: 光る丸・上下の黒い輪"""
+    fsphere(name, .22 * s, p, glow("ch" + col, col, k), (1, 1, 1.25))
+    for dz in (.26, -.26): cyl(f"{name}r{dz}", .12 * s, .05 * s, p + Vector((0, 0, dz * s - .025)), M_BLACKW)
+
+def stone_wall(name, a, b, h, m=None, depth=.6, rows=None):
+    """石垣・護岸: 大きさのちがう石を積む（1枚の板にしない）"""
+    m = m or M_STONE; d = b - a; L = d.length; ang = math.atan2(d.y, d.x); u = d.normalized(); z = 0.0; k = 0
+    rows = rows or max(2, int(h / .45))
+    for r_ in range(rows):
+        rh = h / rows; x = TR.uniform(0, .4) if r_ % 2 else 0
+        while x < L:
+            w_ = min(TR.uniform(.5, 1.1), L - x)
+            if w_ > .1:
+                q = a + u * (x + w_ / 2) + Vector((0, 0, z + rh / 2))
+                bbox(f"{name}{k}", (w_ - .04, depth * TR.uniform(.85, 1), rh - .04), q, m, (TR.uniform(-.03, .03), TR.uniform(-.03, .03), ang), r=.12); k += 1
+            x += w_
+        z += rh
+
+def fence(name, a, b, h=1.1, m=None, step=1.0):
+    m = m or M_METALK; d = b - a; n = max(1, int(d.length / step))
+    for i in range(n + 1): cyl(f"{name}p{i}", .03, h, a + d * (i / n), m)
+    for z in (h * .45, h * .95): flimb(f"{name}r{z}", a + Vector((0, 0, z)), b + Vector((0, 0, z)), .025, m)
+
+def house(name, p, w=7.0, d=8.0, h=5.6, rot=0.0, wall="#E6E0D4", roof="#55595E", lit=0.0):
+    """2階建ての家: 壁・窓（手すり付き）・玄関・切妻屋根・雨どい・エアコンの室外機"""
+    o = bpy.data.objects.new(name, None); add(o); o.location = p; o.rotation_euler = (0, 0, rot)
+    def c(nm, s, l, m, r=.03): return bbox(name + nm, s, l, m, parent=o, r=r)
+    c("w", (w, d, h), Vector((0, 0, h / 2)), pmat("hw" + wall, wall, .75, .08, 4, .08), .01)
+    rf = _obj(name + "rf", _mesh("prism", kawara("kw" + roof, roof)), o); rf.location = Vector((0, 0, h)); rf.scale = (w + .8, d + .8, 2.0)
+    for fl in (0, 1):
+        for i in range(2):
+            x = -w / 4 + i * w / 2; zc = 1.5 + fl * 2.7
+            c(f"win{fl}{i}", (1.5, .06, 1.1), Vector((x, -d / 2 - .02, zc)), glow("hwin", "#FFDDA8", 2.5) if lit and TR.random() < lit else M_GLASS)
+            c(f"wf{fl}{i}", (1.6, .1, .08), Vector((x, -d / 2 - .03, zc - .6)), M_WHITE)
+            if fl: c(f"rail{i}", (1.7, .4, .05), Vector((x, -d / 2 - .25, zc - .65)), M_METALK); [c(f"rp{i}{q}", (.03, .03, .5), Vector((x - .8 + q * .2, -d / 2 - .42, zc - .4)), M_METALK) for q in range(9)]
+    c("door", (1.0, .08, 2.1), Vector((w / 2 - 1.2, -d / 2 - .03, 1.05)), M_WOODK); c("knob", (.06, .06, .06), Vector((w / 2 - .85, -d / 2 - .1, 1.0)), M_METALK)
+    c("ac", (.8, .3, .6), Vector((-w / 2 + .8, -d / 2 - .25, .35)), M_WHITE); c("acf", (.5, .02, .5), Vector((-w / 2 + .8, -d / 2 - .41, .35)), M_BLACKW)
+    flimb(name + "gut", Vector((w / 2 - .1, -d / 2 - .1, 0)), Vector((w / 2 - .1, -d / 2 - .1, h)), .04, M_METALK, o)
+    return o
+
+def building(name, p, w, d, h, wall="#C9CED3", lit=0.0, rot=0.0, win=(1.8, 3.4), sign=None, signcol="#FFFFFF"):
+    """ビル: 窓の格子の壁・屋上の設備（室外機・給水タンク・手すり）"""
+    m = facade(f"fac{wall}{lit}", wall, lit_frac=lit, win=win)
+    o = bbox(name, (w, d, h), p + Vector((0, 0, h / 2)), m, (0, 0, rot), r=.004)
+    top = p + Vector((0, 0, h))
+    for j in range(TR.randint(1, 3)): bbox(f"{name}ru{j}", (TR.uniform(.8, 2), TR.uniform(.8, 2), TR.uniform(.6, 1.6)), top + Vector((TR.uniform(-w / 3, w / 3), TR.uniform(-d / 3, d / 3), .4)), M_CONC, (0, 0, rot), r=.05)
+    if TR.random() < .5: cyl(f"{name}tank", .7, 1.4, top + Vector((w / 4, 0, 0)), M_WHITE)
+    return o
+
+def car(name, p, rot=0.0, col=None):
+    col = col or TR.choice(("#E8E8E8", "#2A2D33", "#8A1E1E", "#BFC5CA", "#1F3E6E"))
+    o = bpy.data.objects.new(name, None); add(o); o.location = p; o.rotation_euler = (0, 0, rot)
+    bm = pmat("car" + col, col, .25, .05, metal=.4)
+    bbox(name + "b", (4.2, 1.75, .75), Vector((0, 0, .65)), bm, parent=o, r=.18); bbox(name + "c", (2.3, 1.6, .65), Vector((-.2, 0, 1.25)), bm, parent=o, r=.2)
+    bbox(name + "g", (2.2, 1.62, .5), Vector((-.2, 0, 1.25)), M_GLASS, parent=o, r=.2)
+    for sx in (-1.35, 1.35):
+        for sy in (-.8, .8): fsphere(f"{name}w{sx}{sy}", .33, Vector((sx, sy, .33)), M_BLACKW, (1, .5, 1), parent=o)
+    for sy in (-.55, .55): bbox(f"{name}hl{sy}", (.05, .3, .12), Vector((2.1, sy, .72)), glow("hl", "#FFF6E0", 1.5), parent=o)
+    return o
+
+def person_mob(name, p, rot=0.0, col=None, s=1.0):
+    """町の人（遠くの人。顔は作らない）"""
+    col = col or TR.choice(("#3E5A7A", "#7A3E3E", "#E8E2D0", "#4A6A3A", "#2A2A2A", "#C98A3A"))
+    o = bpy.data.objects.new(name, None); add(o); o.location = p; o.rotation_euler = (0, 0, rot); o.scale = (s, s, s)
+    for sx in (-.09, .09): flimb(f"{name}lg{sx}", Vector((sx, 0, 0)), Vector((sx, 0, .8)), .07, pmat("mobpants", "#2E3440", .7), o)
+    bbox(name + "b", (.42, .26, .66), Vector((0, 0, 1.12)), pmat("mob" + col, col, .7), parent=o, r=.25)
+    fsphere(name + "h", .14, Vector((0, 0, 1.58)), pmat("mobskin", "#E3B79B", .6), parent=o)
+    fsphere(name + "hr", .145, Vector((0, .02, 1.62)), pmat("mobhair", "#2A211D", .7), (1, 1, .8), o)
+    return o
+
+def flags(name, a, b, n, cols, h=.9):
+    """のぼり（相撲・祭り）"""
+    for i in range(n):
+        q = a.lerp(b, i / max(1, n - 1)); col = cols[i % len(cols)]
+        cyl(f"{name}p{i}", .03, 4.2, q, pmat("nobopole", "#D8D2C0", .5))
+        bbox(f"{name}f{i}", (.7, .02, 3.0), q + Vector((.38, 0, 2.6)), pmat("nobo" + col, col, .8, .1), r=.02)
+
+# ---------------- 光と空（町ごと） ----------------
+def light(name, p, energy, col="#FFD9A0", r=.3, kind="POINT"):
+    """本当に照らす光（光る材質だけでは人の顔が暗かった）"""
+    L = bpy.data.lights.new(name, kind); L.energy = energy; L.color = hexc(col)[:3]; L.shadow_soft_size = r
+    o = bpy.data.objects.new(name, L); add(o); o.location = p; return o
+def set_light(kind):
+    """kind: day / dusk / night。地図の空とは別に、町のときだけ使う"""
+    w = bpy.context.scene.world; nt = w.node_tree; bg = nt.nodes["Background"]
+    cr = [n for n in nt.nodes if n.type == "VALTORGB"][0]; els = cr.color_ramp.elements
+    sky = {"day": ("#F2F6F8", "#9CC9EA", "#3E7FC1", 1.0, 3.2, (50, 0, 35)), "dusk": ("#FFD6A6", "#E59A7A", "#3A3F6E", .8, 2.4, (8, 0, -60)),
+           "night": ("#2A3560", "#141C3C", "#070A18", .9, .25, (35, 0, 150))}[kind]
+    for e, c in zip(els, sky[:3]): e.color = hexc(c)
+    bg.inputs[1].default_value = sky[3]
+    sun = bpy.data.objects["sun"]; sun.data.energy = sky[4]; sun.rotation_euler = tuple(math.radians(a) for a in sky[5])
+    sun.data.color = (1.0, .82, .62) if kind == "dusk" else (.6, .7, 1.0) if kind == "night" else (1, 1, 1)
+
+def fog(name, O, size, dens=.006, col="#C9D6E2"):
+    o = bbox(name, size, O, pmat("fogdummy", "#FFFFFF"), r=0); m = bpy.data.materials.new(name + "m"); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"]); v = nt.nodes.new("ShaderNodeVolumePrincipled"); v.inputs["Density"].default_value = dens; v.inputs["Color"].default_value = hexc(col)
+    nt.links.new(v.outputs[0], nt.nodes["Material Output"].inputs["Volume"]); o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(m); return o
+
+# ================================================================
+# 町
+# ================================================================
+def town_sumida(O):
+    """墨田区（勝又健志）: 夜。隅田川の土手から、川の向こうに東京スカイツリー（「粋」の青い光）。川に屋形船（提灯）、空に隅田川の花火。
+    手前は下町の路地（電柱と電線・自販機・提灯・木の電柱の住所札）、両国の相撲ののぼり。"""
+    kit()
+    ground("sm_g", O + Vector((0, -6, 0)), 60, 40, M_ASPH)      # 道（川の手前 y<14 まで）
+    # 川（手前から奥へ: 道・土手の手すり・護岸・川・向こう岸）
+    RY = 14.0
+    bbox("sm_river", (400, 60, .2), O + Vector((0, RY + 30, -2.2)), water("sm_w", "#0E1B2E", .04, 1.2, .5), r=0)
+    stone_wall("sm_wall", O + Vector((-30, RY, -2.4)), O + Vector((30, RY, -2.4)), 2.4, pmat("t_conc2", "#6E6C66", .85, .25, 10, .3), .8)
+    fence("sm_fence", O + Vector((-30, RY - .3, 0)), O + Vector((30, RY - .3, 0)), 1.1, M_METALK, 1.5)
+    bbox("sm_far", (400, 30, 3), O + Vector((0, RY + 75, -1)), M_CONC, r=0)
+    for j in range(40):      # 向こう岸のビル（窓が光る）
+        x = -120 + j * 6 + TR.uniform(-2, 2); h = TR.uniform(8, 40)
+        building(f"sm_fb{j}", O + Vector((x, RY + 70 + TR.uniform(0, 20), .5)), TR.uniform(4, 8), TR.uniform(5, 9), h, TR.choice(("#8E949A", "#A8A49A", "#6F7780")), lit=.35)
+    # 東京スカイツリー（634m。川の向こう約900m）: 鉄骨の格子（下は三角・上は丸）・展望台2つ・アンテナ
+    T = O + Vector((60, 520, 0)); H = 634.0; ST = glow("sk_blue", "#6FB6FF", 3.5); WHT = pmat("sk_w", "#DDE6EE", .4, .05, metal=.3)
+    def rad(z): return 34 * (1 - z / H) ** .9 + 6
+    for k in range(3):      # 3本の主柱
+        a = math.radians(90 + 120 * k); pts = [T + Vector((math.cos(a) * rad(z), math.sin(a) * rad(z), z)) for z in (0, 120, 250, 350, 445)]
+        for i in range(len(pts) - 1): flimb(f"sk_leg{k}{i}", pts[i], pts[i + 1], 3.0, WHT)
+    for i, z in enumerate(range(0, 446, 18)):      # 輪と斜めの筋かい
+        r_ = rad(z); n = 18
+        for q in range(n):
+            a0 = 2 * math.pi * q / n; a1 = 2 * math.pi * (q + 1) / n; a2 = 2 * math.pi * (q + .5) / n
+            p0 = T + Vector((math.cos(a0) * r_, math.sin(a0) * r_, z)); p1 = T + Vector((math.cos(a1) * r_, math.sin(a1) * r_, z))
+            flimb(f"sk_r{i}_{q}", p0, p1, .9, ST if i % 3 == 0 else WHT)
+            if z + 18 <= 445:
+                r2 = rad(z + 18); p2 = T + Vector((math.cos(a2) * r2, math.sin(a2) * r2, z + 18)); flimb(f"sk_x{i}_{q}", p0, p2, .55, WHT)
+    cyl("sk_core", 9, 445, T, pmat("sk_core", "#BFC8D0", .5, .05))
+    for z, r_, hh in ((340, 22, 14), (445, 16, 10)):      # 展望台（光るガラスの帯）
+        cyl(f"sk_deck{z}", r_, hh, T + Vector((0, 0, z)), facade(f"sk_deckm{z}", "#C9D2DA", "#3B4E66", "#CFE6FF", .9, (1.2, 2.4), emit=2.5))
+        cyl(f"sk_deckr{z}", r_ + 1.5, 1.2, T + Vector((0, 0, z + hh)), WHT)
+    cyl("sk_ant", 3.5, 180, T + Vector((0, 0, 455)), WHT); fsphere("sk_tip", 2.5, T + Vector((0, 0, H)), glow("sk_red", "#FF4040", 8))
+    for z in range(470, 630, 30): cyl(f"sk_al{z}", 4.5, 1.2, T + Vector((0, 0, z)), ST)
+    # 屋形船（川を進む）: 黒い船体・白い屋根・ずらりと提灯
+    def yakata(nm, p):
+        r = bpy.data.objects.new(nm, None); add(r); r.location = p
+        bbox(nm + "h", (16, 4.0, 1.2), Vector((0, 0, .3)), pmat("yk_hull", "#1C1E22", .4, .1), parent=r, r=.15)
+        bbox(nm + "c", (13, 3.4, 2.0), Vector((-.5, 0, 1.9)), facade("yk_cab", "#3A2A22", "#2A2018", "#FFD08A", .9, (1.0, 1.4), emit=4), parent=r, r=.03)
+        bbox(nm + "r", (14, 4.0, .3), Vector((-.5, 0, 3.0)), pmat("yk_roof", "#E8E2D2", .6), parent=r, r=.1)
+        for q in range(11):
+            ch = fsphere(f"{nm}ch{q}", .22, Vector((-6.5 + q * 1.2, -2.05, 2.7)), glow("chR", "#FF5A3C", 5), (1, 1, 1.3), r)
+        return r
+    YK = yakata("sm_yk", O + Vector((-10, RY + 22, -1.8)))
+    ANIMS.append(("sumida", lambda t, r=YK, x0=O.x - 10: setattr(r.location, "x", x0 + 1.8 * t)))
+    # 花火（大きな菊の玉が2つ。開いて広がり、消えていく）
+    FW = []
+    for j, (c, col, t0) in enumerate((((-60, 700, 260), "#FFC26A", .3), ((90, 650, 300), "#FF7AB8", 1.6), ((10, 800, 330), "#9FE0FF", 2.6))):
+        root = bpy.data.objects.new(f"sm_fw{j}", None); add(root); root.location = O + Vector(c)
+        m = pmat(f"fw{col}", col, .5, 0, emit=0.0001, ecol=col)
+        for q in range(70):
+            a = TR.uniform(0, 6.28); b = math.acos(TR.uniform(-1, 1)); v = Vector((math.sin(b) * math.cos(a), math.sin(b) * math.sin(a), math.cos(b)))
+            flimb(f"sm_fw{j}_{q}", v * .55, v, .012, m, root); fsphere(f"sm_fws{j}_{q}", .03, v, m, parent=root)
+        FW.append((root, m, t0))
+    def fw_anim(t):
+        for root, m, t0 in FW:
+            u = ((t - t0) % 3.4) / 3.4; s = 90 * (1 - (1 - u) ** 3)
+            root.scale = (s, s, s); root.location.z = root.location.z - 0 if u > 0 else root.location.z
+            m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 60 * max(0, 1 - u) ** 1.6 if u > .02 else 0
+    ANIMS.append(("sumida", fw_anim))
+    # 手前の下町の路地（カメラのうしろ〜横）: 家・電柱・電線・自販機・提灯・木
+    tops = []
+    for i, x in enumerate((-22, -10, 2, 14, 26)):
+        tops.append(pole(f"sm_pole{i}", O + Vector((x, 9.0, 0))))
+    for i in range(len(tops) - 1): wires(f"sm_wr{i}", tops[i], tops[i + 1])
+    for i, x in enumerate((-26, -17, -8, 8, 17, 26)):
+        house(f"sm_h{i}", O + Vector((x, -6, 0)), TR.uniform(6.5, 8), 7, TR.uniform(5.4, 6.4), math.pi, TR.choice(("#E6E0D4", "#D9D2C2", "#C7CCC9", "#E9DCC6")), lit=.7)
+    vending("sm_vm", O + Vector((5.5, 6.8, 0)), math.radians(180)); vending("sm_vm2", O + Vector((6.6, 6.8, 0)), math.radians(180), "#C8362E")
+    for i in range(12): chochin(f"sm_cl{i}", O + Vector((-16 + i * 3.0, 9.6, 3.4 + .35 * math.sin(i))), "#FF6A3C", 5)
+    curve_line("sm_clw", [O + Vector((-17 + i * 3.0, 9.6, 3.75 + .35 * math.sin(i) - .05)) for i in range(13)], .01, M_WIRE)
+    flags("sm_nobo", O + Vector((-20, 12.6, 0)), O + Vector((-6, 12.6, 0)), 6, ("#C8362E", "#F2EADA", "#1F3E6E", "#E8B923"))      # 両国の相撲ののぼり
+    for i, x in enumerate((-28, 20, 30)): tree(f"sm_tr{i}", O + Vector((x, 11.5, 0)), 6, 3)
+    for i in range(6): person_mob(f"sm_mob{i}", O + Vector((TR.uniform(-25, 25), TR.uniform(10.5, 12.8), 0)), TR.uniform(0, 6.28))
+    streetlamp("sm_lamp", O + Vector((-4, 12.8, 0)))
+    light("sm_L1", O + Vector((-3, 12.6, 5.4)), 900, "#FFD9A0", .4); light("sm_L2", O + Vector((5.5, 6.2, 1.4)), 120, "#DDEBFF", .5)      # 街灯・自販機の明かり
+    light("sm_L3", O + Vector((2, 5, 3)), 250, "#AFC4FF", 2.0)      # 月明かりの弱い照り返し（顔が見えるように）
+    fog("sm_fog", O + Vector((0, 400, 80)), (1400, 900, 200), .0009, "#30405E")
+    TOWNS["sumida"] = dict(light="night", stand=[O + Vector((0, 11.0, 0))], face=0.0, members=["勝又健志"],
+                           cams=[dict(loc=O + Vector((1.8, 6.0, .9)), tgt=O + Vector((12, 120, 78)), lens=26, focus=O + Vector((0, 11, 1.4))),
+                                 dict(loc=O + Vector((2.2, 7.6, 1.15)), tgt=O + Vector((0, 11, 1.3)), lens=40)])
+
+def town_kamakura(O):
+    """鎌倉市（二階堂亜樹）: 晴れた梅雨の朝。高徳院の鎌倉大仏（銅の座像・螺髪・青い緑青）、参道のあじさい、
+    江ノ電（緑とクリームの電車）と踏切、うしろの山の緑。"""
+    kit()
+    ground("km_g", O, 80, 80, pmat("km_grav", "#BDB3A0", .95, .2, 18, .3))
+    # 大仏（高さ約11m・台座つき）: 台座 → 組んだ脚 → 衣の胴 → 手（法界定印）→ 頭（螺髪・肉髻・長い耳たぶ）
+    B = O + Vector((0, 26, 0)); BR = pmat("km_bronze", "#4F7A6C", .55, .35, 2.5, .5, metal=.35, dark="#2F4A40")
+    stone_wall("km_dai", B + Vector((-7, -5, 0)), B + Vector((7, -5, 0)), 1.6, M_STONE, 1.0)
+    bbox("km_daitop", (14, 10, 1.6), B + Vector((0, 0, .8)), M_STONE, r=.02)
+    for k in range(16):      # 蓮の花びら（台座のふち）
+        a = math.radians(180 + k * 11.25 - 84); q = B + Vector((math.cos(a) * 6, math.sin(a) * 4 + 0, 1.9))
+        fsphere(f"km_lotus{k}", .9, q, BR, (1, .4, .5)).rotation_euler = (0, 0, a)
+    fsphere("km_legs", 5.6, B + Vector((0, 0, 2.9)), BR, (1, .62, .32))
+    for sx in (-1, 1): fsphere(f"km_knee{sx}", 1.5, B + Vector((sx * 4.0, -1.8, 2.8)), BR, (1.3, 1, .7))
+    fsphere("km_body", 3.6, B + Vector((0, .6, 6.2)), BR, (1, .78, 1.05))
+    fsphere("km_kesa", 3.75, B + Vector((.3, .45, 6.4)), BR, (1.02, .8, 1.0)).rotation_euler = (math.radians(-6), math.radians(14), 0)      # 左肩から掛けた衣（ひだは浅いふくらみで）
+    for k in range(4): fsphere(f"km_fold{k}", 1.0, B + Vector((-1.6 + k * 1.1, -2.6, 5.6 - k * .3)), BR, (.5, .3, 1.6)).rotation_euler = (0, math.radians(-25 + k * 6), 0)
+    for sx in (-1, 1): fsphere(f"km_sh{sx}", 1.7, B + Vector((sx * 2.9, .4, 7.6)), BR, (1, 1, .9)); flimb(f"km_arm{sx}", B + Vector((sx * 3.3, 0, 7.4)), B + Vector((sx * 2.2, -2.3, 4.2)), .9, BR)
+    fsphere("km_hands", 1.5, B + Vector((0, -2.6, 4.3)), BR, (1.4, .8, .55))
+    flimb("km_neck", B + Vector((0, .5, 9.0)), B + Vector((0, .3, 9.8)), 1.1, BR)
+    H = B + Vector((0, -.25, 11.3)); fsphere("km_head", 1.9, H, BR, (1, .95, 1.12))      # 本物は少し前かがみ
+    for sx in (-1, 1): fsphere(f"km_ear{sx}", .5, H + Vector((sx * 1.85, .2, -.6)), BR, (.4, .5, 1.6))
+    fsphere("km_nose", .28, H + Vector((0, -1.85, -.1)), BR, (.8, .8, 1.2))
+    for sx in (-1, 1): bbox(f"km_eye{sx}", (.55, .06, .07), H + Vector((sx * .62, -1.72, .35)), pmat("km_dk", "#24382F", .6), (0, 0, sx * .12), r=.3)
+    bbox("km_mouth", (.5, .06, .06), H + Vector((0, -1.78, -.75)), pmat("km_dk", "#24382F", .6), r=.3)
+    fsphere("km_byak", .12, H + Vector((0, -1.86, .7)), BR)
+    for ring in range(6):      # 螺髪（小さな丸い巻き毛を何段も）
+        zr = .5 + ring * .26; rr = 1.9 * math.sqrt(max(0, 1 - ((zr) / 2.15) ** 2)) + .05; n = max(6, int(rr * 9))
+        for q in range(n):
+            a = 2 * math.pi * q / n + ring * .2
+            if math.sin(a) < -.55 and ring < 2: continue      # 額は出す
+            fsphere(f"km_rh{ring}_{q}", .17, H + Vector((math.cos(a) * rr, math.sin(a) * rr, zr)), BR)
+    fsphere("km_ushn", 1.0, H + Vector((0, .2, 2.05)), BR, (1, 1, .8))
+    # うしろの山（木でおおう）
+    for j in range(60):
+        a = TR.uniform(-1.2, 1.2); q = O + Vector((math.sin(a) * TR.uniform(45, 70), 40 + math.cos(a) * TR.uniform(20, 40), TR.uniform(0, 14)))
+        fsphere(f"km_hill{j}", TR.uniform(5, 9), q, TR.choice((M_LEAF, M_LEAF2)), (1, 1, .7))
+    # 参道: 石畳・灯籠・あじさい（青・紫・ピンク）
+    for i in range(14): bbox(f"km_ishi{i}", (3.2, 1.6, .12), O + Vector((0, 2 + i * 1.7, .06)), M_STONE, (0, 0, TR.uniform(-.03, .03)), r=.15)
+    for sx in (-1, 1):
+        for i in range(2):
+            p = O + Vector((sx * 3.4, 8 + i * 9, 0)); bbox(f"km_tb{sx}{i}", (.6, .6, 1.2), p + Vector((0, 0, .6)), M_STONE, r=.1)
+            bbox(f"km_tl{sx}{i}", (.8, .8, .6), p + Vector((0, 0, 1.5)), glow("km_tlg", "#FFE2B0", 1.2), r=.1); prism(f"km_tr{sx}{i}", (1.3, 1.3, .5), p + Vector((0, 0, 1.8)), M_STONE)
+        for i in range(10):
+            p = O + Vector((sx * TR.uniform(2.6, 4.8), 4 + i * 2.0, 0)); fsphere(f"km_ajl{sx}{i}", .8, p + Vector((0, 0, .5)), M_LEAF, (1.2, 1, .8))
+            col = TR.choice(("#6E8FD8", "#8C72C8", "#D98AB8", "#5C7FC8"))
+            for q in range(3): fsphere(f"km_ajf{sx}{i}{q}", .38, p + Vector((TR.uniform(-.5, .5), TR.uniform(-.4, .4), .95 + TR.uniform(0, .25))), pmat("aj" + col, col, .6, .3, 30, .6))
+    # 江ノ電（手前を横切る）: 2両・緑の下・クリームの上・丸い窓・パンタグラフ
+    RY = -6.0
+    for sy in (-.72, .72): flimb(f"km_rail{sy}", O + Vector((-60, RY + sy, .12)), O + Vector((60, RY + sy, .12)), .05, M_METALK)
+    for i in range(60): bbox(f"km_sl{i}", (.25, 2.2, .12), O + Vector((-60 + i * 2, RY, .06)), M_WOODK, r=.1)
+    def enoden(r):
+        G = pmat("en_g", "#1F6E4A", .35, .05); C = pmat("en_c", "#EFE7CF", .4, .05)
+        for k in range(2):
+            x = -k * 12.5; bbox(f"enb{k}", (12, 2.6, 1.3), Vector((x, 0, .95)), G, parent=r, r=.08); bbox(f"enu{k}", (12, 2.6, 1.6), Vector((x, 0, 2.4)), C, parent=r, r=.08)
+            bbox(f"enr{k}", (11.6, 2.4, .25), Vector((x, 0, 3.3)), pmat("en_roof", "#8E959B", .5), parent=r, r=.2)
+            for q in range(6): bbox(f"enw{k}{q}", (1.3, 2.62, .9), Vector((x - 4.6 + q * 1.8, 0, 2.45)), M_GLASS, parent=r, r=.1)
+            cube(f"enp{k}", (1.2, .05, .05), Vector((x, 0, 4.0)), M_METALK, parent=r)
+        fsphere("enhl", .18, Vector((6.05, 0, 1.4)), glow("hl", "#FFF6E0", 3), parent=r)
+    EN = bpy.data.objects.new("km_enoden", None); add(EN); EN.location = O + Vector((-40, RY, .2)); enoden(EN)
+    ANIMS.append(("kamakura", lambda t, r=EN, x0=O.x - 40: setattr(r.location, "x", x0 + 9.0 * t)))
+    for sx in (-1, 1):      # 踏切（黒と黄色のしま・赤い灯）
+        p = O + Vector((sx * 4.2, RY - sx * 2.2, 0)); cyl(f"km_fk{sx}", .08, 3.2, p, M_WHITE)
+        for k in range(6): bbox(f"km_fks{sx}{k}", (.18, .16, .22), p + Vector((0, 0, .3 + k * .44)), pmat("fk" + str(k % 2), ["#1A1A1A", "#F2C200"][k % 2], .5), r=.1)
+        for dx in (-.3, .3): fsphere(f"km_fkl{sx}{dx}", .14, p + Vector((dx, -.1, 2.7)), glow("fkred", "#FF3030", 4))
+        bbox(f"km_fkx{sx}", (1.0, .05, .15), p + Vector((0, -.1, 3.0)), M_WHITE, (0, .6, 0)); bbox(f"km_fkx2{sx}", (1.0, .05, .15), p + Vector((0, -.1, 3.0)), M_WHITE, (0, -.6, 0))
+    for i in range(5): person_mob(f"km_mob{i}", O + Vector((TR.uniform(-3, 3), TR.uniform(4, 18), 0)), TR.uniform(0, 6.28))
+    for i, x in enumerate((-13, -9, 10, 14)): tree(f"km_tree{i}", O + Vector((x, 14 + TR.uniform(-3, 3), 0)), 9, 4, n=10)
+    K = O + Vector((0, 17.5, 0)); cyl("km_kor", 1.1, .9, K, BR); cyl("km_kort", 1.25, .15, K + Vector((0, 0, .9)), BR); prism("km_korr", (2.4, 2.4, 1.0), K + Vector((0, 0, 1.6)), BR)      # 香炉
+    for q in range(4): cyl(f"km_korl{q}", .08, .7, K + Vector((math.cos(q * 1.57) * .8, math.sin(q * 1.57) * .8, .9)), BR)
+    curve_line("km_smoke", [K + Vector((.1 * math.sin(k), 0, 1.2 + k * .5)) for k in range(8)], .08, pmat("km_smk", "#DCDCDC", .9, 0, emit=.3))
+    TOWNS["kamakura"] = dict(light="day", stand=[O + Vector((.9, 3.2, 0))], face=0.0, members=["二階堂亜樹"],
+                             cams=[dict(loc=O + Vector((1.2, -2.6, 1.0)), tgt=O + Vector((0, 26, 8.0)), lens=26, focus=O + Vector((.9, 3.2, 1.3))),
+                                   dict(loc=O + Vector((-1.2, -.6, 1.25)), tgt=O + Vector((.9, 3.2, 1.25)), lens=45)])
+
+def town_omihachiman(O):
+    """近江八幡市（下石戟）: 夕方。八幡堀（石の護岸と水面）を和船がゆく。白壁の土蔵（黒い腰板・瓦屋根・なまこ壁ではなく板張り）、
+    柳、石の橋、提灯。うしろに八幡山。"""
+    kit()
+    ground("oh_g", O + Vector((0, -11, 0)), 120, 30, pmat("oh_path", "#A89A82", .95, .2, 14, .3))      # 道（堀の手前 y<4 まで）
+    # 堀（x 方向にのびる。幅 12m・水面は -1.8）
+    bbox("oh_w", (120, 12, .2), O + Vector((0, 10, -1.9)), water("oh_water", "#3E5A4E", .05, 2, .4), r=0)
+    for sy in (4.0, 16.0): stone_wall(f"oh_sw{sy}", O + Vector((-50, sy, -2.0)), O + Vector((50, sy, -2.0)), 2.0, M_STONE, .7)
+    bbox("oh_far", (120, 18, .4), O + Vector((0, 25, -.2)), pmat("oh_path", "#A89A82", .95, .2, 14, .3), r=0)
+    # 白壁の土蔵（向こう岸）: 白い壁・黒い板張りの腰・2段の瓦屋根・小さな窓・鬼瓦
+    for i in range(7):
+        x = -36 + i * 11 + TR.uniform(-1, 1); w = TR.uniform(8, 10); d = 7; h = TR.uniform(6.5, 8)
+        p = O + Vector((x, 21, 0))
+        bbox(f"oh_k{i}", (w, d, h), p + Vector((0, 0, h / 2)), M_PLASTER, r=.01)
+        bbox(f"oh_kk{i}", (w + .06, d + .06, h * .38), p + Vector((0, 0, h * .19)), pmat("oh_yaki", "#2A2420", .8, .25, 22, .3), r=.01)      # 焼き板の腰
+        for q in range(int(w / .5)): bbox(f"oh_kb{i}_{q}", (.04, .08, h * .38), p + Vector((-w / 2 + q * .5, -d / 2 - .04, h * .19)), pmat("oh_bat", "#1A1614", .7), r=.1)
+        rf = prism(f"oh_rf{i}", (w + 1.4, d + 1.2, 2.2), p + Vector((0, 0, h)), kawara("oh_kawara", "#3D4248", .25)); rf.rotation_euler = (0, 0, math.pi / 2) if i % 3 == 1 else (0, 0, 0)
+        bbox(f"oh_mune{i}", (w + 1.2 if i % 3 != 1 else .4, .5 if i % 3 != 1 else d + 1.2, .35), p + Vector((0, 0, h + 2.25)), pmat("oh_mune", "#2E3236", .5), r=.2)
+        for sx in (-1, 1): fsphere(f"oh_oni{i}{sx}", .4, p + Vector((sx * (w / 2 + .7), 0, h + 2.2)) if i % 3 != 1 else p + Vector((0, sx * (d / 2 + .6), h + 2.2)), pmat("oh_mune", "#2E3236", .5), (.6, .6, 1))
+        for q in range(2): bbox(f"oh_kw{i}{q}", (.9, .2, .9), p + Vector((-w / 4 + q * w / 2, -d / 2 - .05, h * .72)), pmat("oh_win", "#2A2420", .6), r=.08)
+        if i % 2 == 0: bbox(f"oh_hisashi{i}", (w + .4, 1.0, .18), p + Vector((0, -d / 2 - .45, h * .55)), kawara("oh_kawara", "#3D4248", .25), (math.radians(-18), 0, 0), r=.02)
+    # 柳（垂れる枝）
+    for i, x in enumerate((-30, -14, 4, 22)):
+        p = O + Vector((x, 17.2, 0)); top = p + Vector((0, 0, 6.5)); flimb(f"oh_yt{i}", p, top, .22, M_TRUNK)
+        for q in range(46):
+            a = TR.uniform(0, 6.28); r_ = TR.uniform(.6, 2.6); s0 = top + Vector((math.cos(a) * r_ * .5, math.sin(a) * r_ * .5, TR.uniform(-.6, .4)))
+            pts = [s0 + Vector((math.cos(a) * r_ * (k / 6) * .8, math.sin(a) * r_ * (k / 6) * .8, -k * TR.uniform(.7, .9) + .3 * math.sin(k))) for k in range(7)]
+            curve_line(f"oh_yb{i}_{q}", pts, .035, pmat("oh_yleaf", "#86A84E", .7, .3, 20, .4))
+    # 石の橋（アーチ）
+    br = O + Vector((26, 10, 0))
+    for k in range(9):
+        a = math.pi * k / 8; z = -1.4 + 2.2 * math.sin(a); y = -6 + 12 * k / 8
+        bbox(f"oh_br{k}", (4.0, 1.6, .5), br + Vector((0, y, z)), M_STONE, (math.radians(-60 * math.cos(a)), 0, 0), r=.08)
+    for sx in (-1.9, 1.9): curve_line(f"oh_brr{sx}", [br + Vector((sx, -6 + 12 * k / 8, -1.4 + 2.2 * math.sin(math.pi * k / 8) + .9)) for k in range(9)], .06, M_WOODK)
+    # 和船（船頭が竿で進める・客の上に赤い毛氈）
+    def wasen(nm, p):
+        r = bpy.data.objects.new(nm, None); add(r); r.location = p; WD = pmat("oh_boat", "#8A6A48", .6, .3, 10, .3)
+        bbox(nm + "h", (9, 1.9, .6), Vector((0, 0, 0)), WD, parent=r, r=.3)
+        fsphere(nm + "bow", 1.0, Vector((4.6, 0, .15)), WD, (1.2, .95, .35), r)
+        bbox(nm + "mo", (5, 1.5, .1), Vector((-.5, 0, .32)), pmat("oh_mosen", "#C8362E", .9, .1), parent=r, r=.1)
+        for q in range(3): person_mob(f"{nm}p{q}", Vector((-2 + q * 1.6, 0, -.1)), 0, None, .62).parent = r
+        g = person_mob(nm + "sendo", Vector((-4.0, 0, .3)), 0, "#2E3A4A", 1.0); g.parent = r
+        fsphere(nm + "kasa", .55, Vector((-4.0, 0, 2.0)), pmat("oh_kasa", "#C9A86A", .8, .2), (1, 1, .28), r)
+        flimb(nm + "sao", Vector((-4.3, .2, .9)), Vector((-6.4, .6, -2.5)), .035, pmat("oh_sao", "#C8B48A", .6), r)
+        return r
+    WS = wasen("oh_ws", O + Vector((-30, 10, -1.55)))
+    ANIMS.append(("omihachiman", lambda t, r=WS, x0=O.x - 30: (setattr(r.location, "x", x0 + 1.6 * t), setattr(r, "rotation_euler", (math.radians(1.2 * math.sin(t * 1.7)), 0, 0)))))
+    for i in range(16): chochin(f"oh_cl{i}", O + Vector((-36 + i * 4.4, 3.4, 2.3)), "#FFB070", 3.0, .8)
+    for i in range(16): cyl(f"oh_clp{i}", .05, 2.0, O + Vector((-36 + i * 4.4, 3.4, 0)), M_WOODK)
+    # うしろの八幡山（木の山とロープウェー）
+    for j in range(40):
+        q = O + Vector((TR.uniform(-80, 80), TR.uniform(90, 140), TR.uniform(0, 30) * (1 - abs(TR.uniform(-1, 1)))))
+        fsphere(f"oh_mt{j}", TR.uniform(12, 20), q, TR.choice((M_LEAF, M_LEAF2)), (1, 1, .8))
+    curve_line("oh_rope", [O + Vector((-30, 80, 10)), O + Vector((20, 120, 50))], .05, M_WIRE)
+    fog("oh_fog", O + Vector((0, 90, 20)), (300, 140, 80), .004, "#F2C9A0")
+    light("oh_L1", O + Vector((-4, 0, 3)), 150, "#FFC890", 1.5)
+    TOWNS["omihachiman"] = dict(light="dusk", stand=[O + Vector((-2, 2.6, 0))], face=0.0, members=["下石戟"],
+                                cams=[dict(loc=O + Vector((-9.0, .4, 1.3)), tgt=O + Vector((14, 10, 1.0)), lens=24, focus=O + Vector((-2, 2.6, 1.3))),
+                                      dict(loc=O + Vector((-3.2, -1.2, 1.2)), tgt=O + Vector((-2, 2.0, 1.25)), lens=42)])
+
+TOWN_FUNCS = {"sumida": town_sumida, "kamakura": town_kamakura, "omihachiman": town_omihachiman}
+
+# ---------------- ためし: 1つの町だけ組んで写す（CZ_TOWNTEST=名前、CZ_CAM=カメラの番号、--frames） ----------------
+def town_test(key):
+    for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_, do_unlink=True)
+    w = bpy.data.worlds.new("tw"); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes["Background"]
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); cr = nt.nodes.new("ShaderNodeValToRGB"); cr.color_ramp.elements.new(.12)
+    nt.links.new(tc.outputs["Generated"], sp.inputs["Vector"]); nt.links.new(sp.outputs["Z"], cr.inputs["Fac"]); nt.links.new(cr.outputs["Color"], bg.inputs[0])
+    sun = bpy.data.lights.new("sun", "SUN"); sun.angle = math.radians(3); so = bpy.data.objects.new("sun", sun); add(so)
+    O = Vector((0, 0, 0)); TOWN_FUNCS[key](O); T = TOWNS[key]; set_light(T["light"])
+    SPECIAL.clear()
+    for i, n in enumerate(T["members"]):
+        PRE[n] = (100 + i, build_player(100 + i, person(_R, NAME2PID.get(n))))
+        p = T["stand"][i]; place_player(n, p, math.radians(180) + T["face"], 1.0, "wave", desk=False, chair=False, stand=True)
+    bpy.context.view_layer.update()
+    cd = bpy.data.cameras.new("tcam"); cd.sensor_width = 36; cd.clip_end = 5000; cam = bpy.data.objects.new("tcam", cd); add(cam); sc.camera = cam
+    ci = int(os.environ.get("CZ_CAM", "0")); C = T["cams"][ci]
+    r_ = sc.render; r_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
+    r_.resolution_x, r_.resolution_y = SIZE; r_.image_settings.file_format = "PNG"; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
+    fr = [int(x) for x in arg("--frames", "0").split(",")]
+    for f in fr:
+        t = f / FPS
+        for k, fn in ANIMS:
+            if k == key: fn(t)
+        for n, p in PEOPLE.items():
+            B = p["body"]; ph = (p["idx"] * .9) % 6.28; k_ = math.sin(t * 7 + ph); pose_body(B, Vector((.30 + .06 * k_, -.76, 1.52)), None); B["head"].rotation_euler = (math.radians(-12), 0, 0)
+        cam.location = C["loc"]; cam.rotation_euler = (C["tgt"] - C["loc"]).to_track_quat("-Z", "Y").to_euler(); cd.lens = C["lens"]
+        cd.dof.use_dof = True; cd.dof.focus_distance = ((C.get("focus") or C["tgt"]) - C["loc"]).length; cd.dof.aperture_fstop = 2.8
+        bpy.context.view_layer.update(); r_.filepath = os.path.join(OUT, f"{key}_c{ci}_f{f:04d}.png"); bpy.ops.render.render(write_still=True); print("FRAME", f, flush=True)
+
+if os.environ.get("CZ_TOWNTEST"):
+    town_test(os.environ["CZ_TOWNTEST"]); sys.exit(0)

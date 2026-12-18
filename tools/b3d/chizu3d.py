@@ -236,6 +236,7 @@ def head_pts(nm):
     t_, b_ = HEADBOX[nm]; return hd.matrix_world @ t_, hd.matrix_world @ b_
 
 # ---------------- 組み立て ----------------
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else "tools/b3d", "towns3d.py"), encoding="utf-8").read(), "towns3d.py", "exec"))      # 町（CZ_TOWNTEST なら町だけ写して終わる）
 for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_, do_unlink=True)
 w = bpy.data.worlds.new("cw"); sc.world = w; w.use_nodes = True
 _wn = w.node_tree; _bg = _wn.nodes["Background"]; _bg.inputs[1].default_value = 1.0
