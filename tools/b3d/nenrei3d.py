@@ -192,6 +192,7 @@ _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_u
 SPECIAL.clear()
 for i, n in enumerate(WHO): PRE[n] = (100 + i, build_player(100 + i, person(_R, NAME2PID.get(n))))
 build_road(); build_props(); build_gate()
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "nenrei_rooms.py"), encoding="utf-8").read(), "nenrei_rooms.py", "exec"))      # 時代の部屋（2026-12-20）
 _bo._BPyOpsSubModOp._view_layer_update = _vlu; bpy.context.view_layer.update()
 print("PEOPLE", len(PEOPLE), flush=True)
 
@@ -229,6 +230,7 @@ def pose(t):
     i, u = cut_at(t); key, ys = CUTS[i]
     HERO.clear(); HERO.update(members(ys) if ys else (SECRETS if key == "secret" else WHO if key in ("intro", "outro") else []))
     move_all(t); pose_people(t)
+    for o_ in globals().get("ROOM_CEIL", []): o_.hide_render = key == "outro"      # 締めは高い所から見下ろすので、時代の部屋の天井をかくす
     loc, tgt, lens, _ = cam_at(t); cam.location = loc; cam.rotation_euler = look_at(loc, tgt); cam_data.lens = lens
     if os.environ.get("NR_FACECHECK") and HERO:      # 確かめ用: 主役の顔の正面にカメラを置く
         ht, hb = head_pts(sorted(HERO)[0]); f_ = (ht + hb) / 2; loc = f_ + Vector((0, -1.2, .05)); cam.location = loc; cam.rotation_euler = look_at(loc, f_); cam_data.lens = 50; tgt = f_

@@ -270,7 +270,8 @@ print("PEOPLE", len(PEOPLE), flush=True)
 
 # ---------------- カメラ ----------------
 def group(prefs): return [n for n in WHO if CAR[n]["pref"] in prefs]
-PLAN = [("space", None, 4.5), ("japan", None, 3.0)] + [("stop", s, 3.2 + .45 * len(group(p))) for s, p in STOPS] + [("outro", None, 4.0)]
+V3 = os.environ.get("CZ_V3") == "1"      # v3: 地方に寄るのは短く（2.2秒）、そのあと町のカット（chizu_v3_clip.py がつなぐ）
+PLAN = [("space", None, 4.5), ("japan", None, 3.0)] + [("stop", s, 2.2 if V3 else 3.2 + .45 * len(group(p))) for s, p in STOPS] + [("outro", None, 4.0)]
 T0 = [0.0]
 for _, _, d in PLAN: T0.append(T0[-1] + d)
 T_END = T0[-1]; FLY = 1.1      # 場所から場所へ飛ぶ秒数（つぎの場面のはじめ）

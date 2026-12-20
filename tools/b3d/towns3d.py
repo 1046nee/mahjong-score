@@ -636,6 +636,9 @@ def aim(cam, C):
         if ok: return
 
 TOWN_FUNCS = {"sumida": town_sumida, "kamakura": town_kamakura, "omihachiman": town_omihachiman}
+for _f in ("towns3d_kit.py", "towns3d_east.py", "towns3d_tokyo.py", "towns3d_west.py"):      # 部品（その2）と、ほかの町（地方ごとのファイル。TOWN_FUNCS に足す）
+    _p = os.path.join(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else "tools/b3d", _f)
+    if os.path.exists(_p): exec(compile(open(_p, encoding="utf-8").read(), _f, "exec"))
 
 # ---------------- ためし: 1つの町だけ組んで写す（CZ_TOWNTEST=名前、CZ_CAM=カメラの番号、--frames） ----------------
 def town_test(key):
@@ -645,6 +648,9 @@ def town_test(key):
     nt.links.new(tc.outputs["Generated"], sp.inputs["Vector"]); nt.links.new(sp.outputs["Z"], cr.inputs["Fac"]); nt.links.new(cr.outputs["Color"], bg.inputs[0])
     sun = bpy.data.lights.new("sun", "SUN"); sun.angle = math.radians(3); so = bpy.data.objects.new("sun", sun); add(so)
     O = Vector((0, 0, 0)); TOWN_FUNCS[key](O); T = TOWNS[key]; set_light(T["light"])
+    if "sun" in T:      # 町ごとの太陽（強さ・向き・色）。空の写真（sky）と向きをそろえる
+        e_, r_, c_ = T["sun"]; so.data.energy = e_; so.rotation_euler = tuple(math.radians(a) for a in r_); so.data.color = hexc(c_)[:3]
+    sc.view_settings.exposure = T.get("exposure", 0.0)
     SPECIAL.clear()
     for i, n in enumerate(T["members"]):
         PRE[n] = (100 + i, build_player(100 + i, person(_R, NAME2PID.get(n))))
