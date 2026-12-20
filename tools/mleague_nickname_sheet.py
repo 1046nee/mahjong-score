@@ -69,7 +69,15 @@ footer {{ position: absolute; left: 14px; right: 14px; bottom: 8px; display: fle
 <div class="wd">{words}</div>
 <p class="src">Wikipedia の各選手の記事の「キャッチフレーズ」と、2026-27シーズン版の異名のまとめで確かめた（2026年12月20日時点）。異名は変わることがある。</p>
 <footer><span>麻雀スコア記録アプリ <b>まじゃすこ</b>　majasco.jp</span><span>2026年12月20日時点</span></footer>
-<script>document.fonts.ready.then(() => document.body.dataset.fit = 1);</script>
+<script>document.fonts.ready.then(() => {{
+  // 1行に入る異名は、字を小さくして1行に（2026-12-20 ユーザーの指定）。9px まで小さくしても入らないものは、もとの大きさで2行
+  document.querySelectorAll(".pl b").forEach(b => {{
+    const s0 = parseFloat(getComputedStyle(b).fontSize); b.style.whiteSpace = "nowrap"; let s = s0;
+    while (b.scrollWidth > b.clientWidth + .5 && s > 9) {{ s -= .25; b.style.fontSize = s + "px"; }}
+    if (b.scrollWidth > b.clientWidth + .5) {{ b.style.whiteSpace = ""; b.style.fontSize = ""; }}
+  }});
+  document.body.dataset.fit = 1;
+}});</script>
 </body></html>"""
 
 
