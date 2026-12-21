@@ -87,7 +87,8 @@ powershell -ExecutionPolicy Bypass -File tools\install_auto_pull.ps1
 ## 7. 環境差の注意
 - 画像生成ツールはWindowsフォント前提（`C:\Windows\Fonts\NotoSansJP-VF.ttf` / `seguiemj.ttf`。Windows 11なら標準搭載）。
   **Macで使う場合は tools/ 内のFONT/EMOJIパスの変更が必要**
-- gitのコミッター名を整えたい場合（任意）: `git config --global user.name "名前"` / `git config --global user.email "メール"`
+- **gitのコミッターは repo-local で設定する（必須）**: 本体と素材リポジトリのそれぞれで `git config --local user.name 1046nee` と `git config --local user.email <1046nee のアドレス>`。会社PCは global が未設定で、そのままだと会社のアドレスが入って公開される。global は会社の作業と食い違うので変えない（CLAUDE.md 4b）
+- 会社PCでは `firebase login` が失敗する（社内のセキュリティソフトが止めているとみられる。2026-08-05）。Firebase CLI の操作は個人PCで
 - 会社PC（社内ネットワーク）: majasco.jp は以前Zscalerでブロックされていたが、2026-09-25時点では取得できる。
   ただしPlaywright・ブラウザペインで**本番**を開くとFirebaseにつながらないことがある（docs/app-spec.md 落とし穴）。
   localhostから開くテスト（smoke / sync / account）は影響なし。本番DBへのREST（circle_rules / view_rules）も届く（2026-09-25確認）
