@@ -5,7 +5,7 @@
 - 選手は実在の人の顔を写さない。髪の色と形・体格・ユニフォームの配色（4色まで）だけで「それらしさ」を出す。名前・ロゴ・実物の柄は使わない
 - 席: 0=手前（南）・1=右・2=奥・3=左。各席の中身は「手前の席の座標」で作って、Z軸で90度ずつ回す
 """
-import bpy, math, os, sys, random
+import bpy, math, os, sys, random, json
 from mathutils import Vector, Euler, Matrix
 
 def arg(name, default):
@@ -69,7 +69,7 @@ def tex_mat(code):
     return m
 
 def pattern_mat(name, kind, cols):
-    """ユニフォームの柄（実物の柄ではなく、配色だけ）。kind: zigzag / camo / lines / rings / check / hem / hemcheck / plain"""
+    """ユニフォームの柄（実物の柄ではなく、配色だけ）。kind: zigzag / camo / lines / rings / check / hem / hemcheck / dlines / dots / sparkle / panel / plaid / vband / sakura / plain"""
     if name in _mats: return _mats[name]
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; p = nt.nodes["Principled BSDF"]; p.inputs["Roughness"].default_value = .7
@@ -113,6 +113,34 @@ def pattern_mat(name, kind, cols):
         m2 = nt.nodes.new("ShaderNodeMix"); m2.data_type = "RGBA"; m2.inputs["A"].default_value = cs[0]
         nt.links.new(gt.outputs["Value"], m2.inputs["Factor"]); nt.links.new(m1.outputs["Result"], m2.inputs["B"]); nt.links.new(m2.outputs["Result"], p.inputs["Base Color"])
         _mats[name] = m; return m
+    elif kind in ("plaid", "vband", "sakura"):     # シーズンごとのユニフォームの柄（2026-12-21）。座標は胴の中（-0.5〜0.5）
+        sx = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sx.inputs["Vector"])
+        def mth(op, a, b=None):
+            n_ = nt.nodes.new("ShaderNodeMath"); n_.operation = op
+            for k_, v_ in enumerate((a, b)):
+                if v_ is None: continue
+                if isinstance(v_, (int, float)): n_.inputs[k_].default_value = v_
+                else: nt.links.new(v_, n_.inputs[k_])
+            return n_.outputs["Value"]
+        def mix(a, b, f):
+            n_ = nt.nodes.new("ShaderNodeMix"); n_.data_type = "RGBA"
+            for sock, v_ in ((n_.inputs["A"], a), (n_.inputs["B"], b)):
+                if isinstance(v_, tuple): sock.default_value = v_
+                else: nt.links.new(v_, sock)
+            nt.links.new(f, n_.inputs["Factor"]); return n_.outputs["Result"]
+        if kind == "plaid":   # タータン: 地（色1）に、縦と横の太い帯（色2。重なる所が濃い）と、細い線（色3）
+            def band(axis, w, off=0.0): return mth("LESS_THAN", mth("FRACT", mth("ADD", mth("MULTIPLY", sx.outputs[axis], 7.0), off)), w)
+            f = mth("MULTIPLY", mth("ADD", band("X", .38), band("Z", .38)), .5)
+            out = mix(cs[0], cs[1], f)
+            if len(cs) > 2: out = mix(out, cs[2], mth("MAXIMUM", band("X", .06, .55), band("Z", .06, .55)))
+        elif kind == "vband": # まん中の縦の太い帯（色2）。地は色1
+            out = mix(cs[0], cs[1], mth("LESS_THAN", mth("ABSOLUTE", sx.outputs["X"]), .13))
+        else:                 # 桜: 地（色1）に花びら（色2）。下ほど多い
+            vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 14.0; vo.inputs["Randomness"].default_value = 1.0
+            nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
+            th = mth("ADD", mth("MULTIPLY", sx.outputs["Z"], -.3), .14)      # 上（Z＝0.5）で .0（無し）・下（Z＝-0.5）で .29
+            out = mix(cs[0], cs[1], mth("LESS_THAN", vo.outputs["Distance"], th))
+        nt.links.new(out, p.inputs["Base Color"]); _mats[name] = m; return m
     elif kind == "rings":     # 横じま（色1が太い地・色2が細い線）。そでなら輪の線になる
         w = nt.nodes.new("ShaderNodeTexWave"); w.wave_type = "BANDS"; w.bands_direction = "Z"
         w.inputs["Scale"].default_value = 3.0; w.inputs["Distortion"].default_value = 0.0
@@ -652,10 +680,26 @@ PLAYERS = [   # 席0〜3。uniform=(柄, [色…4色まで])・hair=(形, 色)�
 SHEET = arg("--sheet", "")    # 1人の見本（前・横・後ろ）を書き出す。名簿の id を渡す
 BUST = "--bust" in sys.argv      # --sheet と一緒に: 正面の上半身だけを透明な地で書き出す（投稿の1枚で名前の横に置く顔。2026-12-11 ユーザーの判断）
 ROSTER = arg("--roster", "")  # 名簿（チーム＝ユニフォーム・人＝髪や眼鏡）。実名が入るので素材リポジトリ（非公開）に置く: まじゃすこ素材/3d/roster.json
-SEATS = arg("--seats", "")    # 座らせる4人の id（席0=手前・1=右・2=奥・3=左）。例: --seats p01,p05,p10,p23
+SEATS = arg("--seats", "")    # 座らせる4人の id（席0=手前・1=右・2=奥・3=左）。例: --seats p01,p05,p10,p23。チームを変えるときは p20:t03（id:チームのid）
+SEASON = arg("--season", "")  # シーズンのユニフォームを着せる（例: --season 2019-20）。表は名簿と同じフォルダの uniforms_by_season.json。無い・2026-27 なら名簿のユニフォーム（2026-12-21）
+_SEASONS = {}
+def season_uniform(roster_path, season, team_name):
+    """シーズンのユニフォーム（uniform・collar・sleeve・belly）。表に無ければ None"""
+    if not season: return None
+    if not _SEASONS:
+        fp = os.path.join(os.path.dirname(os.path.abspath(roster_path)), "uniforms_by_season.json")
+        _SEASONS.update(json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {"_none": {}})
+    return _SEASONS.get(season, {}).get(team_name)
 def person(roster, pid):
-    """名簿の1人 → 選手の形。チームのユニフォームに、人ごとの髪・目・眼鏡・肌・体格を重ねる。書いていない所は性別の標準"""
-    pp = roster["people"][pid]; tm = roster["teams"][pp["team"]]
+    """名簿の1人 → 選手の形。チームのユニフォームに、人ごとの髪・目・眼鏡・肌・体格を重ねる。書いていない所は性別の標準。
+    pid は "p20" か "p20:t03"（そのチームのユニフォームで。移籍した人の前のチームなど）。--season があれば、そのシーズンのユニフォーム"""
+    pid, _, tid = (pid or "").partition(":")
+    pp = roster["people"][pid]; tm = dict(roster["teams"][tid or pp["team"]])
+    su = season_uniform(ROSTER, SEASON, tm["name"])
+    if SEASON and SEASON != "2026-27" and su is None: print(f"WARN: {SEASON} の {tm['name']} のユニフォームが表に無い（名簿のユニフォームで描く）", flush=True)
+    if su:
+        for k_ in ("sleeve", "belly"): tm.pop(k_, None)
+        tm.update({k_: v_ for k_, v_ in su.items() if k_ in ("uniform", "collar", "sleeve", "belly")})
     fem = pp.get("gender") == "f"
     d = dict(uniform=(tm["uniform"][0], tm["uniform"][1]), collar=tm.get("collar", tm["uniform"][1][0]),
              hair=tuple(pp.get("hair") or (("bob", "#2A211D") if fem else ("short_messy", "#2A211D"))),
