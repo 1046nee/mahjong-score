@@ -725,6 +725,14 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .copy-btn { background: var(--pc); color: #fff; border: none; border-radius: 10px; padding: 0 18px; font-weight: 700; font-size: 13px; cursor: pointer; flex-shrink: 0; }
 .go-game-btn { width: 100%; padding: 16px; border: none; border-radius: 12px; background: var(--pc); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
 .go-game-btn:active { opacity: 0.85; }
+.share-qr-btn { margin: -12px 0 22px; }
+.auto-btn.sh-qr { margin: 2px 0 0; }
+#qr-full { position: fixed; inset: 0; z-index: 3200; background: rgba(12,22,20,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#qr-full .qr-full-box { background: #fff; border-radius: 20px; padding: 20px 18px 16px; width: 100%; max-width: 520px; text-align: center; }
+#qr-full .qr-full-t { font-size: 17px; font-weight: 800; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#qr-full .qr-full-code { margin: 0 auto; width: min(100%, 62vh, 460px); }
+#qr-full .qr-svg { display: block; width: 100%; height: auto; }
+#qr-full .qr-full-d { font-size: 13px; color: #555; line-height: 1.7; margin-top: 6px; }
 
 /* Game */
 #view-game { background: #DBF4F9; }
@@ -3171,6 +3179,7 @@ button.ios-row:active { background: #F2F6F5; }
   <symbol id="i-me" viewBox="0 0 48 48"><circle cx="21" cy="16" r="8" fill="var(--i1)"/><path d="M6 41 a15 13 0 0 1 30 0 Z" fill="var(--i1)"/><circle cx="36" cy="33" r="9" fill="var(--i4)" stroke="#fff" stroke-width="3"/><path d="M32 33.2 l3 3 l5.2-5.6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-trash" viewBox="0 0 48 48"><rect x="12" y="15" width="24" height="26" rx="4" fill="var(--i1)"/><rect x="8" y="10" width="32" height="5" rx="2.5" fill="var(--i2)"/><rect x="19" y="6" width="10" height="5" rx="2" fill="var(--i2)"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M19.5 21 V35"/><path d="M28.5 21 V35"/></g></symbol>
   <symbol id="i-eye" viewBox="0 0 48 48"><path d="M4 24 C11 13 18 10 24 10 C30 10 37 13 44 24 C37 35 30 38 24 38 C18 38 11 35 4 24 Z" fill="#fff" stroke="var(--i1)" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="var(--i1)"/><circle cx="27" cy="21" r="2.6" fill="#fff"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 48 48"><path d="M7 7h13v13H7zM28 7h13v13H28zM7 28h13v13H7z" fill="none" stroke="var(--i1)" stroke-width="4" stroke-linejoin="round"/><path d="M12 12h3v3h-3zM33 12h3v3h-3zM12 33h3v3h-3z" fill="var(--i1)"/><path d="M28 28h5v5h-5zM36 28h5v5h-5zM32 33h4v4h-4zM28 37h5v4h-5zM36 37h5v4h-5z" fill="var(--i2)"/></symbol>
   <symbol id="i-image" viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="5" fill="#fff" stroke="var(--i1)" stroke-width="4"/><path d="M9 36 L19 24 L27 32 L32 27 L39 36 Z" fill="var(--i2)"/><circle cx="33" cy="18" r="3.6" fill="var(--i4)"/></symbol>
   <symbol id="i-lock" viewBox="0 0 48 48"><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="var(--i1)" stroke-width="5" stroke-linecap="round"/><rect x="9" y="20" width="30" height="23" rx="6" fill="var(--i1)"/><circle cx="24" cy="31" r="3.6" fill="var(--i3)"/></symbol>
   <symbol id="i-phoneAdd" viewBox="0 0 48 48"><rect x="12" y="3" width="20" height="41" rx="4.5" fill="var(--i1)"/><rect x="14" y="7" width="16" height="30" rx="2" fill="var(--i3)"/><circle cx="34" cy="31" r="10" fill="var(--i4)" stroke="#fff" stroke-width="3"/><path d="M34 26 V36 M29 31 H39" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></symbol>
@@ -4610,6 +4619,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <input type="text" id="share-url" readonly onclick="this.select()">
         <button class="copy-btn" onclick="copyShareUrl()">コピー</button>
       </div>
+      <button type="button" class="auto-btn sub share-qr-btn" onclick="shareQrCreated()"><svg class="ico ico-in" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-qr"/></svg>QRコードを大きく表示</button>
       <button class="go-game-btn" onclick="showView('game')">スコア入力ページへ進む →</button>
     </div>
   </div>
@@ -10078,6 +10088,148 @@ function track(event, params) {
 }
 // 仲間に送るURL。LINEで押すとLINEの中の画面でそのまま開く（点数入力・閲覧はログイン不要なのでそれでよい）。
 // 外のブラウザ（?openExternalBrowser=1）に出すのは、ログインが要る仲間ページの招待リンクだけ（circleInviteUrl）
+// ---- QRコード（共有の画面に大きく出す。外の部品を使わず、ここで作る。2026-12-21）----
+// バイトの形・誤り訂正 M・型番1〜10（URL は30字ほどなので型番3）。作り方は QR の規格（JIS X 0510）どおり。確認は tools/qr_test.py（読み取りの部品で読んで、元の文字に戻るか）
+function qrMatrix(text) {
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];   // 誤り訂正 M の、1ブロックの訂正の数・ブロックの数
+  const data = Array.from(new TextEncoder().encode(text));
+  const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCap = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
+  let ver = 1;
+  while (ver <= 10 && 4 + (ver < 10 ? 8 : 16) + data.length * 8 > dataCap(ver) * 8) ver++;
+  if (ver > 10) return null;
+  // 中身のビット列
+  const bits = [];
+  const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(data.length, ver < 10 ? 8 : 16); data.forEach(b => put(b, 8));
+  const cap = dataCap(ver) * 8;
+  put(0, Math.min(4, cap - bits.length));
+  put(0, (8 - bits.length % 8) % 8);
+  for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(bits.slice(i, i + 8).reduce((a, b) => a * 2 + b, 0));
+  // リード・ソロモンの誤り訂正
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; };
+  const deg = ECC[ver], gen = new Array(deg).fill(0); gen[deg - 1] = 1;
+  for (let i = 0, root = 1; i < deg; i++) {
+    for (let j = 0; j < deg; j++) { gen[j] = mul(gen[j], root); if (j + 1 < deg) gen[j] ^= gen[j + 1]; }
+    root = mul(root, 0x02);
+  }
+  const rsRem = d => { const r = new Array(deg).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); gen.forEach((g, i) => { r[i] ^= mul(g, f); }); }); return r; };
+  const nb = BLK[ver], raw = Math.floor(rawMods(ver) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+  const blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) {
+    const dat = cw.slice(k, k + shortLen - deg + (i < nShort ? 0 : 1)); k += dat.length;
+    const ecc = rsRem(dat); if (i < nShort) dat.push(-1); blocks.push(dat.concat(ecc));
+  }
+  const all = [];
+  for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - deg || j >= nShort) all.push(b[i]); });
+  // 形を置く
+  const size = ver * 4 + 17, M = [], F = [];
+  for (let i = 0; i < size; i++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+  const setF = (x, y, on) => { M[y][x] = on; F[y][x] = true; };
+  for (let i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) setF(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  if (ver > 1) {
+    const n = Math.floor(ver / 7) + 2, step = Math.floor((ver * 8 + n * 3 + 5) / (n * 4 - 4)) * 2, pos = [6];
+    for (let i = n - 1, p = size - 7; i >= 1; i--, p -= step) pos.splice(1, 0, p);
+    pos.forEach((a, i) => pos.forEach((b, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setF(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+  }
+  const drawFormat = mask => {
+    const d = (0 << 3) | mask; let r = d;   // 誤り訂正 M＝0
+    for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) setF(8, i, bit(i));
+    setF(8, 7, bit(6)); setF(8, 8, bit(7)); setF(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) setF(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) setF(8, size - 15 + i, bit(i));
+    setF(8, size - 8, true);
+  };
+  drawFormat(0);
+  if (ver >= 7) {
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++) { const on = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); setF(a, c, on); setF(c, a, on); }
+  }
+  // 中身を置く（右下から2列ずつジグザグ）
+  let i = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+      if (!F[y][x] && i < all.length * 8) { const byte = all[i >>> 3]; M[y][x] = ((byte >>> (7 - (i & 7))) & 1) === 1; i++; }
+    }
+  }
+  // 8つのマスクから、いちばん読みやすいものを選ぶ
+  const MASKS = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2,
+    (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  const applyMask = k => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && MASKS[k](x, y) === 0) M[y][x] = !M[y][x]; };
+  const penalty = () => {
+    let p = 0, dark = 0;
+    const runs = line => {
+      let q = 0, run = 1;
+      for (let k = 1; k <= line.length; k++) {
+        if (k < line.length && line[k] === line[k - 1]) run++;
+        else { if (run >= 5) q += run - 2; run = 1; }
+      }
+      const s = line.map(v => v ? 1 : 0).join('');
+      for (const pat of ['10111010000', '00001011101']) for (let k = s.indexOf(pat); k >= 0; k = s.indexOf(pat, k + 1)) q += 40;
+      return q;
+    };
+    for (let y = 0; y < size; y++) p += runs(M[y]);
+    for (let x = 0; x < size; x++) p += runs(M.map(r => r[x]));
+    for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+    M.forEach(r => r.forEach(v => { if (v) dark++; }));
+    p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    return p;
+  };
+  let best = 0, bestP = Infinity;
+  for (let k = 0; k < 8; k++) { applyMask(k); drawFormat(k); const pk = penalty(); if (pk < bestP) { bestP = pk; best = k; } applyMask(k); }
+  applyMask(best); drawFormat(best);
+  return M;
+}
+function qrSvg(text) {
+  const M = qrMatrix(text);
+  if (!M) return '';
+  const n = M.length, q = 4;      // まわりに4マスの白い余白（読み取りに要る）
+  let d = '';
+  M.forEach((r, y) => r.forEach((on, x) => { if (on) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+  return `<svg class="qr-svg" viewBox="0 0 ${n + q * 2} ${n + q * 2}" shape-rendering="crispEdges" role="img" aria-label="QRコード"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+function openQrFull(url, title) {
+  // 画面いっぱいに大きく出す。スマホのカメラで読み取るだけで、その試合が開く（2026-12-21 ユーザーの依頼）
+  closeQrFull();
+  const el = document.createElement('div'); el.id = 'qr-full'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = `<div class="qr-full-box"><div class="qr-full-t">${esc(title || 'この試合')}</div><div class="qr-full-code">${qrSvg(url)}</div>
+    <div class="qr-full-d">スマホのカメラで読み取ると、この試合が開きます<br>開いた人は点数の入力・修正もできます</div>
+    <button type="button" class="sheet-close" onclick="closeQrFull()">閉じる</button></div>`;
+  el.addEventListener('click', e => { if (e.target === el) closeQrFull(); });
+  document.body.appendChild(el);
+  document.addEventListener('keydown', qrKey);
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { qrWake = l; }).catch(() => {}); } catch (e) {}   // 見せているあいだ画面を消さない
+}
+let qrWake = null;
+function qrKey(e) { if (e.key === 'Escape') closeQrFull(); }
+function closeQrFull() {
+  const el = document.getElementById('qr-full'); if (el) el.remove();
+  document.removeEventListener('keydown', qrKey);
+  if (qrWake) { qrWake.release().catch(() => {}); qrWake = null; }
+}
+function shareQr() {
+  const l = shareLinkOf('member');
+  if (!l) return;
+  openQrFull(l.url, l.g.name);
+  track('share_qr', { from: 'sheet' });
+}
+function shareQrCreated() {
+  openQrFull(document.getElementById('share-url').value, activeGame && activeGame.name);
+  track('share_qr', { from: 'share' });
+}
 function shareUrlOf(hashPart) {
   return location.origin + '/#' + hashPart;
 }
@@ -10126,6 +10278,7 @@ function renderShareSheet() {
       <div class="sh-url"><input type="text" id="share-sheet-url" readonly value="${esc(shareUrlOf(g.id))}" onclick="this.select()"><button type="button" onclick="shareCopy('member')">コピー</button></div>
       <div class="sh-btns">${navigator.share ? `<button type="button" onclick="shareNative('member')">ほかのアプリへ</button>` : ''}<button type="button" class="line" onclick="shareLine('member')">LINEで送る</button></div>
     </div>
+    <button type="button" class="auto-btn sub sh-qr" onclick="shareQr()">${ico('qr', 18, 'ico-in')}QRコードを大きく表示</button>
     ${(g.rounds || []).length ? `<button type="button" class="auto-btn sub" style="margin:2px 0 0" onclick="closeFormModal();openComposeModal(shareCtxGame())">${ico('image', 18, 'ico-in')}結果を画像にする</button>` : ''}
     <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
 }
