@@ -264,6 +264,7 @@ def town_tahara(O):
     for gx in range(8):
         for gy in range(10):
             c = O + Vector((-140 + gx * 36, 30 + gy * 26, 0)); L_ = 30; W_ = 8
+            if abs(c.x) < 20 and gy < 2: continue      # カメラのすぐ前に大きな筒が立ちふさがった（2026-12-21）
             for q in range(3):      # かまぼこ形のハウス（半分うまった筒）と骨組みの線
                 b0 = c + Vector((-L_ / 2, q * (W_ + .6), 0)); flimb(f"th_gh{gx}{gy}{q}", b0, b0 + Vector((L_, 0, 0)), W_ / 2, GH)
                 for z in range(5): flimb(f"th_ghr{gx}{gy}{q}{z}", b0 + Vector((z * L_ / 4, 0, 0)), b0 + Vector((z * L_ / 4 + .01, 0, 0)), W_ / 2 + .05, FR)
@@ -428,9 +429,9 @@ def town_sasebo(O):
     for i in range(15): cyl(f"ss_rp{i}", .06, 1.1, O + Vector((-7 + i, 7.6, 0)), RL)
     bbox("ss_rtop", (14, .14, .08), O + Vector((0, 7.6, 1.1)), RL, r=.3)
     for sx in (-7, 7): bbox(f"ss_rside{sx}", (.14, 10, .08), O + Vector((sx, 3, 1.1)), RL, r=.3)
-    terrain("ss_slope", O + Vector((0, 60, 0)), 300, 100, mtn_mat("ss_sl", "#2E4A2A", "#4A5A3A", None, -160, 0), lambda x, y: -160 * max(0, min(1, (y + 40) / 70)) ** .8 + 2 * fbm(x * .05, y * .05), 80)
+    terrain("ss_slope", O + Vector((0, 60, 0)), 300, 100, mtn_mat("ss_sl", "#2E4A2A", "#4A5A3A", None, -160, 0), lambda x, y: -160 * max(0, min(1, (y + 51) / 45)) ** .8 + 2 * fbm(x * .05, y * .05) * min(1, max(0, (y + 51) / 10)), 80)
     for i in range(40):
-        x_ = TR.choice((-1, 1)) * TR.uniform(9, 60); y_ = TR.uniform(9, 30); tree(f"ss_tr{i}", O + Vector((x_, y_, -160 * max(0, min(1, (y_ - 20) / 70)) ** .8)), TR.uniform(5, 8), 4, M_LEAF, 7)      # 正面（島の見える所）は空ける
+        x_ = TR.choice((-1, 1)) * TR.uniform(12, 60); y_ = TR.uniform(9, 30); tree(f"ss_tr{i}", O + Vector((x_, y_, -160 * max(0, min(1, (y_ - 9) / 45)) ** .8)), TR.uniform(5, 8), 4, M_LEAF, 7)      # 正面（島の見える所）は空ける
     sea("ss_sea", O + Vector((0, 2000, 0)), 6000, 4000, "#C88A6A", -160, .35, .6)
     MT = mtn_mat("ss_isl", "#2E4A2A", "#4A5A3A", None, -160, -100)
     for j in range(70):
