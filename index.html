@@ -8177,9 +8177,16 @@ function openCircleShare() {
       <div class="sh-d"><b>仲間だけに送ってください。</b>結果はログインなしで見られ、Googleでログインすると参加して試合を追加できます。</div>
       <div class="sh-btns"><button type="button" class="line" onclick="window.open(lineShareUrl(circleInviteMsg),'_blank')">LINEで送る</button>
         <button type="button" onclick="copyText(circleInviteLink,'仲間のリンクをコピーしました')">リンクをコピー</button></div>
+      <button type="button" class="auto-btn sub sh-qr" style="margin-top:10px" onclick="circleShareQr()">${ico('qr', 18, 'ico-in')}QRコードを大きく表示</button>
       ${code ? `<div class="sh-d" style="margin:10px 0 0">口頭で伝えるなら参加コード <b class="invite-code" style="font-size:18px;letter-spacing:2px;white-space:nowrap">${fmtInviteCode(code)}</b></div>` : ''}</div>
     <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
   document.getElementById('form-modal').classList.add('open');
+}
+function circleShareQr() {      // 仲間のリンクをQRコードで見せる（2026-12-21 ユーザーの依頼）
+  openQrFull(circleInviteLink, circleData.name || '仲間ページ', circleSecret
+    ? 'スマホのカメラで読み取ると、この仲間ページが開きます<br>結果はログインなしで見られ、Googleでログインすると参加できます'
+    : 'スマホのカメラで読み取ると、この仲間ページの結果が開きます<br>ログインなしで見られます');
+  track('share_qr', { from: 'circle' });
 }
 let circleViewMsg = '';
 function openCircleInvite() { openCircleShare(); }
@@ -10201,12 +10208,12 @@ function qrSvg(text) {
   M.forEach((r, y) => r.forEach((on, x) => { if (on) d += `M${x + q} ${y + q}h1v1h-1z`; }));
   return `<svg class="qr-svg" viewBox="0 0 ${n + q * 2} ${n + q * 2}" shape-rendering="crispEdges" role="img" aria-label="QRコード"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
-function openQrFull(url, title) {
+function openQrFull(url, title, desc) {
   // 画面いっぱいに大きく出す。スマホのカメラで読み取るだけで、その試合が開く（2026-12-21 ユーザーの依頼）
   closeQrFull();
   const el = document.createElement('div'); el.id = 'qr-full'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   el.innerHTML = `<div class="qr-full-box"><div class="qr-full-t">${esc(title || 'この試合')}</div><div class="qr-full-code">${qrSvg(url)}</div>
-    <div class="qr-full-d">スマホのカメラで読み取ると、この試合が開きます<br>開いた人は点数の入力・修正もできます</div>
+    <div class="qr-full-d">${desc || 'スマホのカメラで読み取ると、この試合が開きます<br>開いた人は点数の入力・修正もできます'}</div>
     <button type="button" class="sheet-close" onclick="closeQrFull()">閉じる</button></div>`;
   el.addEventListener('click', e => { if (e.target === el) closeQrFull(); });
   document.body.appendChild(el);
