@@ -25,6 +25,7 @@
 | SNS（X・Instagram・Threadsの投稿文・画像・運用） | docs/sns-ops.md（投稿予定と文面はNotionのSNS投稿カレンダー） |
 | 画像生成（OGP・SNS画像・イラスト） | docs/image-tools.md |
 | ショート動画（台本・制作・出し方） | docs/video-plan.md（作り方は tools/make_short.py） |
+| まじゃすこの紹介につなげる動画の台本（場面ごとのシリーズ） | docs/video-sokode.md |
 | 3Dの対局の動画（Blender） | docs/video-3d.md（作り方は tools/b3d/scene.py） |
 | 動画の台本・効果音・曲・音合わせ | docs/sound-script.md（道具は tools/b3d/soundkit.py） |
 | SNSで共有する結果の画像 | docs/share-image.md |

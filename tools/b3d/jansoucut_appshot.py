@@ -1,23 +1,28 @@
-# 本物のアプリをスタブで動かし、動画の最後に出す画面を撮る（架空の4チーム16人）
-import os, re, sys
-MJ_ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # 使い方: python tools/b3d/jansoucut_appshot.py <出力フォルダ>
-src=open('' + MJ_ + '/tools/shoot_team_demo.py').read()
-OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-src=src.replace('MJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))',f"MJ = {MJ_!r}").replace('from PIL import Image','')
-src=re.sub(r'^OUT = .*$',f"OUT = '{OUT}'",src,flags=re.M); src=re.sub(r'^SHOTS = .*$',f"SHOTS = '{OUT}'",src,flags=re.M); src=re.sub(r'^PORT = .*$','PORT = 8811',src,flags=re.M)
-i=src.index('def shot('); j=src.index('def ',i+5); src=src[:i]+'''def shot(pg, name, sel=None, full=False): pass
-def cap(pg, name): pg.screenshot(path=os.path.join(OUT, name + ".png"))
-
-'''+src[j:]
-i=src.index('        for name, sel in (("team-rank"'); j=src.index('        print("errors"',i)
-src=src[:i]+'''        cap(pg, "team"); pg.evaluate("hideAppLine && 0") if False else None
-        pg.evaluate("document.querySelector('#chart-card').scrollIntoView({block:'start'}); window.scrollBy(0,-20)"); pg.wait_for_timeout(500); cap(pg, "chart")
-        pg.evaluate("document.querySelector('#rank-card').scrollIntoView({block:'start'}); window.scrollBy(0,-20)"); pg.wait_for_timeout(500); cap(pg, "stats")
-        pg.evaluate("window.scrollTo(0,0)"); pg.evaluate("openSheet(-1)"); pg.wait_for_timeout(400); pg.evaluate("[1, 6, 10, 15].forEach(i => toggleSheetMember(i))"); pg.wait_for_timeout(400); cap(pg, "in0")
-        ids = pg.evaluate('() => [...document.querySelectorAll("[id^=si-]")].filter(e => e.offsetParent).map(e => e.id)'); print(ids)
-        for k, v in enumerate(("423", "281", "186")):
-            pg.evaluate("([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [ids[k], v]); pg.wait_for_timeout(200); cap(pg, f"in{k+1}")
-        pg.evaluate("autoFill()"); pg.wait_for_timeout(350); cap(pg, "in4")
-        pg.evaluate("submitRound()"); pg.wait_for_timeout(900); pg.evaluate("window.scrollTo(0,0)"); cap(pg, "done")
-'''+src[j:]
-exec(compile(src,'x','exec'))
+# -*- coding: utf-8 -*-
+"""動画の最後に出すアプリの画面を、本物をスタブで動かして撮る（本番には触らない・架空の4人）。python tools/b3d/jansoucut_appshot.py <出力フォルダ>"""
+import functools, http.server, os, random, sys, threading
+MJ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(MJ, "tools"))
+from smoke_test import FIREBASE_STUB
+from account_test import AUTH_STUB
+from playwright.sync_api import sync_playwright
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); PORT = 8812
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=MJ)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
+ADD = """async ([who, pts, go]) => { openSheet(-1); await new Promise(r => setTimeout(r, 90)); const on = [...document.querySelectorAll('[id^="si-"]')].filter(e => e.offsetParent).length; if (!on) { who.forEach(i => toggleSheetMember(i)); await new Promise(r => setTimeout(r, 90)); }
+  const ids = [...document.querySelectorAll('[id^="si-"]')].filter(e => e.offsetParent).map(e => e.id); if (!go) return ids; ids.forEach((id, k) => { document.getElementById(id).value = String(pts[k] / 100); }); autoFill(); await new Promise(r => setTimeout(r, 70)); submitRound(); await new Promise(r => setTimeout(r, 170)); return ids; }"""
+with sync_playwright() as p:
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ja-JP")
+    c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
+    c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
+    g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(600); cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png"))
+    g.evaluate("showView('setup')"); g.evaluate("a => { setupMembers = a; renderMembers(); document.getElementById('s-name').value = '金曜の麻雀'; }", ["ゆう", "さと", "けん", "みさ"]); g.wait_for_timeout(200); g.evaluate("startGame()")
+    g.wait_for_function("() => document.querySelector('#view-share').classList.contains('active')", timeout=10000); g.evaluate("showView('game')"); g.wait_for_timeout(400)
+    for pts in ([42300, 28100, 18600, 11000], [31200, 38900, 9800, 20100], [25600, 14300, 44700, 15400], [48100, 22400, 20300, 9200], [19800, 33600, 28900, 17700], [36700, 24100, 8200, 31000], [27400, 29900, 31800, 10900]): g.evaluate(ADD, [[0, 1, 2, 3], pts, True])
+    g.wait_for_timeout(500); g.evaluate("window.scrollTo(0,0)"); g.add_style_tag(content=".fab, .toast { visibility: hidden !important; }"); g.wait_for_timeout(300); cap("rank")
+    for n, s in (("stats", "#rank-card"), ("ichart", "#chart-card")): g.evaluate("s => { document.querySelector(s).scrollIntoView({block:'start'}); window.scrollBy(0,-20); }", s); g.wait_for_timeout(500); cap(n)
+    g.evaluate("window.scrollTo(0,0)"); ids = g.evaluate(ADD, [[0, 1, 2, 3], [0, 0, 0, 0], False]); g.wait_for_timeout(400); cap("in0")
+    for k, v in enumerate(("402", "175", "251")): g.evaluate("([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [ids[k], v]); g.wait_for_timeout(200); cap(f"in{k + 1}")
+    g.evaluate("autoFill()"); g.wait_for_timeout(350); cap("in4"); g.evaluate("submitRound()"); g.wait_for_timeout(900); g.evaluate("window.scrollTo(0,0)"); g.wait_for_timeout(200); cap("done")
+    g.evaluate("openSheet(2)"); g.wait_for_timeout(500); cap("edit"); b.close()      # 3試合目の点数を直す画面
+print("ok", sorted(os.listdir(OUT)))

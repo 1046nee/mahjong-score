@@ -1,9 +1,7 @@
 # -*- coding: utf-8 -*-
-"""「雀荘の仕組み」の2本目（2026-12-22 ユーザーの依頼「これらの動画を参考にして」）。scene.py --scene jansoucut。
-お手本から学んだこと（真似るのは作り方だけ。題・絵・台詞は別）:
-  話  … 困った → じゃあこうしよう → でも… を2〜3秒ごとに続ける。1回の字は5〜10字
-  絵  … 手前のぼけた物ごしに見せる／夜の青と灯りの橙の対比／にじむ光／牌の接写／引き→寄り→真上 と大きさを毎回変える
-動きは jansou3d.py（1本撮りの版）の「時刻 t の世界」をそのまま借りる。ここで決めるのは 編集（どの時刻を・どの速さで）・カメラ・光 だけ。
+"""「雀荘ってどんな所？」（2026-12-22 ユーザーの依頼）。scene.py --scene jansoucut。台本と芯は jansoucut_voice.py。
+お手本から学んだこと（真似るのは作り方だけ）: 2〜3秒ごとに場面を変え、1回の字は5〜12字／手前のぼけた物ごし・夜の青と灯りの橙・接写・引き→寄り→真上
+動きは jansou3d.py（1本撮りの版）の「時刻 t の世界」を借りる。ここで決めるのは 編集・カメラ・光と、足した小物（店員・配られた牌・スコア表・時計の針）。
 """
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jansou3d.py"), encoding="utf-8").read()
 exec(compile(_src[:_src.index('if __name__ == "__main__" or True:')], "jansou3d.py", "exec"))
@@ -49,32 +47,62 @@ def sparkle(t, t0, c, rad, dur=.7, seed=1):
         if on: o.location = V3(c) + d * rad * (1 - (1 - u) ** 2) * k; z = 2 * (1 - u / k) * q * rad / 60; o.scale = [v * z for v in o["s0"]]
 post(bloom=.55, threshold=1.1, disp=.004); sc.view_settings.look = "AgX - High Contrast"; sc.view_settings.exposure = .15
 
+# ================= 足した小物 =================
+HANDS = None
+if not FAST:
+    for o in [o for o in bpy.data.objects if o.name in ("ch", "cm", "sdS0g", "sdS0g2", "sdS0t", "sdS0l")]: o.hide_render = True
+    HANDS = []      # 時計の針（進むところを見せる）
+    for nm, L_, wd_ in (("hh", .12, .020), ("hm", .175, .013)): e = bpy.data.objects.new("j2" + nm, None); add(e); e.location = (0, RY1 - .148, 2.15); bbox("j2b" + nm, (wd_, .010, L_), V3((0, 0, L_ / 2 - .01)), M_WIRE, parent=e, r=.1); HANDS.append(e)
+    # スコア表: セットの卓のわきの机に、紙と鉛筆
+    SP_ = SC_ + V3((-.70, -.70, 0)); bbox("j2desk", (.52, .46, .03), SP_ + V3((0, 0, .60)), WOODT, r=.05); cyl_p("j2deskl", .022, .58, SP_ + V3((0, 0, .30)), STEEL)
+    im_ = bpy.data.images.load(arg("--sheet_png", "")); pm = bpy.data.materials.new("j2_sheet"); pm.use_nodes = True; nt, bs = _nodes(pm); tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = im_; nt.links.new(tx.outputs[0], bs.inputs["Base Color"]); bs.inputs["Roughness"].default_value = .85
+    me = bpy.data.meshes.new("j2paper"); w2, h2 = .15, .15 * im_.size[1] / im_.size[0]; me.from_pydata([(-w2, -h2, 0), (w2, -h2, 0), (w2, h2, 0), (-w2, h2, 0)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new()
+    for k, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[k].uv = c
+    me.materials.append(pm); PAPER_ = bpy.data.objects.new("j2paper", me); add(PAPER_); PAPER_.location = SP_ + V3((-.02, 0, .6175)); PAPER_.rotation_euler = (0, 0, math.radians(-7))
+    PEN = bpy.data.objects.new("j2pen", None); add(PEN); PEN.rotation_mode = "XYZ"; cyl_p("j2pen1", .0045, .15, V3((0, 0, .085)), pmat("j2pg", "#1F7A4D", .35, .05), PEN); cyl_p("j2pen2", .0032, .014, V3((0, 0, .006)), M_WIRE, PEN); cyl_p("j2pen3", .0046, .012, V3((0, 0, .166)), pmat("j2pe", "#E8907A", .8), PEN)
+    apr = bpy.data.objects["apron"]; apr.parent = PEOPLE["c17"]["root"]      # 前かけは、立っている店員（c17）へ。c5 は4人目のお客さんにする
+def clerk(on):
+    """フリーの卓のわきに立つ店員"""
+    if FAST: return
+    p = PEOPLE["c17"]
+    if on:      # 立つ人は1.4倍（座っている人と背をそろえる）
+        k, th, b = 1.4, math.radians(160), FC + V3((1.02, .72, 0)); r0 = p["root"]; r0.scale = (k, k, k); r0.rotation_euler = (0, 0, th); r0.location = b - V3((.8 * k * math.sin(th), -.8 * k * math.cos(th), 0)) + V3((0, 0, -LEG_DROP * k)); legs_pose(p, 0); pose_body(p["body"], V3((.178, -.775, .91)), V3((-.178, -.775, .91)))
+def raise_hand(nm, t, u0=.15):
+    k = ease(sg(t, u0, u0 + .3)); B = PEOPLE[nm]["body"]; pose_body(B, V3(B["R"]["rest"]).lerp(V3((.25 + .03 * math.sin(t * 8), -.74, 1.45)), k))
+def deal(u):
+    """自動配牌: 手牌13枚（2段6つ＋1枚）が4人の前に、残りの山とドラ（めくれた1枚）がせり上がる"""
+    P = np.zeros((136, 3)); Q = np.zeros((136, 4)); n = 0; z = TOP - .055 * (1 - ease(sg(u, .1, .8)))
+    for s in range(4):
+        q = Rz(s)
+        for j in range(13): c = j // 2 if j < 12 else 6; l = j % 2 if j < 12 else 0; P[n] = q @ V3((-.080 + TW * c, -.330, z + TT * (l + .5))); Q[n] = q @ Q180; n += 1
+    m = 0
+    while n < 136: s = m // 21; k = m % 21; q = Rz(s); P[n] = q @ V3((-HALF + TW * (3 + k // 2), -WY, z + TT * (1 - k % 2 + .5))); Q[n] = q @ Q180; n += 1; m += 1
+    i = 52 + 6; k = ease(sg(u, .85, 1.25)); P[i][2] += .030 * math.sin(math.pi * k); Q[i] = Rz(0) @ (Quaternion((1, 0, 0), math.pi * (1 - k))); return P, Q, i      # 席0の山の上段をめくる
 # ================= 編集 =================
 # (名前, 秒, 借りる時刻の始め, 速さ, カメラの始め, 終わり, しぼり, 光る粒)  カメラ＝(場所, 見る所, レンズ)。始めから終わりへ、最後がゆっくり止まる動き
 ST = V3((1.9, RY0 - .45, 2.05))      # 手前のちょうちん
+PT = tuple(SP_ + V3((-.02, 0, .62))) if not FAST else (0, 0, 0); G1 = OT("set", .02)      # G1＝フリーの4人がそろっている時刻
 SHOTS = [
     ("night",   0, OT("title", .52), 1.0, ((2.42, -9.4, 1.78), (-.2, -6.0, 2.35), 40), ((2.15, -9.0, 1.72), (-.2, -6.0, 2.35), 42), 1.4, None),
-    ("alone",   0, OT("free", .04), .7, ((.95, -9.55, .95), "guest", 50), ((.75, -9.25, .95), "guest", 54), 2.4, None),
-    ("free",    0, OT("free", .55), 1.0, ((.42, -5.6, 1.35), (-1.3, -3.3, .95), 32), ((-.30, -4.8, 1.30), (-1.8, -2.9, .92), 36), 2.8, None),
-    ("three",   0, OT("member", .03), .7, ((-.55, -4.25, 2.05), (-2.40, -2.7, .80), 38), ((-.75, -4.05, 1.95), (-2.40, -2.7, .80), 40), 3.2, None),
-    ("clerk",   0, OT("member", .42), 1.0, ((-1.05, -3.95, 1.45), (-2.75, -2.85, .95), 36), ((-1.15, -3.80, 1.38), (-2.75, -2.75, .95), 40), 2.8, None),
-    ("set",     0, OT("set", .35), 1.0, ((.95, -3.9, 1.30), (2.35, -2.15, .92), 36), ((1.15, -3.7, 1.22), (2.35, -2.15, .92), 40), 2.8, None),
-    ("tiles",   0, OT("hand", .00), .8, ((.40, -.02, 1.10), (-.02, -.30, .775), 40), ((.30, -.06, 1.02), (-.04, -.31, .775), 42), 4.0, None),
-    ("mess",    0, OT("hand", .30), 1.0, ((.02, -.12, 2.25), (0, 0, .76), 40), ((.02, -.12, 2.05), (0, 0, .76), 42), 6.0, None),
-    ("drop",    0, OT("drop", .02), 1.0, ((.44, -.58, 1.20), (0, 0, .75), 32), ((.32, -.42, 1.08), (0, 0, .72), 33), 4.5, None),
-    ("drum",    0, OT("drum", .10), 1.0, ((-.14, -.17, .66), (.02, .03, .42), 26), ((.10, -.19, .64), (.0, .03, .42), 26), 8.0, None),
-    ("suck",    0, OT("suck", .35), 1.0, ((-.02, -.03, .615), (-.185, -.185, .525), 36), ((.0, -.02, .640), (-.19, -.19, .535), 38), 6.0, None),
-    ("magnet",  0, OT("magnet", .20), 1.0, ((-.028, -.170, .632), tuple(HP1), 62), ((-.018, -.158, .626), tuple(HP1), 70), 7.0, (1.1, HP1, .03)),
-    ("flip",    0, OT("flip", .30), 1.0, ((-.030, -.190, .632), (-.046, -.0585, .600), 42), ((-.024, -.182, .628), (-.046, -.0585, .600), 44), 8.0, None),
-    ("reject",  0, OT("reject", .30), 1.0, ((-.012, -.176, .636), (-.046, -.058, .594), 42), ((.01, -.15, .655), (-.035, -.04, .53), 40), 8.0, None),
-    ("stack",   0, OT("stack", .30), 1.0, ((-.10, -.045, .665), (-.05, -.262, .612), 30), ((.06, -.040, .670), (.03, -.262, .612), 30), 9.0, None),
-    ("two",     0, OT("wait", .70), 1.0, ((.86, -1.16, .96), (0, 0, .64), 38), ((.90, -1.06, .92), (0, 0, .62), 38), 5.0, None),
-    ("button",  0, TBTN - .55, 1.0, ((.26, -.92, 1.06), (.0, -.42, .765), 52), ((.20, -.86, 1.02), (.0, -.42, .765), 56), 2.8, (.55, (0, -.425, TOP + .012), .05)),
-    ("rise",    0, TUP - .25, 1.0, ((.36, -.74, 1.10), (-.02, -.10, .765), 34), ((.46, -.88, 1.24), (0, -.02, .765), 34), 4.0, (1.0, (0, -WY, TOP + .05), .16)),
-    ("home",    0, TUP + .85, .45, ((.62, -.86, 1.52), (0, .10, .92), 30), ((.58, -.80, 1.46), (0, .10, .92), 31), 3.6, None),
+    ("choose",  0, G1, .5, ((.0, -6.0, 2.45), (0, -2.3, 1.10), 21), ((.0, -5.75, 2.40), (0, -2.3, 1.10), 21), 5.6, None),
+    ("free",    0, OT("free", .04), .7, ((.95, -9.55, .95), "guest", 50), ((.75, -9.25, .95), "guest", 54), 2.4, None),
+    ("free2",   0, OT("free", .62), 1.0, ((.10, -5.0, 1.45), (-1.5, -3.2, .92), 32), ((-.35, -4.7, 1.38), (-1.9, -2.9, .90), 35), 2.8, None),
+    ("pay",     0, G1, .8, ((-.80, -4.05, 1.95), (-2.35, -2.70, .72), 36), ((-.90, -3.92, 1.88), (-2.35, -2.70, .72), 38), 3.4, None),
+    ("lasthan", 0, G1, .8, ((-3.02, -3.10, 1.92), (-1.46, -2.42, 1.12), 32), ((-2.96, -3.06, 1.86), (-1.46, -2.42, 1.14), 34), 3.4, None),
+    ("moshi",   0, G1 + .6, .8, ((-3.05, -3.10, 1.22), (-1.60, -2.68, 1.10), 40), ((-3.00, -3.06, 1.22), (-1.60, -2.68, 1.10), 43), 2.2, None),
+    ("record",  0, G1, .6, ((.45, -4.9, 1.5), (-2.2, -2.7, .95), 34), ((.35, -4.8, 1.5), (-2.2, -2.7, .95), 35), 2.8, None),
+    ("set",     0, OT("set", .02), .8, ((.70, -4.15, 1.42), (2.35, -2.15, .90), 32), ((.88, -3.95, 1.34), (2.35, -2.15, .90), 35), 2.8, None),
+    ("time",    0, OT("set", .55), .5, ((1.78, -2.95, 1.92), (2.35, -2.2, .74), 30), ((1.86, -2.85, 1.86), (2.35, -2.2, .74), 32), 4.5, None),
+    ("talk",    0, OT("set", .30), .6, ((1.02, -3.55, 1.20), (2.45, -2.05, 1.02), 34), ((1.12, -3.45, 1.18), (2.45, -2.05, 1.02), 36), 2.8, None),
+    ("home",    0, OT("hand", .30), 1.0, ((.02, -.12, 2.25), (0, 0, .76), 40), ((.02, -.12, 2.05), (0, 0, .76), 42), 6.0, None),
+    ("auto",    0, TUP - .15, 1.0, ((.02, -.12, 2.05), (0, 0, .76), 42), ((.02, -.12, 1.80), (0, 0, .76), 44), 6.0, (.9, (0, 0, TOP + .05), .25)),
+    ("dora",    0, TUP + 1.0, .3, ((.36, .00, 1.10), (-.05, -.27, .775), 40), ((.24, -.05, .98), (-.10, -.27, .78), 47), 4.5, (1.1, (-.09, -WY, TOP + .05), .06)),
+    ("sheet",   0, OT("set", .40), .5, ((1.30, -3.72, 1.22), PT, 38), ((1.38, -3.60, 1.16), PT, 41), 2.8, None),
+    ("messy",   0, OT("set", .40), .5, ((1.60, -3.05, 1.16), PT, 46), ((1.61, -3.02, 1.06), PT, 50), 4.5, None),
+    ("clock",   0, G1, .5, ((.10, 2.35, 1.95), (0, RY1 - .1, 2.02), 66), ((.06, 2.60, 1.98), (0, RY1 - .1, 2.04), 72), 3.0, None),
 ]
 VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}      # 長さは声に合わせる（声＋間）
-PAUSE = {"night": .75, "magnet": .75, "flip": 1.0, "reject": .5, "mess": .35, "drop": .7, "rise": .9, "stack": .55, "button": .25, "drum": .5}
+PAUSE = {"night": .8, "choose": .8, "free": .3, "free2": .6, "pay": 1.1, "lasthan": .8, "moshi": .8, "record": .8, "time": 1.1, "talk": .8, "home": .2, "auto": .9, "dora": 1.0, "sheet": .5, "messy": .7, "clock": .7}
 SHOTS = [(s_[0], round(VO2.get(s_[0], 0) + PAUSE.get(s_[0], .42), 3)) + s_[2:] for s_ in SHOTS]; TS = [0.0]
 for s_ in SHOTS: TS.append(TS[-1] + s_[1])
 def pose2(t):
@@ -84,9 +112,22 @@ def pose2(t):
     inside = max(abs(loc.x), abs(loc.y)) < .52 and loc.z < .78
     for o in CASE: o.hide_render = inside
     for o in CEIL: o.hide_render = loc.z > 2.8
+    if not FAST:
+        clerk(True)
+        if nm in ("lasthan", "moshi"): raise_hand("c4", u if nm == "lasthan" else u + 1)
+        h = 7.2 + (u * 1.1 if nm == "clock" else 0); HANDS[0].rotation_euler = (0, math.tau * h / 12, 0); HANDS[1].rotation_euler = (0, math.tau * h, 0)
+        wr = V3((.05 + .035 * math.sin(t * 9), .02 + .012 * math.sin(t * 23), 0)) if nm == "sheet" else V3((.19, .05, 0)); PEN.location = PAPER_.location + wr + V3((0, 0, .001 if nm == "sheet" else .005)); PEN.rotation_euler = (math.radians(-28), math.radians(30), 0) if nm == "sheet" else (math.radians(90), 0, math.radians(-20))
+    if nm == "dora": P, Q, di = deal(u); put(SETA, (P, Q))
     if spk: sparkle(u, *spk)
     else: sparkle(-1, 0, (0, 0, 0), 1)
     bpy.context.view_layer.update(); return nm
+def heads():
+    """人の頭の場所（画面の座標）。ふきだし用"""
+    from bpy_extras.object_utils import world_to_camera_view as wc; o = {}
+    for k in ("c4", "c17", "c8", "c9", "c10", "c11"):
+        v = wc(sc, cam, PEOPLE[k]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
+        if v.z > 0: o[k] = [round(v.x, 3), round(1 - v.y, 3)]
+    return o
 if "--list" in sys.argv: print([(s_[0], round(TS[i], 2)) for i, s_ in enumerate(SHOTS)], TS[-1])
 only = arg("--frames", ""); NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}
 todo = eval(only, {"range": range, "NF": NF2, "S": lambda k, u=.6: int((TS[nm2i[k]] + SHOTS[nm2i[k]][1] * u) * FPS)}) if only else range(NF2)
@@ -95,5 +136,5 @@ import time
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue
-    t0 = time.time(); nm = pose2(f / FPS); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
+    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads() if not FAST else {}, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
 print("DONE", flush=True)
