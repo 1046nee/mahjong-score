@@ -134,7 +134,7 @@ def pattern_mat(name, kind, cols):
             out = mix(cs[0], cs[1], f)
             if len(cs) > 2: out = mix(out, cs[2], mth("MAXIMUM", band("X", .06, .55), band("Z", .06, .55)))
         elif kind == "vband": # まん中の縦の太い帯（色2）。地は色1
-            out = mix(cs[0], cs[1], mth("LESS_THAN", mth("ABSOLUTE", sx.outputs["X"]), .13))
+            out = mix(cs[0], cs[1], mth("LESS_THAN", mth("ABSOLUTE", sx.outputs["X"]), .085))      # 帯は胴の幅の4割（広いと無地に見えた）
         else:                 # 桜: 地（色1）に花びら（色2）。下ほど多い
             vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 14.0; vo.inputs["Randomness"].default_value = 1.0
             nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
@@ -1112,7 +1112,7 @@ def build_player(i, P):
         f = (hi - HAIR_MIN) / (hi - lo)
         o.scale.z *= f; o.location.z = hi - (hi - o.location.z) * f
     # 腕（両手を手牌のあたりに）
-    sl = P.get("sleeve")
+    sl = P.get("sleeve") or (P["uniform"][1][0] if P["uniform"][0] == "vband" else None)      # 縦帯の服は、そでは地の色
     am = (mat(f"sleeve{i}", sl, .7) if isinstance(sl, str) else pattern_mat(f"sleeve{i}", sl[0], sl[1])) if sl else um     # そでだけ別の色のチーム（白い胴に黒いそで など）
     body = dict(build=b, torso=torso, torso_rx=math.radians(-10), torso_loc=torso.location.copy(), collar=collar, collar_loc=collar.location.copy(), head=hd, head_loc=hd.location.copy())
     for sx in (-1, 1):
