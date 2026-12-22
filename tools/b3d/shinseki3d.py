@@ -17,7 +17,7 @@ def borrow(fn, names):
     assert len(tr.body) == len(names), (fn, names); exec(compile(tr, fn, "exec"), globals())
 exec(compile(open(os.path.join(HERE, "towns3d.py"), encoding="utf-8").read(), "towns3d.py", "exec")); kit()
 borrow("jansou3d.py", ["text3d", "ease", "sg", "Rz", "cyl_p", "deck_mesh", "wall_slot", "walls", "play", "static_tiles", "P_", "TB", "sit", "legs_pose", "place_body"]); borrow("nenrei_rooms.py", ["tatami", "shoji"])
-borrow("hachinin3d.py", ["rec", "futon", "kotatsu", "mikan", "tray", "room_in", "snowcap", "exterior", "kids", "vis", "playhand", "cheer"])
+borrow("hachinin3d.py", ["rec", "futon", "kotatsu", "mikan", "tray", "flat", "fit", "oshogatsu", "room_in", "snowcap", "exterior", "kids", "vis", "playhand", "cheer"])
 V3 = Vector; FONT = os.environ.get("CZ_FONT", ""); TW, TL, TT = JS.TW, JS.TL, JS.TT; TOP = JS.TOP; WY = .262; HALF = 17 * TW / 2; Q180 = Quaternion((1, 0, 0), math.pi)
 DECK = [f"{s}{n}" for s in "mps" for n in range(1, 10) for _ in range(4)] + [f"z{n}" for n in range(1, 8) for _ in range(4)]
 BK_A = mat("bk_A", "#1C8A5F", .3); BK_B = mat("bk_B", "#F0A21C", .3); _TM = {}; PLAY = play()
@@ -47,7 +47,8 @@ FOLK = [P_(["#5E6B78"] * 2, ("short_messy", "#2A211D"), "hoso"), P_(["#7B4B3A"] 
 from guest import guest
 MLG = {1: ("p11", "赤チェック"), 9: ("p03", "緑水玉")}      # 特徴のある人を2人混ぜる（髪と眼鏡は名簿から・服は架空のユニフォーム。guest.py）。チーム分けの場面では、ほかの人と同じように、チームの色の服とハチマキに着替える（2026-12-22 ユーザーの指定）
 for i_, (p_, u_) in MLG.items(): FOLK[i_] = guest(person(_R, p_), u_)
-SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135; NM = [f"c{i}" for i in range(16)]
+SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .05; LEAN = 1.5      # 背すじを伸ばして座る（hachinin と同じ）
+NM = [f"c{i}" for i in range(16)]
 def seat(i): return TC[i % 4], i // 4      # 卓 i%4 の、チーム番号の席 ＝ どの卓も4チームから1人ずつ
 import bpy.ops as _bo
 key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)

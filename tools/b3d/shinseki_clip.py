@@ -9,19 +9,21 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
-from safe import SAFE, BTN, Guard
+from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, heads_check
+from sheet_hook import Hook
 DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 30
 GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255); TC = [(208, 52, 44), (47, 98, 192), (46, 154, 88), (226, 124, 14)]
 _t = ast.parse(open(os.path.join(HERE, "jansoucut_clip.py"), encoding="utf-8").read()); _n = {"font", "tw", "ease", "ctext", "plate", "frame3d", "screen", "phone", "put_phone"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "jansoucut_clip.py", "exec"))
-G = Guard(); _ct = ctext; PW, PY = 700, 1168; META = json.load(open(os.path.join(sys.argv[3], "meta.json"))); ROWS = [(195, 48), (245, 48), (295, 48)]      # チーム順位の1〜3位の行（画面の座標）
-_t = ast.parse(open(os.path.join(HERE, "hachinin_clip.py"), encoding="utf-8").read()); _n = {"ctext", "bubble", "title", "head", "scr", "at", "endcard"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "hachinin_clip.py", "exec"))      # 安全な範囲の中に置く字の板・ふきだし・見出し
+G = Guard(); _ct = ctext; PW, PY = PHONE_W, PHONE_CY; META = json.load(open(os.path.join(sys.argv[3], "meta.json"))); ROWS = META["rows"]; VW_ = META["vw"]; KS = 780 / VW_; HK = Hook(os.environ["SHEET_HOOK"])      # ROWS＝チーム順位の行（画面の座標）
+_t = ast.parse(open(os.path.join(HERE, "hachinin_clip.py"), encoding="utf-8").read()); _n = {"ctext", "bubble", "title", "head", "scr", "at", "endcard", "sheet_"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "hachinin_clip.py", "exec"))      # 安全な範囲の中に置く字の板・ふきだし・見出し
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
 SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS.pop()[1:]; t_ = SHOTS[-1][2]      # FIN＝締めの笑顔の場面（3Dの時刻）。アプリの紹介のあとに出す
-for k, p in {"ap_calc": .4, "ap_team": .5, "ap_pick": .8, "ap_rank": .9, "ap_keep": .7, "ap_end": 1.5}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
+for k, p in {"sheet": .75, "ap_calc": .4, "ap_team": .5, "ap_pick": .8, "ap_rank": .9, "ap_keep": .7, "ap_end": 1.5}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None
 for k, a, b in SHOTS:
     u = a + .12
     for j, (c, d) in enumerate(VK[k][1]): SAYS.append((u, d, c, VK[k][0], j, k)); u += d + .06
+SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
 for D in DIRS:
     for f in os.listdir(D):
         if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
@@ -37,7 +39,7 @@ def seq():      # 選ぶ → 打つ の時刻 [(秒, 絵, 押す所)]
     for n in range(9): o.append((t, f"type{n:02d}", META["field"][n // 3] if n % 3 == 0 else None)); t += .10 + (.09 if n % 3 == 2 else 0)
     o.append((t + .05, "filled", None)); return o
 def app(t, k, a, b):
-    im = app_bg(); u = t - a; d = b - a; PW, CY = 700, 1168
+    im = app_bg(); u = t - a; d = b - a; CY = PY
     if k == "ap_calc": put_phone(im, "teams", PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "麻雀のスコア管理アプリ", u - .1)
     elif k == "ap_team": put_phone(im, "teams", PW, W / 2, CY); head(im, "チームに分ける", "四麻のチーム戦は、4チームから", u)
     elif k == "ap_pick":
@@ -47,10 +49,10 @@ def app(t, k, a, b):
         else:
             z = (u - .70) / .45; f = 0 if u < 2.1 else 330 * ease((u - 2.1) / .4); s = at("before", 0) if z < 1 else at("after", f)
             if 0 <= z < 1:
-                z = z * z * (3 - 2 * z); s = s.copy(); c = [s.crop((40, 2 * y, 740, 2 * (y + h))) for y, h in ROWS]; ImageDraw.Draw(s).rectangle((40, 2 * ROWS[0][0], 740, 2 * (ROWS[2][0] + ROWS[2][1])), fill=(255, 255, 255))
-                for n, dy in ((0, 50 * z), (1, 50 * z), (2, -100 * z)): s.paste(c[n], (40, int(2 * (ROWS[n][0] + dy))))
+                z = z * z * (3 - 2 * z); s = s.copy(); c = [s.crop((48, int(KS * y), 732, int(KS * (y + h)))) for y, h in ROWS[:3]]; ImageDraw.Draw(s).rectangle((48, int(KS * ROWS[0][0]), 732, int(KS * sum(ROWS[2]))), fill=(255, 255, 255)); q_ = ROWS[1][0] - ROWS[0][0]
+                for n, dy in ((0, q_ * z), (1, q_ * z), (2, -2 * q_ * z)): s.paste(c[n], (48, int(KS * (ROWS[n][0] + dy))))
             P = scr(im, s)
-            if 1.15 < u < 2.1: x0, y0 = P(18, ROWS[0][0] - 2); x1, y1 = P(372, sum(ROWS[0])); ImageDraw.Draw(im).rounded_rectangle((x0, y0, x1, y1), 18, outline=TC[3], width=9)
+            if 1.15 < u < 2.1: x0, y0 = P(18, ROWS[0][0] - 2); x1, y1 = P(VW_ - 18, sum(ROWS[0])); ImageDraw.Draw(im).rounded_rectangle((x0, y0, x1, y1), 18, outline=TC[3], width=9)
         head(im, "点数を入れると…" if u < .75 else "じいじで、逆転1位！" if u < 2.1 else "個人の成績も、自動", "チームの順位が、その場で変わる" if u < 2.1 else "16人分の順位", u)
     elif k == "ap_keep": c = META["top"]["chart"] - 70; f = c * (lambda z: z * z * (3 - 2 * z))(min(1, max(0, (u - .3) / .8))); scr(im, at("after", f)); head(im, "来年も見返せる", "ログインしておくと、アカウントに残る", u)
     return im
@@ -76,13 +78,13 @@ def subtitle(im, t):
     if not s or s[1].startswith("ap_"): return
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 480 if s[1] == "tables" else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] == "pain" else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 480 if s[1] == "tables" else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
     TLINE = (ST["line"][1] - ST["line"][0]) * .42      # 着替わる時刻（shinseki3d.py の sw と同じ）
     v *= .9 / (np.abs(v).max() + 1e-9)
-    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("ap_end", .05, "拍手", -3)] + [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("pain", .3, "鉛筆", 0), ("ap_rank", .12, "タップ", 2), ("ap_rank", .75, "めくる", 0)] + [("ap_pick", x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in seq()[1:-1]]]
+    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("ap_end", .05, "拍手", -3)] + [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("pain", .3, "鉛筆", 0), ("sheet", .02, "紙", 0), ("sheet", SAYS_AT["sheet", 1] - ST["sheet"][0] + .25, "鉛筆", 2), ("ap_rank", .12, "タップ", 2), ("ap_rank", .75, "めくる", 0)] + [("ap_pick", x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in seq()[1:-1]]]
     bed = None
     try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
     except Exception as e: print("曲なし", e)
@@ -90,6 +92,7 @@ def audio(path):
 def comp(t):
     k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1])
     if k == "ap_end": im = frame3d(t - a + FIN[0], k, *FIN).convert("RGBA"); endcard(im, t - a, "麻雀のスコア記録は"); return im.convert("RGB")
+    if k == "sheet": im = sheet_(t, a, b); subtitle(im, t); return im.convert("RGB")
     if k.startswith("ap_"): return app(t, k, a, b).convert("RGB")
     im = frame3d(t, k, a, b).convert("RGBA"); over(im, t, k, a, b); subtitle(im, t); return im.convert("RGB")
 if __name__ == "__main__":
