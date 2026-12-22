@@ -15,7 +15,8 @@ def magjan():
     for i in range(136):
         o = bpy.data.objects.new(f"mg{i}", deck_mesh(d[i], bk)); add(o); o.rotation_mode = "QUATERNION"; p, y, f = MAG_["pos"][MF, i], MAG_["yaw"][MF, i], MAG_["flip"][MF, i]; q = Quaternion((0, 0, 1), float(y)) @ Quaternion((0, 1, 0), math.pi * float(f)); o.rotation_quaternion = q; o.location = V3((p[0], p[1], TOP + p[2] + TT / 2 + .001)) - q @ V3((0, 0, TT / 2))
 prop(["han"], magjan)
-prop(["han", "naka", "dice0", "sticks", "yogore", "tenari"], lambda: bbox("cover", (.745, .745, .004), V3((0, 0, TOP - .0005)), FELTM, r=.002))      # ふたと山の口のない、昔の卓に見せる
+OLD = ("te", "ikasama", "han", "naka", "dice0")      # 昔の卓: 点数の表示・ボタン・真ん中のふたが無い
+prop(["te", "ikasama", "han", "naka", "dice0", "sticks", "yogore", "tenari"], lambda: bbox("cover", (.745, .745, .004), V3((0, 0, TOP - .0005)), FELTM, r=.002))      # ふたと山の口のない、昔の卓に見せる
 def tumi():
     for k in range(17):
         for l in range(2):
@@ -45,7 +46,7 @@ def tenari():
     bbox("pn", (.46, .19, .018), V3((0, -.10, TOP + .009)), DARKS, (math.radians(8), 0, 0), r=.06); bbox("pns", (.24, .075, .004), V3((-.085, -.075, TOP + .023)), RUBBER, (math.radians(8), 0, 0), r=.04); big("25000", -.085, -.0755, TOP + .0265, .14, LED_, (math.radians(8), 0, 0))
     for k, (t_, c) in enumerate((("リーチ", "#E75620"), ("支払い", "#177083"))): bbox(f"pb{k}", (.115, .040, .012), V3((.135, -.050 - k * .052, TOP + .028 - k * .007)), pmat("pb" + c, c, .35, .03), (math.radians(8), 0, 0), r=.2); big(t_, .135, -.051 - k * .052, TOP + .0352 - k * .007, .050, WH, (math.radians(8), 0, 0))
 prop(["tenari"], tenari)
-HIDE = [o for o in bpy.data.objects if o.name.startswith(("lid", "dice", "plate"))]
+HIDE = [o for o in bpy.data.objects if o.name.startswith(("lid", "dice", "plate"))]; NEWP = [o for o in bpy.data.objects if o.name.startswith(("tdspM", "tledM", "tbtnM", "tboxM"))]
 def folk(face, *n):      # 主役の卓の4人
     for k in range(4): PEOPLE[f"c{k}"]["root"].location = PEOPLE[f"c{k}"]["base"] if k in n else (0, 0, -60); face_set(FACES, 200 + k, face)
 T_ = lambda k, u=.6: TS[nm2i[k]] + SHOTS[nm2i[k]][1] * u
@@ -58,7 +59,7 @@ STILL = {"te": (T_("home"), (0, 1, 2, 3), "n", TOPV, False), "ikasama": (T_("hom
 def still(nm):
     S_ = STILL[nm]
     if len(S_) == 2: [vis(L, False) for L in PROPS.values()]; vis(HIDE, True); inner(*S_); bpy.context.view_layer.update(); return
-    t, who, fc, (loc, tgt, lens, fs), hid = S_; pose2(t); [vis(L, False) for L in PROPS.values()]; vis(PROPS.get(nm, ()), True); vis(HIDE, not hid); vis(SETA, not hid); vis([o for e in TRAYS for o in e.children_recursive], not hid)
+    t, who, fc, (loc, tgt, lens, fs), hid = S_; pose2(t); [vis(L, False) for L in PROPS.values()]; vis(PROPS.get(nm, ()), True); vis(HIDE, not hid and nm not in OLD); vis(NEWP, nm not in OLD); vis(SETA, not hid); vis([o for e in TRAYS for o in e.children_recursive], not hid)
     if hid or nm in ("dice1", "ikasama"): folk(fc, *who)
     if nm == "ikasama": face_set(FACES, 202, "joy"); q = PEOPLE["c2"]; pose_body(q["body"], TB(.12, -.30, TOP + .07), None)
     loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs
