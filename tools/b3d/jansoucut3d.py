@@ -64,7 +64,7 @@ def borrow(fn, names):
     """ほかのファイルから、名前を挙げた関数だけを読む"""
     import ast
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), fn), encoding="utf-8").read(); tr = ast.parse(src); tr.body = [n for n in tr.body if isinstance(n, ast.FunctionDef) and n.name in names]; exec(compile(tr, fn, "exec"), globals())
-if not FAST: borrow("hachinin3d.py", ["vis"]); borrow("smile3d.py", ["_line", "smile_kit", "face_set"]); FACES = smile_kit([200 + k for k in (8, 9, 10, 11, 17, 18)])
+if not FAST: borrow("hachinin3d.py", ["vis"]); borrow("smile3d.py", ["_line", "smile_kit", "face_set"]); FACES = smile_kit([200 + k for k in ((8, 9, 10, 11, 17, 18) if SCENE == "jansoucut" else range(19))])
 def clerk(on):
     """フリーの卓のわきに立つ店員"""
     if FAST: return

@@ -1,0 +1,102 @@
+# -*- coding: utf-8 -*-
+"""「もし雀荘で働くなら」（docs/video-sokode.md の8）。scene.py --scene hataraku。店と人は jansoucut3d.py のまま使う。
+今は**構成を確かめる静止画だけ**（場面ごとに1枚）。--frames に場面の名前をカンマで並べる（無ければ全部）。出力は <名前>.png と、頭の場所の <名前>.json
+"""
+_s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jansoucut3d.py"), encoding="utf-8").read(); exec(compile(_s[:_s.index('if "--list" in sys.argv')], "jansoucut3d.py", "exec"))
+from bpy_extras.object_utils import world_to_camera_view as _wc
+PROPS = {}
+def prop(key, f):
+    """場面 key の時だけ出す小物"""
+    a = set(bpy.data.objects); f(); PROPS.setdefault(key, []).extend(o for o in bpy.data.objects if o not in a)
+def facing(p, q): return math.atan2(-(q[0] - p[0]), q[1] - p[1])
+def root_at(nm, p, th, k4): r = PEOPLE[nm]["root"]; r.scale = (k4,) * 3; r.rotation_euler = (0, 0, th); r.location = V3((p[0], p[1], 0)) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, -LEG_DROP * k4))
+def stand(nm, p, th, hands=None, face="smile", bow=0.0, turn=0.0, walk=None):
+    """立たせる。bow＝前へ倒す角度（度）。手の場所は体の中の座標（倒した分も一緒に回る）"""
+    q = PEOPLE[nm]; B = q["body"]; root_at(nm, p, th, 1.4); legs_pose(q, 0, walk); a = math.radians(bow); B["bow"] = a; B["torso_rx"] -= a; C_ = V3((0, -.80, HIP_Z)); R_ = Quaternion((1, 0, 0), -a); h = [C_ + R_ @ (V3(x) - C_) for x in (hands or STAND_)]; pose_body(B, *h)
+    B["head"].rotation_euler[0] -= a * .7; B["head"].rotation_euler[2] = turn; face_set(FACES, 200 + int(nm[1:]), face)
+def sit_as(nm, other, face="n", hand=None, turn=0.0):
+    """other の席に座らせる"""
+    q, o = PEOPLE[nm], PEOPLE[other]; q["body"]["bow"] = 0; q["root"].scale = (SC1,) * 3; q["root"].rotation_euler = (0, 0, o["th"]); q["root"].location = V3(o["base"]); legs_pose(q, 1); pose_body(q["body"], V3(hand or q["body"]["R"]["rest"])); q["body"]["head"].rotation_euler[2] = turn; face_set(FACES, 200 + int(nm[1:]), face)
+def away(*n):
+    for x in n: PEOPLE[x]["root"].location = (0, 0, -60)
+UPR, UPL = (.25, -.74, 1.45), (-.25, -.74, 1.45); R0, L0 = STAND_; HOLDP = ((.075, -.575, .97), (-.075, -.575, .97)); FRONT_ = math.pi
+RT = lambda i: PEOPLE[f"c{i}"]["root"]; SCRM = glow("h_scr", "#CFEFF5", 2.0)
+def phone_(i, p=(0, -.545, 1.0), rx=-38, show=False): bbox(f"hp{i}{p}", (.085, .012, .160), V3(p), M_WIRE, (math.radians(rx), 0, 0), RT(i), r=.08); bbox(f"hq{i}{p}", (.076, .004, .146), V3(p) + V3((0, .0065 if show else -.0065, .003)), SCRM, (math.radians(rx), 0, 0), RT(i), r=.05)
+_NEW = bpy.data.materials.get
+WHT_ = pmat("h_white", "#F7F6F1", .6, .03); WET = pmat("h_cloth", "#7FC4D8", .9, .1, 30, .1); PUFF = pmat("h_puff", "#F4F4F4", 1, .02)
+H_, F_, S_ = OTH[1], FC, SC_; HTOP = V3((H_.x, H_.y, TOP))
+# --- 小物 ---
+prop("fuku", lambda: (bbox("fk", (.13, .10, .020), HTOP + V3((-.265, -.07, .040)), WET, (0, 0, .3), r=.4), cyl_p("fk2", .055, .16, HTOP + V3((.30, -.12, .08)), WHT_), cyl_p("fk3", .020, .05, HTOP + V3((.30, -.12, .185)), ORNG)))
+def tiles_(rows, C, w_=TW + .003, back=BK_A):
+    for r_, row in enumerate(rows):
+        for c_, code in enumerate(row):
+            if code: o = bpy.data.objects.new(f"ht{r_}{c_}{code}{len(bpy.data.objects)}", deck_mesh(code, back)); add(o); o.location = V3(C) + V3(((c_ - (len(row) - 1) / 2) * w_, ((len(rows) - 1) / 2 - r_) * (TL + .004), TT / 2))
+prop("fuku", lambda: tiles_([[f"{s}{n}" for n in range(1, 10)] for s in "mps"], HTOP + V3((-.13, .02, 0)), TW + .005))
+def tray():
+    e = RT(18); cyl_p("ty", .17, .014, V3((0, -.50, 1.015)), pmat("h_tray", "#3A2418", .35, .05), e)
+    for k, (x, y, c) in enumerate(((-.075, -.47, "#E8A53C"), (.075, -.47, "#7A4A2A"), (0, -.56, "#8FBF4A"))): cyl_p(f"tc{k}", .036, .10, V3((x, y, 1.072)), clear_mat("h_cup", a=.25), e); cyl_p(f"td{k}", .031, .075, V3((x, y, 1.062)), pmat("h_dr" + c, c, .15, .02), e)
+prop("nomi", tray)
+prop("daiso", lambda: phone_(4, (.150, -.735, 1.235), 0))
+def stop_():
+    q_ = random.Random(4)
+    for k in range(26): z = .03 + .40 * (k / 26); fsphere(f"pf{k}", .022 + .055 * k / 26, V3((q_.gauss(0, .03 + .07 * k / 26), q_.gauss(0, .03 + .05 * k / 26), TOP + z)), PUFF, (1, 1, .9))
+    e = RT(17); bbox("tb", (.20, .10, .11), V3((-.20, -.775, .80)), pmat("h_box", "#C8382E", .4, .05), parent=e, r=.08); bbox("tbh", (.09, .02, .03), V3((-.20, -.775, .87)), STEEL, parent=e, r=.2)
+prop("tomaru", stop_)
+def sanma_():
+    tiles_([[f"m{n}" for n in range(2, 9)] for _ in range(4)], HTOP + V3((-.085, .0, 0)), TW + .004)
+    p = HTOP + V3((.215, 0, 0)); wd = WOODT; bbox("bx", (.20, .26, .012), p + V3((0, 0, .006)), wd, r=.05)
+    for sx in (-1, 1): bbox(f"bxa{sx}", (.012, .26, .045), p + V3((sx * .1, 0, .022)), wd, r=.05); bbox(f"bxb{sx}", (.20, .012, .045), p + V3((0, sx * .13, .022)), wd, r=.05)
+    for r_ in range(5):
+        for c_ in range(5):
+            if r_ * 5 + c_ < 12: o = bpy.data.objects.new(f"bt{r_}{c_}", deck_mesh(f"m{2 + (r_ * 5 + c_) % 7}", BK_A)); add(o); o.location = p + V3((-.066 + c_ * .033, .085 - r_ * .042, .014 + TT / 2))
+prop("sanma", sanma_)
+def paper(par, p, rx=-60, k=1.0): o = PAPER_.copy(); add(o); o.parent = par; o.location = V3(p); o.rotation_mode = "XYZ"; o.rotation_euler = (math.radians(rx), 0, math.pi); o.scale = (.55 * k,) * 3; return o
+def angry(i):
+    hd = bpy.data.objects[f"headroot{200 + i}"]; m = mat("eye", "#1E1A18", .35); L = [_line(f"ag{i}{sx}", hd, [(sx * (.028 + .042 * q / 4), (.014 if i == 8 else .000) + .018 * q / 4) for q in range(5)], m, .0046) for sx in (-1, 1)]
+    for sx in (-1, 1): fsphere(f"ck{i}{sx}", .020, V3((sx * .072, .074, -.042)), pmat("h_red", "#EE8A78", .8), (1, .45, .8), hd)
+    for k, (x, z, r) in enumerate(((-.105, .130, .026), (.105, .130, .026), (-.140, .165, .036), (.140, .165, .036), (-.165, .215, .046), (.165, .215, .046))): fsphere(f"st{i}{k}", r, V3((x, 0, z)), PUFF, (1, .8, .8), hd)
+prop("mome", lambda: (angry(8), angry(10), paper(RT(8), (.02, -.50, 1.02), 62)))
+prop("teian", lambda: phone_(17, (.265, -.725, 1.53), 0, True))
+prop("zen", lambda: [phone_(i) for i in range(18) if i != 5])
+# --- 場面: 名前 → (人の置き方, カメラ (場所, 見る所, レンズ, しぼり)) ---
+def _fuku(): away("c15", "c17", "c12"); a = (H_.x - .80, H_.y - .16); stand("c17", a, facing(a, (H_.x + .5, H_.y - .75)), ((.02, -.50, .92), (-.13, -.50, .92)), "smile", 12, turn=-.45)
+def _nomi(): stand("c18", (-.05, -3.75), FRONT_ + .12, ((.13, -.56, .99), (-.13, -.56, .99)), "smile", walk=1.1)
+def _daiso(): away("c18"); sit_as("c17", "c4", "smile", TB(.08, -.28, TOP + .08)); stand("c4", (-.80, -2.95), facing((-.80, -2.95), (-2.6, -4.9)), ((.185, -.74, 1.20), L0), "smile")
+def _tomaru():
+    for k in range(4): sit_as(f"c{k}", f"c{k}", "worry")
+    away("c0"); vis([o for o in bpy.data.objects if o.name.startswith("chM0")], False); stand("c17", (-.55, -.98), facing((-.55, -.98), (.5, -3.4)), ((.25, -.74, 1.45), (-.20, -.775, .90)), "n")
+def _sanma(): away("c15", "c17", "c12"); stand("c17", (H_.x + .02, H_.y + .98), FRONT_, ((.10, -.46, .90), (-.12, -.48, .90)), "n", 8)
+def _mome():
+    for n in ("c9", "c11"): sit_as(n, n, "worry")
+    a, b = (S_.x - .46, S_.y - 1.22), (S_.x + .46, S_.y - 1.22); stand("c8", a, FRONT_ + .75, ((.10, -.52, 1.02), (-.10, -.52, 1.02)), "n", 6); stand("c10", b, FRONT_ - .75, ((.22, -.55, 1.12), L0), "n", 6); away("c17", "c18")
+    for n in (8, 10): vis(FACES[200 + n]["base"], False); vis(FACES[200 + n]["frown"], True)
+def _teian(): 
+    a, b = (S_.x - .66, S_.y - 1.05), (S_.x + .66, S_.y - 1.05); stand("c8", a, FRONT_ + .35, None, "smile", turn=.5); stand("c10", b, FRONT_ - .35, None, "smile", turn=-.5); stand("c17", (S_.x, S_.y - 1.42), FRONT_, ((.25, -.74, 1.47), L0), "joy")
+def _zen():
+    for i in range(18):
+        if i == 5: continue
+        n = f"c{i}"; q = PEOPLE[n]
+        if i != 17: legs_pose(q, 1); pose_body(q["body"], *[V3(x) for x in HOLDP]); face_set(FACES, 200 + i, "joy" if i % 3 == 0 else "smile")
+    for n, x, y, f_ in (("c8", -1.05, -3.30, "joy"), ("c10", -.53, -3.18, "smile"), ("c17", 0, -3.36, "joy"), ("c9", .53, -3.18, "joy"), ("c4", 1.05, -3.30, "smile")): stand(n, (x, y), FRONT_ + x * .15, HOLDP, f_)
+    away("c18")
+def _op(): stand("c17", (0, -4.75), FRONT_, ((.075, -.585, 1.13), (-.10, -.60, .97)), "n"); away("c18")
+STILL = {
+    "op": (_op, ((0, -8.3, 1.30), (0, -4.7, 1.12), 58, 4)), "fuku": (_fuku, ((H_.x - .02, H_.y - 2.05, 1.95), (H_.x - .22, H_.y - .02, .88), 44, 5.6)), "nomi": (_nomi, ((.18, -5.85, 1.42), (-.05, -3.7, .95), 42, 4)),
+    "honso": (None, ((-1.60, -5.20, 2.40), (-2.18, -2.15, 1.0), 50, 4)), "daiso": (_daiso, ((-3.55, -4.55, 2.30), (-1.75, -2.30, .98), 42, 4.5)), "tomaru": (_tomaru, ((.35, -3.25, 1.95), (-.06, -.25, .93), 42, 5.6)),
+    "sanma": (_sanma, ((H_.x, H_.y - .62, 2.45), (H_.x, H_.y + .10, TOP), 62, 5.6)), "mome": (_mome, ((S_.x, -5.75, 1.45), (S_.x, -3.3, .98), 44, 4)), "teian": (_teian, ((S_.x - .05, -5.80, 1.50), (S_.x, -3.4, 1.05), 44, 4)), "zen": (_zen, ((.0, -5.95, 1.62), (0, -3.2, 1.12), 32, 8))}
+ALLP = [f"c{i}" for i in range(19)]
+def still(nm):
+    pose2(TS[4 if nm == "honso" else 2] + SHOTS[4 if nm == "honso" else 2][1] * .93 if nm != "honso" else TS[nm2i["fill"]] + SHOTS[nm2i["fill"]][1] * .97)
+    f, (loc, tgt, lens, fs) = STILL[nm]
+    for k, L in PROPS.items(): vis(L, k == nm)
+    vis(HIDE_H, nm not in ('fuku', 'sanma')); vis(HIDE_S, nm != 'fuku'); vis(HIDE_M, nm != 'tomaru')
+    if f: f()
+    loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
+    for k in ALLP:
+        v = _wc(sc, cam, PEOPLE[k]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
+        if v.z > 0 and 0 < v.x < 1: o[k] = [round(v.x, 3), round(1 - v.y, 3)]
+    return o
+pre_ = lambda *a: [o for o in bpy.data.objects if o.name.startswith(a)]; HIDE_H = pre_('stH', 'utH', 'unH'); HIDE_S = pre_('chH3', 'sdH3', 'chH0', 'sdH0'); HIDE_M = pre_('chM0', 'sdM0')
+nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}
+for nm in (arg("--frames", "") or ",".join(STILL)).split(","):
+    o = still(nm); fp = os.path.join(OUT, nm + ".png"); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", nm, flush=True)
