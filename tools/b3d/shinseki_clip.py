@@ -65,12 +65,20 @@ def heads_at(t, a, b):
 def over(im, t, k, a, b):
     u = t - a; d = b - a; q = ease((u - .15) / .3)
     if k == "new": title(im, "親戚16人でチーム戦", u, WHITE, 92, 350, INK)
-    if k == "new": bubble(im, heads_at(t, a, b).get("14"), "あけましておめでとう！", u - .5, 62, -190)
-    if k in ("t0", "t1", "t2", "t3"): n = int(k[1]); title(im, ("お父さんチーム", "お母さんチーム", "大学生チーム", "中学生＋祖父母チーム")[n], u, TC[n], 80)
+    h = heads_at(t, a, b); IN = lambda j: SAYS_AT[k, j] - ST[k][0]
+    if k == "new": bubble(im, h.get("14"), "よく来たね！", u - .4, 66, -170)
+    if k == "game": bubble(im, h.get("12"), "負けないぞ！", u - .15, 64, -170)
+    if k == "cook": bubble(im, h.get("7"), "おせち、できたよ", u - .15, 60, -170)
+    if k == "talk": bubble(im, h.get("14"), "大きくなったね", u - .15, 62, -170)
+    if k == "toshi": title(im, "お年玉の時間", u, OR, 92)
+    if k == "unfair":
+        for x, s_, c, j in ((340, "高校生", TC[2], 0), (740, "中学生", TC[3], 2)): z = ease((u - IN(j)) / .22); (plate(im, x, 345, 300, 130, c, int(245 * z)), ctext(im, x, 342, s_, 76, (255, 255, 255, int(255 * z)))) if z > 0 else None
+        bubble(im, h.get("10"), "こんなに！", u - IN(1), 64, -170, till=IN(2) - IN(1)); bubble(im, h.get("12"), "不公平だ！", u - IN(3), 70, -170, OR, WHITE)
+    if k == "gift": title(im, "麻雀で勝負！" if u < IN(1) else "1位に お年玉＋豪華賞品", u, OR, 88)
+    if k in ("t0", "t1", "t2", "t3"): n = int(k[1]); title(im, ("お父さんチーム", "お母さんチーム", "高校生チーム", "中学生＋祖父母チーム")[n], u, TC[n], 80)
     if k == "tables":
-        for n, (x, y) in heads_at(t, a, b).items(): tag(im, x * W, y * H, "父母大中"[int(n) // 4], TC[int(n) // 4], 30)
+        for n, (x, y) in heads_at(t, a, b).items(): tag(im, x * W, y * H, "父母高中"[int(n) // 4], TC[int(n) // 4], 30)
         title(im, "4チーム × 4卓", u, GR, 84, 330)
-    if k == "prize": title(im, "お年玉は、全員に", u, OR, 84)
     if k == "pain":
         for i, (x, y, s_) in enumerate(((370, 620, "これ、7？ 1？"), (690, 480, "4枚、足すの？"))): z = ease((u - .5 - i * .7) / .25); (plate(im, x, y, tw(s_, 56) + 60, 112, WHITE, int(248 * z)), ctext(im, x, y - 2, s_, 56, (*INK, int(255 * z)))) if z > 0 else None
 def subtitle(im, t):
@@ -84,7 +92,7 @@ def audio(path):
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
     TLINE = (ST["line"][1] - ST["line"][0]) * .42      # 着替わる時刻（shinseki3d.py の sw と同じ）
     v *= .9 / (np.abs(v).max() + 1e-9)
-    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("ap_end", .05, "拍手", -3)] + [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("pain", .3, "鉛筆", 0), ("sheet", .02, "紙", 0), ("sheet", SAYS_AT["sheet", 1] - ST["sheet"][0] + .25, "鉛筆", 2), ("ap_rank", .12, "タップ", 2), ("ap_rank", .75, "めくる", 0)] + [("ap_pick", x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in seq()[1:-1]]]
+    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("ap_end", .05, "拍手", -3)] + [("new", .5, "ふすま", -2), ("room", .55, "置く", -3), ("room", .95, "置く", -3), ("room", 1.4, "置く", -3), ("game", .15, "タップ", 0), ("game", .45, "タップ", -2), ("cook", .15, "置く", -4), ("cook", .5, "置く", -4), ("toshi", .5, "紙", 0), ("unfair", .4, "めくる", 0), ("unfair", 1.2, "めくる", 0), ("gift", 1.5, "拍手", -4)] + [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("pain", .3, "鉛筆", 0), ("sheet", .02, "紙", 0), ("sheet", SAYS_AT["sheet", 1] - ST["sheet"][0] + .25, "鉛筆", 2), ("ap_rank", .12, "タップ", 2), ("ap_rank", .75, "めくる", 0)] + [("ap_pick", x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in seq()[1:-1]]] + sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("new", .1, "雪の足音"), ("room", .3, "ざわめき"), ("game", .05, "ゲーム機"), ("cook", .05, "包丁"), ("cook", .1, "鍋"))), [])
     bed = None
     try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
     except Exception as e: print("曲なし", e)

@@ -187,6 +187,11 @@ def play():
     for i in range(n, 136): P[i] = w[0][i]; Q[i] = w[1][i]
     return P, Q
 WALLW = walls(ZW); PLAY = play()
+def stack_check(name, P):
+    """上の段の牌の下に、必ず下の段の牌があるか（無いと、宙に浮いて見える。2026-12-22 ユーザーの指摘）。山を組む関数を直したら必ず通す"""
+    P = np.asarray(P); z0 = P[:, 2].min(); up = [i for i in range(len(P)) if TT * 1.2 < P[i, 2] - z0 < TT * 1.8 and np.min(np.where(P[:, 2] < P[i, 2] - TT * .5, np.hypot(P[:, 0] - P[i, 0], P[:, 1] - P[i, 1]), 9)) > .004]
+    assert not up, (name, "下の段が無い牌", up)
+stack_check("山", WALLW[0])
 def blend(a, b, k):
     k = ease(k); q0, q1 = a[1], b[1]; sgn = np.sign((q0 * q1).sum(1))[:, None]; sgn[sgn == 0] = 1; q = q0 + (q1 * sgn - q0) * k; n = np.linalg.norm(q, axis=1)[:, None]; n[n < 1e-6] = 1
     p = a[0] + (b[0] - a[0]) * k; p[:, 2] += .03 * math.sin(math.pi * k) * (np.arange(136) % 5) / 4; return p, q / n

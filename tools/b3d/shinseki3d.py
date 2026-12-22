@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """「親戚16人でチーム戦」（2026-12-22 ユーザーの案。docs/video-sokode.md の4）。scene.py --scene shinseki。台本は shinseki_voice.py。
 部屋・こたつ・家の外は hachinin3d.py（8人）の関数を借り、部屋を広げてこたつを4つ置く。山場は、私服の16人が4色のユニフォームに変わるところ。
-人の番号: i = チーム×4 + 何番目。チーム 0＝お父さん・1＝お母さん・2＝大学生・3＝中学生2人＋おじいちゃん＋おばあちゃん
+人の番号: i = チーム×4 + 何番目。チーム 0＝お父さん・1＝お母さん・2＝高校生・3＝中学生2人＋おじいちゃん＋おばあちゃん
   引数は hachinin と同じ（--voice2 shinseki の voice.json）
 """
 import ast, time
@@ -67,8 +67,9 @@ def team(f):
 borrow("smile3d.py", ["_line", "smile_kit", "face_set"]); FACES = smile_kit([200 + i for i in range(16)])
 ZB = [bbox(f"zab{i}", (.50, .46, .07), V3((0, 0, -50)), pmat(f"zab{i % 2}", ("#7A3B52", "#3B5A7A")[i % 2], .95, .08, 30, .1), r=.35) for i in range(16)]
 # 顔の大きさは全員同じ（2026-12-22 ユーザーの指定。子どもも縮めない）
+STS = 1.35      # 立つ人の大きさ。座る人と一緒に映る団らんの場面だけ 1.0（顔の大きさを全員そろえる）
 def put_person(i, p, th, z=0.0, sit_=1.0, ph=None, hands=None):
-    q = PEOPLE[NM[i]]; s = 1.0 if sit_ > .5 else 1.35; place_body(q, p, th, 0); q["root"].scale = (s, s, s); q["root"].location = V3((p.x, p.y, 0)) - V3((.8 * s * math.sin(th), -.8 * s * math.cos(th), 0)); q["root"].location.z = z - (LEG_DROP * (1 - sit_) * s + SIT_DROP * sit_)
+    q = PEOPLE[NM[i]]; s = 1.0 if sit_ > .5 else STS; place_body(q, p, th, 0); q["root"].scale = (s, s, s); q["root"].location = V3((p.x, p.y, 0)) - V3((.8 * s * math.sin(th), -.8 * s * math.cos(th), 0)); q["root"].location.z = z - (LEG_DROP * (1 - sit_) * s + SIT_DROP * sit_)
     legs_pose(q, sit_, ph); B = q["body"]; pose_body(B, *(hands or (V3(B["R"]["rest"]), None))); return B
 STAND = (V3((.178, -.775, .91)), V3((-.178, -.775, .91)))
 
@@ -78,6 +79,52 @@ KEYL = bpy.data.lights.new("keyl", "AREA"); KEYL.size = 1.6; KEYL.energy = 0; KE
 GIFT = []; ge = bpy.data.objects.new("gift", None); add(ge)
 rec(lambda: (bbox("gf1", (.34, .20, .24), V3((0, 0, 0)), pmat("gfb", "#177083", .4, .05), parent=ge, r=.04), bbox("gf2", (.05, .206, .246), V3((0, 0, 0)), pmat("gfr", "#F2C94C", .35, .05), parent=ge, r=.03), bbox("gf3", (.346, .206, .045), V3((0, 0, 0)), pmat("gfr", "#F2C94C", .35, .05), parent=ge, r=.03),
              [fsphere(f"gfb{s}", .05, V3((s * .05, 0, .145)), pmat("gfr", "#F2C94C", .35), (1.2, .5, .7), ge) for s in (-1, 1)]), GIFT)
+def otoshi(name, par, loc, rot=(0, 0, 0), k=1.0, c="#F7F3E8"):
+    """お年玉のふくろ（正面 -y）。k＝大きさ（1＝ふつう）"""
+    e = bpy.data.objects.new(name, None); add(e); e.parent = par; e.location = loc; e.rotation_euler = (-rot[0], -rot[1], rot[2] + math.pi); e.scale = (k, k, k); L_ = [bbox(name + "a", (.100, .008, .160), V3((0, 0, 0)), pmat("ot" + c, c, .6, .04), parent=e, r=.04), bbox(name + "b", (.102, .010, .022), V3((0, 0, .058)), pmat("n_red", "#C8322B", .5, .05) if c != "#C8322B" else pmat("n_gold", "#D9B04A", .35, .05, metal=.6), parent=e, r=.04)]
+    for j, ch in enumerate("お年玉"): o = text3d(f"{name}t{j}", ch, V3((0, -.0055, .028 - j * .036)), .034, pmat("sumi", "#1C1A18", .7) if c != "#C8322B" else pmat("n_wht", "#F7F3E8", .6, .03), ext=.0006); o.parent = e; L_.append(o)
+    return e
+OTM, OTO, OTH1, GIANT, PILE, KITCH, CTRL, KOTM = [], [], [], [], [], [], [], []; RT = lambda i: PEOPLE[NM[i]]["root"]; OC = ("#F7F3E8", "#C8322B", "#D9B04A")
+rec(lambda: [otoshi(f"om{i}{j}", RT(i), V3((-.13 + j * .052, -.485 + .006 * j, 1.075 + .018 * (2 - abs(j - 2.5)))), (0, (-.42 + j * .17), 0), 1.0, OC[j % 3]) for i in (8, 10) for j in range(6)], OTM)      # 高校生: 6枚を扇のように
+rec(lambda: [otoshi(f"o1{i}", RT(i), V3((0, -.485, 1.05)), (0, .08, 0), .62) for i in (12, 13)], OTO)      # 中学生: 小さいのが1枚
+rec(lambda: [otoshi(f"og{i}{j}", RT(i), V3((-.05 + j * .05, -.485 + .006 * j, 1.06)), (0, -.2 + j * .2, 0), 1.0, OC[j]) for i in (14, 15) for j in range(3)], OTH1)      # 祖父母が配る分
+rec(lambda: otoshi("gi", RT(15), V3((0, -.44, 1.04)), (0, .06, 0), 2.5, "#F7F3E8"), GIANT)      # 1位のチームの、大きなお年玉
+def pile():
+    """豪華賞品の山（ひもの付いた箱・カニの箱・お米）。左右に分けて置く"""
+    red, gold = pmat("n_red", "#C8322B", .5, .05), pmat("n_gold", "#D9B04A", .35, .05, metal=.6)
+    for sx, L_ in ((-1, ((0, 0, .34, .26, .22, "#2F62C0"), (.02, .22, .26, .22, .17, "#3FA08A"))), (1, ((0, 0, .38, .28, .16, "#F4EFE0"), (-.02, .16, .28, .24, .20, "#E8792B")))):
+        for j, (x, z, w, dp, h, c) in enumerate(L_): p = V3((sx * 1.22 + x, -2.55, FL + z + h / 2)); bbox(f"pl{sx}{j}", (w, dp, h), p, pmat("gb" + c, c, .45, .05), r=.05); bbox(f"plr{sx}{j}", (.045, dp + .006, h + .006), p, red if c == "#F4EFE0" else gold, r=.03); bbox(f"plq{sx}{j}", (w + .006, .045, h + .006), p, red if c == "#F4EFE0" else gold, r=.03); [fsphere(f"plb{sx}{j}{s}", .042, p + V3((s * .042, 0, h / 2 + .018)), red if c == "#F4EFE0" else gold, (1.2, .55, .7)) for s in (-1, 1)]
+    text3d("pkani", "カニ", V3((1.34, -2.695, FL + .075)), .10, pmat("n_red", "#C8322B", .5), ext=.002)
+rec(pile, PILE)
+CX, CY, CT = 1.02, -2.94, FL + .97 - LEG_DROP      # 台所の台（まん中・高さ）
+def kitchen():
+    """料理の場面: 台・まな板・鍋・重箱・大皿"""
+    bbox("ktp", (2.05, .46, .045), V3((CX, CY, CT - .022)), WD, r=.06); bbox("ktf", (1.96, .38, CT - .045 - FL), V3((CX, CY, FL + (CT - .045 - FL) / 2)), pmat("ktw", "#E8DFC8", .7, .05, 8, .05), r=.01)
+    for j in range(4): bbox(f"ktd{j}", (.44, .012, CT - .16 - FL), V3((CX - .72 + j * .48, CY - .194, FL + (CT - .045 - FL) / 2)), WD, r=.03); fsphere(f"ktk{j}", .014, V3((CX - .56 + j * .48, CY - .208, CT - .17)), STEEL)
+    bbox("mana", (.30, .20, .022), V3((CX - .72, CY + .02, CT + .011)), pmat("hinoki", "#E3C08C", .6, .1, 12, .1), r=.1)
+    for j in range(6): c = j % 2; fsphere(f"kama{j}", .034, V3((CX - .82 + j * .030, CY + .02, CT + .034)), pmat("kam" + str(c), ("#F7F3EE", "#EE8E9B")[c], .5, .03), (.38, 1, .8))      # 紅白のかまぼこ
+    do = pmat("donabe", "#7A4A34", .45, .1, 10, .05); N = V3((CX - .24, CY, CT)); bbox("knr", (.28, .24, .04), N + V3((0, 0, .02)), STEEL, r=.1); fsphere("knb", .145, N + V3((0, 0, .10)), do, (1, 1, .58)); cyl_p("knc", .150, .022, N + V3((0, 0, .12)), do); cyl_p("knd", .132, .012, N + V3((0, 0, .130)), pmat("dashi", "#D9A766", .25, .05)); rs = random.Random(8)
+    for q in range(16): a = q * 2.4; r = .11 * math.sqrt((q + .5) / 16); c = ("#F6F2E6", "#5E9E48", "#E8792B", "#9A6A44")[q % 4]; fsphere(f"kgu{q}", .024, N + V3((math.cos(a) * r, math.sin(a) * r, .138)), pmat("gu" + c, c, .6, .05), (1, 1, .5))
+    for b in (0, 1):      # 重箱2つ（おせち）
+        p = V3((CX + .20 + b * .30, CY - .02, CT)); bbox(f"ju{b}", (.25, .25, .075), p + V3((0, 0, .0375)), pmat("urushi", "#1C1416", .2, .03), r=.06); bbox(f"jui{b}", (.225, .225, .004), p + V3((0, 0, .0755)), pmat("urushir", "#B5302A", .3, .03), r=.02)
+        for q in range(9): c = ("#F2C230", "#E8792B", "#F7F3EE", "#3A2418", "#EE8E9B", "#5E9E48", "#C8322B", "#F0D9A0", "#8A5A36")[(q * 2 + b * 4) % 9]; bbox(f"juf{b}{q}", (.062, .062, .030), p + V3(((q % 3 - 1) * .071, (q // 3 - 1) * .071, .088)), pmat("os" + c, c, .55, .08), r=.35)
+    cyl_p("ozr", .15, .014, V3((CX + .84, CY, CT + .007)), pmat("n_wht", "#F7F3E8", .3, .03))
+    for q in range(8): a = q * math.tau / 7; r = .085 if q < 7 else 0; fsphere(f"ebi{q}", .034, V3((CX + .84 + math.cos(a) * r, CY + math.sin(a) * r, CT + .035)), pmat("ebi", "#E8663C", .45, .1), (1.3, .7, .7))
+    for j in range(7): fsphere(f"yug{j}", .03 + .008 * j, N + V3((.02 * math.sin(j * 1.7), 0, .19 + j * .055)), pmat("yuge2", "#FFFFFF", 1, 0, emit=.25), (1, 1, .8)) if False else None
+rec(kitchen, KITCH); HOCHO = koro("hocho", (0, 0, 0)); rec(lambda: (bbox("hoc1", (.012, .085, .032), V3((0, -.060, 0)), STEEL, parent=HOCHO, r=.1), bbox("hoc2", (.018, .070, .022), V3((0, .018, .004)), WDD, parent=HOCHO, r=.2)), KITCH)
+rec(lambda: [(bbox(f"ct{i}", (.135, .070, .026), V3((0, -.545, 1.00)), pmat(f"ctm{i}", c, .4, .04), (math.radians(-30), 0, 0), RT(i), r=.4), [fsphere(f"ctb{i}{s}", .011, V3((s * .042, -.552, 1.016)), M_WIRE if s < 0 else pmat("n_red", "#C8322B", .5), (1, 1, .6), RT(i)) for s in (-1, 1)]) for i, c in ((12, "#2F62C0"), (13, "#F2C230"), (8, "#3FA08A"), (9, "#F4F2EC"))], CTRL)      # ゲームのコントローラー
+def omikan():
+    T_ = TC[0] + V3((0, 0, TOP)); mikan("tm", T_ + V3((0, .02, 0)), 7)
+    for j, (x, y) in enumerate(((.02, -.30), (.30, -.02), (-.02, .31), (-.30, .03))): cyl_p(f"ty{j}", .030, .06, T_ + V3((x, y, .03)), pmat("yunomi", "#3F6F7F", .4, .1)); cyl_p(f"tz{j}", .025, .004, T_ + V3((x, y, .061)), pmat("ocha", "#8FA03C", .1, .02))
+    cyl_p("sbz", .10, .012, T_ + V3((.24, .24, .006)), pmat("n_wht", "#F7F3E8", .3, .03)); [bbox(f"sbs{j}", (.055, .055, .012), T_ + V3((.24 + .045 * math.cos(j * 1.5), .24 + .045 * math.sin(j * 1.5), .020 + .006 * (j % 2))), pmat("senbei", "#C98A3E", .8, .12, 40, .1), (0, 0, j), r=.4) for j in range(5)]
+rec(omikan, KOTM); KTILE = [o for o in KOT[0] if o.name.startswith(("stK", "stk"))]
+rec(lambda: (bbox("gmb", (1.09, .008, .60), V3((-1.10, Y1 - .298, FL + .76)), glow("gmsky", "#6FB7F2", 1.0), r=.005), bbox("gmg", (1.09, .009, .13), V3((-1.10, Y1 - .300, FL + .525)), glow("gmgr", "#4FAE5A", 1.0), r=.005), [bbox(f"gmk{j}", (.10, .009, .05), V3((x, Y1 - .302, FL + z)), glow("gmy", "#F2C230", 1.2), r=.1) for j, (x, z) in enumerate(((-1.42, .78), (-1.30, .78), (-.86, .88)))], [fsphere(f"gmc{j}", .045, V3((x, Y1 - .305, FL + .62)), glow(f"gmc{j}", c, 1.2), (1, .2, 1.1)) for j, (x, c) in enumerate(((-1.35, "#E8453C"), (-.95, "#3C6BE8")))]), CTRL)      # テレビに映るゲーム（架空）
+WF = [bbox("h_wf", (2 * RXH, .1, CH - FL), V3((0, Y0 - .05, (CH + FL) / 2)), pmat("h_wall", "#D9C9A8"), r=.001)]      # 手前の壁（ゲームの場面だけ）
+PLACE = {}      # 団らんの場面の居場所: i → (場所, 向き, 座る, 手, 現れる順)
+for i, s in ((14, 2), (15, 1), (5, 3), (1, 0)): PLACE[i] = (TC[0] + Rz(s) @ V3((0, -.75, 0)), s * math.pi / 2, 1, "kot", 0)
+for i, x in zip((4, 6, 7, 2), (-.72, -.24, .28, .78)): PLACE[i] = (V3((CX + x, CY + .45, 0)), math.pi, 0, "cook", 1)
+for i, x, y in ((12, -1.36, .98), (13, -.84, .98), (8, -1.80, .62), (9, -.40, .62)): PLACE[i] = (V3((x, y, 0)), 0, 1, "game", 2)
+for i, x, y, a in ((0, .55, .10, 2.35), (10, .98, .38, 2.95), (11, 1.46, .38, 3.35), (3, 1.90, .10, 3.95)): PLACE[i] = (V3((x, y, 0)), a, 0, "talk", 3)
 KZ1 = [o for o in INN if o.name.startswith(("rd1", "rd2", "boshi", "bos1", "bos2", "sb1", "pet0", "pet1", "pet2"))]; KZ2 = []      # 床の物: 卓やひな壇がある場面は手前の端／4人が並ぶ場面は、人のうしろの内側（画面の端で切れないように）
 rec(lambda: (randoseru("rk1", (-1.40, -.95, FL), .35, "#23262B", "#4A4F57"), randoseru("rk2", (-1.72, -.80, FL), .20, "#C22A30", "#8E1A20"), ball("bk1", (1.36, -1.05, FL + .115)), [pet(f"pk{j}", (1.60 + j * .11, -.85 - .06 * (j % 2), FL), c, l, f) for j, (c, l, f) in enumerate((("#8A4B1E", "#C8322B", .85), ("#E58A1F", "#2E8B57", .6), ("#A9C46A", "#2F62C0", .75)))]), KZ2)
 SHP = []; im_ = bpy.data.images.load(arg("--sheet_png", "")); pm_ = bpy.data.materials.new("sheetm"); pm_.use_nodes = True; nt_, bs_ = _nodes(pm_); tx_ = nt_.nodes.new("ShaderNodeTexImage"); tx_.image = im_; nt_.links.new(tx_.outputs[0], bs_.inputs["Base Color"]); bs_.inputs["Roughness"].default_value = .85
@@ -98,31 +145,64 @@ def LINEUP(i): t, m = divmod(i, 4); return V3(((m - 1.5) * .66, -2.35 + t * .62,
 from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
 SHOTS = [
     ("new",    ((.30, -50.2, 5.9), (0, -41.2, 1.25), 74), ((.10, -49.8, 5.7), (0, -41.2, 1.25), 75), 8.0),
+    ("room",   ((.55, -8.0, 3.35), (.16, -.95, .95), 49), ((.30, -7.8, 3.15), (.16, -.95, .95), 50), 8.0),
+    ("game",   ((-.55, 2.86, 1.62), (-1.10, .70, .92), 40), ((-.75, 2.84, 1.56), (-1.10, .70, .94), 41), 4.0),
+    ("cook",   ((.80, -6.1, 2.10), (1.04, -2.75, 1.02), 50), ((.95, -5.9, 2.00), (1.04, -2.75, 1.02), 51), 4.0),
+    ("talk",   ((-1.55, -4.25, 2.55), (-1.12, -1.15, .98), 50), ((-1.40, -4.10, 2.45), (-1.12, -1.15, .98), 51), 4.5),
+    ("toshi",  ((.25, -7.2, 1.95), (0, -2.35, 1.14), 57), ((.05, -7.0, 1.90), (0, -2.35, 1.14), 57), 4.5),
+    ("unfair", ((-.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((-.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
+    ("gift",   ((.25, -7.4, 1.95), (0, -2.35, 1.14), 55), ((0, -7.2, 1.90), (0, -2.35, 1.14), 55), 5.0),
     ("line",   ((-.50, -9.6, 3.15), (0, -1.6, 1.55), 78), ((.35, -9.6, 3.15), (0, -1.6, 1.55), 80), 5.6),
     ("t0",     ((-.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((-.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
     ("t1",     ((.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
     ("t2",     ((-.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((-.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
     ("t3",     ((.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((0, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
     ("tables", ((0, .55, 7.8), (0, .55, .6), 51), ((0, .55, 7.5), (0, .55, .6), 51), 8.0),
-    ("prize",  ((.25, -7.0, 1.60), (0, -2.35, 1.16), 57), ((0, -6.8, 1.55), (0, -2.35, 1.16), 57), 4.0),
     ("pain",   ((.35, -6.55, 2.55), (0, -2.75, 1.18), 52), ((.10, -6.30, 2.42), (0, -2.75, 1.18), 53), 5.6),
     ("ap_end", ((-.35, -8.9, 2.75), (0, -1.9, 2.32), 58), ((.25, -8.6, 2.65), (0, -1.9, 2.32), 60), 5.6),      # 締め: 優勝チームが賞品を持って前で喜び、ほかの12人が後ろで拍手。全員が笑顔
 ]
-VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"new": .7, "line": .9, "t0": .3, "t1": .3, "t2": .3, "t3": .4, "tables": .6, "prize": .5, "pain": .4, "ap_end": 1.5}; TS = [0.0]
+VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"new": .5, "room": .8, "game": .55, "cook": .55, "talk": .6, "toshi": .4, "unfair": .5, "gift": .5, "line": .9, "t0": .3, "t1": .3, "t2": .3, "t3": .4, "tables": .6, "prize": .5, "pain": .4, "ap_end": 1.5}; TS = [0.0]
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
 def pose2(t):
     n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
-    ext = nm == "new"; top = nm == "tables"; group = nm in ("line", "t0", "t1", "t2", "t3", "prize", "ap_end"); vis(INN, not ext); vis(EXT, ext); vis(CEIL, not ext and not top); vis(SHP, nm == "pain"); vis(GIFT, nm in ("prize", "ap_end")); vis(DAN, nm in ("line", "ap_end")); KEYL.energy = 150 if group else 80 if nm == "pain" else 0; [setattr(bpy.data.lights[f"kl{q}"], "energy", 0 if group else 58) for q in (0, 1)]
-    for K in KOT: vis(K, not ext and not group and nm != "pain")
+    ext = nm == "new"; top = nm == "tables"; group = nm in ("line", "t0", "t1", "t2", "t3", "ap_end", "toshi", "unfair", "gift"); early = nm in ("room", "game", "cook", "talk"); pre = early or nm in ("toshi", "unfair", "gift"); vis(INN, not ext); vis(EXT, ext); vis(CEIL, not ext and not top); vis(SHP, nm == "pain"); vis(GIFT, nm in ("gift", "ap_end")); vis(DAN, nm in ("line", "ap_end")); KEYL.energy = 150 if group else 80 if nm == "pain" else 0; [setattr(bpy.data.lights[f"kl{q}"], "energy", 0 if group else 58) for q in (0, 1)]
+    for K in KOT: vis(K, not ext and not group and nm != "pain" and not early)
+    global STS; STS = 1.0 if early else 1.35
+    if early: vis(KOT[0], True); vis(KTILE, False); KEYL.energy = {"room": 60, "game": 45, "cook": 55, "talk": 30}[nm]
+    ko.location, ko.rotation_euler = ((-.6, 2.75, FL + 2.3), (math.radians(50), 0, math.radians(170))) if nm == "game" else ((.5, -5.0, FL + 2.4), (math.radians(52), 0, math.radians(8)))
+    vis(WF, nm == "game"); vis(KOTM, early); vis(KITCH, early); vis(CTRL, early); vis(OTM, nm == "unfair"); vis(OTO, nm == "unfair"); vis(OTH1, nm == "toshi"); vis(GIANT, nm in ("gift", "ap_end")); vis(PILE, nm in ("gift", "ap_end"))
     for o in INN:
         if (top or group) and o.name.startswith(("ks", "ksp", "ksb", "ksc")): o.hide_render = True
     bg_.inputs[0].default_value = hexc("#9CC4E8" if ext else "#16264F"); bg_.inputs[1].default_value = 1.0 if ext else .7
-    k2_ = nm in ("t0", "t1", "t2", "t3", "prize", "pain"); vis(KZ1, not k2_ and not ext); vis(KZ2, k2_)
+    k2_ = nm in ("t0", "t1", "t2", "t3", "toshi", "unfair", "gift", "pain"); vis(KZ1, not k2_ and not ext and not early); vis([o for o in KZ1 if o.name.startswith(("rd", "bo"))], early or not (k2_ or ext)); vis(KZ2, k2_)
     sw = lambda i: u > d * .42 + .05 * (i // 4) + .02 * (i % 4)      # 「チームに分かれて」で、前の列から順に着替わる
-    team((lambda i: False) if ext else sw if nm == "line" else (lambda i: True)); me_t = int(nm[1]) if nm in ("t0", "t1", "t2", "t3") else 3 if nm == "prize" else -1
+    team((lambda i: False) if ext or pre else sw if nm == "line" else (lambda i: True)); me_t = int(nm[1]) if nm in ("t0", "t1", "t2", "t3") else -1
     for i in range(16):
         tm, m = divmod(i, 4); ZB[i].location = (0, 0, -50); away = False
-        if ext: x = (m - 1.5) * .84 + (.21 if tm % 2 else -.21); y = -2.6 + tm * .95; B = put_person(i, O + V3((x, y, 0)), math.pi, .05 * abs(math.sin(u * 5 + i)) + .02, 0, None, cheer(i, t) if (i * 5) % 3 else STAND)      # 家の前で、カメラを向いて手をふる（後ろ姿にしない。前後の列は半人分ずらして、16人全員の顔が見えるように。2026-12-22）
+        fc_ = None
+        if ext:
+            x = (m - 1.5) * .84 + (.21 if tm % 2 else -.21); y = -2.6 + tm * .95; a_ = 1.0 if i in (14, 15) else sg(u, .10 + .13 * tm, d * .62 + .13 * tm); sx = -1 if m < 2 else 1; p = O + V3((x + sx * 4.2 * (1 - a_), y, 0)); mv = 0 < a_ < 1; ph = u * 11 + i if mv else None      # 祖父母が玄関の前で待ち、家族が左右から歩いてくる → 止まったらカメラを向いて手をふる
+            B = put_person(i, p, math.pi + (sx * -.95 if mv else 0), (.02 * abs(math.sin(u * 11 + i)) if mv else .05 * abs(math.sin(u * 5 + i))) + .02, 0, ph, STAND if mv or not (i * 5) % 3 else cheer(i, t))
+        elif early:      # 団らん: こたつ・料理・ゲーム・立ち話。広い絵では、まとまりごとに増えていく
+            p, th, si, hd_, o_ = PLACE[i]; s0 = .10 + .42 * o_ + .06 * m; hz = 0
+            if nm == "room": away = u < s0 and o_ > 0; hz = .16 * math.sin(math.pi * sg(u, s0, s0 + .30)) if o_ > 0 else 0
+            wv = math.sin(t * 6 + i * 1.3); w2 = math.sin(t * 3.1 + i * 2.1)
+            hands = {"kot": (V3((.20 + .03 * wv, -.60, 1.12 + .05 * w2)), None) if (i + int(t * .9)) % 3 == 0 else None, "game": (V3((.062, -.560 + .012 * wv, .985)), V3((-.062, -.560 - .012 * wv, .985))),
+                     "cook": {4: (V3((.05, -.50, 1.06 + .045 * abs(math.sin(t * 9)))), V3((-.10, -.50, 1.03))), 6: (V3((.05 + .05 * math.cos(t * 5), -.48 + .03 * math.sin(t * 5), 1.20)), V3((-.17, -.52, 1.04))), 7: (V3((.10, -.50, 1.10 + .04 * w2)), V3((-.12, -.52, 1.04))), 2: (V3((.12, -.50, 1.08)), V3((-.12, -.50, 1.08 + .03 * w2)))}.get(i),
+                     "talk": (V3((.20, -.64, 1.18 + .07 * w2)), V3((-.178, -.775, .91))) if (i + int(t * 1.1)) % 2 else STAND}[hd_]
+            B = put_person(i, p, th + (.05 * wv if hd_ == "game" else 0), (0 if hd_ == "kot" else FL - .52 if si else FL) + hz, si, None, hands); fc_ = "joy" if (i + int(t * 1.3)) % 3 == 0 else "smile"
+            if hd_ in ("kot", "game") : ZB[i].location = V3((p.x, p.y, FL + .035)) if not away else (0, 0, -50); ZB[i].rotation_euler = (0, 0, th)
+            if i == 4: HOCHO.location = B["R"]["hand"].matrix_world.translation if False else p + Matrix.Rotation(th, 3, "Z") @ V3((.05, .30, 0)) + V3((0, 0, hz + CT + .05 - FL + FL + .045 * abs(math.sin(t * 9)))); HOCHO.rotation_euler = (0, 0, 0)
+        elif nm in ("toshi", "unfair", "gift"):
+            R1, R2 = {"toshi": ((12, 14, 15, 9), (8, 10, 11, 13)), "unfair": ((8, 10, 12, 13), ()), "gift": ((14, 15), (0, 8, 12, 5, 10, 13))}[nm]; away = i not in R1 + R2; j = R1.index(i) if i in R1 else R2.index(i) if i in R2 else 0; fc_ = "joy" if (i + int(t * 1.2)) % 2 else "smile"
+            HOLD = (V3((.10, -.56, 1.00)), V3((-.10, -.56, 1.00)))
+            if i in R1: p = V3(((j - 1.5) * .60 + (.05 if j > 1 else -.05) * (nm == "unfair"), -2.35, 0)) if len(R1) == 4 else V3(((j - .5) * .78, -2.45, 0)); hands = HOLD if i in (14, 15) or nm == "unfair" else cheer(i, t); hop = .07 * abs(math.sin(u * 7 + i)) if nm == "unfair" and i in (8, 10) else 0
+            else: p = V3(((j - (len(R2) - 1) / 2) * (.60 if len(R2) == 4 else .44), -1.62, 0)); hands = cheer(i, t); hop = .30 + .07 * abs(math.sin(u * 6 + i))
+            if nm == "unfair" and i in (12, 13): fc_ = "worry"
+            if nm == "gift" and i == 14: hands = (V3((.13, -.60, 1.00)), V3((-.13, -.60, 1.00))); ge.location = p + V3((0, -.31, FL + .53)); ge.rotation_euler = (0, 0, .10 * math.sin(u * 2))
+            if nm == "gift" and i == 15: hands = (V3((.15, -.58, 1.00)), V3((-.15, -.58, 1.00)))
+            B = put_person(i, p, math.pi, FL + hop, 0, None, hands)
+            if nm == "unfair" and i in (12, 13): B["head"].rotation_euler[0] += .16      # 家の前で、カメラを向いて手をふる（後ろ姿にしない。前後の列は半人分ずらして、16人全員の顔が見えるように。2026-12-22）
         elif nm == "pain":      # 各チームから2人ずつ、8人でスコア表をのぞき込んで困る（ほかの8人は出さない）
             j = tm + (4 if m == 1 else 0); away = m > 1; p = V3(((tm - 1.5) * .62 + (.31 if m == 1 else -.0), -2.62 + (.62 if m == 1 else 0), 0))
             hands = {0: (V3((.05, -.62, 1.10)), None), 1: STAND, 2: (V3((.06, -.60, 1.12)), None), 3: (V3((.22, -.66, 1.33)), V3((-.22, -.66, 1.33)))}[(tm + m) % 4]; B = put_person(i, p, math.pi, FL, 0, None, hands); B["head"].rotation_euler[0] += .22 if (int(t * 1.2) + i) % 4 else -.05
@@ -131,18 +211,16 @@ def pose2(t):
             if tm == 3: p = V3(((m - 1.5) * .66, -2.75, 0)); hands = cheer(i, t)
             else: q_ = LINEUP(i + 4); p = V3((q_.x, q_.y, 0)); z += q_.z; hands = (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06))) if i % 3 else cheer(i, t)
             if i == 14: hands = (V3((.13, -.60, 1.00)), V3((-.13, -.60, 1.00))); z = 0; ge.location = p + V3((0, -.31, FL + .53)); ge.rotation_euler = (0, 0, .10 * math.sin(u * 2))
+            if i == 15: hands = (V3((.15, -.58, 1.00)), V3((-.15, -.58, 1.00))); z = 0
             B = put_person(i, p, math.pi, FL + z, 0, None, hands)
         elif nm == "line": z = .16 * math.sin(math.pi * sg(u, d * .42 + .05 * tm + .02 * m - .1, d * .42 + .05 * tm + .02 * m + .25)); B = put_person(i, LINEUP(i), math.pi, FL + LINEUP(i).z + z, 0, None, cheer(i, t) if z > .01 else STAND)
         elif group:
             away = tm != me_t; p = V3(((m - 1.5) * .60, -2.35, 0)) if not away else V3((0, 0, -60))
-            hop = .10 * abs(math.sin(u * 6 + m)) * (u < 1.0 or nm == "prize"); hands = cheer(i, t) if u > .15 else STAND
-            if nm == "prize":      # おじいちゃんが箱を持つ。4人は同じ奥行き・同じ間隔（手前に出すと顔だけ大きく見える）
-                if i == 14: p = V3((-.30, -2.35, 0)); hop = 0; hands = (V3((.13, -.60, 1.00)), V3((-.13, -.60, 1.00))); ge.location = p + V3((0, -.31, FL + .53)); ge.rotation_euler = (0, 0, .10 * math.sin(u * 2))
-                elif not away: p = V3({12: (-.90, -2.35, 0), 13: (.90, -2.35, 0), 15: (.30, -2.35, 0)}[i])
+            hop = .10 * abs(math.sin(u * 6 + m)) * (u < 1.0); hands = cheer(i, t) if u > .15 else STAND
             B = put_person(i, p, math.pi, FL + hop, 0, None, hands)
         else: C, s = seat(i); p = C + Rz(s) @ V3((0, -.8 + SHIFT, 0)); B = put_person(i, p, s * math.pi / 2, 0, 1, None, playhand(i, t)); ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, s * math.pi / 2)
         B["head"].rotation_euler[2] = math.radians((14 if ext else 7) * math.sin(t * 1.1 + i * 1.7))
-        face_set(FACES, 200 + i, "worry" if nm == "pain" else ("joy" if i % 3 == 0 else "smile") if nm in ("new", "ap_end", "prize", "t0", "t1", "t2", "t3") or (nm == "line" and u > d * .5) else "n")      # 紹介・賞品・締めは笑顔
+        face_set(FACES, 200 + i, fc_ or ("worry" if nm == "pain" else ("joy" if i % 3 == 0 else "smile") if nm in ("new", "ap_end", "t0", "t1", "t2", "t3") or (nm == "line" and u > d * .5) else "n"))      # 紹介・賞品・締めは笑顔
         if away: PEOPLE[NM[i]]["root"].location = (0, 0, -60)
     if ext:
         for o, x, y, z0, v, ph in SNF: o.hide_render = True      # 朝は晴れ

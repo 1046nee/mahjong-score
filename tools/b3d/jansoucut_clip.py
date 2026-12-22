@@ -124,10 +124,19 @@ def over(im, t, k, a, b):
     u = t - a; d = b - a
     if k == "choose":
         for i, (x, s_, c, at) in enumerate(((W * .305, "フリー", GR, .8), (W * .695, "セット", OR, 1.25))): q = ease((u - at) / .25); (plate(im, x, 640, 380, 150, c, int(245 * q)), ctext(im, x, 636, s_, 84, (255, 255, 255, int(255 * q)))) if q > 0 else None
-    if k in ("free", "free2", "pay", "lasthan", "moshi", "record"): plate(im, 240, 308, 230, 96, GR, 245); ctext(im, 240, 306, "フリー", 54, WHITE)
+    if k in ("free", "free2", "fill", "pay", "lasthan", "moshi", "record"): plate(im, 240, 308, 230, 96, GR, 245); ctext(im, 240, 306, "フリー", 54, WHITE)
     if k in ("set", "time", "talk"): plate(im, 240, 308, 230, 96, OR, 245); ctext(im, 240, 306, "セット", 54, WHITE)
     if k == "pay": chips(im, 470, [("1試合", "ゲーム代"), ("2試合", "ゲーム代"), ("3試合", "ゲーム代")], u - .35, .45, GR); note(im, "目安: 1試合（半荘）300〜600円くらい", u - .4)
-    if k == "time": chips(im, 470, [("1時間", "卓の料金"), ("2時間", "卓の料金"), ("3時間", "卓の料金")], u - .35, .45, OR); note(im, "目安: 1卓1時間 1,000〜2,000円くらい", u - .4)
+    if k == "fill":
+        if u < d * .42: bubble(im, (.36, .50), "あと1人、足りない…", u - .2, 60, -60)
+        else: bubble(im, spot(t, "c17", a, b), "入りますね！", u - d * .52, 66, -60)
+        note(im, "店員が卓に入ることを「本走」と言う", u - .5)
+    if k == "time":      # 1卓1時間1,600円の例で、3時間分を4人で割る
+        at_ = lambda j: SAYS_AT["time", j] - a; q = [u - at_(1), u - at_(2), u - at_(3)]
+        for (x, s1, s2, c), v in zip(((W / 2 - 284, "1時間", "1,600円", INK), (W / 2, "3時間", "4,800円", INK), (W / 2 + 284, "1人分", "1,200円", OR)), q):
+            z = ease(v / .25)
+            if z > 0: plate(im, x, 480 + 20 * (1 - z), 268, 176, WHITE, int(247 * z)); ctext(im, x, 440 + 20 * (1 - z), s1, 46, (*INK, int(255 * z))); ctext(im, x, 514 + 20 * (1 - z), s2, 60, (*c, int(255 * z)))
+        note(im, "例: 1卓1時間1,600円を、4人で割る", q[0])
     if k == "lasthan": bubble(im, spot(t, "c4", a, b), "ラス半で！", u - 1.5); note(im, "ラス半＝次の試合でやめる、の合図", u - 1.6)
     if k == "moshi": bubble(im, spot(t, "c4", a, b), "もしラスで", u - .8); note(im, "もしラス＝次でやめるかもしれない", u - .8)
     if k == "record":      # どこかの店の物ではない、見本の札
@@ -138,6 +147,9 @@ def over(im, t, k, a, b):
     if k == "talk":
         for i, (n_, s_, at, dy) in enumerate((("c8", "それロン！", .15, -170), ("c10", "うそでしょ", .75, -190), ("c9", "もう1回！", 1.35, -330))): bubble(im, spot(t, n_, a, b), s_, u - at, 58, dy)
     if k == "home": plate(im, W / 2, 330, 620, 130, OR, 240); ctext(im, W / 2, 327, "家だと 毎局これ", 72, WHITE)
+    if k == "dora" and u > 1.25:      # めくれたドラを、丸と札で示す（真上の引いた絵なので、牌は小さい）
+        p = spot(t, "dora", a, b); z = ease((u - 1.25) / .25)
+        if p: x, y = p[0] * W, p[1] * H; r = 62 + 50 * (1 - z); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r, y - r, x + r, y + r), outline=(*OR, int(255 * z)), width=11); im.alpha_composite(ov); plate(im, x, y + 128, 170, 92, OR, int(245 * z)); ctext(im, x, y + 126, "ドラ", 60, (255, 255, 255, int(255 * z)))
     if k == "dora": q = ease((u - 1.3) / .25); (plate(im, W / 2, 330, 520, 130, GR, int(240 * q)), ctext(im, W / 2, 327, "ドラまで自動", 72, (255, 255, 255, int(255 * q)))) if q > 0 else None
     if k == "auto": plate(im, W / 2, 330, 620, 130, GR, int(240 * ease((u - .3) / .3))); ctext(im, W / 2, 327, "積まなくていい", 72, (255, 255, 255, int(255 * ease((u - .3) / .3))))
     if k == "clock":
@@ -154,7 +166,8 @@ def audio(path):
                 if acc[f][i] < .28: break
                 q = int((a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
-    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", .35, "めくる", -1), ("time", .8, "めくる", -1), ("time", 1.25, "めくる", -1), ("messy", .02, "紙", 0), ("messy", SAYS_AT["messy", 1] - ST["messy"][0] + .25, "鉛筆", 2), ("auto", .95, "倒牌", 5), ("dora", .8, "牌", 0), ("dora", 1.25, "牌", 4), ("ap_input", .5, "タップ", 0), ("ap_input", .9, "タップ", 0), ("ap_input", 1.3, "タップ", 0))]
+    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", 1.5, "置く", -2), ("messy", .02, "紙", 0), ("messy", SAYS_AT["messy", 1] - ST["messy"][0] + .25, "鉛筆", 2), ("auto", .95, "倒牌", 5), ("dora", .8, "牌", 0), ("dora", 1.25, "牌", 4), ("ap_input", .5, "タップ", 0), ("ap_input", .9, "タップ", 0), ("ap_input", 1.3, "タップ", 0))]
+    cues += sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("choose", .1, "ざわめき"), ("auto", .1, "全自動卓"), ("clock", .05, "時計"))), [])
     try: cues.append((ST["auto"][0] + .05, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))
     except Exception as e: print("ボタンの音なし", e)
     bed = None

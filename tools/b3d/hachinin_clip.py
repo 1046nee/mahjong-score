@@ -150,6 +150,7 @@ def endcard(im, u, lead="スコア管理アプリは"):
 # ---- 音 ----
 def cues():
     s = lambda k: ST[k][0]; d = lambda k: ST[k][1] - ST[k][0]; c = [FO.cue(s("home") + x, "置く", g) for x, g in ((.35, -9), (.95, -9))] + [FO.cue(s("play") + x, "牌", g) for x, g in ((.29, 3), (1.75, -3), (2.7, -2))]
+    c += FO.opt(s("home") + .05, "キャリー") + FO.opt(s("home") + .05, "雪の足音")
     c += [FO.cue(s("arrive") + .05, "ふすま"), FO.cue(s("arrive") + 1.35, "置く", -2), FO.cue(s("watch") + .7, "牌", -2), FO.cue(s("two") + .15, "置く", 2), FO.cue(s("two") + .60, "置く", -3)]
     c += [FO.cue(s("swap") + .35, "めくる"), FO.cue(s("swap") + d("swap") - .15, "置く"), FO.cue(s("three") + TL["three"][1] + .05, "置く"), FO.cue(s("three") + TL["three"][1] + .30, "めくる"), FO.cue(s("three") + TL["three"][2] + .05, "置く"), FO.cue(s("three") + TL["three"][2] + .30, "めくる")]
     c += [FO.cue(s("team") + d("team") * .34 + .07 * i, "布", -1 - i) for i in (0, 2)] + [FO.cue(s("pain") + .35, "鉛筆"), FO.cue(s("sheet") + .02, "紙"), FO.cue(SAYS_AT["sheet", 1] + .25, "鉛筆", 2)]

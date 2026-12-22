@@ -21,11 +21,22 @@ KIND = {"牌": (["da1", "da3", "da2", "da4"], .16, .02, -15),                 # 
         "タップ": (["kenney-interface-click_001"], .1, .02, -19),            # スマホを押す（低く短い）
         "めくる": (["kenney-rpg-bookopen"], .15, .03, -18),                  # 表や画面が切り替わる
         "拍手": (["mixkit-475"], 3.4, 1.2, -17)}                             # 少人数の拍手
+# freesound の音（2026-12-22 ユーザーの指定）: CC0 の音だけを、ユーザーがダウンロードして 素材リポジトリ 3d/sfx に「fs-<名前>.wav（mp3 も可。2つ目からは fs-<名前>-2）」で置く。あれば自動でそちらを使う。
+# サイトの検索は、プログラムからの利用を断る（403）。取りに行かない。OPT は、置いてある時だけ鳴る音
+OPT = {"キャリー": (1.6, .4, -20), "雪の足音": (1.4, .3, -19), "包丁": (1.0, .1, -18), "鍋": (1.4, .5, -22), "ゲーム機": (1.0, .3, -22), "ざわめき": (3.0, 1.0, -26), "時計": (2.2, .2, -20), "全自動卓": (1.8, .5, -20)}
+import glob
+def _fs(k): return sorted(f for f in glob.glob(os.path.join(REC, f"fs-{k}*")) if os.path.splitext(os.path.basename(f))[0][3:].split("-")[0] == k)
+for _k, (_i, _u, _f, _d) in list(KIND.items()):
+    if _fs(_k): KIND[_k] = (_fs(_k), _u, _f, _d)
+for _k, (_u, _f, _d) in OPT.items():
+    if _fs(_k): KIND[_k] = (_fs(_k), _u, _f, _d)
+def opt(t, kind, gain=0): return [cue(t, kind, gain)] if kind in KIND else []
 _c = {}; _n = {}
 def sound(kind):
     ids, use, fade, db = KIND[kind]; k = ids[_n.get(kind, 0) % len(ids)]; _n[kind] = _n.get(kind, 0) + 1
     if (kind, k) not in _c:
-        if "-" in k: x = SK.decode(SK.fetch(k), SK.SR)
+        if os.path.isabs(k): x = SK.decode(k, SK.SR)
+        elif "-" in k: x = SK.decode(SK.fetch(k), SK.SR)
         else: x = SK.decode(os.path.join(REC, k + ".wav"), SK.SR)
         i = max(0, int((SK.onset_s(x) - .004) * SK.SR)); x = x[i:i + int(use * SK.SR)].copy(); n = min(len(x), int(fade * SK.SR)); x[-n:] *= np.linspace(1, 0, n); _c[(kind, k)] = x / (np.abs(x).max() + 1e-9) * .9
     return _c[(kind, k)], db
