@@ -59,11 +59,11 @@ def app(t, k, a, b):
         if u < .36: scr(im, screen("filled"), 0, (*META["ok"], (u - .12) / .24))
         else:
             z = (u - .95) / .50; f = 0 if u < 2.1 else 330 * ease((u - 2.1) / .4); s = at("before", 0) if z < 1 else at("after", f)
-            if 0 <= z < 1:
-                z = z * z * (3 - 2 * z); s = s.copy(); c = [s.crop((48, int(KS * y), 732, int(KS * (y + h)))) for y, h in ROWS[:3]]; n_ = at("after", 0).crop((420, int(KS * ROWS[0][0]), 732, int(KS * sum(ROWS[0])))); c[2].paste(n_, (372, 0)); ImageDraw.Draw(s).rectangle((48, int(KS * ROWS[0][0]), 732, int(KS * sum(ROWS[2]))), fill=(255, 255, 255)); q_ = ROWS[1][0] - ROWS[0][0]
-                for n, dy in ((0, q_ * z), (1, q_ * z), (2, -2 * q_ * z)):
-                    y_ = int(KS * (ROWS[n][0] + dy))
-                    if n == 2: s.paste((205, 214, 212), (44, y_ + 6, 738, y_ + c[2].height + 10))      # 動く行を手前に見せる影
+            if -.45 <= z < 1:      # 先に点数が変わり（-27.6 → +37.6）、それから3位の行が1位へ上がる。R0＝前の行・ROWS＝後の行（名前の長さで高さがちがう）
+                z = max(0, z); z = z * z * (3 - 2 * z); s = s.copy(); R0 = META["rows0"]; c = [s.crop((48, int(KS * y), 732, int(KS * (y + h)))) for y, h in R0[:3]]; c[2].paste(at("after", 0).crop((496, int(KS * ROWS[0][0]), 732, int(KS * sum(ROWS[0])))), (448, 0)); ImageDraw.Draw(s).rectangle((48, int(KS * R0[0][0]), 732, int(KS * sum(R0[2]))), fill=(255, 255, 255))
+                for n, m in ((0, 1), (1, 2), (2, 0)):
+                    y_ = int(KS * (R0[n][0] + (ROWS[m][0] - R0[n][0]) * z))
+                    if n == 2 and z > 0: s.paste((205, 214, 212), (44, y_ + 6, 738, y_ + c[2].height + 10))      # 動く行を手前に見せる影
                     s.paste(c[n], (48, y_))
             P = scr(im, s)
             if 1.45 < u < 2.1: x0, y0 = P(14, ROWS[0][0] - 7); x1, y1 = P(VW_ - 14, sum(ROWS[0]) + 5); ImageDraw.Draw(im).rounded_rectangle((x0, y0, x1, y1), 18, outline=TC[3], width=9)
