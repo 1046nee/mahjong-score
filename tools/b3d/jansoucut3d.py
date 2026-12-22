@@ -138,7 +138,12 @@ def pose2(t):
             for k_ in (8, 9, 10, 11):      # 締めで立たせた人を、席へ戻す（コマをどの順で描いても同じ絵になるように）
                 q_ = PEOPLE[f"c{k_}"]
                 if (q_["root"].location - q_["base"]).length > 1e-4: q_["root"].location = q_["base"]; q_["root"].rotation_euler = (0, 0, q_["th"]); legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
-        q5 = PEOPLE["c5"]; r5 = q5["root"]; r5.location = q5["base"]
+        global LEAN
+        top_ = nm in ("auto", "dora"); LEAN = 0.0 if top_ else 8.5
+        for k_ in range(4):      # 真上の絵では、4人を卓から少し離して背すじを伸ばす（頭が卓にかぶさって、牌が見えなくなるため）
+            q_ = PEOPLE[f"c{k_}"]; q_["root"].location = q_["base"] + (Rz(k_) @ V3((0, -.20, 0)) if top_ else V3((0, 0, 0)))
+            if top_: legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
+        LEAN = 8.5; q5 = PEOPLE["c5"]; r5 = q5["root"]; r5.location = q5["base"]
         if nm == "fill":      # 1席空いた卓へ、店員が歩いてきて座る
             r5.location = q5["base"] + V3((0, 0, -60)); p_ = PEOPLE["c17"]; r0 = p_["root"]; c_ = u / d
             if c_ < .50:
