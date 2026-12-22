@@ -31,15 +31,15 @@ def s_f4(): four()
 def s_f8(): four(); four(1, base=4, faces=("joy", "smile", "joy", "smile"))
 def s_konai(): sit_(4, 0, 2, "joy", HOLDP, nod=-.12)
 def s_end():
-    for i in range(8): j = i % 4; stand_(i, (j - 1.5) * .56 + (.0 if i < 4 else .28 * (1 if j < 2 else -1) * 0), -2.05 if i < 4 else -1.25, FR, "joy" if i % 2 else "smile", (V3((.25, -.74, 1.45)), STAND[1]) if i < 4 else None)
+    for i in range(8): j = i % 4; stand_(i, (j - 1.5) * .56 + (-.14 if i < 4 else .14), -2.05 if i < 4 else -1.45, FR, "joy" if i % 2 else "smile", (V3((.25, -.74, 1.45)), STAND[1]) if i < 4 else None)
 # --- 5人 ---
-def g_5(): four(); stand_(4, -.98, -.36, th_((-.98, -.36), (.1, -3.2)), "smile", UP1)
-def g_hima(): four(faces=("joy", "smile", "joy", "smile")); stand_(4, .92, -.30, th_((.92, -.30), (.3, -3.4)), "worry", turn=.1)
+def g_5(): four(); stand_(4, -1.05, -2.15, th_((-1.05, -2.15), (.2, -4.6)), "smile", UP1)
+def g_hima(): four(faces=("joy", "smile", "joy", "smile")); stand_(4, 1.08, -2.12, th_((1.08, -2.12), (-.2, -4.6)), "worry", turn=.1, nod=.10)
 def g_miru(): four(faces=("n",) * 4); stand_(4, .50, -.34, th_((.50, -.34), (.0, -1.5)), "n", (V3((.06, -.60, 1.12)), STAND[1]), nod=.20)
 def g_kotae(): four(faces=("n", "n", "smile", "n")); stand_(4, .52, -.34, th_((.52, -.34), (.1, -2.6)), "joy", (V3((.16, -.62, 1.28)), STAND[1]))
 def g_koutai():
     for i, s in ((1, 1), (2, 2), (3, 3)): sit_(i, 0, s, "smile")
-    sit_(4, 0, 0, "smile"); stand_(0, -1.02, -.42, th_((-1.02, -.42), (.2, -3.4)), "smile", UP1)
+    sit_(4, 0, 0, "smile"); stand_(0, -1.05, -2.15, th_((-1.05, -2.15), (.3, -4.6)), "smile", UP1)
 def g_end():
     for i in range(5): stand_(i, (i - 2) * .52, -1.95 + .12 * abs(i - 2), FR - (i - 2) * .08, "joy" if i in (1, 2, 4) else "smile", (V3((.25, -.74, 1.45)), V3((-.25, -.74, 1.45))) if i == 2 else (V3((.03, -.545, 1.06)), V3((-.03, -.545, 1.06))))
 # --- LINEに埋もれたスコア表（同 6） ---
@@ -49,7 +49,7 @@ def l_yatta(): sit_(0, 0, 2, "joy", (V3((.25, -.74, 1.45)), V3((-.25, -.74, 1.45
 NEAR, WIDE_, T1 = ((.20, -4.15, 2.05), (0, -1.12, 1.04), 72, 5.6), ((.35, -4.45, 2.65), (0, -1.05, .98), 62, 5.6), ((.55, -4.25, 2.55), (0, -1.12, 1.00), 62, 5.6)
 #        (置き方, カメラ, 牌を出す卓, 部屋の暗さ)
 STILL = {"s_hitori": (s_hitori, NEAR, (), .55), "s_app": (s_app, NEAR, (), 1), "s_sawaru": (s_sawaru, ((-.55, -3.75, 2.15), (.08, -1.18, .98), 70, 5.6), (0,), 1), "s_yoru": (s_yoru, ((-.95, -3.95, 1.90), (0, -1.02, 1.05), 72, 5.6), (), .35),
-         "s_f1": (s_f1, T1, (0,), 1), "s_f2": (s_f2, T1, (0,), 1), "s_f4": (s_f4, T1, (0,), 1), "s_f8": (s_f8, ((.75, -4.55, 4.35), (0, -.15, .80), 50, 8), (0, 1), 1), "s_konai": (s_konai, ((.75, -3.95, 1.95), (0, -1.02, 1.05), 72, 5.6), (), .6), "s_end": (s_end, ((0, -5.7, 1.75), (0, -1.7, 1.10), 62, 6), (), 1),
+         "s_f1": (s_f1, T1, (0,), 1), "s_f2": (s_f2, T1, (0,), 1), "s_f4": (s_f4, T1, (0,), 1), "s_f8": (s_f8, ((.75, -4.55, 4.35), (0, -.15, .80), 50, 8), (0, 1), 1), "s_konai": (s_konai, ((.75, -3.95, 1.95), (0, -1.02, 1.05), 72, 5.6), (), .6), "s_end": (s_end, ((0, -5.6, 2.15), (0, -1.7, 1.05), 62, 6), (), 1),
          "l_muri": (l_muri, ((-.75, -3.95, 1.90), (0, -1.02, 1.05), 72, 5.6), (), .45), "l_tomo": (l_tomo, NEAR, (), 1), "l_yatta": (l_yatta, NEAR, (), 1),
          "g_5": (g_5, T1, (0,), 1), "g_hima": (g_hima, ((-.30, -4.15, 2.45), (.18, -.90, 1.05), 60, 5.6), (0,), 1), "g_miru": (g_miru, ((-.35, -3.95, 2.30), (.12, -.98, 1.05), 66, 5.6), (0,), 1), "g_kotae": (g_kotae, ((-.10, -4.05, 2.20), (.15, -.95, 1.08), 66, 5.6), (0,), 1), "g_koutai": (g_koutai, WIDE_, (0,), 1), "g_end": (g_end, ((0, -5.6, 1.70), (0, -1.8, 1.10), 66, 6), (), 1)}
 OSHO += [o for o in bpy.data.objects if o.name.startswith(("kj", "sanbo", "mochi", "dai"))]
@@ -58,7 +58,7 @@ def still(nm):
     pose2(TS[nm2i["watch"]] + .3); f, (loc, tgt, lens, fs), tl, dim = STILL[nm]
     vis(KOT[0], nm not in ("s_end", "g_end"))
     for i in range(8): legs(i, True); put_person(i, V3((0, 0, 0)), 0, 0, 0); PEOPLE[NM[i]]["root"].location = (0, 0, -60); vis(PHONE[i], False); vis(CARRY[i], False); ZB[i].location = (0, 0, -50)
-    vis(OSHO, False); vis([o for o in CEIL if o.type != "LIGHT"], loc[2] < 3); vis([o for o in bpy.data.objects if o.name.startswith(("ks", "ksp", "ksb", "ksc"))], loc[2] < 3); f(); [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], nm == "s_f8") if nm != "s_f8" else None
+    vis(OSHO, False); vis([o for o in CEIL if o.type != "LIGHT"], loc[2] < 3); vis([o for o in bpy.data.objects if o.name.startswith(("ks", "ksp", "ksb", "ksc"))], loc[2] < 3); f(); [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], nm == "s_f8")
     for o, e in LIG: o.data.energy = e * dim if e else o.data.energy
     KEYL.energy = 60 * dim; loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
     for i in range(8):
