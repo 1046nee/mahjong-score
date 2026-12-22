@@ -38,14 +38,16 @@ CHECK = r"""async (want) => {
   // 描いた文字を全部控える
   let log = []; const P = CanvasRenderingContext2D.prototype, org = P.fillText;
   P.fillText = function (t, x, y) { const m = this.getTransform(), w = this.measureText(t).width, a = this.textAlign, x0 = a === 'right' ? x - w : a === 'center' ? x - w / 2 : x; log.push({ t: String(t), x0: m.a * x0 + m.e, x1: m.a * (x0 + w) + m.e, y: m.d * y + m.f, rot: !!m.b, W: this.canvas.width, H: this.canvas.height }); return org.apply(this, arguments); };
-  const run = (k, f, max) => { log = []; let c; try { const a = f(); if (a.length !== 1) bad.push(`${k}: ${a.length}枚`); c = a[0]; } catch (e) { bad.push(`${k}: 描けない ${e.message}`); return; }
+  const run = (k, f, max, pages) => { log = []; let c; try { const a = f(); if (a.length > (pages || 1)) bad.push(`${k}: ${a.length}枚`); c = a[0]; if (max) a.forEach(q => { if (q.height / q.width > max) bad.push(`${k}: 縦に長い ${(q.height / q.width).toFixed(2)}`); }); a.slice(1).forEach((q, i) => { if (want) imgs[k + '_' + (i + 2)] = q.toDataURL(); }); } catch (e) { bad.push(`${k}: 描けない ${e.message}`); return; }
     log.forEach(q => { if (!q.rot && (q.x0 < -1 || q.x1 > q.W + 1 || q.y < 0 || q.y > q.H)) bad.push(`${k}: はみ出し「${q.t}」`); if (/NaN|undefined|null/.test(q.t)) bad.push(`${k}: 変な字「${q.t}」`); });
-    if (max && c.height / c.width > max) bad.push(`${k}: 縦に長い ${(c.height / c.width).toFixed(2)}`); if (want) imgs[k] = c.toDataURL(); return log.map(q => q.t).join('\n'); };
+    if (want) imgs[k] = c.toDataURL(); return log.map(q => q.t).join('\n'); };
   for (const [n, N, x] of [[4, 1], [4, 8], [4, 8, { extra: 1 }], [4, 120], [8, 20], [8, 20, { teams: 2 }], [8, 20, { teams: 2, extra: 1 }], [9, 30, { teams: 4 }], [3, 6, { sanma: 1 }], [6, 40, { sanma: 1, teams: 2 }], [16, 40, { teams: 4 }], [20, 80, { teams: 4 }], [20, 80, { teams: 4, extra: 1 }], [20, 200], [30, 60]]) {
     const g = mk(n, N, x), k = `${n}人${N}試合${x && x.teams ? x.teams + 'チーム' : ''}${x && x.sanma ? '三麻' : ''}${x && x.extra ? 'チップ' : ''}`;
-    run('縦 ' + k, () => S.tall(g), n * N <= 1600 ? 1.35 : 1.5); run('縦・結果なし ' + k, () => S.tall(g, { results: false })); run('横 ' + k, () => S.table(g, { dir: 'yoko' })); }
+    run('縦 ' + k, () => S.tall(g), n * N <= 1600 ? 1.35 : 1.6, 2); run('縦・結果なし ' + k, () => S.tall(g, { results: false })); run('横 ' + k, () => S.table(g, { dir: 'yoko' })); }
+  for (const [n, N, want2] of [[4, 8, 1], [4, 40, 1], [12, 40, 1], [20, 80, 2]]) { const q = S.tall(mk(n, N)).length; if (q !== want2) bad.push(`${n}人${N}試合: ${q}枚（${want2}枚のはず）`); }      // 自動の枚数
   P.fillText = org;
   // 選ぶ画面から作る
+  openComposeModal(mk(20, 80)); await wait(50); document.querySelector('input[name="compose-preset"][value="tate"]').click(); await runCompose(); await wait(600); if (document.querySelectorAll('#img-preview-more img').length !== 2) bad.push('2枚の確認が出ない'); closeImagePreview();
   for (const key of ['tate', 'yoko', 'custom']) { openComposeModal(mk(4, 8)); await wait(50); const i = document.querySelector(`input[name="compose-preset"][value="${key}"]`); if (!i) { bad.push('選択肢がない ' + key); continue; } i.click(); await wait(30);
     const vis = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }; if (document.getElementById('compose-names') || vis('#compose-res-row') !== (key === 'tate')) bad.push('選ぶ画面の出し分け ' + key);
     if (key === 'tate' && document.querySelector('#compose-modal .sheet-box').scrollWidth > document.querySelector('#compose-modal .sheet-box').clientWidth + 1) bad.push('選ぶ画面が横にはみ出す');
@@ -79,7 +81,7 @@ def main():
         print("NG", x)
     if r["bad"] or errs:
         sys.exit(1)
-    print("ALL PASS: 縦・横の画像が1枚で作れて、文字がはみ出さない")
+    print("ALL PASS: 縦・横の画像が作れて、文字がはみ出さない")
 
 
 if __name__ == "__main__":

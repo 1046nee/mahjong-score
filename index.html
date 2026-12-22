@@ -4930,7 +4930,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="edit-tab" onclick="closeComposeModal()">キャンセル</button>
     </div>
     <div style="font-size:12px;color:#8a9aa5;line-height:1.7;margin-bottom:10px">
-      順位・成績・試合結果を1枚の画像にまとめます（カードごとの画像は、各カードの右上の「画像」から）。
+      順位・成績・試合結果を画像にまとめます（カードごとの画像は、各カードの右上の「画像」から）。
     </div>
     <div id="compose-list"></div>
     <button class="confirm-btn" id="compose-run" onclick="runCompose()" style="margin-top:14px">画像を作る</button>
@@ -13111,8 +13111,8 @@ let composeTarget = null;
 function composePresets(g) {
   const team = !!(g.settings.teamMode && g.settings.teams);
   return [
-    { key: 'tate', name: '縦長の1枚', rec: true, share: true, desc: `順位と成績・スコア推移・${team ? '' : '個人タイトル・'}試合結果を全部` },
-    { key: 'yoko', name: '横長の1枚', share: true, desc: `順位と成績・スコア推移${team ? '' : '・個人タイトル'}（試合結果なし）` },
+    { key: 'tate', name: '縦長', rec: true, share: true, desc: `順位と成績・スコア推移・${team ? '' : '個人タイトル・'}試合結果。長いときは2枚に分けます` },
+    { key: 'yoko', name: '横長', share: true, desc: `順位と成績・スコア推移${team ? '' : '・個人タイトル'}（試合結果なし）` },
     { key: 'custom', name: '自分で選ぶ', kinds: null },
   ];
 }
@@ -13190,10 +13190,11 @@ async function runComposeShare(g, p) {
   try {
     const S = await loadShareImg();
     await new Promise(r => setTimeout(r, 30));
-    const canvas = (p.key === 'yoko' ? S.table(g, { dir: 'yoko' }) : S.tall(g, { results }))[0];
-    track('image_preview', { kind: 'compose', preset: p.key, results: results ? 1 : 0, rounds: g.rounds.length });
+    const cs = p.key === 'yoko' ? S.table(g, { dir: 'yoko' }) : S.tall(g, { results }); // 縦は、試合結果が長いと2枚
+    track('image_preview', { kind: 'compose', preset: p.key, pages: cs.length, results: results ? 1 : 0, rounds: g.rounds.length });
     closeComposeModal();
-    await openImagePreview(canvas, g, '結果まとめ');
+    if (cs.length > 1) await openImagePreviewMulti(cs.map(c => ({ canvas: c, label: c.part || '結果' })), g, '結果まとめ');
+    else await openImagePreview(cs[0], g, '結果まとめ');
   } catch (e) { showToast('画像を作れませんでした。通信を確かめて、もう一度お試しください'); }
   finally { btn.disabled = false; btn.textContent = '画像を作る'; }
 }
