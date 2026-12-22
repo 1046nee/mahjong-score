@@ -66,6 +66,17 @@ def overlay(d, t, f):
     if k > 0:
         al = int(255 * k); y = 420 + (1 - ease((t - a) / .4)) * 50; d.rounded_rectangle((90, y - 150, W - 90, y + 150), radius=44, fill=(*WHITE, int(al * .96)), outline=(*OR, al), width=9); text_c(d, W / 2, y - 62, "打ったあとの、スコアの記録は", font(50, 900), (*GR, al)); text_c(d, W / 2, y + 48, "まじゃすこ", font(112, 900), (*OR, al))
     text_c(d, W / 2, 1850, "majasco.jp", font(36, 800), (*WHITE, 190))
+_AS = {}
+def asset(p, w):
+    if (p, w) not in _AS: im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", p)).convert("RGBA"); _AS[(p, w)] = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
+    return _AS[(p, w)]
+def fun(ov, t):
+    """締め: アプリの中にある立体のメダルと牌が、回りながら出てくる（可愛さを前に出す。2026-12-22 ユーザーの指定）"""
+    a = K["outro"][1] - 2.3
+    for i, (p, x, y, w) in enumerate((("medal/m2.webp", 250, 700, 190), ("medal/m1.webp", 540, 670, 250), ("medal/m3.webp", 830, 700, 190), ("tiles3d/z7.webp", 130, 930, 150), ("tiles3d/p1.webp", 950, 930, 150))):
+        u = t - a - i * .09
+        if u <= 0: continue
+        e = ease(u / .45); pop_ = e * (1 + .22 * math.sin(min(1, u / .45) * math.pi)); c = math.cos(math.pi * 4 * max(0, 1 - u / 1.1) ** 2); im = asset(p, w); ww = max(4, int(w * pop_ * abs(c))); hh = max(4, int(im.height * pop_)); im = im.resize((ww, hh), Image.BILINEAR); ov.alpha_composite(im, (int(x - ww / 2), int(y - hh / 2 + 10 * math.sin(t * 3 + i))))
 def audio(path):
     SR = SK.SR; N = int(TL["end"] * SR); voice = np.zeros(N)
     for a, du, c, n, j in SAYS:
@@ -106,7 +117,7 @@ if __name__ == "__main__":
         if ONLY and f not in ONLY: continue
         fp = os.path.join(SRC, f"f{f:04d}.png")
         if not os.path.exists(fp): sys.exit(f"コマが無い: {f}")
-        im = Image.open(fp).convert("RGBA").resize((W, H), Image.LANCZOS); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); overlay(d, f / FPS, f); subtitle(d, f / FPS); im.alpha_composite(ov); n += 1
+        im = Image.open(fp).convert("RGBA").resize((W, H), Image.LANCZOS); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); overlay(d, f / FPS, f); subtitle(d, f / FPS); fun(ov, f / FPS); im.alpha_composite(ov); n += 1
         if ONLY: im.convert("RGB").save(os.path.join(out, f"c{f:04d}.png"))
         else: ff.stdin.write(im.convert("RGB").tobytes())
     if ff: ff.stdin.close(); assert ff.wait() == 0

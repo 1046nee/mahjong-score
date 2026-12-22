@@ -264,11 +264,11 @@ def hero(tag, code, flip):
     o = bpy.data.objects.new("herot" + tag, me); add(o); o.parent = r_; o.location = (0, 0, -TT / 2)
     mg = bpy.data.objects.new("heromg" + tag, None); add(mg); mg.parent = r_; mg.location = (0, -.0052, 0)      # 磁石は、牌の真ん中から数ミリ下
     cyl_p("hm1" + tag, .0036, .0060, V3((0, .0030, 0)), MAGR, mg, (math.radians(90), 0, 0)); cyl_p("hm2" + tag, .0036, .0060, V3((0, -.0030, 0)), MAGB, mg, (math.radians(90), 0, 0))
-    cl = bbox("hline" + tag, (TW * 1.35, .0007, .0007), V3((0, 0, TT / 2 + .0012)), glow("hl", "#FFE45A", 5), parent=r_, r=.1)
+    cl = bbox("hline" + tag, (TW * 1.2, .0007, .0007), V3((0, 0, TT / 2 + .0012)), glow("hl", "#FFE45A", 5), parent=r_, r=.1)
     halo = ring_mesh("halo" + tag, .0245, .0262, 0, glow("halo_" + tag, "#FF4030" if flip else "#3CFF9A", 5)); halo.parent = r_; halo.location = (0, 0, -TT / 2 - .001)
     return dict(root=r_, mats=mats, line=cl, halo=halo, flip=flip, tile=o, mg=mg)
-H1 = hero("1", "z7", False); H2 = hero("2", "m5", False); H3 = hero("3", "s7", True)
-HP1 = V3((-.045, -.060, .600)); HP2 = V3((-.066, -.052, .600)); HP3 = V3((-.026, -.066, .600))
+H1 = hero("1", "z7", False); H2 = hero("2", "m5", False); H3 = hero("3", "m5", True)      # 同じ牌を、上下だけ変えて並べる
+HP1 = V3((-.045, -.060, .600)); HP2 = V3((-.071, -.049, .600)); HP3 = V3((-.021, -.068, .600))
 def face_cam(nrm, roll=0.0):
     """牌の表（+Z）を nrm に向け、絵の上（+Y）を上にする"""
     z = nrm.normalized(); x = V3((0, 0, 1)).cross(z).normalized(); y = z.cross(x); return Matrix((x, y, z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), roll)
@@ -293,7 +293,7 @@ def heroes(t, camloc):
         k = ease(sg(t, tf - .75, tf + .2)); p = low.lerp(HP, k); roll = math.pi if h["flip"] else 0; q = face_cam(camloc - (HP2 + HP3) / 2, roll) @ Quaternion((0, 1, 0), (1 - k) * 5 + .12 * math.sin(t * 1.4 + (1 if h["flip"] else 0)))
         on = t > tf + 1.0; h["line"].hide_render = not on; h["halo"].hide_render = not (t > tj + .55 and (int(t * 6) % 2 == 0 or t > tj + 1.2)); a = 1 - .62 * ease(sg(t, tf + .15, tf + .7))
         if h["flip"]:
-            u = max(0, t - (tj + 1.75)); p = p + V3((.02 * u, .05 * u, -1.6 * u * u)); q = Quaternion((1, .3, 0), -5 * u) @ q; h["line"].hide_render |= u > 0; h["halo"].hide_render |= u > .15
+            u = max(0, t - (tj + 1.75)); p = p + V3((.02 * u, .05 * u, -.55 * u * u)); q = Quaternion((1, .3, 0), -3.2 * u) @ q; h["line"].hide_render |= u > 0; h["halo"].hide_render |= u > .15
             if p.z < .42: show(h, False)
         else:
             w = ease(sg(t, tj + 1.75, tj + 2.55)); r0 = R0 + V3((-.020, -.020, .05)); p = p.lerp(r0, w); q = q.slerp(Quaternion(V3((1, -1, 0)).normalized(), math.radians(40)) @ Quaternion((0, 0, 1), math.radians(45)) @ Q180, w); a = a + (1 - a) * w; h["line"].hide_render |= w > 0; h["halo"].hide_render |= w > .3
@@ -469,7 +469,7 @@ CARD = None      # 見本の札は字幕の側（jansou_clip.py）で出す
 def TT_(k, u): return TI[k] + (TE[k] - TI[k]) * u
 CAMK = [  # (時刻, 場所, 見る所, レンズ)
     (0.0, (.78, -.98, .78), (0, 0, .56), 34), (TT_("hook", .95), (.50, -.62, .60), (0, 0, .46), 32),
-    (TT_("title", .10), (.92, -1.45, .98), (0, -.05, .66), 32), (TT_("title", .20), (.45, -2.9, 1.40), (0, -.4, .95), 30)      # 手前の人の横を通って引く, (TT_("title", .34), (.05, -6.4, 1.6), (0, -3.6, 1.5), 28), (TT_("title", .52), (.35, -11.6, 1.75), (0, -6.0, 2.75), 28), (TT_("title", .98), (.30, -12.0, 1.7), (0, -6.0, 2.60), 28),
+    (TT_("title", .10), (.92, -1.45, .98), (0, -.05, .66), 32), (TT_("title", .20), (.45, -2.9, 1.40), (0, -.4, .95), 30), (TT_("title", .34), (.05, -6.4, 1.6), (0, -3.6, 1.5), 28), (TT_("title", .52), (.35, -11.6, 1.75), (0, -6.0, 2.75), 28), (TT_("title", .98), (.30, -12.0, 1.7), (0, -6.0, 2.60), 28),
     (TT_("free", .30), (.38, -9.0, 1.6), (0, -5.6, 1.35), 28), (TT_("free", .62), (.42, -5.9, 1.55), (-.7, -3.0, 1.05), 28), (TT_("free", 1.0), (-.25, -4.75, 1.62), (-2.2, -2.85, .95), 30),
     (TT_("member", .45), (-.55, -4.25, 1.75), (-2.6, -3.1, .95), 30), (TT_("member", 1.0), (-.92, -3.52, 1.72), (-2.85, -2.75, 1.0), 31),
     (TT_("set", .40), (.25, -3.7, 1.58), (2.2, -2.3, .98), 30), (TT_("set", .95), (.78, -3.50, 1.50), (2.35, -2.2, .98), 32),
@@ -478,7 +478,7 @@ CAMK = [  # (時刻, 場所, 見る所, レンズ)
     (TT_("drum", .12), (.10, -.165, .675), (0, .02, .42), 24), (TT_("drum", .92), (-.12, -.15, .665), (.02, .04, .42), 24),
     (TT_("magnet", .22), (-.028, -.170, .632), HP1, 62), (TT_("magnet", .95), (-.018, -.158, .626), HP1, 68),
     (TT_("suck", .24), (-.005, -.045, .625), (-.185, -.185, .525), 34), (TT_("suck", .92), (.02, .0, .655), (-.195, -.195, .54), 34),
-    (TT_("flip", .20), (-.030, -.185, .632), (HP2 + HP3) / 2, 50), (TT_("flip", .95), (-.022, -.172, .626), (HP2 + HP3) / 2, 54), (TT_("reject", .50), (-.010, -.176, .640), (-.045, -.058, .592), 46), (TT_("reject", .92), (.05, -.10, .672), (-.05, -.05, .47), 28),
+    (TT_("flip", .20), (-.030, -.185, .632), (HP2 + HP3) / 2, 46), (TT_("flip", .95), (-.022, -.172, .626), (HP2 + HP3) / 2, 49), (TT_("reject", .52), (-.012, -.176, .636), (-.046, -.058, .594), 46), (TT_("reject", .95), (.03, -.13, .668), (-.03, -.03, .47), 32),
     (TT_("stack", .22), (-.06, -.045, .690), (-.07, -.262, .612), 27), (TT_("stack", .85), (.07, -.035, .700), (.03, -.262, .614), 27),
     (TT_("wait", .16), (.30, -.30, .725), (0, -.05, .66), 26), (TT_("wait", .42), (.70, -.88, .86), (0, 0, .68), 34), (TT_("wait", 1.0), (.72, -.96, .88), (0, 0, .68), 34),
     (TT_("two", .95), (.95, -.72, .93), (0, 0, .68), 34),
