@@ -28,8 +28,9 @@ CSS = f"""
 def hand():
     m = lambda tiles, cap, who, c: f'<div class="m"><div class="r">{tiles}</div><p>{cap}' + (f'<span style="background:{c}">{who}</span>' if c else f'<small>{who}</small>') + '</p></div>'
     return m(kan("z5"), "白を暗槓", "自分でそろえた", "") + m(kan("z6"), "發を暗槓", "自分でそろえた", "") + m(kan("z7", 3), "中を大明槓", "①南家が鳴かせた", S_) + m(kan("m1", 1), "一萬を大明槓", "②西家が鳴かせた", W_) + m(ti("p2") + ti("p2"), "二筒", "ツモ", "")
-HAND = lambda: f'<div class="bx"><h2>東家が、大三元＋四槓子をツモアガリ<small>1本場・親の役満は48,000点</small></h2><div class="hand">{hand()}</div></div>'
+HAND = lambda: f'<div class="me"><div class="oya"><small>あなたは</small>親<small>（東家）</small></div><div class="hon"><b>1</b>本場<span>{stick(120)}</span></div><p>大三元＋四槓子を<br>ツモアガリ！</p></div><div class="bx"><h2>あなたの手牌<small>親の役満は48,000点</small></h2><div class="hand">{hand()}</div></div>'
 CSS += f"""
+.me {{ display: grid; grid-template-columns: 250px 214px 1fr; margin-top: 10px; border-radius: 12px; overflow: hidden; color: #fff; }} .me > * {{ display: flex; align-items: center; justify-content: center; min-height: 82px; }} .oya {{ background: #C92F42; font-size: 50px; font-weight: 900; line-height: 1; gap: 6px; }} .oya small {{ font-size: 18px; }} .hon {{ background: #E75620; font-size: 30px; font-weight: 900; position: relative; padding-bottom: 20px; }} .hon b {{ font: 900 46px/1 Montserrat; margin-right: 3px; }} .hon span {{ position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; }} .me p {{ background: #1F2A28; font-size: 23px; font-weight: 900; line-height: 1.35; text-align: center; color: #FFD65C; }}
 .abc {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 2px 14px 16px; }} .abc > div {{ background: #fff; border: 3px solid var(--c); border-radius: 12px; overflow: hidden; text-align: center; }} .abc h3 {{ background: var(--c); color: #fff; font: 900 24px/1 Montserrat; padding: 7px 0 7px; }} .abc p {{ font-size: 17px; font-weight: 900; line-height: 1.45; padding: 11px 4px 0; }} .abc .n {{ font: 900 32px/1.2 Montserrat; padding: 2px 0 11px; }} .abc .n small {{ font: 900 14px 'Noto Sans JP'; }}
 .ask {{ text-align: center; font-size: 17px; font-weight: 900; margin-top: 12px; }} .ask b {{ color: #E75620; }}
 .ans {{ display: grid; grid-template-columns: 150px 1fr; border: 4px solid #E75620; border-radius: 14px; overflow: hidden; margin-top: 10px; background: #fff; }} .ans > b {{ background: #E75620; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 900 76px/1 Montserrat; }} .ans > b small {{ font: 900 16px 'Noto Sans JP'; margin-bottom: 4px; }} .ans div {{ padding: 14px 20px 16px; background: repeating-linear-gradient(135deg, #FFF1E8 0 10px, #FFF8F3 10px 20px); }} .ans h3 {{ font-size: 31px; font-weight: 900; line-height: 1.35; }} .ans h3 em {{ font-style: normal; color: {S_}; }} .ans p {{ font-size: 16px; font-weight: 800; margin-top: 4px; }}
@@ -40,7 +41,7 @@ CSS += f"""
 def q():
     o = lambda k, c, t, n, u: f'<div style="--c:{c}"><h3>{k}</h3><p>{t}</p><div class="n">{n}<small>{u}</small></div></div>'
     body = HAND() + f'''<div class="two"><div class="pp" style="--c:{S_}"><b>南家</b><div><p>大三元のパオ</p><strong>48,000<small> 点払う</small></strong></div></div><div class="pp" style="--c:{W_}"><b>西家</b><div><p>四槓子のパオ</p><strong>48,000<small> 点払う</small></strong></div></div></div>
-<div class="q3"><div class="top"><div class="st">{stick(190) * 3}</div><div class="big">1本場の<b>300</b>点は、<br>だれが払う？<small>Mリーグのルールで。パオの人が2人いる</small></div></div>
+<div class="q3"><div class="top"><div class="st">{stick(190) * 3}</div><div class="big">1本場の<b>300</b>点は、<br>だれが払う？<small>あなた（親）に払うのは、パオの2人。Mリーグのルールで</small></div></div>
 <div class="abc">{o("A", "#177083", "2人で半分ずつ", "150", "点ずつ")}{o("B", S_, "南家が全部", "300", "点")}{o("C", W_, "西家が全部", "300", "点")}</div></div>
 <p class="ask">点棒は100点が最小。150点、<b>どうやって払う？</b></p>'''
     return MC.page("二重パオの300点、だれが払う？", "麻雀ルールクイズ　わかったら、かなりのルール通", body, CSS, "パオ＝役満を確定させる牌を鳴かせた人が、その役満の支払いを負うルール（責任払い）。①②は鳴かせた順番。リーチ棒は除く。")
@@ -49,5 +50,5 @@ def a():
 <div class="bx"><h2>決め手は、この条文<small>Mリーグ公式ルール 第8章</small></h2><div class="law"><blockquote>「<b>まず</b>確定させた役満と<b>積み棒ぶん</b>を鳴かせた者が支払い、<br><b>その後</b>通常のやりとりをする」</blockquote></div>
 <div class="st2"><div style="--c:{S_}"><h3>まず　南家（大三元）</h3><ul><li>大三元<b>48,000</b></li><li class="hot">1本場<b>300</b></li><li class="t2">南家の支払い<b>48,300</b></li></ul></div><div style="--c:{W_}"><h3>その後　西家（四槓子）</h3><ul><li>四槓子<b>48,000</b></li><li>1本場は、もう精算ずみ<b>0</b></li><li class="t2">西家の支払い<b>48,000</b></li></ul></div></div></div>
 <p class="why">積み棒は、<b>最初の精算で1回だけ</b>動く。だから、割り切れなくて困ることはない</p>'''
-    return MC.page("二重パオの300点　答え", "東家が大三元＋四槓子をツモアガリ・1本場。東家の受け取りは96,300点", body, CSS, "条文の計算例は、パオの人が1人の場合だけ。2人の場合は「まず・その後」の順番に沿って読んだもので、実際の対局で疑義が出たときは審判が裁定する。リーチ棒は除く。")
+    return MC.page("二重パオの300点　答え", "あなたは親・1本場。大三元＋四槓子のツモアガリで、受け取りは96,300点", body, CSS, "条文の計算例は、パオの人が1人の場合だけ。2人の場合は「まず・その後」の順番に沿って読んだもので、実際の対局で疑義が出たときは審判が裁定する。リーチ棒は除く。")
 if __name__ == "__main__": MS.OUT = OUT; MS.SHEETS = {"quiz-q": q, "quiz-a": a}; MS.PREFIX = "pao-"; MS.render(["quiz-q", "quiz-a"])
