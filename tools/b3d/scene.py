@@ -719,7 +719,7 @@ def person(roster, pid):
              eyes=pp.get("eyes") or "pachi", fem=fem)
     if tm.get("sleeve"): d["sleeve"] = tm["sleeve"]
     if tm.get("belly"): d["belly"] = tm["belly"]
-    for k in ("skin", "glasses", "hair2", "beard", "acc", "brows", "strands", "nose", "mouth", "eye_color", "kira", "fringe", "eye_s", "eye_hl", "eye_dz"):
+    for k in ("skin", "glasses", "hair2", "beard", "acc", "brows", "strands", "nose", "mouth", "eye_color", "kira", "fringe", "eye_s", "eye_hl", "eye_dz", "hairline", "nape"):
         if pp.get(k): d[k] = pp[k]
     return d
 if ROSTER:
@@ -853,8 +853,13 @@ def build_player(i, P):
     if P.get("glasses"):   # めがね: "色" か [色, 形]。形 round＝丸い細ぶち／rect＝四角い細ぶち／thick＝太い四角
         g = P["glasses"]; gc, gs = (g, "round") if isinstance(g, str) else (g[0], g[1])      # 形 round＝丸い細ぶち／round_thick＝丸い太ぶち／rect＝四角い細ぶち／thick＝太い四角
         gm = mat(f"glass{i}", gc, .3, metal=.3)
-        for sx in (-1, 1):
-            bpy.ops.mesh.primitive_torus_add(major_radius={"thick": .025}.get(gs, .027), minor_radius={"thick": .0052, "round_thick": .0055, "rect": .0036, "rimless": .0012}.get(gs, .0032), location=(sx * .05, hy + .109, hz - .018), rotation=(math.radians(90), 0, 0),
+        if gs == "rounded":      # rounded＝thick の形のまま、角だけ丸い（2026-12-22 ユーザーの指定「松ヶ瀬」）
+            for sx in (-1, 1):
+                cu = bpy.data.curves.new(f"gr{i}{sx}", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .0050; cu.bevel_resolution = 3; sp = cu.splines.new("POLY"); sp.use_cyclic_u = True; sp.points.add(47)
+                for k in range(48): t_ = math.tau * k / 48; c_, s_ = math.cos(t_), math.sin(t_); q_ = 1 / (abs(c_) ** 4.5 + abs(s_) ** 4.5) ** (1 / 4.5); sp.points[k].co = (sx * .05 + .0285 * q_ * c_, hy + .109, hz - .018 + .0205 * q_ * s_, 1)
+                o = bpy.data.objects.new(f"gr{i}{sx}", cu); add(o); o.parent = hd; cu.materials.append(gm)
+        for sx in () if gs == "rounded" else (-1, 1):
+            bpy.ops.mesh.primitive_torus_add(major_radius={"thick": .025}.get(gs, .027), minor_radius={"thick": .0052, "round_thin": .0020, "round_thick": .0055, "rect": .0036, "rimless": .0012}.get(gs, .0032), location=(sx * .05, hy + .109, hz - .018), rotation=(math.radians(90), 0, 0),
                                              major_segments=4 if gs in ("rect", "thick") else 48, minor_segments=8)
             o = bpy.context.object; o.data.materials.append(gm); o.parent = hd
             if gs in ("rect", "thick"):      # 4角の輪をまず形の中で45度回して四角にし、それから横長にのばす（先にのばすと菱形にゆがんだ）
@@ -890,7 +895,9 @@ def build_player(i, P):
                   "smirk": lambda u: (u * .019, -.068 + .0075 * ((u + 1) / 2) ** 2)}[mk]
             line(f"mouth{i}", [f_(k / (N - 1) * 2 - 1) for k in range(N)], mm_)
     if P.get("beard"):
-        bm = mat(f"beard{i}", P.get("hair", ("", "#2A211D"))[1] if P["beard"] != "gray" else "#6E6A66", .7)
+        bc_ = None      # beard は "形" か ["形", 色]（髪と違う色のひげ）
+        if isinstance(P["beard"], (list, tuple)): P = dict(P); P["beard"], bc_ = P["beard"]
+        bm = mat(f"beard{i}", bc_ or (P.get("hair", ("", "#2A211D"))[1] if P["beard"] != "gray" else "#6E6A66"), .7)
         if P["beard"] in ("mustache", "both"): sphere(f"must{i}", .02, (0, hy + .108, hz - .057), bm, (1.25, .35, .32), hd)
         if P["beard"] in ("goatee", "both"): sphere(f"goat{i}", .014, (0, hy + .092, hz - .088), bm, (1.0, .45, .8), hd)
     # 髪（2026-11-13 作り直し。ユーザーの依頼「どうぶつの森のような髪型に」）:
@@ -898,7 +905,7 @@ def build_player(i, P):
     #   （blunt＝ぱっつん／zig＝毛先がとがった束／side＝流した前髪／part＝分け目／none＝おでこを出す）。パーマ・お団子・結んだ髪などは、殻の上に足す
     kind, hc = P["hair"]; hm = mat(f"hair{i}", hc, .55)
     hm2 = mat(f"hairb{i}", P["hair2"], .55) if P.get("hair2") else hm      # 後ろ・内側の色（金髪の下が黒い など）
-    def hair_shell(name, zf, zt, zs, zb, fr=("blunt",), m=hm, scl=(1.08, 1.06, 1.1), r_=.124, th=.016, puff=.14, tuft=0.0, curl=None, ext=None, flat=None, flip=0.0, notch=None, ridge=.03):
+    def hair_shell(name, zf, zt, zs, zb, fr=("blunt",), m=hm, scl=(1.08, 1.06, 1.1), r_=.124, th=.016, puff=.14, tuft=0.0, curl=None, ext=None, flat=None, flip=0.0, notch=None, ridge=.03, square=False):
         """殻の生えぎわ: 正面 zf・こめかみ zt・耳の上 zs・えり足 zb（殻を単位の球とみた高さ -1〜1）。前髪の形 fr"""
         import bmesh
         def bound(ph):
@@ -942,6 +949,8 @@ def build_player(i, P):
             ph = math.atan2(v.co.x, v.co.y); z = v.co.z; d = max(0.0, z - bound(ph))
             f = 1 + puff * max(0.0, z) ** 1.5                                              # 頭の上のふくらみ
             f += ridge * math.exp(-d / .25) * math.cos(nl * 1.25 * ph + .37)                  # 毛先に近いほど、束の筋が立つ（なめらかな波）
+            if square and z > .1:      # 角刈り: 上をほんの少し平らに。薄く・平たく・丸く（2026-12-22 ユーザーの指定「髪があまりない感じ。でも禿げすぎない」）
+                x_, y_, z_ = v.co; n_ = (abs(x_) ** 5 + abs(y_ * .92) ** 5 + abs(z_ * 1.02) ** 5) ** (1 / 5); f += (min(1.05, 1 / max(.5, n_)) - 1) * min(1.0, (z - .1) / .35)
             f += .02 * max(0.0, 1 - d / .1)                                               # 毛先を少し外へはねる
             if curl:                     # パーマ: 殻そのものを丸い房の凸凹にする（丸を貼りつけると、こぶに見えた）
                 amp, fq = curl; x_, y_, z_ = v.co
@@ -986,7 +995,9 @@ def build_player(i, P):
           "long_wavy": (0.14, .02, -.72, -.72, ("side", .25)), "half_up": (0.07, .03, -.72, -.72, ("zig", .05, 9)), "ponytail": (0.06, -.25, -.62, -.55, ("part", .34, .45, .5)),
           "twintail": (0.04, .04, -.4, -.5, ("blunt",)), "hime": (.06, .0, -.72, -.72, ("blunt",)), "kakugari": (.52, .32, -.3, -.52, ("none",)), "bun_pony": (0.06, -.25, -.62, -.55, ("part", .34, .45, .5)), "perm_side": (0.22, .24, .0, -.55, ("part", .36, -.5, .35)), "perm_center": (0.04, -.02, -.1, -.55, ("part", .36, 0, .42)), "donut": (.06, .02, -.4, -.55, ("blunt",)), "long_side": (.28, -.05, -.72, -.72, ("side", .3)), "updo": (0.1, .1, -.2, -.45, ("zig", .1, 8)),
           "sotohane": (-.02, .02, -.6, -.62, ("zig", .05, 11)), "twintail_long": (0.04, .02, -.45, -.5, ("blunt",)), "kakiage": (0.3, .3, .02, -.55, ("side", .55))}
+    SH.update({"half_up_bob": (.10, .04, -.66, -.72, ("part", .42, .12, .5)), "long_perm": (.16, .04, -.72, -.72, ("part", .30, .25, .5)), "sweep": (.62, .40, .10, -.45, ("none",)), "kakugari2": (.60, .50, -.06, -.5, ("none",))})      # 肩までのハーフアップ・全体がパーマの長い髪・片側からかき上げ（2026-12-22）
     zf, zt, zs, zb, fr = SH.get(kind, SH["mush"])
+    zf += P.get("hairline", 0.0); zt += .6 * P.get("hairline", 0.0)      # hairline＝生えぎわを上げる量（.1〜.2）
     hm_cap = hm
     if kind == "kakugari":     # 角刈り: 横の刈り上げ（グレー）から上の髪の色へ、なだらかに色が変わる1枚（2026-11-13 ユーザーの指定「グラデーションみたいに自然に」）
         hm_cap = bpy.data.materials.new(f"hairgrad{i}"); hm_cap.use_nodes = True; nt_ = hm_cap.node_tree; bs_ = nt_.nodes["Principled BSDF"]; bs_.inputs["Roughness"].default_value = .6
@@ -995,12 +1006,14 @@ def build_player(i, P):
         nt_.links.new(sp_.outputs["Z"], mr_.inputs["Value"])
         mx_ = nt_.nodes.new("ShaderNodeMix"); mx_.data_type = "RGBA"; mx_.inputs["A"].default_value = hexc("#8A817B"); mx_.inputs["B"].default_value = hexc(hc)
         nt_.links.new(mr_.outputs["Result"], mx_.inputs["Factor"]); nt_.links.new(mx_.outputs["Result"], bs_.inputs["Base Color"])
-    if P.get("fringe"): fr = tuple(P["fringe"])      # 前髪の形を人ごとに変える（名簿の fringe。例: ["zig", .1, 8]＝ギザギザ）
-    PUFF = {"sotohane": .12, "kakugari": .1, "bun_pony": .06, "ponytail": .06, "slick": .06, "undercut": .32, "two_block": .1, "spiky": .08, "nobang": .14, "upbang": .1}
+    seethru = P.get("fringe") == ["seethru"]
+    if seethru: zf, zt, fr = .40, .20, ("none",)      # シースルー前髪: 生えぎわは上げて、細い毛束だけを額に下ろす（下の seest）
+    elif P.get("fringe"): fr = tuple(P["fringe"])      # 前髪の形を人ごとに変える（名簿の fringe。例: ["zig", .1, 8]＝ギザギザ）
+    PUFF = {"sotohane": .12, "kakugari": .1, "kakugari2": .0, "sweep": .12, "bun_pony": .06, "ponytail": .06, "slick": .06, "undercut": .32, "two_block": .1, "spiky": .08, "nobang": .14, "upbang": .1}
     TUFT = {"kakiage": .28, "short": .28, "short_bangs": .28, "nobang": .25, "upbang": .25, "side_part": .28, "center": .28, "short_messy": .3, "spiky": .3, "medium": .15}
-    CURL = {"perm_side": (.1, 7), "perm_center": (.1, 7), "perm": (.12, 9), "loose_perm": (.11, 6), "curly": (.12, 7.5), "wavy": (.08, 5)}
+    CURL = {"perm_side": (.1, 7), "perm_center": (.1, 7), "perm": (.12, 9), "loose_perm": (.11, 6), "curly": (.12, 7.5), "wavy": (.08, 5), "long_perm": (.13, 8)}
     LONG = {}      # 下へのばすロングはやめた（2026-11-13 ユーザーの判断「微妙すぎる。前の東城りおの髪型みたいなイメージでいい」）。ext の作りは残してある
-    cap = hair_shell(f"hair{i}", zf, zt, zs, zb, fr, m=hm_cap, puff=PUFF.get(kind, .22), tuft=TUFT.get(kind, 0.0), curl=CURL.get(kind), ext=LONG.get(kind), flat=(.8 if kind == "kakugari" else None), flip=(.2 if kind == "sotohane" else 0.0), notch=((3.4, .2) if kind == "sotohane" else None), ridge=(.045 if kind == "sotohane" else .03), th=(.009 if kind == "sotohane" else .016), scl=(1.15, 1.09, 1.12) if kind in ("mush", "bob", "short_bob") else ((1.0, 1.03, 1.08) if kind in ("undercut", "two_block") else ((.99, 1.0, 1.06) if kind == "kakugari" else (1.12, 1.07, 1.1))))      # 刈り上げは上の毛を横に出さない（角刈りに見えた）      # 頭より大きめ（ふんわり）
+    cap = hair_shell(f"hair{i}", zf, zt, zs, zb, fr, m=hm_cap, puff=PUFF.get(kind, .22), tuft=TUFT.get(kind, 0.0), curl=CURL.get(kind), ext=LONG.get(kind), flat=(.8 if kind == "kakugari" else None), square=(kind == "kakugari2"), flip=(.2 if kind == "sotohane" else 0.0), notch=((3.4, .2) if kind == "sotohane" else None), ridge=(.045 if kind == "sotohane" else .008 if kind == "kakugari2" else .03), th=(.009 if kind == "sotohane" else .007 if kind == "kakugari2" else .016), scl=(1.15, 1.09, 1.12) if kind in ("mush", "bob", "short_bob") else ((1.0, 1.03, 1.08) if kind in ("undercut", "two_block") else (.968, .965, .945) if kind == "kakugari2" else (1.05, 1.05, 1.06) if kind == "sweep" else ((.99, 1.0, 1.06) if kind == "kakugari" else (1.12, 1.07, 1.1))))      # 刈り上げは上の毛を横に出さない（角刈りに見えた）      # 頭より大きめ（ふんわり）
     if kind in ("short", "short_bangs", "short_messy", "medium", "mush", "nobang", "side_part", "center"):   # 頭のてっぺんのはね毛（2026-11-13 ユーザーの参考画像）
         for k_, (ax, ay, rot) in enumerate([(.01, -.03, (.9, .3)), (-.014, -.05, (.6, -.5))][:1 if kind in ("mush", "side_part", "center", "nobang") else 2]):
             o = sphere(f"ahoge{i}{k_}", .014, (ax, hy + ay, hz + .168), hm, (.75, .55, 1.7), hd); o.rotation_euler = (rot[0], rot[1], 0)      # 前へ倒した小さな毛束（立てるとウサギの耳に見えた）
@@ -1008,6 +1021,24 @@ def build_player(i, P):
         hair_shell(f"hairs{i}", .6, .4, -.42, -.58, ("none",), m=mat(f"hairs{i}", "#5E5550", .7), scl=(.975, .975, .99) if kind == "kakugari" else (1.0, 1.0, 1.03), th=.004, puff=0)
     if kind == "undercut":                       # 刈り上げの上の毛は、縦にとがらせて高さを出す（2026-11-13 ユーザーの指定「松本の頭をもう少し縦に尖った感じに」）
         o = sphere(f"ucpeak{i}", .06, (0, hy + .01, hz + .135), hm, (.85, 1.75, .95), hd); o.rotation_euler = (math.radians(-18), 0, 0)      # 前後にのびた山（点でとがらせると、どんぐりの先に見えた）
+    if seethru:
+        for k, (x_, w_, l_) in enumerate(((-.074, .010, .050), (-.056, .008, .060), (-.040, .009, .056), (-.023, .007, .064), (-.006, .009, .058), (.012, .007, .064), (.029, .009, .056), (.047, .008, .060), (.066, .010, .052))):
+            z1 = .066; z0 = z1 - l_; pts = [(x_ + .004 * math.sin(k * 2.1) * (1 - t), z0 + (z1 - z0) * t) for t in (0, .25, .5, .75, 1)]
+            cu = bpy.data.curves.new(f"seest{i}{k}", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = w_ * .55; cu.bevel_resolution = 2; cu.use_fill_caps = True; sp = cu.splines.new("POLY"); sp.points.add(4)
+            for j, (a_, b_) in enumerate(pts): sp.points[j].co = (a_, hy + math.sqrt(max(1e-6, .120 ** 2 - a_ * a_ - (b_ / 1.08) ** 2)), hz + b_, 1); sp.points[j].radius = (.25, .7, 1, 1, 1)[j]
+            o = bpy.data.objects.new(f"seest{i}{k}", cu); add(o); o.parent = hd; cu.materials.append(hm)
+    if P.get("nape"): sphere(f"drapen{i}", .085, (0, hy - .075, hz - .085), hm2, (1.12, .5, P["nape"]), hd)      # 後ろ髪を少しだけ長く（首の両わきにのぞく）
+    if kind == "sweep":                          # 片側からかき上げて、反対の側へ流した髪: 分け目（右）から左へ、額の上を通って落ちる太い毛束を4本
+        for k in range(4):
+            cu = bpy.data.curves.new(f"swp{i}{k}", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .024; cu.bevel_resolution = 4; cu.use_fill_caps = True; pts = []
+            for j_ in range(9):
+                t_ = j_ / 8; ph = math.radians(38 - (96 + k * 14) * t_); el_ = math.radians(52 + 24 * math.sin(math.pi * min(1, t_ * 1.25)) - 44 * max(0, t_ - .45) / .55 - k * 1.5); rr = .128 + .016 * math.sin(math.pi * t_); back = k * .030
+                pts.append((rr * math.cos(el_) * math.sin(ph), hy - back + rr * math.cos(el_) * math.cos(ph) * .96, hz + .010 + rr * 1.10 * math.sin(el_)))
+            sp = cu.splines.new("BEZIER"); sp.bezier_points.add(8)
+            for j_, q_ in enumerate(pts): b_ = sp.bezier_points[j_]; b_.co = q_; b_.handle_left_type = b_.handle_right_type = "AUTO"; b_.radius = (.55, .9, 1.05, 1.1, 1.1, 1.0, .85, .6, .15)[j_]
+            o = bpy.data.objects.new(f"swp{i}{k}", cu); add(o); o.parent = hd; cu.materials.append(hm2 if k % 2 else hm)
+    if kind == "half_up_bob":                    # 上半分を後ろで結ぶ: 頭の後ろの高い所に結び目と短い毛先（前からも少しのぞく）
+        sphere(f"hub{i}", .040, (0, hy - .060, hz + .186), hm2, (1.20, .9, .80), hd); [setattr(sphere(f"hubt{i}{sx}", .026, (sx * .050, hy - .066, hz + .190), hm2, (1.7, .7, .75), hd), "rotation_euler", (0, math.radians(sx * 28), 0)) for sx in (-1, 1)]
     if kind == "upbang":                         # 前髪を上へ立ち上げる
         sphere(f"up{i}", .055, (.01, hy + .06, hz + .12), hm, (1.5, .7, .6), hd).rotation_euler = (math.radians(-35), 0, math.radians(-8))
     elif kind == "slick":                        # 後ろへなでつけたふくらみ
@@ -1040,11 +1071,13 @@ def build_player(i, P):
     # 長い髪は、背中がわ（胴の後ろの面より外）に垂らす（2026-11-13。頭の下で止めるだけだと、ロングがみなボブに見えた）。名前が drape の部品は下の ちぢめる対象から外す
     # ロング（2026-11-13 ユーザーの判断「ロングは前の佐野ひなこ・東城りおの髪型でいい」）: 頭の横から肩まで、細長い毛束をまっすぐ垂らし、
     #   後ろは背中の外がわに長く。前の作り（丸を縦にのばした毛束）に戻した。名前が drape の部品は「頭の下で止める」の外
-    SIDE = {"long": (-1, 1), "long_part": (-1, 1), "long_nobang": (-1, 1), "long_wavy": (-1, 1), "hime": (-1, 1), "long_side": (1,), "half_up": (-1, 1)}
+    SIDE = {"half_up_bob": (-1, 1), "long_perm": (-1, 1), "long": (-1, 1), "long_part": (-1, 1), "long_nobang": (-1, 1), "long_wavy": (-1, 1), "hime": (-1, 1), "long_side": (1,), "half_up": (-1, 1)}
     if kind in SIDE:
         for sx in SIDE[kind]:
-            sphere(f"drapes{i}{sx}", .045, (sx * .108, hy + .02, hz - .075), hm, (.58, .9, 2.0), hd)
+            if kind != "long_perm": sphere(f"drapes{i}{sx}", .045, (sx * .108, hy + .02, hz - .075 + (.022 if kind == "half_up_bob" else 0)), hm, (.58, .9, 1.55 if kind == "half_up_bob" else 2.0), hd)
             if kind == "long_side": sphere(f"drapes2{i}{sx}", .04, (sx * .1, hy + .045, hz - .085), hm, (.6, .8, 1.9), hd)
+            if kind == "long_perm":      # 全体がパーマ: 顔の横から肩まで、丸い房を2列でらせんに重ねる
+                for w_ in range(16): a_ = w_ * 2.4; sphere(f"drapew{i}{sx}{w_}", .031 - .0006 * w_, (sx * (.112 + .017 * math.cos(a_)), hy + .008 + .026 * math.sin(a_), hz + .035 - w_ * .0145), hm if w_ % 2 else hm2, (1.05, 1.0, .92), hd)
             if kind == "long_wavy":
                 for w_ in range(3): sphere(f"drapew{i}{sx}{w_}", .022, (sx * (.112 + (.008 if w_ % 2 else -.004)), hy + .02, hz - .1 - w_ * .045), hm, (1, .8, 1.2), hd)
         sphere(f"drape{i}", .118, *(((0, hy - .108, hz - .085), hm2, (1.02, .46, 1.40)) if SHORT else ((0, hy - .07, hz - .1), hm2, (1.06, .78, 1.55))), hd)      # 後ろの長い髪（頭の後ろからつなげて、背中の外がわへ）。短い体（SHORT）は胴がうすいので、もっと後ろ・うすく（前へ突き抜けて服をおおっていた。2026-12-22）
@@ -1085,6 +1118,14 @@ def build_player(i, P):
                 for k in range(2): flower(f"fl{i}{sx}{k}", (sx * .142, hy + .03 - k * .02, hz + .035 - k * .05), ax, .024)
         for k, (bx, bz) in enumerate([(-.05, .03), (.0, -.02), (.055, .04)]):      # 後ろの髪にも
             flower(f"flb{i}{k}", (bx, hy - .132 - (.012 if k == 1 else 0), hz + bz), "y-", .024)
+    if "hair_ears" in accs:      # 編み込みで作った動物の耳（2026-12-22 ユーザーの指定「菅原」）: 三角の輪に編んだ毛束＋そこから耳の上へ続く編み目
+        for sx in (-1, 1):
+            A_, T_, B_ = (sx * .040, .150), (sx * .090, .204), (sx * .118, .118)      # 耳の内がわの根もと・先・外がわの根もと
+            for k in range(13):
+                t_ = k / 12; (x0, z0), (x1, z1), u_ = (A_, T_, t_ * 2) if t_ < .5 else (T_, B_, t_ * 2 - 1); x_, z_ = x0 + (x1 - x0) * u_, z0 + (z1 - z0) * u_
+                o = sphere(f"hear{i}{sx}{k}", .0180 - .004 * (1 - abs(t_ - .5) * 2), (x_, hy + .012 + .006 * (-1) ** k, hz + z_), hm, (1.1, .95, .85), hd); o.rotation_euler = (0, math.radians(38 * (-1) ** k), 0)
+            sphere(f"heari{i}{sx}", .032, (sx * .085, hy + .002, hz + .152), hm2, (.95, .42, 1.15), hd).rotation_euler = (0, math.radians(sx * 22), 0)
+            for k in range(3): o = sphere(f"hbr{i}{sx}{k}", .0150, (sx * (.136 + .008 * math.sin(k * .8)), hy + .040 - k * .004, hz + .086 - k * .024), hm, (.75, 1.1, .85), hd); o.rotation_euler = (math.radians(35 * (-1) ** k), 0, 0)
     if "ribbon" in accs:    # リボン（頭の左上。輪2つ＋結び目＋たれ2本。2026-11-13 ユーザーの指定「中田の髪に何かつける」）
         rm_ = mat("ribbon", "#D9536F", .45); bx_, by_, bz_ = -.098, hy + .045, hz + .1
         for sx in (-1, 1):

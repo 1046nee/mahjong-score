@@ -149,11 +149,8 @@ def main():
         html = pg.evaluate(CLONE_JS)
         io.open(os.path.join(SHOTS, "lp-live-team.html"), "w", encoding="utf-8").write(html)
         print("demo html", len(html))
-        # まとめ画像の選び方
-        pg.evaluate("openComposeModal(activeGame)")
-        pg.wait_for_timeout(500)
-        shot(pg, "compose")
-        pg.evaluate("runCompose()")
+        # まとめ画像（押したらすぐできる）
+        pg.evaluate("makeResultImage(activeGame)")
         pg.wait_for_timeout(1600)
         url = pg.evaluate("(() => { const i = [...document.querySelectorAll('img')].filter(x => x.src.startsWith('data:') || x.src.startsWith('blob:')).pop(); return i ? i.src : null; })()")
         print("compose image", (url or "")[:30])

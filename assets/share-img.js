@@ -1,7 +1,6 @@
 /* 結果をまとめた画像。設計は docs/share-image.md。index.html の計算・表・字（rankCountHtml・chartData・imgFont）をそのまま使い、並べ方だけを決める。画像を作るときに読み込む
    MJShare.tall(g, o)  → 縦。順位と成績（1人1行）・推移・個人タイトル・試合結果。1枚か、字が小さくなりすぎるときは2枚（1枚目＝順位と成績・推移／2枚目＝試合結果）。o.results=false で試合結果なし・o.pages で枚数を決める
-   MJShare.table(g, { dir: 'yoko' }) → 横 1920×1080（順位と成績・推移・個人タイトル）
-   どちらも Canvas の配列 */
+   返り値は Canvas の配列 */
 (function () {
   const BG = '#f4f7f6', LINE = '#eeeeee', OR = '#E75620', NAVY = '#1a237e', RED = '#c62828', INK = '#1a1a1a';
   const TAG = { 1: ['#D4A017', '#3B2C00'], 2: ['#6E8CA8', '#fff'], 3: ['#B4C0BD', '#1F2A28'], 4: ['#C92F42', '#fff'] }, MINI = { 1: '#D4A017', 2: '#6E8CA8', 3: '#B4C0BD', 4: '#C92F42' };
@@ -89,14 +88,6 @@
     if (tm) L.forEach((p, k) => { if (!p.team) return; let e = k + 1; while (e < L.length && !L[e].team) e++; const t = y + hh + k * rs, b = e * rs + y + hh; x.strokeStyle = p.color; x.lineWidth = 5; x.strokeRect(X, t, w, b - t); if (k) K.box(X, t - 3, w, 3, '#fff'); });      // チームのまとまりを、その色の太枠で囲む（境目は白いすき間）
     x.restore();
   }
-  // 横: 1920×1080（16:9）。人が多くて入り切らないときは、字を小さくせず下に伸ばす
-  function table(g, o = {}) {
-    if (o.dir !== 'yoko') return tall(g, { ...o, results: false });
-    const A = people(g), R = statRows(g), TM = isTeam(g) ? teams(g, A.L, R) : null, L = TM ? TM.G.flatMap(t => [t, ...t.mem]) : A.L, ctx = { TM, CL: TM ? TM.G.filter(t => t.values) : L, L, P: A.L, R, d: TM ? TM.d : A.d, pd: A.d }, W = 960, HD = 46, M = 14, IW = W - M * 2, np = g.settings.numPlayers, n = L.length, leg = legOf(kit(10, 10, 1, g, o), ctx, IW);
-    const cmin = 130 + leg * 16, fix = HD + 10 + 25 + 25 + 12 + 25 + 13, rs = Math.max(22, Math.min(46, (540 - fix - Math.max(cmin, 165)) / n)), H = Math.max(540, fix + n * rs + cmin), sc = o.scale || Math.min(2.5, 8000 / H), K = kit(W, H, sc, g, o); K.head(HD, '', true);
-    const y = HD + 10, th = 25 + n * rs; K.sec('順位と成績', M, y); allCard(K, L, R, M, y + 25, IW, th, o, np, false); const y2 = y + 25 + th + 12; chartRow(K, g, ctx, M, y2, IW, H - 13 - y2 - 25, o, np); return [K.c];
-  }
-
   // 試合ごとの結果（列＝人・行＝試合）。順位の札を、マスの左の端に縦長で立ててスコアと同じ行に置く＝1試合が1段で済む。TG＝チームごとのまとまり
   function cellsOf(g) { const s = g.settings; return g.rounds.map(r => { const mem = roundMembers(r, s), rk = rankGroups((r.points || r.scores).slice(0, mem.length)), q = {}; mem.forEach((m, k) => { q[m] = { v: r.scores[k], r: Math.floor(rk[k].start) + 1, p: r.points ? r.points[k] : null }; }); return q; }); }
   const IDX = 36, SUM = 26;
@@ -139,5 +130,5 @@
     const a = one(); if (o.pages === 1 || o.pages !== 2 && a.fit >= READ && a.tall <= R34 * 1.02) return [a.draw()];
     const F = fold(N, n, 0, () => HD + 11 + 25 + band + 26 + SUM + 14), Q = resPart(F, F.W), H0 = t => HD + 11 + Q.h(Q.z / ROW + Q.z * 1.35 * t) + 14, { t } = grow(H0, 0, 1, F.W * R34), H = H0(t), K = mk(F.W, H); K.head(HD, '', true); Q.draw(K, HD + 11, Q.z / ROW + Q.z * 1.35 * t); K.c.part = '試合結果'; return [first(), K.c];
   }
-  window.MJShare = { table, tall };
+  window.MJShare = { tall };
 })();

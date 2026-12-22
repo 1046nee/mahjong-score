@@ -1453,18 +1453,9 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 /* まとめ画像のセット選び（2026-11-04） */
 .cp-list { display: flex; flex-direction: column; border-top: 1px solid #E6ECEA; }
 .cp-row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid #E6ECEA; cursor: pointer; }
-.cp-row input { width: 20px; height: 20px; flex: none; accent-color: var(--pc); margin: 0; }
-.cp-tx { min-width: 0; line-height: 1.45; }
-.cp-tx b { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: #1F2A28; }
-.cp-tx small { display: block; font-size: 12px; color: #6B7A77; margin-top: 1px; }
-.cp-rec { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--pc); background: var(--pc-tint); border-radius: 999px; padding: 1px 8px; }
-.cp-row.on .cp-tx b { color: var(--pc); }
-.cp-picks { padding: 6px 4px 0 36px; }
-.cp-picks[hidden], .cp-opts[hidden], .cp-opts .opt-check[hidden] { display: none; }
-.cp-opts { padding: 12px 4px 0; } .cp-opts .opt-check { padding-bottom: 10px; }
 .auto-btn { background: #fdeee7; color: #E75620; border: 1.5px solid #E75620; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; margin-bottom: 10px; }
 .auto-btn:disabled { background: #f0f0f0; color: #bbb; border-color: #ddd; cursor: not-allowed; }
-/* 副次アクション（CSV書き出し）。「結果をまとめて画像にする」と並ぶ副ボタン。控えめな配色にする
+/* 副次アクション（CSV書き出し）。「結果を画像にする」と並ぶ副ボタン。控えめな配色にする
    （オレンジはCTA限定のため、こちらはメインカラーの緑／三麻は青） */
 .auto-btn.sub { background: #fff; color: var(--pc); border-color: var(--pc); font-size: 14px; padding: 11px; }
 .sanma .auto-btn.sub, .sanma-mode .auto-btn.sub { color: #4261AA; border-color: #4261AA; }
@@ -2575,9 +2566,9 @@ button.ios-row:active { background: #F2F6F5; }
   body.sheet-open { background-color: #0E1715; }
   body.sheet-open > .global-header-wrap, body.sheet-open > .view.active { transform: scale(.94); transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh); }
   body.sheet-open .fab, body.sheet-open .fnav { opacity: 0; pointer-events: none; }
-  #compose-modal, #csv-modal { align-items: flex-end; padding: 0; }
-  #compose-modal .sheet-box, #csv-modal .sheet-box { max-width: none; max-height: 92vh; border-radius: 20px 20px 0 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
-  #compose-modal .sheet-box > div:first-child, #csv-modal .sheet-box > div:first-child { position: sticky; top: 0; z-index: 3; background: #fff; padding: 12px 0 10px; }
+  #csv-modal { align-items: flex-end; padding: 0; }
+  #csv-modal .sheet-box { max-width: none; max-height: 92vh; border-radius: 20px 20px 0 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  #csv-modal .sheet-box > div:first-child { position: sticky; top: 0; z-index: 3; background: #fff; padding: 12px 0 10px; }
   .sheet-box.dw { animation: none; will-change: transform; touch-action: pan-y; }
   .sheet-box.dw > div:first-child { padding-top: 18px !important; }
   .sheet-box.dw > div:first-child::before { content: ""; position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: #CDD6D4; }
@@ -4722,7 +4713,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="end-game-wrap" style="display:none"><button type="button" class="end-game-btn" onclick="confirmEndGame()">対局を終了する</button>
       <div class="end-game-note">終了から12時間で記録が確定します。</div></div>
     <div class="act-list" id="game-acts">
-      <button type="button" class="act-row" id="compose-btn" style="display:none" onclick="openComposeModal(activeGame)"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span><span class="al">結果を1枚の画像にまとめる</span><small>LINE・SNS用</small><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="act-row" id="compose-btn" style="display:none" onclick="makeResultImage(activeGame)"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span><span class="al">結果を画像にする</span><small>LINE・SNS用</small><span class="chev" aria-hidden="true">›</span></button>
       <button type="button" class="act-row" id="csv-btn" style="display:none" onclick="openCsvModal(activeGame)"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-table"/></svg></span><span class="al">表計算用（CSV）に書き出す</span><small>Excelなど</small><span class="chev" aria-hidden="true">›</span></button>
       <button type="button" class="act-row" id="circle-add-btn" style="display:none" onclick="openAddToCircle()"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-people"/></svg></span><span class="al">仲間ページに追加する</span><small>通算成績に</small><span class="chev" aria-hidden="true">›</span></button>
     </div>
@@ -4919,21 +4910,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button type="button" class="fm-x" onclick="closeFormModal()" aria-label="閉じる">×</button>
     </div>
     <div id="form-modal-body"></div>
-  </div>
-</div>
-
-<!-- 結果まとめ画像の選択（縦長1枚にする項目を選ぶ） -->
-<div class="sheet" id="compose-modal" onclick="if(event.target===this)closeComposeModal()">
-  <div class="sheet-box">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <div class="sheet-title">結果をまとめて画像に</div>
-      <button class="edit-tab" onclick="closeComposeModal()">キャンセル</button>
-    </div>
-    <div style="font-size:12px;color:#8a9aa5;line-height:1.7;margin-bottom:10px">
-      順位・成績・試合結果を画像にまとめます（カードごとの画像は、各カードの右上の「画像」から）。
-    </div>
-    <div id="compose-list"></div>
-    <button class="confirm-btn" id="compose-run" onclick="runCompose()" style="margin-top:14px">画像を作る</button>
   </div>
 </div>
 
@@ -10287,7 +10263,7 @@ function renderShareSheet() {
       <div class="sh-btns">${navigator.share ? `<button type="button" onclick="shareNative('member')">ほかのアプリへ</button>` : ''}<button type="button" class="line" onclick="shareLine('member')">LINEで送る</button></div>
     </div>
     <button type="button" class="auto-btn sub sh-qr" onclick="shareQr()">${ico('qr', 18, 'ico-in')}QRコードを大きく表示</button>
-    ${(g.rounds || []).length ? `<button type="button" class="auto-btn sub" style="margin:2px 0 0" onclick="closeFormModal();openComposeModal(shareCtxGame())">${ico('image', 18, 'ico-in')}結果を画像にする</button>` : ''}
+    ${(g.rounds || []).length ? `<button type="button" class="auto-btn sub" style="margin:2px 0 0" onclick="closeFormModal();makeResultImage(shareCtxGame())">${ico('image', 18, 'ico-in')}結果を画像にする</button>` : ''}
     <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
 }
 function shareLinkOf(kind) {
@@ -12888,64 +12864,6 @@ function buildResultCanvas(g, kind, compact = false) {
   return c;
 }
 
-// まとめ出力（縦長1枚。選んだセクションを上から順に積む）
-// 各セクションは内側幅に収まるよう縮小して中央に置く（横長の表も1枚に収まる）
-function buildComposedCanvas(g, kinds, compact = false) {
-  const s = g.settings;
-  const CW = COMPOSE_W, inner = CW - IMG_PAD * 2;
-  const items = kinds.map(kind => {
-    const body = imgSectionBodyCanvas(g, kind, compact);
-    if (!body) return null;
-    const { w: bw, h: bh } = imgCssSize(body);
-    const k = Math.min(1, inner / bw);
-    return { kind, body, w: bw * k, h: bh * k,
-      label: imgSectionLabel(kind, s) + (compact && kind === 'rounds' ? '（スコアのみ）' : '') };
-  }).filter(Boolean);
-  if (!items.length) return null;
-  // LABEL_Hは「見出し1つ分の縦の取り分」。textBaselineがmiddleなので見出しの文字は
-  // 中心y+12＝おおよそy+3〜y+21を占める。白カードは影(blur6/offset2)分も上にはみ出すので、
-  // カード上端(y+LABEL_H-CARD_PAD)が文字の下端より十分下に来る値にする（以前は30で4px重なっていた）
-  const HEAD = 92, TOP = 14, LABEL_H = 36, GAP = 24, CARD_PAD = 6;
-  const H = HEAD + TOP + items.reduce((a, it) => a + LABEL_H + it.h + GAP, 0) - GAP + CARD_PAD + IMG_FOOT + 6;
-  const scAll = imgFitScale(CW, H);
-  if (!imgFitsCanvas(CW, H, scAll)) {
-    if (!compact && kinds.includes('rounds')) return buildComposedCanvas(g, kinds, true);
-    return IMG_TOO_LARGE;
-  }
-  const { c, ctx } = imgCanvas(CW, H, scAll); // 上限に触れるときだけ自動で解像度が下がる
-  const theme = imgThemeColor(s);
-  ctx.fillStyle = '#f4f7f6'; ctx.fillRect(0, 0, CW, H);
-  // 全体ヘッダー
-  ctx.fillStyle = theme; ctx.fillRect(0, 0, CW, HEAD);
-  ctx.fillStyle = '#ffffff'; ctx.font = imgFont(21, true);
-  const title = g.name || '';
-  const tLines = ctx.measureText(title).width > CW - IMG_PAD * 2 ? imgWrap(ctx, title, CW - IMG_PAD * 2, 1) : [title];
-  ctx.fillText(tLines[0] + (tLines[0] !== title ? '…' : ''), IMG_PAD, 36);
-  ctx.font = imgFont(12, false); ctx.globalAlpha = 0.9;
-  const modeTxt = `${s.numPlayers === 3 ? '三麻' : '四麻'}・${s.teamMode && s.teams ? 'チーム戦' : '個人戦'}`;
-  ctx.fillText(`${g.createdAt ? fmtDate(g.createdAt) + ' ・ ' : ''}全${g.rounds.length}試合 ・ ${modeTxt}`, IMG_PAD, 62);
-  ctx.globalAlpha = 1;
-  // 各セクション
-  let y = HEAD + TOP;
-  items.forEach(it => {
-    ctx.fillStyle = theme; ctx.fillRect(IMG_PAD, y + 4, 4, 16);           // 見出しの縦バー
-    ctx.fillStyle = '#1a1a1a'; ctx.font = imgFont(15, true);
-    ctx.fillText(it.label, IMG_PAD + 12, y + 12);
-    y += LABEL_H;
-    const x = IMG_PAD + (inner - it.w) / 2;
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.10)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-    ctx.fillStyle = '#ffffff';
-    imgRoundRect(ctx, x - CARD_PAD, y - CARD_PAD, it.w + CARD_PAD * 2, it.h + CARD_PAD * 2, 10); ctx.fill();
-    ctx.restore();
-    ctx.drawImage(it.body, x, y, it.w, it.h);
-    y += it.h + GAP;
-  });
-  ctx.fillStyle = '#9aa8a4'; ctx.font = imgFont(11, true);
-  ctx.textAlign = 'right'; ctx.fillText('majasco.jp', CW - IMG_PAD, H - IMG_FOOT / 2); ctx.textAlign = 'left';
-  return c;
-}
-
 // ===== 自分の成績シートの画像 =====
 // 帯（緑・タイトル「自分の成績」）＋成績まとめ＋対戦相手別＋ゲーム別＋フッターの縦1枚
 function buildMyStatsCanvas() {
@@ -13045,7 +12963,7 @@ async function openImagePreview(canvas, g, label) {
   document.getElementById('img-preview-img').src = url;
   document.getElementById('img-preview').classList.add('open');
 }
-// 何枚かの画像を1つの確認の画面に並べる（まとめ画像の「おすすめの2枚」）。保存・共有は全部まとめて
+// 何枚かの画像を1つの確認の画面に並べる（まとめ画像が2枚のとき）。保存・共有は全部まとめて
 async function openImagePreviewMulti(items, g, label) {
   for (const it of items) {
     const blob = await new Promise(res => it.canvas.toBlob(res, 'image/png'));
@@ -13105,98 +13023,26 @@ function printPreviewImage() {
   setTimeout(() => window.print(), 60);
 }
 
-// ---- まとめ画像の選択モーダル ----
-let composeTarget = null;
-// 縦・横は assets/share-img.js が描く新しい形（2026-12-22 ユーザーの指定。前の「おすすめの2枚」「全部を1枚に」は置き換えた）。「自分で選ぶ」は今までの描き方。前に選んだものを端末に覚える
-function composePresets(g) {
-  const team = !!(g.settings.teamMode && g.settings.teams);
-  return [
-    { key: 'tate', name: '縦長', rec: true, share: true, desc: `順位と成績・スコア推移・${team ? '' : '個人タイトル・'}試合結果。長いときは2枚に分けます` },
-    { key: 'yoko', name: '横長', share: true, desc: `順位と成績・スコア推移${team ? '' : '・個人タイトル'}（試合結果なし）` },
-    { key: 'custom', name: '自分で選ぶ', kinds: null },
-  ];
-}
+// ---- 結果の画像 ----
 let shareImgP = null;
 function loadShareImg() {
   if (window.MJShare) return Promise.resolve(window.MJShare);
   return shareImgP || (shareImgP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/share-img.js'; sc.onload = () => ok(window.MJShare); sc.onerror = () => { shareImgP = null; sc.remove(); ng(new Error('share-img')); }; document.head.appendChild(sc); }));
 }
-function openComposeModal(g) {
-  if (!g || !(g.rounds || []).length) return;
-  composeTarget = g;
-  const secs = imgAvailableSections(g);
-  const lab = k => k === 'chart' ? imgSectionLabel('chart', g.settings) : (secs.find(x => x.kind === k) || {}).label || k;
-  let last = 'tate', res = true; try { last = localStorage.getItem('composePreset') || 'tate'; res = localStorage.getItem('composeResults') !== '0'; } catch (e) {}
-  let lastPicks = null; try { lastPicks = JSON.parse(localStorage.getItem('composePicks') || 'null'); } catch (e) {}
-  const presets = composePresets(g);
-  if (!presets.some(p => p.key === last)) last = 'tate'; // 前の選択肢（set・all）を覚えていたら縦に
-  const rows = presets.map(p => `
-    <label class="cp-row${p.key === last ? ' on' : ''}">
-      <input type="radio" name="compose-preset" value="${p.key}"${p.key === last ? ' checked' : ''} onchange="composePresetChanged()">
-      <span class="cp-tx"><b>${p.name}${p.rec ? '<i class="cp-rec">おすすめ</i>' : ''}</b>
-      <small>${p.desc || '入れる項目を1つ・複数から選ぶ'}</small></span>
-    </label>`).join('');
-  const picks = secs.map(x => `
-    <label class="opt-check" style="padding:8px 2px">
-      <input type="checkbox" class="compose-pick" value="${x.kind}"${!lastPicks || lastPicks.includes(x.kind) ? ' checked' : ''}>
-      <span>${lab(x.kind)}</span>
-    </label>`).join('');
-  document.getElementById('compose-list').innerHTML = `<div class="cp-list">${rows}</div><div class="cp-picks" id="compose-picks" hidden>${picks}</div>
-    <div class="cp-opts" id="compose-opts"><label class="opt-check" id="compose-res-row"><input type="checkbox" id="compose-res"${res ? ' checked' : ''}><span>試合結果を入れる</span></label></div>`;
-  document.getElementById('compose-modal').classList.add('open');
-  composePresetChanged();
-}
-function composePresetChanged() {
-  const v = (document.querySelector('input[name="compose-preset"]:checked') || {}).value;
-  const btn = document.getElementById('compose-run'); if (btn && !btn.disabled) btn.textContent = '画像を作る';
-  document.querySelectorAll('.cp-row').forEach(r => r.classList.toggle('on', r.querySelector('input').value === v));
-  const pk = document.getElementById('compose-picks'); if (pk) pk.hidden = v !== 'custom';
-  const op = document.getElementById('compose-opts'); if (op) op.hidden = v === 'custom';
-  const rr = document.getElementById('compose-res-row'); if (rr) rr.hidden = v !== 'tate';
-}
-function closeComposeModal() {
-  document.getElementById('compose-modal').classList.remove('open');
-}
-async function runCompose() {
-  const g = composeTarget;
-  if (!g) return;
-  const preset = (document.querySelector('input[name="compose-preset"]:checked') || {}).value || 'custom';
-  const p = composePresets(g).find(x => x.key === preset);
-  if (p && p.share) return runComposeShare(g, p);
-  const kinds = p && p.kinds ? p.kinds : [...document.querySelectorAll('.compose-pick:checked')].map(el => el.value);
-  if (!kinds.length) { showToast('1つ以上選んでください'); return; }
-  try { localStorage.setItem('composePreset', preset); if (preset === 'custom') localStorage.setItem('composePicks', JSON.stringify(kinds)); } catch (e) {}
-  const btn = document.getElementById('compose-run');
-  btn.disabled = true; btn.textContent = '作成中…';
-  try {
-    // 描画は同期処理なので、ボタンの文言を先に反映させてから実行する
-    await new Promise(r => setTimeout(r, 30));
-    const canvas = buildComposedCanvas(g, kinds);
-    if (canvas === IMG_TOO_LARGE) { showToast('試合数が多すぎて1枚の画像に収まりません。項目を減らすかCSVをお使いください'); return; }
-    if (!canvas) { showToast('画像の作成に失敗しました'); return; }
-    track('image_preview', { kind: 'compose', preset, sections: kinds.length, rounds: g.rounds.length });
-    closeComposeModal();
-    await openImagePreview(canvas, g, p && p.kinds && preset !== 'all' ? p.name : '結果まとめ');
-  } finally {
-    btn.disabled = false; btn.textContent = '画像を作る';
-  }
-}
-// 縦・横の画像（assets/share-img.js）
-async function runComposeShare(g, p) {
-  const results = document.getElementById('compose-res').checked;
-  try { localStorage.setItem('composePreset', p.key); localStorage.setItem('composeResults', results ? '1' : '0'); } catch (e) {}
-  const btn = document.getElementById('compose-run');
-  btn.disabled = true; btn.textContent = '作成中…';
+// 「結果を画像にする」: 選ぶ画面は出さず、押したらすぐ作る（2026-12-22 ユーザーの指定）。順位と成績・推移・試合結果の縦の画像で、長いときは自動で2枚
+let resultImgBusy = false;
+async function makeResultImage(g) {
+  if (!g || !(g.rounds || []).length || resultImgBusy) return;
+  resultImgBusy = true; showLoading(true);
   try {
     const S = await loadShareImg();
-    await new Promise(r => setTimeout(r, 30));
-    const cs = p.key === 'yoko' ? S.table(g, { dir: 'yoko' }) : S.tall(g, { results }); // 縦は、試合結果が長いと2枚
-    track('image_preview', { kind: 'compose', preset: p.key, pages: cs.length, results: results ? 1 : 0, rounds: g.rounds.length });
-    closeComposeModal();
+    await new Promise(r => setTimeout(r, 30)); // 描く間は画面が止まるので、「読み込み中」を先に出す
+    const cs = S.tall(g);
+    track('image_preview', { kind: 'compose', pages: cs.length, rounds: g.rounds.length });
     if (cs.length > 1) await openImagePreviewMulti(cs.map(c => ({ canvas: c, label: c.part || '結果' })), g, '結果まとめ');
     else await openImagePreview(cs[0], g, '結果まとめ');
   } catch (e) { showToast('画像を作れませんでした。通信を確かめて、もう一度お試しください'); }
-  finally { btn.disabled = false; btn.textContent = '画像を作る'; }
+  finally { resultImgBusy = false; showLoading(false); }
 }
 
 // ---- 順位バッジ（メダル） ----
@@ -15190,8 +15036,8 @@ function makeDrawer(modal, box, isSheet, close, halfOk, content) {
   const fm = document.getElementById('form-modal');
   makeDrawer(fm, fm && fm.querySelector('.form-modal-box'), () => mq.matches && !!fm.querySelector('#form-modal-body .sheet-body'), () => closeFormModal(),
     () => false, document.getElementById('form-modal-body')); // 半分で止めるのは2026-12-02にやめた（半開きは微妙。人の成績のシートはほぼ全画面で開く）
-  // ゲームの画面の「結果を1枚の画像にまとめる」「CSV」も下からの引き出し（2026-12-01）。点数入力は上に固定のまま（キーボードと、メンバーを選ぶと高さが変わるため）
-  [['compose-modal', () => closeComposeModal()], ['csv-modal', () => closeCsvModal()]].forEach(([id, close]) => {
+  // ゲームの画面のCSV も下からの引き出し（2026-12-01）。点数入力は上に固定のまま（キーボードと、メンバーを選ぶと高さが変わるため）
+  [['csv-modal', () => closeCsvModal()]].forEach(([id, close]) => {
     const m = document.getElementById(id);
     makeDrawer(m, m && m.querySelector('.sheet-box'), () => mq.matches, close, () => false, null);
   });
@@ -18788,7 +18634,7 @@ function renderDetailBody(g) {
     </div></div>`;
   if (g.rounds.length > 0) {
     // まとめプレビューとCSVは画面末尾に並ぶ対（ゲーム画面と同じ並び）
-    html += `<div class="act-list">${actRowHtml('image', '結果を1枚の画像にまとめる', 'LINE・SNS用', 'openComposeModal(detailGame)')}${actRowHtml('table', '表計算用（CSV）に書き出す', 'Excelなど', 'openCsvModal(detailGame)')}${loginAvailable() && !detailRO ? actRowHtml('people', '仲間ページに追加する', '通算成績に', 'openAddToCircle()') : ''}</div>`;
+    html += `<div class="act-list">${actRowHtml('image', '結果を画像にする', 'LINE・SNS用', 'makeResultImage(detailGame)')}${actRowHtml('table', '表計算用（CSV）に書き出す', 'Excelなど', 'openCsvModal(detailGame)')}${loginAvailable() && !detailRO ? actRowHtml('people', '仲間ページに追加する', '通算成績に', 'openAddToCircle()') : ''}</div>`;
   }
   if (detailRO && watchVid) html += watchCtaHtml();
   document.getElementById(P + '-body').innerHTML = html;

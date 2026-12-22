@@ -90,10 +90,10 @@ def main():
             pg.wait_for_timeout(500)
             got = pg.evaluate(CHECK_JS, NUM_SEL)
             bad += [f"[{w}] {x}" for x in got]
-        # 結果の画像（項目ごと・全部を1枚）
-        res = pg.evaluate("""() => { const g = activeGame; const out = {};
+        # 結果の画像（項目ごと・まとめ）
+        res = pg.evaluate("""async () => { const g = activeGame; const out = {};
             imgAvailableSections(g).forEach(s => { const c = buildResultCanvas(g, s.kind); out[s.kind] = c === IMG_TOO_LARGE ? 'too-large' : c ? c.width + 'x' + c.height : 'none'; });
-            const all = buildComposedCanvas(g, imgAvailableSections(g).map(s => s.kind)); out['全部を1枚'] = all === IMG_TOO_LARGE ? 'too-large' : all ? all.width + 'x' + all.height : 'none';
+            const S = await loadShareImg(), all = S.tall(g); out['結果の画像'] = all.map(c => c.width + 'x' + c.height).join('・');
             return out; }""")
         for k, v in res.items():
             print(f"  画像 {k}: {v}")
