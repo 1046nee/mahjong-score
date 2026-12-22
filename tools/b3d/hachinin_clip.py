@@ -131,10 +131,12 @@ def app(t, k, a, b):
         c = META["top"]["chart"] - 70; f = (0 if u < .3 else 330 * ease((u - .3) / .35) if u < .85 else 330 + (c - 330) * (lambda z: z * z * (3 - 2 * z))(min(1, (u - .85) / .65))); scr(im, at("after", f)); head(im, "順位表も、グラフも", "点数を入れるだけで、自動でできる", u)
     elif k == "ap_keep":
         i = int(u > .75); f = 215 + (0 if u < 1.65 else 545 * (lambda z: z * z * (3 - 2 * z))(min(1, (u - 1.65) / .5))); scr(im, at(f"circle{i}", f)); head(im, "仲間ページに、たまっていく", "3年分の集まりも、推移と順位で", u)
-    else:
-        ImageDraw.Draw(im).rectangle((0, 0, W, H), fill=(*GR, 255)); q = ease(u / .4); lg = LOGO.resize((int(280 * (.8 + .2 * q)),) * 2, Image.LANCZOS); im.alpha_composite(lg, (int(W / 2 - lg.width / 2), int(640 - lg.height / 2)))
-        ctext(im, W / 2, 860, "スコア管理アプリは", 68, (205, 233, 234), 700); ctext(im, W / 2, 985, "まじゃすこ", 146, WHITE); plate(im, W / 2, 1165, 600, 124, OR); ctext(im, W / 2, 1163, "majasco.jp", 76, WHITE); ctext(im, W / 2, 1290, "登録なし・無料", 48, WHITE, 700)
     return im
+def endcard(im, u, lead="スコア管理アプリは"):
+    """締め: みんなの笑顔の絵の上半分に、緑のぼかしを敷いて題字を置く（2026-12-22 ユーザーの指定「動画の最後は、笑顔の人を必ず映す」。無地のカードでは終わらない）"""
+    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 640) / 300, 0, 1)) * 238, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q)
+    lg = LOGO.resize((150, 150), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * q))); im.alpha_composite(lg, (int(W / 2 - 75), 262))
+    ctext(im, W / 2, 462, lead, 52, (205, 233, 234, al), 700); ctext(im, W / 2, 562, "まじゃすこ", 128, (255, 255, 255, al)); plate(im, W / 2, 706, 480, 100, OR, al); ctext(im, W / 2, 704, "majasco.jp", 62, (255, 255, 255, al)); ctext(im, W / 2, 800, "登録なし・無料", 42, (255, 255, 255, al), 700)
 # ---- 音 ----
 def cues():
     s = lambda k: ST[k][0]; d = lambda k: ST[k][1] - ST[k][0]; c = [FO.cue(s("play") + x, "牌", g) for x, g in ((.40, 0), (1.10, -3), (1.90, -2))]
@@ -142,7 +144,7 @@ def cues():
     c += [FO.cue(s("swap") + .35, "めくる"), FO.cue(s("swap") + d("swap") - .15, "置く"), FO.cue(s("three") + TL["three"][1] + .05, "置く"), FO.cue(s("three") + TL["three"][1] + .30, "めくる"), FO.cue(s("three") + TL["three"][2] + .05, "置く"), FO.cue(s("three") + TL["three"][2] + .30, "めくる")]
     c += [FO.cue(s("team") + d("team") * .34 + .07 * i, "布", -1 - i) for i in (0, 2)] + [FO.cue(s("pain") + .35, "鉛筆"), FO.cue(SAYS_AT["pain", 1], "紙")]
     q = seq(d("ap_pick")); c += [FO.cue(s("ap_pick") + x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in q[1:-1]] + [FO.cue(s("ap_rank") + .12, "タップ", 2), FO.cue(s("ap_rank") + .78, "めくる", 2)]
-    c += [FO.cue(s("cheer") + .15, "牌", -2), FO.cue(s("clap") + .1, "拍手")] + [FO.cue(s("ap_keep") + x, "めくる", -2) for x in (.75,)]
+    c += [FO.cue(s("ap_end") + .05, "拍手", -3)] + [FO.cue(s("cheer") + .15, "牌", -2), FO.cue(s("clap") + .1, "拍手")] + [FO.cue(s("ap_keep") + x, "めくる", -2) for x in (.75,)]
     return c
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
@@ -153,8 +155,8 @@ def audio(path):
     y = SK.mix(END, v, bed, cues(), [], bed_db=-16)[:len(v)]; SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
 def comp(t):
     k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1])
-    if k.startswith("ap_"): return app(t, k, a, b).convert("RGB")
-    a3, b3 = T3[k]; o = a3 - a; im = frame3d(t + o, k, a3, b3).convert("RGBA"); over(im, t + o, k, a3, b3); subtitle(im, t); return im.convert("RGB")
+    if k.startswith("ap_") and k not in T3: return app(t, k, a, b).convert("RGB")
+    a3, b3 = T3[k]; o = a3 - a; im = frame3d(t + o, k, a3, b3).convert("RGBA"); (endcard(im, t - a) if k == "ap_end" else over(im, t + o, k, a3, b3)); subtitle(im, t); return im.convert("RGB")
 _s = {k: ST[k][0] - T3[k][0] for k in T3}; SAYS_AT3 = {(k, j): v - _s.get(k, 0) for (k, j), v in SAYS_AT.items()}
 def main():
     if os.environ.get("HN_AT"):

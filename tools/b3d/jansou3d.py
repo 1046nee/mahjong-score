@@ -407,7 +407,7 @@ FOLK = [P_(["#3F6FB5", "#3F6FB5"], ("short_messy", "#2A211D")), P_(["#E8E1D0", "
         P_(["#E86A5A", "#E86A5A"], ("wavy", "#2A211D"), "nikkori", True), P_(["#3AA6A0", "#3AA6A0"], ("mush", "#4A3426"), "pachi"), P_(["#F4F4F2", "#C9D8E8"], ("short_messy", "#1E1A18"), "tsuri"), P_(["#E8C64A", "#E8C64A"], ("bob", "#8A5A36"), "matsuge", True),
         P_(["#6A8CAF", "#6A8CAF"], ("short_messy", "#2A211D")), P_(["#B5838D", "#B5838D"], ("bob", "#3A2A20"), "tare", True), P_(["#588157", "#588157"], ("mush", "#1E1A18")), P_(["#A98467", "#A98467"], ("wavy", "#5A3A26"), "hoso"),
         P_(["#457B9D", "#457B9D"], ("short_messy", "#4A3426"), "tare"), P_(["#D4A373", "#D4A373"], ("mush", "#2A211D"), "nikkori")]
-MLG = {2: ("p33", "紫ぎざ"), 3: ("p22", "水色しま")}      # いちばん手前の卓の2人は、特徴のある人（guest.py）
+MLG = {9: ("p33", "紫ぎざ"), 10: ("p22", "水色しま")}      # セットの卓（顔がよく映る）の2人は、特徴のある人（guest.py）
 if ROSTER:
     from guest import guest
     for i_, (p_, u_) in MLG.items(): FOLK[i_] = guest(person(_R, p_), u_)

@@ -61,6 +61,11 @@ if not FAST:
     me.materials.append(pm); PAPER_ = bpy.data.objects.new("j2paper", me); add(PAPER_); PAPER_.location = SP_ + V3((-.02, 0, .6175)); PAPER_.rotation_euler = (0, 0, math.radians(-7))
     PEN = bpy.data.objects.new("j2pen", None); add(PEN); PEN.rotation_mode = "XYZ"; cyl_p("j2pen1", .0045, .15, V3((0, 0, .085)), pmat("j2pg", "#1F7A4D", .35, .05), PEN); cyl_p("j2pen2", .0032, .014, V3((0, 0, .006)), M_WIRE, PEN); cyl_p("j2pen3", .0046, .012, V3((0, 0, .166)), pmat("j2pe", "#E8907A", .8), PEN)
     apr = bpy.data.objects["apron"]; apr.parent = PEOPLE["c17"]["root"]      # 前かけは、立っている店員（c17）へ。c5 は4人目のお客さんにする
+def borrow(fn, names):
+    """ほかのファイルから、名前を挙げた関数だけを読む"""
+    import ast
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), fn), encoding="utf-8").read(); tr = ast.parse(src); tr.body = [n for n in tr.body if isinstance(n, ast.FunctionDef) and n.name in names]; exec(compile(tr, fn, "exec"), globals())
+if not FAST: borrow("hachinin3d.py", ["vis"]); borrow("smile3d.py", ["_line", "smile_kit", "face_set"]); FACES = smile_kit([200 + k for k in (8, 9, 10, 11)])
 def clerk(on):
     """フリーの卓のわきに立つ店員"""
     if FAST: return
@@ -100,10 +105,11 @@ SHOTS = [
     ("sheet",   0, OT("set", .40), .5, ((1.30, -3.72, 1.22), PT, 38), ((1.38, -3.60, 1.16), PT, 41), 2.8, None),
     ("messy",   0, OT("set", .40), .5, ((1.60, -3.05, 1.16), PT, 46), ((1.61, -3.02, 1.06), PT, 50), 4.5, None),
     ("clock",   0, G1, .5, ((.10, 2.35, 1.95), (0, RY1 - .1, 2.02), 66), ((.06, 2.60, 1.98), (0, RY1 - .1, 2.04), 72), 3.0, None),
+    ("ap_end",  0, OT("set", .30), .6, ((.75, -4.15, 1.72), (2.35, -2.15, 1.42), 30), ((.90, -3.98, 1.68), (2.35, -2.15, 1.42), 31), 3.4, None),      # 締め: セットの卓の4人が、笑顔で手を上げる
 ]
 VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}      # 長さは声に合わせる（声＋間）
 from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
-PAUSE = {"night": .5, "choose": .4, "free": .15, "free2": .3, "pay": .8, "lasthan": .5, "moshi": .4, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": .7, "sheet": .3, "messy": .4, "clock": .4}
+PAUSE = {"night": .5, "choose": .4, "free": .15, "free2": .3, "pay": .8, "lasthan": .5, "moshi": .4, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": .7, "sheet": .3, "messy": .4, "clock": .4, "ap_end": 1.5}
 SHOTS = [(s_[0], round(VO2.get(s_[0], 0) + PAUSE.get(s_[0], .42), 3)) + s_[2:] for s_ in SHOTS]; TS = [0.0]
 for s_ in SHOTS: TS.append(TS[-1] + s_[1])
 def pose2(t):
@@ -115,6 +121,12 @@ def pose2(t):
     for o in CEIL: o.hide_render = loc.z > 2.8
     if not FAST:
         clerk(True)
+        for k_ in (8, 9, 10, 11): face_set(FACES, 200 + k_, ("joy" if (k_ + int(u * 1.2)) % 2 else "smile") if nm in ("talk", "ap_end") else "smile" if nm in ("set", "time") else "worry" if nm in ("sheet", "messy") else "n")
+        if nm == "ap_end":      # 1位の人（c9）は両手、ほかの3人は片手を上げたり拍手したり。体は少しカメラの方へ向ける
+            for k_ in (8, 9, 10, 11):
+                B_c = PEOPLE[f"c{k_}"]["body"]; w_ = .04 * math.sin(t * 9 + k_); c_ = .020 + .06 * abs(math.sin(t * 9 + k_)); up = (V3((.25 + w_, -.74, 1.45)), V3((-.25 - w_, -.74, 1.45)))
+                pose_body(B_c, *(up if k_ == 9 else (up[0], None) if k_ % 2 else (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06)))))
+                r0 = PEOPLE[f"c{k_}"]["root"]; hp_ = r0.matrix_world @ B_c["head"].location; d_ = loc - hp_; a_ = (math.atan2(-d_.x, d_.y) - r0.rotation_euler.z + math.pi) % math.tau - math.pi; B_c["head"].rotation_euler[2] = max(-1.0, min(1.0, a_))
         if nm in ("lasthan", "moshi"): raise_hand("c4", u if nm == "lasthan" else u + 1)
         h = 7.2 + (u * 1.1 if nm == "clock" else 0); HANDS[0].rotation_euler = (0, math.tau * h / 12, 0); HANDS[1].rotation_euler = (0, math.tau * h, 0)
         wr = V3((.05 + .035 * math.sin(t * 9), .02 + .012 * math.sin(t * 23), 0)) if nm == "sheet" else V3((.19, .05, 0)); PEN.location = PAPER_.location + wr + V3((0, 0, .001 if nm == "sheet" else .005)); PEN.rotation_euler = (math.radians(-28), math.radians(30), 0) if nm == "sheet" else (math.radians(90), 0, math.radians(-20))
@@ -137,5 +149,5 @@ import time
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue
-    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads() if not FAST else {}, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
+    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads() if not FAST else {}, open(fp[:-4] + ".json", "w")); (None if FAST else bodies_check(PEOPLE)); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
 print("DONE", flush=True)

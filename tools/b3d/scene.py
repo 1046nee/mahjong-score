@@ -288,6 +288,10 @@ def pose_body(B, w_right, w_left=None):
     d = d.normalized() if d.length > 1e-6 else Vector((0, 1, 0))
     lean = d * k + Vector((0, 0, -.22 * k))
     ang = math.atan2(k, .34)
+    if SHORT:      # 体のパーツをずらさない（2026-12-22 ユーザーの指定）: 胴・頭・襟・肩は、組み立てた時の位置関係のまま1つの固まりで、脚の付け根を軸に倒す。頭だけ・胴だけを動かさない
+        e_ = Euler((B["torso_rx"] - ang, 0, -.5 * ang * d.x)); M_ = e_.to_matrix() @ Euler((math.radians(-10), 0, 0)).to_matrix().inverted(); C_ = Vector((0, -.80, HIP_Z)); at_ = lambda v: C_ + M_ @ (Vector(v) - C_)
+        B["torso"].rotation_euler = e_; B["torso"].location = at_(B["torso_loc"]); B["collar"].location = at_(B["collar_loc"]); B["head"].location = at_(B["head_loc"]); B["head"].rotation_euler = (math.radians(8) + ang * .35, 0, 0)
+        pose_arm(R, at_(R["sh"]), w); pose_arm(L, at_(L["sh"]), Vector(w_left) if w_left is not None else L["rest"]); return
     B["torso"].rotation_euler = (B["torso_rx"] - ang, 0, -.5 * ang * d.x)
     B["torso"].location = B["torso_loc"] + Vector((lean.x * .45, lean.y * .45, lean.z * .4))
     B["collar"].location = B["collar_loc"] + lean * .9
@@ -296,6 +300,23 @@ def pose_body(B, w_right, w_left=None):
     pose_arm(R, R["sh"] + lean, w)
     pose_arm(L, L["sh"] + lean * .6, Vector(w_left) if w_left is not None else L["rest"])     # 左手は、行き先があるときだけ動かす（ロンで両手で手牌を倒す。2026-11-14）
 
+def body_check(nm, p):
+    """体のつなぎ目が離れていないか（1コマごと）。離れていたら、その場で書き出しを止める。p＝PEOPLE の1人。長さは体の中の座標（m）"""
+    B = p["body"]; bad = []; ends = lambda o: [o.matrix_basis @ Vector((0, 0, z)) for z in (-.5, .5)]; v_ = Vector
+    def near(what, a, b, tol=.004):
+        if (a - b).length > tol: bad.append(f"{what} {(a - b).length * 100:.1f}cm")
+    R0 = Euler((math.radians(-10), 0, 0)).to_matrix(); T_ = B["torso"]; m_ = T_.rotation_euler.to_matrix() @ R0.inverted(); C_ = Vector((0, -.80, HIP_Z)); go = lambda v: T_.location + m_ @ (Vector(v) - B["torso_loc"])
+    near("胴と脚", go(C_), C_); near("頭と胴", B["head"].location, go(B["head_loc"]))
+    for k in ("R", "L"):
+        A = B[k]; a0, a1 = ends(A["ua"]); f0, f1 = ends(A["fa"]); near(k + "肩", a0, go(A["sh"])); near(k + "ひじ", a1, f0); near(k + "手", f1, A["hand"].location); near(k + "肩の丸み", A["shd"].location, a0)
+    for th_, sh_, so_, sx, hp in p.get("legs", ()): t0, t1 = ends(th_); s0, s1 = ends(sh_); near("脚の付け根", t0, v_(hp)); near("ひざ", t1, s0); near("足", so_.location, s1, .055)
+    s = p["root"].scale; hs = B["head"].scale
+    if max(s) - min(s) > 1e-4 or max(hs) - min(hs) > 1e-4 or abs(hs[0] - 1.5) > 1e-3: bad.append("大きさがゆがんでいる")
+    if bad: raise RuntimeError(f"体のパーツがずれている: {nm} " + "・".join(bad))
+def bodies_check(P):
+    bpy.context.view_layer.update()
+    for nm, p in P.items():
+        if p["root"].location.z > -40: body_check(nm, p)
 def empty(name, parent=None):
     e = bpy.data.objects.new(name, None); add(e)
     if parent: e.parent = parent

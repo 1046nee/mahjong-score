@@ -147,7 +147,7 @@ bg_.inputs[0].default_value = hexc("#16264F"); bg_.inputs[1].default_value = .7
 FOLK = [P_(["#3F6FB5", "#3F6FB5"], ("short_messy", "#2A211D"), "pachi"), P_(["#E86A5A", "#E86A5A"], ("bob", "#5A3A26"), "matsuge", True), P_(["#4E8A5A", "#4E8A5A"], ("mush", "#1E1A18"), "nikkori"), P_(["#F2B632", "#F2B632"], ("wavy", "#6B4226"), "pachi", True),
         P_(["#9A5AA8", "#9A5AA8"], ("short_messy", "#4A3426"), "tare"), P_(["#E8E1D0", "#E8E1D0"], ("bob", "#1E1A18"), "nikkori", True), P_(["#3AA6A0", "#3AA6A0"], ("mush", "#6B4226"), "hoso", glasses="#2A2A2A"), P_(["#C97B4A", "#C97B4A"], ("wavy", "#2A211D"), "pachi", True)]
 from guest import guest
-MLG = {4: ("p09", "赤しま"), 6: ("p01", "緑ぎざ")}      # 特徴のある人を2人混ぜる（髪と眼鏡は名簿から・服は架空のユニフォーム。guest.py）。チーム分けでも服は替えず、ハチマキだけ巻くので、服の色はチームの色に合わせてある
+MLG = {4: ("p09", "赤しま"), 6: ("p01", "緑ぎざ")}      # 特徴のある人を2人混ぜる（髪と眼鏡は名簿から・服は架空のユニフォーム。guest.py）。チーム分けの場面では、ほかの人と同じように、チームの色の服とハチマキに着替える（2026-12-22 ユーザーの指定）
 for i_, (p_, u_) in MLG.items(): FOLK[i_] = guest(person(_R, p_), u_)
 SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135
 import bpy.ops as _bo
@@ -178,7 +178,7 @@ for i, nm in enumerate(NM):
     for o in kids(PEOPLE[nm]["root"]):
         if o.type == "MESH":
             for k, m in enumerate(o.data.materials):
-                if m and i not in MLG and m.name.startswith((f"uni{200 + i}", f"collar{200 + i}")): UNI.append((i, o.data, k, m, TMM[TEAMS["ABCDEFGH"[i]]], m.name.startswith("collar")))
+                if m and m.name.startswith((f"uni{200 + i}", f"sleeve{200 + i}", f"collar{200 + i}")): UNI.append((i, o.data, k, m, TMM[TEAMS["ABCDEFGH"[i]]], m.name.startswith("collar")))
 def team(f):
     """f(i) が真の人は、チームの色の服とハチマキに着替える（えりは白）"""
     for i in range(8): vis(HACHI[i], f(i))
@@ -248,11 +248,12 @@ SHOTS = [      # (名前, カメラの始め, 終わり, しぼり)  カメラ�
     ("pain", ((.35, -4.35, 2.05), (0, -.95, .98), 47), ((.10, -4.10, 1.90), (0, -.95, 1.00), 48), 5.6),
     ("cheer", ((-.95, -3.55, 2.35), (0, -1.15, .98), 40), ((-.75, -3.45, 2.25), (0, -1.15, 1.00), 41), 4.0),
     ("clap", ((.45, -5.6, 1.60), (0, -1.75, 1.08), 54), ((-.15, -5.4, 1.50), (0, -1.75, 1.10), 55), 5.6),
+    ("ap_end", ((-.35, -5.9, 1.55), (0, -1.75, 1.42), 62), ((.25, -5.6, 1.50), (0, -1.75, 1.42), 63), 5.6),      # 締め: 優勝の2人を囲んで、全員が笑顔（上に題字を重ねるので、人は画面の下寄り）
 ]
 WF = [bbox("h_wf", (2 * RXH, .1, CH - FL), V3((0, Y0 - .05, (CH + FL) / 2)), pmat("h_wall", "#D9C9A8"), r=.001)]      # 手前の壁（ふだんはカメラの後ろなので出さない）
 CUT2 = {"play": [(.36, ((-.40, -.92, 1.52), (.33, -1.65, 1.00), 25), ((-.33, -.99, 1.46), (.33, -1.65, 1.02), 26)), (.70, ((-1.35, -3.75, 1.95), (0, -1.28, .98), 41), ((-1.15, -3.65, 1.80), (0, -1.28, 1.00), 43))],
         "arrive": [(.56, ((1.95, -.35, 1.72), (-.02, -1.27, .84), 38), ((1.85, -.42, 1.66), (-.02, -1.27, .86), 39))]}      # 途中でカメラを切り替える場面。play: 卓の角から2人の顔 → 反対の角から残り2人の顔 → 全体／arrive: 入ってくる4人 → ふり向いて笑う4人
-VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"play": 1.0, "arrive": .9, "watch": .25, "want": .5, "two": .4, "swap": .3, "three": .9, "team": .6, "pain": .4, "cheer": .5, "clap": .9}; TS = [0.0]
+VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"play": 1.0, "arrive": .9, "watch": .25, "want": .5, "two": .4, "swap": .3, "three": .9, "team": .6, "pain": .4, "cheer": .5, "clap": .9, "ap_end": 1.5}; TS = [0.0]
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
 def vis(L, on):
     for o in L: o.hide_render = not on
@@ -272,18 +273,18 @@ def pose2(t):
     cut = 0
     for c_, (q_, a_, b_) in enumerate(CUT2.get(nm, ())):
         if u > d * q_: cut, A, B_ = c_ + 1, a_, b_; e_ = CUT2[nm][c_ + 1][0] if c_ + 1 < len(CUT2[nm]) else 1; k = 1 - (1 - (u - d * q_) / (d * (e_ - q_))) ** 2.0
-    top = nm in ("swap", "three"); hi = top or nm in ("two", "team"); early = nm in ("play", "arrive", "watch", "want"); nokot = nm in ("pain", "clap")
-    vis([o for o in INN if o.type != "LIGHT"], not top); vis(BIG, top); KEYL.energy = {"arrive": 70, "pain": 60, "clap": 90, "want": 45, "watch": 35}.get(nm, 0); TOPL.energy = 150 if top else 0; second = nm == "arrive" and cut == 1; ko_.location, ko_.rotation_euler = ((-1.2, .7, FL + 2.1), (math.radians(58), 0, math.radians(-98))) if nm == "arrive" and not second else ((1.8, -.3, FL + 2.1), (math.radians(58), 0, math.radians(105))) if second else ((-.9, -4.3, FL + 2.3), (math.radians(55), 0, math.radians(-16))); vis(EXT, False); vis(WF, second or (nm == "play" and cut == 1)); vis(KOT[0], not nokot); vis(KOT[1], not nokot and not early); vis(CEIL, not hi); vis(SHP, nm == "pain"); vis(BAGS, not early and not top)
+    top = nm in ("swap", "three"); hi = top or nm in ("two", "team"); early = nm in ("play", "arrive", "watch", "want"); nokot = nm in ("pain", "clap", "ap_end")
+    vis([o for o in INN if o.type != "LIGHT"], not top); vis(BIG, top); KEYL.energy = {"arrive": 70, "pain": 60, "clap": 90, "ap_end": 95, "want": 45, "watch": 35}.get(nm, 0); TOPL.energy = 150 if top else 0; second = nm == "arrive" and cut == 1; ko_.location, ko_.rotation_euler = ((-1.2, .7, FL + 2.1), (math.radians(58), 0, math.radians(-98))) if nm == "arrive" and not second else ((1.8, -.3, FL + 2.1), (math.radians(58), 0, math.radians(105))) if second else ((-.9, -4.3, FL + 2.3), (math.radians(55), 0, math.radians(-16))); vis(EXT, False); vis(WF, second or (nm == "play" and cut == 1)); vis(KOT[0], not nokot); vis(KOT[1], not nokot and not early); vis(CEIL, not hi); vis(SHP, nm == "pain"); vis(BAGS, not early and not top)
     sw = lambda i: u > d * .34 + .07 * (i % 4) + .03 * (i // 4)      # 「チーム戦」の声に合わせて、1人ずつ着替わる
-    team(sw if nm == "team" else (lambda i: nm in ("pain", "cheer", "clap")))
+    team(sw if nm == "team" else (lambda i: nm in ("pain", "cheer", "clap", "ap_end")))
     z1 = 1.0 if nm != "two" else ease(sg(u, .12, .38)) * (1 + .12 * math.sin(math.pi * sg(u, .30, .55))); K1.scale = (z1, z1, z1) if z1 > .01 else (.01, .01, .01)
     for o in bpy.data.objects:
         if hi and o.name.startswith(("ks", "ksp", "ksb", "ksc")): o.hide_render = True      # 上からの絵では、電灯のかさをどける（光は残す）
     for z in ZB: z.location = (0, 0, -50)
     for i in range(8): vis(CARRY[i], nm == "arrive" and not second); vis(PHONE[i], nm == "cheer"); face_(i, "n")
     for o, x, y, z0, v, ph in CONF:
-        o.hide_render = nm != "clap"
-        if nm == "clap": o.location = V3((x + .10 * math.sin(t * 2 + ph), y, FL + .02 + (z0 + 2.6 - v * u) % 2.6)); o.rotation_euler = (t * 3 + ph, t * 2.2 + ph, ph)
+        o.hide_render = nm not in ("clap", "ap_end")
+        if nm in ("clap", "ap_end"): o.location = V3((x + .10 * math.sin(t * 2 + ph), y, FL + .02 + (z0 + 2.6 - v * u) % 2.6)); o.rotation_euler = (t * 3 + ph, t * 2.2 + ph, ph)
     for i in range(8):
         r = 2 if nm == "three" else 0; hands = playhand(i, t); p, th = at_seat(i, 0); z = 0; hop = False; sit_ = 1; ph = None; tgt = None; dz = 0.0; fc = "n"; zab = True; wob = 7 * math.sin(t * .9 + i * 1.7)
         if early and i < 4:
@@ -317,6 +318,10 @@ def pose2(t):
         elif nm == "cheer":
             fc = "joy" if (int(t * 1.1) + i) % 3 == 0 else "smile"; hands = (V3((.075, -.575, .97)), V3((-.075, -.575, .97))); dz = .26
             if (i in (0, 1) and u > .8) or (i in (2, 3) and u > 1.7): hands = (V3((.25 + .03 * math.sin(t * 9 + i), -.74, 1.45)), V3((-.075, -.575, .97))); dz = 0; tgt = TC[0]
+        elif nm == "ap_end":      # 優勝の2人は前で万歳、ほかの6人は後ろで手をふる・拍手する。全員が笑顔
+            zab = False; sit_ = 0; z = FL + .06 * abs(math.sin(u * 5 + i)); th = math.pi; fc = "joy" if i in (0, 4) or i % 2 else "smile"
+            if i in (0, 4): p = V3((-.32 if i == 0 else .32, -2.15, 0)); hands = cheer(i, t)
+            else: j = [1, 2, 3, 5, 6, 7].index(i); p = V3((-1.0 + j * .40, -1.15, 0)); c_ = .020 + .075 * abs(math.sin(t * 9 + i)); hands = (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06))) if j % 2 else cheer(i, t)
         elif nm == "clap":      # 赤チーム（A・E）が前で万歳、ほかの6人が拍手
             zab = False; sit_ = 0; z = FL
             if i in (0, 4): p = V3((-.30 if i == 0 else .30, -2.05, 0)); th = math.pi; hands = cheer(i, t); z += .09 * abs(math.sin(u * 5.5 + i)); fc = "joy"
@@ -342,5 +347,5 @@ json.dump(dict(fps=FPS, shots=[dict(key=s_[0], t=[TS[i], TS[i + 1]]) for i, s_ i
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue
-    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads(), open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
+    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads(), open(fp[:-4] + ".json", "w")); bodies_check(PEOPLE); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
 print("DONE", flush=True)
