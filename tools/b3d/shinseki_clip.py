@@ -17,7 +17,7 @@ G = Guard(); _ct = ctext
 _t = ast.parse(open(os.path.join(HERE, "hachinin_clip.py"), encoding="utf-8").read()); _n = {"ctext", "bubble", "title", "head"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "hachinin_clip.py", "exec"))      # 安全な範囲の中に置く字の板・ふきだし・見出し
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
 SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; t_ = SHOTS[-1][2]
-for k, p in {"ap_calc": .7, "ap_team": 1.0, "ap_pick": 1.1, "ap_rank": 1.2, "ap_keep": 1.2, "ap_end": 1.9}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
+for k, p in {"ap_calc": .4, "ap_team": .5, "ap_pick": .8, "ap_rank": .9, "ap_keep": .7, "ap_end": 1.2}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None
 for k, a, b in SHOTS:
     u = a + .12

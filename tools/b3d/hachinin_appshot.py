@@ -14,38 +14,42 @@ NAMES = ["ゆう", "さと", "けん", "みさ", "こう", "あや", "りく", "
 TABLES = [[0, 1, 2, 3], [4, 5, 6, 7], [4, 1, 6, 3], [0, 5, 2, 7], [4, 5, 6, 7]]      # 同じチーム（0と4・1と5・2と6・3と7）は同じ卓に入らない。赤=0,4 青=1,5 緑=2,6 オレンジ=3,7
 PTS = [[31200, 38900, 18800, 11100], [24600, 41300, 20300, 13800], [31800, 35200, 9800, 23200], [36700, 22400, 31500, 9400], [27300, 25100, 34400, 13200]]
 LAST = ("452", "158", "231")      # 最後の1試合（赤のゆうがトップ → 赤チームが1位に）
+PTS2 = []      # 仲間ページの最後の集まりは、この試合とまったく同じ結果（席は名前の順に並べ直す）
+for t, p_ in zip(TABLES + [[0, 1, 2, 3]], PTS + [[int(x) * 100 for x in LAST] + [100000 - sum(int(x) * 100 for x in LAST)]]): PTS2.append([p_[t.index(i)] // 100 for i in sorted(t)])
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 792}, device_scale_factor=2, locale="ja-JP")
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 792}, device_scale_factor=2, locale="ja-JP"); c.add_init_script("localStorage.setItem('__smoke_user', JSON.stringify({ uid: 'uidSHOT01', displayName: 'ゆう' }))")      # ログインしている人も「ゆう」
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     def circle():      # 仲間ページ: 集まりを1つずつ足すたびに撮る（記録がたまっていく絵）
         import random
-        R = random.Random(11); g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); made = []
-        for name, day in (("お正月の麻雀", "2026-01-02T19:00"), ("ゴールデンウィーク", "2026-05-03T19:00"), ("お盆の麻雀", "2026-08-14T19:00")):
-            g.evaluate("showView('setup')"); g.evaluate("applyMode(4)"); g.evaluate("a => { setupMembers = a.m; renderMembers(); document.getElementById('s-name').value = a.n; }", {"m": NAMES, "n": name}); g.evaluate("startGame()")
+        R = random.Random(23); g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); made = []
+        DAYS = [f"{y}-{m:02d}-{d:02d}T18:00" for y in (2024, 2025, 2026) for m, d in ((1, 2), (2, 11), (3, 20), (5, 3), (6, 15), (8, 14), (9, 22), (11, 3), (12, 30))][:-1] + ["2026-12-22T18:00"]      # 3年分・27回
+        for n_, day in enumerate(DAYS):
+            name = {1: "お正月の麻雀", 5: "ゴールデンウィーク", 8: "お盆の麻雀", 12: "お正月の麻雀"}.get(int(day[5:7]), "いつもの麻雀"); LASTG = n_ == len(DAYS) - 1; g.evaluate("showView('setup')"); g.evaluate("applyMode(4)"); g.evaluate("a => { setupMembers = a.m; renderMembers(); document.getElementById('s-name').value = a.n; }", {"m": NAMES, "n": name}); g.evaluate("startGame()")
             g.wait_for_function("() => document.querySelector('#view-share').classList.contains('active')", timeout=10000); g.evaluate("showView('game')")
             for k in range(6):
-                while True:
+                if LASTG: a = PTS2[k][:3]
+                while not LASTG:
                     a = [R.randrange(80, 480) for _ in range(3)]; z = 1000 - sum(a)
                     if 60 < z < 480 and len({*a, z}) == 4: break
-                g.evaluate("async a => { openSheet(-1); await new Promise(r => setTimeout(r, 40)); sheetSelected = a.s; renderSheetMembers(); renderSheetInputs(); a.p.forEach((v, i) => { document.getElementById('si-' + i).value = v; }); autoFill(); await new Promise(r => setTimeout(r, 40)); submitRound(); await new Promise(r => setTimeout(r, 120)); }", {"s": [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 1, 6, 7], [2, 3, 4, 5]][k], "p": [str(v) for v in a]})
+                g.evaluate("async a => { openSheet(-1); await new Promise(r => setTimeout(r, 15)); sheetSelected = a.s; renderSheetMembers(); renderSheetInputs(); a.p.forEach((v, i) => { document.getElementById('si-' + i).value = v; }); autoFill(); submitRound(); await new Promise(r => setTimeout(r, 40)); }", {"s": sorted((TABLES + [[0, 1, 2, 3]])[k]) if LASTG else [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 1, 6, 7], [2, 3, 4, 5]][k], "p": [str(v) for v in a]})
             made.append(g.evaluate("sessionId")); g.evaluate("leaveGame()"); g.evaluate(f"setTag('{made[-1]}', 'play', 0)")
             g.evaluate("""async ([gid, at]) => { const g = appState.games.find(x => x.id === gid);
               for (let i = 0; i < g.rounds.length; i++) { const t = new Date(at + ':00+09:00'); t.setMinutes(t.getMinutes() + i * 40); g.rounds[i].at = t.toISOString(); await firebase.database().ref('sessions/' + gid + '/rounds/' + i + '/at').set(g.rounds[i].at); }
               g.createdAt = g.rounds[0].at; await firebase.database().ref('sessions/' + gid + '/createdAt').set(g.createdAt); const lk = Date.now() - 1000; g.lockAt = lk; await firebase.database().ref('sessions/' + gid + '/lockAt').set(lk); saveStorage(); }""", [made[-1], day])
-        g.evaluate("u => localStorage.setItem('__smoke_next_uid', u)", "uidSHOT01"); g.evaluate("signInWithGoogle()"); g.wait_for_load_state("load"); g.wait_for_function("() => typeof currentUser !== 'undefined' && currentUser && !accountBusy", timeout=15000); g.wait_for_timeout(500)
+        g.reload(wait_until="load"); g.wait_for_function("() => typeof currentUser !== 'undefined' && currentUser && !accountBusy", timeout=15000); g.wait_for_timeout(500)
         g.add_style_tag(content="#toast, .toast, .fab, .fnav, .gnav { display: none !important; }")
         g.evaluate("openCreateCircle(); document.getElementById('cc-name').value = '地元の麻雀'; document.getElementById('cc-me').value = 'ゆう';"); g.evaluate("runCreateCircle()"); g.wait_for_function("() => document.querySelector('#view-circle').classList.contains('active') && circleData", timeout=10000)
-        for n, i in enumerate(made):
-            g.evaluate("t => { openCircleAddGames(); document.querySelectorAll('.cadd-pick').forEach(e => { e.checked = false; }); document.getElementById('cadd-text').value = t; }", "https://majasco.jp/#" + i); g.evaluate("runCircleAddGames()")
-            g.wait_for_function(f"() => circleData && circleData.games && Object.keys(circleData.games).length >= {n + 1}", timeout=20000); g.wait_for_timeout(700); g.evaluate("closeFormModal()"); g.evaluate("setMpPeriod('all'); circleTab = 'rank'; circleMetric = 'score'; renderCircle(); window.scrollTo(0, 0)"); g.wait_for_timeout(400); g.screenshot(path=os.path.join(OUT, f"circle{n}.png"), full_page=True); print(n, g.evaluate("() => { const e = document.querySelector('#circle-body .rank-card'); return e && e.getBoundingClientRect().top; }"))
+        for n, i in enumerate((made[:-1], made)):
+            g.evaluate("t => { openCircleAddGames(); document.querySelectorAll('.cadd-pick').forEach(e => { e.checked = false; }); document.getElementById('cadd-text').value = t; }", "\n".join("https://majasco.jp/#" + x for x in (i if n == 0 else i[-1:]))); g.evaluate("runCircleAddGames()")
+            g.wait_for_function(f"() => circleData && circleData.games && Object.keys(circleData.games).length >= {len(i)}", timeout=20000); g.wait_for_timeout(700); g.evaluate("closeFormModal()"); g.evaluate("setMpPeriod('all'); circleTab = 'rank'; circleMetric = 'score'; renderCircle(); window.scrollTo(0, 0)"); g.wait_for_timeout(400); g.set_viewport_size({"width": 390, "height": 1990}); g.wait_for_timeout(500); g.evaluate("() => document.querySelectorAll('.mc-scroll').forEach(e => { e.scrollLeft = 99999; })"); g.wait_for_timeout(200); g.screenshot(path=os.path.join(OUT, f"circle{n}.png")); print(g.evaluate("() => [...document.querySelectorAll('.mc-scroll')].map(e => e.scrollLeft)")); g.set_viewport_size({"width": 390, "height": 792})      # グラフは最新の所まで横に送っておく; print(n, g.evaluate("() => { const e = document.querySelector('#circle-body .rank-card'); return e && e.getBoundingClientRect().top; }"))
         g.close()
     if "--circle" in sys.argv: circle(); b.close(); sys.exit(0)
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png"))
     g.evaluate("showView('setup')"); g.evaluate("a => { setupMembers = a; renderMembers(); document.getElementById('s-name').value = 'お正月の麻雀'; }", NAMES); g.wait_for_timeout(150)
     g.evaluate("""() => { setMatchType(true);
       setupTeams = ['赤チーム', '青チーム', '緑チーム', 'オレンジチーム'].map((name, k) => ({ name, members: [k, k + 4] })); initSetupTeamEditor(); }"""); g.wait_for_timeout(200)
-    g.evaluate("startGame()"); g.wait_for_function("() => document.querySelector('#view-share').classList.contains('active')", timeout=10000); g.evaluate("showView('game')"); g.wait_for_timeout(300)
+    g.evaluate("startGame()"); g.wait_for_function("() => document.querySelector('#view-share').classList.contains('active')", timeout=10000); g.evaluate("setTag(sessionId, 'play', 0)"); g.evaluate("showView('game')"); g.wait_for_timeout(300)
     g.add_style_tag(content=".fab, .toast { visibility: hidden !important; }")
     def pick(t, shots=False):
         g.evaluate("openSheet(-1)"); g.wait_for_timeout(250)

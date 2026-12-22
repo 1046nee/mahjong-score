@@ -102,7 +102,7 @@ SHOTS = [
     ("clock",   0, G1, .5, ((.10, 2.35, 1.95), (0, RY1 - .1, 2.02), 66), ((.06, 2.60, 1.98), (0, RY1 - .1, 2.04), 72), 3.0, None),
 ]
 VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}      # 長さは声に合わせる（声＋間）
-PAUSE = {"night": .8, "choose": .8, "free": .3, "free2": .6, "pay": 1.1, "lasthan": .8, "moshi": .8, "record": .8, "time": 1.1, "talk": .8, "home": .2, "auto": .9, "dora": 1.0, "sheet": .5, "messy": .7, "clock": .7}
+PAUSE = {"night": .5, "choose": .4, "free": .15, "free2": .3, "pay": .8, "lasthan": .5, "moshi": .4, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": .7, "sheet": .3, "messy": .4, "clock": .4}
 SHOTS = [(s_[0], round(VO2.get(s_[0], 0) + PAUSE.get(s_[0], .42), 3)) + s_[2:] for s_ in SHOTS]; TS = [0.0]
 for s_ in SHOTS: TS.append(TS[-1] + s_[1])
 def pose2(t):

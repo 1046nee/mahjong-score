@@ -100,7 +100,7 @@ SHOTS = [
     ("prize",  ((.25, -7.0, 1.60), (0, -2.35, 1.16), 58), ((0, -6.8, 1.55), (0, -2.35, 1.16), 59), 4.0),
     ("pain",   ((0, -4.75, 1.95), tuple(PD + V3((0, 0, .22))), 46), ((0, -4.60, 1.78), tuple(PD + V3((0, 0, .24))), 47), 5.6),
 ]
-VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"new": 1.0, "line": 1.1, "t0": .55, "t1": .55, "t2": .55, "t3": .7, "tables": 1.0, "prize": .8, "pain": .9}; TS = [0.0]
+VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"new": .7, "line": .9, "t0": .3, "t1": .3, "t2": .3, "t3": .4, "tables": .6, "prize": .5, "pain": .4}; TS = [0.0]
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
 def pose2(t):
     n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0

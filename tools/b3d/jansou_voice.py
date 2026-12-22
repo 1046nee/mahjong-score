@@ -12,7 +12,7 @@ import io, json, os, sys, wave
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yakuman_voice as YV
 from yakuman_voice import chunks, disp, reading, synth
-YV.SPEAKER = 13; YV.SPEED = 1.22
+YV.SPEAKER = 13; YV.SPEED = 1.42
 YV.FIX.update({"雀荘": "ジャンソウ", "136枚": "ヒャクサンジューロクマイ", "17枚": "ジューナナマイ", "2段": "ニダン", "4か所": "ヨンカショ", "4つ": "ヨッツ", "1組": "ヒトクミ", "2組": "フタクミ",
                "1人": "ヒトリ", "4人": "ヨニン", "3人": "サンニン", "全自動卓": "ゼンジドータク", "1枚ずつ": "イチマイズツ", "数ミリ": "スーミリ", "逆さまの牌": "サカサマノパイ", "牌": "パイ", "1つ": "ヒトツ",
                "次の局": "ツギノキョク", "山": "ヤマ", "店員": "テンイン", "混ざっている": "マザッテイル", "対局中": "タイキョクチュー", "卓": "タク"})
