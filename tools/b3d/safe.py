@@ -17,7 +17,7 @@ def heads_check(files, name=""):
     for f in files:
         for k, p in json.load(open(f)).items():
             x, y = p[0] * 1080, p[1] * 1920
-            if -.2 < p[0] < 1.2 and not (SAFE[0] + 20 <= x <= SAFE[2] - 20 and SAFE[1] + 40 <= y <= SAFE[3]): bad[k] = (round(x), round(y))
+            if -.2 < p[0] < 1.2 and -.2 < p[1] < 1.2 and not (SAFE[0] + 20 <= x <= SAFE[2] - 20 and SAFE[1] + 40 <= y <= SAFE[3]): bad[k] = (round(x), round(y))
     if bad: print("顔が余白にかかる:", name, bad)
     return bad
 class Guard:
