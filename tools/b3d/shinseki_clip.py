@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
-from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, heads_check
+from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check
 from sheet_hook import Hook
 DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 30
 GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255); TC = [(208, 52, 44), (47, 98, 192), (46, 154, 88), (226, 124, 14)]
@@ -102,4 +102,4 @@ if __name__ == "__main__":
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); print("ok", round(END, 1), "秒")

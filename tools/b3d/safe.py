@@ -20,6 +20,12 @@ def heads_check(files, name=""):
             if -.2 < p[0] < 1.2 and -.2 < p[1] < 1.2 and not (SAFE[0] + 20 <= x <= SAFE[2] - 20 and SAFE[1] + 40 <= y <= SAFE[3]): bad[k] = (round(x), round(y))
     if bad: print("顔が余白にかかる:", name, bad)
     return bad
+def dark_check(fr):
+    """3Dのコマ {番号: ファイル} に、真っ黒な絵がないか（カメラが壁や人の頭の中に入ると黒くなる）。返すのは、その番号"""
+    import numpy as np
+    from PIL import Image
+    bad = [k for k, f in sorted(fr.items()) if np.asarray(Image.open(f).convert("L").resize((36, 64))).mean() < 14]
+    print("真っ黒なコマ:", bad if bad else "なし"); return bad
 class Guard:
     def __init__(s): s.bad = {}
     def __call__(s, name, x0, y0, x1, y1):
