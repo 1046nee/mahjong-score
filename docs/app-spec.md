@@ -878,7 +878,7 @@
   中身: タップで幅フィット⇄等倍のズーム切替、「PDF・印刷」（`printPreviewImage`＝`@media print`で画像だけを紙面に出す。
   スマホの印刷画面から「PDFとして保存」できる）、「保存・共有」（`shareCanvasImage`）。
   画像はblob URLで渡し、閉じるときにrevoke（`img.src=''`はページURLを読みに行くので`removeAttribute`で外す）
-- **まとめ画像の選び方**（2026-12-22〜・`composePresets`）: 「縦長の1枚」（印「おすすめ」）・「横長の1枚」・「自分で選ぶ」。縦と横は `assets/share-img.js`（押したときだけ読み込む・`loadShareImg`→`runComposeShare`）が描く。形と決まりは **docs/share-image.md**。縦は「試合結果を入れる」を切れる。名前は そのまま・頭文字（`nameInitials`。かなはローマ字・漢字は1文字目のまま・重なったら 1・2…）・伏せる（裏向きの牌と順位）。選んだものは端末に覚える（`composePreset`・`composeNames`・`composeResults`。前の 'set'・'all' は縦として開く）。確かめ: `python tools/share_img_test.py`
+- **まとめ画像の選び方**（2026-12-22〜・`composePresets`）: 「縦長の1枚」（印「おすすめ」）・「横長の1枚」・「自分で選ぶ」。縦と横は `assets/share-img.js`（押したときだけ読み込む・`loadShareImg`→`runComposeShare`）が描く。形と決まりは **docs/share-image.md**。縦は「試合結果を入れる」を切れる。名前はいつもそのまま。選んだものは端末に覚える（`composePreset`・`composeResults`。前の 'set'・'all' は縦として開く）。確かめ: `python tools/share_img_test.py`
 - **「自分で選ぶ」のまとめ画像**（`openComposeModal`→`runCompose`→`buildComposedCanvas`）: 選んだ項目を
   **縦長1枚（幅1620px＝内部幅540px×3倍）**に連結する。ゲーム画面と結果詳細の末尾に「結果をまとめて画像にする」ボタン（画像のアイコン付き・2026-10-09に「結果をまとめてプレビュー」から改名。カードごとの「画像」と呼び方をそろえた）。
   各セクションは内側幅に収まるよう縮小して白い角丸カードに載せ、上に見出しを付ける。

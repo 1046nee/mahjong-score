@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """結果をまとめた画像（assets/share-img.js）と、選ぶ画面を確かめる（2026-12-22〜）。スタブのFirebase・本番には触らない。
-確かめること: 選ぶ画面から縦・横・自分で選ぶ の3つが作れる／名前を伏せる・頭文字にすると、元の名前が画像に出ない／
+確かめること: 選ぶ画面から縦・横・自分で選ぶ の3つが作れる／
 人数・試合数・チーム戦・三麻・チップなどの有無を変えても、文字が画像の外に出ない・縦は 3:4 に収まる（20人4チーム80試合まで）・1枚で終わる。
 実行: python tools/share_img_test.py   （IMG_OUT=フォルダ を付けると画像を書き出す）
 """
@@ -44,14 +44,10 @@ CHECK = r"""async (want) => {
   for (const [n, N, x] of [[4, 1], [4, 8], [4, 8, { extra: 1 }], [4, 120], [8, 20], [8, 20, { teams: 2 }], [8, 20, { teams: 2, extra: 1 }], [9, 30, { teams: 4 }], [3, 6, { sanma: 1 }], [6, 40, { sanma: 1, teams: 2 }], [16, 40, { teams: 4 }], [20, 80, { teams: 4 }], [20, 80, { teams: 4, extra: 1 }], [20, 200], [30, 60]]) {
     const g = mk(n, N, x), k = `${n}人${N}試合${x && x.teams ? x.teams + 'チーム' : ''}${x && x.sanma ? '三麻' : ''}${x && x.extra ? 'チップ' : ''}`;
     run('縦 ' + k, () => S.tall(g), n * N <= 1600 ? 1.35 : 1.5); run('縦・結果なし ' + k, () => S.tall(g, { results: false })); run('横 ' + k, () => S.table(g, { dir: 'yoko' })); }
-  // 名前を伏せる・頭文字
-  const g = mk(12, 12, { teams: 3 }), leak = (k, t) => NM.slice(0, 12).forEach(v => { if (t && t.split(/[\n・ ]/).includes(v)) bad.push(`${k}: 名前が出ている「${v}」`); });
-  for (const names of ['hideall', 'initial']) for (const [d, f] of [['縦', o => S.tall(g, o)], ['横', o => S.table(g, { ...o, dir: 'yoko' })]]) leak(`${names} ${d}`, run(`${names} ${d}`, () => f({ names, initials: nameInitials(g.settings.playerNames) })));
-  const ini = nameInitials(['ゆうき', 'ユカ', 'さとし', 'naoki', '真由', 'ちか', 'あや']).join(); if (ini !== 'Y1,Y2,S,N,真,T,A') bad.push('頭文字: ' + ini);
   P.fillText = org;
   // 選ぶ画面から作る
   for (const key of ['tate', 'yoko', 'custom']) { openComposeModal(mk(4, 8)); await wait(50); const i = document.querySelector(`input[name="compose-preset"][value="${key}"]`); if (!i) { bad.push('選択肢がない ' + key); continue; } i.click(); await wait(30);
-    const vis = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }; if (vis('#compose-names') !== (key !== 'custom') || vis('#compose-res-row') !== (key === 'tate')) bad.push('選ぶ画面の出し分け ' + key);
+    const vis = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }; if (document.getElementById('compose-names') || vis('#compose-res-row') !== (key === 'tate')) bad.push('選ぶ画面の出し分け ' + key);
     if (key === 'tate' && document.querySelector('#compose-modal .sheet-box').scrollWidth > document.querySelector('#compose-modal .sheet-box').clientWidth + 1) bad.push('選ぶ画面が横にはみ出す');
     await runCompose(); await wait(400); const im = document.getElementById('img-preview-img'); if (!document.getElementById('img-preview').classList.contains('open') || !im.naturalWidth) bad.push('画像の確認が開かない ' + key); closeImagePreview(); }
   return { bad, imgs };
@@ -83,7 +79,7 @@ def main():
         print("NG", x)
     if r["bad"] or errs:
         sys.exit(1)
-    print("ALL PASS: 縦・横の画像が1枚で作れて、文字がはみ出さず、伏せた名前が出ない")
+    print("ALL PASS: 縦・横の画像が1枚で作れて、文字がはみ出さない")
 
 
 if __name__ == "__main__":

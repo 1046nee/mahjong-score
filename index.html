@@ -1462,7 +1462,6 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .cp-picks { padding: 6px 4px 0 36px; }
 .cp-picks[hidden], .cp-opts[hidden], .cp-opts .opt-check[hidden] { display: none; }
 .cp-opts { padding: 12px 4px 0; } .cp-opts .opt-check { padding-bottom: 10px; }
-.cp-names { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: #333; } .cp-names .seg.xs { margin: 0; flex: 1; } .cp-names .seg.xs button { flex: 1; }
 .auto-btn { background: #fdeee7; color: #E75620; border: 1.5px solid #E75620; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; margin-bottom: 10px; }
 .auto-btn:disabled { background: #f0f0f0; color: #bbb; border-color: #ddd; cursor: not-allowed; }
 /* 副次アクション（CSV書き出し）。「結果をまとめて画像にする」と並ぶ副ボタン。控えめな配色にする
@@ -13122,18 +13121,12 @@ function loadShareImg() {
   if (window.MJShare) return Promise.resolve(window.MJShare);
   return shareImgP || (shareImgP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/share-img.js'; sc.onload = () => ok(window.MJShare); sc.onerror = () => { shareImgP = null; sc.remove(); ng(new Error('share-img')); }; document.head.appendChild(sc); }));
 }
-// 名前を頭文字にする。かなはローマ字・英字は大文字に。漢字は読めないので1文字目のまま。同じ頭文字の人には 1・2… を付ける
-function nameInitials(names) {
-  const T = ['あいうえおぁぃぅぇぉゔ', 'AIUEOAIUEOV', 'かきくけこ', 'K', 'がぎぐげご', 'G', 'さしすせそ', 'S', 'ざじずぜぞ', 'Z', 'たちつてとっ', 'T', 'だぢづでど', 'D', 'なにぬねの', 'N', 'はひふへほ', 'H', 'ばびぶべぼ', 'B', 'ぱぴぷぺぽ', 'P', 'まみむめも', 'M', 'やゆよゃゅょ', 'Y', 'らりるれろ', 'R', 'わゐゑをん', 'W'];
-  const one = nm => { const c = (imgGraphemes(String(nm || '').normalize('NFKC').trim())[0] || '?'), h = c.replace(/[ァ-ヴ]/, x => String.fromCharCode(x.charCodeAt(0) - 0x60)); for (let i = 0; i < T.length; i += 2) { const k = T[i].indexOf(h); if (h && k >= 0) return T[i + 1][T[i + 1].length > 1 ? k : 0]; } return c.toUpperCase(); };
-  const L = names.map(one), n = {}, seen = {}; L.forEach(c => { n[c] = (n[c] || 0) + 1; }); return L.map(c => n[c] > 1 ? c + (seen[c] = (seen[c] || 0) + 1) : c);
-}
 function openComposeModal(g) {
   if (!g || !(g.rounds || []).length) return;
   composeTarget = g;
   const secs = imgAvailableSections(g);
   const lab = k => k === 'chart' ? imgSectionLabel('chart', g.settings) : (secs.find(x => x.kind === k) || {}).label || k;
-  let last = 'tate', nm = 'full', res = true; try { last = localStorage.getItem('composePreset') || 'tate'; nm = localStorage.getItem('composeNames') || 'full'; res = localStorage.getItem('composeResults') !== '0'; } catch (e) {}
+  let last = 'tate', res = true; try { last = localStorage.getItem('composePreset') || 'tate'; res = localStorage.getItem('composeResults') !== '0'; } catch (e) {}
   let lastPicks = null; try { lastPicks = JSON.parse(localStorage.getItem('composePicks') || 'null'); } catch (e) {}
   const presets = composePresets(g);
   if (!presets.some(p => p.key === last)) last = 'tate'; // 前の選択肢（set・all）を覚えていたら縦に
@@ -13148,10 +13141,8 @@ function openComposeModal(g) {
       <input type="checkbox" class="compose-pick" value="${x.kind}"${!lastPicks || lastPicks.includes(x.kind) ? ' checked' : ''}>
       <span>${lab(x.kind)}</span>
     </label>`).join('');
-  const names = [['full', 'そのまま'], ['initial', '頭文字'], ['hideall', '伏せる']];
   document.getElementById('compose-list').innerHTML = `<div class="cp-list">${rows}</div><div class="cp-picks" id="compose-picks" hidden>${picks}</div>
-    <div class="cp-opts" id="compose-opts"><label class="opt-check" id="compose-res-row"><input type="checkbox" id="compose-res"${res ? ' checked' : ''}><span>試合結果を入れる</span></label>
-      <div class="cp-names"><span>名前</span><div class="seg xs" id="compose-names">${names.map(([k, t]) => `<button type="button" data-k="${k}" class="${k === nm ? 'on' : ''}" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${t}</button>`).join('')}</div></div></div>`;
+    <div class="cp-opts" id="compose-opts"><label class="opt-check" id="compose-res-row"><input type="checkbox" id="compose-res"${res ? ' checked' : ''}><span>試合結果を入れる</span></label></div>`;
   document.getElementById('compose-modal').classList.add('open');
   composePresetChanged();
 }
@@ -13192,16 +13183,15 @@ async function runCompose() {
 }
 // 縦・横の画像（assets/share-img.js）
 async function runComposeShare(g, p) {
-  const nb = document.querySelector('#compose-names .on'), names = nb ? nb.dataset.k : 'full', results = document.getElementById('compose-res').checked;
-  try { localStorage.setItem('composePreset', p.key); localStorage.setItem('composeNames', names); localStorage.setItem('composeResults', results ? '1' : '0'); } catch (e) {}
+  const results = document.getElementById('compose-res').checked;
+  try { localStorage.setItem('composePreset', p.key); localStorage.setItem('composeResults', results ? '1' : '0'); } catch (e) {}
   const btn = document.getElementById('compose-run');
   btn.disabled = true; btn.textContent = '作成中…';
   try {
     const S = await loadShareImg();
     await new Promise(r => setTimeout(r, 30));
-    const o = { names }; if (names === 'initial') o.initials = nameInitials(g.settings.playerNames);
-    const canvas = (p.key === 'yoko' ? S.table(g, { ...o, dir: 'yoko' }) : S.tall(g, { ...o, results }))[0];
-    track('image_preview', { kind: 'compose', preset: p.key, names, results: results ? 1 : 0, rounds: g.rounds.length });
+    const canvas = (p.key === 'yoko' ? S.table(g, { dir: 'yoko' }) : S.tall(g, { results }))[0];
+    track('image_preview', { kind: 'compose', preset: p.key, results: results ? 1 : 0, rounds: g.rounds.length });
     closeComposeModal();
     await openImagePreview(canvas, g, '結果まとめ');
   } catch (e) { showToast('画像を作れませんでした。通信を確かめて、もう一度お試しください'); }

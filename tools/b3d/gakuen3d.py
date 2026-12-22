@@ -158,8 +158,8 @@ def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=
     legs = []
     if act != "baby":
         y0 = -.80; HIP = HIP_Z; b_ = max(.9, min(1.1, body.get('build', 1.0)))
-        if SHORT: box(f"hip{idx}", (.205 * b_, .145 * b_, .095), Vector((0, y0, HIP + .028)), PANTS, bevel=.044, parent=root)      # 服の中にほとんどかくれる、丸い腰（服より横に出さない）
-        else: cube(f"hip{idx}", (.36, .24, .14), Vector((0, y0, HIP + .02)), PANTS, parent=root)
+        if not SHORT: cube(f"hip{idx}", (.36, .24, .14), Vector((0, y0, HIP + .02)), PANTS, parent=root)
+        # SHORT は腰の部品を作らない（2026-12-22 ユーザーの指定「腰は見えないように。上半身から細い足が生えている形に統一」）。足の付け根を服の中まで伸ばして、すき間を見せない
         for sx in (-1, 1):
             hp = Vector((sx * (.050 * b_ if SHORT else .095), y0, HIP))
             if stand: kn = hp + Vector((0, 0, -TH_LEN)); an = kn + Vector((0, 0, -SN_LEN))
@@ -169,6 +169,7 @@ def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=
             th_ = limb(f"thigh{idx}{sx}", hp, kn, .040 if SHORT else .072, PANTS, root); sh_ = limb(f"shin{idx}{sx}", kn, an, .040 if SHORT else .06, PANTS, root)
             so_ = box(f"shoe{idx}{sx}", (.088, .150, .064), an + Vector((0, .028, .004)), SHOE, bevel=.030, parent=root) if SHORT else cube(f"shoe{idx}{sx}", (.11, .2, .07), an + Vector((0, .04, 0)), SHOE, parent=root)
             if SHORT: sphere(f"knee{idx}{sx}", .0395, Vector((0, 0, -.5)), PANTS, parent=th_)      # ひざのつなぎ目を丸く
+            if SHORT: limb(f"legtop{idx}{sx}", hp, hp + Vector((0, 0, .085)), .040, PANTS, root); sphere(f"legjoint{idx}{sx}", .0398, hp, PANTS, parent=root)
             legs.append((th_, sh_, so_, sx, hp))
     # 名札の位置（体の中の座標）: 座る人は前の机のふち・立つ人は腰の前。gakuen_clip.py はここに札の上の辺を合わせる（人から動かない）
     anc = Vector((0, -.62, .78)) if stand else Vector((0, -.12, .66)) if floor else Vector((0, -.2, TOP - .02))

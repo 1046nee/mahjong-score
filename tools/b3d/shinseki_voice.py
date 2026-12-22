@@ -1,0 +1,22 @@
+# -*- coding: utf-8 -*-
+"""「親戚16人でチーム戦」（shinseki3d.py）の台本と声（VOICEVOX:青山龍星）。1場面1文。芯: **チームを分ければ、年の差があっても全員が主役**（docs/video-sokode.md の4）
+  python tools/b3d/shinseki_voice.py <出力フォルダ>   … VOICEVOX のエンジンを 127.0.0.1:50021 で動かしておく
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jansou_voice as JV
+LINES = [("new", "お正月。親戚が、16人。"), ("line", "4チームに分かれて、麻雀大会。"), ("t0", "お父さんチーム。"), ("t1", "お母さんチーム。"), ("t2", "大学生チーム。"), ("t3", "中学生チームには、おじいちゃんと、おばあちゃん。"),
+         ("tables", "各チームから1人ずつ、4つの卓へ。"), ("prize", "優勝チームには、おじいちゃんから、新しいゲーム。"), ("pain", "でも、16人の集計は、誰がやる？"),
+         ("ap_calc", "そこで、まじゃすこ。"), ("ap_team", "名前を入れて、チームに分ける。"), ("ap_pick", "あとは、打った人を選んで、点数を入れるだけ。"), ("ap_rank", "チームの順位も、個人の成績も、自動。"), ("ap_keep", "ログインしておけば、来年も見返せる。"), ("ap_end", "麻雀のスコア記録は、まじゃすこ。")]
+JV.YV.FIX.update({"16人": "ジューロクニン", "4チーム": "ヨンチーム", "親戚": "シンセキ", "分かれて": "ワカレテ", "大学生": "ダイガクセー", "中学生": "チューガクセー", "各チーム": "カクチーム", "1人ずつ": "ヒトリズツ", "4つ": "ヨッツ", "卓へ": "タクエ", "優勝": "ユーショー", "集計": "シューケー", "誰が": "ダレガ", "分ける": "ワケル", "打った人": "ウッタヒト", "来年": "ライネン", "見返せる": "ミカエセル", "個人": "コジン", "名前": "ナマエ"})
+if __name__ == "__main__":
+    import io, json, wave
+    out = sys.argv[1]; vd = os.path.join(out, "voice"); os.makedirs(vd, exist_ok=True); res = []
+    for n, (key, line) in enumerate(LINES):
+        lst = []
+        for j, c in enumerate(JV.chunks(line)):
+            w = JV.synth(JV.reading(c)); open(os.path.join(vd, f"s{n:02d}_{j}.wav"), "wb").write(w)
+            with wave.open(io.BytesIO(w)) as wf: d = wf.getnframes() / wf.getframerate()
+            lst.append([JV.disp(c), round(d, 3)]); print(key, JV.disp(c), JV.reading(c), round(d, 2))
+        res.append([key, lst])
+    json.dump(res, open(os.path.join(out, "voice.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("合計", round(sum(d for _, L in res for _, d in L), 1))
