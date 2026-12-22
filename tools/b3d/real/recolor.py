@@ -7,6 +7,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); D = "assets/tiles3d"; REV = sys.argv[sys.argv.index("--rev") + 1]
 RED, BLUE, GREEN = np.array([202, 30, 36.]), np.array([15, 21, 44.]), np.array([5, 80, 44.])
+PAPER0, PAPER1 = np.array([235, 232, 222.]), np.array([241, 240, 233.])      # 牌の地の色（前 → 今）。黄ばみをへらして少し白く（2026-12-22 ユーザーの指定）
+def lin(c): c = c / 255; return float(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4)
 def lum(a): return a @ np.array([.299, .587, .114])
 def paint(im, code, photo):
     """photo＝3Dに描いた絵（影・つや・背の黄色が入る）。インクの所だけに色を置く"""
@@ -15,6 +17,9 @@ def paint(im, code, photo):
     red = np.clip((hot - .10) / .16, 0, 1) * ~yel; dark = code[0] == "p" or code == "z6" or code[0] == "s"
     core = ((L < 105) | (red > .5)) & ~yel & (A[..., 3] > 200); near = np.asarray(Image.fromarray((core * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5 if photo else 7)).filter(ImageFilter.GaussianBlur(.7))).astype(float) / 255
     if photo: h, w = L.shape; near[int(h * .80):] = 0; near[:, int(w * .85):] = 0      # 表の面だけ（横と背の黄色のふちに色をつけない）
+    if photo:      # 3Dに描いた絵: 白い本体の黄ばみだけをへらす（背の黄色・インクはそのまま）
+        k_ = (~yel & (sat < .30) & (L > 95))[..., None]; m_ = (a[..., 0] + a[..., 1])[..., None] / 2; w_ = a.copy(); w_[..., 2:] += (m_ - w_[..., 2:]) * .42; a = np.where(k_, np.clip(w_ * 1.008, 0, 255), a)
+    else: a = np.clip(a * (PAPER1 / PAPER0), 0, 255); W = PAPER1
     out = a.copy(); base = {"r": 52.0, "d": 14.0}
     t = np.clip((lum(W) - L) / (lum(W) - base["r"]), 0, 1)[..., None]; k = (red * near)[..., None]; out = out * (1 - k) + (W * (1 - t) + RED * t) * k
     if dark:
@@ -29,6 +34,8 @@ def glb(code):
         o = v.get("byteOffset", 0); d = bin_[o:o + v["byteLength"]]
         if i == face: buf = io.BytesIO(); paint(Image.open(io.BytesIO(d)), code, False).convert("RGB").save(buf, "WEBP", quality=88, method=6); d = buf.getvalue()
         new += b"\0" * (-len(new) % 4); v["byteOffset"] = len(new); v["byteLength"] = len(d); new += d
+    for m in j["materials"]:
+        if m["name"].startswith("ivory"): m["pbrMetallicRoughness"]["baseColorFactor"] = [lin(c) for c in PAPER1] + [1]
     new += b"\0" * (-len(new) % 4); j["buffers"][0]["byteLength"] = len(new); js = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode(); js += b" " * (-len(js) % 4)
     open(os.path.join(ROOT, p), "wb").write(struct.pack("<4sII", b"glTF", 2, 28 + len(js) + len(new)) + struct.pack("<I4s", len(js), b"JSON") + js + struct.pack("<I4s", len(new), b"BIN\0") + new)
 if __name__ == "__main__":
