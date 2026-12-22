@@ -328,10 +328,20 @@ def under_tiles(tag, C, bk, seed):
     e = bpy.data.objects.new("ut" + tag, None); add(e); e.location = C; SPIN_T.append(e); f = 420 + seed * 37; d = DECK[:]; random.Random(seed).shuffle(d)
     for i in range(136): o = bpy.data.objects.new(f"ut{tag}{i}", deck_mesh(d[i], bk)); add(o); o.parent = e; o.rotation_mode = "QUATERNION"; q = Quaternion(SQ[f, i]); o.rotation_quaternion = q; o.location = V3(SP[f, i]) - q @ V3((0, 0, TT / 2))
     dr = drum_build(tag, V3((0, 0, 0)), detail=False); dr.parent = e; ULS.append(light("ul" + tag, C + V3((.1, -.1, .67)), 2.2, "#FFC890", .05))
+def carpet(name, c1, c2, w_=.5):
+    """タイルカーペット: 50cm角の2色の市松に近い並び・継ぎ目・毛足の細かい凹凸。つやは無し"""
+    if name in bpy.data.materials: return bpy.data.materials[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m); L = nt.links; g = nt.nodes.new("ShaderNodeNewGeometry"); b = nt.nodes.new("ShaderNodeTexBrick"); b.offset = 0; b.squash = 1
+    for k, v in (("Scale", 1.0), ("Brick Width", w_), ("Row Height", w_), ("Mortar Size", .003), ("Mortar Smooth", .6)): b.inputs[k].default_value = v
+    for k, c in (("Color1", c1), ("Color2", c2), ("Mortar", "#2C343C")): b.inputs[k].default_value = hexc(c)
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 260; n.inputs["Detail"].default_value = 3; mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "OVERLAY"; mx.inputs["Factor"].default_value = .45
+    L.new(g.outputs["Position"], b.inputs["Vector"]); L.new(g.outputs["Position"], n.inputs["Vector"]); L.new(b.outputs["Color"], mx.inputs[6]); L.new(n.outputs["Fac"], mx.inputs[7]); L.new(mx.outputs[2], bs.inputs["Base Color"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .5; bp.inputs["Distance"].default_value = .004; L.new(n.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], bs.inputs["Normal"])
+    bs.inputs["Roughness"].default_value = 1.0; bs.inputs["Specular IOR Level"].default_value = .08; bs.inputs["Sheen Weight"].default_value = .25; return m
 def room():
-    fl = pbr("rm_floor", "wood_floor", .55, .55) if ph_ok() else pmat("rm_floor", "#8A5A36", .4, .2, 6, .1)
+    fl = carpet("rm_floor", "#66727D", "#5C6873")      # 床はつやのないタイルカーペット（2026-12-22 ユーザーの指定。前は木の床）
     bbox("floor", (2 * RX, RY1 - RY0, .1), V3((0, (RY0 + RY1) / 2, -.05)), fl, r=.001)
-    for k, x in enumerate((-.62, .62)): bbox(f"aisle{k}", (.03, RY1 - RY0 - .4, .004), V3((x, (RY0 + RY1) / 2, .002)), pmat("aisle", "#D8B878", .4, .05), r=.01)
+    for k, x in enumerate((-.62, .62)): bbox(f"aisle{k}", (.03, RY1 - RY0 - .4, .004), V3((x, (RY0 + RY1) / 2, .002)), carpet("aisle", "#B9A27C", "#B9A27C"), r=.01)
     wl = pmat("rm_wall", "#CFCCC0", .85, .07, 2, .03); wd = pmat("rm_wd", "#5C3D27", .5, .3, 10, .25, dark="#3E2818")
     for nm, s_, p in (("wb", (2 * RX, .12, RH), (0, RY1, RH / 2)), ("wl", (.12, RY1 - RY0, RH), (-RX, (RY0 + RY1) / 2, RH / 2)), ("wr", (.12, RY1 - RY0, RH), (RX, (RY0 + RY1) / 2, RH / 2))): bbox("wall" + nm, s_, V3(p), wl, r=.001)
     for nm, s_, p in (("b", (2 * RX, .04, .95), (0, RY1 - .08, .475)), ("l", (.04, RY1 - RY0, .95), (-RX + .08, (RY0 + RY1) / 2, .475)), ("r", (.04, RY1 - RY0, .95), (RX - .08, (RY0 + RY1) / 2, .475))): bbox("wain" + nm, s_, V3(p), wd, r=.001)
@@ -350,18 +360,25 @@ def room():
         for sx in (-1, 1):
             bbox(f"shl{z}{sx}", (1.7, .26, .03), V3((sx * 2.4, RY1 - .2, z)), wd, r=.05); x = sx * 2.4 - .8
             while x < sx * 2.4 + .78: w_ = rj.uniform(.05, .2); h_ = rj.uniform(.14, .27); bbox(f"sb{x:.3f}{z}", (w_ * .92, .18, h_), V3((x + w_ / 2, RY1 - .2, z + .015 + h_ / 2)), pmat(f"bk{int(x * 100) % 6}", ["#1F6B52", "#8E2B3D", "#D9A441", "#2E5E8C", "#E8E1D0", "#3A3A3A"][int(x * 100) % 6], .5, .1), r=.03); x += w_ + .012
-    # 受付のカウンター（入って左）と、飲み物の冷蔵庫・観葉植物・待つ席（右）
-    ctr = V3((-3.35, -5.05, 0)); bbox("ctr", (1.7, .5, 1.0), ctr + V3((0, .25, .5)), wd, r=.03); bbox("ctrt", (1.8, .6, .05), ctr + V3((0, .25, 1.02)), pmat("ctop", "#E8D9BC", .3, .08, 8), r=.1)
+    # 受付のカウンター（入って左。お客さんの通る真ん中の通路に向く）と、飲み物の冷蔵庫・観葉植物・待つ席（右）
+    c0_ = set(bpy.data.objects); ctr = V3((0, 0, 0)); bbox("ctr", (1.7, .5, 1.0), ctr + V3((0, .25, .5)), wd, r=.03); bbox("ctrt", (1.8, .6, .05), ctr + V3((0, .25, 1.02)), pmat("ctop", "#E8D9BC", .3, .08, 8), r=.1)
     for k in range(5): bbox(f"ctrp{k}", (.28, .02, .7), ctr + V3((-.66 + k * .33, .515, .5)), pmat("ctrp", "#7A5536", .5, .2, 10, .2), r=.05)
     bbox("reg", (.32, .28, .2), ctr + V3((-.45, .25, 1.14)), M_WHITE, r=.1); bbox("regs", (.24, .02, .13), ctr + V3((-.45, .12, 1.30)), glow("regscr", "#9FE0FF", 1.5), (math.radians(-15), 0, 0), r=.05)
     for k in range(6): o = bpy.data.objects.new(f"ctile{k}", deck_mesh(("m1", "p9", "s1", "z5", "z6", "z7")[k], BK_A)); add(o); o.scale = (2.2, 2.2, 2.2); o.rotation_euler = (math.radians(90), 0, math.radians(180)); o.location = ctr + V3((.62 - k * .064, .48, 1.045 + TL * 1.1))
+    UK = bpy.data.objects.new("uketsuke", None); add(UK)
+    for o in [o for o in bpy.data.objects if o not in c0_ and o != UK and o.parent is None]: o.parent = UK
+    UK.location = (-2.78, -4.98, 0); UK.rotation_euler = (0, 0, -math.pi / 2)
+    bbox("ukb", (.03, .74, .26), V3((-2.5, -4.98, 2.40)), wd, r=.06); text3d("uke", "受 付", V3((-2.482, -4.98, 2.40)), .42, pmat("uket", "#F2E6C8", .5), (math.radians(90), 0, math.radians(90)), .004); [bbox(f"ukw{k}", (.008, .008, .40), V3((-2.5, -4.98 + k * .3, 2.72)), M_WIRE) for k in (-1, 1)]
+    bbox("mb", (.03, 1.24, .74), V3((-RX + .09, -5.17, 1.90)), pmat("mbd", "#1F2A2E", .7, .05), r=.05); bbox("mbf", (.02, 1.32, .82), V3((-RX + .08, -5.17, 1.90)), wd, r=.05)      # 料金の板（あとの場面の例と同じ数字）
+    for k, (tx_, z_, s_) in enumerate((("料金", 2.14, .42), ("フリー 1試合500円", 1.89, .27), ("セット 1時間1,600円", 1.67, .27))): text3d(f"mbt{k}", tx_, V3((-RX + .112, -5.17, z_)), s_, pmat("mbt", "#F4EBD2", .7), (math.radians(90), 0, math.radians(90)), .002)
+    bbox("emat", (1.5, .85, .012), V3((0, RY0 + .62, .006)), carpet("emat", "#2F5A4A", "#2F5A4A"), r=.02)
     fr_ = V3((RX - .5, -5.2, 0)); bbox("frg", (.7, .7, 1.9), fr_ + V3((0, 0, .95)), M_WHITE, r=.03); bbox("frgd", (.02, .58, 1.5), fr_ + V3((-.36, 0, 1.0)), glow("frgl", "#DDF3FF", 1.6), r=.02)
     for z in range(4):
         for y in range(5): cyl_p(f"can{z}{y}", .04, .2, fr_ + V3((-.40, -.22 + y * .11, .42 + z * .36)), pmat(f"can{(z + y) % 5}", ["#E75620", "#1F8A5B", "#2E64B0", "#F2C500", "#B0302A"][(z + y) % 5], .25, .05))
     for k in range(2): bbox(f"sofa{k}", (.62, .62, .42), V3((RX - .55, -4.35 + k * .64, .21)), pmat("sofa", "#8E2B3D", .7, .1), r=.12)
     bbox("sofab", (.16, 1.3, .8), V3((RX - .2, -4.03, .42)), pmat("sofa", "#8E2B3D", .7, .1), r=.1)
     if ph_ok():
-        for k, p in enumerate(((RX - .5, RY1 - .6, 0), (-RX + .5, RY1 - .6, 0), (-1.0, RY0 + .45, 0))):
+        for k, p in enumerate(((RX - .5, RY1 - .6, 0), (-RX + .5, RY1 - .6, 0), (1.45, RY0 + .45, 0))):
             try: ph_model(f"plant{k}", "potted_plant_02", V3(p), k * 1.3, 1.5)
             except Exception as e: print("植木なし", e)
     for k, x in enumerate((-3.4, -1.1, 1.1, 3.4)): LAMPS.append((light(f"rl{k}", V3((x, -4.9 if k % 2 else 3.2, 2.6)), 34, "#FFE6C8", .4).data, 34))
@@ -411,7 +428,12 @@ FOLK = [P_(["#3F6FB5", "#3F6FB5"], ("short_messy", "#2A211D")), P_(["#E8E1D0", "
         P_(["#9A5AA8", "#9A5AA8"], ("bob", "#1E1A18"), "pachi", True), P_(["#5E6B78", "#6E7B88"], ("short_messy", "#8A8A88"), "hoso"),
         P_(["#E86A5A", "#E86A5A"], ("wavy", "#2A211D"), "nikkori", True), P_(["#3AA6A0", "#3AA6A0"], ("mush", "#4A3426"), "pachi"), P_(["#F4F4F2", "#C9D8E8"], ("short_messy", "#1E1A18"), "tsuri"), P_(["#E8C64A", "#E8C64A"], ("bob", "#8A5A36"), "matsuge", True),
         P_(["#6A8CAF", "#6A8CAF"], ("short_messy", "#2A211D")), P_(["#B5838D", "#B5838D"], ("bob", "#3A2A20"), "tare", True), P_(["#588157", "#588157"], ("mush", "#1E1A18")), P_(["#A98467", "#A98467"], ("wavy", "#5A3A26"), "hoso"),
-        P_(["#457B9D", "#457B9D"], ("short_messy", "#4A3426"), "tare"), P_(["#D4A373", "#D4A373"], ("mush", "#2A211D"), "nikkori")]
+        P_(["#457B9D", "#457B9D"], ("short_messy", "#4A3426"), "tare"), P_(["#D4A373", "#D4A373"], ("mush", "#2A211D"), "nikkori"),
+        P_(["#1E2226", "#1E2226"], ("updo", "#3A2620"), "pachi", True)]      # 18＝もう1人の店員（受付のおじぎの場面だけに出る）
+SUIT = ("suit", ["#17191D", "#2B2F36", "#F6F5F0", "#7A1F2B"])      # 店員の服: 黒いスーツ・白いシャツ・えんじのネクタイ（2026-12-22 ユーザーの指定）
+CLERKS = (17, 18) if SCENE == "jansoucut" else (5,)
+for i_ in CLERKS: FOLK[i_].update(uniform=SUIT, collar="#F6F5F0", sleeve="#17191D")
+if SCENE == "jansoucut": FOLK[5].update(uniform=("lines", ["#5E8C6A", "#5E8C6A"]), collar="#5E8C6A")
 MLG = {9: ("p33", "紫ぎざ"), 10: ("p22", "水色しま")}      # セットの卓（顔がよく映る）の2人は、特徴のある人（guest.py）
 if ROSTER:
     from guest import guest
@@ -426,9 +448,16 @@ if not FAST:
     for i in range(4): sit(i, (0, 0, 0), i)
     sit(6, FC, 0); sit(7, FC, 2); sit(4, FC, 1); sit(5, FC, 3)
     for k, i in enumerate((8, 9, 10, 11)): sit(i, SC_, k)
-    sit(12, OTH[0], 0); sit(13, OTH[0], 2); sit(14, OTH[0], 3); sit(16, OTH[0], 1); sit(15, OTH[1], 0); sit(17, OTH[1], 1)
+    sit(12, OTH[0], 0); sit(13, OTH[0], 2); sit(14, OTH[0], 3); sit(16, OTH[0], 1); sit(15, OTH[1], 0); sit(17, OTH[1], 1); sit(18, OTH[1], 2)
     _bo._BPyOpsSubModOp._view_layer_update = _vlu
-    ap = PEOPLE["c5"]["root"]; bbox("apron", (.215, .015, .17), V3((0, -.702, 1.00)), pmat("apr", "#E75620", .8, .05, 30, .05), (math.radians(-10), 0, 0), ap, r=.06)      # 店員の前かけ
+    for i_ in CLERKS:      # 店員: 前立てとボタンを外して（ネクタイが見えるように）、胸に名札
+        for o in [o for o in bpy.data.objects if o.name == f"placket{200 + i_}" or o.name in [f"btn{200 + i_}{k}" for k in range(3)]]: o.hide_render = True
+        BK_ = mat("suit_b", "#17191D", .6); SH_ = mat("suit_s", "#0E0F11", .3); q_ = PEOPLE[f"c{i_}"]
+        for o in [x for k in "RL" for q2 in ("ua", "fa") for x in [q_["body"][k][q2]] + list(q_["body"][k][q2].children_recursive) if x.type == "MESH"]: o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(BK_)      # 上着は長そで（手首まで黒）
+        for l_ in q_["legs"]:      # 黒い革ぐつ
+            for o in [l_[2]] + list(l_[2].children):
+                if o.type == "MESH": o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(SH_)
+        T0_ = PEOPLE[f"c{i_}"]["body"]["torso"]; box(f"nafuda{i_}", (.044, .006, .018), (-.052, .125 * TORSO_D * .985 + .004, .012), M_WHITE, bevel=.002, parent=T0_)
     bpy.context.view_layer.update(); print("人", len(PEOPLE), flush=True)
 def legs_pose(p, k, ph=None):
     """脚: k=0 立つ〜1 座る。ph があれば歩く。立つときは胴もまっすぐにする（前かがみのままだと、服のすそから足の付け根が出る）"""

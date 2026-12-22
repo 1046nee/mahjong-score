@@ -60,18 +60,24 @@ if not FAST:
     for k, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[k].uv = c
     me.materials.append(pm); PAPER_ = bpy.data.objects.new("j2paper", me); add(PAPER_); PAPER_.location = SP_ + V3((-.02, 0, .6175)); PAPER_.rotation_euler = (0, 0, math.radians(-7))
     PEN = bpy.data.objects.new("j2pen", None); add(PEN); PEN.rotation_mode = "XYZ"; cyl_p("j2pen1", .0045, .15, V3((0, 0, .085)), pmat("j2pg", "#1F7A4D", .35, .05), PEN); cyl_p("j2pen2", .0032, .014, V3((0, 0, .006)), M_WIRE, PEN); cyl_p("j2pen3", .0046, .012, V3((0, 0, .166)), pmat("j2pe", "#E8907A", .8), PEN)
-    apr = bpy.data.objects["apron"]; apr.parent = PEOPLE["c17"]["root"]      # 前かけは、立っている店員（c17）へ。c5 は4人目のお客さんにする
 def borrow(fn, names):
     """ほかのファイルから、名前を挙げた関数だけを読む"""
     import ast
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), fn), encoding="utf-8").read(); tr = ast.parse(src); tr.body = [n for n in tr.body if isinstance(n, ast.FunctionDef) and n.name in names]; exec(compile(tr, fn, "exec"), globals())
-if not FAST: borrow("hachinin3d.py", ["vis"]); borrow("smile3d.py", ["_line", "smile_kit", "face_set"]); FACES = smile_kit([200 + k for k in (8, 9, 10, 11, 17)])
+if not FAST: borrow("hachinin3d.py", ["vis"]); borrow("smile3d.py", ["_line", "smile_kit", "face_set"]); FACES = smile_kit([200 + k for k in (8, 9, 10, 11, 17, 18)])
 def clerk(on):
     """フリーの卓のわきに立つ店員"""
     if FAST: return
     p = PEOPLE["c17"]
     if on:      # 立つ人は1.4倍（座っている人と背をそろえる）
         k, th, b = 1.4, math.radians(160), FC + V3((1.02, .72, 0)); r0 = p["root"]; r0.scale = (k, k, k); r0.rotation_euler = (0, 0, th); r0.location = b - V3((.8 * k * math.sin(th), -.8 * k * math.cos(th), 0)) + V3((0, 0, -LEG_DROP * k)); legs_pose(p, 0); pose_body(p["body"], V3((.178, -.775, .91)), V3((-.178, -.775, .91)))
+def greet(u):
+    """受付の店員2人が、体を前へ倒しておじぎする（頭・胴・腕は1つの固まりのまま、脚の付け根を軸に回す）。カウンターは人の背より高いので、その前に並んで立つ。カメラ＝入ってきたお客さんの目"""
+    def bow(nm, b, th, k, deg, hand):
+        p = PEOPLE[nm]; B = p["body"]; k4 = 1.4; r0 = p["root"]; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); r0.location = V3(b) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, -LEG_DROP * k4)); legs_pose(p, 0)
+        a = math.radians(deg) * k; B["bow"] = a; B["torso_rx"] -= a; C_ = V3((0, -.80, HIP_Z)); R_ = Quaternion((1, 0, 0), -a); h = [C_ + R_ @ (V3((s_ * hand[0], hand[1], hand[2])) - C_) for s_ in (1, -1)]; pose_body(B, *h); B["head"].rotation_euler[0] -= a * .8
+    e = lambda x: x * x * x * (x * (6 * x - 15) + 10); q = lambda t0: e(sg(u, t0, t0 + .55)) * (1 - e(sg(u, t0 + .95, t0 + 1.55)))
+    bow("c17", (-1.80, -5.33, 0), -math.pi / 2, q(.45), 34, (.030, -.640, .885)); bow("c18", (-1.80, -4.63, 0), -math.pi / 2, q(.53), 34, (.030, -.640, .885))
 def raise_hand(nm, t, u0=.15):
     k = ease(sg(t, u0, u0 + .3)); B = PEOPLE[nm]["body"]; pose_body(B, V3(B["R"]["rest"]).lerp(V3((.25 + .03 * math.sin(t * 8), -.74, 1.45)), k))
 def deal(u):
@@ -90,6 +96,7 @@ ST = V3((1.9, RY0 - .45, 2.05))      # 手前のちょうちん
 PT = tuple(SP_ + V3((-.02, 0, .62))) if not FAST else (0, 0, 0); G1 = OT("set", .02)      # G1＝フリーの4人がそろっている時刻
 SHOTS = [
     ("night",   0, OT("title", .52), 1.0, ((2.42, -9.4, 1.78), (-.2, -6.0, 2.35), 40), ((2.15, -9.0, 1.72), (-.2, -6.0, 2.35), 42), 1.4, None),
+    ("greet",   0, G1, .5, ((1.35, -4.90, 1.62), (-1.80, -4.98, .98), 44), ((1.15, -4.91, 1.56), (-1.80, -4.98, .97), 45), 5.6, None),      # 入ってすぐの受付。店員2人がおじぎする
     ("choose",  0, G1, .5, ((.0, -5.84, 2.42), (0, -2.3, 1.10), 23), ((.0, -5.62, 2.38), (0, -2.3, 1.10), 24), 5.6, None),
     ("free",    0, OT("free", .04), .7, ((.95, -9.55, .95), "guest", 50), ((.75, -9.25, .95), "guest", 54), 2.4, None),
     ("free2",   0, OT("free", .62), 1.0, ((.10, -5.0, 1.45), (-1.5, -3.2, .92), 32), ((-.35, -4.7, 1.38), (-1.9, -2.9, .90), 35), 2.8, None),
@@ -111,7 +118,7 @@ SHOTS = [
 ]
 VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}      # 長さは声に合わせる（声＋間）
 from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
-PAUSE = {"night": .5, "choose": .4, "free": .15, "free2": .3, "fill": .6, "pay": .8, "lasthan": .5, "moshi": .4, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": .7, "sheet": .3, "messy": .4, "clock": .4, "ap_end": 1.5}
+PAUSE = {"night": .5, "greet": 1.0, "choose": .4, "free": .15, "free2": .3, "fill": .6, "pay": .8, "lasthan": .5, "moshi": .4, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": .7, "sheet": .3, "messy": .4, "clock": .4, "ap_end": 1.5}
 SHOTS = [(s_[0], round(VO2.get(s_[0], 0) + PAUSE.get(s_[0], .42), 3)) + s_[2:] for s_ in SHOTS]; TS = [0.0]
 for s_ in SHOTS: TS.append(TS[-1] + s_[1])
 OVER = [o for o in bpy.data.objects if o.name.startswith(("lpM", "si0", "si1", "si2", "si3"))]      # 真上から望遠で撮る時に、じゃまになる灯り（光は残す）
@@ -126,7 +133,8 @@ def pose2(t):
     for o in CEIL: o.hide_render = loc.z > 2.8
     for o in OVER: o.visible_camera = loc.z <= 2.8      # カメラには映さず、照らす光は残す
     if not FAST:
-        clerk(True)
+        for k_ in (4, 17, 18): PEOPLE[f"c{k_}"]["body"]["bow"] = 0
+        clerk(True); PEOPLE["c18"]["root"].location = (0, 0, -60); q4 = PEOPLE["c4"]["root"]; q4.scale = (SC1,) * 3
         for k_ in (8, 9, 10, 11): face_set(FACES, 200 + k_, ("joy" if (k_ + int(u * 1.2)) % 2 else "smile") if nm in ("talk", "ap_end") else "smile" if nm in ("set", "time") else "worry" if nm in ("sheet", "messy") else "n")
         for k_ in (8, 9, 10, 11): PEOPLE[f"c{k_}"]["root"].scale = (SC1,) * 3
         if nm == "ap_end":      # 卓から立って、通路でカメラの正面に並ぶ。1位の人（c9）が前で両手を上げ、ほかの3人と店員が拍手・手をふる
@@ -140,6 +148,7 @@ def pose2(t):
             for k_ in (8, 9, 10, 11):      # 締めで立たせた人を、席へ戻す（コマをどの順で描いても同じ絵になるように）
                 q_ = PEOPLE[f"c{k_}"]
                 if (q_["root"].location - q_["base"]).length > 1e-4: q_["root"].location = q_["base"]; q_["root"].rotation_euler = (0, 0, q_["th"]); legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
+        if nm == "greet": greet(u); face_set(FACES, 217, "smile"); face_set(FACES, 218, "smile")
         global LEAN
         top_ = nm in ("home", "auto", "dora"); LEAN = 0.0 if top_ else 8.5
         for k_ in range(4):      # 真上の絵では、4人を卓から少し離して背すじを伸ばす（頭が卓にかぶさって、牌が見えなくなるため）
@@ -161,7 +170,7 @@ def pose2(t):
 def heads():
     """人の頭の場所（画面の座標）。ふきだし用"""
     from bpy_extras.object_utils import world_to_camera_view as wc; o = {}
-    for k in ("c4", "c17", "c8", "c9", "c10", "c11"):
+    for k in ("c4", "c17", "c18", "c8", "c9", "c10", "c11"):
         v = wc(sc, cam, PEOPLE[k]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
         if v.z > 0: o[k] = [round(v.x, 3), round(1 - v.y, 3)]
     if DORA: v = wc(sc, cam, DORA["p"]); o["dora"] = [round(v.x, 3), round(1 - v.y, 3)]

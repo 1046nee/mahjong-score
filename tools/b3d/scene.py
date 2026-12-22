@@ -69,7 +69,7 @@ def tex_mat(code):
     return m
 
 def pattern_mat(name, kind, cols):
-    """ユニフォームの柄（実物の柄ではなく、配色だけ）。kind: zigzag / camo / lines / rings / check / hem / hemcheck / dlines / dots / sparkle / panel / plaid / vband / sakura / plain"""
+    """ユニフォームの柄（実物の柄ではなく、配色だけ）。kind: zigzag / camo / lines / rings / check / hem / hemcheck / dlines / dots / sparkle / panel / plaid / vband / sakura / suit / plain"""
     if name in _mats: return _mats[name]
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; p = nt.nodes["Principled BSDF"]; p.inputs["Roughness"].default_value = .7
@@ -113,7 +113,7 @@ def pattern_mat(name, kind, cols):
         m2 = nt.nodes.new("ShaderNodeMix"); m2.data_type = "RGBA"; m2.inputs["A"].default_value = cs[0]
         nt.links.new(gt.outputs["Value"], m2.inputs["Factor"]); nt.links.new(m1.outputs["Result"], m2.inputs["B"]); nt.links.new(m2.outputs["Result"], p.inputs["Base Color"])
         _mats[name] = m; return m
-    elif kind in ("plaid", "vband", "sakura"):     # シーズンごとのユニフォームの柄（2026-12-21）。座標は胴の中（-0.5〜0.5）
+    elif kind in ("plaid", "vband", "sakura", "suit"):     # シーズンごとのユニフォームの柄（2026-12-21）。座標は胴の中（-0.5〜0.5）
         sx = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sx.inputs["Vector"])
         def mth(op, a, b=None):
             n_ = nt.nodes.new("ShaderNodeMath"); n_.operation = op
@@ -133,6 +133,10 @@ def pattern_mat(name, kind, cols):
             f = mth("MULTIPLY", mth("ADD", band("X", .38), band("Z", .38)), .5)
             out = mix(cs[0], cs[1], f)
             if len(cs) > 2: out = mix(out, cs[2], mth("MAXIMUM", band("X", .06, .55), band("Z", .06, .55)))
+        elif kind == "suit":  # 黒い上着（色1）・えり（色2）・白いシャツのV（色3）・ネクタイ（色4）。前だけ
+            ax = mth("ABSOLUTE", sx.outputs["X"]); fr_ = mth("GREATER_THAN", sx.outputs["Y"], 0.0); v_w = mth("MULTIPLY", mth("ADD", sx.outputs["Z"], .06), .34)      # Vの半分の幅。上（Z＝.26）ほど広い
+            out = mix(cs[0], cs[1], mth("MULTIPLY", fr_, mth("LESS_THAN", ax, mth("ADD", v_w, mth("MULTIPLY", mth("GREATER_THAN", v_w, 0.0), .038)))))
+            out = mix(out, cs[2], mth("MULTIPLY", fr_, mth("LESS_THAN", ax, v_w))); out = mix(out, cs[3], mth("MULTIPLY", fr_, mth("LESS_THAN", ax, mth("MINIMUM", v_w, .024))))
         elif kind == "vband": # まん中の縦の太い帯（色2）。地は色1
             out = mix(cs[0], cs[1], mth("LESS_THAN", mth("ABSOLUTE", sx.outputs["X"]), .085))      # 帯は胴の幅の4割（広いと無地に見えた）
         else:                 # 桜: 地（色1）に花びら（色2）。下ほど多い
@@ -308,7 +312,7 @@ def body_check(nm, p):
         if (a - b).length > tol: bad.append(f"{what} {(a - b).length * 100:.1f}cm")
     R0 = Euler((math.radians(-10), 0, 0)).to_matrix(); T_ = B["torso"]; m_ = T_.rotation_euler.to_matrix() @ R0.inverted(); C_ = Vector((0, -.80, HIP_Z)); go = lambda v: T_.location + m_ @ (Vector(v) - B["torso_loc"])
     near("胴と脚", go(C_), C_); near("頭と胴", B["head"].location, go(B["head_loc"]))
-    if B.get("stand"):      # 立っている人の頭は、腰の真上（左右0・前後4cmまで）。体の傾きで頭だけ外へ出て見えるのを防ぐ
+    if B.get("stand") and not B.get("bow"):      # おじぎの間は別。立っている人の頭は、腰の真上（左右0・前後4cmまで）。体の傾きで頭だけ外へ出て見えるのを防ぐ
         h_ = B["head"].location
         if abs(h_.x) > .004 or abs(h_.y + .80) > .04: bad.append(f"頭が腰の真上にない（横{h_.x * 100:.1f} 前{(h_.y + .80) * 100:.1f}cm）")
     for k in ("R", "L"):

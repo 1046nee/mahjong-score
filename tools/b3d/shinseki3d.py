@@ -100,6 +100,42 @@ def pile():
         for j, (x, z, w, dp, h, c) in enumerate(L_): p = V3((sx * 1.22 + x, -2.55, FL + z + h / 2)); bbox(f"pl{sx}{j}", (w, dp, h), p, pmat("gb" + c, c, .45, .05), r=.05); bbox(f"plr{sx}{j}", (.045, dp + .006, h + .006), p, red if c == "#F4EFE0" else gold, r=.03); bbox(f"plq{sx}{j}", (w + .006, .045, h + .006), p, red if c == "#F4EFE0" else gold, r=.03); [fsphere(f"plb{sx}{j}{s}", .042, p + V3((s * .042, 0, h / 2 + .018)), red if c == "#F4EFE0" else gold, (1.2, .55, .7)) for s in (-1, 1)]
     text3d("pkani", "カニ", V3((1.34, -2.695, FL + .075)), .10, pmat("n_red", "#C8322B", .5), ext=.002)
 rec(pile, PILE)
+PRZ = []
+def lathe(name, prof, loc, m, seg=48):
+    """輪郭 [(半径, 高さ)…] を回した形（トロフィー）"""
+    V = [(r_ * math.cos(math.tau * q / seg), r_ * math.sin(math.tau * q / seg), z) for r_, z in prof for q in range(seg)]; F = [(k * seg + q, k * seg + (q + 1) % seg, (k + 1) * seg + (q + 1) % seg, (k + 1) * seg + q) for k in range(len(prof) - 1) for q in range(seg)]
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); [setattr(f_, "use_smooth", True) for f_ in me.polygons]; o = bpy.data.objects.new(name, me); add(o); o.location = loc; return o
+def prizes():
+    """締め: 優勝チームの前に並ぶ賞品（2026-12-22 ユーザーの指定）。トロフィー・家庭用ゲーム機・プレゼントの箱・テーマパークのチケット。どれも架空の物（実在の商品・施設の形にしない）"""
+    Y, B = -3.30, FL + .15; red, gold, wht = pmat("hi", "#B3262E", .95, .08, 40, .08), pmat("n_gold", "#D9B04A", .35, .05, metal=.6), pmat("n_wht", "#F7F3E8", .6, .03); shin = pmat("tro", "#F8DC86", .26, .02, metal=1.0); blk = pmat("trob", "#1C1A1C", .25, .05)
+    bbox("pzd", (2.36, .46, .15), V3((0, Y, FL + .075)), red, r=.05); bbox("pzl", (2.37, .012, .022), V3((0, Y - .232, B - .012)), gold, r=.1)
+    # トロフィー（まん中）
+    bbox("tr1", (.20, .20, .07), V3((0, Y, B + .035)), blk, r=.08); bbox("tr2", (.15, .15, .05), V3((0, Y, B + .095)), blk, r=.08); bbox("tr3", (.12, .006, .040), V3((0, Y - .101, B + .036)), shin, r=.1); text3d("trt", "優勝", V3((0, Y - .106, B + .036)), .075, blk, ext=.001)
+    lathe("trc", [(.055, 0), (.055, .012), (.022, .03), (.016, .07), (.026, .085), (.016, .10), (.03, .115), (.075, .15), (.105, .20), (.118, .26), (.124, .315), (.130, .32), (.124, .325), (.112, .315), (.10, .22), (.06, .165), (0, .15)], V3((0, Y, B + .12)), shin)
+    for sx in (-1, 1): curve_line(f"trh{sx}", [V3((sx * (.115 + .075 * math.sin(math.pi * q / 12)), Y, B + .12 + .295 - .135 * q / 12)) for q in range(13)], .011, shin); bbox(f"trr{sx}", (.030, .006, .17), V3((sx * .028, Y - .062, B + .115)), pmat("n_red", "#C8322B", .5, .05), (math.radians(-12), math.radians(sx * -14), 0), r=.03)
+    # 家庭用ゲーム機（架空）: 立てた本体・箱・コントローラー2つ
+    G = V3((-.50, Y, B)); bbox("gb0", (.34, .13, .25), G + V3((-.02, .10, .125)), pmat("gbx", "#3C6BE8", .45, .04), r=.03); text3d("gbt", "ゲーム機", G + V3((.012, .030, .195)), .110, wht, ext=.001)
+    bbox("gc1", (.075, .16, .20), G + V3((-.115, -.07, .108)), pmat("gcw", "#F4F5F7", .3, .02), r=.18); bbox("gc2", (.010, .162, .19), G + V3((-.115, -.071, .108)), glow("gcl", "#4FB6FF", 2.2), r=.05)
+    for k, (x, y, c) in enumerate(((.005, -.13, "#E8453C"), (.135, -.10, "#F2C230"))):
+        q = G + V3((x, y, .026)); bbox(f"gk{k}", (.115, .072, .030), q, pmat("gk" + c, c, .35, .03), (math.radians(14), 0, .15 * (1 - 2 * k)), r=.45)
+        for sx in (-1, 1): fsphere(f"gks{k}{sx}", .013, q + V3((sx * .032, 0, .020)), M_WIRE if sx < 0 else wht, (1, 1, .7)); fsphere(f"gkg{k}{sx}", .024, q + V3((sx * .048, -.030, -.004)), pmat("gk" + c, c, .35, .03), (.8, 1.1, .8))
+    # テーマパークのチケット（架空）: 大きな2枚を、木の台に立てかける
+    T_ = V3((.50, Y, B)); bbox("tks", (.36, .05, .03), T_ + V3((0, -.06, .015)), WD, r=.1)
+    for k, (dx, c, a) in enumerate(((.035, "#7A5BC2", 7), (-.02, "#1F9AA8", -5))):
+        e = bpy.data.objects.new(f"tk{k}", None); add(e); e.location = T_ + V3((dx, .02 - .03 * k, .135)); e.rotation_euler = (math.radians(-14), math.radians(a), 0); m = pmat("tk" + c, c, .5, .04)
+        L = [bbox(f"tka{k}", (.34, .006, .20), V3((0, 0, 0)), wht, parent=e, r=.03), bbox(f"tkb{k}", (.325, .008, .185), V3((0, -.0005, 0)), m, parent=e, r=.02)]
+        L += [text3d(f"tkt{k}", "テーマパーク", V3((.010, -.006, .052)), .080, wht, ext=.0008), text3d(f"tku{k}", "1日券", V3((.055, -.006, -.034)), .130, pmat("tky", "#FFE08A", .5), ext=.0008)]
+        cx, cz = -.105, -.022; ring = [V3((cx + .042 * math.cos(math.tau * q / 24), -.007, cz + .042 * math.sin(math.tau * q / 24))) for q in range(25)]; L.append(curve_line(f"tkw{k}", ring, .003, wht))      # 観覧車
+        for q in range(8): a_ = math.tau * q / 8; L.append(fsphere(f"tkg{k}{q}", .0085, V3((cx + .042 * math.cos(a_), -.008, cz + .042 * math.sin(a_))), pmat("tky", "#FFE08A", .5), (1, .4, 1)))
+        for o in L:
+            if o is not None and o.parent is None: o.parent = e
+    # プレゼントの箱（両はし）
+    def gift_(nm, x, y, z, w_, d_, h, c, rb): q = V3((x, y, B + z + h / 2)); bbox(nm, (w_, d_, h), q, pmat("gb" + c, c, .45, .05), r=.05); bbox(nm + "r", (.036, d_ + .006, h + .006), q, rb, r=.03); bbox(nm + "q", (w_ + .006, .036, h + .006), q, rb, r=.03); [fsphere(f"{nm}b{s_}", .034, q + V3((s_ * .034, 0, h / 2 + .014)), rb, (1.2, .55, .7)) for s_ in (-1, 1)]
+    gift_("pa", -.97, Y + .02, 0, .27, .24, .16, "#E85C8A", wht); gift_("pb", -.96, Y + .03, .16, .19, .17, .12, "#F2C230", pmat("n_red", "#C8322B", .5, .05)); gift_("pc", .97, Y + .02, 0, .28, .25, .19, "#3FA05A", gold); gift_("pd", .965, Y + .02, .19, .18, .16, .10, "#F4EFE0", pmat("n_red", "#C8322B", .5, .05))
+rec(prizes, PRZ); PZE = bpy.data.objects.new("pze", None); add(PZE)      # 引いた絵でも何か分かるように、全体を1.25倍にする（床の上・列の真ん中を中心に）
+for o_ in PRZ:
+    if o_.parent is None: o_.parent = PZE; o_.matrix_parent_inverse = Matrix.Translation((0, 3.30, -FL))
+PZE.location = (0, -3.36, FL); PZE.scale = (1.25,) * 3
 CX, CY, CT = 1.02, -2.94, FL + .97 - LEG_DROP      # 台所の台（まん中・高さ）
 def kitchen():
     """料理の場面: 台・まな板・鍋・重箱・大皿"""
@@ -183,7 +219,7 @@ def pose2(t):
     global STS; STS = 1.0 if early else 1.35
     if early: vis(KOT[0], True); vis(KTILE, False); KEYL.energy = {"room": 60, "game": 45, "cook": 55, "talk": 30}[nm]
     ko.location, ko.rotation_euler = ((-.6, 2.75, FL + 2.3), (math.radians(50), 0, math.radians(170))) if nm == "game" else ((.5, -5.0, FL + 2.4), (math.radians(52), 0, math.radians(8)))
-    vis(WF, nm == "game"); vis(KOTM, early); vis(KITCH, early); vis(CTRL, early); vis(OTM, nm in ("unfair", "ochi")); vis(OTO, nm == "unfair"); vis(OTH1, nm == "toshi"); vis(GIANT, nm in ("gift", "ap_end")); vis(PILE, nm in ("gift", "ap_end"))
+    vis(WF, nm == "game"); vis(KOTM, early); vis(KITCH, early); vis(CTRL, early); vis(OTM, nm in ("unfair", "ochi")); vis(OTO, nm == "unfair"); vis(OTH1, nm == "toshi"); vis(GIANT, nm in ("gift", "ap_end")); vis(PILE, nm in ("gift", "ap_end")); vis(PRZ, nm == "ap_end")
     for o in INN:
         if (top or group) and o.name.startswith(("ks", "ksp", "ksb", "ksc")): o.hide_render = True
     bg_.inputs[0].default_value = hexc("#9CC4E8" if ext else "#16264F"); bg_.inputs[1].default_value = 1.0 if ext else .7
