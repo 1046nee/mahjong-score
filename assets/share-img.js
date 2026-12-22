@@ -53,12 +53,34 @@
       const dx = cx + r + 9; K.x.beginPath(); K.x.arc(dx, m, 4, 0, 7); K.x.fillStyle = p.color; K.x.fill(); const nx = dx + 9, mw = X + w - 10 - sw - nx - (me ? 34 : 6), nw = K.who(p, nx, m, mw, z, INK); if (me) { K.rr(nx + nw + 4, m - 7, 28, 14, 4, OR); K.T('わたし', nx + nw + 18, m + .3, 8, '#fff', 'center'); }
       const pw = K.wid('pts', z * .8); K.T('pts', X + w - 10, m + .8, z * .8, colr(p.tot), 'right'); K.T(sg(p.tot), X + w - 11 - pw, m, z * 1.08, colr(p.tot), 'right'); });
   }
-  function chartCard(K, L, d, X, y, w, h, o, ends) {
-    K.card(X, y, w, h); const x = K.x, ez = ends ? Math.min(11.5, (h - 40) / L.length) : 0, ew = ends ? Math.min(w * .2, 10 + Math.max(...L.map(p => K.shown(p) ? K.wid(K.shown(p), ez) : ez * 2.9))) : 0, l = X + 40, r = X + w - 14 - ew, t = y + 14, b = y + h - 24, px = i => l + (r - l) * i / d.R, py = v => t + (b - t) * (d.max - v) / (d.max - d.min);
+  function chartCard(K, L, d, X, y, w, h, o, leg = 0) {
+    K.card(X, y, w, h); const x = K.x, h0 = h; h -= leg ? leg * 16 + 4 : 0; const l = X + 40, r = X + w - 14, t = y + 14, b = y + h - 24, px = i => l + (r - l) * i / d.R, py = v => t + (b - t) * (d.max - v) / (d.max - d.min);
     d.gridVals.forEach(v => { x.strokeStyle = v ? '#DDE4E2' : '#7F8F8B'; x.lineWidth = v ? 1 : 1.2; x.setLineDash(v ? [] : [4, 4]); x.beginPath(); x.moveTo(l, py(v)); x.lineTo(r, py(v)); x.stroke(); x.setLineDash([]); K.T((v > 0 ? '+' : '') + v, l - 5, py(v), 9.5, '#5F6E6B', 'right'); });
     chartXTicks(d.R, Math.floor(w / 28)).forEach(i => K.T(String(i), px(i), b + 12, 9.5, '#5F6E6B', 'center'));
     [...L].sort((p, q) => (p.i === o.me) - (q.i === o.me)).forEach(p => { x.strokeStyle = p.color; x.lineWidth = p.i === o.me ? 4 : L.length > 10 ? 1.8 : 2.6; x.lineJoin = x.lineCap = 'round'; x.beginPath(); p.values.forEach((v, i) => i ? x.lineTo(px(i), py(v)) : x.moveTo(px(i), py(v))); x.stroke(); });
-    if (ends) { const lh = Math.min(ez * 1.25, (h - 22) / L.length), E = L.map(p => ({ p, y0: py(p.values[p.values.length - 1]) })).sort((a, c) => a.y0 - c.y0); E.forEach((e, i) => { e.y = i ? Math.max(e.y0, E[i - 1].y + lh) : Math.max(e.y0, y + 10); }); for (let i = E.length - 1; i >= 0; i--) E[i].y = Math.min(E[i].y, i === E.length - 1 ? y + h - 10 : E[i + 1].y - lh); E.forEach(e => { x.beginPath(); x.arc(r, e.y0, 3.2, 0, 7); x.fillStyle = e.p.color; x.fill(); K.who(e.p, r + 8, e.y, ew - 6, ez, e.p.color); }); }
+    if (leg) { const z = 11, R = legRows(K, L, w - 30, z); R.forEach((q, i) => { let u = X + 16; const m = y + h + 4 + i * 16; q.forEach(([p, tw]) => { x.beginPath(); x.arc(u + 4, m, 4, 0, 7); x.fillStyle = p.color; x.fill(); K.who(p, u + 12, m, tw, z, INK); u += tw + 26; }); }); }
+  }
+  const legRows = (K, L, w, z = 11) => { const R = [[]]; let u = 0; L.forEach(p => { const t = K.shown(p), tw = Math.min(w - 12, t ? K.wid(t, z) : z * 2.9), f = tw + 26; if (u && u + f - 14 > w) { R.push([]); u = 0; } R[R.length - 1].push([p, tw]); u += f; }); return R; };
+  // 着順の割合（個人戦で、推移の右に置く）
+  function barCard(K, L, R, X, y, w, h, o, np) {
+    K.card(X, y, w, h); const q = [...Array(np)].map((_, i) => R.find(r => r.t === i + 1 + '着')), av = R.find(r => r.t === '平均着順'), top = 24, rs = (h - top - 8) / L.length, z = Math.min(13, rs * .62), nw = Math.min(100, Math.max(...L.map(p => K.shown(p) ? K.wid(K.shown(p), z) : z * 2.9))), x0 = X + 14 + nw + 10, x1 = X + w - 52, bh = Math.min(26, rs * .78);
+    let u = x0; for (let k = 1; k <= np; k++) { const c = k === np ? 4 : k; K.rr(u, y + 8, 9, 9, 2, MINI[c]); K.T(k + '着', u + 13, y + 13, 10, '#5F6E6B'); u += 42; } K.T('平均着順', X + w - 10, y + 13, 9.5, '#5F6E6B', 'right');
+    L.forEach((p, i) => { const m = y + top + (i + .5) * rs, v = q.map(r => parseFloat(r.v[p.k].t) || 0), n = v.reduce((a, b) => a + b, 0) || 1; K.who(p, X + 14, m, nw, z, INK); let a = x0; K.x.save(); K.x.beginPath(); K.x.roundRect(x0, m - bh / 2, x1 - x0, bh, 4); K.x.clip(); v.forEach((c, k) => { if (!c) return; const t = TAG[k + 1 === np ? 4 : k + 1], bw = (x1 - x0) * c / n; K.box(a, m - bh / 2, bw, bh, t[0]); if (a > x0) K.box(a - .75, m - bh / 2, 1.5, bh, '#fff'); if (bw > 14) K.T(String(c), a + bw / 2, m + .4, Math.min(12, bh * .74), t[1], 'center'); a += bw; }); K.x.restore(); K.T(av.v[p.k].t, X + w - 12, m, z, INK, 'right'); });
+  }
+  // ハイライト（良い記録だけ。負けた人の記録は出さない）
+  function highlights(g, L) {
+    const C = cellsOf(g), np = g.settings.numPlayers, A = L.map(p => { const q = C.map((c, i) => c[p.i] && { ...c[p.i], g: i + 1 }).filter(Boolean), run = f => { let b = 0, n = 0; q.forEach(v => { n = f(v) ? n + 1 : 0; b = Math.max(b, n); }); return b; }; return { p, q, top: q.filter(v => v.r === 1).length, rt: run(v => v.r === 1), rr: run(v => v.r <= 2), rl: run(v => v.r < np) }; }), out = [];
+    const add = (t, f, min, fmt, sub) => { const v = Math.max(...A.map(f)); if (!(v >= min)) return; const w = A.filter(a => f(a) === v); out.push({ t, p: w[0].p, more: w.length - 1, v: fmt(v), s: sub ? sub(w[0], v) : '' }); };
+    const at = k => (a, v) => a.q.find(c => c[k] === v).g + '試合目'; add('最高点', a => Math.max(...a.q.map(c => c.p == null ? -1e9 : Number(c.p))), 0, v => v.toLocaleString() + '点', (a, v) => a.q.find(c => Number(c.p) === v).g + '試合目'); add('1試合の最高スコア', a => Math.max(...a.q.map(c => c.v)), 0, sg, at('v')); add('トップの回数', a => a.top, 1, v => v + '回', a => a.q.length + '試合中'); add('連続トップ', a => a.rt, 2, v => v + '連続'); if (np > 3) add('連続で2着以内', a => a.rr, 3, v => v + '試合'); add('連続ラス回避', a => a.rl, 3, v => v + '試合'); return out.slice(0, 6);
+  }
+  function hlCard(K, g, L, X, y, w, h) {
+    K.card(X, y, w, h); const A = highlights(g, L), rs = Math.min(40, (h - 8) / A.length), y0 = y + (h - rs * A.length) / 2, z = Math.min(13.5, rs * .5); A.forEach((a, i) => { const t = y0 + i * rs, m = t + rs / 2; if (i) K.box(X + 10, t - .5, w - 20, 1, LINE); K.T(a.t, X + 14, m, 10.5, '#5F6E6B'); const vw = K.wid(a.v, z * 1.1), nx = X + 122, end = X + w - 14 - vw - (a.s ? 52 : 8), nw = K.who(a.p, nx, m, Math.max(40, end - nx - (a.more ? 40 : 0)), z, INK); if (a.more) K.T(`ほか${a.more}人`, nx + nw + 5, m + .6, 9, '#8A9794', 'left', false); if (a.s) K.T(a.s, X + w - 20 - vw, m + .6, 9.5, '#8A9794', 'right', false); K.T(a.v, X + w - 14, m, z * 1.1, NAVY, 'right'); });
+  }
+  // 推移の段: いつも左右に2つ。チーム戦＝チーム｜個人、個人戦＝推移｜着順の割合（o.side='hl' ならハイライト）
+  const legOf = (K, c, w) => Math.max(...[c.TM ? c.CL : c.L, c.TM ? c.P : null].filter(Boolean).map(l => legRows(K, l, (w - 12) / 2 - 30).length));
+  function chartRow(K, g, c, X, y, w, h, o, np) {
+    const W2 = (w - 12) / 2, X2 = X + W2 + 12, leg = legOf(K, c, w), b = y + 25, hh = h; K.sec(c.TM ? 'チームスコア推移' : 'スコア推移', X, y); chartCard(K, c.TM ? c.CL : c.L, c.d, X, b, W2, hh, o, leg);
+    if (c.TM) { K.sec('個人スコア推移', X2, y); chartCard(K, shades(c.TM.G), c.pd, X2, b, W2, hh, o, leg); } else if (o.side === 'hl') { K.sec('ハイライト', X2, y); hlCard(K, g, c.L, X2, b, W2, hh); } else { K.sec('着順の割合', X2, y); barCard(K, c.L, c.R, X2, b, W2, hh, o, np); }
   }
   // チーム戦の個人の線: チームの色の濃い・薄いで描く（どのチームの人か、色で分かる）
   const mix = (c, k) => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), to = k > 0 ? 255 : 0; return '#' + v.map(q => Math.round(q + (to - q) * Math.abs(k)).toString(16).padStart(2, '0')).join(''); };
@@ -111,12 +133,12 @@
       T1.forEach((q, i) => q.forEach((v0, j) => { const v = v0.v[p.k], c = gx + (j + .5) * cw, my = two ? t + rs * (i ? .75 : .25) : m, bh = Math.min(two ? rs * .42 : rs * .74, 22); if (v.best) K.rr(c - cw / 2 + 1, my - bh / 2, cw - 2, bh, 3, me ? '#FFE08A' : '#FBF1D3'); K.T(v.t, c, my + .3, z, v.best ? '#7A5800' : v.c || INK, 'center', !v.thin || v.best); })); });
     T1.forEach((q, i) => q.forEach((v, j) => { if (!two && j && v.brk || !two && j === cut) K.box(gx + j * cw - .5, y + hh, 1, h - hh, '#ccd8d5'); })); K.box(gx - .5, y + hh, 1, h - hh, '#ccd8d5'); x.restore();
   }
+  // 横: 1920×1080（16:9）。人が多くて入り切らないときは、字を小さくせず下に伸ばす
   function table(g, o = {}) {
-    if (o.dir !== 'yoko') return tall(g, { ...o, results: false });      // 縦に2段で詰める形は読みにくいのでやめた（2026-12-22）
-    const P = people(g), R = statRows(g), TM = isTeam(g) ? teams(g, P.L, R) : null, L = TM ? TM.G.flatMap(t => [t, ...t.mem]) : P.L, d = TM ? TM.d : P.d, CL = TM ? TM.G.filter(t => t.values) : L, CT = TM ? 'チームスコア推移' : 'スコア推移', n = L.length, yk = o.dir === 'yoko', W = yk ? 960 : 540, H = yk ? 540 : 720, HD = yk ? 46 : 64, sc = o.scale || (yk ? 2.5 : 3), M = 14, IW = W - M * 2, y = HD + 10, B = H - 13, hh = yk ? 25 : 36, np = g.settings.numPlayers, free = B - y - 25, min = yk ? 17 : 26, want = yk ? 46 : 74, cmin = yk ? 105 : 118, out = [];
-    const one = hh + n * min + 37 + cmin <= free, sizes = one ? [n] : [], cap = Math.floor((free - hh) / min); if (!one) { if (TM) { let q = 0; TM.G.forEach(t => { const z = t.mem.length + 1; if (q && q + z > cap) { sizes.push(q); q = 0; } q += z; while (q > cap) { sizes.push(cap); q -= cap; } }); if (q) sizes.push(q); } else for (let a = 0, k = Math.ceil(n / cap), i = 0; i < k; i++) { const b = Math.round(n * (i + 1) / k); sizes.push(b - a); a = b; } } let a = 0; const all = one ? 1 : sizes.length + 1, pt = i => all > 1 ? ` ・ ${i}/${all}枚目` : '';
-    sizes.forEach((m, i) => { const K = kit(W, H, sc, g, o); K.head(HD, pt(i + 1), yk); K.sec('順位と成績', M, y); const h = hh + m * Math.min(want, one ? Math.max(min, Math.min((free - 37 - Math.max(cmin, free * (yk ? .36 : .3)) - hh) / m, want)) : (free - hh) / m); allCard(K, L.slice(a, a + m), R, M, y + 25, IW, h, o, np, !yk); if (one) { const y2 = y + 25 + h + 12; K.sec(CT, M, y2); chartCard(K, CL, d, M, y2 + 25, IW, B - y2 - 25, o); } a += m; out.push(K.c); });
-    if (!one) { const K = kit(W, H, sc, g, o); K.head(HD, pt(all), yk); K.sec(CT, M, y); chartCard(K, CL, d, M, y + 25, IW, free, o); out.push(K.c); } return out;
+    if (o.dir !== 'yoko') return tall(g, { ...o, results: false });
+    const A = people(g), R = statRows(g), TM = isTeam(g) ? teams(g, A.L, R) : null, L = TM ? TM.G.flatMap(t => [t, ...t.mem]) : A.L, ctx = { TM, CL: TM ? TM.G.filter(t => t.values) : L, L, P: A.L, R, d: TM ? TM.d : A.d, pd: A.d }, W = 960, HD = 46, M = 14, IW = W - M * 2, np = g.settings.numPlayers, n = L.length, leg = legOf(kit(10, 10, 1, g, o), ctx, IW);
+    const cmin = Math.max(130 + leg * 16, !TM && o.side !== 'hl' ? 34 + n * 14 : 0), fix = HD + 10 + 25 + 25 + 12 + 25 + 13, rs = Math.max(22, Math.min(46, (540 - fix - Math.max(cmin, 165)) / n)), H = Math.max(540, fix + n * rs + cmin), sc = o.scale || Math.min(2.5, 8000 / H), K = kit(W, H, sc, g, o); K.head(HD, '', true);
+    const y = HD + 10, th = 25 + n * rs; K.sec('順位と成績', M, y); allCard(K, L, R, M, y + 25, IW, th, o, np, false); const y2 = y + 25 + th + 12; chartRow(K, g, ctx, M, y2, IW, H - 13 - y2 - 25, o, np); return [K.c];
   }
 
   // 試合ごとの結果（列＝人・行＝試合）。順位の札を、マスの左の端に縦長で立ててスコアと同じ行に置く＝1試合が1段で済む。TG＝チームごとのまとまり
@@ -137,11 +159,11 @@
   function tall(g, o = {}) {
     const A = people(g), R = statRows(g), TM = isTeam(g) ? teams(g, A.L, R) : null, L = TM ? TM.G.flatMap(t => [t, ...t.mem]) : A.L, P = TM ? TM.G.flatMap(t => t.mem) : A.L, CL = TM ? TM.G.filter(t => t.values) : L, d = TM ? TM.d : A.d, M = 14, W = Math.max(960, M * 2 + IDX + P.length * 50), IW = W - M * 2, HD = 52, N = g.rounds.length, np = g.settings.numPlayers, res = o.results !== false;
     // o.flip＝成績の表を、名前＝列・項目＝行に（下の試合結果と、同じ人が同じ列にそろう）
-    const flip = !!o.flip, lw = flip ? 74 : IDX, m0 = kit(10, 10, 1, g, o), nm = m0.nameZ(P, (IW - lw) / P.length - 6, 13) ? 26 : 74, band = TM ? 20 : 0, stack = TM && P.length > 10, S = !flip ? null : [{ t: TM ? '個人順位' : '総合順位', medal: true, big: true, v: P.reduce((a, p) => (a[p.k] = { t: p.rank + '位', c: '' }, a), []) }, { ...R.find(q => q.t === 'スコア'), brk: false, big: true }, ...R.filter(q => q.t !== 'スコア').map((q, i) => ({ ...q, brk: q.brk || i === 0 || q.t === '素点' }))];
-    const need = t => { const rs = flip ? 19 + 6 * t : 24 + 18 * t, RH = 21 + 15 * t, ch = 184 + 46 * t, th = flip ? band + nm + S.length * rs : 25 + L.length * rs; return { RH, ch, th, H: HD + 11 + 25 + th + (stack ? 2 : 1) * (12 + 25 + ch) + (res ? 12 + 25 + band + nm + N * RH + SUM : 0) + 14 }; };
+    const flip = !!o.flip, lw = flip ? 74 : IDX, m0 = kit(10, 10, 1, g, o), nm = m0.nameZ(P, (IW - lw) / P.length - 6, 13) ? 26 : 74, band = TM ? 20 : 0, ctx = { TM, CL, L, P, R, d, pd: A.d }, leg = legOf(m0, ctx, IW), S = !flip ? null : [{ t: TM ? '個人順位' : '総合順位', medal: true, big: true, v: P.reduce((a, p) => (a[p.k] = { t: p.rank + '位', c: '' }, a), []) }, { ...R.find(q => q.t === 'スコア'), brk: false, big: true }, ...R.filter(q => q.t !== 'スコア').map((q, i) => ({ ...q, brk: q.brk || i === 0 || q.t === '素点' }))];
+    const need = t => { const rs = flip ? 19 + 6 * t : 24 + 18 * t, RH = 20 + 16 * t, ch = Math.max(166 + 50 * t + leg * 16, !TM && o.side !== 'hl' ? 34 + P.length * 14 : 0), th = flip ? band + nm + S.length * rs : 25 + L.length * rs; return { RH, ch, th, H: HD + 11 + 25 + th + 12 + 25 + ch + (res ? 12 + 25 + band + nm + N * RH + SUM : 0) + 14 }; };
     let t = 1; while (t > 0 && need(t).H > W * 4 / 3) t = Math.max(0, t - .02); const { RH, ch, th, H } = need(t), sc = o.scale || Math.min(2.25, 8000 / Math.max(W, H), Math.sqrt(16e6 / (W * H))), K = kit(W, H, sc, g, o); K.head(HD, '', true); let y = HD + 11;
     K.sec('順位と成績', M, y); flip ? statCard(K, P, S, M, y + 25, IW, th, { ...o, lw }, np, TM && TM.G) : allCard(K, L, R, M, y + 25, IW, th, o, np, false); y += 25 + th + 12;
-    if (TM) { const w = stack ? IW : (IW - 12) / 2, X2 = stack ? M : M + w + 12, pd = A.d; K.sec('チームスコア推移', M, y); chartCard(K, CL, d, M, y + 25, w, ch, o, true); if (stack) y += 25 + ch + 12; K.sec('個人スコア推移', X2, y); chartCard(K, shades(TM.G), pd, X2, y + 25, w, ch, o, true); } else { K.sec('スコア推移', M, y); chartCard(K, L, d, M, y + 25, IW, ch, o, true); }
+    chartRow(K, g, ctx, M, y, IW, ch, o, np);
     y += 25 + ch + 12; if (res) { K.sec('試合結果', M, y); resultCard(K, g, P, M, y + 25, IW, RH, o, TM && TM.G, lw); } return [K.c];
   }
   function data(g, o = {}) {
