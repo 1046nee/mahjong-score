@@ -995,7 +995,7 @@ def build_player(i, P):
           "long_wavy": (0.14, .02, -.72, -.72, ("side", .25)), "half_up": (0.07, .03, -.72, -.72, ("zig", .05, 9)), "ponytail": (0.06, -.25, -.62, -.55, ("part", .34, .45, .5)),
           "twintail": (0.04, .04, -.4, -.5, ("blunt",)), "hime": (.06, .0, -.72, -.72, ("blunt",)), "kakugari": (.52, .32, -.3, -.52, ("none",)), "bun_pony": (0.06, -.25, -.62, -.55, ("part", .34, .45, .5)), "perm_side": (0.22, .24, .0, -.55, ("part", .36, -.5, .35)), "perm_center": (0.04, -.02, -.1, -.55, ("part", .36, 0, .42)), "donut": (.06, .02, -.4, -.55, ("blunt",)), "long_side": (.28, -.05, -.72, -.72, ("side", .3)), "updo": (0.1, .1, -.2, -.45, ("zig", .1, 8)),
           "sotohane": (-.02, .02, -.6, -.62, ("zig", .05, 11)), "twintail_long": (0.04, .02, -.45, -.5, ("blunt",)), "kakiage": (0.3, .3, .02, -.55, ("side", .55))}
-    SH.update({"half_up_bob": (.10, .04, -.66, -.72, ("part", .42, .12, .5)), "long_perm": (.16, .04, -.72, -.72, ("part", .30, .25, .5)), "sweep": (.62, .40, .10, -.45, ("none",)), "kakugari2": (.60, .50, -.06, -.5, ("none",))})      # 肩までのハーフアップ・全体がパーマの長い髪・片側からかき上げ（2026-12-22）
+    SH.update({"two_block_part": (.32, .26, .22, .1, ("part", .34, .14, .45)), "half_up_bob": (.10, .04, -.66, -.72, ("part", .42, .12, .5)), "long_perm": (.16, .04, -.72, -.72, ("part", .30, .25, .5)), "sweep": (.62, .40, .10, -.45, ("none",)), "kakugari2": (.60, .50, -.06, -.5, ("none",))})      # 肩までのハーフアップ・全体がパーマの長い髪・片側からかき上げ（2026-12-22）
     zf, zt, zs, zb, fr = SH.get(kind, SH["mush"])
     zf += P.get("hairline", 0.0); zt += .6 * P.get("hairline", 0.0)      # hairline＝生えぎわを上げる量（.1〜.2）
     hm_cap = hm
@@ -1009,15 +1009,15 @@ def build_player(i, P):
     seethru = P.get("fringe") == ["seethru"]
     if seethru: zf, zt, fr = .40, .20, ("none",)      # シースルー前髪: 生えぎわは上げて、細い毛束だけを額に下ろす（下の seest）
     elif P.get("fringe"): fr = tuple(P["fringe"])      # 前髪の形を人ごとに変える（名簿の fringe。例: ["zig", .1, 8]＝ギザギザ）
-    PUFF = {"sotohane": .12, "kakugari": .1, "kakugari2": .0, "sweep": .12, "bun_pony": .06, "ponytail": .06, "slick": .06, "undercut": .32, "two_block": .1, "spiky": .08, "nobang": .14, "upbang": .1}
+    PUFF = {"sotohane": .12, "kakugari": .1, "kakugari2": .0, "sweep": .12, "two_block_part": .34, "bun_pony": .06, "ponytail": .06, "slick": .06, "undercut": .32, "two_block": .1, "spiky": .08, "nobang": .14, "upbang": .1}
     TUFT = {"kakiage": .28, "short": .28, "short_bangs": .28, "nobang": .25, "upbang": .25, "side_part": .28, "center": .28, "short_messy": .3, "spiky": .3, "medium": .15}
     CURL = {"perm_side": (.1, 7), "perm_center": (.1, 7), "perm": (.12, 9), "loose_perm": (.11, 6), "curly": (.12, 7.5), "wavy": (.08, 5), "long_perm": (.13, 8)}
     LONG = {}      # 下へのばすロングはやめた（2026-11-13 ユーザーの判断「微妙すぎる。前の東城りおの髪型みたいなイメージでいい」）。ext の作りは残してある
-    cap = hair_shell(f"hair{i}", zf, zt, zs, zb, fr, m=hm_cap, puff=PUFF.get(kind, .22), tuft=TUFT.get(kind, 0.0), curl=CURL.get(kind), ext=LONG.get(kind), flat=(.8 if kind == "kakugari" else None), square=(kind == "kakugari2"), flip=(.2 if kind == "sotohane" else 0.0), notch=((3.4, .2) if kind == "sotohane" else None), ridge=(.045 if kind == "sotohane" else .008 if kind == "kakugari2" else .03), th=(.009 if kind == "sotohane" else .007 if kind == "kakugari2" else .016), scl=(1.15, 1.09, 1.12) if kind in ("mush", "bob", "short_bob") else ((1.0, 1.03, 1.08) if kind in ("undercut", "two_block") else (.968, .965, .945) if kind == "kakugari2" else (1.05, 1.05, 1.06) if kind == "sweep" else ((.99, 1.0, 1.06) if kind == "kakugari" else (1.12, 1.07, 1.1))))      # 刈り上げは上の毛を横に出さない（角刈りに見えた）      # 頭より大きめ（ふんわり）
+    cap = hair_shell(f"hair{i}", zf, zt, zs, zb, fr, m=hm_cap, puff=PUFF.get(kind, .22), tuft=TUFT.get(kind, 0.0), curl=CURL.get(kind), ext=LONG.get(kind), flat=(.8 if kind == "kakugari" else None), square=(kind == "kakugari2"), flip=(.2 if kind == "sotohane" else 0.0), notch=((3.4, .2) if kind == "sotohane" else None), ridge=(.07 if kind == "two_block_part" else .045 if kind == "sotohane" else .008 if kind == "kakugari2" else .03), th=(.009 if kind == "sotohane" else .007 if kind == "kakugari2" else .016), scl=(1.15, 1.09, 1.12) if kind in ("mush", "bob", "short_bob") else ((1.0, 1.03, 1.08) if kind in ("undercut", "two_block") else (.968, .965, .945) if kind == "kakugari2" else (1.05, 1.05, 1.06) if kind in ("sweep", "two_block_part") else ((.99, 1.0, 1.06) if kind == "kakugari" else (1.12, 1.07, 1.1))))      # 刈り上げは上の毛を横に出さない（角刈りに見えた）      # 頭より大きめ（ふんわり）
     if kind in ("short", "short_bangs", "short_messy", "medium", "mush", "nobang", "side_part", "center"):   # 頭のてっぺんのはね毛（2026-11-13 ユーザーの参考画像）
         for k_, (ax, ay, rot) in enumerate([(.01, -.03, (.9, .3)), (-.014, -.05, (.6, -.5))][:1 if kind in ("mush", "side_part", "center", "nobang") else 2]):
             o = sphere(f"ahoge{i}{k_}", .014, (ax, hy + ay, hz + .168), hm, (.75, .55, 1.7), hd); o.rotation_euler = (rot[0], rot[1], 0)      # 前へ倒した小さな毛束（立てるとウサギの耳に見えた）
-    if kind in ("two_block", "undercut"):        # 横と後ろは短く刈った色（グレー・殻の下にもう1枚）
+    if kind in ("two_block", "undercut", "two_block_part"):        # 横と後ろは短く刈った色（グレー・殻の下にもう1枚）
         hair_shell(f"hairs{i}", .6, .4, -.42, -.58, ("none",), m=mat(f"hairs{i}", "#5E5550", .7), scl=(.975, .975, .99) if kind == "kakugari" else (1.0, 1.0, 1.03), th=.004, puff=0)
     if kind == "undercut":                       # 刈り上げの上の毛は、縦にとがらせて高さを出す（2026-11-13 ユーザーの指定「松本の頭をもう少し縦に尖った感じに」）
         o = sphere(f"ucpeak{i}", .06, (0, hy + .01, hz + .135), hm, (.85, 1.75, .95), hd); o.rotation_euler = (math.radians(-18), 0, 0)      # 前後にのびた山（点でとがらせると、どんぐりの先に見えた）
@@ -1037,6 +1037,14 @@ def build_player(i, P):
             sp = cu.splines.new("BEZIER"); sp.bezier_points.add(8)
             for j_, q_ in enumerate(pts): b_ = sp.bezier_points[j_]; b_.co = q_; b_.handle_left_type = b_.handle_right_type = "AUTO"; b_.radius = (.55, .9, 1.05, 1.1, 1.1, 1.0, .85, .6, .15)[j_]
             o = bpy.data.objects.new(f"swp{i}{k}", cu); add(o); o.parent = hd; cu.materials.append(hm2 if k % 2 else hm)
+    if kind == "two_block_part":                 # 分け目から左右へ立ち上がって流れる太い毛束（根もとを立てる＝男っぽく見える。2026-12-22 ユーザーの指定「浅井」）
+        for sx in (-1, 1):
+            for k in range(3):
+                cu = bpy.data.curves.new(f"tbp{i}{sx}{k}", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .019; cu.bevel_resolution = 3; cu.use_fill_caps = True; sp = cu.splines.new("BEZIER"); sp.bezier_points.add(4)
+                for j_ in range(5):
+                    t_ = j_ / 4; ph = math.radians(8 * sx + 4 + sx * (58 + 8 * k) * t_); el_ = math.radians(50 + 20 * math.sin(math.pi * t_ * .9) - 24 * t_); rr = .134 + .016 * math.sin(math.pi * min(1, t_ * 1.4)); b_ = sp.bezier_points[j_]
+                    b_.co = (rr * math.cos(el_) * math.sin(ph), hy - k * .026 + rr * math.cos(el_) * math.cos(ph), hz + .008 + rr * 1.08 * math.sin(el_)); b_.handle_left_type = b_.handle_right_type = "AUTO"; b_.radius = (.7, 1.1, 1.1, .85, .2)[j_]
+                o = bpy.data.objects.new(f"tbp{i}{sx}{k}", cu); add(o); o.parent = hd; cu.materials.append(hm)
     if kind == "half_up_bob":                    # 上半分を後ろで結ぶ: 頭の後ろの高い所に結び目と短い毛先（前からも少しのぞく）
         sphere(f"hub{i}", .040, (0, hy - .060, hz + .186), hm2, (1.20, .9, .80), hd); [setattr(sphere(f"hubt{i}{sx}", .026, (sx * .050, hy - .066, hz + .190), hm2, (1.7, .7, .75), hd), "rotation_euler", (0, math.radians(sx * 28), 0)) for sx in (-1, 1)]
     if kind == "upbang":                         # 前髪を上へ立ち上げる
