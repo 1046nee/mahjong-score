@@ -8,7 +8,7 @@ import json, math, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import make_clip as MC, sfx, soundkit as SK
+import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
 DIRS, VDIR, APP, SIM, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:6]; RATE = int(sys.argv[6]) if len(sys.argv) > 6 else 30
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
@@ -142,16 +142,16 @@ def over(im, t, k, a, b):
 def audio(path):
     SR = SK.SR; N = int(END * SR); v = np.zeros(N)
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:N - i]
-    v *= .9 / (np.abs(v).max() + 1e-9); up = lambda x, sr: np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x); P = np.load(SIM)["pos"].astype(float); acc = np.linalg.norm(np.diff(P, 2, axis=0), axis=2) * 30; acc[:, np.abs(P[1:-1, :, 2]).max(0) > 2] = 0
-    BANK = [up(sfx.clack(.9, p, s, .16), sfx.SR) for p, s in ((.92, 3), (1.0, 7), (1.08, 11), (1.16, 5), (.86, 9))]; hits = np.zeros(N); rng = np.random.default_rng(5)
+    v *= .9 / (np.abs(v).max() + 1e-9); P = np.load(SIM)["pos"].astype(float); acc = np.linalg.norm(np.diff(P, 2, axis=0), axis=2) * 30; acc[:, np.abs(P[1:-1, :, 2]).max(0) > 2] = 0
+    BANK = [FO.sound("牌")[0] for _ in range(4)]; hits = np.zeros(N); rng = np.random.default_rng(5)
     def rattle(key, gain, cap, f0=None):      # 牌がぶつかった瞬間の音（計算から）
         s = next(s for s in TL["shots"] if s["key"] == key); f1 = (s["old"] - TL["drop"]) * 30 if f0 is None else f0; a, b = s["t"]
         for f in range(max(0, int(f1)), min(len(acc) - 1, int(f1 + (b - a) * 30))):
             for i in np.argsort(-acc[f])[:cap]:
                 if acc[f][i] < .28: break
-                q = int((a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(5))] * min(1, acc[f][i] / 1.6) * gain
+                q = int((a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
-    rattle("home", .24, 4, 330); ck = up(sfx.clack(.9, 1.0), sfx.SR); cues = [(ST[k][0] + d, ck, g, "onset") for k, d, g in (("pay", .35, -16), ("pay", .8, -16), ("pay", 1.25, -16), ("time", .35, -16), ("time", .8, -16), ("time", 1.25, -16), ("auto", .95, -6), ("dora", .8, -12), ("dora", 1.25, -8), ("ap_input", .5, -20), ("ap_input", .9, -20), ("ap_input", 1.3, -20), ("ap_end", .15, -10))]
+    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", .35, "めくる", -1), ("time", .8, "めくる", -1), ("time", 1.25, "めくる", -1), ("auto", .95, "倒牌", 5), ("dora", .8, "牌", 0), ("dora", 1.25, "牌", 4), ("ap_input", .5, "タップ", 0), ("ap_input", .9, "タップ", 0), ("ap_input", 1.3, "タップ", 0))]
     try: cues.append((ST["auto"][0] + .05, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))
     except Exception as e: print("ボタンの音なし", e)
     bed = None

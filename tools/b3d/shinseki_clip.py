@@ -7,7 +7,7 @@ import ast, json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import make_clip as MC, sfx, soundkit as SK
+import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
 DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 30
 GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255); TC = [(208, 52, 44), (47, 98, 192), (46, 154, 88), (226, 124, 14)]
@@ -65,8 +65,8 @@ def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
     TLINE = (ST["line"][1] - ST["line"][0]) * .42      # 着替わる時刻（shinseki3d.py の sw と同じ）
-    v *= .9 / (np.abs(v).max() + 1e-9); up = lambda x, sr: np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x); ck = [up(sfx.clack(.9, p, s, .16), sfx.SR) for p, s in ((.92, 3), (1.0, 7), (1.08, 11))]
-    cues = [(ST[k][0] + d, ck[i % 3], g, "onset") for i, (k, d, g) in enumerate([("line", TLINE + i * .05, -13) for i in range(4)] + [("t0", .15, -11), ("t1", .15, -11), ("t2", .15, -11), ("t3", .15, -11), ("tables", .3, -12), ("tables", .6, -13), ("ap_pick", .5, -20), ("ap_pick", .9, -20), ("ap_pick", 1.4, -20), ("ap_end", .15, -10)])]
+    v *= .9 / (np.abs(v).max() + 1e-9)
+    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("pain", .3, "鉛筆", 0), ("ap_pick", .5, "タップ", 0), ("ap_pick", .9, "タップ", 0), ("ap_pick", 1.4, "タップ", 0), ("ap_rank", .1, "めくる", 0)]]
     bed = None
     try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
     except Exception as e: print("曲なし", e)
