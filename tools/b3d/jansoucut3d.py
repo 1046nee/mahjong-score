@@ -65,7 +65,7 @@ def borrow(fn, names):
     """ほかのファイルから、名前を挙げた関数だけを読む"""
     import ast
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), fn), encoding="utf-8").read(); tr = ast.parse(src); tr.body = [n for n in tr.body if isinstance(n, ast.FunctionDef) and n.name in names]; exec(compile(tr, fn, "exec"), globals())
-if not FAST: borrow("hachinin3d.py", ["vis"]); borrow("smile3d.py", ["_line", "smile_kit", "face_set"]); FACES = smile_kit([200 + k for k in (8, 9, 10, 11)])
+if not FAST: borrow("hachinin3d.py", ["vis"]); borrow("smile3d.py", ["_line", "smile_kit", "face_set"]); FACES = smile_kit([200 + k for k in (8, 9, 10, 11, 17)])
 def clerk(on):
     """フリーの卓のわきに立つ店員"""
     if FAST: return
@@ -105,7 +105,7 @@ SHOTS = [
     ("sheet",   0, OT("set", .40), .5, ((1.30, -3.72, 1.22), PT, 38), ((1.38, -3.60, 1.16), PT, 41), 2.8, None),
     ("messy",   0, OT("set", .40), .5, ((1.60, -3.05, 1.16), PT, 46), ((1.61, -3.02, 1.06), PT, 50), 4.5, None),
     ("clock",   0, G1, .5, ((.10, 2.35, 1.95), (0, RY1 - .1, 2.02), 66), ((.06, 2.60, 1.98), (0, RY1 - .1, 2.04), 72), 3.0, None),
-    ("ap_end",  0, OT("set", .30), .6, ((.75, -4.15, 1.72), (2.35, -2.15, 1.42), 30), ((.90, -3.98, 1.68), (2.35, -2.15, 1.42), 31), 3.4, None),      # 締め: セットの卓の4人が、笑顔で手を上げる
+    ("ap_end",  0, G1, .6, ((-.18, -6.05, 1.55), (0, -3.2, 1.38), 31), ((.12, -5.90, 1.52), (0, -3.2, 1.38), 32), 5.6, None),      # 締め: 4人と店員が通路に並んで、1位の人を囲んで喜ぶ
 ]
 VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}      # 長さは声に合わせる（声＋間）
 from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
@@ -122,11 +122,18 @@ def pose2(t):
     if not FAST:
         clerk(True)
         for k_ in (8, 9, 10, 11): face_set(FACES, 200 + k_, ("joy" if (k_ + int(u * 1.2)) % 2 else "smile") if nm in ("talk", "ap_end") else "smile" if nm in ("set", "time") else "worry" if nm in ("sheet", "messy") else "n")
-        if nm == "ap_end":      # 1位の人（c9）は両手、ほかの3人は片手を上げたり拍手したり。体は少しカメラの方へ向ける
-            for k_ in (8, 9, 10, 11):
-                B_c = PEOPLE[f"c{k_}"]["body"]; w_ = .04 * math.sin(t * 9 + k_); c_ = .020 + .06 * abs(math.sin(t * 9 + k_)); up = (V3((.25 + w_, -.74, 1.45)), V3((-.25 - w_, -.74, 1.45)))
-                pose_body(B_c, *(up if k_ == 9 else (up[0], None) if k_ % 2 else (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06)))))
-                r0 = PEOPLE[f"c{k_}"]["root"]; hp_ = r0.matrix_world @ B_c["head"].location; d_ = loc - hp_; a_ = (math.atan2(-d_.x, d_.y) - r0.rotation_euler.z + math.pi) % math.tau - math.pi; B_c["head"].rotation_euler[2] = max(-1.0, min(1.0, a_))
+        for k_ in (8, 9, 10, 11): PEOPLE[f"c{k_}"]["root"].scale = (SC1,) * 3
+        if nm == "ap_end":      # 卓から立って、通路でカメラの正面に並ぶ。1位の人（c9）が前で両手を上げ、ほかの3人と店員が拍手・手をふる
+            for k_, x_, y_ in ((8, -.98, -3.15), (9, 0, -3.62), (10, -.50, -3.05), (11, .50, -3.05), (17, .98, -3.15)):
+                q_ = PEOPLE[f"c{k_}"]; k4 = 1.4; th = math.pi; r0 = q_["root"]; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); w_ = .04 * math.sin(t * 9 + k_); c_ = .020 + .06 * abs(math.sin(t * 9 + k_)); hop = .07 * abs(math.sin(u * 5 + k_)) * (k_ != 17)
+                r0.location = V3((x_, y_, 0)) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, hop - LEG_DROP * k4)); legs_pose(q_, 0); up = (V3((.25 + w_, -.74, 1.45)), V3((-.25 - w_, -.74, 1.45)))
+                pose_body(q_["body"], *(up if k_ in (9, 10) else (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06)))))
+            face_set(FACES, 217, "smile")
+        else:
+            face_set(FACES, 217, "n")
+            for k_ in (8, 9, 10, 11):      # 締めで立たせた人を、席へ戻す（コマをどの順で描いても同じ絵になるように）
+                q_ = PEOPLE[f"c{k_}"]
+                if (q_["root"].location - q_["base"]).length > 1e-4: q_["root"].location = q_["base"]; q_["root"].rotation_euler = (0, 0, q_["th"]); legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
         if nm in ("lasthan", "moshi"): raise_hand("c4", u if nm == "lasthan" else u + 1)
         h = 7.2 + (u * 1.1 if nm == "clock" else 0); HANDS[0].rotation_euler = (0, math.tau * h / 12, 0); HANDS[1].rotation_euler = (0, math.tau * h, 0)
         wr = V3((.05 + .035 * math.sin(t * 9), .02 + .012 * math.sin(t * 23), 0)) if nm == "sheet" else V3((.19, .05, 0)); PEN.location = PAPER_.location + wr + V3((0, 0, .001 if nm == "sheet" else .005)); PEN.rotation_euler = (math.radians(-28), math.radians(30), 0) if nm == "sheet" else (math.radians(90), 0, math.radians(-20))
