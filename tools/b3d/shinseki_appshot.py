@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """「親戚16人でチーム戦」の最後に出すアプリの画面（スタブで動かす・本番には触らない・架空の16人、4人ずつの4チーム）。python tools/b3d/shinseki_appshot.py <出力フォルダ>"""
-import functools, http.server, os, sys, threading
+import json, functools, http.server, os, sys, threading
 MJ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(MJ, "tools"))
 from smoke_test import FIREBASE_STUB
 from account_test import AUTH_STUB
@@ -11,16 +11,17 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=MJ)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
 IDS = "() => [...document.querySelectorAll('[id^=\"si-\"]')].filter(e => e.offsetParent).map(e => e.id)"
 NAMES = ["父", "けんじ", "たかし", "まさお", "母", "ゆみ", "さちこ", "りえ", "しょう", "みく", "だいち", "あかり", "ゆうと", "はな", "じいじ", "ばあば"]; PTS = [[42300, 28100, 18600, 11000], [9800, 31200, 38900, 20100], [25600, 14300, 15400, 44700], [22400, 48100, 20300, 9200], [19800, 17700, 28900, 33600], [36700, 24100, 8200, 31000], [27400, 10900, 31800, 29900], [21500, 30200, 35400, 12900]]
+LAST = ("118", "247", "183")      # 最後の1試合（じいじがトップ → 中学生と祖父母のチームが1位に）
 TABLES = [[(m + k * r) % 4 + 4 * k for k in range(4)] for r in (0, 1) for m in range(4)]      # どの卓も、4チームから1人ずつ
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 792}, device_scale_factor=2, locale="ja-JP")
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 792}, device_scale_factor=2, locale="ja-JP"); c.add_init_script("localStorage.setItem('__smoke_user', JSON.stringify({ uid: 'uidSHOT01', displayName: 'じいじ' }))")      # ログインしているのは、じいじ
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png"))
     g.evaluate("showView('setup')"); g.evaluate("a => { setupMembers = a; renderMembers(); document.getElementById('s-name').value = 'お正月の親戚麻雀'; }", NAMES); g.wait_for_timeout(150)
     g.evaluate("""() => { setMatchType(true);
       setupTeams = ['お父さん', 'お母さん', '大学生', '中学生と祖父母'].map((name, k) => ({ name, members: [0, 1, 2, 3].map(m => k * 4 + m) })); initSetupTeamEditor(); }"""); g.wait_for_timeout(200); g.evaluate("() => { document.querySelector('#vs-team').scrollIntoView({block: 'start'}); window.scrollBy(0, -20); }"); g.wait_for_timeout(250); cap("teams")
-    g.evaluate("startGame()"); g.wait_for_function("() => document.querySelector('#view-share').classList.contains('active')", timeout=10000); g.evaluate("showView('game')"); g.wait_for_timeout(300)
+    g.evaluate("startGame()"); g.wait_for_function("() => document.querySelector('#view-share').classList.contains('active')", timeout=10000); g.evaluate("setTag(sessionId, 'play', 14)"); g.evaluate("showView('game')"); g.wait_for_timeout(300)
     g.add_style_tag(content=".fab, .toast { visibility: hidden !important; }")
     def pick(t, shots=False):
         g.evaluate("openSheet(-1)"); g.wait_for_timeout(250)
@@ -32,9 +33,12 @@ with sync_playwright() as p:
     for t, pt in zip(TABLES, PTS):
         ids = pick(t); assert len(ids) == 4, ids
         g.evaluate("([ids, p]) => { ids.forEach((d, k) => { document.getElementById(d).value = String(p[k] / 100); }); autoFill(); }", [ids, pt]); g.wait_for_timeout(60); g.evaluate("submitRound()"); g.wait_for_timeout(180)
-    ids = pick([0, 6, 8, 14], True)
-    for k, v in enumerate(("402", "175", "251")): g.evaluate("([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [ids[k], v])
-    g.evaluate("autoFill()"); g.wait_for_timeout(250); cap("filled"); g.evaluate("submitRound()"); g.wait_for_timeout(700); g.evaluate("window.scrollTo(0,0)"); g.wait_for_timeout(200); cap("top")
+    def full(n): g.add_style_tag(content=".gnav, .fnav { visibility: hidden !important; }"); g.evaluate("window.scrollTo(0,0)"); g.wait_for_timeout(500); g.screenshot(path=os.path.join(OUT, n + ".png"), full_page=True); print(n, g.evaluate("() => document.querySelector('#team-card').innerText.replace(/\\n+/g, '/').slice(0, 170)"))
+    full("before"); ids = pick([0, 6, 8, 14], True); n = 0; rc = lambda s: g.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }", s)
+    META = {"field": [rc("#" + i) for i in ids], "ok": g.evaluate("() => { const e = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === '入力完了').pop().getBoundingClientRect(); return [e.x + e.width / 2, e.y + e.height / 2]; }"), "chip": g.evaluate("a => a.map(n => { const e = [...document.querySelectorAll('#sheet-members *, .sheet *')].filter(x => x.offsetParent && x.children.length < 3 && x.textContent.trim() === n)[0]; if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })", [NAMES[i] for i in (0, 6, 8, 14)])}
+    for k, v in enumerate(LAST):
+        for q in range(len(v)): g.evaluate("([id, v]) => { const e = document.getElementById(id); e.focus({preventScroll: true}); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [ids[k], v[:q + 1]]); g.wait_for_timeout(60); cap(f"type{n:02d}"); n += 1
+    g.evaluate("autoFill()"); g.wait_for_timeout(250); cap("filled"); g.evaluate("submitRound()"); g.wait_for_timeout(1500); full("after"); META["top"] = g.evaluate("() => { const f = s => { const e = document.querySelector(s); return e && e.offsetParent ? e.getBoundingClientRect().top + scrollY : null; }; return { team: f('#team-card'), rank: f('#team-card + .card'), chart: f('#chart-card') }; }"); json.dump(META, open(os.path.join(OUT, "meta.json"), "w")); print(META)
     print(g.evaluate("() => [...document.querySelectorAll('#view-game .card, #view-game [id$=\"-card\"]')].filter(e => e.offsetParent).map(e => e.id + ':' + e.innerText.slice(0, 24).replace(/\\n/g, '/'))"))
     for n, s in (("team", "#team-card"), ("rank", "#team-card + .card"), ("stats", "#rank-card")):
         assert g.evaluate("s => { const e = document.querySelector(s); if (!e || !e.offsetParent) return false; e.scrollIntoView({block: 'start'}); window.scrollBy(0, -20); return true; }", s), s
