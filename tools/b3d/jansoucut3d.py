@@ -123,7 +123,8 @@ def pose2(t):
     cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = (A[2] + (B_[2] - A[2]) * k) * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs
     inside = max(abs(loc.x), abs(loc.y)) < .52 and loc.z < .78
     for o in CASE: o.hide_render = inside
-    for o in CEIL + OVER: o.hide_render = loc.z > 2.8
+    for o in CEIL: o.hide_render = loc.z > 2.8
+    for o in OVER: o.visible_camera = loc.z <= 2.8      # カメラには映さず、照らす光は残す
     if not FAST:
         clerk(True)
         for k_ in (8, 9, 10, 11): face_set(FACES, 200 + k_, ("joy" if (k_ + int(u * 1.2)) % 2 else "smile") if nm in ("talk", "ap_end") else "smile" if nm in ("set", "time") else "worry" if nm in ("sheet", "messy") else "n")
