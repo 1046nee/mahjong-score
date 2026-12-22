@@ -156,10 +156,10 @@ def pose2(t):
             if top_: legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
         LEAN = 8.5; q7 = PEOPLE["c7"]; p_ = PEOPLE["c17"]; r0 = p_["root"]; q7["root"].location = q7["base"]
         if nm in FREE2:      # 1席空いた卓（カメラに顔が向く奥の席）へ、店員が歩いてきて座る。そのあとの場面では、店員は座ったまま
-            q7["root"].location = q7["base"] + V3((0, 0, -60)); a_ = sg(u, .10, d * .50) if nm == "fill" else 1.0; a_ = a_ * a_ * (3 - 2 * a_); s_ = (lambda x: x * x * (3 - 2 * x))(sg(u, d * .50, d * .50 + .42)) if nm == "fill" else 1.0
+            q7["root"].location = q7["base"] + V3((0, 0, -60)); a_ = sg(u, .10, d * .50) if nm == "fill" else 1.0; v_ = 6 * a_ * (1 - a_) / (d * .50 - .10) * 1.45; a_ = a_ * a_ * (3 - 2 * a_); s_ = (lambda x: x * x * (3 - 2 * x))(sg(u, d * .50, d * .50 + .42)) if nm == "fill" else 1.0
             mv = nm == "fill" and 0 < a_ < 1; W0, W1 = FC + V3((1.55, 1.05, 0)), FC + V3((.10, .98, 0)); b_ = W0.lerp(W1, a_); th0 = math.pi / 2 + (math.pi / 2) * ease(sg(u, d * .40, d * .52)); th = th0 + (q7["th"] - th0) * s_; k4 = 1.4 + (q7["root"].scale[0] - 1.4) * s_
-            up_ = V3((b_.x, b_.y, 0)) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, .012 * abs(math.sin(u * 9)) * mv - LEG_DROP * k4)); r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); r0.location = up_.lerp(q7["base"], s_)
-            legs_pose(p_, s_, u * 9 if mv else None); p_["body"]["stand"] = s_ < .02; hR = V3(STAND_[0]).lerp(V3(p_["body"]["R"]["rest"]), s_); hL = V3(STAND_[1]).lerp(V3(p_["body"]["L"]["rest"]), s_); pose_body(p_["body"], hR, hL); face_set(FACES, 217, "smile")
+            up_ = V3((b_.x, b_.y, 0)) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, -LEG_DROP * k4)); r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); r0.location = up_.lerp(q7["base"], s_)
+            legs_pose(p_, s_, a_ * 1.45 * 6.6 if mv else None, min(1.0, v_ / 1.1)); p_["body"]["stand"] = s_ < .02; hR = V3(STAND_[0]).lerp(V3(p_["body"]["R"]["rest"]), s_); hL = V3(STAND_[1]).lerp(V3(p_["body"]["L"]["rest"]), s_); pose_body(p_["body"], hR, hL); face_set(FACES, 217, "smile")
         if nm in ("lasthan", "moshi"): raise_hand("c4", u if nm == "lasthan" else u + 1)
         h = 7.2 + (u * 1.1 if nm == "clock" else 0); HANDS[0].rotation_euler = (0, math.tau * h / 12, 0); HANDS[1].rotation_euler = (0, math.tau * h, 0)
         wr = V3((.05 + .035 * math.sin(t * 9), .02 + .012 * math.sin(t * 23), 0)) if False else V3((.19, .05, 0)); PEN.location = PAPER_.location + wr + V3((0, 0, .005)); PEN.rotation_euler = (math.radians(90), 0, math.radians(-20))      # 鉛筆は、持つ手が無い所では必ず寝かせる（ひとりで立って書かない）

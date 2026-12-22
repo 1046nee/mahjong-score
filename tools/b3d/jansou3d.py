@@ -478,10 +478,10 @@ GUEST = [V3((-3.4, -8.9, 0)), V3((-.6, -8.4, 0)), V3((0, -7.2, 0)), V3((0, -4.6,
 CLERK = [V3((-3.0, -5.25, 0)), V3((-2.2, -5.25, 0)), V3((-1.95, -4.6, 0)), V3((-3.55, -4.0, 0)), V3((-3.40, -3.2, 0)), V3((-3.03, -2.7, 0))]
 def walk_in(nm, pts, t, a, b, th1, z0=0.0):
     p = PEOPLE[nm]; k = sg(t, a, b); k = k * .75 + ease(k) * .25; c, d = smooth_path(pts, k); L = sum((y - x).length for x, y in zip(pts, pts[1:])); th = math.atan2(-d.x, d.y); s = ease(sg(t, b - .15, b + .3))
-    dth = (th1 - th + math.pi) % math.tau - math.pi; hop = .10 * math.sin(math.pi * sg(t, b - .15, b + .3)); walking = a < t < b - .1; ph = k * L * 13
-    place_body(p, c, th + dth * ease(sg(t, b - .5, b + .2)), .035 * abs(math.sin(ph)) * walking + hop - (LEG_DROP * (1 - s) + SIT_DROP * s) * SC1); legs_pose(p, s, ph if walking else None); R = V3(p["body"]["R"]["rest"])
+    dth = (th1 - th + math.pi) % math.tau - math.pi; hop = .10 * math.sin(math.pi * sg(t, b - .15, b + .3)); walking = a < t < b - .1; ph = k * L * 9.2; am = min(1.0, max(0.0, (t - a) / .25), max(0.0, (b - .1 - t) / .35)) if walking else 0.0      # 足の角度は進んだ距離から（すべらない）。歩き始めと終わりは歩幅を0へ
+    place_body(p, c, th + dth * ease(sg(t, b - .5, b + .2)), .020 * abs(math.sin(ph)) * am + hop - (LEG_DROP * (1 - s) + SIT_DROP * s) * SC1); legs_pose(p, s, ph if walking else None, am); R = V3(p["body"]["R"]["rest"])
     if s < .5:
-        sw = .16 * math.sin(ph) if walking else 0; pose_body(p["body"], V3((.178, -.775 + sw * .8, .91)), V3((-.178, -.775 - sw * .8, .91)))
+        sw = .16 * math.sin(ph) * am; pose_body(p["body"], V3((.178, -.775 + sw * .8, .91)), V3((-.178, -.775 - sw * .8, .91)))
     else: pose_body(p["body"], R, None)
 def people(t):
     if FAST: return
