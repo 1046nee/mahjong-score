@@ -179,7 +179,19 @@ def T(name, color, body):
     return name, color, body
 
 
+def mlp(pid, x, y, w, r=None):
+    """Mリーガーの記事の絵: 3Dの似顔（assets/mlp）を置く。r＝丸く切る"""
+    import base64
+    d = base64.b64encode(open(os.path.join(ROOT, "assets/mlp", pid + ".webp"), "rb").read()).decode(); k = f"c{pid}{x}{y}"
+    im = f'<image href="data:image/webp;base64,{d}" x="{x}" y="{y}" width="{w}" height="{w}" preserveAspectRatio="xMidYMin slice"'
+    return f'<clipPath id="{k}"><rect x="{x}" y="{y}" width="{w}" height="{w}" rx="{r}"/></clipPath><rect x="{x}" y="{y}" width="{w}" height="{w}" rx="{r}" fill="#fff"/>{im} clip-path="url(#{k})"/>' if r else im + "/>"
+
+
 THUMBS = [
+ T("blog-mleaguer-nenrei", "#F59E0B", lambda: mlp("p30", 14, 62, 132, 66) + mlp("p15", 174, 62, 132, 66) + '<text x="160" y="50" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" ' + F + '>何歳差？</text><text x="80" y="224" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" ' + F + '>最年長</text><text x="240" y="224" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" ' + F + '>最年少</text>'),
+ T("blog-mleaguer-imyou", "#7C3AED", lambda: mlp("p17", 84, 74, 152, 76) + '<text x="160" y="54" text-anchor="middle" font-size="44" font-weight="900" fill="#FFD23F" ' + F + '>「魔王」</text>' + sparkle(46, 120, 14, "#FFD23F") + sparkle(276, 150, 12, "#FFD23F")),
+ T("blog-mleague-yakuman", "#DC2626", lambda: row_center(["m1", "m1", "m1", "p9", "p9", "p9", "s1"], 34, 38, 3) + mlp("p20", 30, 104, 116, 58) + '<text x="226" y="160" text-anchor="middle" font-size="54" font-weight="900" fill="#FFD23F" ' + F + '>34回</text><text x="226" y="194" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" ' + F + '>全部の記録</text>'),
+ T("blog-mleaguer-keireki", "#0EA5E9", lambda: "".join(mlp(k, 14 + i * 100, 92, 92, 46) + f'<text x="{60 + i * 100}" y="212" text-anchor="middle" font-size="21" font-weight="900" fill="#fff" {F}>{t}</text>' for i, (k, t) in enumerate((("p08", "元医師"), ("p33", "棋士"), ("p21", "証券マン")))) + '<text x="160" y="64" text-anchor="middle" font-size="38" font-weight="900" fill="#fff" ' + F + '>前職は？</text>'),
  T("blog-haitei", "#3B82F6", lambda: row_center(["p9", "p9", "p9"], 40, 46, 6) + bubble(40, 140, 110, 52, "海底", 28) + bubble(170, 140, 110, 52, "カン×", 26, "#FFD23F") + sparkle(270, 44, 13)),
  T("blog-keishiki-tenpai", "#8B5CF6", lambda: row_center(["m1", "m2", "m3", "s2", "s3"], 44, 40, 3) + bubble(40, 140, 120, 52, "テンパイ", 24) + bubble(180, 140, 100, 52, "？", 30, "#FFD23F") + sparkle(272, 40, 12)),
  T("blog-naki-tejun", "#177083", lambda: row_center(["m6-yoko", "m4", "m5"], 52, 44, 6) + bubble(40, 140, 110, 52, "チー", 28) + bubble(170, 140, 110, 52, "①→⑤", 26, "#FFD23F") + sparkle(268, 46, 12)),
@@ -257,15 +269,15 @@ T("blog-machi-dojo", "#22B573", lambda: row_center(["s2", "s3", "s4", "s5"], 92,
 
 
 def build():
-    os.makedirs(OUT, exist_ok=True)
-    for name, color, body in THUMBS:
+    os.makedirs(OUT, exist_ok=True); L = [t for t in THUMBS if not sys.argv[1:] or t[0] in sys.argv[1:]]      # 名前を渡すと、その記事の絵だけ作る
+    for name, color, body in L:
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">'
                + STICKER + bg(color) + '<g filter="url(#st)">' + body() + "</g></svg>")
         svg = inline_tiles(svg)
         assert "/assets/tiles/" not in svg, name
         io.open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8", newline="\n").write(svg)
-    raster([n for n, _, _ in THUMBS])
-    print(len(THUMBS), "枚")
+    raster([n for n, _, _ in L])
+    print(len(L), "枚")
 
 
 # サイトに出すのは WebP（2026-11-06）。SVG のまま <img> で出すと、Safari（iPhone・Mac）が縁取りと影のフィルターを

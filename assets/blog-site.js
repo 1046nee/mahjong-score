@@ -44,6 +44,18 @@ const READ_ICON = {
   more: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/></svg>',
 };
 const BLOG_POSTS = [
+  { url: '/blog-mleaguer-nenrei.html', cat: 'pro', date: '2026.12.22', tag: 'Mリーグ',
+    title: '【2026-27】Mリーガー40人の年齢・誕生日一覧｜最年長と最年少は26歳差',
+    desc: '最年長・最年少・平均年齢、チームの平均年齢、月ごとの誕生日カレンダー、同い年の選手。' },
+  { url: '/blog-mleaguer-imyou.html', cat: 'pro', date: '2026.12.22', tag: 'Mリーグ',
+    title: '【40人全員】Mリーガーの異名一覧｜「卓上の魔術師」は誰？二つ名をチーム別に',
+    desc: '40人全員の異名をチーム別に。よく使われる言葉と、変わった異名も。' },
+  { url: '/blog-mleague-yakuman.html', cat: 'pro', date: '2026.12.22', tag: 'Mリーグ',
+    title: '【全34回】Mリーグで出た役満一覧｜誰が・いつ・何の役満をアガった？',
+    desc: '開幕から出た役満を全部一覧に。役ごとの回数、多くアガった選手、その試合の着順。' },
+  { url: '/blog-mleaguer-keireki.html', cat: 'pro', date: '2026.12.22', tag: 'Mリーグ',
+    title: '【40選手】Mリーガーの前職・出身地・大学まとめ｜元医師・元証券マン・乃木坂46',
+    desc: '前の仕事・芸能・お店・ネット麻雀、出身地、出身大学、プロ入りからMリーガーまでの年数。' },
   { url: '/blog-furiten.html', cat: 'rules', date: '2026.11.24', tag: '図解',
     title: '【図解】フリテンの3種類｜ロンできないのはいつまで？捨て牌・同巡内・リーチ後',
     desc: '捨て牌・同巡内・リーチ後の3種類を卓の図で。ロンできない期間、鳴かれた牌の見落とし、解き方と練習問題5問。' },
