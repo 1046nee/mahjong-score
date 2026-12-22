@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""「雀荘の仕組み」2本目（jansoucut3d.py のコマ）に、字幕・音・最後のまじゃすこの紹介をのせて mp4 にする。
+  NOTO_JP_STATIC=<字のフォルダ> SOUND_CACHE=<音の置き場> python tools/b3d/jansoucut_clip.py <コマのフォルダ,…> <声のフォルダ> <アプリの画面のフォルダ> <sim.npz> <出力.mp4> [毎秒のコマ数]
+コマが全部そろっていなくても作れる（同じ場面のいちばん近いコマを使い、ゆっくり寄る動きを足す）＝流れの確認用。
+アプリの画面は本物（スタブで動かして撮った物・架空の人）。in0〜in4＝点数の入力・done＝入力の後・team／chart／stats
+"""
+import json, math, os, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_clip as MC, sfx, soundkit as SK
+from make_clip import W, H
+DIRS, VDIR, APP, SIM, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:6]; RATE = int(sys.argv[6]) if len(sys.argv) > 6 else 30
+TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
+SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; T3 = SHOTS[-1][2]; APAUSE = {"ap_calc": .5, "ap_input": 1.3, "ap_share": 1.1, "ap_team": 1.2, "ap_free": .7, "ap_open": .8, "ap_end": 1.9}; t_ = T3
+for k in APAUSE: d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + APAUSE[k]; SHOTS.append((k, t_, t_ + d)); t_ += d
+END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; LEAD = .12
+SAYS = []
+for k, a, b in SHOTS:
+    u = a + LEAD
+    for j, (c, d) in enumerate(VK[k][1]): SAYS.append((u, d, c, VK[k][0], j, k)); u += d + .06
+GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255)
+def font(z, w=900): return MC.font(int(z), w)
+def tw(s, z, w=900): return font(z, w).getlength(s)
+def ease(k): k = max(0., min(1., k)); return 1 - (1 - k) ** 3
+def ctext(im, x, y, s, z, col, w=900): d = ImageDraw.Draw(im); l, t, r, b = font(z, w).getbbox(s); d.text((x - (l + r) / 2, y - (t + b) / 2), s, font=font(z, w), fill=col)
+def plate(im, x, y, w, h, col, a=255, r=16):
+    ov = Image.new("RGBA", (int(w) + 2, int(h) + 2), (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((0, 0, w, h), r, fill=(*col, a)); im.alpha_composite(ov, (max(0, int(x - w / 2)), max(0, int(y - h / 2))))
+# ---- 3Dのコマ ----
+FR = {}
+for D in DIRS:
+    for f in os.listdir(D):
+        if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
+_C = {}
+def frame3d(t, key, a, b):
+    f = t * FPS; c = [k for k in FR if a * FPS <= k < b * FPS]
+    if not c: return Image.new("RGB", (W, H), (20, 24, 28))
+    k = min(c, key=lambda q: abs(q - f)); im = _C.get(k)
+    if im is None:
+        im = Image.open(FR[k]).convert("RGB").resize((int(W * 1.12), int(H * 1.12)), Image.LANCZOS); _C[k] = im
+        for q in [q for q in _C if abs(q - k) > 40]: del _C[q]
+    still = len(c) < 4; z = 1.02 + .10 * ease((t - a) / (b - a)) if still else 1.0; w, h = im.width / 1.12 * (1.12 / z if still else 1.12), im.height / 1.12 * (1.12 / z if still else 1.12); x, y = (im.width - w) / 2, (im.height - h) / 2
+    return im.resize((W, H), Image.BILINEAR, box=(max(0, x), max(0, y), min(im.width, x + w), min(im.height, y + h)))
+# ---- まじゃすこの紹介 ----
+SC = {}
+def screen(n):
+    if n not in SC: SC[n] = Image.open(os.path.join(APP, n + ".png")).convert("RGB")
+    return SC[n]
+def phone(name, w, scroll=0.0):
+    """スマホ（黒い縁・角丸）に画面を入れる"""
+    s = screen(name); h = int(w * 2.06); b = int(w * .032); sw, sh = w - 2 * b, h - 2 * b; k = sw / s.width; im = s.resize((sw, int(s.height * k)), Image.LANCZOS); y = int(max(0, im.height - sh) * scroll); im = im.crop((0, y, sw, y + sh))
+    o = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.rounded_rectangle((0, 0, w - 1, h - 1), int(w * .12), fill=(24, 28, 31, 255)); m = Image.new("L", (sw, sh), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sw - 1, sh - 1), int(w * .09), fill=255); o.paste(im, (b, b), m); return o
+PC = {}
+def put_phone(im, name, w, cx, cy, al=1.0):
+    k = (name, w)
+    if k not in PC: PC[k] = phone(name, w)
+    p = PC[k]; im.alpha_composite(p, (int(cx - p.width / 2), int(cy - p.height / 2))) if cy - p.height / 2 >= 0 and cx - p.width / 2 >= 0 and cx + p.width / 2 <= W else im.paste(p, (int(cx - p.width / 2), int(cy - p.height / 2)), p)
+BG = None
+def app_bg():
+    global BG
+    if BG is None:      # 最後の店の絵をぼかして暗くした上に
+        k, a, b = SHOTS[[s[0] for s in SHOTS].index("home")]; g = frame3d(b - .05, k, a, b).filter(ImageFilter.GaussianBlur(34)); BG = Image.blend(g, Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
+    return BG.copy()
+def head(im, big, small, u, col=WHITE):
+    a = ease(u / .3)
+    if a <= 0: return
+    z = 104
+    while tw(big, z) > W - 120: z -= 4
+    ctext(im, W / 2, 250 + 30 * (1 - a), big, z, (*col, int(255 * a)))
+    if small: ctext(im, W / 2, 358 + 30 * (1 - a), small, 40, (205, 233, 234, int(255 * a)), 700)
+def app(t, key, a, b):
+    im = app_bg(); u = t - a; d = b - a; PW = 660; CY = 1140
+    if key == "ap_calc": put_phone(im, "in0", PW, W / 2, CY + 1100 * (1 - ease(u / .6))); head(im, "計算も まじゃすこに", "", u - .2)
+    elif key == "ap_input": n = min(5, int(u / (d - .3) * 6)); put_phone(im, ("in0", "in1", "in2", "in3", "in4", "done")[n], PW, W / 2, CY); head(im, "計算いらず", "点数を入れるだけ。残り1人の点数も自動", u)
+    elif key == "ap_share":
+        for i, (x, s_) in enumerate(((-1, "stats"), (1, "team"))): k = ease((u - .55 - i * .18) / .5); (put_phone(im, s_, 430, W / 2 + x * 330 * k, CY + 60) if k > 0 else None)
+        put_phone(im, "done", 520, W / 2, CY); head(im, "1人の入力で 全員に", "URLを開いて自分の名前を選ぶと、自分の成績に残る", u)
+    elif key == "ap_team": k = u > d * .52; put_phone(im, "chart" if k else "team", PW, W / 2, CY); head(im, "チーム戦もできる", "チーム順位も グラフも自動", u)
+    elif key in ("ap_free", "ap_open"):
+        put_phone(im, "stats" if key == "ap_open" else "team", PW, W / 2, CY); head(im, "ダウンロード不要" if key == "ap_free" else "見たい時に 開くだけ", "ブラウザで開くだけ・登録なし・無料" if key == "ap_free" else "点数の入力も 成績を見るのも同じURLで", u)
+    else:
+        ImageDraw.Draw(im).rectangle((0, 0, W, H), fill=(*GR, int(235 * ease(u / .3)))); k = ease(u / .4); lg = LOGO.resize((int(300 * (.8 + .2 * k)),) * 2, Image.LANCZOS); im.alpha_composite(lg, (int(W / 2 - lg.width / 2), int(700 - lg.height / 2)))
+        ctext(im, W / 2, 980, "まじゃすこ", 150, WHITE); ctext(im, W / 2, 1110, "麻雀のスコア記録", 62, (205, 233, 234), 700); plate(im, W / 2, 1290, 640, 130, OR); ctext(im, W / 2, 1288, "majasco.jp", 78, WHITE); ctext(im, W / 2, 1420, "登録なし・無料", 46, WHITE, 700)
+    return im
+LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
+def subtitle(im, t):
+    s = next(((c, k) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
+    if not s or s[1].startswith("ap_"): return      # 紹介の間は、上の見出しが字幕の役目
+    tx = s[0].rstrip("、。"); z = 78
+    while tw(tx, z) > W - 170: z -= 2
+    y = 1400; col = OR if tx.startswith("でも") else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困った（でも）＝オレンジ・じゃあ＝緑
+def audio(path):
+    SR = SK.SR; N = int(END * SR); v = np.zeros(N)
+    for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:N - i]
+    v *= .9 / (np.abs(v).max() + 1e-9); up = lambda x, sr: np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x); P = np.load(SIM)["pos"].astype(float); acc = np.linalg.norm(np.diff(P, 2, axis=0), axis=2) * 30; acc[:, np.abs(P[1:-1, :, 2]).max(0) > 2] = 0
+    BANK = [up(sfx.clack(.9, p, s, .16), sfx.SR) for p, s in ((.92, 3), (1.0, 7), (1.08, 11), (1.16, 5), (.86, 9))]; hits = np.zeros(N); rng = np.random.default_rng(5)
+    def rattle(key, gain, cap, f0=None):      # 牌がぶつかった瞬間の音（計算から）
+        s = next(s for s in TL["shots"] if s["key"] == key); f1 = (s["old"] - TL["drop"]) * 30 if f0 is None else f0; a, b = s["t"]
+        for f in range(max(0, int(f1)), min(len(acc) - 1, int(f1 + (b - a) * 30))):
+            for i in np.argsort(-acc[f])[:cap]:
+                if acc[f][i] < .28: break
+                q = int((a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(5))] * min(1, acc[f][i] / 1.6) * gain
+                if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
+    rattle("mess", .22, 4, 330); rattle("drop", .34, 5); rattle("drum", .30, 5); rattle("suck", .12, 2); ck = up(sfx.clack(.9, 1.0), sfx.SR); cues = [(ST[k][0] + d, ck, g, "onset") for k, d, g in (("tiles", .15, -12), ("stack", .3, -12), ("rise", 1.0, -7), ("ap_input", .5, -20), ("ap_input", .9, -20), ("ap_input", 1.3, -20), ("ap_end", .15, -10))]
+    try: cues.append((ST["button"][0] + .5, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))
+    except Exception as e: print("ボタンの音なし", e)
+    bed = None
+    try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
+    except Exception as e: print("曲なし", e)
+    y = SK.mix(END, v, bed, cues, [], bed_db=-16); y = y[:N] + hits[:len(y[:N])] / max(1, np.abs(hits).max() / .8); y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
+def comp(t):
+    k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1]); im = app(t, k, a, b) if k.startswith("ap_") else frame3d(t, k, a, b).convert("RGBA")
+    if k == "night": q = ease((t - .15) / .3); (plate(im, W / 2, 330, 760, 190, WHITE, int(245 * q)), ctext(im, W / 2, 326, "雀荘の仕組み", 112, (*INK, int(255 * q)))) if q > 0 else None
+    subtitle(im, t); return im.convert("RGB")
+if __name__ == "__main__":
+    only = os.environ.get("JC_AT", "")
+    if only:
+        for x in only.split(","): a, b = ST[x]; comp(a + (b - a) * .6).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x}.png"))
+        sys.exit(0)
+    wav = OUTMP4 + ".wav"; audio(wav)
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
+    for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); print("ok", round(END, 1), "秒")
