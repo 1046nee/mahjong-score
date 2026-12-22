@@ -284,6 +284,7 @@ def pose_body(B, w_right, w_left=None):
     w = Vector(w_right)
     need = max(0.0, (w - R["sh"]).length - (UA_LEN + FA_LEN) * .92)
     k = min(need, B.get("lean_max", .05 if SHORT else .16))      # 倒しすぎると、大きな頭が左肩の上のカメラをふさぐ（.40 で画面が真っ黒になった）。手積み（tezumi）は向かいの山まで手をのばすので大きく
+    if B.get("stand"): k = 0.0      # 立っている人は、手を上げても体を傾けない（傾けると、頭が前と横へ出て、首がずれて見える。2026-12-22 ユーザーの指摘）
     d = w - R["sh"]; d.z = 0
     d = d.normalized() if d.length > 1e-6 else Vector((0, 1, 0))
     lean = d * k + Vector((0, 0, -.22 * k))
@@ -307,6 +308,9 @@ def body_check(nm, p):
         if (a - b).length > tol: bad.append(f"{what} {(a - b).length * 100:.1f}cm")
     R0 = Euler((math.radians(-10), 0, 0)).to_matrix(); T_ = B["torso"]; m_ = T_.rotation_euler.to_matrix() @ R0.inverted(); C_ = Vector((0, -.80, HIP_Z)); go = lambda v: T_.location + m_ @ (Vector(v) - B["torso_loc"])
     near("胴と脚", go(C_), C_); near("頭と胴", B["head"].location, go(B["head_loc"]))
+    if B.get("stand"):      # 立っている人の頭は、腰の真上（左右0・前後4cmまで）。体の傾きで頭だけ外へ出て見えるのを防ぐ
+        h_ = B["head"].location
+        if abs(h_.x) > .004 or abs(h_.y + .80) > .04: bad.append(f"頭が腰の真上にない（横{h_.x * 100:.1f} 前{(h_.y + .80) * 100:.1f}cm）")
     for k in ("R", "L"):
         A = B[k]; a0, a1 = ends(A["ua"]); f0, f1 = ends(A["fa"]); near(k + "肩", a0, go(A["sh"])); near(k + "ひじ", a1, f0); near(k + "手", f1, A["hand"].location); near(k + "肩の丸み", A["shd"].location, a0)
     for th_, sh_, so_, sx, hp in p.get("legs", ()): t0, t1 = ends(th_); s0, s1 = ends(sh_); near("脚の付け根", t0, v_(hp)); near("ひざ", t1, s0); near("足", so_.location, s1, .055)

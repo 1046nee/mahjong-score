@@ -2,7 +2,7 @@
 """「8人集まったら」（2026-12-22 ユーザーの案。docs/video-sokode.md の3）。scene.py --scene hachinin。台本は hachinin_voice.py。
 絵: 雪の夜の実家 → 居間のこたつ2つ。こたつにしたのは、冬の実家らしいのと、ふとんで足がかくれるので雀荘の「座る」がそのまま使えるため。
 牌・人・座り方は jansou3d.py の関数だけを借りる（店と機械は組まない）。床の高さ FL を上げて、卓の高さ TOP（.76）をこたつの高さに見せる。
-  PH_CACHE=… CZ_FONT=… <bpy> scene.py --scene hachinin --tex … --voice2 voice.json --sheet_png sheet.png --size 540x960 --samples 16 --fps 30 --frames … --out …
+  PH_CACHE=… CZ_FONT=… CZ_FUDE=<YujiSyuku.ttf> <bpy> scene.py --scene hachinin --tex … --voice2 voice.json --sheet_png sheet.png --size 540x960 --samples 16 --fps 30 --frames … --out …
 """
 import ast, re, time
 import numpy as np
@@ -59,6 +59,8 @@ def tray(name, p):
     for j in range(2): cyl_p(f"{name}y{j}", .028, .06, V3(p) + V3((.09, -.06 + j * .11, .05)), pmat("yunomi", "#3F6F7F", .4, .1), None); cyl_p(f"{name}t{j}", .024, .004, V3(p) + V3((.09, -.06 + j * .11, .080)), pmat("ocha", "#8FA03C", .1, .02), None)
 def fit(o, w):
     """字の幅（1字なら大きさ）を w（m）に合わせる"""
+    fu = os.environ.get("CZ_FUDE", "")      # 筆の書体（Yuji Syuku・OFL）。太いゴシックは「駅」「賀」の細かい所が Blender でつぶれる
+    if fu: o.data.font = bpy.data.fonts.load(fu, check_existing=True)
     k = o.data.extrude; o.data.size = 4; o.data.resolution_u = 4; bpy.context.view_layer.update(); z = w / max(o.dimensions[:2]); o.scale = (z, z, z); o.data.extrude = k / z; return o      # 小さい字のまま作ると、漢字の中の四角がつぶれる
 def flat(name, pts, t, loc, m, rot=(0, 0, 0)):
     """輪郭（x, z）を厚み t の板にする。正面は -y"""
@@ -87,6 +89,65 @@ def oshogatsu():
         for k in range(2, 9): fsphere(f"mbb{j}{k}", .024, P_t[k] + V3((rs.uniform(-.02, .02), rs.uniform(-.02, .02), 0)), (wht, pmat("n_pink", "#EE8E9B", .6, .03))[(j + k) % 2])
     S_ = V3((.55, Y1 - .10, FL + 1.80)); curve_line("simk", [S_ + V3((math.cos(e) * .125, 0, math.sin(e) * .125)) for e in [q * math.tau / 18 for q in range(19)]], .028, pmat("wara", "#C9A85A", .9, .2, 60, .4)); fsphere("simd", .042, S_ + V3((0, -.035, .125)), pmat("mikan", "#F08A1C", .5), (1, 1, .85))      # しめ飾り（柱）
     for sx in (-1, 1): bbox(f"sims{sx}", (.05, .006, .17), S_ + V3((sx * .045, -.03, -.22)), wht, (0, sx * .16, 0), r=.02); fsphere(f"siml{sx}", .04, S_ + V3((sx * .06, -.03, .10)), M_LEAF, (1.4, .4, .5))
+def koro(name, p, a=0.0, rx=0.0):
+    """部屋に置く物の土台（場所と向き）。部品はこれを親にして、正面を -y で組む"""
+    e = bpy.data.objects.new(name, None); add(e); e.location = V3(p); e.rotation_euler = (rx, 0, a); return e
+def nui(name, p, a, col, col2, k=1.0, ear="kuma"):
+    """ぬいぐるみ（すわった形）。ear: kuma＝丸い耳／usagi＝長い耳"""
+    e = koro(name, p, a); e.scale = (k, k, k); m, m2, bk = pmat("nui" + col, col, .95, .08, 60, .25), pmat("nui" + col2, col2, .95, .05, 60, .2), pmat("sumi", "#1C1A18", .4)
+    fsphere(name + "b", .13, V3((0, 0, .13)), m, (1, .9, 1.05), e); fsphere(name + "t", .085, V3((0, -.055, .125)), m2, (1, .8, 1.05), e); fsphere(name + "h", .125, V3((0, -.01, .335)), m, (1.08, .95, .95), e); fsphere(name + "mz", .050, V3((0, -.115, .305)), m2, (1.15, .8, .85), e); fsphere(name + "n", .015, V3((0, -.157, .318)), bk, (1.3, .7, .9), e)
+    for s in (-1, 1):
+        fsphere(f"{name}e{s}", .014, V3((s * .046, -.118, .352)), bk, (1, .7, 1.1), e); fsphere(f"{name}l{s}", .058, V3((s * .095, -.13, .055)), m, (1, 1.35, 1), e); fsphere(f"{name}f{s}", .036, V3((s * .095, -.200, .060)), m2, (1, .35, 1), e); fsphere(f"{name}a{s}", .045, V3((s * .135, -.06, .175)), m, (.9, 1.1, 1.6), e)
+        if ear == "kuma": fsphere(f"{name}r{s}", .046, V3((s * .092, 0, .435)), m, (1, .6, 1), e); fsphere(f"{name}i{s}", .028, V3((s * .092, -.022, .435)), m2, (1, .4, 1), e)
+        else: fsphere(f"{name}r{s}", .040, V3((s * .052, .01, .53)), m, (1, .55, 2.9), e); fsphere(f"{name}i{s}", .022, V3((s * .052, -.012, .53)), m2, (1, .4, 3.8), e)
+    return e
+def hon(name, p, cols, a=0.0):
+    """本を平らに積む"""
+    r = random.Random(len(name) + len(cols)); z = 0
+    for j, c in enumerate(cols):
+        h = r.uniform(.022, .036); w, d = r.uniform(.15, .17), r.uniform(.21, .23); e = koro(f"{name}{j}", V3(p) + V3((r.uniform(-.012, .012), r.uniform(-.012, .012), z)), a + r.uniform(-.22, .22)); mc = pmat("hon" + c, c, .5, .04)
+        bbox(f"{name}p{j}", (w - .010, d - .010, h - .008), V3((.003, 0, h / 2)), pmat("hon_p", "#F3EEDF", .9, .05), parent=e, r=.02); [bbox(f"{name}c{j}{s}", (w, d, .004), V3((0, 0, h / 2 + s * (h / 2 - .002))), mc, parent=e, r=.02) for s in (-1, 1)]; bbox(f"{name}s{j}", (.005, d, h), V3((-w / 2, 0, h / 2)), mc, parent=e, r=.1); z += h
+def fuku(name, p, a, col, col2=None):
+    """たたんだ服（まん中にえり）"""
+    e = koro(name, p, a); m = pmat("fuku" + col, col, .95, .08, 40, .15); bbox(name + "1", (.30, .34, .045), V3((0, 0, .0225)), m, parent=e, r=.35); bbox(name + "2", (.275, .16, .022), V3((0, -.07, .048)), m, parent=e, r=.4); [bbox(f"{name}k{s}", (.075, .035, .016), V3((s * .035, .135, .050)), pmat("fuku" + (col2 or col), col2 or col, .95, .05), (0, 0, s * .5), parent=e, r=.3) for s in (-1, 1)]
+def oki_tomo():
+    """友人の集まりの部屋に置く物（2026-12-22 ユーザーの指定）: ぬいぐるみ・洋服・本"""
+    X = -RXH + .20; e = koro("tana", (X, 1.95, FL), math.pi / 2)      # 左の壁の、低い本棚（正面を部屋の側へ）
+    for z in (.012, .30, .60): bbox(f"tana{z}", (1.0, .28, .024), V3((0, 0, z)), WD, parent=e, r=.05)
+    for x in (-.49, 0, .49): bbox(f"tanav{x}", (.024, .28, .60), V3((x, 0, .30)), WD, parent=e, r=.05)
+    bbox("tanab", (1.0, .012, .60), V3((0, .135, .30)), WDD, parent=e, r=.01); rs = random.Random(6); C = ("#C8322B", "#2F62C0", "#F2C230", "#3FA08A", "#F4EFE4", "#8A5AA8", "#E8792B", "#27407E")
+    for z in (.024, .312):
+        for x0 in (-.47, .02):
+            x = x0; q = 0
+            while x < x0 + .39: w = rs.uniform(.024, .042); h = rs.uniform(.19, .245); c = C[rs.randrange(8)]; bbox(f"tb{z}{x0}{q}", (w - .003, .17, h), V3((x + w / 2, -.03, z + h / 2)), pmat("hon" + c, c, .5, .04), (0, rs.uniform(-.03, .03), 0), parent=e, r=.06); bbox(f"tbl{z}{x0}{q}", (w - .010, .004, h * .18), V3((x + w / 2, -.116, z + h * .70)), pmat("hon_p", "#F3EEDF", .9, .05), parent=e, r=.05); x += w; q += 1
+    nui("nu1", (X + .02, 2.18, FL + .612), 1.35, "#F2B8C2", "#FFF3EE", .62, "usagi"); nui("nu2", (X, 1.72, FL + .612), 1.8, "#F4EFE4", "#E8B48A", .60)
+    nui("nu0", (.27, Y1 - .30, FL), .12, "#B9783F", "#EBCFA0", 1.15); nui("nu3", (X + .06, -.72, FL), 1.15, "#8FB8DE", "#F7F3E8", 1.1, "usagi"); hon("ho3", (-.10, Y1 - .28, FL), ("#C8322B", "#F4EFE4", "#27407E", "#F2C230", "#8A5AA8"), .1); hon("ho1", (X + .06, .62, FL), ("#2F62C0", "#C8322B", "#F2C230", "#F4EFE4", "#3FA08A"), .2); hon("ho2", (X + .24, -2.35, FL), ("#E8792B", "#27407E", "#F4EFE4"), -.4)
+    o = koro("hiraki", (-1.30, -3.05, FL), .5); [bbox(f"hik{s}", (.150, .21, .012), V3((s * .074, 0, .014)), pmat("hon_p", "#F3EEDF", .9, .05), (0, -s * .10, 0), parent=o, r=.1) for s in (-1, 1)]; [bbox(f"hig{s}{q}", (.110, .010 if q % 3 else .045, .002), V3((s * .076, .075 - q * .032, .0215)), pmat("sumi2", "#6A6660", .8), (0, -s * .10, 0), parent=o, r=.1) for s in (-1, 1) for q in range(5)]      # 読みかけの本
+    fuku("fu1", (X + .08, -1.62, FL), 1.4, "#3FA08A", "#F4EFE4"); fuku("fu2", (X + .09, -1.61, FL + .062), 1.5, "#F2C230"); fuku("fu3", (X + .08, -1.62, FL + .124), 1.35, "#D9728A", "#F4EFE4")
+    H = koro("uwagi", (.12, Y1 - .07, FL + 1.93)); JK = pmat("jk", "#C9542E", .9, .08, 40, .2); IN_ = pmat("jki", "#F4EFE4", .95, .06, 50, .2)      # 奥の壁にかけた上着
+    curve_line("uwh", [H.location + V3((.020 * math.sin(q * .55), 0, .028 * math.cos(q * .55))) for q in range(9)] + [H.location + V3((0, 0, -.06))], .005, STEEL); b = flat("uw1", [(-.15, -.62), (.15, -.62), (.165, -.20), (.18, -.115), (.06, -.055), (-.06, -.055), (-.18, -.115), (-.165, -.20)], .05, H.location, JK); [bbox(f"uwa{s}", (.075, .055, .46), H.location + V3((s * .205, 0, -.34)), JK, (0, -s * .13, 0), r=.3) for s in (-1, 1)]
+    bbox("uwz", (.010, .056, .54), H.location + V3((0, -.002, -.34)), IN_, r=.1); fsphere("uwf", .085, H.location + V3((0, -.012, -.085)), IN_, (1.15, .45, .55)); [bbox(f"uwp{s}", (.075, .058, .012), H.location + V3((s * .085, -.001, -.44)), IN_, (0, s * .25, 0), r=.2) for s in (-1, 1)]
+def randoseru(name, p, a, col, col2):
+    """ランドセル（立てて置いた形）。黄色い帽子や鈴は場面で足す"""
+    e = koro(name, p, a); m, m2, g = pmat("rd" + col, col, .32, .05), pmat("rd" + col2, col2, .35, .05), pmat("n_gold", "#D9B04A", .35, .05, metal=.6)
+    bbox(name + "b", (.27, .17, .33), V3((0, 0, .165)), m, parent=e, r=.18); bbox(name + "f", (.262, .022, .285), V3((0, -.092, .185)), m, parent=e, r=.3); bbox(name + "t", (.262, .19, .024), V3((0, -.004, .335)), m, parent=e, r=.4); bbox(name + "e", (.225, .010, .006), V3((0, -.104, .062)), m2, parent=e, r=.2)
+    for s in (-1, 1): bbox(f"{name}h{s}", (.006, .010, .24), V3((s * .112, -.104, .185)), m2, parent=e, r=.2); bbox(f"{name}s{s}", (.045, .020, .27), V3((s * .075, .098, .17)), m2, parent=e, r=.3); fsphere(f"{name}g{s}", .009, V3((s * .10, -.106, .085)), g, (1, .6, 1), e)
+    bbox(name + "k", (.034, .012, .040), V3((0, -.104, .040)), g, parent=e, r=.2); bbox(name + "o", (.075, .016, .012), V3((0, .070, .358)), m2, parent=e, r=.3); return e
+def ball(name, p, r=.115):
+    """サッカーボール: 白い玉に、黒い五角形12枚"""
+    e = koro(name, p, .4, .5); fsphere(name + "w", r, V3((0, 0, 0)), pmat("sbw", "#F7F6F2", .4, .03), (1, 1, 1), e); g = (1 + 5 ** .5) / 2; bk = pmat("sbk", "#1E1F22", .4, .03)
+    for q, v in enumerate([V3(c) for a_ in (-1, 1) for b_ in (-g, g) for c in ((0, a_, b_), (a_, b_, 0), (b_, 0, a_))]):
+        n = v.normalized(); me = bpy.data.meshes.new(f"{name}{q}"); u = n.orthogonal().normalized(); w = n.cross(u); P5 = [(n + (u * math.cos(k * math.tau / 5) + w * math.sin(k * math.tau / 5)) * .36).normalized() * r * 1.006 for k in range(5)]; me.from_pydata([n * r * 1.012] + P5, [], [(0, 1 + k, 1 + (k + 1) % 5) for k in range(5)]); me.materials.append(bk); o = bpy.data.objects.new(f"{name}{q}", me); add(o); o.parent = e
+def pet(name, p, col, lab, full=.8):
+    """ペットボトル: 透ける胴・中身・ラベル・ふた（どこの商品でもない柄）"""
+    V = V3(p); cyl_p(name + "l", .034, .20 * full, V + V3((0, 0, .10 * full + .004)), pmat("pet" + col, col, .12, .02)); cyl_p(name + "b", .0365, .015, V + V3((0, 0, .0075)), pmat("petb", "#DCEBF0", .1, .02)); fsphere(name + "s", .036, V + V3((0, 0, .195)), pmat("petb", "#DCEBF0", .1, .02), (1, 1, 1.0)); cyl_p(name + "n", .013, .035, V + V3((0, 0, .240)), pmat("petb", "#DCEBF0", .1)); cyl_p(name + "c", .016, .018, V + V3((0, 0, .262)), pmat("petc" + lab, lab, .4, .03)); cyl_p(name + "r", .0372, .075, V + V3((0, 0, .115)), pmat("petc" + lab, lab, .4, .03)); cyl_p(name + "q", .0376, .016, V + V3((0, 0, .115)), pmat("n_wht", "#F7F3E8", .6, .03))
+def oki_kazoku():
+    """家族・親戚の部屋に置く物（2026-12-22 ユーザーの指定）: ランドセル・サッカーボール・ペットボトル"""
+    RD, BK, BL = ("#C22A30", "#8E1A20"), ("#23262B", "#4A4F57"), ("#7EB6DE", "#4C86B4")
+    randoseru("rd1", (-1.72, -2.62, FL), .45, *RD); randoseru("rd2", (-2.02, -2.42, FL), .30, *BK); randoseru("rd3", (.05, Y1 - .62, FL), -.2, *BL)
+    e = koro("boshi", (-1.72, -2.62, FL + .345), .5); fsphere("bos1", .105, V3((0, 0, .0)), pmat("boshi", "#F6CF2E", .85, .06, 50, .1), (1, 1, .72), e); cyl_p("bos2", .155, .010, V3((0, 0, .004)), pmat("boshi", "#F6CF2E", .85), e)      # 黄色い帽子
+    ball("sb1", (1.62, -2.72, FL + .115)); ball("sb2", (-2.32, 2.30, FL + .115))
+    for j, (x, y, c, l) in enumerate(((1.98, -2.44, "#8A4B1E", "#C8322B"), (2.10, -2.58, "#E58A1F", "#2E8B57"), (1.90, -2.62, "#A9C46A", "#2F62C0"), (0, .16, "#A9C46A", "#2F62C0"), (.02, -.16, "#8A4B1E", "#C8322B"), (-.06, 0, "#E58A1F", "#2E8B57"), (.62, Y1 - .55, "#CFE6EE", "#3FA0D0"))): pet(f"pet{j}", (x, y, FL), c, l, (.85, .6, .75, .5, .8, .35, .9)[j])
 def room_in():
     bbox("h_floor", (2 * RXH, Y1 - Y0, .1), V3((0, (Y0 + Y1) / 2, FL - .05)), tatami("rs_tatami"), r=.001); wl = pmat("h_wall", "#D9C9A8", .9, .06, 3, .06)
     CEIL.append(bbox("h_ceil", (2 * RXH, Y1 - Y0, .1), V3((0, (Y0 + Y1) / 2, CH + .05)), pbr("h_ceilm", "brown_planks_05", .6, 1, tint="#D8B48A") if ph_ok() else WD, r=.001))
@@ -117,7 +178,7 @@ def room_in():
         bbox(f"ksb{k}", (.54, .54, .01), V3((C.x, C.y, FL + 2.12)), glow("ksb", "#FFEBC8", 2.2), r=.02); cyl_p(f"ksc{k}", .008, .5, V3((C.x, C.y, FL + 2.5)), M_WIRE)
         L = bpy.data.lights.new(f"kl{k}", "AREA"); L.size = .7; L.energy = 58; L.color = hexc("#FFE2BC")[:3]; o = bpy.data.objects.new(f"kl{k}", L); add(o); o.location = V3((C.x, C.y, FL + 2.06)); o.visible_camera = False
     for j, (p, e, c) in enumerate((((0, -3.2, FL + 2.3), 30, "#FFE0C0"), ((1.6, 0, FL + 2.3), 22, "#FFDDB8"), ((-1.7, -.2, FL + 1.6), 16, "#A9C4F0"), ((1.45, Y1 - .6, FL + 1.9), 9, "#FFD9A0"))): light(f"hl{j}", V3(p), e, c, .35)
-rec(room_in, INN); INN.remove(bpy.data.objects["h_wr"]); BAGS = [o for o in INN if o.name.startswith("bag")]; [setattr(n.inputs["Mortar Size"], "default_value", .013) for n in bpy.data.materials["rs_tatami"].node_tree.nodes if n.type == "TEX_BRICK"]; [rec(lambda k=k: kotatsu(k), KOT[k]) for k in (0, 1)]
+rec(room_in, INN); rec(oki_tomo, INN); INN.remove(bpy.data.objects["h_wr"]); BAGS = [o for o in INN if o.name.startswith("bag")]; [setattr(n.inputs["Mortar Size"], "default_value", .013) for n in bpy.data.materials["rs_tatami"].node_tree.nodes if n.type == "TEX_BRICK"]; [rec(lambda k=k: kotatsu(k), KOT[k]) for k in (0, 1)]
 
 DOOR = (-.35, .95)      # 右の壁の出入り口（y の範囲）。後から来る4人が入ってくる
 HALL = []; BIG = []
@@ -413,7 +474,7 @@ def pose2(t):
         q_ = ease(sg(u, CL[0], CL[0] + CL[1])); a_wide = V3(A[0]); a_ = tuple(tuple(x + (y - x) * q_ for x, y in zip(CLOSE[j], A[j])) for j in (0, 1)); A = B_ = (*a_, CLOSE[2] + (A[2] - CLOSE[2]) * q_); fs = 2.8 + 2.8 * q_
     a, b = V3(A[0]).lerp(V3(B_[0]), k), V3(A[1]).lerp(V3(B_[1]), k);
     if nm == "play" and not cut: a = V3(CLOSE[0]) * (1 - q_) ** 2 + V3((.62, -1.95, 2.15)) * 2 * q_ * (1 - q_) + a_wide * q_ ** 2      # 引く時は、手前の人の頭の上を回る（まっすぐ引くと、頭の中を通って真っ黒になる）
-    cam.location = a; cam.rotation_euler = ((0, 0, math.pi / 2) if top else (b - a).to_track_quat("-Z", "Y").to_euler()); cam_data.lens = (A[2] + (B_[2] - A[2]) * k) * (1 if top else WIDE); cam_data.dof.focus_distance = (b - a).length; cam_data.dof.aperture_fstop = fs
+    cam.location = a; cam.rotation_euler = ((0, 0, math.pi / 2) if top else (b - a).to_track_quat("-Z", "Y").to_euler()); cam_data.lens = (A[2] + (B_[2] - A[2]) * k) * (WIDE / .90 if top else WIDE); cam_data.dof.focus_distance = (b - a).length; cam_data.dof.aperture_fstop = fs
     if top: cam.location = V3((-1.25, 0, a.z))      # 真上の絵は、カメラを90度回して2卓を左右に並べ、画面の中ほどより少し下に置く（上に8×8の表）
     bpy.context.view_layer.update(); return nm
 _i3 = [s_[0] for s_ in SHOTS].index("three"); T3D = TS[_i3 + 1] - TS[_i3]; T3A = (-9.0, 0.0, T3D * .45)      # 1回目は swap の場面で見せる。2回目・3回目の席に着く時刻

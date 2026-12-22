@@ -17,14 +17,14 @@ def borrow(fn, names):
     assert len(tr.body) == len(names), (fn, names); exec(compile(tr, fn, "exec"), globals())
 exec(compile(open(os.path.join(HERE, "towns3d.py"), encoding="utf-8").read(), "towns3d.py", "exec")); kit()
 borrow("jansou3d.py", ["text3d", "ease", "sg", "Rz", "cyl_p", "deck_mesh", "wall_slot", "walls", "play", "static_tiles", "P_", "TB", "sit", "legs_pose", "place_body"]); borrow("nenrei_rooms.py", ["tatami", "shoji"])
-borrow("hachinin3d.py", ["rec", "futon", "kotatsu", "mikan", "tray", "flat", "fit", "oshogatsu", "room_in", "snowcap", "exterior", "kids", "vis", "playhand", "cheer"])
+borrow("hachinin3d.py", ["rec", "futon", "kotatsu", "mikan", "tray", "flat", "fit", "koro", "randoseru", "ball", "pet", "oki_kazoku", "oshogatsu", "room_in", "snowcap", "exterior", "kids", "vis", "playhand", "cheer"])
 V3 = Vector; FONT = os.environ.get("CZ_FONT", ""); TW, TL, TT = JS.TW, JS.TL, JS.TT; TOP = JS.TOP; WY = .262; HALF = 17 * TW / 2; Q180 = Quaternion((1, 0, 0), math.pi)
 DECK = [f"{s}{n}" for s in "mps" for n in range(1, 10) for _ in range(4)] + [f"z{n}" for n in range(1, 8) for _ in range(4)]
 BK_A = mat("bk_A", "#1C8A5F", .3); BK_B = mat("bk_B", "#F0A21C", .3); _TM = {}; PLAY = play()
 FL = .40; TC = [V3((x, y, 0)) for y in (-1.25, 1.25) for x in (-1.12, 1.12)]; RXH, Y0, Y1, CH = 2.55, -8.6, 3.2, FL + 3.15
 WD = pmat("h_wd", "#6E4A2E", .5, .25, 10, .3, dark="#4A2E1A"); WDD = pmat("h_wdd", "#4A2E1C", .5, .25, 10, .3, dark="#2E1B10"); FELT = pmat("h_felt", "#0F6B4E", .95, .06, 40, .05); STEEL = pmat("mc_steel", "#AEB6BD", .28, .12, 12, 0, metal=.9)
 INN, CEIL, EXT, SNF, KOT = [], [], [], [], [[], [], [], []]; OUT_ = V3((0, -40, 0))
-_tc = TC; TC = [V3((0, -1.4, 0)), V3((0, 1.4, 0))]; rec(room_in, INN); TC = _tc      # 電灯は真ん中の列に2つ
+_tc = TC; TC = [V3((0, -1.4, 0)), V3((0, 1.4, 0))]; rec(room_in, INN); rec(oki_kazoku, INN); TC = _tc      # 電灯は真ん中の列に2つ
 [setattr(n.inputs["Mortar Size"], "default_value", .013) for n in bpy.data.materials["rs_tatami"].node_tree.nodes if n.type == "TEX_BRICK"]
 for o in [o for o in INN if o.name.startswith("bag")]: INN.remove(o); bpy.data.objects.remove(o, do_unlink=True)
 def kotatsu4(k):
@@ -78,6 +78,8 @@ KEYL = bpy.data.lights.new("keyl", "AREA"); KEYL.size = 1.6; KEYL.energy = 0; KE
 GIFT = []; ge = bpy.data.objects.new("gift", None); add(ge)
 rec(lambda: (bbox("gf1", (.34, .20, .24), V3((0, 0, 0)), pmat("gfb", "#177083", .4, .05), parent=ge, r=.04), bbox("gf2", (.05, .206, .246), V3((0, 0, 0)), pmat("gfr", "#F2C94C", .35, .05), parent=ge, r=.03), bbox("gf3", (.346, .206, .045), V3((0, 0, 0)), pmat("gfr", "#F2C94C", .35, .05), parent=ge, r=.03),
              [fsphere(f"gfb{s}", .05, V3((s * .05, 0, .145)), pmat("gfr", "#F2C94C", .35), (1.2, .5, .7), ge) for s in (-1, 1)]), GIFT)
+KZ1 = [o for o in INN if o.name.startswith(("rd1", "rd2", "boshi", "bos1", "bos2", "sb1", "pet0", "pet1", "pet2"))]; KZ2 = []      # 床の物: 卓やひな壇がある場面は手前の端／4人が並ぶ場面は、人のうしろの内側（画面の端で切れないように）
+rec(lambda: (randoseru("rk1", (-1.40, -.95, FL), .35, "#23262B", "#4A4F57"), randoseru("rk2", (-1.72, -.80, FL), .20, "#C22A30", "#8E1A20"), ball("bk1", (1.36, -1.05, FL + .115)), [pet(f"pk{j}", (1.60 + j * .11, -.85 - .06 * (j % 2), FL), c, l, f) for j, (c, l, f) in enumerate((("#8A4B1E", "#C8322B", .85), ("#E58A1F", "#2E8B57", .6), ("#A9C46A", "#2F62C0", .75)))]), KZ2)
 SHP = []; im_ = bpy.data.images.load(arg("--sheet_png", "")); pm_ = bpy.data.materials.new("sheetm"); pm_.use_nodes = True; nt_, bs_ = _nodes(pm_); tx_ = nt_.nodes.new("ShaderNodeTexImage"); tx_.image = im_; nt_.links.new(tx_.outputs[0], bs_.inputs["Base Color"]); bs_.inputs["Roughness"].default_value = .85
 me_ = bpy.data.meshes.new("sheet"); w2, h2 = .15, .15 * im_.size[1] / im_.size[0]; me_.from_pydata([(-w2, -h2, 0), (w2, -h2, 0), (w2, h2, 0), (-w2, h2, 0)], [], [(0, 1, 2, 3)]); uv_ = me_.uv_layers.new(); me_.materials.append(pm_)
 for k, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv_.data[k].uv = c
@@ -97,12 +99,12 @@ from safe import WIDE      # 端が切れてもよいように、少し広めに
 SHOTS = [
     ("new",    ((.30, -50.2, 5.9), (0, -41.2, 1.25), 74), ((.10, -49.8, 5.7), (0, -41.2, 1.25), 75), 8.0),
     ("line",   ((-.50, -9.6, 3.15), (0, -1.6, 1.55), 78), ((.35, -9.6, 3.15), (0, -1.6, 1.55), 80), 5.6),
-    ("t0",     ((-.25, -7.0, 1.60), (0, -2.35, 1.12), 52), ((-.05, -6.8, 1.55), (0, -2.35, 1.12), 52), 4.0),
-    ("t1",     ((.25, -7.0, 1.60), (0, -2.35, 1.12), 52), ((.05, -6.8, 1.55), (0, -2.35, 1.12), 52), 4.0),
-    ("t2",     ((-.25, -7.0, 1.60), (0, -2.35, 1.12), 52), ((-.05, -6.8, 1.55), (0, -2.35, 1.12), 52), 4.0),
-    ("t3",     ((.25, -7.0, 1.60), (0, -2.35, 1.12), 52), ((0, -6.8, 1.55), (0, -2.35, 1.12), 52), 4.0),
+    ("t0",     ((-.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((-.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
+    ("t1",     ((.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
+    ("t2",     ((-.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((-.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
+    ("t3",     ((.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((0, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
     ("tables", ((0, .55, 7.8), (0, .55, .6), 51), ((0, .55, 7.5), (0, .55, .6), 51), 8.0),
-    ("prize",  ((.25, -7.0, 1.60), (0, -2.35, 1.16), 52), ((0, -6.8, 1.55), (0, -2.35, 1.16), 52), 4.0),
+    ("prize",  ((.25, -7.0, 1.60), (0, -2.35, 1.16), 57), ((0, -6.8, 1.55), (0, -2.35, 1.16), 57), 4.0),
     ("pain",   ((.35, -6.55, 2.55), (0, -2.75, 1.18), 52), ((.10, -6.30, 2.42), (0, -2.75, 1.18), 53), 5.6),
     ("ap_end", ((-.35, -8.9, 2.75), (0, -1.9, 2.32), 58), ((.25, -8.6, 2.65), (0, -1.9, 2.32), 60), 5.6),      # 締め: 優勝チームが賞品を持って前で喜び、ほかの12人が後ろで拍手。全員が笑顔
 ]
@@ -115,6 +117,7 @@ def pose2(t):
     for o in INN:
         if (top or group) and o.name.startswith(("ks", "ksp", "ksb", "ksc")): o.hide_render = True
     bg_.inputs[0].default_value = hexc("#9CC4E8" if ext else "#16264F"); bg_.inputs[1].default_value = 1.0 if ext else .7
+    k2_ = nm in ("t0", "t1", "t2", "t3", "prize", "pain"); vis(KZ1, not k2_ and not ext); vis(KZ2, k2_)
     sw = lambda i: u > d * .42 + .05 * (i // 4) + .02 * (i % 4)      # 「チームに分かれて」で、前の列から順に着替わる
     team((lambda i: False) if ext else sw if nm == "line" else (lambda i: True)); me_t = int(nm[1]) if nm in ("t0", "t1", "t2", "t3") else 3 if nm == "prize" else -1
     for i in range(16):
