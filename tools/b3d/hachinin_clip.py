@@ -66,9 +66,12 @@ def matrix(im, k, u, d):
 def over(im, t, k, a, b):
     u = t - a; d = b - a; h = heads_at(t, a, b)
     if k == "play": title(im, "8人集まったら", u, WHITE, 100, 350, INK)
+    if k == "play":      # わいわい打っている感じ
+        if u < d * .52: bubble(im, h.get("B"), "ロン！", u - .35, 74, -170, OR, WHITE)
+        else: bubble(im, h.get("D"), "うわー！", u - d * .52 - .12, 66)
     if k == "arrive":
-        if u < d * .56: bubble(im, h.get("G"), "ただいま！", u - .7)
-        else: bubble(im, h.get("A"), "おかえり！", u - d * .56 - .12)
+        if u < d * .66: bubble(im, h.get("G"), "ただいま！", u - 1.15)
+        else: bubble(im, h.get("A"), "おかえり！", u - d * .66 - .12)
     if k == "want": bubble(im, h.get("F"), "うちらもやりたい！", u - .35)
     if k == "two": title(im, "4人 × 2卓", u)
     if k in ("swap", "three"):

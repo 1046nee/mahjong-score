@@ -237,8 +237,8 @@ post(bloom=.5, threshold=1.1, disp=.004); r_.use_motion_blur = False; sc.view_se
 # ================= 編集 =================
 O = OUT_
 SHOTS = [      # (名前, カメラの始め, 終わり, しぼり)  カメラ＝(場所, 見る所, レンズ)。レンズには safe.WIDE を掛けて、少し広めに撮る
-    ("play", ((.40, -1.72, 1.52), (-.33, -.99, 1.00), 25), ((.33, -1.65, 1.46), (-.33, -.99, 1.02), 26), 5.6),
-    ("arrive", ((-1.75, .62, 1.62), (1.35, .20, .80), 43), ((-1.55, .58, 1.55), (1.20, .10, .82), 44), 4.0),
+    ("play", ((-.62, -3.95, 2.62), (0, -1.16, .94), 54), ((-.45, -3.80, 2.52), (0, -1.16, .96), 55), 5.6),
+    ("arrive", ((-1.85, .45, 1.52), (1.15, .45, .86), 44), ((-1.75, .45, 1.48), (1.15, .45, .88), 45), 5.6),
     ("watch", ((-.55, -3.75, 2.75), (0, -.75, 1.00), 41), ((-.40, -3.65, 2.65), (0, -.70, 1.02), 42), 5.6),
     ("want", ((-.25, -3.60, 2.65), (0, -.50, 1.08), 42), ((-.15, -3.50, 2.55), (0, -.45, 1.12), 43), 5.6),
     ("two",    ((.95, -3.9, 5.7), (0, -.22, .6), 52), ((.75, -3.8, 5.7), (0, -.20, .6), 53), 8.0),
@@ -251,9 +251,9 @@ SHOTS = [      # (名前, カメラの始め, 終わり, しぼり)  カメラ�
     ("ap_end", ((-.35, -5.9, 1.55), (0, -1.75, 1.42), 62), ((.25, -5.6, 1.50), (0, -1.75, 1.42), 63), 5.6),      # 締め: 優勝の2人を囲んで、全員が笑顔（上に題字を重ねるので、人は画面の下寄り）
 ]
 WF = [bbox("h_wf", (2 * RXH, .1, CH - FL), V3((0, Y0 - .05, (CH + FL) / 2)), pmat("h_wall", "#D9C9A8"), r=.001)]      # 手前の壁（ふだんはカメラの後ろなので出さない）
-CUT2 = {"play": [(.36, ((-.40, -.92, 1.52), (.33, -1.65, 1.00), 25), ((-.33, -.99, 1.46), (.33, -1.65, 1.02), 26)), (.70, ((-1.35, -3.75, 1.95), (0, -1.28, .98), 41), ((-1.15, -3.65, 1.80), (0, -1.28, 1.00), 43))],
-        "arrive": [(.56, ((1.95, -.35, 1.72), (-.02, -1.27, .84), 38), ((1.85, -.42, 1.66), (-.02, -1.27, .86), 39))]}      # 途中でカメラを切り替える場面。play: 卓の角から2人の顔 → 反対の角から残り2人の顔 → 全体／arrive: 入ってくる4人 → ふり向いて笑う4人
-VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"play": 1.0, "arrive": .9, "watch": .25, "want": .5, "two": .4, "swap": .3, "three": .9, "team": .6, "pain": .4, "cheer": .5, "clap": .9, "ap_end": 1.5}; TS = [0.0]
+CUT2 = {"play": [(.52, ((.62, 1.30, 2.62), (0, -1.48, .94), 54), ((.45, 1.15, 2.52), (0, -1.48, .96), 55))],
+        "arrive": [(.66, ((1.95, -.35, 1.72), (-.02, -1.27, .84), 38), ((1.85, -.42, 1.66), (-.02, -1.27, .86), 39))]}      # 途中でカメラを切り替える場面。play: 手前から（向かいと左右の3人の顔） → 向こう側から（残りの1人と左右の顔）（どちらも普通の距離のレンズ。寄りすぎない＝2026-12-22 ユーザーの指定）／arrive: 入ってくる4人 → ふり向いて笑う4人
+VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"play": 1.0, "arrive": 1.2333, "watch": .25, "want": .5, "two": .4, "swap": .3, "three": .9, "team": .6, "pain": .4, "cheer": .5, "clap": .9, "ap_end": 1.5}; TS = [0.0]
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
 def vis(L, on):
     for o in L: o.hide_render = not on
@@ -265,9 +265,9 @@ def look(i, p, th, q, dz=0.0, lim=1.15):
     d = V3(q) - p; a = (math.atan2(-d.x, d.y) - th + math.pi) % math.tau - math.pi; h = PEOPLE[NM[i]]["body"]["head"]; h.rotation_euler = (math.radians(4) + dz, 0, max(-lim, min(lim, a)))
 def facing(p, q): d = V3(q) - V3(p); return math.atan2(-d.x, d.y)
 STAND = (V3((.178, -.775, .91)), V3((-.178, -.775, .91))); BOTH = (V3((.15, -.58, .95)), V3((-.15, -.58, .95)))
-ARR = [V3((.98, -.42, 0)), V3((1.42, .02, 0)), V3((.72, .22, 0)), V3((1.20, .62, 0))]      # 入ってきて止まる場所（E〜H）
+ARR = [V3((1.15, 1.20, 0)), V3((1.15, -.30, 0)), V3((1.15, .70, 0)), V3((1.15, .20, 0))]      # 入ってきて止まる場所（E〜H）。カメラに向かって横一列＝全員の顔が見える（2026-12-22 ユーザーの指定）
 BACK = [V3((-1.02, -.62, 0)), V3((-.42, -.22, 0)), V3((.42, -.22, 0)), V3((1.02, -.62, 0))]      # 後ろで見る場所
-TABLE0 = TC[0]; GREET = V3((-1.2, -.25, 0))      # 帰ってきた4人が顔を向ける所（卓とカメラの間）
+TABLE0 = TC[0]; GREET = V3((-9.0, .45, 0))      # 帰ってきた4人が体を向ける所（カメラのずっと向こう＝4人とも正面を向く）
 def pose2(t):
     n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
     cut = 0
@@ -289,13 +289,14 @@ def pose2(t):
         r = 2 if nm == "three" else 0; hands = playhand(i, t); p, th = at_seat(i, 0); z = 0; hop = False; sit_ = 1; ph = None; tgt = None; dz = 0.0; fc = "n"; zab = True; wob = 7 * math.sin(t * .9 + i * 1.7)
         if early and i < 4:
             fc = ("joy" if (int(t * 1.6) + i) % 3 == 0 else "smile") if nm == "play" else "smile"
+            if nm == "play" and i % 2: tgt = V3((0, -9.0 if cut == 0 else 7.0, 0)); w_ = (facing(p, tgt) - th + math.pi) % math.tau - math.pi; th += max(-.42, min(.42, w_))      # 左右の2人は、体と顔を少しカメラの方へ開く
             if nm == "play": dz = .06 * math.sin(t * 7 + i) if fc == "joy" else 0; hands = playhand(i, t) if i != 2 or u < 1.2 else (V3((.25 + .03 * math.sin(t * 8), -.74, 1.42)), None)
             if nm == "arrive":
                 if u > .55 + .08 * i: tgt = V3((1.9, -.35, 0)); w_ = (facing(p, tgt) - th + math.pi) % math.tau - math.pi; th += max(-.55, min(.55, w_)) * ease(sg(u, .55 + .08 * i, .95 + .08 * i)); hands = (V3((.25 + .05 * math.sin(t * 10 + i), -.74, 1.45)), None) if i in (0, 1, 3) else None      # ふり向いて、手をふる
             if nm == "want" and u > .3: tgt = BACK[(i + 1) % 4]
         elif early:
             j = i - 4; zab = False; sit_ = 0
-            if nm == "play" or second: p, th, z = V3((0, 0, -60)), 0, 0; zab = False
+            if nm == "play" or second: p, th, z = V3((0, 0, -60)), 0, -60; zab = False
             elif nm == "arrive":
                 s0 = V3((RXH + .75 + .42 * j, .30, 0)); a = sg(u, .02 + .12 * j, .92 + .15 * j); p = s0.lerp(V3((RXH - .1, .30, 0)), min(1, a / .45)) if a < .45 else V3((RXH - .1, .30, 0)).lerp(ARR[j], (a - .45) / .55); mv = 0 < a < 1; ph = a * 16 + j if mv else None; q = facing(p, ARR[j]) if mv else facing(p, GREET); th = facing(s0, V3((RXH - .1, .30, 0))) if a < .45 else q; z = FL + (.02 * abs(math.sin(a * 16 + j)) if mv else 0); fc = "smile" if u < 2.0 else "joy" if j % 2 else "smile"
                 hands = {0: (V3((.255, -.80, .90)), (V3((-.25 - .05 * math.sin(t * 10), -.74, 1.45)) if u > 1.6 else STAND[1])), 1: (V3((.235, -.775, .91)), V3((-.235, -.775, .91))), 2: (V3((.235, -.715, .98)), V3((-.20, -.70, .88))), 3: (V3((.185, -.58, .88)), V3((-.185, -.58, .88)))}[j]
@@ -327,7 +328,7 @@ def pose2(t):
             if i in (0, 4): p = V3((-.30 if i == 0 else .30, -2.05, 0)); th = math.pi; hands = cheer(i, t); z += .09 * abs(math.sin(u * 5.5 + i)); fc = "joy"
             else: j = [1, 2, 3, 5, 6, 7].index(i); p = V3((-1.0 + j * .40, -1.05 - .34 * (abs(j - 2.5) / 2.5) ** 2, 0)); th = math.pi; c_ = .020 + .075 * abs(math.sin(t * 9 + i)); hands = (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06))); fc = "smile" if j % 2 else "joy"; tgt = V3((0, -2.6, 0))
         B = put_person(i, p, th, z, sit_ if not hop else .5, ph, cheer(i, t) if hop and nm != "team" else hands or None); face_(i, fc); B["head"].rotation_euler[2] = math.radians(wob)
-        if tgt is not None: look(i, p, th, tgt, dz)
+        if tgt is not None: look(i, p, th, tgt, dz, .62 if nm == "play" else 1.15)
         elif dz: B["head"].rotation_euler[0] += dz
         if zab and not hop and p.z > -50: ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, th)
     if nm == "pain": wr = V3((.05 * math.sin(t * 7), .10 + .012 * math.sin(t * 21), 0)); PEN.location = PD + V3((.19, -.03, .268)) + wr; PEN.rotation_euler = (math.radians(-28), math.radians(30), 0)
