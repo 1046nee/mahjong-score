@@ -1,5 +1,7 @@
 # 画像生成ガイド（OGP・SNS画像・イラスト）
 
+> **見た目の設計は、先に docs/design-basics.md（牌の原っぱ）を読む**（2026-12-22 ユーザーの指定。カードを貼る・角丸で囲うだけの作りにしない）
+
 ## ブランド設定（PIL用）
 - 本文フォント: `C:\Windows\Fonts\NotoSansJP-VF.ttf`（可変フォント。`f.set_variation_by_axes([weight])` で太さ指定。**見出しは900=Black**＝サイトのヒーローh1相当）
 - 絵文字: `C:\Windows\Fonts\seguiemj.ttf` を `d.text(..., embedded_color=True)` でカラー描画

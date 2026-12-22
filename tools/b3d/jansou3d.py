@@ -304,8 +304,8 @@ RX, RY0, RY1, RH = 4.4, -6.0, 4.2, 2.9; CEIL = []; FRONT = []; WALKERS = {}
 FC = V3((-2.35, -2.7, 0)); SC_ = V3((2.35, -2.2, 0)); OTH = [V3((-2.35, 1.5, 0)), V3((2.35, 1.6, 0))]
 def chair(name, C, s, m):
     e = bpy.data.objects.new(name, None); add(e); e.location = C; e.rotation_euler = (0, 0, s * math.pi / 2)
-    bbox(name + "s", (.46, .44, .09), V3((0, -.83, .50)), m, parent=e, r=.12); bbox(name + "b", (.44, .07, .50), V3((0, -1.09, .82)), m, (math.radians(8), 0, 0), e, r=.10)
-    cyl_p(name + "p", .028, .40, V3((0, -.83, .26)), STEEL, e); cyl_p(name + "f", .22, .025, V3((0, -.83, .03)), STEEL, e)
+    bbox(name + "s", (.46, .44, .09), V3((0, -.70, .575)), m, parent=e, r=.12); bbox(name + "b", (.44, .07, .42), V3((0, -.95, .84)), m, (math.radians(8), 0, 0), e, r=.10)
+    cyl_p(name + "p", .028, .50, V3((0, -.70, .30)), STEEL, e); cyl_p(name + "f", .20, .025, V3((0, -.74, .03)), STEEL, e)
 def side_table(name, C, s):
     e = bpy.data.objects.new(name, None); add(e); e.location = C; e.rotation_euler = (0, 0, s * math.pi / 2)
     bbox(name + "t", (.30, .30, .03), V3((-.66, -.66, .60)), M_WOODK, parent=e, r=.05); cyl_p(name + "l", .02, .58, V3((-.66, -.66, .30)), STEEL, e); cyl_p(name + "g", .032, .12, V3((-.68, -.64, .675)), clear_mat("glassc", "#D9A25A", .35), e); cyl_p(name + "g2", .029, .07, V3((-.68, -.64, .655)), pmat("tea" + str(s % 2), ["#B5651D", "#5B8C3A"][s % 2], .1, .02), e)
@@ -407,8 +407,9 @@ FOLK = [P_(["#3F6FB5", "#3F6FB5"], ("short_messy", "#2A211D")), P_(["#E8E1D0", "
         P_(["#E86A5A", "#E86A5A"], ("wavy", "#2A211D"), "nikkori", True), P_(["#3AA6A0", "#3AA6A0"], ("mush", "#4A3426"), "pachi"), P_(["#F4F4F2", "#C9D8E8"], ("short_messy", "#1E1A18"), "tsuri"), P_(["#E8C64A", "#E8C64A"], ("bob", "#8A5A36"), "matsuge", True),
         P_(["#6A8CAF", "#6A8CAF"], ("short_messy", "#2A211D")), P_(["#B5838D", "#B5838D"], ("bob", "#3A2A20"), "tare", True), P_(["#588157", "#588157"], ("mush", "#1E1A18")), P_(["#A98467", "#A98467"], ("wavy", "#5A3A26"), "hoso"),
         P_(["#457B9D", "#457B9D"], ("short_messy", "#4A3426"), "tare"), P_(["#D4A373", "#D4A373"], ("mush", "#2A211D"), "nikkori")]
-SEAT = {}
-def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8, 0)), s * math.pi / 2, 1.0, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s)
+SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .09      # 手足が短い分、席を卓に寄せる（卓の座標の手の行き先は、体の中では SHIFT だけ手前）
+def TB(x, y, z): return V3((x / SC1, (y + .8 - SHIFT - .8 * SC1) / SC1, z / SC1 + SIT_DROP))      # 卓の座標 → 体の中の座標
+def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2, SC1, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s); PRE[f"c{i}"][1]["lean_max"] = .10
 if not FAST:
     import bpy.ops as _bo
     key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
@@ -418,14 +419,14 @@ if not FAST:
     for k, i in enumerate((8, 9, 10, 11)): sit(i, SC_, k)
     sit(12, OTH[0], 0); sit(13, OTH[0], 2); sit(14, OTH[0], 3); sit(16, OTH[0], 1); sit(15, OTH[1], 0); sit(17, OTH[1], 1)
     _bo._BPyOpsSubModOp._view_layer_update = _vlu
-    ap = PEOPLE["c5"]["root"]; bbox("apron", (.36, .02, .34), V3((0, -.655, .80)), pmat("apr", "#E75620", .8, .05, 30, .05), (math.radians(-10), 0, 0), ap, r=.06)      # 店員の前かけ
+    ap = PEOPLE["c5"]["root"]; bbox("apron", (.215, .015, .17), V3((0, -.702, 1.00)), pmat("apr", "#E75620", .8, .05, 30, .05), (math.radians(-10), 0, 0), ap, r=.06)      # 店員の前かけ
     bpy.context.view_layer.update(); print("人", len(PEOPLE), flush=True)
 def legs_pose(p, k, ph=None):
     """脚: k=0 立つ〜1 座る。ph があれば歩く"""
     for th_, sh_, so_, sx, hp in p["legs"]:
-        sw = 0 if ph is None else math.sin(ph + (0 if sx > 0 else math.pi)); kn0 = hp + V3((0, .15 * sw, -.30)); an0 = kn0 + V3((0, .10 * sw - .06 * max(0, -sw), -.28 + .05 * max(0, sw)))
-        kn1 = hp + V3((0, .34, -.08)); an1 = kn1 + V3((0, .03, -.44)); kn = kn0.lerp(kn1, k); an = an0.lerp(an1, k); set_limb(th_, hp, kn); set_limb(sh_, kn, an); so_.location = an + V3((0, .04, 0))
-def place_body(p, b, th, z=0.0): p["root"].rotation_euler = (0, 0, th); p["root"].location = V3((b.x, b.y, z)) - V3((.8 * math.sin(th), -.8 * math.cos(th), 0))
+        sw = 0 if ph is None else math.sin(ph + (0 if sx > 0 else math.pi)); kn0 = hp + V3((0, .10 * sw, -TH_LEN)); an0 = kn0 + V3((0, .07 * sw - .04 * max(0, -sw), -SN_LEN + .04 * max(0, sw)))
+        kn1 = hp + V3((0, .20, -.03)); an1 = kn1 + V3((0, .05, -.15)); kn = kn0.lerp(kn1, k); an = an0.lerp(an1, k); set_limb(th_, hp, kn); set_limb(sh_, kn, an); so_.location = an + V3((0, .04, 0))
+def place_body(p, b, th, z=0.0): p["root"].rotation_euler = (0, 0, th); p["root"].location = V3((b.x, b.y, z)) - V3((.8 * SC1 * math.sin(th), -.8 * SC1 * math.cos(th), 0))
 def path_at(pts, k):
     L = [(b - a).length for a, b in zip(pts, pts[1:])]; d = k * sum(L)
     for a, b, l in zip(pts, pts[1:], L):
@@ -434,14 +435,14 @@ def path_at(pts, k):
     return pts[-1], pts[-1] - pts[-2]
 def smooth_path(pts, k, r=.035):      # 角を丸める
     ks = [max(0, min(1, k + r * e)) for e in (-1, -.5, 0, .5, 1)]; ps = [path_at(pts, x)[0] for x in ks]; c = sum(ps, V3((0, 0, 0))) / 5; d = ps[-1] - ps[0]; return c, (d if d.length > 1e-4 else path_at(pts, k)[1])
-GUEST = [V3((-3.4, -8.9, 0)), V3((-.6, -8.4, 0)), V3((0, -7.2, 0)), V3((0, -4.6, 0)), V3((-.75, -3.75, 0)), V3((-1.52, -3.45, 0)), V3((-1.55, -2.7, 0))]
-CLERK = [V3((-3.0, -5.25, 0)), V3((-2.2, -5.25, 0)), V3((-1.95, -4.6, 0)), V3((-3.55, -4.0, 0)), V3((-3.45, -3.2, 0)), V3((-3.15, -2.7, 0))]
+GUEST = [V3((-3.4, -8.9, 0)), V3((-.6, -8.4, 0)), V3((0, -7.2, 0)), V3((0, -4.6, 0)), V3((-.75, -3.75, 0)), V3((-1.62, -3.45, 0)), V3((-1.67, -2.7, 0))]
+CLERK = [V3((-3.0, -5.25, 0)), V3((-2.2, -5.25, 0)), V3((-1.95, -4.6, 0)), V3((-3.55, -4.0, 0)), V3((-3.40, -3.2, 0)), V3((-3.03, -2.7, 0))]
 def walk_in(nm, pts, t, a, b, th1, z0=0.0):
     p = PEOPLE[nm]; k = sg(t, a, b); k = k * .75 + ease(k) * .25; c, d = smooth_path(pts, k); L = sum((y - x).length for x, y in zip(pts, pts[1:])); th = math.atan2(-d.x, d.y); s = ease(sg(t, b - .15, b + .3))
-    dth = (th1 - th + math.pi) % math.tau - math.pi; hop = .10 * math.sin(math.pi * sg(t, b - .15, b + .3)); walking = a < t < b - .1; ph = k * L * 7.5
-    place_body(p, c, th + dth * ease(sg(t, b - .5, b + .2)), .035 * abs(math.sin(ph)) * walking + hop); legs_pose(p, s, ph if walking else None); R = V3(p["body"]["R"]["rest"])
+    dth = (th1 - th + math.pi) % math.tau - math.pi; hop = .10 * math.sin(math.pi * sg(t, b - .15, b + .3)); walking = a < t < b - .1; ph = k * L * 13
+    place_body(p, c, th + dth * ease(sg(t, b - .5, b + .2)), .035 * abs(math.sin(ph)) * walking + hop - (LEG_DROP * (1 - s) + SIT_DROP * s) * SC1); legs_pose(p, s, ph if walking else None); R = V3(p["body"]["R"]["rest"])
     if s < .5:
-        sw = .16 * math.sin(ph) if walking else 0; pose_body(p["body"], V3((.27, -.76 + sw, .80)), V3((-.27, -.76 - sw, .80)))
+        sw = .16 * math.sin(ph) if walking else 0; pose_body(p["body"], V3((.205, -.76 + sw * .7, .86)), V3((-.205, -.76 - sw * .7, .86)))
     else: pose_body(p["body"], R, None)
 def people(t):
     if FAST: return
@@ -449,15 +450,15 @@ def people(t):
         p = PEOPLE[nm]; B = p["body"]; ph = p["idx"] * 1.7; R = V3(B["R"]["rest"]); hx = math.sin(t * .9 + ph)
         if nm in ("c4", "c5"): continue
         w = R.copy(); u = (t * .55 + ph * .37) % 4      # ときどき、山へ手をのばす
-        if u < 1: k = math.sin(math.pi * u); w = R.lerp(V3((.10, -.30, TOP + .10)), k)
+        if u < 1: k = math.sin(math.pi * u); w = R.lerp(TB(.10, -.30, TOP + .10), k)
         wl = None
         if nm in ("c0", "c1", "c2", "c3"):
             a = sg(t, TI["hand"] + .2, TI["hand"] + .5) * (1 - sg(t, T6 + 2.2, T6 + 2.6)) + sg(t, RB - .5, RB - .3) * (1 - sg(t, RB1 - .3, RB1))      # 両手で牌を真ん中へ集める
-            if a > 0: q = t * 5 + ph; w = w.lerp(V3((.13 + .05 * math.sin(q), -.34 + .05 * math.cos(q), TOP + .06)), a); wl = V3(B["L"]["rest"]).lerp(V3((-.13 - .05 * math.sin(q + 1), -.34 + .05 * math.cos(q + 1), TOP + .06)), a)
+            if a > 0: q = t * 5 + ph; w = w.lerp(TB(.13 + .05 * math.sin(q), -.30 + .06 * math.cos(q), TOP + .06), a); wl = V3(B["L"]["rest"]).lerp(TB(-.13 - .05 * math.sin(q + 1), -.30 + .06 * math.cos(q + 1), TOP + .06), a)
             if nm == "c0":
-                b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(V3((.0, -.425, TOP + .045)), ease(min(1, b * 1.5)))
+                b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.0, -.425, TOP + .045), ease(min(1, b * 1.5)))
         if nm in ("c8", "c9", "c10", "c11"):      # セットの4人は、番のときに手を上げる
-            a = ease(sg(t, TI["set"] + .1, TI["set"] + .5)) * (1 - ease(sg(t, TE["set"] - .1, TE["set"] + .5))); w = w.lerp(V3((.31 + .05 * math.sin(t * 9 + ph), -.76, 1.50)), a)
+            a = ease(sg(t, TI["set"] + .1, TI["set"] + .5)) * (1 - ease(sg(t, TE["set"] - .1, TE["set"] + .5))); w = w.lerp(V3((.25 + .04 * math.sin(t * 9 + ph), -.74, 1.45)), a)
         pose_body(B, w, wl); B["head"].rotation_euler = (B["head"].rotation_euler[0], 0, math.radians(7 * hx))
     walk_in("c4", GUEST, t, TI["title"] + 1.9, TE["free"] - .55, math.pi / 2)
     walk_in("c5", CLERK, t, TI["member"] + .35, TE["member"] - .55, -math.pi / 2)
@@ -468,13 +469,13 @@ CARD = None      # 見本の札は字幕の側（jansou_clip.py）で出す
 # ================= カメラ（1本の道） =================
 def TT_(k, u): return TI[k] + (TE[k] - TI[k]) * u
 CAMK = [  # (時刻, 場所, 見る所, レンズ)
-    (0.0, (.78, -.98, .78), (0, 0, .56), 34), (TT_("hook", .95), (.50, -.62, .60), (0, 0, .46), 32),
+    (0.0, (.80, -.98, .74), (0, 0, .50), 34), (TT_("hook", .95), (.54, -.62, .58), (0, 0, .43), 32),
     (TT_("title", .10), (.92, -1.45, .98), (0, -.05, .66), 32), (TT_("title", .20), (.45, -2.9, 1.40), (0, -.4, .95), 30), (TT_("title", .34), (.05, -6.4, 1.6), (0, -3.6, 1.5), 28), (TT_("title", .52), (.35, -11.6, 1.75), (0, -6.0, 2.75), 28), (TT_("title", .98), (.30, -12.0, 1.7), (0, -6.0, 2.60), 28),
     (TT_("free", .30), (.38, -9.0, 1.6), (0, -5.6, 1.35), 28), (TT_("free", .62), (.42, -5.9, 1.55), (-.7, -3.0, 1.05), 28), (TT_("free", 1.0), (-.25, -4.75, 1.62), (-2.2, -2.85, .95), 30),
-    (TT_("member", .45), (-.55, -4.25, 1.75), (-2.6, -3.1, .95), 30), (TT_("member", 1.0), (-.92, -3.52, 1.72), (-2.85, -2.75, 1.0), 31),
+    (TT_("member", .45), (-.55, -4.25, 1.75), (-2.6, -3.1, .95), 30), (TT_("member", 1.0), (-.95, -3.62, 1.86), (-2.80, -2.72, .92), 32),
     (TT_("set", .40), (.25, -3.7, 1.58), (2.2, -2.3, .98), 30), (TT_("set", .95), (.78, -3.50, 1.50), (2.35, -2.2, .98), 32),
-    (TT_("hand", .35), (.86, -1.50, 1.62), (0, -.05, .80), 32), (TT_("hand", .95), (.66, -.92, 1.46), (0, 0, .77), 32),
-    (TT_("drop", .35), (.42, -.56, 1.20), (0, 0, .76), 30), (TT_("drop", .62), (.17, -.22, .905), (0, 0, .70), 26), (TT_("drop", .84), (.105, -.135, .765), (-.01, .0, .44), 24),
+    (TT_("hand", .35), (.95, -1.40, 1.86), (0, -.02, .78), 32), (TT_("hand", .95), (.70, -.86, 1.72), (0, 0, .77), 32),
+    (TT_("drop", .35), (.40, -.50, 1.32), (0, 0, .76), 30), (TT_("drop", .62), (.17, -.22, .905), (0, 0, .70), 26), (TT_("drop", .84), (.105, -.135, .765), (-.01, .0, .44), 24),
     (TT_("drum", .12), (.10, -.165, .675), (0, .02, .42), 24), (TT_("drum", .92), (-.12, -.15, .665), (.02, .04, .42), 24),
     (TT_("magnet", .22), (-.028, -.170, .632), HP1, 62), (TT_("magnet", .95), (-.018, -.158, .626), HP1, 68),
     (TT_("suck", .24), (-.005, -.045, .625), (-.185, -.185, .525), 34), (TT_("suck", .92), (.02, .0, .655), (-.195, -.195, .54), 34),
@@ -482,7 +483,7 @@ CAMK = [  # (時刻, 場所, 見る所, レンズ)
     (TT_("stack", .22), (-.06, -.045, .690), (-.07, -.262, .612), 27), (TT_("stack", .85), (.07, -.035, .700), (.03, -.262, .614), 27),
     (TT_("wait", .16), (.30, -.30, .725), (0, -.05, .66), 26), (TT_("wait", .42), (.70, -.88, .86), (0, 0, .68), 34), (TT_("wait", 1.0), (.72, -.96, .88), (0, 0, .68), 34),
     (TT_("two", .95), (.95, -.72, .93), (0, 0, .68), 34),
-    (TT_("rise", .22), (.74, -.86, 1.32), (0, 0, .76), 32), (TT_("rise", .97), (.60, -.78, 1.22), (0, -.03, .77), 32),
+    (TT_("rise", .22), (.76, -.86, 1.66), (0, 0, .76), 33), (TT_("rise", .97), (.62, -.74, 1.52), (0, -.02, .77), 33),
     (TT_("outro", .16), (.45, -1.7, 2.1), (0, 0, .7), 28), (TT_("outro", .58), (.10, -4.7, 4.7), (0, -.55, .35), 32), (TT_("outro", 1.0), (0, -5.2, 5.3), (0, -.65, .35), 33)]
 _CT = np.array([k[0] for k in CAMK]); _CV = np.array([[*k[1], *k[2], k[3]] for k in CAMK], float)
 assert (np.diff(_CT) > 0).all(), "カメラの時刻の順がおかしい"

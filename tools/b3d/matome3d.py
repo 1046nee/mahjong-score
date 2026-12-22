@@ -6,6 +6,8 @@
 for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_, do_unlink=True)
 def P_(cols, hair, eyes="pachi", fem=False, **kw): return dict(uniform=("lines", cols), collar="#FFFFFF", hair=hair, build=.86 if fem else 1.0, height=.95 if fem else 1.0, eyes=eyes, fem=fem, **kw)
 LOOK = [P_(["#F2B632"] * 2, ("short_messy", "#6B4226"), "nikkori"), P_(["#E86A8A"] * 2, ("bob", "#3A241A"), "matsuge", True), P_(["#3AA6A0"] * 2, ("mush", "#2A211D"), "pachi", glasses="#2A2A2A"), P_(["#5B7FD0"] * 2, ("wavy", "#4A3426"), "tare")]
+if arg("--who", ""): LOOK = [person(_R, x) for x in arg("--who", "").split(",")]      # 名簿の人（素材リポジトリの中だけで使う見本）
+if arg("--styles", ""): LOOK = json.load(open(arg("--styles", ""), encoding="utf-8")); LOOK = [dict(p, uniform=tuple(p["uniform"]), hair=tuple(p["hair"])) for p in LOOK]
 JOBS = [(int(a), b) for a, b in (x.split(":") for x in arg("--only", "0:win,1:wave,2:clap,3:cry").split(","))]
 key_ = ""; SPECIAL.clear()
 for i, p_ in enumerate(LOOK): PRE[f"m{i}"] = (300 + i, build_player(300 + i, p_)); place_player(f"m{i}", Vector((i * 6, 0, 0)), math.radians(180), 1.0, "sit", desk=False, chair=False, stand=True)
@@ -17,12 +19,12 @@ r = sc.render; r.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples 
 for i, act in JOBS:
     x = i * 6; ls = [area("k", (x - 1.6, -2.6, 2.6), (x, 0, 1), 120, 1.6, "#FFF1DE"), area("f", (x + 2.2, -2.2, 1.2), (x, 0, .9), 45, 2.2, "#DDEBFF"), area("r", (x + .6, 2.2, 2.4), (x, 0, 1.2), 110, 1.0, "#FFFFFF")]
     B = PEOPLE[f"m{i}"]["body"]; h = B["head"]
-    if act == "win": pose_body(B, Vector((.34, -.74, 1.62)), Vector((-.34, -.74, 1.62))); h.rotation_euler = (math.radians(-10), 0, math.radians(4))
-    elif act == "wave": pose_body(B, Vector((.36, -.72, 1.52)), Vector((-.26, -.66, .84))); h.rotation_euler = (math.radians(-4), math.radians(6), math.radians(-5))
-    elif act == "clap": pose_body(B, Vector((.05, -.50, 1.06)), Vector((-.05, -.50, 1.06))); h.rotation_euler = (math.radians(-2), 0, math.radians(6))
-    else: pose_body(B, Vector((.22, -.70, .74)), Vector((-.22, -.70, .74))); h.rotation_euler = (math.radians(26), math.radians(-5), 0)
-    cam.location = (x + .35, -5.2, 1.25); cam.rotation_euler = (Vector((x, 0, .98)) - cam.location).to_track_quat("-Z", "Y").to_euler()
-    for j in range(4): hide_tree(PEOPLE[f"m{j}"]["root"], j != i)
+    if act == "win": pose_body(B, Vector((.25, -.74, 1.50)), Vector((-.25, -.74, 1.50))); h.rotation_euler = (math.radians(-10), 0, math.radians(4))
+    elif act == "wave": pose_body(B, Vector((.27, -.72, 1.45)), Vector((-.21, -.68, .88))); h.rotation_euler = (math.radians(-4), math.radians(6), math.radians(-5))
+    elif act == "clap": pose_body(B, Vector((.035, -.60, 1.03)), Vector((-.035, -.60, 1.03))); h.rotation_euler = (math.radians(-2), 0, math.radians(6))
+    else: pose_body(B, Vector((.19, -.71, .84)), Vector((-.19, -.71, .84))); h.rotation_euler = (math.radians(26), math.radians(-5), 0)
+    CZ = float(arg("--cz", ".80")); cam.location = (x + .35, -5.2, CZ + .27); cam.rotation_euler = (Vector((x, 0, CZ)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    for j in range(len(LOOK)): hide_tree(PEOPLE[f"m{j}"]["root"], j != i)
     for x_ in ("side", "spole", "seat", "back", "cpole", "cfoot"):
         o = bpy.data.objects.get(f"{x_}{300 + i}")
         if o: hide_tree(o)

@@ -147,26 +147,33 @@ def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=
     if chair: school_chair(f"sch{idx}", root, Vector((0, -.83, 0)))
     if desk: school_desk(f"desk{idx}", root, Vector((0, -.43, 0)))
     root.rotation_euler = (0, 0, th); root.scale = (sc, sc, sc)
-    root.location = Vector(loc) - Vector((.8 * sc * math.sin(th), -.8 * sc * math.cos(th), 0))      # 体（体の中の y=-.8）が loc に来るように
+    zoff = 0.0
+    if SHORT and stand:      # 脚が短い分だけ下げて、足を床につける。全体の背がひくくなりすぎないよう、少しだけ大きくする
+        sc *= 1.40; body["torso_rx"] = math.radians(-1.5); zoff = -LEG_DROP * sc; root.scale = (sc, sc, sc); body["R"]["rest"] = Vector((.205, -.74, .86)); body["L"]["rest"] = Vector((-.205, -.74, .86))
+    elif SHORT and not floor and act != "baby": zoff = -globals().get("SIT_DROP", .25) * sc      # いすの高さに腰を合わせる
+    root.location = Vector(loc) + Vector((0, 0, zoff)) - Vector((.8 * sc * math.sin(th), -.8 * sc * math.cos(th), 0))      # 体（体の中の y=-.8）が loc に来るように
     # 下半身（2026-12-16 ユーザーの指摘で作り直し）: 腰・もも・すね・靴。大きな頭の体に合わせて、脚は胴とほぼ同じ長さ（もも .31・すね .29）
     # 座る: ももは座面にそって前へ、すねは下へ。立つ: 体の高さはそのまま、脚をまっすぐ下へ。走る: move_runners が毎コマ動かす
     # 脚は scene.py の limb（半径 r・長さ1の円柱）で作る（set_limb で長さだけ変えて動かすため。速い flimb は形が違う）
     legs = []
     if act != "baby":
-        y0 = -.80; HIP = .62
-        cube(f"hip{idx}", (.36, .24, .14), Vector((0, y0, HIP + .02)), PANTS, parent=root)
+        y0 = -.80; HIP = HIP_Z; b_ = max(.9, min(1.1, body.get('build', 1.0)))
+        if SHORT: box(f"hip{idx}", (.215 * b_, .150 * b_, .10), Vector((0, y0, HIP + .025)), PANTS, bevel=.046, parent=root)      # 服の中にほとんどかくれる、丸い腰（服より横に出さない）
+        else: cube(f"hip{idx}", (.36, .24, .14), Vector((0, y0, HIP + .02)), PANTS, parent=root)
         for sx in (-1, 1):
-            hp = Vector((sx * .095, y0, HIP))
-            if stand: kn = hp + Vector((0, 0, -.31)); an = kn + Vector((0, 0, -.29))
-            elif floor: kn = hp + Vector((sx * .05, .31, -.04)); an = kn + Vector((sx * .03, .29, -.02))      # 床にすわって足を前へ（長座）
+            hp = Vector((sx * (.053 * b_ if SHORT else .095), y0, HIP))
+            if stand: kn = hp + Vector((0, 0, -TH_LEN)); an = kn + Vector((0, 0, -SN_LEN))
+            elif floor: kn = hp + Vector((sx * .05, TH_LEN, -.04)); an = kn + Vector((sx * .03, SN_LEN, -.02))      # 床にすわって足を前へ（長座）
+            elif SHORT: kn = hp + Vector((0, .20, -.03)); an = kn + Vector((0, .05, -.15))      # 床に届かず、足がぶらぶらする
             else: kn = hp + Vector((0, .34, -.08)); an = kn + Vector((0, .03, -.44))
-            th_ = limb(f"thigh{idx}{sx}", hp, kn, .072, PANTS, root); sh_ = limb(f"shin{idx}{sx}", kn, an, .06, PANTS, root)
-            so_ = cube(f"shoe{idx}{sx}", (.11, .2, .07), an + Vector((0, .04, 0)), SHOE, parent=root)
+            th_ = limb(f"thigh{idx}{sx}", hp, kn, .050 if SHORT else .072, PANTS, root); sh_ = limb(f"shin{idx}{sx}", kn, an, .050 if SHORT else .06, PANTS, root)
+            so_ = box(f"shoe{idx}{sx}", (.100, .165, .072), an + Vector((0, .028, .006)), SHOE, bevel=.034, parent=root) if SHORT else cube(f"shoe{idx}{sx}", (.11, .2, .07), an + Vector((0, .04, 0)), SHOE, parent=root)
+            if SHORT: sphere(f"knee{idx}{sx}", .0490, Vector((0, 0, -.5)), PANTS, parent=th_)      # ひざのつなぎ目を丸く
             legs.append((th_, sh_, so_, sx, hp))
     # 名札の位置（体の中の座標）: 座る人は前の机のふち・立つ人は腰の前。gakuen_clip.py はここに札の上の辺を合わせる（人から動かない）
     anc = Vector((0, -.62, .78)) if stand else Vector((0, -.12, .66)) if floor else Vector((0, -.2, TOP - .02))
-    if floor: root.location.z -= .54 * sc      # 腰が床に来るまで下げる
-    PEOPLE[nm] = dict(root=root, body=body, act=SPECIAL.get(nm, act), idx=idx, sc=sc, base=root.location.copy(), th=th, path=path, stand=stand, legs=legs, anc=anc)
+    if floor: root.location.z -= (HIP_Z - .08) * sc      # 腰が床に来るまで下げる
+    PEOPLE[nm] = dict(root=root, body=body, act=SPECIAL.get(nm, act), idx=idx, sc=sc, base=root.location.copy(), th=th, path=path, stand=stand, legs=legs, anc=anc, zoff=zoff)
     add_props(nm, root, idx)
     return root
 def run_path(c, rx, ry, w, ph):
@@ -318,10 +325,10 @@ def move_runners(t):
     for nm, p in PEOPLE.items():
         if p["path"]:
             q, th = p["path"](t); r = p["root"]; sc_ = p["sc"]
-            r.rotation_euler = (0, 0, th); r.location = q - Vector((.8 * sc_ * math.sin(th), -.8 * sc_ * math.cos(th), 0)) + Vector((0, 0, .03 * sc_ * abs(math.sin(t * 9))))
+            r.rotation_euler = (0, 0, th); r.location = q - Vector((.8 * sc_ * math.sin(th), -.8 * sc_ * math.cos(th), 0)) + Vector((0, 0, p["zoff"] + .03 * sc_ * abs(math.sin(t * 9))))
             for thg, shn, sho, sx, hp in p["legs"]:      # ももを前後にふって、ひざを曲げる
-                ph_ = t * 9 + (0 if sx > 0 else math.pi); a = .6 * math.sin(ph_); kn = hp + Vector((0, .31 * math.sin(a), -.31 * math.cos(a)))
-                bend = .9 * (.5 + .5 * math.sin(ph_ - 1.2)); an = kn + Vector((0, .29 * math.sin(a - bend), -.29 * math.cos(a - bend)))
+                ph_ = t * 9 + (0 if sx > 0 else math.pi); a = .6 * math.sin(ph_); kn = hp + Vector((0, TH_LEN * math.sin(a), -TH_LEN * math.cos(a)))
+                bend = .9 * (.5 + .5 * math.sin(ph_ - 1.2)); an = kn + Vector((0, SN_LEN * math.sin(a - bend), -SN_LEN * math.cos(a - bend)))
                 set_limb(thg, hp, kn); set_limb(shn, kn, an); sho.location = an + Vector((0, .04, 0))
     for r, path, sc_ in MOBRUN:
         q, th = path(t); r.location = q + Vector((0, 0, .03 * abs(math.sin(t * 9 + q.x)))); r.rotation_euler = (0, 0, th)

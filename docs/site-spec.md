@@ -1,5 +1,7 @@
 # サイト共通仕様（ファイル構成・SEO・広告・計測・固定ページ）
 
+> **見た目の設計は、先に docs/design-basics.md（牌の原っぱ）を読む**（2026-12-22 ユーザーの指定。カードを貼る・角丸で囲うだけの作りにしない）
+
 ## ファイル構成
 - `index.html` — アプリ本体（SPA・全画面が1ファイル → docs/app-spec.md / docs/lp-spec.md）
 - `blog.html` / `blog-*.html` / `mahjong/` `news/` `blog/` — ブログ（→ docs/blog-spec.md）
