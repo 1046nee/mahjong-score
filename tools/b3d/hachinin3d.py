@@ -138,13 +138,14 @@ for i, P in enumerate(FOLK): PRE[f"c{i}"] = (200 + i, build_player(200 + i, P));
 _bo._BPyOpsSubModOp._view_layer_update = _vlu; NM = [f"c{i}" for i in range(8)]
 def kids(o):
     for c in o.children: yield c; yield from kids(c)
-TMM = [mat(f"tm{k}", c, .7) for k, c in enumerate(("#D0342C", "#2F62C0", "#2E9A58", "#F08A1C"))]; WHT = mat("tm_wht", "#F6F4EE", .7); UNI = []      # 2人ずつの4チーム: 服の材質を差し替える（えりは白）
+TMM = [mat(f"tm{k}", c, .7) for k, c in enumerate(("#D0342C", "#2F62C0", "#2E9A58", "#F08A1C"))]; WHT = mat("tm_wht", "#F6F4EE", .7); HACHI = [q for i, nm in enumerate(NM) for q in hachimaki(nm, TMM[TEAMS["ABCDEFGH"[i]]])]; UNI = []      # 2人ずつの4チーム: 服の材質を差し替える（えりは白）
 for i, nm in enumerate(NM):
     for o in kids(PEOPLE[nm]["root"]):
         if o.type == "MESH":
             for k, m in enumerate(o.data.materials):
                 if m and m.name.startswith((f"uni{200 + i}", f"collar{200 + i}")): UNI.append((o.data, k, m, TMM[TEAMS["ABCDEFGH"[i]]], m.name.startswith("collar")))
 def team(on):
+    vis(HACHI, on)
     for me, k, m, t, c in UNI: me.materials[k] = WHT if on and c else t if on else m
 ZB = [bbox(f"zab{i}", (.50, .46, .07), V3((0, 0, -50)), pmat(f"zab{i % 2}", ("#7A3B52", "#3B5A7A")[i % 2], .95, .08, 30, .1), r=.35) for i in range(8)]      # 座布団
 def seat_of(i, r):

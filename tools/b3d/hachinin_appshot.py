@@ -13,7 +13,7 @@ IDS = "() => [...document.querySelectorAll('[id^=\"si-\"]')].filter(e => e.offse
 NAMES = ["ゆう", "さと", "けん", "みさ", "こう", "あや", "りく", "なお"]; PTS = [[42300, 28100, 18600, 11000], [31200, 38900, 9800, 20100], [25600, 14300, 44700, 15400], [48100, 22400, 20300, 9200], [19800, 33600, 28900, 17700], [36700, 24100, 8200, 31000]]
 TABLES = [[0, 1, 2, 3], [4, 5, 6, 7], [4, 1, 6, 3], [0, 5, 2, 7], [0, 1, 6, 7], [4, 5, 2, 3]]      # 同じチーム（0と4・1と5・2と6・3と7）は同じ卓に入らない
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ja-JP")
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 792}, device_scale_factor=2, locale="ja-JP")
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png"))

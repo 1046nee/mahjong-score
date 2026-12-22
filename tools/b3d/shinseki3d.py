@@ -50,7 +50,7 @@ import bpy.ops as _bo
 key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
 for i, P in enumerate(FOLK): PRE[f"c{i}"] = (200 + i, build_player(200 + i, P)); sit(i, *seat(i))
 _bo._BPyOpsSubModOp._view_layer_update = _vlu
-TMC = ("#D0342C", "#2F62C0", "#2E9A58", "#F08A1C"); TMM = [mat(f"tm{k}", c, .7) for k, c in enumerate(TMC)]; WHT = mat("tm_wht", "#F6F4EE", .7); UNI = []      # アプリのチームの色の順（赤・青・緑・オレンジ）
+TMC = ("#D0342C", "#2F62C0", "#2E9A58", "#F08A1C"); TMM = [mat(f"tm{k}", c, .7) for k, c in enumerate(TMC)]; WHT = mat("tm_wht", "#F6F4EE", .7); HACHI = [hachimaki(nm, TMM[i // 4]) for i, nm in enumerate(NM)]; UNI = []      # アプリのチームの色の順（赤・青・緑・オレンジ）
 for i, nm in enumerate(NM):
     for o in kids(PEOPLE[nm]["root"]):
         if o.type == "MESH":
@@ -58,6 +58,7 @@ for i, nm in enumerate(NM):
                 if m and m.name.startswith((f"uni{200 + i}", f"collar{200 + i}")): UNI.append((i, o.data, k, m, m.name.startswith("collar")))
 def team(f):
     """f(i) が真の人は、チームの色のユニフォーム（えりは白）"""
+    for i, L in enumerate(HACHI): vis(L, f(i))
     for i, me, k, m, c in UNI: me.materials[k] = (WHT if c else TMM[i // 4]) if f(i) else m
 ZB = [bbox(f"zab{i}", (.50, .46, .07), V3((0, 0, -50)), pmat(f"zab{i % 2}", ("#7A3B52", "#3B5A7A")[i % 2], .95, .08, 30, .1), r=.35) for i in range(16)]
 # 顔の大きさは全員同じ（2026-12-22 ユーザーの指定。子どもも縮めない）

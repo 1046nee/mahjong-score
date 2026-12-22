@@ -137,6 +137,21 @@ def prebuild():
         for nm in s_["people"]:
             if nm in PRE: continue
             idx = 100 + len(PRE); PRE[nm] = (idx, build_player(idx, person(_R, NAME2PID.get(nm))))
+def hachimaki(nm, m, z0=.052, w=.040, out=.034):
+    """チームの色のハチマキ（2026-12-22 ユーザーの案）。髪の外側をまわる帯＋うしろの結び目と、たれた2本。頭の子にするので、うなずいても付いてくる。返り値＝部品（見せる・隠すに使う）"""
+    idx = PRE[nm][0]; hd = bpy.data.objects[f"headroot{idx}"]; N = 64; V, F = [], []
+    for j, (dz, dr) in enumerate(((-w / 2, 0), (-w * .3, .005), (w * .3, .005), (w / 2, 0), (w / 2, -.008), (-w / 2, -.008))):
+        for a in range(N): t = math.tau * a / N; c, s = math.cos(t), math.sin(t); z = z0 + dz + .012 * s; r = math.sqrt(max(1e-6, .115 ** 2 - (z / 1.08) ** 2)) + out + dr; V.append((r * c, r * s, z))      # 前（+y）を少し高く
+    for j in range(6):
+        for a in range(N): b = (a + 1) % N; F.append((j * N + a, j * N + b, (j + 1) % 6 * N + b, (j + 1) % 6 * N + a))
+    me = bpy.data.meshes.new(f"hachi{idx}"); me.from_pydata(V, [], F); me.materials.append(m)
+    for p in me.polygons: p.use_smooth = True
+    o = bpy.data.objects.new(f"hachi{idx}", me); add(o); o.parent = hd; L = [o]; yb = -(math.sqrt(.115 ** 2 - (z0 / 1.08) ** 2) + out + .004)
+    L.append(fsphere(f"hachik{idx}", .017, (0, yb, z0 - .012), m, (1.2, .8, 1), hd))      # bpy.ops を使う sphere・box は、物が多い場面だと1つに何秒もかかる
+    for sx in (-1, 1):      # たれた2本（少し外へ開いた薄い板）
+        x0, x1, zt, zb = sx * .010, sx * .036, z0 - .014, z0 - .095; P = [(x0 - .012, yb, zt), (x0 + .012, yb, zt), (x1 + .014, yb - .022, zb), (x1 - .014, yb - .022, zb)]; P += [(x, y - .006, z) for x, y, z in P]
+        me = bpy.data.meshes.new(f"hachit{idx}{sx}"); me.from_pydata(P, [], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]); me.materials.append(m); q = bpy.data.objects.new(f"hachit{idx}{sx}", me); add(q); q.parent = hd; L.append(q)
+    return L
 def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=None, floor=False):
     idx, body = PRE[nm]
     root = bpy.data.objects[f"player{idx}"]

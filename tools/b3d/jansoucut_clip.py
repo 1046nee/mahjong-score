@@ -47,9 +47,11 @@ def screen(n):
     if n not in SC: SC[n] = Image.open(os.path.join(APP, n + ".png")).convert("RGB")
     return SC[n]
 def phone(name, w, scroll=0.0):
-    """スマホ（黒い縁・角丸）に画面を入れる"""
-    s = screen(name); h = int(w * 2.06); b = int(w * .032); sw, sh = w - 2 * b, h - 2 * b; k = sw / s.width; im = s.resize((sw, int(s.height * k)), Image.LANCZOS); y = int(max(0, im.height - sh) * scroll); im = im.crop((0, y, sw, y + sh))
-    o = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.rounded_rectangle((0, 0, w - 1, h - 1), int(w * .12), fill=(24, 28, 31, 255)); m = Image.new("L", (sw, sh), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sw - 1, sh - 1), int(w * .09), fill=255); o.paste(im, (b, b), m); return o
+    """スマホに画面を入れる。形は docs/image-tools.md「スマホの枠」の決まり: 高さ＝幅×2.06・枠3.5%・角15%/11.5%・上の帯10%の真ん中に黒い楕円（幅30%・高さ7%）。帯の色は画面の上端の色"""
+    s = screen(name).convert("RGB"); h = round(w * 2.06); b = round(w * .035); bar = round(w * .10); sw, sh = w - 2 * b, h - 2 * b; k = sw / s.width; im = s.resize((sw, int(s.height * k)), Image.LANCZOS); y = int(max(0, im.height - (sh - bar)) * scroll); body = Image.new("RGB", (sw, sh), s.getpixel((s.width // 2, 2))); body.paste(im.crop((0, y, sw, y + sh - bar)), (0, bar))
+    Q = 4; o = Image.new("L", (w * Q, h * Q), 0); ImageDraw.Draw(o).rounded_rectangle((0, 0, w * Q - 1, h * Q - 1), w * .15 * Q, fill=255); fr = Image.new("RGBA", (w, h), (31, 42, 40, 255)); fr.putalpha(o.resize((w, h), Image.LANCZOS))      # 角は4倍で描いて縮める（ぎざぎざにしない）
+    m = Image.new("L", (sw * Q, sh * Q), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sw * Q - 1, sh * Q - 1), w * .115 * Q, fill=255); a = fr.getchannel("A"); fr.paste(body, (b, b), m.resize((sw, sh), Image.LANCZOS)); fr.putalpha(a)
+    nw, nh = round(w * .30), round(w * .07); n = Image.new("L", (nw * Q, nh * Q), 0); ImageDraw.Draw(n).rounded_rectangle((0, 0, nw * Q - 1, nh * Q - 1), nh * Q / 2, fill=255); fr.paste((31, 42, 40, 255), (round((w - nw) / 2), b + round(w * .015)), n.resize((nw, nh), Image.LANCZOS)); return fr
 PC = {}
 def put_phone(im, name, w, cx, cy, al=1.0):
     k = (name, w)

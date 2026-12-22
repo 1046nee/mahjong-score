@@ -12,7 +12,7 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, 
 ADD = """async ([who, pts, go]) => { openSheet(-1); await new Promise(r => setTimeout(r, 90)); const on = [...document.querySelectorAll('[id^="si-"]')].filter(e => e.offsetParent).length; if (!on) { who.forEach(i => toggleSheetMember(i)); await new Promise(r => setTimeout(r, 90)); }
   const ids = [...document.querySelectorAll('[id^="si-"]')].filter(e => e.offsetParent).map(e => e.id); if (!go) return ids; ids.forEach((id, k) => { document.getElementById(id).value = String(pts[k] / 100); }); autoFill(); await new Promise(r => setTimeout(r, 70)); submitRound(); await new Promise(r => setTimeout(r, 170)); return ids; }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ja-JP")
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 792}, device_scale_factor=2, locale="ja-JP")
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(600); cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png"))
