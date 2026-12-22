@@ -141,7 +141,7 @@ def app(t, k, a, b):
 CIR = json.load(open(os.path.join(APP, "circle.json"))) if os.path.exists(os.path.join(APP, "circle.json")) else None; HK = Hook(os.environ["SHEET_HOOK"])
 def sheet_(t, a, b, key="sheet"):
     """困りごと: 手書きのスコアが読めない・合わない（どの動画でも、まじゃすこの説明の直前。sheet_hook.py）"""
-    u = t - a; d = b - a; cut = SAYS_AT[key, 1] - a if (key, 1) in SAYS_AT else d * .5; im = HK(u, d, cut); bubble(im, (.50, .30), "これ、なんて読む？", u - .25, 70, 0, till=cut - .45); q = u - cut - .55; bubble(im, (.50, .27), "合計が +3？　0になるはず", q, 60, 0); return im
+    u = t - a; d = b - a; cut = SAYS_AT[key, 1] - a if (key, 1) in SAYS_AT else d * .5; im = HK(u, d, cut); m_ = HK.to(HK.p["mess"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .035), "これ、なんて読む？", u - .25, 66, -150, till=cut - .45); q = u - cut - .55; m_ = HK.to(HK.p["total"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .045), "合計が +3？　0になるはず", q, 58, -160); return im
 def endcard(im, u, lead="スコア管理アプリは"):
     """締め: みんなの笑顔の絵の上半分に、緑のぼかしを敷いて題字を置く（2026-12-22 ユーザーの指定「動画の最後は、笑顔の人を必ず映す」。無地のカードでは終わらない）"""
     q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 640) / 300, 0, 1)) * 238, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q)

@@ -25,5 +25,5 @@ with sync_playwright() as p:
     g.evaluate("window.scrollTo(0,0)"); ids = g.evaluate(ADD, [[0, 1, 2, 3], [0, 0, 0, 0], False]); g.wait_for_timeout(400); cap("in0")
     for k, v in enumerate(("402", "175", "251")): g.evaluate("([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [ids[k], v]); g.wait_for_timeout(200); cap(f"in{k + 1}")
     g.evaluate("autoFill()"); g.wait_for_timeout(350); cap("in4"); g.evaluate("submitRound()"); g.wait_for_timeout(900); g.evaluate("window.scrollTo(0,0)"); g.wait_for_timeout(200); cap("done")
-    g.evaluate("openSheet(2)"); g.wait_for_timeout(500); cap("edit"); b.close()      # 3試合目の点数を直す画面
+    g.evaluate("() => { document.querySelector('#rank-card').scrollIntoView({block:'start'}); window.scrollBy(0,-20); }"); g.wait_for_timeout(400); cap("stats2"); g.evaluate("window.scrollTo(0,0)"); g.evaluate("openSheet(2)"); g.wait_for_timeout(500); cap("edit"); b.close()      # 3試合目の点数を直す画面
 print("ok", sorted(os.listdir(OUT)))

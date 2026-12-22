@@ -17,8 +17,8 @@ _t = ast.parse(open(os.path.join(HERE, "jansoucut_clip.py"), encoding="utf-8").r
 G = Guard(); _ct = ctext; PW, PY = PHONE_W, PHONE_CY; META = json.load(open(os.path.join(sys.argv[3], "meta.json"))); ROWS = META["rows"]; VW_ = META["vw"]; KS = 780 / VW_; HK = Hook(os.environ["SHEET_HOOK"])      # ROWS＝チーム順位の行（画面の座標）
 _t = ast.parse(open(os.path.join(HERE, "hachinin_clip.py"), encoding="utf-8").read()); _n = {"ctext", "bubble", "title", "head", "scr", "at", "endcard", "sheet_"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "hachinin_clip.py", "exec"))      # 安全な範囲の中に置く字の板・ふきだし・見出し
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
-SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS.pop()[1:]; t_ = SHOTS[-1][2]      # FIN＝締めの笑顔の場面（3Dの時刻）。アプリの紹介のあとに出す
-for k, p in {"sheet": .75, "ap_calc": .4, "ap_team": .5, "ap_pick": .8, "ap_rank": .9, "ap_keep": .7, "ap_end": 1.5}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
+SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS.pop()[1:]; OCHI = SHOTS.pop()[1:]; t_ = SHOTS[-1][2]      # FIN＝締めの笑顔の場面（3Dの時刻）。アプリの紹介のあとに出す
+for k, p in {"sheet": .75, "ap_calc": .4, "ap_team": .5, "ap_pick": .8, "ap_rank": .9, "ochi": .7, "ap_keep": .7, "ap_end": 1.5}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None
 for k, a, b in SHOTS:
     u = a + .12
@@ -69,24 +69,24 @@ def over(im, t, k, a, b):
     if k == "new": bubble(im, h.get("14"), "よく来たね！", u - .4, 66, -170)
     if k == "game": bubble(im, h.get("12"), "負けないぞ！", u - .15, 64, -170)
     if k == "cook": bubble(im, h.get("7"), "おせち、できたよ", u - .15, 60, -170)
-    if k == "talk": bubble(im, h.get("14"), "大きくなったね", u - .15, 62, -170)
+    if k == "talk": bubble(im, h.get("14"), "お茶、おいしいねえ", u - .15, 62, -170)
     if k == "toshi": title(im, "お年玉の時間", u, OR, 92)
     if k == "unfair":
         for x, s_, c, j in ((340, "高校生", TC[2], 0), (740, "中学生", TC[3], 2)): z = ease((u - IN(j)) / .22); (plate(im, x, 345, 300, 130, c, int(245 * z)), ctext(im, x, 342, s_, 76, (255, 255, 255, int(255 * z)))) if z > 0 else None
         bubble(im, h.get("10"), "こんなに！", u - IN(1), 64, -170, till=IN(2) - IN(1)); bubble(im, h.get("12"), "不公平だ！", u - IN(3), 70, -170, OR, WHITE)
     if k == "gift": title(im, "麻雀で勝負！" if u < IN(1) else "1位に お年玉＋豪華賞品", u, OR, 88)
-    if k in ("t0", "t1", "t2", "t3"): n = int(k[1]); title(im, ("お父さんチーム", "お母さんチーム", "高校生チーム", "中学生＋祖父母チーム")[n], u, TC[n], 80)
+    if k in ("t0", "t1", "t2", "t3"): n = int(k[1]); bubble(im, h.get(("1", "6", "9", "14")[n]), ("父の本気を見せる", "手加減は、なし！", "若さで勝つ！", "お年玉、取り返すぞ")[n], u - .25, 62, -190)      # チーム名は下の字幕だけ（同じ字を2回出さない）。上は一言
     if k == "tables":
         for n, (x, y) in heads_at(t, a, b).items(): tag(im, x * W, y * H, "父母高中"[int(n) // 4], TC[int(n) // 4], 30)
         title(im, "4チーム × 4卓", u, GR, 84, 330)
     if k == "pain":
-        for i, (x, y, s_) in enumerate(((370, 620, "これ、7？ 1？"), (690, 480, "4枚、足すの？"))): z = ease((u - .5 - i * .7) / .25); (plate(im, x, y, tw(s_, 56) + 60, 112, WHITE, int(248 * z)), ctext(im, x, y - 2, s_, 56, (*INK, int(255 * z)))) if z > 0 else None
+        for w_, s_, at_ in (("0", "これ、7？ 1？", .5), ("12", "4枚、足すの？", 1.3)): bubble(im, h.get(w_), s_, u - at_, 58, -180 if w_ == "0" else -300)
 def subtitle(im, t):
     s = next(((c, k) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
     if not s or s[1].startswith("ap_"): return
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 480 if s[1] == "tables" else 330 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 480 if s[1] == "tables" else 330 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
@@ -100,6 +100,8 @@ def audio(path):
 def comp(t):
     k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1])
     if k == "ap_end": im = frame3d(t - a + FIN[0], k, *FIN).convert("RGBA"); endcard(im, t - a, "麻雀のスコア記録は"); return im.convert("RGB")
+    if k == "ochi":
+        t3 = t - a + OCHI[0]; im = frame3d(t3, k, *OCHI).convert("RGBA"); h = heads_at(t3, *OCHI); bubble(im, h.get("12"), "やったー！", t - a - .35, 70, -190, OR, WHITE); bubble(im, h.get("8"), "うそでしょ…", t - a - .95, 60, -190); subtitle(im, t); return im.convert("RGB")
     if k == "sheet": im = sheet_(t, a, b); subtitle(im, t); return im.convert("RGB")
     if k.startswith("ap_"): return app(t, k, a, b).convert("RGB")
     im = frame3d(t, k, a, b).convert("RGBA"); over(im, t, k, a, b); subtitle(im, t); return im.convert("RGB")

@@ -93,17 +93,17 @@ SHOTS = [
     ("choose",  0, G1, .5, ((.0, -5.84, 2.42), (0, -2.3, 1.10), 23), ((.0, -5.62, 2.38), (0, -2.3, 1.10), 24), 5.6, None),
     ("free",    0, OT("free", .04), .7, ((.95, -9.55, .95), "guest", 50), ((.75, -9.25, .95), "guest", 54), 2.4, None),
     ("free2",   0, OT("free", .62), 1.0, ((.10, -5.0, 1.45), (-1.5, -3.2, .92), 32), ((-.35, -4.7, 1.38), (-1.9, -2.9, .90), 35), 2.8, None),
-    ("fill",    0, G1, .8, ((-.75, -5.05, 2.55), (-2.35, -2.35, .95), 46), ((-.90, -4.95, 2.48), (-2.35, -2.35, .95), 47), 4.0, None),      # 人が足りない卓に、店員が入る
-    ("pay",     0, G1, .8, ((-.80, -4.05, 1.95), (-2.35, -2.70, .72), 36), ((-.90, -3.92, 1.88), (-2.35, -2.70, .72), 38), 3.4, None),
+    ("fill",    0, G1, .8, ((-1.55, -5.25, 2.45), (-2.15, -2.15, 1.00), 50), ((-1.65, -5.15, 2.38), (-2.20, -2.15, 1.00), 51), 4.0, None),      # 人が足りない卓に、店員が入る
+    ("pay",     0, G1, .8, ((-3.35, -5.05, 2.45), (-2.25, -2.30, .95), 48), ((-3.25, -4.95, 2.38), (-2.25, -2.30, .95), 49), 3.4, None),
     ("lasthan", 0, G1, .8, ((-3.65, -4.35, 2.35), (-1.95, -2.45, .98), 42), ((-3.55, -4.25, 2.28), (-1.95, -2.45, 1.00), 43), 3.4, None),
     ("moshi",   0, G1 + .6, .8, ((-3.35, -4.50, 1.95), (-1.85, -2.45, 1.02), 46), ((-3.25, -4.40, 1.90), (-1.85, -2.45, 1.04), 47), 2.2, None),
     ("record",  0, G1, .6, ((.45, -4.9, 1.5), (-2.2, -2.7, .95), 34), ((.35, -4.8, 1.5), (-2.2, -2.7, .95), 35), 2.8, None),
-    ("set",     0, OT("set", .02), .8, ((.70, -4.15, 1.42), (2.35, -2.15, .90), 32), ((.88, -3.95, 1.34), (2.35, -2.15, .90), 35), 2.8, None),
+    ("set",     0, OT("set", .02), .8, ((1.35, -5.00, 2.15), (2.32, -2.15, .92), 44), ((1.45, -4.85, 2.08), (2.32, -2.15, .92), 45), 2.8, None),
     ("time",    0, OT("set", .55), .5, ((1.15, -4.30, 2.40), (2.30, -2.25, .86), 42), ((1.25, -4.20, 2.32), (2.30, -2.25, .86), 43), 4.5, None),
-    ("talk",    0, OT("set", .30), .6, ((.62, -4.05, 1.55), (2.42, -2.08, .98), 38), ((.72, -3.95, 1.50), (2.42, -2.08, .98), 39), 2.8, None),
-    ("home",    0, OT("hand", .30), 1.0, ((.02, -.12, 2.12), (0, 0, .76), 38), ((.02, -.12, 2.05), (0, 0, .76), 39), 6.0, None),
-    ("auto",    0, TUP - .15, 1.0, ((.02, -.12, 2.05), (0, 0, .76), 39), ((.02, -.12, 2.00), (0, 0, .76), 39), 6.0, (.9, (0, 0, TOP + .05), .25)),
-    ("dora",    0, TUP + 1.0, .3, ((.02, -.12, 2.00), (0, 0, .76), 39), ((.01, -.14, 1.92), (0, -.02, .76), 41), 4.5, (1.1, (-.09, -WY, TOP + .05), .06)),
+    ("talk",    0, OT("set", .30), .6, ((3.05, -4.85, 2.05), (2.30, -2.10, .98), 46), ((2.95, -4.75, 2.00), (2.30, -2.10, .98), 47), 2.8, None),
+    ("home",    0, OT("hand", .30), 1.0, ((.02, -.12, 3.45), (0, 0, .76), 78), ((.02, -.12, 3.38), (0, 0, .76), 78), 6.0, None),
+    ("auto",    0, TUP - .15, 1.0, ((.02, -.12, 3.38), (0, 0, .76), 78), ((.02, -.12, 3.34), (0, 0, .76), 79), 6.0, (.9, (0, 0, TOP + .05), .25)),
+    ("dora",    0, TUP + 1.0, .3, ((.02, -.12, 3.34), (0, 0, .76), 79), ((.01, -.14, 3.24), (0, -.02, .76), 82), 4.5, (1.1, (-.09, -WY, TOP + .05), .06)),
     ("sheet",   0, OT("set", .40), .5, ((1.30, -3.72, 1.22), PT, 38), ((1.38, -3.60, 1.16), PT, 41), 2.8, None),
     ("messy",   0, OT("set", .40), .5, ((1.60, -3.05, 1.16), PT, 46), ((1.61, -3.02, 1.06), PT, 50), 4.5, None),
     ("clock",   0, G1, .5, ((.10, 2.35, 1.95), (0, RY1 - .1, 2.02), 66), ((.06, 2.60, 1.98), (0, RY1 - .1, 2.04), 72), 3.0, None),
@@ -114,7 +114,8 @@ from safe import WIDE      # 端が切れてもよいように、少し広めに
 PAUSE = {"night": .5, "choose": .4, "free": .15, "free2": .3, "fill": .6, "pay": .8, "lasthan": .5, "moshi": .4, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": .7, "sheet": .3, "messy": .4, "clock": .4, "ap_end": 1.5}
 SHOTS = [(s_[0], round(VO2.get(s_[0], 0) + PAUSE.get(s_[0], .42), 3)) + s_[2:] for s_ in SHOTS]; TS = [0.0]
 for s_ in SHOTS: TS.append(TS[-1] + s_[1])
-DORA = {}
+OVER = [o for o in bpy.data.objects if o.name.startswith(("lpM", "si0", "si1", "si2", "si3"))]      # 真上から望遠で撮る時に、じゃまになる灯り（光は残す）
+DORA = {}; FREE2 = ("fill", "pay", "lasthan", "moshi", "record"); STAND_ = ((.178, -.775, .91), (-.178, -.775, .91))
 def pose2(t):
     DORA.clear()
     i = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, d, o0, sp, A, B_, fs, spk = SHOTS[i]; u = t - TS[i]; k = u / d; k = 1 - (1 - k) ** 2.2
@@ -122,16 +123,16 @@ def pose2(t):
     cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = (A[2] + (B_[2] - A[2]) * k) * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs
     inside = max(abs(loc.x), abs(loc.y)) < .52 and loc.z < .78
     for o in CASE: o.hide_render = inside
-    for o in CEIL: o.hide_render = loc.z > 2.8
+    for o in CEIL + OVER: o.hide_render = loc.z > 2.8
     if not FAST:
         clerk(True)
         for k_ in (8, 9, 10, 11): face_set(FACES, 200 + k_, ("joy" if (k_ + int(u * 1.2)) % 2 else "smile") if nm in ("talk", "ap_end") else "smile" if nm in ("set", "time") else "worry" if nm in ("sheet", "messy") else "n")
         for k_ in (8, 9, 10, 11): PEOPLE[f"c{k_}"]["root"].scale = (SC1,) * 3
         if nm == "ap_end":      # 卓から立って、通路でカメラの正面に並ぶ。1位の人（c9）が前で両手を上げ、ほかの3人と店員が拍手・手をふる
-            for k_, x_, y_ in ((8, -.98, -3.15), (9, 0, -3.62), (10, -.50, -3.05), (11, .50, -3.05), (17, .98, -3.15)):
-                q_ = PEOPLE[f"c{k_}"]; k4 = 1.4; th = math.pi; r0 = q_["root"]; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); w_ = .04 * math.sin(t * 9 + k_); c_ = .020 + .06 * abs(math.sin(t * 9 + k_)); hop = .07 * abs(math.sin(u * 5 + k_)) * (k_ != 17)
+            for k_, x_, y_ in ((8, -1.16, -3.15), (9, 0, -3.62), (10, -.60, -3.05), (11, .60, -3.05), (17, 1.16, -3.15)):
+                q_ = PEOPLE[f"c{k_}"]; k4 = 1.4; th = math.pi; r0 = q_["root"]; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); w_ = .04 * math.sin(t * 9 + k_); c_ = .020 + .06 * abs(math.sin(t * 9 + k_)); hop = max((lambda x, T: 4 * .10 * x * (1 - x) if 0 < x < 1 else 0)((u - .3 - .09 * (k_ % 5) - q * .95) / .286, 0) for q in range(4)) * (k_ in (9, 10, 11))      # 跳ぶのは重力どおりの放物線
                 r0.location = V3((x_, y_, 0)) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, hop - LEG_DROP * k4)); legs_pose(q_, 0); up = (V3((.25 + w_, -.74, 1.45)), V3((-.25 - w_, -.74, 1.45)))
-                pose_body(q_["body"], *(up if k_ in (9, 10) else (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06)))))
+                pose_body(q_["body"], *((up[0], V3(STAND_[1])) if k_ == 9 else (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06)))))
             face_set(FACES, 217, "smile")
         else:
             face_set(FACES, 217, "n")
@@ -143,15 +144,15 @@ def pose2(t):
         for k_ in range(4):      # 真上の絵では、4人を卓から少し離して背すじを伸ばす（頭が卓にかぶさって、牌が見えなくなるため）
             q_ = PEOPLE[f"c{k_}"]; q_["root"].location = q_["base"] + (Rz(k_) @ V3((0, -.20, 0)) if top_ else V3((0, 0, 0)))
             if top_: legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
-        LEAN = 8.5; q5 = PEOPLE["c5"]; r5 = q5["root"]; r5.location = q5["base"]
-        if nm == "fill":      # 1席空いた卓へ、店員が歩いてきて座る
-            r5.location = q5["base"] + V3((0, 0, -60)); p_ = PEOPLE["c17"]; r0 = p_["root"]; c_ = u / d
-            if c_ < .50:
-                a_ = ease(c_ / .46); s_ = FC + V3((.95, 1.05, 0)); e_ = FC + V3((-1.02, .62, 0)); b_ = s_.lerp(e_, a_) + V3((0, .25 * math.sin(math.pi * a_), 0)); th = math.pi / 2 if c_ < .42 else math.pi * .8; k4 = 1.4; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); r0.location = b_ - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, .02 * abs(math.sin(t * 9)) - LEG_DROP * k4)); legs_pose(p_, 0, t * 9 if c_ < .46 else None); pose_body(p_["body"], *(V3((.178, -.775, .91)), V3((-.178, -.775, .91))))
-            else: v_ = (c_ - .50) * d; r0.scale = q5["root"].scale; r0.rotation_euler = (0, 0, q5["th"]); r0.location = q5["base"] + V3((0, 0, .14 * math.sin(math.pi * sg(v_, 0, .28)))); legs_pose(p_, 1); pose_body(p_["body"], V3(p_["body"]["R"]["rest"])); face_set(FACES, 217, "smile")
+        LEAN = 8.5; q7 = PEOPLE["c7"]; p_ = PEOPLE["c17"]; r0 = p_["root"]; q7["root"].location = q7["base"]
+        if nm in FREE2:      # 1席空いた卓（カメラに顔が向く奥の席）へ、店員が歩いてきて座る。そのあとの場面では、店員は座ったまま
+            q7["root"].location = q7["base"] + V3((0, 0, -60)); a_ = sg(u, .10, d * .50) if nm == "fill" else 1.0; a_ = a_ * a_ * (3 - 2 * a_); s_ = (lambda x: x * x * (3 - 2 * x))(sg(u, d * .50, d * .50 + .42)) if nm == "fill" else 1.0
+            mv = nm == "fill" and 0 < a_ < 1; W0, W1 = FC + V3((1.55, 1.05, 0)), FC + V3((.10, .98, 0)); b_ = W0.lerp(W1, a_); th0 = math.pi / 2 + (math.pi / 2) * ease(sg(u, d * .40, d * .52)); th = th0 + (q7["th"] - th0) * s_; k4 = 1.4 + (q7["root"].scale[0] - 1.4) * s_
+            up_ = V3((b_.x, b_.y, 0)) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, .012 * abs(math.sin(u * 9)) * mv - LEG_DROP * k4)); r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); r0.location = up_.lerp(q7["base"], s_)
+            legs_pose(p_, s_, u * 9 if mv else None); p_["body"]["stand"] = s_ < .02; hR = V3(STAND_[0]).lerp(V3(p_["body"]["R"]["rest"]), s_); hL = V3(STAND_[1]).lerp(V3(p_["body"]["L"]["rest"]), s_); pose_body(p_["body"], hR, hL); face_set(FACES, 217, "smile")
         if nm in ("lasthan", "moshi"): raise_hand("c4", u if nm == "lasthan" else u + 1)
         h = 7.2 + (u * 1.1 if nm == "clock" else 0); HANDS[0].rotation_euler = (0, math.tau * h / 12, 0); HANDS[1].rotation_euler = (0, math.tau * h, 0)
-        wr = V3((.05 + .035 * math.sin(t * 9), .02 + .012 * math.sin(t * 23), 0)) if nm == "sheet" else V3((.19, .05, 0)); PEN.location = PAPER_.location + wr + V3((0, 0, .001 if nm == "sheet" else .005)); PEN.rotation_euler = (math.radians(-28), math.radians(30), 0) if nm == "sheet" else (math.radians(90), 0, math.radians(-20))
+        wr = V3((.05 + .035 * math.sin(t * 9), .02 + .012 * math.sin(t * 23), 0)) if False else V3((.19, .05, 0)); PEN.location = PAPER_.location + wr + V3((0, 0, .005)); PEN.rotation_euler = (math.radians(90), 0, math.radians(-20))      # 鉛筆は、持つ手が無い所では必ず寝かせる（ひとりで立って書かない）
     if nm == "dora": P, Q, di = deal(u); put(SETA, (P, Q)); DORA["p"] = V3(P[di])
     if spk: sparkle(u, *spk)
     else: sparkle(-1, 0, (0, 0, 0), 1)

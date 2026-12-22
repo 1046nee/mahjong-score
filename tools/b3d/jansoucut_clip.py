@@ -83,10 +83,10 @@ def app(t, key, a, b):
         if k > 0: put_phone(im, "stats", PW, W / 2 + 900 * (1 - k), CY)
         head(im, "写真に撮らなくていい", "ぜんぶの試合が、そのまま残る".replace("ぜんぶ", "全部"), u)
     elif key == "ap_share":
-        for i, (x, s_) in enumerate(((-1, "stats"), (1, "rank"))): k = ease((u - .5 - i * .15) / .45); (put_phone(im, s_, 340, W / 2 + x * 200 * k, CY + 40) if k > 0 else None)
+        for i, (x, s_) in enumerate(((-1, "stats2"), (1, "done"))): k = ease((u - .5 - i * .15) / .45); (put_phone(im, s_, 340, W / 2 + x * 200 * k, CY + 40) if k > 0 else None)
         put_phone(im, "done", 440, W / 2, CY); head(im, "URLを送るだけ", "ログインいらず", u)
     elif key == "ap_edit":
-        put_phone(im, "stats", 340, W / 2 - 200, CY + 40); put_phone(im, "rank", 340, W / 2 + 200, CY + 40); put_phone(im, "in3" if u < d * .5 else "edit", 440, W / 2, CY); head(im, "誰のスマホでもOK", "スコアの記録も 修正もできる", u)
+        put_phone(im, "stats2", 340, W / 2 - 200, CY + 40); put_phone(im, "done", 340, W / 2 + 200, CY + 40); put_phone(im, "in3" if u < d * .5 else "edit", 440, W / 2, CY); head(im, "誰のスマホでもOK", "スコアの記録も 修正もできる", u)
     return im
 G = Guard(); _ct0 = ctext
 def _gct(im, x, y, s, z, col, w=900):
@@ -100,7 +100,7 @@ SHEET = Image.open(os.path.join(APP, "sheet.png")).convert("RGBA").resize((560, 
 LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
 def subtitle(im, t):
     s = next(((c, k) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
-    if not s or s[1].startswith("ap_"): return      # 紹介の間は、上の見出しが字幕の役目
+    if not s or s[1].startswith("ap_") or s[1] == "night": return      # 始まりは上の題字と同じ言葉なので、下には出さない。紹介の間は、上の見出しが字幕の役目
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
     y = 330 if s[1] == "messy" else 1410; col = OR if (s[1] in ("sheet", "messy", "clock")) else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困りごと＝オレンジ・ほか＝緑
@@ -126,10 +126,10 @@ def over(im, t, k, a, b):
         for i, (x, s_, c, at) in enumerate(((W * .305, "フリー", GR, .8), (W * .695, "セット", OR, 1.25))): q = ease((u - at) / .25); (plate(im, x, 640, 380, 150, c, int(245 * q)), ctext(im, x, 636, s_, 84, (255, 255, 255, int(255 * q)))) if q > 0 else None
     if k in ("free", "free2", "fill", "pay", "lasthan", "moshi", "record"): plate(im, 240, 308, 230, 96, GR, 245); ctext(im, 240, 306, "フリー", 54, WHITE)
     if k in ("set", "time", "talk"): plate(im, 240, 308, 230, 96, OR, 245); ctext(im, 240, 306, "セット", 54, WHITE)
-    if k == "pay": chips(im, 470, [("1試合", "ゲーム代"), ("2試合", "ゲーム代"), ("3試合", "ゲーム代")], u - .35, .45, GR); note(im, "目安: 1試合（半荘）300〜600円くらい", u - .4)
+    if k == "pay": chips(im, 470, [("1試合", "500円"), ("2試合", "1,000円"), ("3試合", "1,500円")], u - .35, .45, GR); note(im, "例: 1試合（半荘）500円の店。300〜600円くらいが多い", u - .4)
     if k == "fill":
         if u < d * .42: bubble(im, (.36, .50), "あと1人、足りない…", u - .2, 60, -60)
-        else: bubble(im, spot(t, "c17", a, b), "入りますね！", u - d * .52, 66, -60)
+        else: bubble(im, spot(t, "c17", a, b), "店員の、私が入ります！", u - d * .50, 60, -60)
         note(im, "店員が卓に入ることを「本走」と言う", u - .5)
     if k == "time":      # 1卓1時間1,600円の例で、3時間分を4人で割る
         at_ = lambda j: SAYS_AT["time", j] - a; q = [u - at_(1), u - at_(2), u - at_(3)]
@@ -137,7 +137,7 @@ def over(im, t, k, a, b):
             z = ease(v / .25)
             if z > 0: plate(im, x, 480 + 20 * (1 - z), 268, 176, WHITE, int(247 * z)); ctext(im, x, 440 + 20 * (1 - z), s1, 46, (*INK, int(255 * z))); ctext(im, x, 514 + 20 * (1 - z), s2, 60, (*c, int(255 * z)))
         note(im, "例: 1卓1時間1,600円を、4人で割る", q[0])
-    if k == "lasthan": bubble(im, spot(t, "c4", a, b), "ラス半で！", u - 1.5); note(im, "ラス半＝次の試合でやめる、の合図", u - 1.6)
+    if k == "lasthan": bubble(im, spot(t, "c4", a, b), "ラス半で！", u - 1.4, till=d - 1.4 - .75); bubble(im, spot(t, "c17", a, b), "はい、ラス半です", u - d + .70, 60); note(im, "ラス半＝次の試合でやめる、の合図", u - 1.6)
     if k == "moshi": bubble(im, spot(t, "c4", a, b), "もしラスで", u - .8); note(im, "もしラス＝次でやめるかもしれない", u - .8)
     if k == "record":      # どこかの店の物ではない、見本の札
         q = ease((u - .5) / .3)
@@ -149,11 +149,11 @@ def over(im, t, k, a, b):
     if k == "home": plate(im, W / 2, 330, 620, 130, OR, 240); ctext(im, W / 2, 327, "家だと 毎局これ", 72, WHITE)
     if k == "dora" and u > 1.25:      # めくれたドラを、丸と札で示す（真上の引いた絵なので、牌は小さい）
         p = spot(t, "dora", a, b); z = ease((u - 1.25) / .25)
-        if p: x, y = p[0] * W, p[1] * H; r = 62 + 50 * (1 - z); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r, y - r, x + r, y + r), outline=(*OR, int(255 * z)), width=11); im.alpha_composite(ov); plate(im, x, y + 128, 170, 92, OR, int(245 * z)); ctext(im, x, y + 126, "ドラ", 60, (255, 255, 255, int(255 * z)))
+        if p: x, y = p[0] * W, p[1] * H; r = 62 + 50 * (1 - z); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r, y - r, x + r, y + r), outline=(*OR, int(255 * z)), width=11); im.alpha_composite(ov); plate(im, x + 175, y, 170, 92, OR, int(245 * z)); ctext(im, x + 175, y - 2, "ドラ", 60, (255, 255, 255, int(255 * z)))
     if k == "dora": q = ease((u - 1.3) / .25); (plate(im, W / 2, 330, 520, 130, GR, int(240 * q)), ctext(im, W / 2, 327, "ドラまで自動", 72, (255, 255, 255, int(255 * q)))) if q > 0 else None
     if k == "auto": plate(im, W / 2, 330, 620, 130, GR, int(240 * ease((u - .3) / .3))); ctext(im, W / 2, 327, "積まなくていい", 72, (255, 255, 255, int(255 * ease((u - .3) / .3))))
     if k == "clock":
-        m = int(12 + u * 14); plate(im, W / 2, 1230, 520, 130, OR, 245); ctext(im, W / 2, 1227, f"＋{m}分", 84, WHITE)
+        m = int(12 + u * 14); plate(im, W / 2, 1226, 640, 136, OR, 245); ctext(im, W / 2, 1223, f"＋{m}分　＋{int(m / 60 * 1600):,}円", 68, WHITE)
 def audio(path):
     SR = SK.SR; N = int(END * SR); v = np.zeros(N)
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:N - i]
