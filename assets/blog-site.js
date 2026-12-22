@@ -44,6 +44,12 @@ const READ_ICON = {
   more: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/></svg>',
 };
 const BLOG_POSTS = [
+  { url: '/blog-jansou.html', cat: 'beginner', date: '2026.12.22', tag: '図解',
+    title: '【初めての雀荘】フリーとセットの違い・料金の目安・ラス半の意味を図解',
+    desc: '1人で行くフリーと友達と行くセット、料金の数え方、雀荘のことば、初めて行く日の流れ。' },
+  { url: '/blog-zenjidou-rekishi.html', cat: 'beginner', date: '2026.12.22', tag: '図解',
+    title: '【図解】全自動麻雀卓の歴史と仕組み｜7つの「困った」で進化した',
+    desc: '牌を積む仕組みと磁石の役目、点数表示の移り変わりを、困りごとと解決で。' },
   { url: '/blog-mleaguer-nenrei.html', cat: 'pro', date: '2026.12.22', tag: 'Mリーグ',
     title: '【2026-27】Mリーガー40人の年齢・誕生日一覧｜最年長と最年少は26歳差',
     desc: '最年長・最年少・平均年齢、チームの平均年齢、月ごとの誕生日カレンダー、同い年の選手。' },
