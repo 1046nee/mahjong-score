@@ -1118,14 +1118,12 @@ def build_player(i, P):
                 for k in range(2): flower(f"fl{i}{sx}{k}", (sx * .142, hy + .03 - k * .02, hz + .035 - k * .05), ax, .024)
         for k, (bx, bz) in enumerate([(-.05, .03), (.0, -.02), (.055, .04)]):      # 後ろの髪にも
             flower(f"flb{i}{k}", (bx, hy - .132 - (.012 if k == 1 else 0), hz + bz), "y-", .024)
-    if "hair_ears" in accs:      # 編み込みで作った動物の耳（2026-12-22 ユーザーの指定「菅原」）: 三角の輪に編んだ毛束＋そこから耳の上へ続く編み目
+    if "braids" in accs:      # 前髪の上から耳の上へ、髪に沿った編み込みを左右に1本ずつ（2026-12-22 ユーザーの指定「菅原」。動物の耳の形に立てたら「やりすぎ。編み込んでいる程度に」）
         for sx in (-1, 1):
-            A_, T_, B_ = (sx * .040, .150), (sx * .090, .204), (sx * .118, .118)      # 耳の内がわの根もと・先・外がわの根もと
-            for k in range(13):
-                t_ = k / 12; (x0, z0), (x1, z1), u_ = (A_, T_, t_ * 2) if t_ < .5 else (T_, B_, t_ * 2 - 1); x_, z_ = x0 + (x1 - x0) * u_, z0 + (z1 - z0) * u_
-                o = sphere(f"hear{i}{sx}{k}", .0180 - .004 * (1 - abs(t_ - .5) * 2), (x_, hy + .012 + .006 * (-1) ** k, hz + z_), hm, (1.1, .95, .85), hd); o.rotation_euler = (0, math.radians(38 * (-1) ** k), 0)
-            sphere(f"heari{i}{sx}", .032, (sx * .085, hy + .002, hz + .152), hm2, (.95, .42, 1.15), hd).rotation_euler = (0, math.radians(sx * 22), 0)
-            for k in range(3): o = sphere(f"hbr{i}{sx}{k}", .0150, (sx * (.136 + .008 * math.sin(k * .8)), hy + .040 - k * .004, hz + .086 - k * .024), hm, (.75, 1.1, .85), hd); o.rotation_euler = (math.radians(35 * (-1) ** k), 0, 0)
+            for k in range(20):
+                t_ = k / 19; ph = math.radians(14 + 76 * t_); el_ = math.radians(37 - 22 * t_ ** 1.3 + 2.6 * (-1) ** k); z_ = math.sin(el_); f_ = 1 + .22 * z_ ** 1.5 + .004
+                q_ = (sx * .124 * 1.12 * f_ * math.cos(el_) * math.sin(ph), hy - .006 + .124 * 1.07 * f_ * math.cos(el_) * math.cos(ph), hz + .006 + .124 * 1.10 * f_ * z_)
+                sphere(f"brd{i}{sx}{k}", .0118, q_, hm, parent=hd)
     if "ribbon" in accs:    # リボン（頭の左上。輪2つ＋結び目＋たれ2本。2026-11-13 ユーザーの指定「中田の髪に何かつける」）
         rm_ = mat("ribbon", "#D9536F", .45); bx_, by_, bz_ = -.098, hy + .045, hz + .1
         for sx in (-1, 1):
