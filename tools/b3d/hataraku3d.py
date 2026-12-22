@@ -77,13 +77,13 @@ def _zen():
         if i == 5: continue
         n = f"c{i}"; q = PEOPLE[n]
         if i != 17: legs_pose(q, 1); pose_body(q["body"], *[V3(x) for x in HOLDP]); face_set(FACES, 200 + i, "joy" if i % 3 == 0 else "smile")
-    for n, x, y, f_ in (("c8", -1.05, -3.30, "joy"), ("c10", -.53, -3.18, "smile"), ("c17", 0, -3.36, "joy"), ("c9", .53, -3.18, "joy"), ("c4", 1.05, -3.30, "smile")): stand(n, (x, y), FRONT_ + x * .15, HOLDP, f_)
+    for n, x, y, f_ in (("c8", -1.18, -3.30, "joy"), ("c10", -.60, -3.18, "smile"), ("c17", 0, -3.36, "joy"), ("c9", .60, -3.18, "joy"), ("c4", 1.18, -3.30, "smile")): stand(n, (x, y), FRONT_ + x * .15, HOLDP, f_)
     away("c18")
 def _op(): stand("c17", (0, -4.75), FRONT_, ((.075, -.585, 1.13), (-.10, -.60, .97)), "n"); away("c18")
 STILL = {
     "op": (_op, ((0, -8.3, 1.30), (0, -4.7, 1.12), 58, 4)), "fuku": (_fuku, ((H_.x - .02, H_.y - 2.05, 1.95), (H_.x - .22, H_.y - .02, .88), 44, 5.6)), "nomi": (_nomi, ((.18, -5.85, 1.42), (-.05, -3.7, .95), 42, 4)),
     "honso": (None, ((-1.60, -5.20, 2.40), (-2.18, -2.15, 1.0), 50, 4)), "daiso": (_daiso, ((-3.55, -4.55, 2.30), (-1.75, -2.30, .98), 42, 4.5)), "tomaru": (_tomaru, ((.35, -3.25, 1.95), (-.06, -.25, .93), 42, 5.6)),
-    "sanma": (_sanma, ((H_.x, H_.y - .62, 2.45), (H_.x, H_.y + .10, TOP), 62, 5.6)), "mome": (_mome, ((S_.x, -5.75, 1.45), (S_.x, -3.3, .98), 44, 4)), "teian": (_teian, ((S_.x - .05, -5.80, 1.50), (S_.x, -3.4, 1.05), 44, 4)), "zen": (_zen, ((.0, -5.95, 1.62), (0, -3.2, 1.12), 32, 8))}
+    "sanma": (_sanma, ((H_.x, H_.y - .62, 2.45), (H_.x, H_.y + .10, TOP), 62, 5.6)), "mome": (_mome, ((S_.x, -5.75, 1.45), (S_.x, -3.3, .98), 44, 4)), "teian": (_teian, ((S_.x - .05, -5.80, 1.50), (S_.x, -3.4, 1.05), 44, 4)), "zen": (_zen, ((.0, -6.25, 1.62), (0, -3.2, 1.12), 32, 8))}
 ALLP = [f"c{i}" for i in range(19)]
 def still(nm):
     pose2(TS[4 if nm == "honso" else 2] + SHOTS[4 if nm == "honso" else 2][1] * .93 if nm != "honso" else TS[nm2i["fill"]] + SHOTS[nm2i["fill"]][1] * .97)

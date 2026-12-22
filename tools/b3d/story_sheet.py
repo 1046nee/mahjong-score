@@ -8,6 +8,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SPEC, D, APP, TTF, OUT = sys.argv[1:6]; J = json.load(open(SPEC, encoding="utf-8")); C, w, GAP = 5, 330, 16; h = w * 16 // 9
 F = lambda z: ImageFont.truetype(TTF, z); GR, OR, INK = (14, 91, 105), (231, 86, 32), (18, 52, 59)
 def wrap(s, f, W):
+    if f.getlength(s) <= W: return [s]
+    c_ = [k + 1 for k, c in enumerate(s[:-1]) if c in "、。？" and f.getlength(s[:k + 1]) <= W and f.getlength(s[k + 1:]) <= W]      # 2行にする時は、読点で分ける
+    if c_: k = min(c_, key=lambda k: abs(k - len(s) / 2)); return [s[:k], s[k:]]
     L = [""]
     for c in s:
         if f.getlength(L[-1] + c) > W and c not in "、。」！？": L.append("")

@@ -11,10 +11,11 @@ nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}; HOLDP = (V3((.075, -.575, 1.06)
 for i in range(8):      # こたつの天板に隠れないよう、スマホは胸の高さで持つ
     for o in PHONE[i]: o.location.z += .085; UP1 = (V3((.25, -.74, 1.45)), None); FR = math.pi
 KTM = [[o for o in KOT[k] if o.name.startswith(("st", "deck", "wl"))] for k in (0, 1)]
+def legs(i, on): vis([x for l in PEOPLE[NM[i]]["legs"] for o in l[:3] for x in [o] + list(o.children_recursive)], on)      # 座る人の脚は、ふとんの中（外に出て見えないように隠す）
 def st_(k, s, dy=0.0): return TC[k] + Rz(s) @ V3((0, -.8 + SHIFT - dy, 0)), s * math.pi / 2
 def sit_(i, k, s, face="n", hands=None, turn=0.0, nod=0.0, dy=0.0):
     p, th = st_(k, s, dy); B = put_person(i, p, th, 0, 1, None, hands or (V3(PEOPLE[NM[i]]["body"]["R"]["rest"]), None)); face_(i, face); B["head"].rotation_euler[2] = turn; B["head"].rotation_euler[0] += nod; ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, th)
-    vis(PHONE[i], hands is HOLDP)
+    vis(PHONE[i], hands is HOLDP); legs(i, False)
 def stand_(i, x, y, th=FR, face="smile", hands=None, turn=0.0, nod=0.0): p = V3((x, y, 0)); B = put_person(i, p, th, FL, 0, None, hands or STAND); face_(i, face); B["head"].rotation_euler[2] = turn; B["head"].rotation_euler[0] += nod; vis(PHONE[i], hands is HOLDP)
 def th_(a, b): return facing(V3((*a, 0)), V3((*b, 0)))
 def four(k=0, n=4, faces=("smile", "joy", "smile", "joy"), base=0):
@@ -55,7 +56,8 @@ OSHO += [o for o in bpy.data.objects if o.name.startswith(("kj", "sanbo", "mochi
 LIG = [(o, o.data.energy) for o in bpy.data.objects if o.type == "LIGHT"]
 def still(nm):
     pose2(TS[nm2i["watch"]] + .3); f, (loc, tgt, lens, fs), tl, dim = STILL[nm]
-    for i in range(8): put_person(i, V3((0, 0, 0)), 0, 0, 0); PEOPLE[NM[i]]["root"].location = (0, 0, -60); vis(PHONE[i], False); vis(CARRY[i], False); ZB[i].location = (0, 0, -50)
+    vis(KOT[0], nm not in ("s_end", "g_end"))
+    for i in range(8): legs(i, True); put_person(i, V3((0, 0, 0)), 0, 0, 0); PEOPLE[NM[i]]["root"].location = (0, 0, -60); vis(PHONE[i], False); vis(CARRY[i], False); ZB[i].location = (0, 0, -50)
     vis(OSHO, False); vis([o for o in CEIL if o.type != "LIGHT"], loc[2] < 3); vis([o for o in bpy.data.objects if o.name.startswith(("ks", "ksp", "ksb", "ksc"))], loc[2] < 3); f(); [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], nm == "s_f8") if nm != "s_f8" else None
     for o, e in LIG: o.data.energy = e * dim if e else o.data.energy
     KEYL.energy = 60 * dim; loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
