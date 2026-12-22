@@ -1460,7 +1460,9 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .cp-rec { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--pc); background: var(--pc-tint); border-radius: 999px; padding: 1px 8px; }
 .cp-row.on .cp-tx b { color: var(--pc); }
 .cp-picks { padding: 6px 4px 0 36px; }
-.cp-picks[hidden] { display: none; }
+.cp-picks[hidden], .cp-opts[hidden], .cp-opts .opt-check[hidden] { display: none; }
+.cp-opts { padding: 12px 4px 0; } .cp-opts .opt-check { padding-bottom: 10px; }
+.cp-names { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; color: #333; } .cp-names .seg.xs { margin: 0; flex: 1; } .cp-names .seg.xs button { flex: 1; }
 .auto-btn { background: #fdeee7; color: #E75620; border: 1.5px solid #E75620; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; margin-bottom: 10px; }
 .auto-btn:disabled { background: #f0f0f0; color: #bbb; border-color: #ddd; cursor: not-allowed; }
 /* 副次アクション（CSV書き出し）。「結果をまとめて画像にする」と並ぶ副ボタン。控えめな配色にする
@@ -4929,10 +4931,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="edit-tab" onclick="closeComposeModal()">キャンセル</button>
     </div>
     <div style="font-size:12px;color:#8a9aa5;line-height:1.7;margin-bottom:10px">
-      送るなら「おすすめの2枚」（順位と成績・試合の流れを別々の画像に）。ほかは選んだ組み合わせを縦長の1枚にまとめます（カードごとの画像は、各カードの右上の「画像」から）。
+      順位・成績・試合結果を1枚の画像にまとめます（カードごとの画像は、各カードの右上の「画像」から）。
     </div>
     <div id="compose-list"></div>
-    <button class="confirm-btn" id="compose-run" onclick="runCompose()" style="margin-top:14px">1枚の画像にする</button>
+    <button class="confirm-btn" id="compose-run" onclick="runCompose()" style="margin-top:14px">画像を作る</button>
   </div>
 </div>
 
@@ -13106,49 +13108,60 @@ function printPreviewImage() {
 
 // ---- まとめ画像の選択モーダル ----
 let composeTarget = null;
-// まとめ画像は「おすすめの2枚」をすすめる（2026-11-04 ユーザーの依頼・2026-12-01 1つの選択肢に）: 順位と成績（総合順位＋個人成績）と試合の流れ（試合結果＋スコア推移）を別々の2枚に。
-// ほかに「全部」と「自分で選ぶ」（1つでも複数でも）。前に選んだものを端末に覚えて、次も同じ所から始める
+// 縦・横は assets/share-img.js が描く新しい形（2026-12-22 ユーザーの指定。前の「おすすめの2枚」「全部を1枚に」は置き換えた）。「自分で選ぶ」は今までの描き方。前に選んだものを端末に覚える
 function composePresets(g) {
   const team = !!(g.settings.teamMode && g.settings.teams);
   return [
-    // おすすめは1つにまとめ、押すと「順位と成績」「試合の流れ」の2枚を別々に作る（2026-12-01 ユーザーの指定。前は2つの選択肢だった）
-    { key: 'set', name: 'おすすめの2枚', rec: true, sets: [
-      { name: '順位と成績', kinds: team ? ['team', 'score', 'stats'] : ['score', 'stats'] },
-      { name: '試合の流れ', kinds: team ? ['rounds', 'chart', 'ichart'] : ['rounds', 'chart'] }] },
-    { key: 'all', name: '全部を1枚に', kinds: imgAvailableSections(g).map(x => x.kind) },
+    { key: 'tate', name: '縦長の1枚', rec: true, share: true, desc: `順位と成績・スコア推移・${team ? '' : '個人タイトル・'}試合結果を全部` },
+    { key: 'yoko', name: '横長の1枚', share: true, desc: `順位と成績・スコア推移${team ? '' : '・個人タイトル'}（試合結果なし）` },
     { key: 'custom', name: '自分で選ぶ', kinds: null },
   ];
+}
+let shareImgP = null;
+function loadShareImg() {
+  if (window.MJShare) return Promise.resolve(window.MJShare);
+  return shareImgP || (shareImgP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/share-img.js'; sc.onload = () => ok(window.MJShare); sc.onerror = () => { shareImgP = null; sc.remove(); ng(new Error('share-img')); }; document.head.appendChild(sc); }));
+}
+// 名前を頭文字にする。かなはローマ字・英字は大文字に。漢字は読めないので1文字目のまま。同じ頭文字の人には 1・2… を付ける
+function nameInitials(names) {
+  const T = ['あいうえおぁぃぅぇぉゔ', 'AIUEOAIUEOV', 'かきくけこ', 'K', 'がぎぐげご', 'G', 'さしすせそ', 'S', 'ざじずぜぞ', 'Z', 'たちつてとっ', 'T', 'だぢづでど', 'D', 'なにぬねの', 'N', 'はひふへほ', 'H', 'ばびぶべぼ', 'B', 'ぱぴぷぺぽ', 'P', 'まみむめも', 'M', 'やゆよゃゅょ', 'Y', 'らりるれろ', 'R', 'わゐゑをん', 'W'];
+  const one = nm => { const c = (imgGraphemes(String(nm || '').normalize('NFKC').trim())[0] || '?'), h = c.replace(/[ァ-ヴ]/, x => String.fromCharCode(x.charCodeAt(0) - 0x60)); for (let i = 0; i < T.length; i += 2) { const k = T[i].indexOf(h); if (h && k >= 0) return T[i + 1][T[i + 1].length > 1 ? k : 0]; } return c.toUpperCase(); };
+  const L = names.map(one), n = {}, seen = {}; L.forEach(c => { n[c] = (n[c] || 0) + 1; }); return L.map(c => n[c] > 1 ? c + (seen[c] = (seen[c] || 0) + 1) : c);
 }
 function openComposeModal(g) {
   if (!g || !(g.rounds || []).length) return;
   composeTarget = g;
   const secs = imgAvailableSections(g);
   const lab = k => k === 'chart' ? imgSectionLabel('chart', g.settings) : (secs.find(x => x.kind === k) || {}).label || k;
-  let last = 'set'; try { last = localStorage.getItem('composePreset') || 'set'; } catch (e) {}
-  if (last === 'rank' || last === 'flow') last = 'set'; // 前の2つの選択肢を覚えていたら、まとめた「おすすめの2枚」に
+  let last = 'tate', nm = 'full', res = true; try { last = localStorage.getItem('composePreset') || 'tate'; nm = localStorage.getItem('composeNames') || 'full'; res = localStorage.getItem('composeResults') !== '0'; } catch (e) {}
   let lastPicks = null; try { lastPicks = JSON.parse(localStorage.getItem('composePicks') || 'null'); } catch (e) {}
   const presets = composePresets(g);
-  if (!presets.some(p => p.key === last)) last = 'set';
+  if (!presets.some(p => p.key === last)) last = 'tate'; // 前の選択肢（set・all）を覚えていたら縦に
   const rows = presets.map(p => `
     <label class="cp-row${p.key === last ? ' on' : ''}">
       <input type="radio" name="compose-preset" value="${p.key}"${p.key === last ? ' checked' : ''} onchange="composePresetChanged()">
       <span class="cp-tx"><b>${p.name}${p.rec ? '<i class="cp-rec">おすすめ</i>' : ''}</b>
-      <small>${p.sets ? p.sets.map(x => `${x.name}（${x.kinds.map(lab).join('・')}）`).join(' と ') + 'を、別々の2枚に' : p.kinds ? p.kinds.map(lab).join('・') : '入れる項目を1つ・複数から選ぶ'}</small></span>
+      <small>${p.desc || '入れる項目を1つ・複数から選ぶ'}</small></span>
     </label>`).join('');
   const picks = secs.map(x => `
     <label class="opt-check" style="padding:8px 2px">
       <input type="checkbox" class="compose-pick" value="${x.kind}"${!lastPicks || lastPicks.includes(x.kind) ? ' checked' : ''}>
       <span>${lab(x.kind)}</span>
     </label>`).join('');
-  document.getElementById('compose-list').innerHTML = `<div class="cp-list">${rows}</div><div class="cp-picks" id="compose-picks"${last === 'custom' ? '' : ' hidden'}>${picks}</div>`;
+  const names = [['full', 'そのまま'], ['initial', '頭文字'], ['hideall', '伏せる']];
+  document.getElementById('compose-list').innerHTML = `<div class="cp-list">${rows}</div><div class="cp-picks" id="compose-picks" hidden>${picks}</div>
+    <div class="cp-opts" id="compose-opts"><label class="opt-check" id="compose-res-row"><input type="checkbox" id="compose-res"${res ? ' checked' : ''}><span>試合結果を入れる</span></label>
+      <div class="cp-names"><span>名前</span><div class="seg xs" id="compose-names">${names.map(([k, t]) => `<button type="button" data-k="${k}" class="${k === nm ? 'on' : ''}" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${t}</button>`).join('')}</div></div></div>`;
   document.getElementById('compose-modal').classList.add('open');
   composePresetChanged();
 }
 function composePresetChanged() {
   const v = (document.querySelector('input[name="compose-preset"]:checked') || {}).value;
-  const btn = document.getElementById('compose-run'); if (btn && !btn.disabled) btn.textContent = v === 'set' ? '2枚の画像にする' : '1枚の画像にする';
+  const btn = document.getElementById('compose-run'); if (btn && !btn.disabled) btn.textContent = '画像を作る';
   document.querySelectorAll('.cp-row').forEach(r => r.classList.toggle('on', r.querySelector('input').value === v));
   const pk = document.getElementById('compose-picks'); if (pk) pk.hidden = v !== 'custom';
+  const op = document.getElementById('compose-opts'); if (op) op.hidden = v === 'custom';
+  const rr = document.getElementById('compose-res-row'); if (rr) rr.hidden = v !== 'tate';
 }
 function closeComposeModal() {
   document.getElementById('compose-modal').classList.remove('open');
@@ -13158,7 +13171,7 @@ async function runCompose() {
   if (!g) return;
   const preset = (document.querySelector('input[name="compose-preset"]:checked') || {}).value || 'custom';
   const p = composePresets(g).find(x => x.key === preset);
-  if (p && p.sets) return runComposeSet(g, p);
+  if (p && p.share) return runComposeShare(g, p);
   const kinds = p && p.kinds ? p.kinds : [...document.querySelectorAll('.compose-pick:checked')].map(el => el.value);
   if (!kinds.length) { showToast('1つ以上選んでください'); return; }
   try { localStorage.setItem('composePreset', preset); if (preset === 'custom') localStorage.setItem('composePicks', JSON.stringify(kinds)); } catch (e) {}
@@ -13174,29 +13187,25 @@ async function runCompose() {
     closeComposeModal();
     await openImagePreview(canvas, g, p && p.kinds && preset !== 'all' ? p.name : '結果まとめ');
   } finally {
-    btn.disabled = false; btn.textContent = '1枚の画像にする';
+    btn.disabled = false; btn.textContent = '画像を作る';
   }
 }
-// おすすめの2枚: 順位と成績・試合の流れを別々に作り、確認の画面に2枚並べる（保存・共有は2枚まとめて）
-async function runComposeSet(g, p) {
-  try { localStorage.setItem('composePreset', p.key); } catch (e) {}
+// 縦・横の画像（assets/share-img.js）
+async function runComposeShare(g, p) {
+  const nb = document.querySelector('#compose-names .on'), names = nb ? nb.dataset.k : 'full', results = document.getElementById('compose-res').checked;
+  try { localStorage.setItem('composePreset', p.key); localStorage.setItem('composeNames', names); localStorage.setItem('composeResults', results ? '1' : '0'); } catch (e) {}
   const btn = document.getElementById('compose-run');
   btn.disabled = true; btn.textContent = '作成中…';
   try {
+    const S = await loadShareImg();
     await new Promise(r => setTimeout(r, 30));
-    const items = [];
-    for (const x of p.sets) {
-      const canvas = buildComposedCanvas(g, x.kinds);
-      if (canvas === IMG_TOO_LARGE) { showToast(`試合数が多すぎて「${x.name}」が1枚の画像に収まりません。CSVをお使いください`); return; }
-      if (!canvas) { showToast('画像の作成に失敗しました'); return; }
-      items.push({ canvas, label: x.name });
-    }
-    track('image_preview', { kind: 'compose', preset: p.key, sections: p.sets.reduce((a, x) => a + x.kinds.length, 0), rounds: g.rounds.length });
+    const o = { names }; if (names === 'initial') o.initials = nameInitials(g.settings.playerNames);
+    const canvas = (p.key === 'yoko' ? S.table(g, { ...o, dir: 'yoko' }) : S.tall(g, { ...o, results }))[0];
+    track('image_preview', { kind: 'compose', preset: p.key, names, results: results ? 1 : 0, rounds: g.rounds.length });
     closeComposeModal();
-    await openImagePreviewMulti(items, g, '結果');
-  } finally {
-    btn.disabled = false; btn.textContent = '2枚の画像にする';
-  }
+    await openImagePreview(canvas, g, '結果まとめ');
+  } catch (e) { showToast('画像を作れませんでした。通信を確かめて、もう一度お試しください'); }
+  finally { btn.disabled = false; btn.textContent = '画像を作る'; }
 }
 
 // ---- 順位バッジ（メダル） ----
