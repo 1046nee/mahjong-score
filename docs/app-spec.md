@@ -874,6 +874,14 @@
   スマホの印刷画面から「PDFとして保存」できる）、「保存・共有」（`shareCanvasImage`）。
   画像はblob URLで渡し、閉じるときにrevoke（`img.src=''`はページURLを読みに行くので`removeAttribute`で外す）
 - **まとめ画像**（2026-12-22〜・`makeResultImage`）: 画面の下の「結果を画像にする」を押すと、**選ぶ画面なしですぐ作る**（2026-12-22 ユーザーの指定「横長はもういらない。選択肢なしで」）。描くのは `assets/share-img.js`（押したときだけ読み込む・`loadShareImg`）。順位と成績・推移・試合結果の縦の画像で、長いときは自動で2枚（`openImagePreviewMulti`）。カードごとの「画像」ボタンは残す。形と決まりは **docs/share-image.md**。確かめ: `python tools/share_img_test.py`
+- **画像（Canvas）の大きさの上限**（カードごとの画像・仲間ページの画像に効く）:
+  **iOS Safariのcanvas上限（1辺8000px・総ピクセル数16.7M）を超えるとtoBlobが黙ってnullを返し、保存もプレビューも失敗する**。
+  上限対策は`imgCanvas`に集約: **scを省略すると`imgFitScale(w,h)`が上限に収まる倍率を自動で選ぶ**ので、
+  表・グラフ・単体出力・まとめ出力のすべてに自動で効く。実倍率は`c._sc`に持たせ、CSSサイズは`imgCssSize(c)`で逆算する
+  （`body.width / IMG_SCALE`と決め打ちしてはいけない）。
+  **通常の倍率は`IMG_SCALE`=3**（2倍では拡大すると文字・線が粗かった。2026-10-23）。本体Canvasを貼るCanvasは`imageSmoothingQuality='high'`。
+  倍率の下限は`IMG_MIN_SCALE`=0.7（本文13pxが約9px＝読める限界）。
+  収まらないときは、列が多いほど1列の上限幅を下げ（`COL_MAX`）、試合結果は点数・チップ差を省いた縮約版（`compact`）で作り直し、それでもダメなら `IMG_TOO_LARGE` を返して案内する
 - **CSVエクスポート**（「CSV」ボタン→`openCsvModal`→`runCsvExport`→`exportCsv(g, opts)`/`buildCsv(g, opts)`）:
   導線は**画面末尾の「CSVで書き出す」ボタン1か所だけ**（ゲーム画面・結果詳細とも「結果を画像にする」の直下）。
   カード上にボタンが並びすぎて見にくくなるため、2026-08-06に試合結果カードの右上から移した。

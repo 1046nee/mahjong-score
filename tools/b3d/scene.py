@@ -859,10 +859,10 @@ def build_player(i, P):
                 for k in range(48): t_ = math.tau * k / 48; c_, s_ = math.cos(t_), math.sin(t_); q_ = 1 / (abs(c_) ** 4.5 + abs(s_) ** 4.5) ** (1 / 4.5); sp.points[k].co = (sx * .05 + .0285 * q_ * c_, hy + .109, hz - .018 + .0205 * q_ * s_, 1)
                 o = bpy.data.objects.new(f"gr{i}{sx}", cu); add(o); o.parent = hd; cu.materials.append(gm)
         for sx in () if gs == "rounded" else (-1, 1):
-            bpy.ops.mesh.primitive_torus_add(major_radius={"thick": .025}.get(gs, .027), minor_radius={"thick": .0052, "round_thin": .0020, "round_thick": .0055, "rect": .0036, "rimless": .0012}.get(gs, .0032), location=(sx * .05, hy + .109, hz - .018), rotation=(math.radians(90), 0, 0),
-                                             major_segments=4 if gs in ("rect", "thick") else 48, minor_segments=8)
+            bpy.ops.mesh.primitive_torus_add(major_radius={"thick": .025}.get(gs, .027), minor_radius={"thick": .0052, "round_thin": .0020, "rect_thin": .0020, "round_thick": .0055, "rect": .0036, "rimless": .0012}.get(gs, .0032), location=(sx * .05, hy + .109, hz - .018), rotation=(math.radians(90), 0, 0),
+                                             major_segments=4 if gs in ("rect", "rect_thin", "thick") else 48, minor_segments=8)
             o = bpy.context.object; o.data.materials.append(gm); o.parent = hd
-            if gs in ("rect", "thick"):      # 4角の輪をまず形の中で45度回して四角にし、それから横長にのばす（先にのばすと菱形にゆがんだ）
+            if gs in ("rect", "rect_thin", "thick"):      # 4角の輪をまず形の中で45度回して四角にし、それから横長にのばす（先にのばすと菱形にゆがんだ）
                 o.data.transform(Matrix.Rotation(math.radians(45), 4, "Z")); o.scale = (1.58, 1.1, 1)      # 回すと辺が r/√2 になるので、その分だけ大きく
             if gs == "oval": o.scale = (1.2, .8, 1)
             if gs == "rimless": o.scale = (1.15, .78, 1)      # ふちなし: ごく細い輪＋うすいレンズ
