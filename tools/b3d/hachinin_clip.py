@@ -66,7 +66,7 @@ def over(im, t, k, a, b):
     u = t - a; d = b - a; h = heads_at(t, a, b)
     if k == "play": title(im, "8人集まったら", u, WHITE, 100, 350, INK)
     if k == "arrive":
-        if u < d * .56: bubble(im, h.get("F"), "ただいま！", u - 1.0)
+        if u < d * .56: bubble(im, h.get("G"), "ただいま！", u - 1.0)
         else: bubble(im, h.get("A"), "おかえり！", u - d * .56 - .25)
     if k == "want": bubble(im, h.get("F"), "うちらもやりたい！", u - .35)
     if k == "two": title(im, "4人 × 2卓", u)
@@ -78,7 +78,7 @@ def over(im, t, k, a, b):
         for i, (g, c, nm) in enumerate(zip(("A・E", "B・F", "C・G", "D・H"), TC, "赤青緑橙")):
             z = ease((u - d * .34 - .07 * i) / .25)
             if z > 0: x = W / 2 + (i - 1.5) * 206; plate(im, x, 340 + 20 * (1 - z), 194, 124, c, int(250 * z)); ctext(im, x, 338 + 20 * (1 - z), g, 56, (255, 255, 255, int(255 * z)))
-    if k == "pain": m = SAYS_AT3["pain", 1] - a; bubble(im, h.get("C"), "合計が合わない…", u - .5, till=m - .75); bubble(im, h.get("F"), "もう1回！", u - m)
+    if k == "pain": m = SAYS_AT3["pain", 1] - a; bubble(im, h.get("C"), "合計が合わない…", u - .5, till=m - .75); bubble(im, h.get("F"), "また違う！", u - m)
     if k == "cheer": m = SAYS_AT3["cheer", 1] - a - .1; bubble(im, h.get("A"), "赤チーム、1位だ！", u - .1, col=TC[0], ink=WHITE, till=m - .25); bubble(im, h.get("C"), "次トップなら逆転！", u - m, col=TC[2], ink=WHITE)
     if k == "clap": title(im, "優勝　赤チーム", u, TC[0], 104)
 def bubble_ok(im, u): q = ease(u / .2); plate(im, W / 2, 1420, 640, 116, OR, int(245 * q)); ctext(im, W / 2, 1418, "全員と1回以上！", 66, (255, 255, 255, int(255 * q)))

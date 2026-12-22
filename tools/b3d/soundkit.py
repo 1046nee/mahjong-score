@@ -136,6 +136,11 @@ def place(buf, x, t_event, gain_db=-14.0, align="onset", sr=SR):
     y = x[j:j + len(buf) - i] * db(gain_db); buf[i:i + len(y)] += y; return buf
 
 
+def box(x, w):
+    """移動平均（np.convolve(x, ones(w)/w, "same") と同じ。足し上げで計算するので、長い動画でも一瞬）"""
+    c = np.concatenate(([0.0], np.cumsum(x))); i = np.arange(len(x)) + (w - 1) // 2 + 1; return (c[np.clip(i, 0, len(x))] - c[np.clip(i - w, 0, len(x))]) / w
+
+
 def mix(length_s, voice=None, bed=None, cues=(), breaths=(), fade_in=.5, fade_out=1.5, bed_db=-20.0, duck_db=-9.0, sr=SR):
     """声・曲・効果音を混ぜる（モノラル）。
     voice: 声の配列（動画の0秒から）／bed: (曲の配列, 曲の頭出しの秒, 動画で入れる秒)
@@ -149,8 +154,8 @@ def mix(length_s, voice=None, bed=None, cues=(), breaths=(), fade_in=.5, fade_ou
             a, z = int((t - ln) * sr), int(t * sr); r = int(.04 * sr); g[a:z] *= 0; g[a - r:a] *= np.linspace(1, 0, r)
         if voice is not None:      # 声の下では曲を下げる
             v = np.zeros(N); v[:min(N, len(voice))] = voice[:N]; w = int(.25 * sr)
-            env = np.sqrt(np.convolve(v * v, np.ones(w) / w, mode="same")); k = np.clip(env / (env.max() + 1e-9) * 6, 0, 1)
-            g *= 1 - (1 - db(duck_db)) * np.convolve(k, np.ones(w) / w, mode="same")
+            env = np.sqrt(np.maximum(box(v * v, w), 0)); k = np.clip(env / (env.max() + 1e-9) * 6, 0, 1)
+            g *= 1 - (1 - db(duck_db)) * box(k, w)
         out += b * g * db(bed_db) / (np.abs(x).max() + 1e-9)
     if voice is not None: out[:min(N, len(voice))] += voice[:N]
     for t, x, gdb, al in cues: place(out, x, t, gdb, al, sr)

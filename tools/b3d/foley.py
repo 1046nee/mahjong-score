@@ -13,13 +13,13 @@ REC = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 # 名前: (音の候補＝順に使って同じ音を続けない, 頭から使う秒数, 最後に消していく秒数, はじめの大きさ dB)
 KIND = {"牌": (["da1", "da3", "da2", "da4"], .16, .02, -15),                 # 牌を河に置く
         "倒牌": (["taosu"], .71, .1, -16),                                   # 牌をまとめて倒す・くずす
-        "ふすま": (["mixkit-191"], 1.7, .5, -13),                            # 引き戸を開ける
-        "置く": (["kenney-rpg-dropleather", "kenney-rpg-cloth3"], .4, .1, -13),      # 荷物・ふとん・座布団に座る（やわらかい「ぽふっ」）
+        "ふすま": (["mixkit-191"], 1.7, .5, -17),                            # 引き戸を開ける
+        "置く": (["kenney-rpg-dropleather", "kenney-rpg-cloth3"], .4, .1, -18),      # 荷物・ふとん・座布団に座る（やわらかい「ぽふっ」）
         "布": (["kenney-rpg-cloth4", "kenney-rpg-cloth2", "kenney-rpg-cloth1"], .5, .1, -14),      # 着替える・すばやく動く
         "鉛筆": (["mixkit-3194"], 1.5, .4, -17),                             # スコア表に書く
         "紙": (["mixkit-2996"], .7, .2, -16),                                # 紙をくしゃっとする・計算しなおし
         "タップ": (["kenney-interface-click_001"], .1, .02, -19),            # スマホを押す（低く短い）
-        "めくる": (["kenney-rpg-bookopen"], .15, .03, -15),                  # 表や画面が切り替わる
+        "めくる": (["kenney-rpg-bookopen"], .15, .03, -18),                  # 表や画面が切り替わる
         "拍手": (["mixkit-475"], 3.4, 1.2, -17)}                             # 少人数の拍手
 _c = {}; _n = {}
 def sound(kind):
