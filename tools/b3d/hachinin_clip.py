@@ -94,7 +94,7 @@ def subtitle(im, t):
     if not s or s[1].startswith("ap_"): return
     tx = s[0].rstrip("、。"); z = 74; top = s[1] in ("swap", "three")
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 920 if top else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + 60, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 920 if top else 330 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + 60, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 # ---- アプリの画面（動く） ----
 PW, PY = PHONE_W, PHONE_CY; VW_ = META["vw"]; KS = 780 / VW_; ROW = META["rows"]; RX = (VW_ - 32) / 2      # KS＝画面の1px → 絵のpx
 def app_bg():

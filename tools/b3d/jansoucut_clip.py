@@ -103,7 +103,7 @@ def subtitle(im, t):
     if not s or s[1].startswith("ap_"): return      # 紹介の間は、上の見出しが字幕の役目
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 1410; col = OR if (s[1] in ("sheet", "messy", "clock")) else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困りごと＝オレンジ・ほか＝緑
+    y = 330 if s[1] == "messy" else 1410; col = OR if (s[1] in ("sheet", "messy", "clock")) else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困りごと＝オレンジ・ほか＝緑
 def chips(im, y, items, u, step, col):
     """料金の図: 1つずつ増えていく札"""
     w_ = 268; x0 = W / 2 - (len(items) - 1) * (w_ + 16) / 2
