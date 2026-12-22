@@ -44,8 +44,9 @@ FOLK = [P_(["#5E6B78"] * 2, ("short_messy", "#2A211D"), "hoso"), P_(["#7B4B3A"] 
         P_(["#B5838D"] * 2, ("bob", "#3A2A20"), "matsuge", True), P_(["#E8E1D0"] * 2, ("wavy", "#5A3A26"), "nikkori", True), P_(["#9A5AA8"] * 2, ("bob", "#1E1A18"), "tare", True), P_(["#C97B4A"] * 2, ("wavy", "#6B4226"), "pachi", True),
         P_(["#3AA6A0"] * 2, ("mush", "#8A5A36"), "pachi"), P_(["#F2B632"] * 2, ("wavy", "#C08A4A"), "matsuge", True), P_(["#1E2226"] * 2, ("short_messy", "#1E1A18"), "tsuri"), P_(["#E86A5A"] * 2, ("bob", "#8A5A36"), "nikkori", True),
         P_(["#3F6FB5"] * 2, ("short_messy", "#1E1A18"), "pachi"), P_(["#F4F4F2"] * 2, ("bob", "#2A211D"), "matsuge", True), P_(["#6E5A48"] * 2, ("short_messy", WHITEH), "nikkori", glasses="#6A5A3A"), P_(["#7A5A7E"] * 2, ("wavy", "#C9C6C0"), "nikkori", True)]
-MLG = {1: "p11", 9: "p03"}      # この人たちはMリーガー（名簿の番号。2026-12-22 ユーザーの指定「1〜2人、特徴のある人をユニフォームで」）。チーム分けでも服は替えず、ハチマキだけ巻く
-for i_, p_ in MLG.items(): FOLK[i_] = person(_R, p_)
+from guest import guest
+MLG = {1: ("p11", "赤チェック"), 9: ("p03", "緑水玉")}      # 特徴のある人を2人混ぜる（髪と眼鏡は名簿から・服は架空のユニフォーム。guest.py）。チーム分けでも服は替えず、ハチマキだけ巻く
+for i_, (p_, u_) in MLG.items(): FOLK[i_] = guest(person(_R, p_), u_)
 SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135; NM = [f"c{i}" for i in range(16)]
 def seat(i): return TC[i % 4], i // 4      # 卓 i%4 の、チーム番号の席 ＝ どの卓も4チームから1人ずつ
 import bpy.ops as _bo
