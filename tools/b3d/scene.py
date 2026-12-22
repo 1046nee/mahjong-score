@@ -1118,12 +1118,12 @@ def build_player(i, P):
                 for k in range(2): flower(f"fl{i}{sx}{k}", (sx * .142, hy + .03 - k * .02, hz + .035 - k * .05), ax, .024)
         for k, (bx, bz) in enumerate([(-.05, .03), (.0, -.02), (.055, .04)]):      # 後ろの髪にも
             flower(f"flb{i}{k}", (bx, hy - .132 - (.012 if k == 1 else 0), hz + bz), "y-", .024)
-    if "braids" in accs:      # 前髪の上から耳の上へ、髪に沿った編み込みを左右に1本ずつ（2026-12-22 ユーザーの指定「菅原」。動物の耳の形に立てたら「やりすぎ。編み込んでいる程度に」）
+    if "braids" in accs:      # 髪に沿った短い編み込みを左右に1つずつ（2026-12-22 ユーザーの指定「菅原」。動物の耳の形に立てたら「やりすぎ。編み込んでいる程度に」）
         for sx in (-1, 1):
-            for k in range(20):
-                t_ = k / 19; ph = math.radians(14 + 76 * t_); el_ = math.radians(37 - 22 * t_ ** 1.3 + 2.6 * (-1) ** k); z_ = math.sin(el_); f_ = 1 + .22 * z_ ** 1.5 + .004
+            for k in range(3):      # 耳になる位置だけ、3回編む（長く編むと「編み込みすぎ」。2026-12-22 ユーザーの指定）
+                ph = math.radians(36 + 9 * k); el_ = math.radians(51 - 5.5 * k); z_ = math.sin(el_); f_ = 1 + .22 * z_ ** 1.5 + .01
                 q_ = (sx * .124 * 1.12 * f_ * math.cos(el_) * math.sin(ph), hy - .006 + .124 * 1.07 * f_ * math.cos(el_) * math.cos(ph), hz + .006 + .124 * 1.10 * f_ * z_)
-                sphere(f"brd{i}{sx}{k}", .0118, q_, hm, parent=hd)
+                o = sphere(f"brd{i}{sx}{k}", .0220 - .0020 * k, q_, hm, (1.05, .85, .80), hd); o.rotation_euler = (0, math.radians(sx * (62 if k % 2 else 18)), 0)
     if "ribbon" in accs:    # リボン（頭の左上。輪2つ＋結び目＋たれ2本。2026-11-13 ユーザーの指定「中田の髪に何かつける」）
         rm_ = mat("ribbon", "#D9536F", .45); bx_, by_, bz_ = -.098, hy + .045, hz + .1
         for sx in (-1, 1):
