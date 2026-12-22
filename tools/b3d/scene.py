@@ -1047,7 +1047,7 @@ def build_player(i, P):
             if kind == "long_side": sphere(f"drapes2{i}{sx}", .04, (sx * .1, hy + .045, hz - .085), hm, (.6, .8, 1.9), hd)
             if kind == "long_wavy":
                 for w_ in range(3): sphere(f"drapew{i}{sx}{w_}", .022, (sx * (.112 + (.008 if w_ % 2 else -.004)), hy + .02, hz - .1 - w_ * .045), hm, (1, .8, 1.2), hd)
-        sphere(f"drape{i}", .118, (0, hy - .07, hz - .1), hm2, (1.06, .78, 1.55), hd)      # 後ろの長い髪（頭の後ろからつなげて、背中の外がわへ）
+        sphere(f"drape{i}", .118, *(((0, hy - .108, hz - .085), hm2, (1.02, .46, 1.40)) if SHORT else ((0, hy - .07, hz - .1), hm2, (1.06, .78, 1.55))), hd)      # 後ろの長い髪（頭の後ろからつなげて、背中の外がわへ）。短い体（SHORT）は胴がうすいので、もっと後ろ・うすく（前へ突き抜けて服をおおっていた。2026-12-22）
     if kind == "bun_pony":     # お団子ポニーテール: 後ろの高い所にお団子＋そこから短い毛束
         sphere(f"bun{i}", .05, (0, hy - .12, hz + .075), hm2, parent=hd)
         sphere(f"drape{i}", .03, (0, hy - .165, hz - .01), hm2, (.8, .75, 2.0), hd).rotation_euler = (math.radians(-14), 0, 0)
