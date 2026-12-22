@@ -1,0 +1,237 @@
+# -*- coding: utf-8 -*-
+"""「8人集まったら」（2026-12-22 ユーザーの案。docs/video-sokode.md の3）。scene.py --scene hachinin。台本は hachinin_voice.py。
+絵: 雪の夜の実家 → 居間のこたつ2つ。こたつにしたのは、冬の実家らしいのと、ふとんで足がかくれるので雀荘の「座る」がそのまま使えるため。
+牌・人・座り方は jansou3d.py の関数だけを借りる（店と機械は組まない）。床の高さ FL を上げて、卓の高さ TOP（.76）をこたつの高さに見せる。
+  PH_CACHE=… CZ_FONT=… <bpy> scene.py --scene hachinin --tex … --voice2 voice.json --sheet_png sheet.png --size 540x960 --samples 16 --fps 30 --frames … --out …
+"""
+import ast, time
+import numpy as np
+from mathutils import Quaternion
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jansou_sim as JS
+from hachinin_voice import ROUNDS, TEAMS
+HERE = os.path.dirname(os.path.abspath(__file__))
+for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_, do_unlink=True)
+def borrow(fn, names):
+    """ほかの場面のファイルから、名前を挙げた関数だけを読む（組み立ては動かさない）"""
+    src = open(os.path.join(HERE, fn), encoding="utf-8").read(); tr = ast.parse(src); tr.body = [n for n in tr.body if isinstance(n, ast.FunctionDef) and n.name in names]
+    assert len(tr.body) == len(names), (fn, names); exec(compile(tr, fn, "exec"), globals())
+exec(compile(open(os.path.join(HERE, "towns3d.py"), encoding="utf-8").read(), "towns3d.py", "exec")); kit()
+borrow("jansou3d.py", ["text3d", "ease", "sg", "Rz", "cyl_p", "deck_mesh", "wall_slot", "walls", "play", "static_tiles", "P_", "TB", "sit", "legs_pose", "place_body"]); borrow("nenrei_rooms.py", ["tatami", "shoji"])
+V3 = Vector; FONT = os.environ.get("CZ_FONT", ""); TW, TL, TT = JS.TW, JS.TL, JS.TT; TOP = JS.TOP; WY = .262; HALF = 17 * TW / 2; Q180 = Quaternion((1, 0, 0), math.pi)
+DECK = [f"{s}{n}" for s in "mps" for n in range(1, 10) for _ in range(4)] + [f"z{n}" for n in range(1, 8) for _ in range(4)]
+BK_A = mat("bk_A", "#1C8A5F", .3); BK_B = mat("bk_B", "#F0A21C", .3); _TM = {}; PLAY = play()
+FL = .40; RY = 1.32      # 床の高さ・こたつの中心（手前 -RY／奥 +RY）
+TC = [V3((0, -RY, 0)), V3((0, RY, 0))]; RXH, Y0, Y1, CH = 2.10, -4.7, 3.05, FL + 2.75
+WD = pmat("h_wd", "#6E4A2E", .5, .25, 10, .3, dark="#4A2E1A"); WDD = pmat("h_wdd", "#4A2E1C", .5, .25, 10, .3, dark="#2E1B10"); FELT = pmat("h_felt", "#0F6B4E", .95, .06, 40, .05); STEEL = pmat("mc_steel", "#AEB6BD", .28, .12, 12, 0, metal=.9)
+
+# ================= 居間 =================
+INN = []; CEIL = []; KOT = [[], []]
+def rec(f, L):
+    a = set(bpy.data.objects); f(); L.extend(o for o in bpy.data.objects if o not in a)
+def futon(name, C, col, col2):
+    """こたつぶとん: 天板のふちから床へ、波うって広がる布"""
+    V, F = [], []; N = 96; prof = [(.47, TOP - .035), (.52, TOP - .040), (.565, TOP - .10), (.61, FL + .15), (.68, FL + .055), (.80, FL + .035), (.90, FL + .030), (.915, FL + .004)]
+    for j, (r, z) in enumerate(prof):
+        for a in range(N):
+            t = math.tau * a / N; c, s = math.cos(t), math.sin(t); p = 5.0; k = r / (abs(c) ** p + abs(s) ** p) ** (1 / p); w = .018 * max(0, j - 1) / 6 * math.sin(a * .79 + j * .4) + .010 * max(0, j - 1) / 6 * math.sin(a * 2.1)
+            V.append((k * c * (1 + w), k * s * (1 + w), z + (.010 * math.sin(a * 1.1 + j) if 2 < j < 7 else 0)))
+    for j in range(len(prof) - 1):
+        for a in range(N): b = (a + 1) % N; F.append((j * N + a, (j + 1) * N + a, (j + 1) * N + b, j * N + b))
+    m = bpy.data.materials.new(name + "m"); m.use_nodes = True; nt, bs = _nodes(m); g = nt.nodes.new("ShaderNodeTexCoord"); ck = nt.nodes.new("ShaderNodeTexChecker"); ck.inputs["Scale"].default_value = 9; ck.inputs["Color1"].default_value = hexc(col); ck.inputs["Color2"].default_value = hexc(col2)
+    nt.links.new(g.outputs["Object"], ck.inputs["Vector"]); nt.links.new(ck.outputs["Color"], bs.inputs["Base Color"]); bs.inputs["Roughness"].default_value = .95
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m)
+    for q in me.polygons: q.use_smooth = True
+    o = bpy.data.objects.new(name, me); add(o); o.location = C; sb = o.modifiers.new("s", "SUBSURF"); sb.levels = sb.render_levels = 1
+def kotatsu(k):
+    C = TC[k]; futon(f"fut{k}", C, *(("#B5483C", "#D9A06A") if k == 0 else ("#2F5D8A", "#8FB0C8"))); bbox(f"ktop{k}", (1.02, 1.02, .035), C + V3((0, 0, TOP - .024)), WD, r=.03); bbox(f"kmat{k}", (.80, .80, .006), C + V3((0, 0, TOP - .003)), FELT, r=.01)
+    for s in range(4): bbox(f"kmr{k}{s}", (.82, .014, .012), C + Rz(s) @ V3((0, -.40, TOP)), WDD, (0, 0, s * math.pi / 2), r=.1)
+    static_tiles("K" + str(k), C, (BK_A, BK_B)[k], 31 + k)
+    for s in range(4):
+        for j, c in enumerate(("#F2F0E8", "#D9483B", "#2E64B0")): cyl_p(f"stk{k}{s}{j}", .0022, .062, C + Rz(s) @ V3((.20 + j * .012, -.375, TOP + .003)), pmat("stk" + c, c, .4, .03), None, (math.radians(90), 0, s * math.pi / 2))
+def mikan(name, p, n=7):
+    cyl_p(name + "b", .10, .035, V3(p) + V3((0, 0, .018)), WDD); MK = pmat("mikan", "#F08A1C", .5, .08, 60, .12)
+    for i in range(n): a = i * math.tau / 5; r = .052 if i < 5 else .02; fsphere(f"{name}{i}", .034, V3(p) + V3((math.cos(a) * r, math.sin(a) * r, .055 if i < 5 else .10)), MK, (1, 1, .85)); fsphere(f"{name}l{i}", .006, V3(p) + V3((math.cos(a) * r, math.sin(a) * r, .084 if i < 5 else .129)), M_LEAF)
+def tray(name, p):
+    bbox(name, (.40, .28, .018), V3(p) + V3((0, 0, .01)), WDD, r=.08); mikan(name + "m", V3(p) + V3((-.08, .02, .02)))
+    for j in range(2): cyl_p(f"{name}y{j}", .028, .06, V3(p) + V3((.09, -.06 + j * .11, .05)), pmat("yunomi", "#3F6F7F", .4, .1), None); cyl_p(f"{name}t{j}", .024, .004, V3(p) + V3((.09, -.06 + j * .11, .080)), pmat("ocha", "#8FA03C", .1, .02), None)
+def room_in():
+    bbox("h_floor", (2 * RXH, Y1 - Y0, .1), V3((0, (Y0 + Y1) / 2, FL - .05)), tatami("rs_tatami"), r=.001); wl = pmat("h_wall", "#D9C9A8", .9, .06, 3, .06)
+    CEIL.append(bbox("h_ceil", (2 * RXH, Y1 - Y0, .1), V3((0, (Y0 + Y1) / 2, CH + .05)), pbr("h_ceilm", "brown_planks_05", .6, 1, tint="#D8B48A") if ph_ok() else WD, r=.001))
+    bbox("h_wr", (.1, Y1 - Y0, CH - FL), V3((RXH + .05, (Y0 + Y1) / 2, (CH + FL) / 2)), wl, r=.001); bbox("h_wb", (2 * RXH, .1, CH - FL), V3((0, Y1 + .05, (CH + FL) / 2)), wl, r=.001)
+    # 左の壁: 障子（外は青い雪明かり）。右奥: 床の間（掛け軸・鏡もち）。奥: テレビと茶だんす
+    pm = pmat("h_paper", "#F6F0E2", .9, .02, emit=.55, ecol="#BFD4F2"); bbox("h_shp", (.02, Y1 - Y0, 1.95), V3((-RXH, (Y0 + Y1) / 2, FL + .98)), pm, r=.001); bbox("h_wl", (.1, Y1 - Y0, CH - FL - 1.95), V3((-RXH - .05, (Y0 + Y1) / 2, CH - (CH - FL - 1.95) / 2)), wl, r=.001)
+    n = 7; w = (Y1 - Y0) / n
+    for i in range(n):
+        y = Y0 + w * (i + .5)
+        for s_ in (-1, 1): bbox(f"h_sf{i}{s_}", (.035, .035, 1.95), V3((-RXH + .02, y + s_ * (w / 2 - .018), FL + .98)), WD, r=.05)
+        for z in (.03, .42, 1.93): bbox(f"h_sz{i}{z}", (.035, w, .045), V3((-RXH + .02, y, FL + z)), WD, r=.05)
+        bbox(f"h_sk{i}", (.025, w - .04, .36), V3((-RXH + .015, y, FL + .22)), WD, r=.02)
+        for j in range(1, 4): bbox(f"h_sg{i}{j}", (.012, .012, 1.5), V3((-RXH + .02, y - w / 2 + j * w / 4, FL + 1.18)), WD, r=.05)
+        for j in range(1, 6): bbox(f"h_sh{i}{j}", (.012, w, .012), V3((-RXH + .02, y, FL + .42 + j * .25)), WD, r=.05)
+    for nm, s_, p in (("nl", (.08, Y1 - Y0, .10), (-RXH + .03, (Y0 + Y1) / 2, FL + 2.0)), ("nr", (.05, Y1 - Y0, .10), (RXH - .02, (Y0 + Y1) / 2, FL + 2.0)), ("nb", (2 * RXH, .05, .10), (0, Y1 - .02, FL + 2.0))): bbox("h_" + nm, s_, V3(p), WD, r=.05)
+    for x, y in ((-RXH, Y1), (RXH, Y1), (RXH, .9), (.55, Y1)): bbox(f"h_pl{x}{y}", (.11, .11, CH - FL), V3((x, y - .02, (CH + FL) / 2)), WD, r=.05)
+    bbox("tk", (1.75, .70, .12), V3((1.45, Y1 - .35, FL + .06)), WDD, r=.03); bbox("tkb", (1.7, .02, 1.85), V3((1.45, Y1 - .01, FL + 1.03)), pmat("tkw", "#7F9A86", .9, .1, 4, .1), r=.001)      # 床の間
+    bbox("kj", (.46, .012, 1.30), V3((1.50, Y1 - .04, FL + 1.22)), pmat("kjb", "#8C6B3A", .8, .1), r=.01); bbox("kjp", (.36, .014, 1.0), V3((1.50, Y1 - .047, FL + 1.22)), pmat("kjp", "#F4EFE0", .9, .02), r=.005)
+    for j, c in enumerate("迎春"): text3d(f"kjt{j}", c, V3((1.50, Y1 - .058, FL + 1.44 - j * .42)), .34, pmat("sumi", "#1C1A18", .7), ext=.002)
+    kp = V3((1.50, Y1 - .36, FL + .12)); bbox("sanbo", (.30, .30, .13), kp + V3((0, 0, .065)), pmat("hinoki", "#E3C08C", .6, .1, 12, .1), r=.05); MO = pmat("mochi", "#FBF8F0", .55, .02)
+    fsphere("mochi1", .125, kp + V3((0, 0, .175)), MO, (1, 1, .5)); fsphere("mochi2", .090, kp + V3((0, 0, .265)), MO, (1, 1, .5)); fsphere("dai", .042, kp + V3((0, 0, .335)), pmat("mikan", "#F08A1C", .5), (1, 1, .85)); fsphere("dail", .02, kp + V3((.02, 0, .372)), M_LEAF, (1.6, .7, .3))
+    bbox("tvd", (1.5, .42, .38), V3((-1.10, Y1 - .28, FL + .19)), WDD, r=.04); bbox("tv", (1.15, .05, .66), V3((-1.10, Y1 - .26, FL + .76)), M_WIRE, r=.05); bbox("tvs", (1.09, .01, .60), V3((-1.10, Y1 - .290, FL + .76)), glow("tvsc", "#5E86B8", .5), r=.01); bbox("tvf", (.4, .2, .03), V3((-1.10, Y1 - .26, FL + .40)), M_WIRE, r=.1)
+    tray("trA", (-1.45, .02, FL)); tray("trB", (1.40, .10, FL))
+    # 手前の右: 荷物（帰省のかばんとおみやげの袋）
+    for j, (p, s_, c) in enumerate((((1.72, -2.35, 0), (.42, .30, .40), "#3F6FB5"), ((1.76, -1.90, 0), (.36, .26, .46), "#B5483C"), ((1.38, -2.60, 0), (.24, .14, .30), "#E8D9BC"))): bbox(f"bag{j}", s_, V3(p) + V3((0, 0, FL + s_[2] / 2)), pmat("bag" + c, c, .7, .1, 20, .05), r=.12); curve_line(f"bagh{j}", [V3(p) + V3((x, 0, FL + s_[2] + h)) for x, h in ((-.08, 0), (-.06, .07), (.06, .07), (.08, 0))], .010, M_WIRE)
+    for k, C in enumerate(TC):      # 四角い木のかさの電灯
+        for s in range(4): bbox(f"ks{k}{s}", (.62, .02, .17), V3((C.x, C.y, FL + 2.18)) + Rz(s) @ V3((0, -.30, 0)), WD, (0, 0, s * math.pi / 2), r=.05); bbox(f"ksp{k}{s}", (.56, .008, .12), V3((C.x, C.y, FL + 2.18)) + Rz(s) @ V3((0, -.285, 0)), glow("ksp", "#FFE2B0", 1.6), (0, 0, s * math.pi / 2), r=.02)
+        bbox(f"ksb{k}", (.54, .54, .01), V3((C.x, C.y, FL + 2.12)), glow("ksb", "#FFEBC8", 2.2), r=.02); cyl_p(f"ksc{k}", .008, .5, V3((C.x, C.y, FL + 2.5)), M_WIRE)
+        L = bpy.data.lights.new(f"kl{k}", "AREA"); L.size = .7; L.energy = 58; L.color = hexc("#FFE2BC")[:3]; o = bpy.data.objects.new(f"kl{k}", L); add(o); o.location = V3((C.x, C.y, FL + 2.06)); o.visible_camera = False
+    for j, (p, e, c) in enumerate((((0, -3.2, FL + 2.3), 30, "#FFE0C0"), ((1.6, 0, FL + 2.3), 22, "#FFDDB8"), ((-1.7, -.2, FL + 1.6), 16, "#A9C4F0"), ((1.45, Y1 - .6, FL + 1.9), 9, "#FFD9A0"))): light(f"hl{j}", V3(p), e, c, .35)
+rec(room_in, INN); [setattr(n.inputs["Mortar Size"], "default_value", .013) for n in bpy.data.materials["rs_tatami"].node_tree.nodes if n.type == "TEX_BRICK"]; [rec(lambda k=k: kotatsu(k), KOT[k]) for k in (0, 1)]
+
+# ================= 外（雪の夜の実家） =================
+OUT_ = V3((0, -40, 0)); EXT = []
+def snowcap(name, size, loc, rot=(0, 0, 0)): return bbox(name, size, loc, SNOW, rot, r=.18)
+def exterior():
+    global SNOW; O = OUT_; SNOW = pbr("h_snow", "snow_02", .35, 1) if ph_ok() else pmat("h_snow", "#EEF3FA", .8, .05, 8, .2); bbox("x_gr", (60, 40, .2), O + V3((0, 2, -.1)), SNOW, r=.001)
+    wl = pmat("x_wall", "#EDE4D0", .9, .07, 4, .08); kw = kawara("x_kw", "#3E4650", .24); bbox("x_w", (9.0, 5, 2.7), O + V3((0, 4.5, 1.55)), wl, r=.005); bbox("x_base", (9.2, 5.2, .25), O + V3((0, 4.5, .12)), M_STONE, r=.02)
+    for j, x in enumerate((-4.4, -2.9, -1.1, 1.1, 2.9, 4.4)): bbox(f"x_p{j}", (.16, .12, 2.6), O + V3((x, 1.96, 1.5)), WDD, r=.05)
+    for z in (.32, 2.42, 2.78): bbox(f"x_b{z}", (9.0, .12, .12), O + V3((0, 1.95, z)), WDD, r=.05)
+    for sx in (-1, 1):      # 障子の灯り（格子つき）
+        bbox(f"x_sh{sx}", (1.7, .03, 2.0), O + V3((sx * 2.0, 1.99, 1.37)), glow("x_shg", "#FFC87E", 2.4), r=.005); bbox(f"x_sh2{sx}", (1.4, .03, 2.0), O + V3((sx * 3.65, 1.99, 1.37)), glow("x_shg", "#FFC87E", 2.4), r=.005)
+        for x0, w in ((2.0, 1.7), (3.65, 1.4)):
+            for j in range(5): bbox(f"x_g{sx}{x0}{j}", (.022, .03, 2.0), O + V3((sx * x0 - w / 2 + j * w / 4, 1.965, 1.37)), WDD, r=.05)
+            for j in range(6): bbox(f"x_h{sx}{x0}{j}", (w, .03, .022), O + V3((sx * x0, 1.965, .45 + j * .37)), WDD, r=.05)
+        bbox(f"x_en{sx}", (3.3, .8, .10), O + V3((sx * 2.75, 1.55, .42)), WD, r=.05); snowcap(f"x_ens{sx}", (3.2, .35, .07), O + V3((sx * 2.75, 1.32, .50)))
+    for sx in (-1, 1):      # 玄関の引き戸
+        bbox(f"x_d{sx}", (.94, .05, 2.05), O + V3((sx * .5, 1.98, 1.35)), glow("x_dg", "#FFD79A", 1.5), r=.01)
+        for j in range(4): bbox(f"x_dv{sx}{j}", (.05, .06, 2.05), O + V3((sx * .5 - .45 + j * .30, 1.95, 1.35)), WD, r=.05)
+        for z in (.36, 1.0, 2.36): bbox(f"x_dh{sx}{z}", (.98, .06, .07), O + V3((sx * .5, 1.95, z)), WD, r=.05)
+    for nm, y0, z0, w, l in (("main", 3.2, 3.55, 10.6, 3.4),): bbox("x_rf", (w, l, .14), O + V3((0, y0, z0)), kw, (math.radians(26), 0, 0), r=.02); bbox("x_rs", (w - .1, l - .25, .20), O + V3((0, y0 + .10, z0 + .16)), SNOW, (math.radians(26), 0, 0), r=.12)
+    bbox("x_pr", (2.7, 1.5, .10), O + V3((0, 1.25, 2.72)), kw, (math.radians(16), 0, 0), r=.03); snowcap("x_prs", (2.65, 1.4, .17), O + V3((0, 1.30, 2.85)), (math.radians(16), 0, 0))
+    for sx in (-1, 1): bbox(f"x_pp{sx}", (.12, .12, 2.5), O + V3((sx * 1.15, .62, 1.25)), WDD, r=.05)
+    curve_line("x_shime", [O + V3((x, .60, 2.36 - .10 * (1 - (x / 1.05) ** 2))) for x in [k / 10 * 1.05 for k in range(-10, 11)]], .035, pmat("wara", "#C9A85A", .9, .2, 60, .4))
+    for j in range(5): bbox(f"x_sd{j}", (.09, .008, .20), O + V3((-.7 + j * .35, .59, 2.15)), M_WHITE, (0, .12 * (-1) ** j, 0), r=.02)
+    BA = pmat("take", "#6FA04A", .45, .12, 10, .05)
+    for sx in (-1, 1):      # 門松
+        p = O + V3((sx * 1.55, .55, 0)); cyl_p(f"x_kb{sx}", .20, .36, p + V3((0, 0, .18)), pmat("wara", "#C9A85A", .9))
+        for j, (dx, h) in enumerate(((-.075, .85), (0, 1.12), (.075, .98))): cyl_p(f"x_kt{sx}{j}", .055, h, p + V3((dx, -.03 * (j == 1), h / 2 + .1)), BA); cyl_p(f"x_ktc{sx}{j}", .050, .006, p + V3((dx, -.03 * (j == 1), h + .102)), pmat("takec", "#E9E2B0", .6))
+        for j in range(16): a = j * 2.4; fsphere(f"x_km{sx}{j}", .085, p + V3((math.cos(a) * .17, math.sin(a) * .15, .42 + (j % 4) * .07)), M_LEAF, (1, 1, .8))
+        for j in range(3): fsphere(f"x_kn{sx}{j}", .03, p + V3((-.1 + j * .1, -.20, .47 + .06 * (j % 2))), M_RED)
+        cho = O + V3((sx * 1.15, .45, 2.05)); fsphere(f"x_ch{sx}", .15, cho, glow("x_chg", "#FF9A4A", 4), (1, 1, 1.25)); light(f"x_chl{sx}", cho + V3((0, -.35, 0)), 26, "#FFB060", .15)
+    for sx in (-1, 1):      # 雪の庭木
+        for j in range(3): p = O + V3((sx * (3.2 + j * 1.2), -.4 - .5 * (j % 2), 0)); h = .55 + .15 * (j % 2); fsphere(f"x_bu{sx}{j}", h, p + V3((0, 0, h * .7)), M_LEAF, (1.1, .9, .85)); fsphere(f"x_bs{sx}{j}", h * .93, p + V3((0, 0, h * .92)), SNOW, (1.08, .88, .72))
+    for j, x in enumerate((-1, 1)): bbox(f"x_isi{j}", (.7, .45, .08), O + V3((.08 * x, -.2 - j * 1.0, .02)), M_STONE, r=.2)
+    light("x_l1", O + V3((0, -1.8, 3.4)), 130, "#FFC890", .6); light("x_l2", O + V3((-3, -5, 4)), 220, "#7FA0E8", 1.2); light("x_l3", O + V3((3, -4, 3)), 60, "#FFD8B0", .8)
+    ms = bpy.data.lights.new("x_moon", "SUN"); ms.energy = 1.1; ms.color = hexc("#9DB8FF")[:3]; ms.angle = .06; mo = bpy.data.objects.new("x_moon", ms); add(mo); mo.rotation_euler = (math.radians(42), 0, math.radians(-24))
+    rs = random.Random(5); fl = pmat("yuki", "#FFFFFF", .8, 0, emit=1.2)
+    for j in range(260): SNF.append((fsphere(f"yk{j}", rs.uniform(.008, .017), O, fl), rs.uniform(-4, 4), rs.uniform(-4.6, 1.2), rs.uniform(0, 5), rs.uniform(.45, .9), rs.uniform(0, 6)))
+SNF = []; rec(exterior, EXT)
+w = bpy.data.worlds.new("hw"); sc.world = w; w.use_nodes = True; bg_ = w.node_tree.nodes["Background"]
+bg_.inputs[0].default_value = hexc("#16264F"); bg_.inputs[1].default_value = .7
+
+# ================= 人（架空の8人。A〜H） =================
+FOLK = [P_(["#3F6FB5", "#3F6FB5"], ("short_messy", "#2A211D"), "pachi"), P_(["#E86A5A", "#E86A5A"], ("bob", "#5A3A26"), "matsuge", True), P_(["#4E8A5A", "#4E8A5A"], ("mush", "#1E1A18"), "nikkori"), P_(["#F2B632", "#F2B632"], ("wavy", "#6B4226"), "pachi", True),
+        P_(["#9A5AA8", "#9A5AA8"], ("short_messy", "#4A3426"), "tare"), P_(["#E8E1D0", "#E8E1D0"], ("bob", "#1E1A18"), "nikkori", True), P_(["#3AA6A0", "#3AA6A0"], ("mush", "#6B4226"), "hoso", glasses="#2A2A2A"), P_(["#C97B4A", "#C97B4A"], ("wavy", "#2A211D"), "pachi", True)]
+SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135
+import bpy.ops as _bo
+key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
+for i, P in enumerate(FOLK): PRE[f"c{i}"] = (200 + i, build_player(200 + i, P)); sit(i, TC[i // 4], i % 4)
+_bo._BPyOpsSubModOp._view_layer_update = _vlu; NM = [f"c{i}" for i in range(8)]
+def kids(o):
+    for c in o.children: yield c; yield from kids(c)
+TMM = [mat(f"tm{k}", c, .7) for k, c in enumerate(("#D0342C", "#2F62C0", "#2E9A58", "#F08A1C"))]; WHT = mat("tm_wht", "#F6F4EE", .7); UNI = []      # 2人ずつの4チーム: 服の材質を差し替える（えりは白）
+for i, nm in enumerate(NM):
+    for o in kids(PEOPLE[nm]["root"]):
+        if o.type == "MESH":
+            for k, m in enumerate(o.data.materials):
+                if m and m.name.startswith((f"uni{200 + i}", f"collar{200 + i}")): UNI.append((o.data, k, m, TMM[TEAMS["ABCDEFGH"[i]]], m.name.startswith("collar")))
+def team(on):
+    for me, k, m, t, c in UNI: me.materials[k] = WHT if on and c else t if on else m
+ZB = [bbox(f"zab{i}", (.50, .46, .07), V3((0, 0, -50)), pmat(f"zab{i % 2}", ("#7A3B52", "#3B5A7A")[i % 2], .95, .08, 30, .1), r=.35) for i in range(8)]      # 座布団
+def seat_of(i, r):
+    """r 回目の i さんの席 → (卓, 席)。できるだけ動かないように並べる"""
+    c = "ABCDEFGH"[i]; SL = {0: ("ABCD", "EFGH"), 1: ("ABEF", "CDGH"), 2: ("ABGH", "CDEF")}[r]
+    for t in (0, 1):
+        assert sorted(SL[t]) == sorted(ROUNDS[r][t])
+        if c in SL[t]: return t, SL[t].index(c)
+SWAPV = 1.0
+def at_seat(i, r): t, s = seat_of(i, r); return TC[t] + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2
+def put_person(i, p, th, z=0.0, sit_=1.0, ph=None, hands=None):
+    q = PEOPLE[NM[i]]; place_body(q, p, th, z - (LEG_DROP * (1 - sit_) + SIT_DROP * sit_)); legs_pose(q, sit_, ph); B = q["body"]; pose_body(B, *(hands or (V3(B["R"]["rest"]), None))); return B
+def between(i, r, u):
+    """r 回目の席 → 次の席へ、ぴょんと跳んで移る（u=0〜1）"""
+    a, ta = at_seat(i, r); b, tb = at_seat(i, min(2, r + 1)); mv = (b - a).length > .05; k = ease(sg(u, .10 + .045 * (i % 4), .72 + .045 * (i % 4))); d = (tb - ta + math.pi) % math.tau - math.pi
+    side = 1 if b.y > a.y else -1; p = a.lerp(b, k) + V3((side * .75 * math.sin(math.pi * k), 0, 0)) * (mv and abs(b.y - a.y) > .3); return p, ta + d * k, (.42 * math.sin(math.pi * k) if mv else 0), mv and 0 < k < 1
+
+# スコア表2枚と、えんぴつ（困りごとの場面）
+SHP = []; im_ = bpy.data.images.load(arg("--sheet_png", "")); pm_ = bpy.data.materials.new("sheetm"); pm_.use_nodes = True; nt_, bs_ = _nodes(pm_); tx_ = nt_.nodes.new("ShaderNodeTexImage"); tx_.image = im_; nt_.links.new(tx_.outputs[0], bs_.inputs["Base Color"]); bs_.inputs["Roughness"].default_value = .85
+me_ = bpy.data.meshes.new("sheet"); w2, h2 = .15, .15 * im_.size[1] / im_.size[0]; me_.from_pydata([(-w2, -h2, 0), (w2, -h2, 0), (w2, h2, 0), (-w2, h2, 0)], [], [(0, 1, 2, 3)]); uv_ = me_.uv_layers.new(); me_.materials.append(pm_)
+for k, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv_.data[k].uv = c
+PD = V3((1.42, -.62, FL)); rec(lambda: (bbox("pdesk", (.86, .60, .04), PD + V3((0, 0, .24)), WD, r=.05), [cyl_p(f"pdl{a}{b}", .022, .22, PD + V3((a * .36, b * .24, .11)), WDD) for a in (-1, 1) for b in (-1, 1)]), SHP)
+for j, (x, a) in enumerate(((-.19, 7), (.19, -9))): o = bpy.data.objects.new(f"sheet{j}", me_); add(o); o.location = PD + V3((x, -.01, .2625 + j * .001)); o.rotation_euler = (0, 0, math.radians(a)); SHP.append(o)
+PEN = bpy.data.objects.new("pen", None); add(PEN); PEN.rotation_mode = "XYZ"; rec(lambda: (cyl_p("pen1", .0055, .15, V3((0, 0, .085)), pmat("pg", "#1F7A4D", .35, .05), PEN), cyl_p("pen2", .0035, .014, V3((0, 0, .006)), M_WIRE, PEN)), SHP)
+def rubber(j): return bbox(f"kesi{j}", (.05, .024, .014), PD + V3((.02, -.23, .270)), M_WHITE, (0, 0, .5), r=.1)
+rec(lambda: rubber(0), SHP)
+cam_data = bpy.data.cameras.new("hcam"); cam_data.sensor_fit = "HORIZONTAL"; cam_data.sensor_width = 36; cam_data.clip_end = 300; cam_data.clip_start = .02; cam_data.dof.use_dof = True; cam = bpy.data.objects.new("hcam", cam_data); add(cam); sc.camera = cam
+RW, RH_ = [int(x) for x in arg("--size", "540x960").split("x")]; r_ = sc.render; r_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03
+sc.cycles.max_bounces = 6; r_.resolution_x, r_.resolution_y = RW, RH_; r_.resolution_percentage = 100; r_.image_settings.file_format = "PNG"; r_.use_persistent_data = True
+post(bloom=.5, threshold=1.1, disp=.004); r_.use_motion_blur = False; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = .25
+
+# ================= 編集 =================
+O = OUT_
+SHOTS = [      # (名前, カメラの始め, 終わり, しぼり)  カメラ＝(場所, 見る所, レンズ)
+    ("back",  ((.35, -47.4, 2.35), (0, -39.0, 1.75), 37), ((.15, -46.3, 2.15), (0, -39.0, 1.80), 37), 5.6),
+    ("four",  ((-1.70, -3.30, 2.70), (.02, -.45, .86), 34), ((-1.58, -3.12, 2.60), (.02, -.38, .86), 35), 5.6),
+    ("two",   ((.95, -3.7, 5.5), (0, -.22, .6), 52), ((.75, -3.6, 5.5), (0, -.20, .6), 54), 8.0),
+    ("swap",  ((0, .75, 7.4), (0, .75, .6), 56), ((0, .75, 7.2), (0, .75, .6), 56), 8.0),
+    ("three", ((0, .75, 7.2), (0, .75, .6), 56), ((0, .75, 7.2), (0, .75, .6), 56), 8.0),
+    ("fun",   ((-1.62, -3.05, 1.62), (.06, -1.22, 1.03), 34), ((-1.48, -2.92, 1.54), (.06, -1.22, 1.05), 36), 3.2),
+    ("team",  ((-.95, -3.7, 5.5), (0, -.22, .6), 54), ((-.70, -3.5, 5.3), (0, -.20, .6), 56), 8.0),
+    ("pain",  ((1.42, -1.62, 1.85), tuple(PD + V3((0, 0, .20))), 58), ((1.42, -1.46, 1.66), tuple(PD + V3((0, 0, .22))), 60), 5.6),
+]
+VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"back": 1.0, "four": .8, "two": .9, "swap": .6, "three": 1.7, "fun": .7, "team": 1.0, "pain": .9}; TS = [0.0]
+for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
+IDLE = [V3((-.95, .75, 0)), V3((-.30, 1.15, 0)), V3((.40, 1.10, 0)), V3((1.05, .70, 0))]      # ひまな4人の場所（奥で並んで座る）
+WALK = [(-.30, -1.0), (.40, -1.2), (-1.15, -1.6), (1.20, -1.75), (-.42, -2.35), (.38, -2.6), (-1.25, -3.05), (1.10, -3.2)]
+def vis(L, on):
+    for o in L: o.hide_render = not on
+def playhand(i, t):
+    B = PEOPLE[NM[i]]["body"]; R = V3(B["R"]["rest"]); ph = i * 1.7; u = (t * .55 + ph * .37) % 4; return (R.lerp(TB(.10, -.30, TOP + .10), math.sin(math.pi * u)) if u < 1 else R), None
+def cheer(i, t): a = .04 * math.sin(t * 9 + i); return V3((.25 + a, -.74, 1.45)), V3((-.25 - a, -.74, 1.45))
+def pose2(t):
+    n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
+    ext = nm == "back"; top = nm in ("swap", "three"); hi = top or nm in ("two", "team"); vis(INN, not ext); vis(EXT, ext); vis(KOT[0], not ext); vis(KOT[1], not ext and nm != "four"); vis(CEIL, not ext and not hi); vis(SHP, nm == "pain"); team(nm == "team")
+    for o in bpy.data.objects:
+        if hi and o.name.startswith(("ks", "ksp", "ksb", "ksc")): o.hide_render = True      # 真上からの絵では、電灯のかさをどける（光は残す）
+    for z in ZB: z.location = (0, 0, -50)
+    for i in range(8):
+        r = 0 if nm in ("four", "two", "team") else 1 if nm == "swap" else 2; hands = playhand(i, t); p, th = at_seat(i, r); z = 0; hop = False
+        if ext: x, y = WALK[i]; y += u * .55; ph = u * 7 + i * 1.3; put_person(i, O + V3((x, y, 0)), 0, .02 * abs(math.sin(ph)) + .02, 0, ph, (V3((.178, -.775 + .10 * math.sin(ph), .91)), V3((-.178, -.775 - .10 * math.sin(ph), .91)))); PEOPLE[NM[i]]["body"]["head"].rotation_euler[2] = math.radians(14 * math.sin(t * 1.3 + i * 2)); continue
+        if nm == "four" and i > 3: p = IDLE[i - 4]; th = math.pi + (p.x * .35); z = FL - .52; hands = (V3((.10, -.60, 1.00)), V3((-.10, -.60, 1.00)))
+        if nm == "swap": p, th, z, hop = between(i, 0, sg(u, .35, d - .15))
+        if nm == "three":      # 1回目 → 2回目 → 3回目（字の図と同じ時刻。timeline.json の three）
+            r = 0 if u < T3A[1] else 1; a = T3A[1] - .55 if r == 0 else T3A[2] - .55; p, th, z, hop = between(i, r, sg(u, a, a + .75)) if u >= a and u < a + .75 else (*at_seat(i, sum(u >= x - .001 for x in T3A) - 1), 0, False)
+        if nm in ("fun", "team") and u > .5 + .1 * i: hands = cheer(i, t)
+        B = put_person(i, p, th, z, 1 - .5 * hop, None, cheer(i, t) if hop else hands); hx = math.sin(t * .9 + i * 1.7); B["head"].rotation_euler[2] = math.radians(7 * hx)
+        if nm == "four" and i > 3: B["head"].rotation_euler = (math.radians(20), math.radians(9 * (-1) ** i), math.radians(12 * math.sin(t * .8 + i)))
+        ZB[i].location = V3((p.x, p.y, FL + .035)) if not hop else (0, 0, -50); ZB[i].rotation_euler = (0, 0, th)
+    if ext:
+        for o, x, y, z0, v, ph in SNF: o.location = O + V3((x + .15 * math.sin(t * 1.2 + ph), y, (z0 - v * t) % 5))
+    if nm == "pain": wr = V3((.05 * math.sin(t * 7), .10 + .012 * math.sin(t * 21), 0)); PEN.location = PD + V3((.19, -.03, .268)) + wr; PEN.rotation_euler = (math.radians(-28), math.radians(30), 0)
+    a, b = V3(A[0]).lerp(V3(B_[0]), k), V3(A[1]).lerp(V3(B_[1]), k); cam.location = a; cam.rotation_euler = ((0, 0, 0) if top else (b - a).to_track_quat("-Z", "Y").to_euler()); cam_data.lens = A[2] + (B_[2] - A[2]) * k; cam_data.dof.focus_distance = (b - a).length; cam_data.dof.aperture_fstop = fs
+    if top: cam.location = V3((0, a.y, a.z))      # 画面の上に表と字幕を置くので、2卓は下に寄せる
+    bpy.context.view_layer.update(); return nm
+T3D = TS[5] - TS[4]; T3A = (0.0, T3D * .36, T3D * .66)      # 1回目・2回目・3回目の席に着く時刻（場面の始めから）
+def heads():
+    from bpy_extras.object_utils import world_to_camera_view as wc; o = {}
+    for i in range(8):
+        v = wc(sc, cam, PEOPLE[NM[i]]["body"]["head"].matrix_world.translation)
+        if v.z > 0: o["ABCDEFGH"[i]] = [round(v.x, 3), round(1 - v.y, 3)]
+    return o
+NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}; only = arg("--frames", "")
+todo = eval(only, {"range": range, "NF": NF2, "S": lambda k, u=.6: int((TS[nm2i[k]] + (TS[nm2i[k] + 1] - TS[nm2i[k]]) * u) * FPS)}) if only else range(NF2)
+json.dump(dict(fps=FPS, shots=[dict(key=s_[0], t=[TS[i], TS[i + 1]]) for i, s_ in enumerate(SHOTS)], three=T3A), open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
+for f in ([todo] if isinstance(todo, int) else todo):
+    fp = os.path.join(OUT, f"f{f:04d}.png")
+    if os.path.exists(fp): continue
+    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads(), open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
+print("DONE", flush=True)
