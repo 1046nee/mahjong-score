@@ -86,7 +86,7 @@ def subtitle(im, t):
     if not s or s[1].startswith("ap_"): return
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 480 if s[1] == "tables" else 330 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 480 if s[1] == "tables" else 330 if s[1] in ("sheet", "room") else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
@@ -101,7 +101,7 @@ def comp(t):
     k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1])
     if k == "ap_end": im = frame3d(t - a + FIN[0], k, *FIN).convert("RGBA"); endcard(im, t - a, "麻雀のスコア記録は"); return im.convert("RGB")
     if k == "ochi":
-        t3 = t - a + OCHI[0]; im = frame3d(t3, k, *OCHI).convert("RGBA"); h = heads_at(t3, *OCHI); bubble(im, h.get("12"), "やったー！", t - a - .35, 70, -190, OR, WHITE); bubble(im, h.get("8"), "うそでしょ…", t - a - .95, 60, -190); subtitle(im, t); return im.convert("RGB")
+        t3 = t - a + OCHI[0]; im = frame3d(t3, k, *OCHI).convert("RGBA"); h = heads_at(t3, *OCHI); bubble(im, h.get("12"), "やったー！", t - a - .35, 70, -190, OR, WHITE, till=.95); bubble(im, h.get("8"), "うそでしょ…", t - a - 1.42, 60, -190); subtitle(im, t); return im.convert("RGB")
     if k == "sheet": im = sheet_(t, a, b); subtitle(im, t); return im.convert("RGB")
     if k.startswith("ap_"): return app(t, k, a, b).convert("RGB")
     im = frame3d(t, k, a, b).convert("RGBA"); over(im, t, k, a, b); subtitle(im, t); return im.convert("RGB")
