@@ -146,6 +146,8 @@ bg_.inputs[0].default_value = hexc("#16264F"); bg_.inputs[1].default_value = .7
 # ================= 人（架空の8人。A〜H） =================
 FOLK = [P_(["#3F6FB5", "#3F6FB5"], ("short_messy", "#2A211D"), "pachi"), P_(["#E86A5A", "#E86A5A"], ("bob", "#5A3A26"), "matsuge", True), P_(["#4E8A5A", "#4E8A5A"], ("mush", "#1E1A18"), "nikkori"), P_(["#F2B632", "#F2B632"], ("wavy", "#6B4226"), "pachi", True),
         P_(["#9A5AA8", "#9A5AA8"], ("short_messy", "#4A3426"), "tare"), P_(["#E8E1D0", "#E8E1D0"], ("bob", "#1E1A18"), "nikkori", True), P_(["#3AA6A0", "#3AA6A0"], ("mush", "#6B4226"), "hoso", glasses="#2A2A2A"), P_(["#C97B4A", "#C97B4A"], ("wavy", "#2A211D"), "pachi", True)]
+MLG = {4: "p09", 6: "p01"}      # この人たちはMリーガー（名簿の番号。2026-12-22 ユーザーの指定「1〜2人、特徴のある人をユニフォームで」）。チーム分けでも服は替えず、ハチマキだけ巻く。ユニフォームの色がチームの色（赤・緑）に近い席にしてある
+for i_, p_ in MLG.items(): FOLK[i_] = person(_R, p_)
 SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135
 import bpy.ops as _bo
 key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
@@ -175,7 +177,7 @@ for i, nm in enumerate(NM):
     for o in kids(PEOPLE[nm]["root"]):
         if o.type == "MESH":
             for k, m in enumerate(o.data.materials):
-                if m and m.name.startswith((f"uni{200 + i}", f"collar{200 + i}")): UNI.append((i, o.data, k, m, TMM[TEAMS["ABCDEFGH"[i]]], m.name.startswith("collar")))
+                if m and i not in MLG and m.name.startswith((f"uni{200 + i}", f"collar{200 + i}")): UNI.append((i, o.data, k, m, TMM[TEAMS["ABCDEFGH"[i]]], m.name.startswith("collar")))
 def team(f):
     """f(i) が真の人は、チームの色の服とハチマキに着替える（えりは白）"""
     for i in range(8): vis(HACHI[i], f(i))
