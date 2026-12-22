@@ -6,7 +6,7 @@ import io, json, os, struct, subprocess, sys
 import numpy as np
 from PIL import Image, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); D = "assets/tiles3d"; REV = sys.argv[sys.argv.index("--rev") + 1]
-RED, BLUE, GREEN = np.array([202, 30, 36.]), np.array([15, 21, 44.]), np.array([5, 80, 44.])
+RED, BLUE, GREEN = np.array([212, 39, 35.]), np.array([15, 21, 44.]), np.array([19, 93, 41.])      # 赤 #D42723・緑 #135D29 はユーザーが送った一索の絵の色（2026-12-22）
 PAPER0, PAPER1 = np.array([235, 232, 222.]), np.array([241, 240, 233.])      # 牌の地の色（前 → 今）。黄ばみをへらして少し白く（2026-12-22 ユーザーの指定）
 def lin(c): c = c / 255; return float(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4)
 def lum(a): return a @ np.array([.299, .587, .114])
@@ -20,7 +20,7 @@ def paint(im, code, photo):
     if photo:      # 3Dに描いた絵: 白い本体の黄ばみだけをへらす（背の黄色・インクはそのまま）
         k_ = (~yel & (sat < .30) & (L > 95))[..., None]; m_ = (a[..., 0] + a[..., 1])[..., None] / 2; w_ = a.copy(); w_[..., 2:] += (m_ - w_[..., 2:]) * .42; a = np.where(k_, np.clip(w_ * 1.008, 0, 255), a)
     else: a = np.clip(a * (PAPER1 / PAPER0), 0, 255); W = PAPER1
-    out = a.copy(); base = {"r": 52.0, "d": 14.0}
+    out = a.copy(); base = {"r": 57.0, "d": 14.0}
     t = np.clip((lum(W) - L) / (lum(W) - base["r"]), 0, 1)[..., None]; k = (red * near)[..., None]; out = out * (1 - k) + (W * (1 - t) + RED * t) * k
     if dark:
         ink = BLUE if code[0] == "p" else GREEN; t = np.clip((lum(W) - L) / (lum(W) - (42.0 if code[0] == "s" and code != "s1" else base["d"])), 0, 1)[..., None]; k = ((1 - red) * near)[..., None]; out = out * (1 - k) + (W * (1 - t) + ink * t) * k
