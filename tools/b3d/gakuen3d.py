@@ -158,17 +158,17 @@ def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=
     legs = []
     if act != "baby":
         y0 = -.80; HIP = HIP_Z; b_ = max(.9, min(1.1, body.get('build', 1.0)))
-        if SHORT: box(f"hip{idx}", (.215 * b_, .150 * b_, .10), Vector((0, y0, HIP + .025)), PANTS, bevel=.046, parent=root)      # 服の中にほとんどかくれる、丸い腰（服より横に出さない）
+        if SHORT: box(f"hip{idx}", (.205 * b_, .145 * b_, .095), Vector((0, y0, HIP + .028)), PANTS, bevel=.044, parent=root)      # 服の中にほとんどかくれる、丸い腰（服より横に出さない）
         else: cube(f"hip{idx}", (.36, .24, .14), Vector((0, y0, HIP + .02)), PANTS, parent=root)
         for sx in (-1, 1):
-            hp = Vector((sx * (.053 * b_ if SHORT else .095), y0, HIP))
+            hp = Vector((sx * (.050 * b_ if SHORT else .095), y0, HIP))
             if stand: kn = hp + Vector((0, 0, -TH_LEN)); an = kn + Vector((0, 0, -SN_LEN))
             elif floor: kn = hp + Vector((sx * .05, TH_LEN, -.04)); an = kn + Vector((sx * .03, SN_LEN, -.02))      # 床にすわって足を前へ（長座）
             elif SHORT: kn = hp + Vector((0, .20, -.03)); an = kn + Vector((0, .05, -.15))      # 床に届かず、足がぶらぶらする
             else: kn = hp + Vector((0, .34, -.08)); an = kn + Vector((0, .03, -.44))
-            th_ = limb(f"thigh{idx}{sx}", hp, kn, .050 if SHORT else .072, PANTS, root); sh_ = limb(f"shin{idx}{sx}", kn, an, .050 if SHORT else .06, PANTS, root)
-            so_ = box(f"shoe{idx}{sx}", (.100, .165, .072), an + Vector((0, .028, .006)), SHOE, bevel=.034, parent=root) if SHORT else cube(f"shoe{idx}{sx}", (.11, .2, .07), an + Vector((0, .04, 0)), SHOE, parent=root)
-            if SHORT: sphere(f"knee{idx}{sx}", .0490, Vector((0, 0, -.5)), PANTS, parent=th_)      # ひざのつなぎ目を丸く
+            th_ = limb(f"thigh{idx}{sx}", hp, kn, .040 if SHORT else .072, PANTS, root); sh_ = limb(f"shin{idx}{sx}", kn, an, .040 if SHORT else .06, PANTS, root)
+            so_ = box(f"shoe{idx}{sx}", (.088, .150, .064), an + Vector((0, .028, .004)), SHOE, bevel=.030, parent=root) if SHORT else cube(f"shoe{idx}{sx}", (.11, .2, .07), an + Vector((0, .04, 0)), SHOE, parent=root)
+            if SHORT: sphere(f"knee{idx}{sx}", .0395, Vector((0, 0, -.5)), PANTS, parent=th_)      # ひざのつなぎ目を丸く
             legs.append((th_, sh_, so_, sx, hp))
     # 名札の位置（体の中の座標）: 座る人は前の机のふち・立つ人は腰の前。gakuen_clip.py はここに札の上の辺を合わせる（人から動かない）
     anc = Vector((0, -.62, .78)) if stand else Vector((0, -.12, .66)) if floor else Vector((0, -.2, TOP - .02))

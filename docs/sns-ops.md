@@ -1,6 +1,6 @@
 # SNS運用（X・Instagram）
 
-> **見た目の設計は、先に docs/design-basics.md（牌の原っぱ）を読む**（2026-12-22 ユーザーの指定。カードを貼る・角丸で囲うだけの作りにしない）
+> **見た目の設計は、先に docs/design-basics.md（牌の原っぱ）と docs/design-techniques.md（細部の技法）を読む**（2026-12-22 ユーザーの指定。カードを貼る・角丸で囲うだけの作りにしない）
 
 ## アカウント
 - X: **@majasco_jp**（プロフィール文・固定ポスト設定済み。twitter:site全ページ設置済み）
