@@ -407,9 +407,9 @@ FOLK = [P_(["#3F6FB5", "#3F6FB5"], ("short_messy", "#2A211D")), P_(["#E8E1D0", "
         P_(["#E86A5A", "#E86A5A"], ("wavy", "#2A211D"), "nikkori", True), P_(["#3AA6A0", "#3AA6A0"], ("mush", "#4A3426"), "pachi"), P_(["#F4F4F2", "#C9D8E8"], ("short_messy", "#1E1A18"), "tsuri"), P_(["#E8C64A", "#E8C64A"], ("bob", "#8A5A36"), "matsuge", True),
         P_(["#6A8CAF", "#6A8CAF"], ("short_messy", "#2A211D")), P_(["#B5838D", "#B5838D"], ("bob", "#3A2A20"), "tare", True), P_(["#588157", "#588157"], ("mush", "#1E1A18")), P_(["#A98467", "#A98467"], ("wavy", "#5A3A26"), "hoso"),
         P_(["#457B9D", "#457B9D"], ("short_messy", "#4A3426"), "tare"), P_(["#D4A373", "#D4A373"], ("mush", "#2A211D"), "nikkori")]
-SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .09      # 手足が短い分、席を卓に寄せる（卓の座標の手の行き先は、体の中では SHIFT だけ手前）
+SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135      # 手足が短い分、席を卓に寄せる（卓の座標の手の行き先は、体の中では SHIFT だけ手前）
 def TB(x, y, z): return V3((x / SC1, (y + .8 - SHIFT - .8 * SC1) / SC1, z / SC1 + SIT_DROP))      # 卓の座標 → 体の中の座標
-def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2, SC1, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s); PRE[f"c{i}"][1]["lean_max"] = .10
+def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2, SC1, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s); PRE[f"c{i}"][1]["lean_max"] = .12
 if not FAST:
     import bpy.ops as _bo
     key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
@@ -442,7 +442,7 @@ def walk_in(nm, pts, t, a, b, th1, z0=0.0):
     dth = (th1 - th + math.pi) % math.tau - math.pi; hop = .10 * math.sin(math.pi * sg(t, b - .15, b + .3)); walking = a < t < b - .1; ph = k * L * 13
     place_body(p, c, th + dth * ease(sg(t, b - .5, b + .2)), .035 * abs(math.sin(ph)) * walking + hop - (LEG_DROP * (1 - s) + SIT_DROP * s) * SC1); legs_pose(p, s, ph if walking else None); R = V3(p["body"]["R"]["rest"])
     if s < .5:
-        sw = .16 * math.sin(ph) if walking else 0; pose_body(p["body"], V3((.205, -.76 + sw * .7, .86)), V3((-.205, -.76 - sw * .7, .86)))
+        sw = .16 * math.sin(ph) if walking else 0; pose_body(p["body"], V3((.178, -.775 + sw * .8, .91)), V3((-.178, -.775 - sw * .8, .91)))
     else: pose_body(p["body"], R, None)
 def people(t):
     if FAST: return

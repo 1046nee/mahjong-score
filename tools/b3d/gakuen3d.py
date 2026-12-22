@@ -149,7 +149,7 @@ def place_player(nm, loc, th, sc, act, desk=True, chair=True, stand=False, path=
     root.rotation_euler = (0, 0, th); root.scale = (sc, sc, sc)
     zoff = 0.0
     if SHORT and stand:      # 脚が短い分だけ下げて、足を床につける。全体の背がひくくなりすぎないよう、少しだけ大きくする
-        sc *= 1.40; body["torso_rx"] = math.radians(-1.5); zoff = -LEG_DROP * sc; root.scale = (sc, sc, sc); body["R"]["rest"] = Vector((.205, -.74, .86)); body["L"]["rest"] = Vector((-.205, -.74, .86))
+        sc *= 1.40; body["torso_rx"] = math.radians(-1.5); zoff = -LEG_DROP * sc; root.scale = (sc, sc, sc); body["R"]["rest"] = Vector((.178, -.772, .908)); body["L"]["rest"] = Vector((-.178, -.772, .908))
     elif SHORT and not floor and act != "baby": zoff = -globals().get("SIT_DROP", .25) * sc      # いすの高さに腰を合わせる
     root.location = Vector(loc) + Vector((0, 0, zoff)) - Vector((.8 * sc * math.sin(th), -.8 * sc * math.cos(th), 0))      # 体（体の中の y=-.8）が loc に来るように
     # 下半身（2026-12-16 ユーザーの指摘で作り直し）: 腰・もも・すね・靴。大きな頭の体に合わせて、脚は胴とほぼ同じ長さ（もも .31・すね .29）

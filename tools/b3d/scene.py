@@ -246,7 +246,7 @@ def limb(name, a, b, r, m, parent=None):
 # 手足の長さ（2026-12-22 ユーザーの指定「腕も足も長すぎる。短めにしてキャッチーに」。どうぶつの森のような、手足の短い頭身）。顔・髪・胴・服は変えない
 #   short＝腕 約2/3・脚 約1/2（学園・出身地・生まれた順・雀荘・まとめ画像・人の見本）／long＝前の長さ（牌をつかむ所作の動画。短いと河や山に手が届かない）。--limbs で選べる
 LIMBS = arg("--limbs", "short" if arg("--scene", "chi") in ("chizu", "nenrei", "gakuen", "jansou", "matome") or arg("--sheet", "") else "long"); SHORT = LIMBS == "short"
-UA_LEN, FA_LEN = (.150, .135) if SHORT else (.29, .27)        # 上腕・前腕の長さ（固定。腕を伸び縮みさせない）
+UA_LEN, FA_LEN = (.118, .104) if SHORT else (.29, .27)        # 上腕・前腕の長さ（固定。腕を伸び縮みさせない）
 TH_LEN, SN_LEN = (.105, .090) if SHORT else (.31, .29)        # もも・すねの長さ（gakuen3d.py の place_player）
 TORSO_H, HIP_Z, TORSO_W, TORSO_D = (.28, .87, .62, .74) if SHORT else (.52, .62, 1.0, 1.0)      # 胴（服）の縦の長さ・脚の付け根の高さ。short は服を短く、すそを広げ、脚を服のすぐ下から出す（2026-12-22 ユーザーの指摘「服が縦に長い・足の生え方が変」）
 LEG_DROP = HIP_Z - .02 - TH_LEN - SN_LEN      # 立つとき、足が床につくまで体を下げる量
@@ -267,12 +267,16 @@ def pose_arm(A, sh, w):
     sh, w = Vector(sh), Vector(w)
     if SHORT and w.z > sh.z + .15: w.x = A["sx"] * max(abs(w.x), .38); w.y = max(w.y, sh.y + .13); w.z = min(w.z, sh.z + .30)      # 上げた手は、大きな頭のうしろにかくれないよう、外と前へ
     if SHORT and (w - sh).length > (UA_LEN + FA_LEN) * .985: w = sh + (w - sh).normalized() * (UA_LEN + FA_LEN) * .985      # 届かない所へは伸ばさない（手は届く所まで）
-    el = ik_elbow(sh, w, Vector((.55 * A["sx"], -.45, -.7)))
+    if SHORT and (w - sh).length < (UA_LEN + FA_LEN) * .86 and w.z < sh.z - .08: w = sh + (w - sh).normalized() * (UA_LEN + FA_LEN) * .86      # 短い腕はほとんどまっすぐ（ひじを大きく折ると、枝のように見える）
+    el = ik_elbow(sh, w, Vector((.35 * A["sx"], -.45, -.7) if SHORT else (.55 * A["sx"], -.45, -.7)))
     if el.y > -.50: el.z = max(el.z, TOP + .07)          # 卓の上では、ひじを卓にめりこませない
     set_limb(A["ua"], sh, el); set_limb(A["fa"], el, w)
     if A.get("slv"): set_limb(A["slv"], sh, sh.lerp(el, SLV))
     A["eb"].location = el; A["shd"].location = sh; A["hand"].location = w
     A["hand"].rotation_euler = (w - el).to_track_quat("Y", "Z").to_euler()
+    if SHORT:
+        d_ = (w - el).normalized(); A["hand"].scale = (.92, .92, .92)
+        if d_.z < -.75: A["hand"].rotation_euler = ((w - el).to_track_quat("Y", "Z") @ Matrix.Rotation(math.radians(78 * A["sx"]), 3, "Y").to_quaternion()).to_euler()      # 下ろした手は、手のひらを体に向ける
 
 def pose_body(B, w_right, w_left=None):
     """右手の行き先に合わせて、腕が届かない分だけ上体を前に倒す（腕を棒のように伸ばさない）。左腕は休みの位置のまま肩だけ付いていく"""
@@ -1112,10 +1116,10 @@ def build_player(i, P):
     am = (mat(f"sleeve{i}", sl, .7) if isinstance(sl, str) else pattern_mat(f"sleeve{i}", sl[0], sl[1])) if sl else um     # そでだけ別の色のチーム（白い胴に黒いそで など）
     body = dict(build=b, torso=torso, torso_rx=math.radians(-10), torso_loc=torso.location.copy(), collar=collar, collar_loc=collar.location.copy(), head=hd, head_loc=hd.location.copy())
     for sx in (-1, 1):
-        sh = (sx * .192 * b * TORSO_W * (1.02 if SHORT else 1), y0 + (.01 if SHORT else .02), (1.105 if SHORT else 1.075) * hgt); el = (sx * .27 * b, y0 + .26, .90); wr = (sx * .21, y0 + .345, TOP + .04)
-        ua = limb(f"uarm{i}{sx}", sh, el, (.030 if SHORT else .034 * b), skin, r); fa = limb(f"farm{i}{sx}", el, wr, (.028 if SHORT else .03), skin, r)     # 半袖: 上腕の下半分・ひじ・前腕は肌
-        sv = limb(f"slv{i}{sx}", sh, Vector(sh).lerp(Vector(el), SLV), (.046 if SHORT else .058 * b), am, r)                              # 袖（肩から上腕の途中まで）
-        eb = sphere(f"elb{i}{sx}", (.0295 if SHORT else .033 * b), el, skin, parent=r); sd = sphere(f"shd{i}{sx}", (.0455 if SHORT else .057 * b), sh, am, parent=r)      # 肩の丸みは上腕と同じ太さ・胴の角の中におさめる（.07 で外・上に置くと、肩が盛り上がって見えた。2026-11-13 ユーザーの指摘）
+        sh = (sx * (.105 * b if SHORT else .192 * b), y0 + (.005 if SHORT else .02), (1.118 if SHORT else 1.075) * hgt); el = (sx * .27 * b, y0 + .26, .90); wr = (sx * .21, y0 + .345, TOP + .04)
+        ua = limb(f"uarm{i}{sx}", sh, el, (.0275 if SHORT else .034 * b), skin, r); fa = limb(f"farm{i}{sx}", el, wr, (.0265 if SHORT else .03), skin, r)     # 半袖: 上腕の下半分・ひじ・前腕は肌
+        sv = limb(f"slv{i}{sx}", sh, Vector(sh).lerp(Vector(el), SLV), (.043 if SHORT else .058 * b), am, r)                              # 袖（肩から上腕の途中まで）
+        eb = sphere(f"elb{i}{sx}", (.0274 if SHORT else .033 * b), el, skin, parent=r); sd = sphere(f"shd{i}{sx}", (.0428 if SHORT else .057 * b), sh, am, parent=r)      # 肩の丸みは上腕と同じ太さ・胴の角の中におさめる（.07 で外・上に置くと、肩が盛り上がって見えた。2026-11-13 ユーザーの指摘）
         hn = sphere(f"hand{i}{sx}", .036, wr, skin, (1.05, 1.0, .6), r)     # 手のひら
         for fk, fx in enumerate((-.024, -.008, .008, .024)):               # 指4本（手の向き＝+Y にのびる）
             sphere(f"fing{i}{sx}{fk}", .0105, (fx, .042 - abs(fx) * .25, -.004), skin, (1, 2.6, 1.5), hn)

@@ -20,9 +20,9 @@ for i, act in JOBS:
     x = i * 6; ls = [area("k", (x - 1.6, -2.6, 2.6), (x, 0, 1), 120, 1.6, "#FFF1DE"), area("f", (x + 2.2, -2.2, 1.2), (x, 0, .9), 45, 2.2, "#DDEBFF"), area("r", (x + .6, 2.2, 2.4), (x, 0, 1.2), 110, 1.0, "#FFFFFF")]
     B = PEOPLE[f"m{i}"]["body"]; h = B["head"]
     if act == "win": pose_body(B, Vector((.25, -.74, 1.50)), Vector((-.25, -.74, 1.50))); h.rotation_euler = (math.radians(-10), 0, math.radians(4))
-    elif act == "wave": pose_body(B, Vector((.27, -.72, 1.45)), Vector((-.21, -.68, .88))); h.rotation_euler = (math.radians(-4), math.radians(6), math.radians(-5))
-    elif act == "clap": pose_body(B, Vector((.035, -.60, 1.03)), Vector((-.035, -.60, 1.03))); h.rotation_euler = (math.radians(-2), 0, math.radians(6))
-    else: pose_body(B, Vector((.19, -.71, .84)), Vector((-.19, -.71, .84))); h.rotation_euler = (math.radians(26), math.radians(-5), 0)
+    elif act == "wave": pose_body(B, Vector((.27, -.72, 1.45)), Vector((-.178, -.76, .908))); h.rotation_euler = (math.radians(-4), math.radians(6), math.radians(-5))
+    elif act == "clap": pose_body(B, Vector((.028, -.62, 1.02)), Vector((-.028, -.62, 1.02))); h.rotation_euler = (math.radians(-2), 0, math.radians(6))
+    else: pose_body(B, Vector((.165, -.745, .905)), Vector((-.165, -.745, .905))); h.rotation_euler = (math.radians(26), math.radians(-5), 0)
     CZ = float(arg("--cz", ".80")); cam.location = (x + .35, -5.2, CZ + .27); cam.rotation_euler = (Vector((x, 0, CZ)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     for j in range(len(LOOK)): hide_tree(PEOPLE[f"m{j}"]["root"], j != i)
     for x_ in ("side", "spole", "seat", "back", "cpole", "cfoot"):
