@@ -13,26 +13,19 @@ from make_clip import W, H, text_c
 from PIL import ImageFont
 _F = {}
 def font(size, wt=900):
-    """丸い太い字（M PLUS Rounded 1c・OFL。docs/design-basics.md）。ROUND_FONT＝800・900 の ttf が入ったフォルダ（npm の @expo-google-fonts/m-plus-rounded-1c）"""
-    k = (int(size), "900Black" if wt >= 900 else "800ExtraBold")
-    if k not in _F: _F[k] = ImageFont.truetype(os.path.join(os.environ["ROUND_FONT"], k[1], f"MPLUSRounded1c_{k[1]}.ttf"), k[0])
+    """Noto Sans JP（アプリの画像と同じ系統の字）"""
+    k = (int(size), wt)
+    if k not in _F: _F[k] = MC.font(k[0], wt)
     return _F[k]
-PAPER = (255, 251, 232); PAPERY = (255, 243, 184); BROWN = (106, 79, 59); NARR = (23, 82, 95); _P = {}
+PAPER = (255, 255, 255); PAPERY = (251, 241, 211); BROWN = (18, 52, 59); NARR = (14, 91, 105); _P = {}
 def paper(ov, cx, cy, w, h, col=PAPER, seed=3, al=255, rot=0.0, puff=.08, scale=1.0, tail=None):
-    """ふちがゆるくふくらんだ、左右非対称の紙（kawaii.js の fukidashi と同じ形）。tail＝しっぽの先（画面の座標）"""
-    rnd = np.random.default_rng(seed); p1, p2 = rnd.random(2) * math.tau; a = np.linspace(0, math.tau, 140, endpoint=False); c, s_ = np.cos(a), np.sin(a); e = 2 / 3.1
-    k = 1 + puff * .30 * np.sin(2 * a + p1) + puff * .28 * np.sin(3 * a + p2); x = np.sign(c) * np.abs(c) ** e * w / 2 * (1 + (k - 1) * .5) * scale; y = np.sign(s_) * np.abs(s_) ** e * h / 2 * (k + puff * .9) * scale
-    r = math.radians(rot); X, Y = cx + x * math.cos(r) - y * math.sin(r), cy + x * math.sin(r) + y * math.cos(r); pts = list(zip(X, Y)); polys = [pts]
-    if tail and scale > .8:
-        tx, ty = tail; bx = max(cx - w * .3, min(cx + w * .3, tx)); L = math.hypot(tx - bx, ty - cy) or 1; nx, ny = -(ty - cy) / L * 24, (tx - bx) / L * 24; polys.append([(bx + nx, cy + ny), (bx + (tx - bx) * .6 + nx * .55, cy + (ty - cy) * .6 + ny * .55), (tx, ty), (bx - nx, cy - ny)])
-    xs = [q[0] for P_ in polys for q in P_]; ys = [q[1] for P_ in polys for q in P_]; x0, y0, x1, y1 = int(min(xs)) - 3, int(min(ys)) - 3, int(max(xs)) + 3, int(max(ys)) + 3
-    m = Image.new("L", ((x1 - x0) * 2, (y1 - y0) * 2), 0); dm = ImageDraw.Draw(m)
-    for P_ in polys: dm.polygon([((q[0] - x0) * 2, (q[1] - y0) * 2) for q in P_], fill=al)
-    m = m.resize((x1 - x0, y1 - y0), Image.LANCZOS); sp = Image.new("RGBA", m.size, (*col, 0)); sp.putalpha(m); ov.alpha_composite(sp, (max(0, x0), max(0, y0)), (max(0, -x0), max(0, -y0)))
+    """角を少しだけ丸めた平らな板（今の画像のカードと同じ）。tail＝指す場所。細い線でつなぐ（2026-12-22: ふくらんだ紙・傾き・跳ねる動きはやめた）"""
+    w, h = w * scale, h * scale; d = ImageDraw.Draw(ov); x0, y0, x1, y1 = cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2
+    if tail: tx, ty = tail; d.line((max(x0 + 20, min(x1 - 20, tx)), y1 if ty > cy else y0, tx, ty), fill=(*col, al), width=6)
+    d.rounded_rectangle((x0, y0, x1, y1), 14, fill=(*col, al))
 def boing(u, d=.4):
-    """ぽよんと出る大きさ（少し行きすぎて戻る）"""
-    if u <= 0: return 0.0
-    k = min(1, u / d); return 1 + math.exp(-5.2 * k) * -math.cos(k * 9.5) * (1 - k * .2) if k < 1 else 1.0
+    """すっと出る大きさ（行きすぎない）"""
+    return 0.0 if u <= 0 else .8 + .2 * (1 - (1 - min(1, u / (d * .6))) ** 3)
 OV = [None]
 def ctext(cx, cy, tx, size, col, al=255, rot=0.0, wt=900):
     """まん中そろえの字。傾けるときは小さな絵にして回す"""
@@ -57,7 +50,7 @@ def label(d, f, t, key, tx, a, b, dx, dy, col=GR, size=52, sub=None):
     """部品の名前: ふくらんだ紙に、しっぽで場所を指す。しっぽの先に小さな丸"""
     k = fade(t, a, b); p = anch(f, key)
     if k <= 0 or not p: return
-    al = int(255 * k); x, y = p; w = tw(tx, size) + 84; h = size + 58; cx = max(w / 2 + 30, min(W - w / 2 - 30, x + dx)); cy = max(230, min(1330, y + dy)); bo = boing(t - a); rot = (-3, 2.5, -2, 3)[len(tx) % 4]
+    al = int(255 * k); x, y = p; w = tw(tx, size) + 84; h = size + 58; cx = max(w / 2 + 30, min(W - w / 2 - 30, x + dx)); cy = max(230, min(1330, y + dy)); bo = boing(t - a); rot = 0
     d.ellipse((x - 12, y - 12, x + 12, y + 12), fill=(*PAPER, al)); d.ellipse((x - 7, y - 7, x + 7, y + 7), fill=(*col, al)); paper(OV[0], cx, cy, w, h, PAPER, len(tx) + size, al, rot, scale=max(.05, bo), tail=(x, y))
     if bo > .7: ctext(cx, cy - 2, tx, size, col, al, rot)
 def word(d, t, a, b, tx, sub, col):
@@ -65,7 +58,7 @@ def word(d, t, a, b, tx, sub, col):
     k = fade(t, a, b)
     if k <= 0: return
     al = int(255 * k); bo = boing(t - a, .45); w = tw(sub, 58) + 150; paper(OV[0], W / 2 + 20, 380, w, 190, PAPER, 6, al, 0, .09, max(.05, bo))
-    if bo > .7: ctext(W / 2 + 20, 392, sub, 58, BROWN, al); nw = tw(tx, 74) + 90; paper(OV[0], W / 2 - w / 2 + nw / 2 - 10, 272, nw, 118, col, 11, al, -5, .10); ctext(W / 2 - w / 2 + nw / 2 - 10, 268, tx, 74, WHITE, al, -5)
+    if bo > .7: ctext(W / 2 + 20, 392, sub, 58, BROWN, al); nw = tw(tx, 74) + 90; paper(OV[0], W / 2 - w / 2 + nw / 2 - 10, 272, nw, 118, col, 11, al, -5, .10); ctext(W / 2 - w / 2 + nw / 2 - 10, 268, tx, 74, WHITE, al)
 def subtitle(d, t):
     """語りの字幕: 濃い青緑の紙（少し透ける）に白い字"""
     s = next(((c, t - a, n) for a, du, c, n, j in SAYS if a <= t < a + du + .12), None)
@@ -77,7 +70,7 @@ def overlay(d, t, f):
     a, b = K["title"]; k = fade(t, a + 1.0, b + .2, .3)
     if k > 0:
         al = int(255 * k); bo = boing(t - a - 1.0, .5); paper(OV[0], W / 2, 350, 900, 250, PAPER, 5, al, 0, .09, max(.05, bo))
-        if bo > .7: ctext(W / 2, 366, "雀荘の仕組み", 122, BROWN, al); paper(OV[0], 330, 218, 470, 92, OR, 12, al, -4, .10); ctext(330, 215, "店の中から 卓の中まで", 38, WHITE, al, -4)
+        if bo > .7: ctext(W / 2, 366, "雀荘の仕組み", 122, BROWN, al); paper(OV[0], 330, 218, 470, 92, OR, 12, al, -4, .10); ctext(330, 215, "店の中から 卓の中まで", 38, WHITE, al)
     label(d, f, t, "under", "次に使う牌", .9, K["hook"][1] - .1, 230, 330, OR)
     word(d, t, say_t("free", 2) - .05, K["free"][1] + .1, "フリー", "その場の人と打つ", GR)
     label(d, f, t, "clerk", "店員", K["member"][0] + .9, K["member"][1] + .1, -10, -190, OR)

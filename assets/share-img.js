@@ -163,12 +163,14 @@
   function teamBand(K, TG, X, y, w, lw, cw, label) { K.box(X, y, w, 20, '#5f6e6b'); if (label) K.T(label, X + 9, y + 10, 10.5, '#fff'); let q = X + lw; TG.forEach(t => { const tw = cw * t.mem.length; K.box(q, y, tw, 20, t.color); K.who({ team: true, nm: t.none ? t.nm : `${t.rank}位 ${t.nm}${label === 'チーム' ? '　' + sg(t.tot) : ''}` }, q + tw / 2, y + 10, tw - 8, 11.5, '#fff', 'center'); q += tw; }); }
   // 縦: 横の画像の幅（960）と字の大きさのまま、下へ 順位と成績 → スコア推移 → 試合結果 と積む。1280（3:4）までは行の高さで埋め、足りなければ下に伸ばす。人が多いときは幅も広げる
   // 試合結果の折り返し方: 横に k 個ならべたときの字の大きさ（画像の幅に対して）を比べ、いちばん大きくなるものを選ぶ。空きマスは詰めない（1行＝1試合のまま。2026-12-22 ユーザーの判断）
-  function fold(g, n, tm, rowsTop, res) {
-    const N = g.rounds.length, dig = String(N).length, idx = 12 + dig * 6, base = Math.max(960, 28 + 74 + n * 46), fix = W => 480 + rowsTop * 18 + Math.ceil(n * 70 / (W / 2 - 40)) * 16 + (tm ? 40 : 0); if (!res) return { W: base, k: 1 };
-    if (fix(base) + N * 20 <= base * 4 / 3) return { W: base, k: 1 }; let best = null;
-    for (let k = 1; k <= 6; k++) for (const cw of [28, 32, 36, 42, 50, 58]) { const W = Math.max(960, 28 + 12 * (k - 1) + k * (idx + n * cw)); if (W > Math.max(1440, base)) continue; const c = ((W - 28 - 12 * (k - 1)) / k - idx) / n, RH = Math.min(24, (W * 4 / 3 - fix(W)) / Math.ceil(N / k)), ok = RH >= 10.5, rh = Math.max(10.5, RH), z = Math.min(12, rh * (rh < 20 ? .68 : .6), (c - 3) / 4), H = fix(W) + rh * Math.ceil(N / k), sc = (ok ? 100 : 0) + z / Math.max(W, H * .75) * 1000; if (!best || sc > best.sc * 1.0001) best = { sc, W, k, RH: rh, idx }; }
+  // N=この画像に載せる試合の数、fix(W)=試合の行のほかに要る高さ。返す pt は、スマホの幅（390）で見たときの試合結果の字の大きさ
+  function foldOf(N, n, base, fix, maxW = 1440, lw = 74) {
+    const idx = 12 + String(N).length * 6, zOf = (c, rh) => Math.min(12, rh < 20 ? rh * .68 : Math.max(12.5, rh * .58), (c - 3) / 4), mk = (W, k, RH, z) => ({ W, k, RH, idx, z, pt: z * 390 / W });
+    if (fix(base) + N * 20 <= base * 4 / 3) return mk(base, 1, 0, zOf((base - 28 - lw) / n, 20)); let best = null;
+    for (let k = 1; k <= 6; k++) for (let cw = 28; cw <= 60; cw += 2) { const W = Math.max(base > 960 ? 960 : base, 28 + 12 * (k - 1) + k * (idx + n * cw)); if (W > Math.max(maxW, base)) continue; const c = ((W - 28 - 12 * (k - 1)) / k - idx) / n, RH = Math.min(24, (W * 4 / 3 - fix(W)) / Math.ceil(N / k)), ok = RH >= 10.5, rh = Math.max(10.5, RH), z = zOf(c, rh), H = fix(W) + rh * Math.ceil(N / k), sc = (ok ? 100 : 0) + z / Math.max(W, H * .75) * 1000; if (!best || sc > best.sc * 1.0001) best = { sc, ...mk(W, k, rh, z) }; }
     return best;
   }
+  function fold(g, n, tm, rowsTop, res) { const base = Math.max(960, 28 + 74 + n * 46); return res ? foldOf(g.rounds.length, n, base, W => 480 + rowsTop * 18 + Math.ceil(n * 70 / (W / 2 - 40)) * 16 + (tm ? 40 : 0)) : { W: base, k: 1 }; }
   function tall(g, o = {}) {
     const A = people(g), R = statRows(g), TM = isTeam(g) ? teams(g, A.L, R) : null, L = TM ? TM.G.flatMap(t => [t, ...t.mem]) : A.L, P = TM ? TM.G.flatMap(t => t.mem) : A.L, CL = TM ? TM.G.filter(t => t.values) : L, d = TM ? TM.d : A.d, M = 14, n = P.length, F = fold(g, n, !!TM, !!o.flip ? 21 : TM ? L.length * 1.3 : L.length * 1.3, o.results !== false), W = F.W, k = F.k, IW = W - M * 2, HD = 52, N = g.rounds.length, np = g.settings.numPlayers, res = o.results !== false;
     // o.flip＝成績の表を、名前＝列・項目＝行に（下の試合結果と、同じ人が同じ列にそろう）
@@ -179,8 +181,19 @@
     chartRow(K, g, ctx, M, y, IW, ch, o, np);
     y += 25 + ch + 12; if (res) { K.sec('試合結果', M, y); for (let i = 0; i < k; i++) if (i * rows < N) resultCard(K, g, P, M + i * (bw + 12), y + 25, bw, RH, o, TM && TM.G, idx, i * rows, Math.min(N, (i + 1) * rows)); } K.c.layout = 'x' + k; return [K.c];
   }
+  const sheetFold = (N, n, tm) => foldOf(N, n, Math.max(720, 28 + 40 + n * 44), () => 52 + 11 + 25 + 60 + SUM + 14 + (tm ? 20 : 0), 1300, 36);
+  // 試合結果だけの画像。Canvas の配列。pages を渡さなければ、字が読める大きさ（pt 3.4 以上）になるまで枚数を分ける（4枚まで）
   function data(g, o = {}) {
-    const { L } = people(g), TM = isTeam(g) ? teams(g, L, statRows(g)) : null, P = TM ? TM.G.flatMap(t => t.mem) : L, n = P.length, N = g.rounds.length, W = Math.max(420, 32 + IDX + n * (n <= 5 ? 108 : 64)), m0 = kit(10, 10, 1, g, o), hh = m0.nameZ(P, (W - 32 - IDX) / n - 6, 13) ? 26 : 74, H = 64 + 36 + (TM ? 20 : 0) + hh + N * 21 + SUM + 14, sc = o.scale || Math.min(3, 8000 / Math.max(W, H), Math.sqrt(16e6 / (W * H))), K = kit(W, H, sc, g, o); K.head(64, '', false); K.sec('試合結果', 16, 75); resultCard(K, g, P, 16, 100, W - 32, 21, o, TM && TM.G); return K.c;
+    const { L } = people(g), TM = isTeam(g) ? teams(g, L, statRows(g)) : null, P = TM ? TM.G.flatMap(t => t.mem) : L, n = P.length, N = g.rounds.length, pg = o.pages || advise(g).pages - 1, per = Math.ceil(N / pg), out = [];
+    for (let a = 0; a < pg; a++) { const from = a * per, to = Math.min(N, from + per), F = sheetFold(per, n, !!TM), { W, k } = F, idx = k > 1 || F.RH ? Math.max(F.idx, 26) : 36, bw = (W - 28 - 12 * (k - 1)) / k, rows = Math.ceil(per / k), hh = kit(10, 10, 1, g, o).nameZ(P, (bw - idx) / n - 6, 12) ? 26 : 74, top = 52 + 36 + (TM ? 20 : 0) + hh, RH = F.RH || Math.min(34, Math.max(20, (W * .9 - top - SUM - 14) / per)), H = top + rows * RH + SUM + 14, K = kit(W, H, o.scale || Math.min(2.5, 8000 / H), g, o); K.head(52, pg > 1 ? ` ・ ${a + 1}/${pg}枚目` : '', true); K.sec(pg > 1 ? `試合結果（${from + 1}〜${to}試合目）` : '試合結果', 14, 63);
+      for (let i = 0; i < k; i++) if (from + i * rows < to) resultCard(K, g, P, 14 + i * (bw + 12), 88, bw, RH, o, TM && TM.G, idx, from + i * rows, Math.min(to, from + (i + 1) * rows)); K.c.pt = F.pt; out.push(K.c); } return out;
   }
-  window.MJShare = { sns, table, tall, teamSns, data };
+  function sheetPages(N, n, tm) { const f = p => sheetFold(Math.ceil(N / p), n, tm).pt; let b = 1; for (let p = 2; p <= 4 && f(b) < 3.4; p++) if (f(p) > f(b) * 1.1) b = p; return b; }
+  // おすすめ: 1枚にまとめたとき、試合結果の字が 3.3pt 以上（スマホの幅で）なら「1枚」。小さく、分ければ2割以上大きくなるなら「試合結果は別の画像」。
+  // 試合が増えて「分ける」になったら、それより多い試合数では「1枚」に戻さない（10試合ごとに下から見る）
+  function advise(g) {
+    const n = playedFlags(g).filter(Boolean).length, N = g.rounds.length, tm = isTeam(g), base = Math.max(960, 102 + n * 46), at = M => { const pg = sheetPages(M, n, tm); return { one: foldOf(M, n, base, W => 480 + 21 * 18 + Math.ceil(n * 70 / (W / 2 - 40)) * 16 + (tm ? 40 : 0)).pt, split: sheetFold(Math.ceil(M / pg), n, tm).pt, pg }; };
+    let sp = false, pg = 1; for (let M = 10; M < N + 10; M += 10) { const v = at(Math.min(M, N)); if (v.one < 3.3 && v.split >= v.one * 1.2) sp = true; pg = Math.max(pg, v.pg); } const v = at(N); return { rec: sp ? 'split' : 'one', one: v.one, split: sheetFold(Math.ceil(N / pg), n, tm).pt, pages: 1 + pg };
+  }
+  window.MJShare = { sns, table, tall, teamSns, data, advise };
 })();
