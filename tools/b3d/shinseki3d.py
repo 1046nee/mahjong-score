@@ -88,6 +88,7 @@ post(bloom=.5, threshold=1.1, disp=.004); r_.use_motion_blur = False; sc.view_se
 # ================= 編集 =================
 O = OUT_
 def LINEUP(i): t, m = divmod(i, 4); return V3(((m - 1.5) * .66, -2.35 + t * .62, t * .42))      # ひな壇に4列（前からチーム0〜3）
+from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
 SHOTS = [
     ("new",    ((.30, -48.9, 3.6), (0, -40.2, 1.75), 41), ((.10, -48.1, 3.3), (0, -40.2, 1.75), 41), 5.6),
     ("line",   ((-.50, -9.6, 3.15), (0, -1.6, 1.55), 78), ((.35, -9.6, 3.15), (0, -1.6, 1.55), 80), 5.6),
@@ -127,7 +128,7 @@ def pose2(t):
     if ext:
         for o, x, y, z0, v, ph in SNF: o.hide_render = True      # 朝は晴れ
     if nm == "pain": PEN.location = PD + V3((.24, -.12, .268)) + V3((.05 * math.sin(t * 7), .10 + .012 * math.sin(t * 21), 0)); PEN.rotation_euler = (math.radians(-28), math.radians(30), 0)
-    a, b = V3(A[0]).lerp(V3(B_[0]), k), V3(A[1]).lerp(V3(B_[1]), k); cam.location = a; cam.rotation_euler = ((0, 0, 0) if top else (b - a).to_track_quat("-Z", "Y").to_euler()); cam_data.lens = A[2] + (B_[2] - A[2]) * k; cam_data.dof.focus_distance = (b - a).length; cam_data.dof.aperture_fstop = fs
+    a, b = V3(A[0]).lerp(V3(B_[0]), k), V3(A[1]).lerp(V3(B_[1]), k); cam.location = a; cam.rotation_euler = ((0, 0, 0) if top else (b - a).to_track_quat("-Z", "Y").to_euler()); cam_data.lens = (A[2] + (B_[2] - A[2]) * k) * WIDE; cam_data.dof.focus_distance = (b - a).length; cam_data.dof.aperture_fstop = fs
     bpy.context.view_layer.update(); return nm
 def heads():
     from bpy_extras.object_utils import world_to_camera_view as wc; o = {}
