@@ -25,7 +25,10 @@ GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255)
 def font(z, w=900): return MC.font(int(z), w)
 def tw(s, z, w=900): return font(z, w).getlength(s)
 def ease(k): k = max(0., min(1., k)); return 1 - (1 - k) ** 3
-def ctext(im, x, y, s, z, col, w=900): d = ImageDraw.Draw(im); l, t, r, b = font(z, w).getbbox(s); d.text((x - (l + r) / 2, y - (t + b) / 2), s, font=font(z, w), fill=col)
+def ctext(im, x, y, s, z, col, w=900):
+    d = ImageDraw.Draw(im); l, t, r, b = font(z, w).getbbox(s); p = (x - (l + r) / 2, y - (t + b) / 2)
+    if len(col) > 3 and col[3] < 255 and im.mode == "RGBA": ov = Image.new("RGBA", im.size, (*col[:3], 0)); ImageDraw.Draw(ov).text(p, s, font=font(z, w), fill=col); im.alpha_composite(ov); return      # 半透明の字は、別の紙に書いて重ねる（じかに書くと、板が消えても字だけ濃く残る）
+    d.text(p, s, font=font(z, w), fill=col)
 def plate(im, x, y, w, h, col, a=255, r=16):
     ov = Image.new("RGBA", (int(w) + 2, int(h) + 2), (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((0, 0, w, h), r, fill=(*col, a)); im.alpha_composite(ov, (max(0, int(x - w / 2)), max(0, int(y - h / 2))))
 # ---- 3Dのコマ ----

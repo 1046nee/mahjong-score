@@ -142,11 +142,11 @@ CIR = json.load(open(os.path.join(APP, "circle.json"))) if os.path.exists(os.pat
 def sheet_(t, a, b, key="sheet"):
     """困りごと: 手書きのスコアが読めない・合わない（どの動画でも、まじゃすこの説明の直前。sheet_hook.py）"""
     u = t - a; d = b - a; cut = SAYS_AT[key, 1] - a if (key, 1) in SAYS_AT else d * .5; im = HK(u, d, cut); m_ = HK.to(HK.p["mess"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .035), "これ、なんて読む？", u - .25, 66, -150, till=cut - .45); q = u - cut - .55; m_ = HK.to(HK.p["total"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .045), "合計が +3？　0になるはず", q, 58, -160); return im
-def endcard(im, u, lead="スコア管理アプリは"):
-    """締め: みんなの笑顔の絵の上半分に、緑のぼかしを敷いて題字を置く（2026-12-22 ユーザーの指定「動画の最後は、笑顔の人を必ず映す」。無地のカードでは終わらない）"""
-    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 640) / 300, 0, 1)) * 238, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q)
-    lg = LOGO.resize((150, 150), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * q))); im.alpha_composite(lg, (int(W / 2 - 75), 262))
-    ctext(im, W / 2, 462, lead, 52, (205, 233, 234, al), 700); ctext(im, W / 2, 562, "まじゃすこ", 128, (255, 255, 255, al)); plate(im, W / 2, 706, 480, 100, OR, al); ctext(im, W / 2, 704, "majasco.jp", 62, (255, 255, 255, al)); ctext(im, W / 2, 800, "登録なし・無料", 42, (255, 255, 255, al), 700)
+def endcard(im, u, lead="スコア管理アプリは", up=0):
+    """締め: みんなの笑顔の絵の上半分に、緑のぼかしを敷いて題字を置く（2026-12-22 ユーザーの指定「動画の最後は、笑顔の人を必ず映す」。無地のカードでは終わらない）。up＝字の組を上へ詰める量（人が多くて、後ろの列の顔に字がかかる時）"""
+    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 640 + up) / (300 - up), 0, 1)) * 238, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q)
+    lg = LOGO.resize((150 - up, 150 - up), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * q))); im.alpha_composite(lg, (int(W / 2 - 75 + up / 2), 262))
+    ctext(im, W / 2, 462 - up, lead, 52, (205, 233, 234, al), 700); ctext(im, W / 2, 562 - up, "まじゃすこ", 128, (255, 255, 255, al)); plate(im, W / 2, 706 - up, 480, 100, OR, al); ctext(im, W / 2, 704 - up, "majasco.jp", 62, (255, 255, 255, al)); ctext(im, W / 2, 800 - up - up // 5, "登録なし・無料", 42, (255, 255, 255, al), 700)
 # ---- 音 ----
 def cues():
     s = lambda k: ST[k][0]; d = lambda k: ST[k][1] - ST[k][0]; c = [FO.cue(s("home") + x, "置く", g) for x, g in ((.35, -9), (.95, -9))] + [FO.cue(s("play") + x, "牌", g) for x, g in ((.29, 3), (1.75, -3), (2.7, -2))]

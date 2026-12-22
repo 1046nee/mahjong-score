@@ -459,11 +459,11 @@ if not FAST:
                 if o.type == "MESH": o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(SH_)
         T0_ = PEOPLE[f"c{i_}"]["body"]["torso"]; box(f"nafuda{i_}", (.044, .006, .018), (-.052, .125 * TORSO_D * .985 + .004, .012), M_WHITE, bevel=.002, parent=T0_)
     bpy.context.view_layer.update(); print("人", len(PEOPLE), flush=True)
-def legs_pose(p, k, ph=None):
-    """脚: k=0 立つ〜1 座る。ph があれば歩く。立つときは胴もまっすぐにする（前かがみのままだと、服のすそから足の付け根が出る）"""
+def legs_pose(p, k, ph=None, amp=1.0):
+    """脚: k=0 立つ〜1 座る。ph があれば歩く（amp＝歩幅。0 で足がそろう）。立つときは胴もまっすぐにする（前かがみのままだと、服のすそから足の付け根が出る）"""
     p["body"]["stand"] = k < .5; p["body"]["torso_rx"] = math.radians(-1.5 - globals().get("LEAN", 8.5) * k)
     for th_, sh_, so_, sx, hp in p["legs"]:
-        sw = 0 if ph is None else math.sin(ph + (0 if sx > 0 else math.pi)); kn0 = hp + V3((0, .10 * sw, -TH_LEN)); an0 = kn0 + V3((0, .07 * sw - .04 * max(0, -sw), -SN_LEN + .04 * max(0, sw)))
+        sw = 0 if ph is None else amp * math.sin(ph + (0 if sx > 0 else math.pi)); kn0 = hp + V3((0, .10 * sw, -TH_LEN)); an0 = kn0 + V3((0, .07 * sw - .04 * max(0, -sw), -SN_LEN + .04 * max(0, sw)))
         kn1 = hp + V3((0, .20, -.03)); an1 = kn1 + V3((0, .05, -.15)); kn = kn0.lerp(kn1, k); an = an0.lerp(an1, k); set_limb(th_, hp, kn); set_limb(sh_, kn, an); so_.location = an + V3((0, .04, 0))
 def place_body(p, b, th, z=0.0): p["root"].rotation_euler = (0, 0, th); p["root"].location = V3((b.x, b.y, z)) - V3((.8 * SC1 * math.sin(th), -.8 * SC1 * math.cos(th), 0))
 def path_at(pts, k):

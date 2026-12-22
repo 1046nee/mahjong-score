@@ -11,7 +11,7 @@ class Hook:
     def __init__(s, png): s.im = Image.open(png).convert("RGB"); s.p = json.load(open(png[:-4] + ".json"))
     def cam(s, u, d, cut):
         """(見る中心x, y, 倍率)。倍率1＝絵の幅いっぱい"""
-        p = s.p; a = (.5, .50, 1.06); b = ((p["mess"][0] + p["mess2"][0]) / 2, p["mess"][1] + .03, 1.62); c = (p["total"][0], p["total"][1] - .06, 1.0); k = _s(u / .55); q = _s((u - cut + .10) / .38); z = lambda A, B, t: tuple(x + (y - x) * t for x, y in zip(A, B))
+        p = s.p; a = (.5, .50, 1.06); b = ((p["mess"][0] + p["mess2"][0]) / 2, p["mess"][1] + .03, 1.62); c = (p["total"][0], p["total"][1] - .06, 1.0); k = _s(u / .80); q = _s((u - cut + .10) / .38); z = lambda A, B, t: tuple(x + (y - x) * t for x, y in zip(A, B))
         v = z(z(a, b, k), c, q); return v[0], v[1], v[2] * (1 + .035 * (u / d) * (1 - q))
     def to(s, pt, u, d, cut): x, y, z = s.cam(u, d, cut); x, y = s._clip(x, y, z); return ((pt[0] - x) * z + .5) * W, ((pt[1] - y) * z + .5) * H
     def _clip(s, x, y, z): h = .5 / z; return max(h, min(1 - h, x)), max(h, min(1 - h, y))
