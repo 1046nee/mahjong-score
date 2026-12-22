@@ -63,6 +63,7 @@ def heads_at(t, a, b):
 def over(im, t, k, a, b):
     u = t - a; d = b - a; q = ease((u - .15) / .3)
     if k == "new": title(im, "親戚16人でチーム戦", u, WHITE, 92, 350, INK)
+    if k == "new": bubble(im, heads_at(t, a, b).get("14"), "あけましておめでとう！", u - .5, 62, -190)
     if k in ("t0", "t1", "t2", "t3"): n = int(k[1]); title(im, ("お父さんチーム", "お母さんチーム", "大学生チーム", "中学生＋祖父母チーム")[n], u, TC[n], 80)
     if k == "tables":
         for n, (x, y) in heads_at(t, a, b).items(): tag(im, x * W, y * H, "父母大中"[int(n) // 4], TC[int(n) // 4], 30)

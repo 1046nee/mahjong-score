@@ -18,7 +18,7 @@ with sync_playwright() as p:
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png"))
-    g.evaluate("showView('setup')"); g.evaluate("a => { setupMembers = a; renderMembers(); document.getElementById('s-name').value = 'お正月の親戚麻雀'; }", NAMES); g.wait_for_timeout(150)
+    g.add_style_tag(content="#toast, .toast { display: none !important; }"); g.evaluate("showView('setup')"); g.evaluate("a => { setupMembers = a; renderMembers(); document.getElementById('s-name').value = 'お正月の親戚麻雀'; }", NAMES); g.wait_for_timeout(150)
     g.evaluate("""() => { setMatchType(true);
       setupTeams = ['お父さん', 'お母さん', '大学生', '中学生と祖父母'].map((name, k) => ({ name, members: [0, 1, 2, 3].map(m => k * 4 + m) })); initSetupTeamEditor(); }"""); g.wait_for_timeout(200); g.evaluate("() => { document.querySelector('#vs-team').scrollIntoView({block: 'start'}); window.scrollBy(0, -20); }"); g.wait_for_timeout(250); cap("teams")
     g.evaluate("startGame()"); g.wait_for_function("() => document.querySelector('#view-share').classList.contains('active')", timeout=10000); g.evaluate("setTag(sessionId, 'play', 14)"); g.evaluate("showView('game')"); g.wait_for_timeout(300)
