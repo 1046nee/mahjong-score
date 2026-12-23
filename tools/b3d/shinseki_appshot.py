@@ -17,6 +17,7 @@ GF4 = ((0, 0, 0, 0), (0, 1, 2, 3), (0, 2, 3, 1), (0, 3, 1, 2)); FIN = [0, 7, 9, 
 TABLES = [t for r in range(4) for t in [[4 * j + (m ^ GF4[j][r]) for j in range(4)] for m in range(4)] if t != FIN]      # 4試合×4卓。shinseki3d.py の seat_r と同じ組み方（ほかのチームの12人と1回ずつ当たる）。動画の4試合目の卓を最後に打つ
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP"); c.add_init_script("localStorage.setItem('__smoke_user', JSON.stringify({ uid: 'uidSHOT01', displayName: 'じいじ' }))")      # ログインしているのは、じいじ
+    c.clock.set_system_time("2027-01-02T14:00:00+09:00")      # お正月の話なので、画面の「作成日」も1月2日にする
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png"))

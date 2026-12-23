@@ -58,7 +58,7 @@ def rank3(z):
     return B
 def app(t, k, a, b):
     im = app_bg(); u = t - a; d = b - a; CY = PY
-    if k == "ap_calc": put_phone(im, teams(0), PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "まじゃすこなら、全部おまかせ", "ダウンロードなしで、すぐ使える", u - .1)
+    if k == "ap_calc": z = max(0, min(1, (u - 1.0) / 1.2)); scr(im, at("before", 330 * z * z * (3 - 2 * z)), 1100 * (1 - ease(u / .5))); head(im, "まじゃすこなら、全部おまかせ", "ダウンロードなしで、すぐ使える", u - .1)
     elif k == "ap_team": put_phone(im, teams(u / (d - .5)), PW, W / 2, CY); head(im, "Mリーグのようなチーム戦", "四麻は、4チームから", u)
     elif k == "ap_many":      # 家族も友人も: チームの枠が、下へどんどん続く
         s_ = screen("teams8"); h_ = screen("teams").height; z = max(0, min(1, (u - .15) / (d - .75))); z = z * z * (3 - 2 * z); n_ = f"many@{int(z * 90)}"
