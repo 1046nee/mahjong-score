@@ -1100,7 +1100,7 @@ def build_player(i, P):
         sphere(f"tie{i}", .022, (0, hy - .13, hz - .02), hm2, parent=hd)
     elif kind == "twintail_long":                # 長めのツインテール（2026-11-13 ユーザーの指定「逢川」）: 頭の横の高い所で結び、肩の後ろへ長く垂らす。名前が drape なので、頭の下で止めない
         for sx in (-1, 1):
-            sphere(f"twtie{i}{sx}", .03, (sx * .118, hy - .045, hz + .045), hm2, parent=hd)
+            sphere(f"twtie{i}{sx}", .03, (sx * .118, hy - .045, hz + .045), hm2, parent=hd); sphere(f"twtib{i}{sx}", .038, (sx * .134, hy - .056, hz + .012), hm2, (.95, .9, 1.15), hd)      # 結び目と毛束のあいだを埋める（すき間があくと、束が頭から離れて見える）
             o = sphere(f"drapet{i}{sx}", .04, (sx * .145, hy - .07, hz - .085), hm2, (.85, .85, 3.4), hd); o.rotation_euler = (math.radians(10), math.radians(sx * 9), 0)      # 1本の長い毛束（2つに分けると、こぶが並んで見えた）
     elif kind == "kakiage":                      # 片がわの前髪をかき上げた髪（2026-11-13 ユーザーの指定「尻無濱」）: おでこを出した側に、上へ立ち上げて後ろへ流す毛束
         o = sphere(f"kaki{i}", .046, (.042, hy + .04, hz + .118), hm, (1.25, .85, .55), hd); o.rotation_euler = (math.radians(-30), 0, math.radians(-14))

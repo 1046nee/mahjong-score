@@ -78,7 +78,7 @@ def over(im, t, k, a, b):
     if k == "want": bubble(im, h.get("F"), "うちらもやりたい！", u - .35)
     if k == "two": title(im, "4人 × 2卓", u)
     if k in ("swap", "three"):
-        for n, (x, y) in h.items(): tag(im, x * W, y * H, NAMES[n][0], GR if n in "ABCD" else OR)
+        for n, (x, y) in ((n, v) for n, v in h.items() if n[0] != "_"): tag(im, x * W, y * H, NAMES[n][0], GR if n in "ABCD" else OR)
         matrix(im, k, u, d)
         if k == "three" and u > TL["three"][2] + 1.0: bubble_ok(im, u - TL["three"][2] - 1.0)
     if k == "team":
@@ -108,7 +108,10 @@ def scr(im, s, dy=0, tap=None):
     SC["_dyn"] = s; PC.pop(("_dyn", PW), None); put_phone(im, "_dyn", PW, W / 2, PY + dy); k = (PW - 2 * round(PW * .035)) / VW_; ox, oy = W / 2 - PW / 2 + round(PW * .035), PY + dy - PW * 1.03 + round(PW * .035) + round(PW * .10)
     if tap and 0 <= tap[2] < 1: r = 30 + 34 * tap[2]; ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((ox + tap[0] * k - r, oy + tap[1] * k - r, ox + tap[0] * k + r, oy + tap[1] * k + r), fill=(*OR, int(150 * (1 - tap[2])))); im.alpha_composite(ov)
     return lambda x, y: (ox + x * k, oy + y * k)
-def at(name, y): s = screen(name); y = int(max(0, min(s.height - 1584, y * KS))); return s.crop((0, y, 780, y + 1584))
+def at(name, y):
+    s = screen(name); y = int(max(0, min(s.height - 1584, y * KS))); o = s.crop((0, y, 780, y + 1584))
+    if y: o.paste(s.getpixel((390, 2)), (0, 0, 780, 4))      # スマホの上の帯は、絵の上端の色になる。下へ送っても色が変わらないようにそろえる
+    return o
 def head(im, big, small, u):
     a = ease(u / .25); z = 72
     if a <= 0: return
@@ -146,7 +149,7 @@ def sheet_(t, a, b, key="sheet"):
 def endcard(im, u, lead=None, up=0, T=None):
     """締め（全動画に共通。ending.py）: みんなの笑顔の絵の上に緑のぼかしを敷き、**上から ロゴのマーク →「麻雀のスコア記録アプリは」→［検索窓: まじゃすこ］**（ロゴは 2026-12-23 ユーザーの指定で戻した。**「で。」は声だけで、字は出さない**＝同じ日の指定）。
     窓には、声に合わせて1字ずつ打たれ、打ち終わると虫めがねが押される。ほかの字は出さない（2026-12-23 ユーザーの指定）。up＝字の組を上へ詰める量（その分ロゴを小さくする）。lead は使わない。顔は y 830 より下に置く（framefit の top）"""
-    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 700 + up) / 300, 0, 1)) * 235, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q); t0 = T["まじゃすこ"] if T else .9
+    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 690 + up) / 170, 0, 1)) * 235, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q); t0 = T["まじゃすこ"] if T else .9
     z = 150 - up; y1 = 294 + z; pop = 1 + .10 * max(0., 1 - abs(u - .30) / .12); z2 = int(z * (.8 + .2 * q) * pop); lg = LOGO.resize((z2, z2), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * q))); plate(im, W / 2, 294 + z / 2, z2 + 12, z2 + 12, WHITE, int(255 * q), int(z2 * .17)); im.alpha_composite(lg, (int(W / 2 - z2 / 2), int(294 + z / 2 - z2 / 2)))      # ロゴのマーク（SAFE の上の端から。緑の地に溶けないように白いふち）
     ctext(im, W / 2, y1 + 50, "麻雀のスコア記録アプリは", 66, (255, 255, 255, al)); y0 = y1 + 178; WD_, HT_ = 800, 150; plate(im, W / 2, y0, WD_, HT_, WHITE, al, 75); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - t0) / .11) + 1)) if u >= t0 else 0; tx = "まじゃすこ"[:n]; x0 = W / 2 - WD_ / 2 + 62
     if n: ctext(im, x0 + tw(tx, 100) / 2, y0 - 4, tx, 100, (*INK, al))

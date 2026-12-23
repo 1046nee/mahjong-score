@@ -86,7 +86,7 @@ def drum_build(tag, C, detail=True):
 STILL_ = {}
 def cyl_p(name, r, h, loc, m, parent=None, rot=(0, 0, 0)):
     o = _obj(name, _mesh("cyl", m), parent); o.location = loc; o.scale = (r, r, h); o.rotation_euler = rot; return o
-MAINBTN = []; CASE = []; MLS = []; PLATES = []; TRAYS = []; WHEELS = []; RIBS = []; PUSHERS = []; LID = None; GEAR2 = None
+CASE = []; MLS = []; PLATES = []; TRAYS = []; WHEELS = []; RIBS = []; PUSHERS = []; LID = None; GEAR2 = None
 carry = lambda u: (lambda p, q: (V3(p), Quaternion(q)))(*JS.carry(u))      # 磁石のローラー → ベルト → 角（席0の側）の、牌の道
 CPR = V3(JS.CP); EVR = V3(JS.Ev); NBLT, BDIR = V3(JS.NB), V3(JS.DB); STN = V3(JS.ST); HSQ = JS.HOLE
 SEG7 = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g"}
@@ -104,26 +104,85 @@ def seg7(name, txt, loc, h, m, parent, align=1):
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); o = bpy.data.objects.new(name, me); add(o); o.location = loc; o.parent = parent; return o
 SCORES = ("40200", "17500", "25100", "17200")      # 卓に出る点数（席0から反時計回り。アプリの画面 in0〜in4 と同じ数字）
 LEDA = glow("mc_leda", "#FFB03A", 4.2); STICKW = pmat("mc_stick", "#F6F3EA", .35, .03); CLEARD = clear_mat("mc_dicecase", a=.12); LCDB = pmat("mc_lcd", "#0B0D0F", .22, .03)
-FR_IN, FR_TOP, FR_OUT, FR_H = .370, .425, .500, .133      # 卓のわく: 内のふち・平らな所の外・外のふち・厚み。平らな所の外は、打つ人の方へ45度の斜面
+# 卓のわくと側面（2026-12-23 ユーザーの指定）: わくの上は平らで、四すみが丸い。その外は、打つ人の方へ向いた**斜めの側面**が、角まで1つづきに回る。**点数の表示と、そのすぐ下の点棒箱は、側面を掘って埋めこむ**（ぶら下げない・板を貼らない）。色も側面とそろえる（side_tone）。わくの上は、席ごとに右手側の **起家札のくぼみ**（kicha_seat）だけ。ボタンはわくに付けない（次の局のボタンは真ん中の台にある）
+FR_IN, FR_OUT, FR_H, FR_R, FR_RO = .370, .450, .133, .048, .010      # 内のふち・平らな所の外・内がわの厚み・四すみの丸み・上のふちの丸み
+SIDE_A, SIDE_L = math.radians(47), .172; S_C, S_S = math.cos(SIDE_A), math.sin(SIDE_A); SD0 = (FR_OUT + FR_RO * S_S, TOP - FR_RO * (1 - S_C))      # 側面の傾き（水平から）・斜めの長さ・上の端（真ん中からの距離, 高さ）
+WINS, BOXS = (.300, .072, .014, .0030), (.354, .060, .012, .0170); WIN_V, BOX_V = .048, .128      # 表示の窓・点棒箱の（幅, 高さ, 角の丸み, 深さ）・側面の上の端から真ん中まで
+KICS = (.066, .042, .006, .0035); KIC_AT = (.270, -.412)      # 起家札のくぼみ・その場所（席から見て右手側の、わくの上）
+BODYK = xmat("tb_bodyk", "#B9B2A3", .45, ek=.4); LCDS = pmat("mc_lcds", "#14110F", .16, .02)
+def side_tone(col):
+    """点棒箱の内がわ・表示のふち＝側面と同じ色を少し濃く、表示の窓＝同じ色のごく暗いガラス。側面（BODYM）の色を変えたら、これも呼ぶ"""
+    c = hexc(col)
+    for m, k, a in ((BODYK, (.60, .57, .52), 0), (LCDS, (.030, .028, .026), .004)):
+        for n in m.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED":
+                for l in list(n.inputs["Base Color"].links): m.node_tree.links.remove(l)
+                n.inputs["Base Color"].default_value = (*[c[q] * k[q] + a for q in range(3)], 1)
+side_tone("#E9E4D8")
+def rr_pts(w, h, r, K=6):
+    """角の丸い四角の輪（左回り）"""
+    return [(sx * (w / 2 - r) + r * math.cos(math.radians(a0 + 90 * q / K)), sy * (h / 2 - r) + r * math.sin(math.radians(a0 + 90 * q / K))) for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for q in range(K + 1)]
+def _mk(nm, V, F, mts, mi=None, nrm=None, parent=None, loc=(0, 0, 0)):
+    me = bpy.data.meshes.new(nm); me.from_pydata([tuple(v) for v in V], [], F); [me.materials.append(m) for m in mts]
+    for k, p_ in enumerate(me.polygons): p_.use_smooth = nrm is not None; p_.material_index = mi[k] if mi else 0
+    if nrm: me.normals_split_custom_set_from_vertices([tuple(V3(v).normalized()) for v in nrm])
+    o = bpy.data.objects.new(nm, me); add(o); o.parent = parent; o.location = loc; return o
 def frame_mesh(name, m, C):
-    """四すみまで1つづきの、斜面つきのわく"""
-    d = FR_OUT - FR_TOP; pf = [(FR_IN, TOP - FR_H), (FR_IN, TOP - .003), (FR_IN + .004, TOP), (FR_TOP - .004, TOP), (FR_TOP + .003, TOP - .003), (FR_OUT - .003, TOP - d + .003), (FR_OUT, TOP - d - .004), (FR_OUT, TOP - FR_H)]; n = len(pf)
-    V = [(a * h, b * h, z) for h, z in pf for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F = [(4 * i + k, 4 * i + (k + 1) % 4, 4 * ((i + 1) % n) + (k + 1) % 4, 4 * ((i + 1) % n) + k) for i in range(n) for k in range(4)]
-    F = [f[::-1] for f in F]; me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); o = bpy.data.objects.new(name, me); add(o); o.location = C; return o
-def slope(name, s_e, x):
-    """斜面の上の場所（x＝左右）。中の座標は、x＝右・y＝斜面を上る向き・z＝斜面から出る向き"""
-    e = bpy.data.objects.new(name, None); add(e); e.parent = s_e; m_ = (FR_TOP + FR_OUT) / 2; e.location = (x, -m_, TOP - (FR_OUT - FR_TOP) / 2); e.rotation_euler = (math.radians(45), 0, 0); return e
-def score_panel(tag, s, e, x=.200):
-    """手元の表示: 4人全員の点数。手前に自分（大きく・オレンジ）、上に対面、左に上家、右に下家。45度の斜面についている（2026-12-23 ユーザーの指定）"""
-    e = slope(f"tslp{tag}{s}", e, x); bbox(f"tdsp{tag}{s}", (.262, .098, .008), V3((0, 0, .001)), RUBBER, parent=e, r=.06); bbox(f"tdsp{tag}{s}q", (.250, .088, .0014), V3((0, 0, .0052)), LCDB, parent=e, r=.03); z = .0064
-    for k, (dx, dy, h, m) in enumerate(((0, -.038, .031, LEDA), (.074, .000, .020, LEDR), (0, .019, .020, LEDR), (-.074, .000, .020, LEDR))): seg7(f"tled{tag}{s}{k}", SCORES[(s + k) % 4], V3((dx, dy, z)), h, m, e, 0)
-def point_box(tag, s, e, x=-.200):
-    """点棒の引き出し（左手側）。10,000点・5,000点・1,000点・100点の点棒が並ぶ。これも45度の斜面についている"""
-    e = slope(f"tslb{tag}{s}", e, x); bbox(f"tbox{tag}{s}", (.262, .098, .008), V3((0, 0, .001)), RUBBER, parent=e, r=.05); bbox(f"tbox{tag}{s}i", (.250, .088, .0014), V3((0, 0, .0052)), DARKS, parent=e, r=.03)
-    for k in range(5): bbox(f"tbox{tag}{s}w{k}", (.0022, .088, .006), V3((-.124 + k * .062, 0, .0075)), RUBBER, parent=e, r=.2)      # しきり
-    for k, (c_, n) in enumerate(((M_RED, 1), (ORNG, 2), (M_WHITE, 4), (M_WHITE, 5))):
-        xx = -.093 + k * .062; [bbox(f"tbox{tag}{s}s{k}{j}", (.0540, .0070, .0042), V3((xx, -.036 + j * .0145, .0080)), STICKW, parent=e, r=.3) for j in range(n)]
-        for j in range(n): fsphere(f"tbox{tag}{s}d{k}{j}", .0023, V3((xx, -.036 + j * .0145, .0102)), (M_RED if k != 3 else RUBBER), (1.6 if k < 2 else 1, 1, .3), e)
+    """四すみまで1つづきのわくと側面。4つの辺の平らな所（わくの上・側面）は、穴のあいた板（holed）で張る"""
+    K = 12; n = 4 * (K + 1); P = [(FR_IN, TOP - FR_H, .003, (-1, 0)), (FR_IN, TOP - .003, .003, (-1, .1)), (FR_IN + .004, TOP, .005, (-.1, 1))]
+    P += [(FR_OUT + FR_RO * math.sin(a), TOP - FR_RO * (1 - math.cos(a)), None, (math.sin(a), math.cos(a))) for a in (SIDE_A * q / 5 for q in range(6))]; i0 = len(P) - 1; S1 = (SD0[0] + SIDE_L * S_C, SD0[1] - SIDE_L * S_S); r2 = .007; c2 = (S1[0] - r2 * S_S, S1[1] - r2 * S_C)
+    P += [(c2[0] + r2 * math.sin(a), c2[1] + r2 * math.cos(a), None, (math.sin(a), math.cos(a))) for a in (SIDE_A + (math.pi - SIDE_A) * q / 7 for q in range(8))] + [(.405, c2[1] - r2, .03, (0, -1)), (FR_IN, TOP - FR_H, .003, (0, -1))]
+    V = []; N = []
+    for h, z, r, (nh, nz) in P:
+        r = FR_R + h - FR_OUT if r is None else r
+        for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+            for q in range(K + 1): a = math.radians(a0 + 90 * q / K); V.append((sx * (h - r) + r * math.cos(a), sy * (h - r) + r * math.sin(a), z)); N.append((nh * math.cos(a), nh * math.sin(a), nz))
+    F = [(i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n, i * n + (k + 1) % n) for i in range(len(P) - 1) for k in range(n) if not (i in (2, i0) and k % (K + 1) == K)]; return _mk(name, V, F, [m], None, N, None, C)
+def holed(name, outer, holes, m, parent):
+    """穴のあいた平らな板。outer＝外の角・holes＝穴の輪の列"""
+    from mathutils.geometry import tessellate_polygon
+    L = [outer] + holes; V = [V3((x, y, 0)) for q in L for x, y in q]; F = [tuple(t) if (V[t[1]] - V[t[0]]).cross(V[t[2]] - V[t[0]]).z > 0 else tuple(t)[::-1] for t in tessellate_polygon([[V3((x, y, 0)) for x, y in q] for q in L])]; return _mk(name, V, F, [m], None, None, parent)
+def cover(name, b, x, y, m, parent):
+    """穴をふさぐふた（ふだんは出さない。表示・点棒箱・起家札がまだ無い、昔の卓の絵で使う）"""
+    R = rr_pts(b[0] + .001, b[1] + .001, b[2]); o = _mk(name, [(x + u, y + v, .0002) for u, v in R], [tuple(range(len(R)))], [m], None, None, parent); o.hide_render = True; return o
+KIC = {}; KICF = None      # 起家札: 卓ごとの {"東": [物], "南": [物]}
+def kicha_seat(tag, s, e, m, card):
+    """わくの上の平らな板と、起家札のくぼみ。card＝この席に起家札を置く（起家の席だけ。卓に1枚。東場は「東」・南場は「南」を上にする）"""
+    global KICF
+    g = bpy.data.objects.new(f"tkig{tag}{s}", None); add(g); g.parent = e; g.location = (0, 0, TOP); a, b, h = FR_IN - .001, FR_OUT - FR_R, FR_IN + .004; kx, ky = KIC_AT; holed(f"tf{tag}t{s}", [(-b, -FR_OUT), (b, -FR_OUT), (a, -h), (-a, -h)], [[(kx + x, ky + y) for x, y in rr_pts(*KICS[:3])]], m, g); cover(f"tcvk{tag}{s}", KICS, kx, ky, m, g)
+    p = pocket(f"tkic{tag}{s}", KICS, 0, [(0, 0, 0), (.0006, .0003, 0), (.0012, KICS[3], 0)], [BODYK], g); p.location = (kx, ky, 0)
+    if not card: return
+    KICF = KICF or (pmat("mc_kice", "#CDEAF1", .35, .02), pmat("mc_kics", "#F8D8C6", .35, .02), pmat("mc_kict", "#17323A", .4, .02)); z = .0052; bbox(f"tkip{tag}", (.0600, .0360, .0085), V3((kx, ky, z - .00425)), M_WHITE, parent=g, r=.12); KIC[tag] = {}
+    for q, c in enumerate("東南"): f = bbox(f"tkip{tag}f{q}", (.0540, .0300, .0008), V3((kx, ky, z)), KICF[q], parent=g, r=.4); w = text3d(f"tkip{tag}w{q}", c, V3((kx, ky, z + .0006)), .088, KICF[2], (0, 0, 0), .0003); w.parent = g; KIC[tag][c] = [f, w]
+    kicha(tag, "東")
+def kicha(tag, c):
+    for q, L in KIC.get(tag, {}).items():
+        for o in L: o.hide_render = q != c
+def side_plate(tag, s, e, m):
+    """1辺の側面。中の座標は、x＝右・y＝面を上る向き（0＝上の端）・z＝打つ人の方へ出る向き。表示の窓と点棒箱の穴をあけて張る。tcvw / tcvb＝穴をふさぐふた（表示や点棒箱がまだ無い、昔の卓の絵で使う）"""
+    g = bpy.data.objects.new(f"tslp{tag}{s}", None); add(g); g.parent = e; g.location = (0, -SD0[0], SD0[1]); g.rotation_euler = (SIDE_A, 0, 0); X = FR_OUT - FR_R; holed(f"tf{tag}p{s}", [(-X, -SIDE_L), (X, -SIDE_L), (X, 0), (-X, 0)], [[(x, y - v) for x, y in rr_pts(*b[:3])] for b, v in ((WINS, WIN_V), (BOXS, BOX_V))], m, g); cover(f"tcvw{tag}{s}", WINS, 0, -WIN_V, m, g); cover(f"tcvb{tag}{s}", BOXS, 0, -BOX_V, m, g)
+    return g
+def pocket(name, b, v, prof, mts, g):
+    """側面の穴から奥へ入る、角の丸いくぼみ。prof＝(内へ寄せる量, 深さ, その下の面の材質)"""
+    R = [[(x, y - v, -z) for x, y in rr_pts(b[0] - 2 * d, b[1] - 2 * d, max(.002, b[2] - d))] for d, z, _ in prof]; n = len(R[0]); F = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(R) - 1) for k in range(n)]; mi = [prof[i][2] for i in range(len(R) - 1) for _ in range(n)]
+    o = _mk(name, [p_ for r in R for p_ in r], F + [tuple(range((len(R) - 1) * n, len(R) * n))], mts, mi + [prof[-1][2]], None, g); [setattr(p_, "use_smooth", True) for p_ in o.data.polygons]; o.data.set_sharp_from_angle(angle=math.radians(35)); return o
+SCORE_AT = ((0, -.0270, .0255, 0), (.0930, -.0080, .0180, 1), (0, .0095, .0180, 1), (-.0930, -.0080, .0180, 1))      # 手前＝自分・右＝下家・上＝対面・左＝上家（x, 字の下の端, 高さ, 色）
+def score_panel(tag, s, g):
+    """手元の表示: 側面に埋めた窓に、4人全員の点数。まん中の手前に自分（大きく・だ円で囲む）、上に対面、左に上家、右に下家"""
+    d = WINS[3]; pocket(f"tdsp{tag}{s}", WINS, WIN_V, [(0, 0, 0), (.0008, .0003, 0), (.0046, d - .0004, 0), (.0050, d, 1)], [BODYK, LCDS], g); z = -d + .0005
+    for k, (dx, dy, h, c) in enumerate(SCORE_AT): seg7(f"tled{tag}{s}{k}", SCORES[(s + k) % 4], V3((dx, dy - WIN_V, z)), h, LEDR if c else LEDA, g, 0)
+    _mk(f"tled{tag}{s}o", [(r * math.cos(a) * .060, r * math.sin(a) * .0170 - .0143 - WIN_V, z) for r in (1, .965) for a in (math.tau * q / 40 for q in range(40))], [(q, (q + 1) % 40, 40 + (q + 1) % 40, 40 + q) for q in range(40)], [M_WHITE], None, None, g)
+TENBO = ((5000, 2, "#F5C400"), (1000, 4, "#1F6FD1"), (500, 1, "#16A05A"), (100, 5, "#F2F2EE"))      # 箱の左から: 点数・本数・色（色と点の模様は scene.py の s2_sticks・サイトの道具図鑑と同じ）
+def point_box(tag, s, g):
+    """点棒箱（点数の表示のすぐ下）: 側面を掘った、上があいた箱。5,000点・1,000点・500点・100点の点棒が、4つに分けて寝かせてある"""
+    W_, H_, _, d = BOXS; pocket(f"tbox{tag}{s}", BOXS, BOX_V, [(0, 0, 0), (.0008, .0003, 0), (.0018, .0016, 0), (.0022, d - .0025, 0), (.0045, d, 0)], [BODYK], g); wi = W_ - .0044
+    for k in (1, 2, 3): bbox(f"tbox{tag}{s}w{k}", (.0030, H_ - .0040, d - .0030), V3(((k - 2) * wi / 4, -BOX_V, -d + (d - .0030) / 2)), BODYK, parent=g, r=.2)
+    dot = pmat("mc_tdot", "#FFFFFF", .4, .02); dgr = pmat("mc_tdotg", "#9EA3A3", .4, .02)
+    for k, (v, n, c) in enumerate(TENBO):
+        xx = (k - 1.5) * wi / 4; mt = pmat(f"mc_tb{v}", c, .32, .03)
+        for j in range(n):
+            y = -BOX_V + (j - 2) * .0113; bbox(f"tbox{tag}{s}s{k}{j}", (.078, .0086, .0052), V3((xx, y, -d + .0030)), mt, parent=g, r=.35)
+            for q, dx in enumerate({5000: (-.010, 0, .010), 1000: (0,), 500: (-.012, -.006, 0, .006, .012), 100: (-.0075, -.0025, .0025, .0075)}[v]): fsphere(f"tbox{tag}{s}d{k}{j}{q}", .0024 if v == 1000 or (v == 5000 and q == 1) else .0014, V3((xx + dx, y, -d + .0058)), dgr if v == 100 else dot, (1, 1, .3), g)
 def die(name, a, loc, rz, parent, faces=(1, 2, 3)):
     """サイコロ。faces＝上・手前・右の目"""
     e = bpy.data.objects.new(name, None); add(e); e.parent = parent; e.location = loc; e.rotation_euler = (0, 0, rz); bbox(name + "b", (a, a, a), V3((0, 0, 0)), M_WHITE, parent=e, r=.14); g = .27 * a
@@ -132,7 +191,7 @@ def die(name, a, loc, rz, parent, faces=(1, 2, 3)):
         for j, (u, w) in enumerate(PT[v]): h = a / 2 + .0001; u, w = u * g, w * g; p, sc_ = ((u, w, h), (1, 1, .12)) if q == 0 else ((u, -h, w), (1, .12, 1)) if q == 1 else ((h, u, w), (.12, 1, 1)) if q == 2 else ((u, h, w), (1, .12, 1)) if q == 3 else ((-h, u, w), (.12, 1, 1)); fsphere(f"{name}p{q}{j}", a * (.17 if v == 1 else .10), V3(p), M_RED if v == 1 else RUBBER, sc_, e)
     return e
 def center_unit(tag, C, full=True):
-    """卓の真ん中の四角い台: 辺ごとにリーチ棒のみぞ・真ん中に透明なケース入りのサイコロ。4回まわすと同じ形"""
+    """卓の真ん中の四角い台: 辺ごとにリーチ棒のみぞ・真ん中に透明なケース入りのサイコロ（5と4＝9。配牌の切れ目と合わせてある）。4回まわすと同じ形"""
     L = bpy.data.objects.new("lid" + tag, None); add(L); L.location = C; H = HSQ
     bbox("lid1" + tag, (2 * H, 2 * H, .016), V3((0, 0, -.004)), DARKS, parent=L, r=.10); bbox("lid2" + tag, (2 * H - .070, 2 * H - .070, .010), V3((0, 0, .006)), LCDB, parent=L, r=.12)
     for s in range(4):
@@ -144,7 +203,7 @@ def center_unit(tag, C, full=True):
         bbox(f"lidw{tag}{s}", (.040, .0050, .0016), q @ V3((0, -.078, .0118)), ORNG if s == 0 else CYAN, (0, 0, a), L, r=.3)
         if full: cyl_p(f"lidb{tag}{s}", .0085, .006, q @ V3((.066, -.066, .0125)), ORNG if s % 2 == 0 else STEEL, L)
     bbox("lidc" + tag, (.094, .094, .006), V3((0, 0, .013)), STEEL, parent=L, r=.16); bbox("lidf" + tag, (.080, .080, .002), V3((0, 0, .0165)), FELTM, parent=L, r=.1); bbox("lid3" + tag, (.084, .084, .032), V3((0, 0, .031)), CLEARD, parent=L, r=.16)
-    for k, (x, y, rz, fc) in enumerate(((-.017, -.008, .35, (5, 1, 4)), (.018, .010, -.5, (2, 3, 6)))): die(f"dice{tag}{k}", .019, V3((x, y, .0272)), rz, L, fc)
+    for k, (x, y, rz, fc) in enumerate(((-.017, -.008, .35, (5, 1, 4)), (.018, .010, -.5, (4, 1, 2)))): die(f"dice{tag}{k}", .019, V3((x, y, .0272)), rz, L, fc)
     return L
 def sq_ring(name, h0, h1, z, m, dz=.012):
     """四角い穴のあいた板（h0＝穴・h1＝外の、真ん中から辺まで）"""
@@ -159,8 +218,7 @@ def table_shell(tag, C, main=False):
     bbox("tfoot" + tag, (.62, .62, .05), O + V3((0, 0, .03)), RUBBER, r=.1); bbox("tpole" + tag, (.24, .24, .44), O + V3((0, 0, .26)), DARKS, r=.08)
     for s in range(4):
         e = bpy.data.objects.new(f"tside{tag}{s}", None); add(e); e.location = O; e.rotation_euler = (0, 0, s * math.pi / 2)
-        score_panel(tag, s, e); point_box(tag, s, e); cyl_p(f"tbtn{tag}{s}", .014, .012, V3((0, -.399, TOP + .001)), ORNG, e); cyl_p(f"tbtn{tag}{s}r", .017, .006, V3((0, -.399, TOP + .000)), STEEL, e)
-        if main: MAINBTN.append(bpy.data.objects[f"tbtn{tag}{s}"])
+        g = side_plate(tag, s, e, bm); score_panel(tag, s, g); point_box(tag, s, g); kicha_seat(tag, s, e, bm, s == 0)      # 起家＝席0（配牌で、席0の山を右から9で切る＝サイコロ9の親は席0）
     if not main:
         bbox("tfelt" + tag, (.76, .76, .012), O + V3((0, 0, TOP - .006)), FELTM, r=.004); center_unit(tag, O + V3((0, 0, TOP)), False)
         return
@@ -537,7 +595,7 @@ def people(t):
             tau = t - B0 if t < TSB - .3 else t - TSB; a = sg(tau, -.15, .10) * (1 - sg(tau, 5.45, 5.7)); a *= 1 - (ease(sg(t, T6 - .45, T6 - .05)) if nm in ("c0", "c1") and t < TSB - .3 else 0)      # 両手で牌を真ん中へ集める（牌を押す計算と同じ動き）
             if a > 0: hr, hl = JS.hand(s, 1, tau), JS.hand(s, -1, tau); w = w.lerp(TB(hr[0], hr[1], TOP + hr[2] + .022), a); wl = V3(B["L"]["rest"]).lerp(TB(hl[0], hl[1], TOP + hl[2] + .022), a)
             if nm == "c0":
-                b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.0, -.399, TOP + .045), ease(min(1, b * 1.5)))
+                b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.066, -.075, TOP + .050), ease(min(1, b * 1.5)))      # 次の局のボタン＝真ん中の台の、自分の側の丸いボタン
         if nm in ("c8", "c9", "c10", "c11"):      # セットの4人は、番のときに手を上げる
             a = ease(sg(t, TI["set"] + .1, TI["set"] + .5)) * (1 - ease(sg(t, TE["set"] - .1, TE["set"] + .5))); w = w.lerp(V3((.25 + .04 * math.sin(t * 9 + ph), -.74, 1.45)), a)
         pose_body(B, w, wl); B["head"].rotation_euler = (B["head"].rotation_euler[0], 0, math.radians(7 * hx))
@@ -595,9 +653,8 @@ def pose(t):
     for o in RIBS: o.location = V3(o["b0"]) + BDIR * ((o["k"] + run) % o["L"])
     f_ = max(0, min(len(PUSHX) - 1.001, (t - B0) * SIMF)); a_ = int(f_)
     for s, o in enumerate(PUSHERS): o.location.x = PUSHX[a_, s] + (PUSHX[a_ + 1, s] - PUSHX[a_, s]) * (f_ - a_) - .003
-    for b in MAINBTN[:1]: b.location.z = TOP + .001 - .006 * math.sin(math.pi * sg(t, TBTN - .08, TBTN + .16))
     x = max(1 - ease(sg(t, TI["title"] + .1, TI["title"] + .9)), ease(sg(t, T6 + .6, T6 + 1.5)) * (1 - ease(sg(t, TI["rise"], TI["rise"] + .5))), ease(sg(t, TI["outro"] + .3, TI["outro"] + 1.0)))      # 透ける時
-    set_x(BODYM, 1 - .93 * x); set_x(BODYD, 1 - .95 * x); xo = ease(sg(t, TI["outro"] + .3, TI["outro"] + 1.2)); set_x(FELTM, 1 - .72 * xo); set_x(DRUMM, 1 - (0 if inside else .72 * x * (1 - xo)))      # 外から見るときは、ドラムも透かして中の牌を見せる
+    set_x(BODYM, 1 - .93 * x); set_x(BODYK, 1 - .93 * x); set_x(BODYD, 1 - .95 * x); xo = ease(sg(t, TI["outro"] + .3, TI["outro"] + 1.2)); set_x(FELTM, 1 - .72 * xo); set_x(DRUMM, 1 - (0 if inside else .72 * x * (1 - xo)))      # 外から見るときは、ドラムも透かして中の牌を見せる
     for o in MLS: o.data.energy = o["e"] * (1.9 if inside else 6.0)
     for e in SPIN_T: e.rotation_euler = (0, 0, t * 2.4)
     INW.hide_render = not inside; [setattr(o_, "hide_render", not inside) for o_ in INC]

@@ -54,7 +54,6 @@ def rank3(z):
     B, A = at("before", 0).copy(), at("after", 0); x0 = int(62 * KS); q = lambda v: int(round(v * KS)); C = [A.crop((x0, q(y) + 3, 780, q(y + h) - 3)) for y, h in ROWS[:4]]; Y = [y for y, _ in ROWS[:4]]; z = max(0., min(1., z)); z = z * z * (3 - 2 * z); d = ImageDraw.Draw(B); d.rectangle((x0, q(Y[0]) + 3, 780, q(Y[3] + ROWS[3][1]) - 3), fill=WHITE)
     for m, n0 in ((3, 3), (1, 0), (2, 1), (0, 2)):      # 後の順位 m の行は、前は n0 番目にいた（最後に描く＝上がる行を手前に）
         y = q(Y[n0] + (Y[m] - Y[n0]) * z) + 3
-        if m == 0 and z > 0: d.rectangle((x0, y + 5, 780, y + C[0].height + 9), fill=(205, 214, 212))      # 動く行を手前に見せる影
         B.paste(C[m], (x0, y))
     return B
 def app(t, k, a, b):
@@ -70,38 +69,40 @@ def app(t, k, a, b):
     elif k == "ap_pick":
         q = [x for x in seq() if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "打った人を選ぶ" if q[1][:4] == "pick" else "点数を入れるだけ", "それぞれの卓のスマホから、同時に入れられる", u)
     elif k == "ap_rank":      # じいじのトップで、3位の「中学生と祖父母」が1位へ
-        if u < .36: scr(im, screen("filled"), 0, (*META["ok"], (u - .12) / .24))
+        if u < .28: scr(im, screen("filled"), 0, (*META["ok"], (u - .04) / .24))
         else:
-            z = (u - .95) / .50; f = 0 if u < 2.1 else 330 * ease((u - 2.1) / .4); s = at("before", 0) if u < .50 else rank3(z) if z < 1 else at("after", f); P = scr(im, s)      # 先に点数が変わり（-21.3 → +43.9）、それから3位の行が1位へ上がる
-            if 1.45 < u < 2.1: y, h = ROWS[0]; x0, y0 = P(5, y + 1); x1, y1 = P(VW_ - 5, y + h - 1); ImageDraw.Draw(im).rounded_rectangle((x0, y0, x1, y1), 18, outline=TC[3], width=9)
-        head(im, "点数を入れると…" if u < .75 else "じいじで、逆転1位！" if u < 2.1 else "16人分も、一瞬で計算", "チームの順位が、その場で変わる" if u < 2.1 else "個人の順位も、自動", u)
+            z = (u - 1.08) / .42; f = 0 if u < 2.1 else 330 * ease((u - 2.1) / .4); s = at("before", 0) if z < 0 else rank3(z) if z < 1 else at("after", f); P = scr(im, s)      # 前の順位（3位・-21.3）を読ませてから、点数が変わると同時に行が1位へ上がる
+            if z < 0: y, h = ROWS[2]; x0, y0 = P(5, y + 1); x1, y1 = P(VW_ - 5, y + h - 1); ImageDraw.Draw(im).rounded_rectangle((x0, y0, x1, y1), 18, outline=TC[3], width=9)
+            if z >= 1 and u < 2.1: y, h = ROWS[0]; x0, y0 = P(5, y + 1); x1, y1 = P(VW_ - 5, y + h - 1); ImageDraw.Draw(im).rounded_rectangle((x0, y0, x1, y1), 18, outline=TC[3], width=9)
+        head(im, "点数を入れると…" if u < 1.08 else "じいじで、逆転1位！" if u < 2.1 else "16人分も、一瞬で計算", "チームの順位が、その場で変わる" if u < 2.1 else "個人の順位も、自動", u)
     elif k == "ap_keep": c = META["top"]["chart"] - 70; f = c * (lambda z: z * z * (3 - 2 * z))(min(1, max(0, (u - .3) / (d - .7)))); scr(im, at("after", f)); head(im, "来年も見返せる", "ログインしておくと、アカウントに残る", u)
     return im
 def tag(im, x, y, c, col, r=38):
-    ImageDraw.Draw(im).ellipse((x - r, y - r, x + r, y + r), fill=col, outline=WHITE, width=5); ctext(im, x, y - 1, c, int(r * 1.15), WHITE)
+    x = max(SAFE[0] + r, min(SAFE[2] - r, x)); ImageDraw.Draw(im).ellipse((x - r, y - r, x + r, y + r), fill=col, outline=WHITE, width=5); ctext(im, x, y - 1, c, int(r * 1.15), WHITE)
 GF4 = ((0, 0, 0, 0), (0, 1, 2, 3), (0, 2, 3, 1), (0, 3, 1, 2))
 def seat_near(i, r): return (i % 4) ^ GF4[i // 4][r] == {1: 0, 2: 1, 3: 0}[r]      # 映している卓の4人か（shinseki3d.py の seat_r と同じ組み方）
 def heads_at(t, a, b):
     c = [k for k in FR if a * FPS <= k < b * FPS]
     if not c: return {}
-    k = min(c, key=lambda q: abs(q - t * FPS)); return json.load(open(FR[k][:-4] + ".json"))
+    k = min(c, key=lambda q: abs(q - t * FPS)); return {n: v for n, v in json.load(open(FR[k][:-4] + ".json")).items() if n[0] != "_"}      # _ で始まる物（切れた人・スマホの場所）は、人の頭ではない
 def over(im, t, k, a, b):
     u = t - a; d = b - a; q = ease((u - .15) / .3)
     if k == "kazoku": title(im, "お正月は、家族麻雀", u + 1, OR, 104, 350)
-    if k in ("new", "room", "asobi", "game", "cook", "talk"): title(im, "日本のお正月の過ごし方", u + 1, WHITE, 76, 320, INK)
+    if k in ("new", "room", "asobi", "game", "cook", "talk"): title(im, "日本のお正月の過ごし方", u + 1, WHITE, 76, 354, INK)
     h = heads_at(t, a, b); IN = lambda j: SAYS_AT[k, j] - ST[k][0]
     if k == "kazoku": bubble(im, h.get("12"), "ツモ！", u - .80, 74, -190)
-    if k == "asobi": bubble(im, h.get("13"), "えいっ！", u - .16, 60, -190, till=.50); bubble(im, h.get("8"), "まわれ！", u - .90, 60, -150, till=.74)
+    if k == "asobi": bubble(im, h.get("13"), "えいっ！", u - .16, 60, -190, till=.50); bubble(im, h.get("8"), "まわれ！", u - .90, 60, -150, till=.74); bubble(im, h.get("10"), "あがった！", u - 1.90, 60, -190)
     if k == "new": bubble(im, h.get("14"), "よく来たね！", u - .25, 66, -170)
     if k == "game": bubble(im, h.get("12"), "負けないぞ！", u - .15, 64, -170)
     if k == "cook": bubble(im, h.get("7"), "おせち、できたよ", u - .15, 60, -170)
     if k == "talk": bubble(im, h.get("14"), "お茶、おいしいねえ", u - .15, 62, -170)
     if k == "toshi":      # 子どもの目線で、いちばんの楽しみ
-        z = ease((u - IN(1)) / .25); title(im, "一番の醍醐味！", u, OR, 100)
-        if z > 0: r = 1 + .06 * abs(math.sin((u - IN(1)) * 7)); plate(im, W / 2, 520, 760 * r, 150 * r, TC[0], int(248 * z), 30); ctext(im, W / 2, 517, "お年玉タイム！", int(96 * r), (255, 236, 150, int(255 * z)))
-        bubble(im, h.get("12"), "待ってました！", u - .30, 66, -170, till=IN(1) - .1); bubble(im, h.get("9"), "これが楽しみ！", u - IN(1) - .25, 60, -150)
+        z = ease((u - IN(1)) / .15)      # 大きい字は1つずつ（同じ場所で入れかわる）。ひとことは、後ろの列の人の頭の上＝だれの顔にもかからない
+        if z < 1: title(im, "一番の醍醐味！", u, OR, 100)
+        if z > 0: r = 1 + .05 * abs(math.sin((u - IN(1)) * 7)); plate(im, W / 2, 368, 740 * r, 150 * r, TC[0], int(255 * z), 30); ctext(im, W / 2, 365, "お年玉タイム！", int(94 * r), (255, 236, 150, int(255 * z)))
+        bubble(im, h.get("8"), "待ってました！", u - .30, 62, -185, till=IN(1) - .1); bubble(im, h.get("13"), "これが楽しみ！", u - IN(1) - .20, 62, -185)
     if k == "unfair":
-        for x, s_, c, j in ((340, "高校生", TC[2], 0), (740, "中学生", TC[3], 2)): z = ease((u - IN(j)) / .22); (plate(im, x, 345, 300, 130, c, int(245 * z)), ctext(im, x, 342, s_, 76, (255, 255, 255, int(255 * z)))) if z > 0 else None
+        for x, s_, c, j in ((340, "高校生", TC[2], 0), (740, "中学生", TC[3], 2)): z = ease((u - IN(j)) / .22); (plate(im, x, 520, 300, 130, c, int(245 * z)), ctext(im, x, 517, s_, 76, (255, 255, 255, int(255 * z)))) if z > 0 else None
         bubble(im, h.get("10"), "こんなに！", u - IN(1), 64, -170, till=IN(2) - IN(1)); bubble(im, h.get("12"), "不公平だ！", u - IN(3), 70, -170, OR, WHITE)
     if k == "gift" and u > IN(1): title(im, "1位に お年玉＋豪華賞品", u - IN(1), OR, 88)
     if k in ("t0", "t1", "t2", "t3"): n = int(k[1]); bubble(im, h.get(("1", "6", "9", "12")[n]), ("父の本気を見せる", "手加減は、なし！", "若さで勝つ！", "お年玉、取り返すぞ")[n], u - .25, 62, -190)      # チーム名は下の字幕だけ（同じ字を2回出さない）。上は一言
@@ -113,17 +114,18 @@ def over(im, t, k, a, b):
         title(im, "16人分 × 4試合", u - IN(1), OR, 88); bubble(im, h.get("14"), "えーと、7と8で…", u - .45, 60, -180)
     if k in ("m2", "m3", "m4"):
         n = int(k[1]); title(im, f"{n}試合目", u + 1, GR, 96, 372)
-        for i_, (x, y) in h.items():      # 卓の4人が、どのチームの人か（人は毎回かわる）
-            if seat_near(int(i_), n - 1): tag(im, x * W, y * H - 128, "父母高中"[int(i_) // 4], TC[int(i_) // 4], 30)
-        w_, tx, a_ = {"m2": ("15", "ロン！", .95), "m3": ("10", "ツモ！", .75), "m4": ("14", "ロン！ 満貫！", 1.0)}[k]; bubble(im, h.get(w_), tx, u - a_, 66, -225)
+        w_, tx, a_ = {"m2": ("15", "ロン！", .95), "m3": ("10", "ツモ！", .75), "m4": ("14", "ロン！ 満貫！", 1.0)}[k]; bubble(im, h.get(w_), tx, u - a_, 66, -235)
+        wx, wy = h.get(w_, (0, 0)); bw = tw(tx, 66) / 2 + 62; bx = max(SAFE[0] + bw - 30, min(SAFE[2] - bw + 30, wx * W)); by = wy * H - 235
+        for i_, (x, y) in h.items():      # 卓の4人が、どのチームの人か（人は毎回かわる）。ふきだしに重なる印は、出ている間だけ消す
+            if seat_near(int(i_), n - 1) and not (u > a_ and abs(x * W - bx) < bw and int(i_) > 3 and abs(y * H - 128 - by) < 91): tag(im, x * W, y * H + (175 if int(i_) < 4 else -128), "父母高中"[int(i_) // 4], TC[int(i_) // 4], 30)
     if k == "jikan": m = int(min(3, u / (d - .5) * 4)); title(im, ("10分経過", "20分経過", "30分経過", "40分経過")[m], u + 1, OR, 100); bubble(im, h.get("13"), "まだかな…", u - .55, 58, -165)
-    if k == "shiranai": bubble(im, h.get("12"), "まじゃすこ知らないの？", u - .15, 62, -190, till=IN(2) + .25); bubble(im, h.get("8"), "みんな使ってるよ！", u - IN(2) - .30, 62, -190, OR, WHITE)
+    if k == "shiranai": bubble(im, h.get("12"), "まじゃすこ知らないの？", u - IN(1) + .05, 56, -185); bubble(im, h.get("8"), "みんな使ってるよ！", u - IN(2) - .30, 58, -318, OR, WHITE)      # 2つめは上の段（重ねない）
 def subtitle(im, t):
     s = next(((c, k) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
-    if not s or s[1].startswith("ap_") or s[1] == "kazoku": return
+    if not s or s[1].startswith("ap_") or s[1] in ("kazoku", "toshi") or s[1] == "shiranai" and "おじいちゃん" not in s[0]: return      # 上の字・ふきだしと同じ言葉は、下に出さない
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 510 if s[1] in ("tables", "room") else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "jikan") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else TC[3] if s[1] == "pro" else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 980 if s[1] == "tables" else 510 if s[1] == "room" else 1410; z = min(z, 62) if s[1] == "tables" else z; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "jikan") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else TC[3] if s[1] == "pro" else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
@@ -140,7 +142,7 @@ def comp(t):
     if k == "ochi":
         t3 = t - a + OCHI[0]; im = frame3d(t3, k, *OCHI).convert("RGBA"); h = heads_at(t3, *OCHI); bubble(im, h.get("12"), "やったー！", t - a - .35, 70, -190, OR, WHITE, till=.95); bubble(im, h.get("8"), "うそでしょ…", t - a - 1.40, 60, -190); subtitle(im, t); return im.convert("RGB")
     if k == "raku":
-        t3 = t - a + RAKU[0]; im = frame3d(t3, k, *RAKU).convert("RGBA"); h = heads_at(t3, *RAKU); bubble(im, h.get("14"), "助かるのう！", t - a - .20, 72, -185); subtitle(im, t); return im.convert("RGB")
+        t3 = t - a + RAKU[0]; im = frame3d(t3, k, *RAKU).convert("RGBA"); h = heads_at(t3, *RAKU); bubble(im, h.get("14"), "助かるのう！", t - a - .20, 72, -325); subtitle(im, t); return im.convert("RGB")
     if k.startswith("ap_"): return app(t, k, a, b).convert("RGB")
     im = frame3d(t, k, a, b).convert("RGBA"); over(im, t, k, a, b); subtitle(im, t); return im.convert("RGB")
 END_T = end_times(dict(VO)["ap_end"])      # 締めの「検索」「あえて」「ダウンロード」と言い始める時刻

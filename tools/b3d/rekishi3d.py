@@ -48,7 +48,7 @@ prop(["tenari"], tenari)
 # 1つの卓が、困りごとのたびに姿を変えていく: 全自動（真ん中はただのふた）→ サイコロのケース → 点数の表示（2026-12-23）
 CASE_ = [o for o in bpy.data.objects if o.name.startswith(("lidcM", "lidfM", "lid3M", "diceM", "lidwM", "lidbM"))]; NODISP = ("op", "zen", "dice1")
 # 名前が lid で始まる物のうち、まぶた（lid211 など。頭の子）は除く
-HIDE = [o for o in bpy.data.objects if o.name.startswith(("lid", "dice", "plate")) and not (o.parent and o.parent.name.startswith("headroot"))]; NEWP = [o for o in bpy.data.objects if o.name.startswith(("tdspM", "tledM", "tbtnM", "tboxM"))]
+HIDE = [o for o in bpy.data.objects if o.name.startswith(("lid", "dice", "plate")) and not (o.parent and o.parent.name.startswith("headroot"))]; NEWP = [o for o in bpy.data.objects if o.name.startswith(("tdspM", "tledM", "tkipM", "tkicM", "tboxM"))]; CVW, CVB = ([o for o in bpy.data.objects if o.name.startswith(k)] for k in ("tcvwM", ("tcvbM", "tcvkM")))      # CVW / CVB＝表示の窓・点棒箱と起家札の穴をふさぐふた
 def folk(face, *n):      # 主役の卓の4人
     for k in range(4): PEOPLE[f"c{k}"]["root"].location = PEOPLE[f"c{k}"]["base"] if k in n else (0, 0, -60); face_set(FACES, 200 + k, face)
 T_ = lambda k, u=.6: TS[nm2i[k]] + SHOTS[nm2i[k]][1] * u
@@ -63,7 +63,7 @@ def still(nm):
     if len(S_) == 2: [vis(L, False) for L in PROPS.values()]; vis(HIDE, True); inner(*S_); bpy.context.view_layer.update(); return
     if S_[3] is None:      # 店の動画の場面を、そのままのカメラで（残った困りごと＝4人で紙を囲む／締め＝4人が笑って手をふる）
         [vis(L, False) for L in PROPS.values()]; vis(HIDE, True); vis(NEWP, True); vis(SETA, True); vis([o for e in TRAYS for o in e.children_recursive], True); pose2(S_[0]); bpy.context.view_layer.update(); return
-    t, who, fc, (loc, tgt, lens, fs), hid = S_; pose2(t); [vis(L, False) for L in PROPS.values()]; vis(PROPS.get(nm, ()), True); vis(HIDE, not hid and nm not in OLD); vis(NEWP, nm not in OLD); vis(CASE_, not hid and nm not in OLD + ("op", "zen")); vis([o for o in NEWP if o.name.startswith(("tdspM", "tledM"))], nm not in OLD + NODISP); vis(SETA, not hid); vis([o for e in TRAYS for o in e.children_recursive], not hid)
+    t, who, fc, (loc, tgt, lens, fs), hid = S_; pose2(t); [vis(L, False) for L in PROPS.values()]; vis(PROPS.get(nm, ()), True); vis(HIDE, not hid and nm not in OLD); vis(NEWP, nm not in OLD); kicha("M", "東") if nm not in OLD else None; vis(CVB, nm in OLD); vis(CVW, nm in OLD + NODISP); vis(CASE_, not hid and nm not in OLD + ("op", "zen")); vis([o for o in NEWP if o.name.startswith(("tdspM", "tledM"))], nm not in OLD + NODISP); vis(SETA, not hid); vis([o for e in TRAYS for o in e.children_recursive], not hid)
     if hid or nm in ("op", "dice1", "ikasama", "sticks"): folk(fc, *who); [pull_chair(f"chM{k}", (0, 0, 0), k, 0) for k in range(4)]
     vis([o for o in bpy.data.objects if o.name.startswith(("chM0", "sdM0"))], nm not in ("op", "naka", "dice0", "sticks"))
     if nm == "ikasama": face_set(FACES, 202, "joy"); q = PEOPLE["c2"]; pose_body(q["body"], TB(.12, -.30, TOP + .07), None)
