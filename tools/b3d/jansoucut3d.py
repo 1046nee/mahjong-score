@@ -54,11 +54,11 @@ if not FAST:
     HANDS = []      # 時計の針（進むところを見せる）
     for nm, L_, wd_ in (("hh", .12, .020), ("hm", .175, .013)): e = bpy.data.objects.new("j2" + nm, None); add(e); e.location = (0, RY1 - .148, 2.15); bbox("j2b" + nm, (wd_, .010, L_), V3((0, 0, L_ / 2 - .01)), M_WIRE, parent=e, r=.1); HANDS.append(e)
     # スコア表: セットの卓のわきの机に、紙と鉛筆
-    SP_ = SC_ + V3((-.70, -.70, 0)); bbox("j2desk", (.52, .46, .03), SP_ + V3((0, 0, .70)), WOODT, r=.05); cyl_p("j2deskl", .022, .68, SP_ + V3((0, 0, .35)), STEEL)
+    SP_ = SC_ + V3((-.70, -.70, 0)); bbox("j2desk", (.52, .46, .03), SP_ + V3((0, 0, .50)), WOODT, r=.05); cyl_p("j2deskl", .022, .48, SP_ + V3((0, 0, .25)), STEEL)
     im_ = bpy.data.images.load(arg("--sheet_png", "")); pm = bpy.data.materials.new("j2_sheet"); pm.use_nodes = True; nt, bs = _nodes(pm); tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = im_; nt.links.new(tx.outputs[0], bs.inputs["Base Color"]); bs.inputs["Roughness"].default_value = .85
     me = bpy.data.meshes.new("j2paper"); w2, h2 = .15, .15 * im_.size[1] / im_.size[0]; me.from_pydata([(-w2, -h2, 0), (w2, -h2, 0), (w2, h2, 0), (-w2, h2, 0)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new()
     for k, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[k].uv = c
-    me.materials.append(pm); PAPER_ = bpy.data.objects.new("j2paper", me); add(PAPER_); PAPER_.location = SP_ + V3((-.02, 0, .7175)); PAPER_.rotation_euler = (0, 0, math.radians(-7))
+    me.materials.append(pm); PAPER_ = bpy.data.objects.new("j2paper", me); add(PAPER_); PAPER_.location = SP_ + V3((-.02, 0, .5175)); PAPER_.rotation_euler = (0, 0, math.radians(-7))
     PEN = bpy.data.objects.new("j2pen", None); add(PEN); PEN.rotation_mode = "XYZ"; cyl_p("j2pen1", .0045, .15, V3((0, 0, .085)), pmat("j2pg", "#1F7A4D", .35, .05), PEN); cyl_p("j2pen2", .0032, .014, V3((0, 0, .006)), M_WIRE, PEN); cyl_p("j2pen3", .0046, .012, V3((0, 0, .166)), pmat("j2pe", "#E8907A", .8), PEN)
 def borrow(fn, names):
     """ほかのファイルから、名前を挙げた関数だけを読む"""
@@ -110,12 +110,12 @@ def pay(u):
     H = lambda q, s_: q["root"].matrix_basis @ V3(q["body"][s_]["hand"].location); k = ease(sg(u, .78, .98)); COIN.location = H(B, sb).lerp(H(A, sa), k) + V3((0, 0, .045 - .01 * k)); COIN.rotation_euler = (0, 0, u)
 def write(u, t):
     """スコア表: 1人が机にかがんで、鉛筆で書く（鉛筆は手に付ける）"""
-    p = (SP_.x - .47, SP_.y + .02); q = upright("c11", p, to_dir(p, (SP_.x + .3, SP_.y - .16)), STAND_, 13, "worry"); iv = q["root"].matrix_basis.inverted(); C0 = SP_ + V3((0, 0, .765)); pose_body(q["body"], iv @ (C0 + V3((-.13 + .010 * math.sin(t * 17), -.06 + .030 * math.sin(t * 7), 0))), iv @ (C0 + V3((-.15, .15, 0)))); PAPER_.rotation_euler = (0, 0, math.radians(-83))
+    p = (SP_.x - .42, SP_.y + .03); q = upright("c11", p, to_dir(p, (SP_.x + .3, SP_.y - .16)), STAND_, 14, "worry"); iv = q["root"].matrix_basis.inverted(); C0 = SP_ + V3((0, 0, .575)); pose_body(q["body"], iv @ (C0 + V3((-.10 + .010 * math.sin(t * 17), -.10 + .030 * math.sin(t * 7), 0))), iv @ (C0 + V3((-.14, .14, 0)))); PAPER_.rotation_euler = (0, 0, math.radians(-83))
     h = q["root"].matrix_basis @ V3(q["body"]["R"]["hand"].location); PEN.location = h + V3((.045, -.010, -.040)); PEN.rotation_euler = (math.radians(12), math.radians(-32), 0)
 # ================= 編集 =================
 # (名前, 秒, 借りる時刻の始め, 速さ, カメラの始め, 終わり, しぼり, 光る粒)  カメラ＝(場所, 見る所, レンズ)。始めから終わりへ、最後がゆっくり止まる動き
 ST = V3((1.9, RY0 - .45, 2.05))      # 手前のちょうちん
-PT = tuple(SP_ + V3((-.02, 0, .72))) if not FAST else (0, 0, 0); G1 = OT("set", .02)      # G1＝フリーの4人がそろっている時刻
+PT = tuple(SP_ + V3((-.02, 0, .52))) if not FAST else (0, 0, 0); G1 = OT("set", .02)      # G1＝フリーの4人がそろっている時刻
 SHOTS = [
     ("night",   0, OT("title", .52), 1.0, ((2.42, -9.9, 1.78), (-.25, -6.0, 2.10), 40), ((2.15, -9.5, 1.72), (-.25, -6.0, 2.10), 42), 1.4, None),
     ("greet",   0, G1, .5, ((1.35, -4.90, 1.62), (-1.80, -4.98, .98), 44), ((1.15, -4.91, 1.56), (-1.80, -4.98, .97), 45), 5.6, None),      # 入ってすぐの受付。店員2人がおじぎする
@@ -133,7 +133,7 @@ SHOTS = [
     ("home",    0, OT("hand", .30), 1.0, ((.02, -.12, 3.45), (0, 0, .76), 78), ((.02, -.12, 3.38), (0, 0, .76), 78), 6.0, None),
     ("auto",    0, TUP - .15, 1.0, ((.02, -.12, 3.38), (0, 0, .76), 78), ((.02, -.12, 3.34), (0, 0, .76), 79), 6.0, (.9, (0, 0, TOP + .05), .25)),
     ("dora",    0, TUP - .35, .02, ((.16, -1.22, 1.72), (0, -.03, .78), 58), ((.02, -.98, 1.46), (-.015, -WY, .79), 96), 8.0, (1.3, (-.09, -WY, TOP + .05), .06)),
-    ("sheet",   0, OT("set", .40), .5, ((2.25, -4.75, 2.10), (1.55, -2.85, .84), 46), ((2.15, -4.65, 2.02), (1.53, -2.85, .85), 48), 4.0, None),
+    ("sheet",   0, OT("set", .40), .5, ((1.62, -4.95, 1.62), (1.50, -2.85, .74), 50), ((1.58, -4.80, 1.56), (1.50, -2.85, .74), 52), 4.0, None),
     ("clock",   0, G1, .5, ((.10, 2.35, 1.95), (0, RY1 - .1, 2.02), 66), ((.06, 2.60, 1.98), (0, RY1 - .1, 2.04), 72), 3.0, None),
     ("messy",   0, OT("set", .40), .5, ((1.60, -3.05, 1.16), PT, 46), ((1.61, -3.02, 1.06), PT, 50), 4.5, None),
     ("ap_end",  0, G1, .6, ((-.18, -6.05, 1.55), (0, -3.2, 1.38), 31), ((.12, -5.90, 1.52), (0, -3.2, 1.38), 32), 5.6, None),      # 締め: 4人と店員が通路に並んで、1位の人を囲んで喜ぶ
@@ -189,7 +189,7 @@ def pose2(t):
         b_c4 = TE["free"] - .55; e_ = bpy.data.objects["chF1"]; e_.location = CHF["chF1"] + V3((.36 * (1 - ease(sg(o0 + u * sp, b_c4 - .10, b_c4 + .45))), 0, 0))      # 引いてあったいすが、座るのに合わせて戻る（体がいすを通り抜けない）
         if nm in ("lasthan", "moshi"):      # カメラの側の手（左手）を上げる。もしラス＝あごに手を当てて、迷う
             B = PEOPLE["c4"]["body"]; R0_, L0_ = V3(B["R"]["rest"]), V3(B["L"]["rest"]); k_ = ease(sg(u, .30, .70))
-            if nm == "lasthan": pose_body(B, R0_, L0_.lerp(V3((-.33 - .03 * math.sin(t * 7) * k_, -.74, 1.42)), k_)); face_set(FACES, 204, "smile")
+            if nm == "lasthan": pose_body(B, R0_, L0_.lerp(V3((-.30 - .03 * math.sin(t * 7) * k_, -.60, 1.40)), k_)); face_set(FACES, 204, "smile")
             else: pose_body(B, R0_.lerp(V3((.055, -.60, 1.14)), k_), L0_); B["head"].rotation_euler[2] = .16 * math.sin(u * 2.6); face_set(FACES, 204, "n")
         COIN.location = (0, 0, -60); PAPER_.rotation_euler = (0, 0, math.radians(-7)); PEOPLE["c4"]["root"].scale = (SC1,) * 3 if nm not in ("greet",) else PEOPLE["c4"]["root"].scale
         if nm != "sheet" and nm != "ap_end" and abs(PEOPLE["c11"]["root"].scale[0] - SC1) > 1e-6: PEOPLE["c11"]["root"].scale = (SC1,) * 3
