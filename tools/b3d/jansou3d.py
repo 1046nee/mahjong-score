@@ -104,17 +104,26 @@ def seg7(name, txt, loc, h, m, parent, align=1):
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); o = bpy.data.objects.new(name, me); add(o); o.location = loc; o.parent = parent; return o
 SCORES = ("40200", "17500", "25100", "17200")      # 卓に出る点数（席0から反時計回り。アプリの画面 in0〜in4 と同じ数字）
 LEDA = glow("mc_leda", "#FFB03A", 4.2); STICKW = pmat("mc_stick", "#F6F3EA", .35, .03); CLEARD = clear_mat("mc_dicecase", a=.12); LCDB = pmat("mc_lcd", "#0B0D0F", .22, .03)
-def score_panel(tag, s, e, C=(.185, -.427)):
-    """手元の表示: 4人全員の点数。手前に自分（大きく・オレンジ）、上に対面、左に上家、右に下家"""
-    x, y = C; bbox(f"tdsp{tag}{s}", (.262, .106, .006), V3((x, y, TOP - .001)), RUBBER, parent=e, r=.06); bbox(f"tdsp{tag}{s}q", (.250, .094, .0014), V3((x, y, TOP + .0022)), LCDB, parent=e, r=.03); z = TOP + .0034
-    for k, (dx, dy, h, m) in enumerate(((0, -.041, .032, LEDA), (.074, .000, .020, LEDR), (0, .022, .020, LEDR), (-.074, .000, .020, LEDR))): seg7(f"tled{tag}{s}{k}", SCORES[(s + k) % 4], V3((x + dx, y + dy, z)), h, m, e, 0)
-    for k, (dx, dy, sx, sy) in enumerate(((.050, -.001, .0012, .030), (-.050, -.001, .0012, .030))): pass
-def point_box(tag, s, e):
-    """点棒の引き出し（左手側）。10,000点・5,000点・1,000点・100点の点棒が並ぶ"""
-    x, y = -.190, -.427; bbox(f"tbox{tag}{s}", (.230, .100, .006), V3((x, y, TOP - .001)), RUBBER, parent=e, r=.05); bbox(f"tbox{tag}{s}i", (.218, .088, .0014), V3((x, y, TOP + .0022)), DARKS, parent=e, r=.03)
+FR_IN, FR_TOP, FR_OUT, FR_H = .370, .425, .500, .133      # 卓のわく: 内のふち・平らな所の外・外のふち・厚み。平らな所の外は、打つ人の方へ45度の斜面
+def frame_mesh(name, m, C):
+    """四すみまで1つづきの、斜面つきのわく"""
+    d = FR_OUT - FR_TOP; pf = [(FR_IN, TOP - FR_H), (FR_IN, TOP - .003), (FR_IN + .004, TOP), (FR_TOP - .004, TOP), (FR_TOP + .003, TOP - .003), (FR_OUT - .003, TOP - d + .003), (FR_OUT, TOP - d - .004), (FR_OUT, TOP - FR_H)]; n = len(pf)
+    V = [(a * h, b * h, z) for h, z in pf for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F = [(4 * i + k, 4 * i + (k + 1) % 4, 4 * ((i + 1) % n) + (k + 1) % 4, 4 * ((i + 1) % n) + k) for i in range(n) for k in range(4)]
+    F = [f[::-1] for f in F]; me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); o = bpy.data.objects.new(name, me); add(o); o.location = C; return o
+def slope(name, s_e, x):
+    """斜面の上の場所（x＝左右）。中の座標は、x＝右・y＝斜面を上る向き・z＝斜面から出る向き"""
+    e = bpy.data.objects.new(name, None); add(e); e.parent = s_e; m_ = (FR_TOP + FR_OUT) / 2; e.location = (x, -m_, TOP - (FR_OUT - FR_TOP) / 2); e.rotation_euler = (math.radians(45), 0, 0); return e
+def score_panel(tag, s, e, x=.200):
+    """手元の表示: 4人全員の点数。手前に自分（大きく・オレンジ）、上に対面、左に上家、右に下家。45度の斜面についている（2026-12-23 ユーザーの指定）"""
+    e = slope(f"tslp{tag}{s}", e, x); bbox(f"tdsp{tag}{s}", (.262, .098, .008), V3((0, 0, .001)), RUBBER, parent=e, r=.06); bbox(f"tdsp{tag}{s}q", (.250, .088, .0014), V3((0, 0, .0052)), LCDB, parent=e, r=.03); z = .0064
+    for k, (dx, dy, h, m) in enumerate(((0, -.038, .031, LEDA), (.074, .000, .020, LEDR), (0, .019, .020, LEDR), (-.074, .000, .020, LEDR))): seg7(f"tled{tag}{s}{k}", SCORES[(s + k) % 4], V3((dx, dy, z)), h, m, e, 0)
+def point_box(tag, s, e, x=-.200):
+    """点棒の引き出し（左手側）。10,000点・5,000点・1,000点・100点の点棒が並ぶ。これも45度の斜面についている"""
+    e = slope(f"tslb{tag}{s}", e, x); bbox(f"tbox{tag}{s}", (.262, .098, .008), V3((0, 0, .001)), RUBBER, parent=e, r=.05); bbox(f"tbox{tag}{s}i", (.250, .088, .0014), V3((0, 0, .0052)), DARKS, parent=e, r=.03)
+    for k in range(5): bbox(f"tbox{tag}{s}w{k}", (.0022, .088, .006), V3((-.124 + k * .062, 0, .0075)), RUBBER, parent=e, r=.2)      # しきり
     for k, (c_, n) in enumerate(((M_RED, 1), (ORNG, 2), (M_WHITE, 4), (M_WHITE, 5))):
-        xx = x - .0815 + k * .0545; [bbox(f"tbox{tag}{s}s{k}{j}", (.0475, .0062, .0038), V3((xx, y - .034 + j * .0135, TOP + .0050)), STICKW, parent=e, r=.3) for j in range(n)]
-        for j in range(n): fsphere(f"tbox{tag}{s}d{k}{j}", .0021, V3((xx, y - .034 + j * .0135, TOP + .0070)), (M_RED if k != 3 else RUBBER), (1.6 if k < 2 else 1, 1, .3), e)
+        xx = -.093 + k * .062; [bbox(f"tbox{tag}{s}s{k}{j}", (.0540, .0070, .0042), V3((xx, -.036 + j * .0145, .0080)), STICKW, parent=e, r=.3) for j in range(n)]
+        for j in range(n): fsphere(f"tbox{tag}{s}d{k}{j}", .0023, V3((xx, -.036 + j * .0145, .0102)), (M_RED if k != 3 else RUBBER), (1.6 if k < 2 else 1, 1, .3), e)
 def die(name, a, loc, rz, parent, faces=(1, 2, 3)):
     """サイコロ。faces＝上・手前・右の目"""
     e = bpy.data.objects.new(name, None); add(e); e.parent = parent; e.location = loc; e.rotation_euler = (0, 0, rz); bbox(name + "b", (a, a, a), V3((0, 0, 0)), M_WHITE, parent=e, r=.14); g = .27 * a
@@ -144,14 +153,13 @@ def sq_ring(name, h0, h1, z, m, dz=.012):
 def table_shell(tag, C, main=False):
     """卓の外がわ。主役の卓だけ、中が透ける材質と、細かい機械を持つ"""
     O = V3(C); bm, cm = (BODYM, BODYD)
-    fr = [((1.0, .13, .13), (0, -.435, 0)), ((1.0, .13, .13), (0, .435, 0)), ((.13, .74, .13), (-.435, 0, 0)), ((.13, .74, .13), (.435, 0, 0))]
-    for j, (s_, p) in enumerate(fr): bbox(f"tf{tag}{j}", s_, O + V3((p[0], p[1], TOP - .068)), bm, r=.08)
+    frame_mesh("tf" + tag, bm, O)
     c_ = bbox("tcase" + tag, (.80, .80, .34), O + V3((0, 0, .46)), cm, r=.04)
     if main: CASE.append(c_)
     bbox("tfoot" + tag, (.62, .62, .05), O + V3((0, 0, .03)), RUBBER, r=.1); bbox("tpole" + tag, (.24, .24, .26), O + V3((0, 0, .17)), DARKS, r=.08)
     for s in range(4):
         e = bpy.data.objects.new(f"tside{tag}{s}", None); add(e); e.location = O; e.rotation_euler = (0, 0, s * math.pi / 2)
-        score_panel(tag, s, e); point_box(tag, s, e); cyl_p(f"tbtn{tag}{s}", .014, .012, V3((0, -.425, TOP + .001)), ORNG, e); cyl_p(f"tbtn{tag}{s}r", .017, .006, V3((0, -.425, TOP + .000)), STEEL, e)
+        score_panel(tag, s, e); point_box(tag, s, e); cyl_p(f"tbtn{tag}{s}", .014, .012, V3((0, -.399, TOP + .001)), ORNG, e); cyl_p(f"tbtn{tag}{s}r", .017, .006, V3((0, -.399, TOP + .000)), STEEL, e)
         if main: MAINBTN.append(bpy.data.objects[f"tbtn{tag}{s}"])
     if not main:
         bbox("tfelt" + tag, (.76, .76, .012), O + V3((0, 0, TOP - .006)), FELTM, r=.004); center_unit(tag, O + V3((0, 0, TOP)), False)
@@ -256,8 +264,8 @@ def rise_A(t): return (TOP - ZW) * ease(sg(t, TUP, TUP + .8))
 def set_A(t):
     if t < B0: return PLAY
     P, Q, _, _ = sim_at(t - B0, "A"); P = P.copy(); P[:, 2] += rise_A(t); return P, Q
-TR0 = TI["rise"]; TSB = TR0 - 2.9; RB = TSB + JS.T_OPEN; RB1 = TSB + JS.T_SHUT      # 2組目: 手で寄せる → 落ちる → ふたが閉まる → 山が上がる（1組目と同じ速さ）
-TBTN = TSB + 5.5; TUP = TBTN + .6
+TR0 = TI["rise"]; TSB = TR0 - 3.3; RB = TSB + JS.T_OPEN; RB1 = TSB + JS.T_SHUT      # 2組目: 手で寄せる → 落ちる → ふたが閉まる → 山が上がる（1組目と同じ速さ）
+TBTN = TSB + 5.5; TUP = TBTN + 1.1
 TBU = TI["drum"] + .4      # 組Bの山が卓の上へ上がる（カメラは中にいるので見えない）
 MIX0 = 11.0      # はじめの場面で見せる、混ざっている所（計算の秒）
 def set_B(t):
@@ -465,7 +473,7 @@ if ROSTER:
     for i_, (p_, u_) in MLG.items(): FOLK[i_] = guest(person(_R, p_), u_)
 SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135      # 手足が短い分、席を卓に寄せる（卓の座標の手の行き先は、体の中では SHIFT だけ手前）
 def TB(x, y, z): return V3((x / SC1, (y + .8 - SHIFT - .8 * SC1) / SC1, z / SC1 + SIT_DROP))      # 卓の座標 → 体の中の座標
-def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2, SC1, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s); B = PRE[f"c{i}"][1]; B["lean_max"] = .06; B["R"]["rest"], B["L"]["rest"] = TB(.15, -.48, TOP + .03), TB(-.15, -.48, TOP + .03)      # 休みの手は、卓のふちのすぐ上（前の場所は短い腕では届かず、体が29度も前へ倒れて、頭が卓をかくした。2026-12-23）
+def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2, SC1, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s); B = PRE[f"c{i}"][1]; B["lean_max"] = .06; B["R"]["rest"], B["L"]["rest"] = TB(.048, -.455, TOP + .016), TB(-.048, -.455, TOP + .016)      # 休みの手は、卓のふちのすぐ上（前の場所は短い腕では届かず、体が29度も前へ倒れて、頭が卓をかくした。2026-12-23）
 if not FAST:
     import bpy.ops as _bo
     key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
@@ -525,7 +533,7 @@ def people(t):
             tau = t - B0 if t < TSB - .3 else t - TSB; a = sg(tau, -.15, .10) * (1 - sg(tau, 5.45, 5.7)); a *= 1 - (ease(sg(t, T6 - .45, T6 - .05)) if nm in ("c0", "c1") and t < TSB - .3 else 0)      # 両手で牌を真ん中へ集める（牌を押す計算と同じ動き）
             if a > 0: hr, hl = JS.hand(s, 1, tau), JS.hand(s, -1, tau); w = w.lerp(TB(hr[0], hr[1], TOP + hr[2] + .022), a); wl = V3(B["L"]["rest"]).lerp(TB(hl[0], hl[1], TOP + hl[2] + .022), a)
             if nm == "c0":
-                b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.0, -.425, TOP + .045), ease(min(1, b * 1.5)))
+                b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.0, -.399, TOP + .045), ease(min(1, b * 1.5)))
         if nm in ("c8", "c9", "c10", "c11"):      # セットの4人は、番のときに手を上げる
             a = ease(sg(t, TI["set"] + .1, TI["set"] + .5)) * (1 - ease(sg(t, TE["set"] - .1, TE["set"] + .5))); w = w.lerp(V3((.25 + .04 * math.sin(t * 9 + ph), -.74, 1.45)), a)
         pose_body(B, w, wl); B["head"].rotation_euler = (B["head"].rotation_euler[0], 0, math.radians(7 * hx))

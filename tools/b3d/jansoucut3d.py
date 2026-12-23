@@ -14,7 +14,7 @@ def recolor(m, c, rough=None):
 recolor(FELTM, "#0B5A43"); GOLD = pmat("j2_gold", "#E2B04A", .22, .05, metal=1.0); WOODT = pmat("j2_wood", "#4A2A1A", .28, .25, 14, .2, dark="#2C170D"); recolor(BODYM, "#3A2218", .3)      # 卓: 深い緑の布・こげ茶の木・金の細い縁
 def trim(tag, C):
     """卓のふちの金の線（内と外）"""
-    for h_, z in ((.372, TOP + .0005), (.498, TOP - .004)):
+    for h_, z in ((.372, TOP + .0005), (.424, TOP + .0004)):
         for s in range(4): bbox(f"j2t{tag}{h_}{s}", (2 * h_, .005, .004), V3(C) + Rz(s) @ V3((0, -h_, z)), GOLD, (0, 0, s * math.pi / 2), r=.2)
 BULB = [glow("j2_b0", "#FFC46A", 14), glow("j2_b1", "#FFE2B0", 14)]
 def string_lights(name, a, b, n, sag, r=.022):
@@ -415,6 +415,7 @@ def pose2(t):
             upright("c4", p, th, STAND_, 0, "n"); D_ = (a1 - a0).length; tn_ = sg(x_, .6, 1); legs_pose(q_, 0, feet(s_ * D_, D_) if tn_ <= .02 or v_ > .55 else t * 15, .30 * math.sin(math.pi * tn_)); q_["root"].location.z -= .03; pose_body(B, *swing(s_ * D_, D_, v_)); B["head"].rotation_euler[0] += .30 * ease(sg(u, d * .62, d * .92))
         for o in bpy.data.objects:
             if o.name.startswith(("chS3", "sdS3")): o.hide_render = nm == "sheet"
+        if nm in ("auto", "dora"): LID.location.z = TOP; bpy.data.objects["lidp"].hide_render = True      # 山がせり上がる絵では、ふたはもう閉まっている
         vis(IE, nm == "home"); vis([o for o in IEX if not o.name.startswith(("plate", "lidp"))], nm != "home"); vis([o for o in IEX if o.name.startswith(("plate", "lidp"))], False) if nm == "home" else None      # 出口の板とふたの柱は、pose() が毎コマ決める
         if nm == "home":      # 家の手積み: 4人が両手で、牌をぐるぐるかき混ぜる（手と牌が同じ速さで回る）
             th_ = -(.95 * u + .10 * math.sin(u * 7)); c_, s_ = math.cos(th_), math.sin(th_); P, Q = sim_at(0)[:2]; P = np.array(P); Q = np.array(Q); x_, y_ = P[:, 0].copy(), P[:, 1].copy(); P[:, 0] = x_ * c_ - y_ * s_; P[:, 1] = x_ * s_ + y_ * c_; q_ = Quaternion((0, 0, 1), th_); Q = np.array([tuple(q_ @ Quaternion(v)) for v in Q]); put(SETA, (P, Q)); LEAN = 0.0

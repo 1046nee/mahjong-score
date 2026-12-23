@@ -18,7 +18,7 @@ def borrow(fn, names):
     src = open(os.path.join(HERE, fn), encoding="utf-8").read(); tr = ast.parse(src); tr.body = [n for n in tr.body if isinstance(n, ast.FunctionDef) and n.name in names]
     assert len(tr.body) == len(names), (fn, names); exec(compile(tr, fn, "exec"), globals())
 exec(compile(open(os.path.join(HERE, "towns3d.py"), encoding="utf-8").read(), "towns3d.py", "exec")); kit()
-borrow("jansou3d.py", ["text3d", "ease", "sg", "Rz", "cyl_p", "deck_mesh", "wall_slot", "walls", "play", "static_tiles", "P_", "TB", "sit", "legs_pose", "place_body", "carpet"])
+borrow("jansou3d.py", ["text3d", "ease", "sg", "Rz", "cyl_p", "deck_mesh", "wall_slot", "walls", "play", "static_tiles", "P_", "TB", "sit", "legs_pose", "place_body", "carpet", "feet"])
 borrow("hachinin3d.py", ["rec", "fit", "koro", "kids", "vis"]); borrow("shinseki3d.py", ["lathe"]); borrow("smile3d.py", ["_line", "smile_kit", "face_set"])
 V3 = Vector; FONT = os.environ.get("CZ_FONT", ""); TW, TL, TT = JS.TW, JS.TL, JS.TT; TOP = JS.TOP; WY = .262; HALF = 17 * TW / 2; Q180 = Quaternion((1, 0, 0), math.pi)
 DECK = [f"{s}{n}" for s in "mps" for n in range(1, 10) for _ in range(4)] + [f"z{n}" for n in range(1, 8) for _ in range(4)]
@@ -97,7 +97,7 @@ def img_mat(name, png, glow_=0.0, only=False):      # only＝光るだけの画�
     else: nt.links.new(tx.outputs[0], bs.inputs["Base Color"])
     bs.inputs["Roughness"].default_value = .8; return m
 SD_ = os.environ["SCR_DIR"]      # screen_shot.py の出力: 表計算（ss_*）と、まじゃすこのデザインの画面（mj_*）
-for k in ("ss_in", "ss_tie", "ss_same", "ss_err", "mj_qr", "mj_rank"): SMT[k] = img_mat("m_" + k, os.path.join(SD_, k + ".png"), .80, True)
+for k in ("ss_in", "ss_tie", "ss_same", "ss_err", "ss_er2", *[f"ss_in{q}" for q in range(6)], "mj_qr", "mj_rank"): SMT[k] = img_mat("m_" + k, os.path.join(SD_, k + ".png"), .80, True)
 rec(lambda: gamen("SCREEN", 3.2, 1.7, None, V3((0, Y1 - .112, 1.44)), "ss_in"), ROOM); SCREEN = bpy.data.objects["SCREEN"]
 PCB, PCG = pmat("of_pcb", "#23272C", .45, .03), pmat("of_pcg", "#C3C9CD", .35, .03, metal=.4)
 def monitor(name, p, a=0.0, kind="hyo"):
@@ -389,7 +389,7 @@ cam_data = bpy.data.cameras.new("ocam"); cam_data.sensor_fit = "HORIZONTAL"; cam
 RW, RH_ = [int(x) for x in arg("--size", "540x960").split("x")]; r_ = sc.render; r_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03
 sc.cycles.max_bounces = 6; r_.resolution_x, r_.resolution_y = RW, RH_; r_.resolution_percentage = 100; r_.image_settings.file_format = "PNG"; r_.use_persistent_data = True
 post(bloom=.35, threshold=1.3, disp=.003); r_.use_motion_blur = False; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = .05
-def still(nm):
+def still(nm, go=None):
     f, (loc, tgt, lens, fs), sk, pk = STILL[nm]; top = nm == "ten"; SCREEN.data.materials[0] = SMT[sk]
     if pk: PCS.data.materials[0] = SMT[pk]
     for t in (8, 9):
@@ -401,11 +401,81 @@ def still(nm):
     for L in CHR.values(): vis(L, True)
     for q in PEOPLE.values(): q["root"].scale = (1, 1, 1)
     for i in range(16): vis(HACHI[i], i != 4)
-    f(); sync(); TOPL.energy = 3200 if top else 0; KEYL.energy = 0 if top else 60; sc.view_settings.exposure = -.1 if top else .05
+    (f if go is None else go)(); sync(); TOPL.energy = 3200 if top else 0; KEYL.energy = 0 if top else 60; sc.view_settings.exposure = -.1 if top else .05
     ko.location = V3((-.8, min(loc[1], 6.2), 2.75)); loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (0, 0, 0) if top else (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
     for i in range(16):
         v = _wc(sc, cam, PEOPLE[NM[i]]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
         if v.z > 0 and 0 < v.x < 1 and 0 < v.y < 1: o[{0: "N", 1: "P", 2: "C", 3: "D", 4: "K", 9: "B"}.get(i, f"c{i}")] = [round(v.x, 3), round(1 - v.y, 3)]
     return o
-for nm in (arg("--frames", "") or ",".join(STILL)).split(","):
-    t0 = time.time(); o = still(nm); fp = os.path.join(OUT, nm + ".png"); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", nm, round(time.time() - t0), "秒", flush=True)
+def stills():
+    for nm in (arg("--frames", "") or ",".join(STILL)).split(","):
+        t0 = time.time(); o = still(nm); fp = os.path.join(OUT, nm + ".png"); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", nm, round(time.time() - t0), "秒", flush=True)
+# ================= 動画（--timeline <daihon.py --timeline の出力>） =================
+S_ = math.sin
+def lerp3(a, b, k): return tuple(x + (y - x) * k for x, y in zip(a, b))
+def crowd(t):
+    """まわりの卓: 順番に山へ手をのばして打っている。頭も少し動く"""
+    for i in range(16):
+        q = (t * .42 + i * .377) % 1.7; seat_(i, ("smile", "n", "joy", "n", "smile")[(i * 3) % 5], TB(.048, -.455, TOP + .03).lerp(TB(.10, -.27, TOP + .09), S_(math.pi * q)) if q < 1 else None, .10 * S_(i * 1.7) + .10 * S_(t * .9 + i * 2.1))
+    rows_off()
+def clap(u, p=0.0): x = .026 + .050 * abs(S_(5.6 * u + p)); return ((x, -.545, 1.06), (-x, -.545, 1.06))
+def walk_to(i, x0, x1, y, th, u, t1, hands, face, bow):
+    """横から歩いてきて、止まって前かがみになる"""
+    k = min(1.0, u / t1); g = abs(x1 - x0) * k; go = k < 1; b = ease(sg(u, t1 - .05, t1 + .35)); a = th if not go else (math.pi / 2 if x1 < x0 else -math.pi / 2); e = ease(sg(u, t1 - .15, t1 + .15)); a0 = math.pi / 2 if x1 < x0 else -math.pi / 2; dth = (th - a0 + math.pi) % math.tau - math.pi; sw = .13 * S_(g * 9) * (1 - e)
+    h0 = ((.178, -.775 + sw, .91), (-.178, -.775 - sw, .91)); h1 = hands or (R0, L0); stand(i, x0 + (x1 - x0) * k, y, a0 + dth * e, (lerp3(h0[0], h1[0], b), lerp3(h0[1], h1[1], b)), face, bow * b, 0.0, feet(g, abs(x1 - x0)) if go else None)
+def v_kiku(u, d):      # 社長と部長が、左右から新人の机へ来る
+    crowd(u); j = .012 * S_(u * 23) * sg(u, .9, 1.1); at_desk(0, "worry", R=lerp3((.130, -.545, 1.00 + .012 * S_(u * 15)), (.145, -.560, 1.13), ease(sg(u, .75, 1.0))), L=lerp3((-.100, -.520, .985 + .012 * S_(u * 15 + 2)), (-.145, -.560, 1.13), ease(sg(u, .75, 1.0))), turn=-.05 + .42 * ease(sg(u, .45, .70)) * (1 - 2 * ease(sg(u, 1.45, 1.75))) + j)
+    walk_to(1, -1.36, -.80, D_ + .30, FR + .55, u + .25, .75, ((.05, -.56, 1.0), (-.05, -.56, .97)), "n", 4); walk_to(3, 1.62, .80, D_ + .30, FR - .55, u, 1.25, None, "n", 4)
+def v_zen(u, d): crowd_all(u)
+def crowd_all(t):
+    for i in range(16):
+        if i == 4: continue
+        q = (t * .42 + i * .377) % 1.7; seat_(i, ("smile", "n", "joy", "n", "smile")[(i * 3) % 5], TB(.048, -.455, TOP + .03).lerp(TB(.10, -.27, TOP + .09), S_(math.pi * q)) if q < 1 else None, .10 * S_(i * 1.7) + .10 * S_(t * .9 + i * 2.1))
+    away(4)
+def v_tanomu(u, d):      # 部長が肩ごしに頼む → 新人が手を上げる
+    crowd(u); k = ease(sg(u, d * .42, d * .42 + .35)); at_desk(0, "joy" if k > .3 else "smile", R=lerp3((.130, -.545, 1.00 + .012 * S_(u * 15)), (.40 + .015 * S_(u * 7), -.56, 1.40), k), L=(-.100, -.520, .985 + .012 * S_(u * 15 + 2) * (1 - k)), turn=-.28 * (1 - k) + .10 * k); b = .5 + .5 * S_(u * 5.2)
+    stand(2, .80, D_ + .30, FR - .50, ((.20, -.60, 1.12 + .035 * b * (1 - k)), (-.178, -.775, .91)), "smile" if k < .5 else "joy", 5 + 5 * S_(math.pi * sg(u, d * .55, d * .55 + .55)))
+def v_nyu(u, d):      # 席の2人が、スマホで打ちこむ
+    crowd(u); kyaku((1, 3))
+    for i, k, a, p in ((6, 1, .75, 0), (5, 3, -.75, 1.4)): lk = ease(sg(u, d * .60 + p * .1, d * .60 + p * .1 + .3)); tp = .014 * max(0, S_(u * 13 + p)) * (1 - lk); h = HOLDP[0]; seat_k(i, k, "smile" if lk < .5 else "n", (h[0], h[1], h[2] + tp), a * lk + .10 * S_(u * 1.3 + p), nod=.10 * (1 - lk), left=HOLDP[1])
+def v_tie(u, d):      # スクリーンが赤くなる → 頭をかかえる
+    crowd(u); k = ease(sg(u, d * .48, d * .48 + .3)); at_desk(0, "smile" if u < d * .36 else "worry", R=lerp3((.10, -.52, 1.03 + .012 * S_(u * 15) * (1 - k)), (.165, -.700, 1.285), k), L=lerp3((-.10, -.52, 1.03 + .012 * S_(u * 15 + 2) * (1 - k)), (-.165, -.700, 1.285), k), turn=.10 * S_(u * 11) * k, nod=.05 + .06 * k)
+def v_keisan(u, d):      # 電卓をたたく手
+    crowd(u); q = u * 11; b = max(0, S_(q)); n = int(q / math.tau); at_desk(0, "worry", R=(-.055 + .022 * ((n * 5) % 3 - 1), -.505 - .018 * ((n * 7) % 3 - 1), .955 + .045 * (1 - b)), L=(-.13, -.545, .99), turn=.25 + .30 * (S_(u * 2.4) > .2) * 0 + .16 * S_(u * 2.4)); PEOPLE[NM[0]]["root"].location.x += .44; stool.location = SD + V3((.44, .56, 0))
+def v_awateru(u, d):      # 手をふり回してあわてる
+    crowd(u); a, b = S_(u * 12.5), S_(u * 12.5 + 1.9); stand(0, .78 + .05 * S_(u * 6.2), D_ + .10, FR - .12 + .16 * S_(u * 6.2), ((.40 + .03 * b, -.56, 1.38 + .09 * a), (-.40 + .03 * a, -.56, 1.38 + .09 * b)), "worry", 3 + 2 * S_(u * 12.5), .30 * S_(u * 5.1)); q = S_(math.pi * sg(u, .5, 1.3)); stand(1, -.78, D_ + .20, FR + .60, None, "n", 4 + 7 * q, -.10 * q)
+def v_same(u, d): crowd(u); gone(0)
+def v_qr(u, d):      # 画面がまじゃすこの色に変わる → 2人がスマホを向ける
+    crowd(u); kyaku((1, 3))
+    for i, k, s, p in ((6, 1, -1, 0), (5, 3, 1, .18)): r = ease(sg(u, d * .38 + p, d * .38 + p + .4)); e = ease(sg(u, d * .72 + p * .6, d * .72 + p * .6 + .2)); seat_k(i, k, "joy" if e > .4 else "smile", lerp3(HOLDP[0], (.10, -.52, 1.24 + .012 * S_(u * 3)), r), .80 * s * (.55 + .45 * r) * (1 - .15 * e), nod=.06 * S_(math.pi * e))
+def v_mina(u, d):
+    base(); crowd(u)
+    for n, (i, x, y, f, h) in enumerate(((5, -.84, 8.75, "smile", HOLDP), (0, -.42, 8.45, "joy", HOLDP), (1, 0, 8.35, "smile", HOLDP), (3, .42, 8.45, "n", FAR_), (8, .84, 8.75, "joy", HOLDP))): e = ease(sg(u, .45 + .16 * n, .75 + .16 * n)); b = .008 * S_(u * 4 + n); stand(i, x, y, FR + x * .14, tuple((p[0], p[1], p[2] + b) for p in h), f if e > .5 else "n", 3 * S_(math.pi * sg(u, d * .6 + .1 * n, d * .6 + .1 * n + .35)), .10 * S_(u * 2.1 + n * 1.3) + (-.30 if n == 0 else .30 if n == 4 else 0) * ease(sg(u, d * .55, d * .55 + .3)), nod=(-.12 if i != 3 else .06) + .05 * S_(u * 2.6 + n))
+def v_uteru(u, d):      # 新人が牌を切る。両どなりが拍手
+    crowd(u); kyaku((1, 2, 3)); k = S_(math.pi * ease(sg(u, d * .18, d * .18 + .8))); r = ease(sg(u, d * .60, d * .60 + .25)); h = TB(.06, -.42, TOP + .05).lerp(TB(.02, -.24, TOP + .06), k); seat_k(0, 2, "joy", tuple(V3(h).lerp(V3((.40, -.56, 1.42 + .02 * S_(u * 9))), r)), .10 * S_(u * 3)); a, b = clap(u), clap(u, 1.1)
+    seat_k(2, 1, "smile", a[0], -.30 + .06 * S_(u * 3), left=a[1]); seat_k(1, 3, "joy", b[0], .30 + .06 * S_(u * 2.6), left=b[1])
+def v_end(u, d):
+    crowd(u); r = .030 * abs(S_(u * 3.4)); stand(0, 0, 8.10, FR, ((.262, -.600, .985 + r), (-.262, -.600, .985 + r)), "joy", 0, .10 * S_(u * 2.2)); bpy.context.view_layer.update()
+    for o, z in FU: o.location.z = z + r * 1.4
+    for n, (i, x, y, f) in enumerate(((5, -.52, 8.45, "joy"), (6, .52, 8.45, "smile"), (1, .98, 8.75, "joy"), (7, -.98, 8.75, "smile"), (3, .28, 9.1, "smile"), (2, -.28, 9.1, "joy"))): stand(i, x, y, FR + x * .10, clap(u, n * .9) if i != 2 else ((.25, -.74, 1.45 + .05 * S_(u * 7)), L0), f, 0, .08 * S_(u * 2 + n))
+def seqs(nm, u, d):
+    """(スクリーンの絵, パソコンの絵)"""
+    e = ("ss_err", "ss_er2")[int(u / .55) % 2]; q = lambda a, b: f"ss_in{max(0, min(5, int((u - a) / (b - a) * 6)))}"
+    if nm in ("kiku", "awateru"): return e, e
+    if nm in ("zen", "tanomu"): return "ss_in0", "ss_in0"
+    if nm == "nyu": x = q(.1, d * .60) if u < d * .72 else e; return x, None
+    if nm == "ss_tie": x = "ss_in5" if u < d * .36 else "ss_tie"; return x, x
+    if nm == "keisan": return "ss_tie", "ss_tie"
+    if nm == "ss_same": x = q(0, d * .30) if u < d * .34 else "ss_same"; return x, x
+    if nm == "qr": return ("ss_er2" if u < d * .22 else "mj_qr"), None
+    return STILL[nm][2:]
+MOVE = {"kiku": (v_kiku, .05), "zen": (v_zen, .10), "tanomu": (v_tanomu, .04), "nyu": (v_nyu, .05), "ss_tie": (v_tie, .20), "keisan": (v_keisan, .06), "awateru": (v_awateru, .05), "ss_same": (v_same, .20), "qr": (v_qr, .09), "mina": (v_mina, .05), "uteru": (v_uteru, .05), "ap_end": (v_end, .03)}
+if not arg("--timeline", ""): stills()
+else:
+    TLN = [s for s in json.load(open(arg("--timeline", ""), encoding="utf-8")) if s["key"] in MOVE]; STILL0 = dict(STILL); FU = [(o, o.location.z) for o in PROPS.get("ap_end", []) if not o.parent and .5 < o.location.z < 2 and abs(o.location.x) < .5]; print("持ち上げる物", [o.name for o, _ in FU])
+    F_ = [f for f in range(int(json.load(open(arg("--timeline", ""), encoding="utf-8"))[-1]["t"][1] * FPS)) if any(s["t"][0] <= f / FPS < s["t"][1] for s in TLN)]; sel = arg("--frames", ""); T = lambda k, u=.5: next(int((s["t"][0] + (s["t"][1] - s["t"][0]) * u) * FPS) for s in TLN if s["key"] == k); todo = eval(sel, {"range": range, "NF": F_[-1] + 1, "T": T, "F": F_}) if sel else F_
+    for f in todo:
+        fp = os.path.join(OUT, f"f{f:04d}.png"); s = next((s for s in TLN if s["t"][0] <= f / FPS < s["t"][1]), None)
+        if not s or os.path.exists(fp): continue
+        nm = s["key"]; a, b = s["t"]; u, d = f / FPS - a, b - a; go, push_ = MOVE[nm]; fn, (loc, tgt, lens, fs), _, _ = STILL0[nm]; k = u / d; k = .5 * k + .5 * ease(k); sk, pk = seqs(nm, u, d); STILL[nm] = (fn, (V3(loc).lerp(V3(tgt), push_ * k), tgt, lens, fs), sk, pk)
+        t0 = time.time(); o = still(nm, lambda: go(u, d)); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0), flush=True)

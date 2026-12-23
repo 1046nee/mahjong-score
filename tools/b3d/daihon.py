@@ -196,8 +196,17 @@ def md(n):
     d = D[n]; o = [f"## {d['no']}　{d['title']}", f"- 見せる相手: {d['to']}", f"- 芯: **{d['core']}**", f"- つかみ（最初の2秒）: {d['hook']}", f"- 終わり方: {d['last']}", "", "| # | 場面 | 声 | 絵 | 意図 | 遊び |", "|---|---|---|---|---|---|"]
     for k, s in enumerate(d["scenes"], 1): b = "　".join(f"「{x}」" for _, x in s["bub"]); o.append(f"| {k} | {s['name']} | {s['say']} | {s['pic']}{('。ふきだし' + b) if b else ''} | {s['aim']} | {s['fun']} |")
     return "\n".join(o)
+def timeline(n, vdir):
+    """声の長さ＋間 → 場面の時刻（3D とのせる字の両方が読む）。[{key, t: [始め, 終わり], say: [[言い始め, 長さ, 字, 声の番号, 何個目], …], bub}]"""
+    V = dict(json.load(open(os.path.join(vdir, "voice.json"), encoding="utf-8"))); t = 0.0; o = []
+    for q, s in enumerate(D[n]["scenes"]):
+        k = s["key"]; a = t + .12; L = []
+        for j, (c, d) in enumerate(V[k]): L.append([round(a, 3), d, c, q, j]); a += d + .06
+        t1 = t + sum(d for _, d in V[k]) + .06 * (len(V[k]) - 1) + WAIT[n][k]; o.append(dict(key=k, t=[round(t, 3), round(t1, 3)], say=L, bub=s["bub"], ng=bool(s["ng"]), name=s["name"])); t = t1
+    return o
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if "--timeline" in a: json.dump(timeline(a[0], a[1]), open(a[a.index("--timeline") + 1], "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit(0)
     if not a or a[0] == "--check":
         b = check(); print("\n".join(b) or f"ルール: {len(ORDER)}本とも、そろっている"); sys.exit(1 if b else 0)
     if "--md" in a: print(md(a[0]))
