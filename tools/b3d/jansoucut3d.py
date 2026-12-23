@@ -445,7 +445,7 @@ if not FAST:      # 端が切れても、人と字が途中で切れない画角
     from framefit import Fit, rect_of
     NOWN = [""]; on_ = lambda *k: lambda: NOWN[0] in k
     def _posen(t): NOWN[0] = pose2(t); return NOWN[0]
-    FIT = Fit(sc, cam, PEOPLE, texts={"看板": rect_of(bpy.data.objects["sign1"], on=on_("night")), "はじめての方も": rect_of(bpy.data.objects["hfudat"], on=on_("night")), "喧嘩上等": rect_of(bpy.data.objects["kwg2"], on=on_("kowai"))})
+    FIT = Fit(sc, cam, PEOPLE, texts={"看板": rect_of(bpy.data.objects["sign1"], on=on_("night")), "はじめての方も": rect_of(bpy.data.objects["hfudat"], on=on_("night")), "喧嘩上等": rect_of(bpy.data.objects["kwg2"], on=on_("kowai")), "卓に出ている点数": rect_of(*[bpy.data.objects[f"tledM{s_}0"] for s_ in range(4)], on=on_("auto", "ap_disp"))})
     UE = ("c0", "c1", "c2", "c3"); FITO = {"ap_end": dict(must=("c8", "c9", "c10", "c11", "c17"), top=.432), "suki": dict(must=("c8", "c9", "c10", "c11")), "sheet": dict(must=("c11",)), "auto": dict(must=(), hide=UE), "ap_disp": dict(must=(), hide=UE)}      # 真上から卓だけを見せる絵では、4人を出さない（頭が端で切れて、卓も小さくなる）
     FIT.plan([(s_[0], TS[i], TS[i + 1]) for i, s_ in enumerate(SHOTS)], _posen, OUT, FITO, part=arg("--fit_only", ""))
     if arg("--fit_only", ""): sys.exit(0)

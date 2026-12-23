@@ -257,7 +257,7 @@ def medal():
     r = random.Random(5)
     for q in range(170): c = TCOL[q % 8]; bbox(f"cf{q}", (.052, .036, .003), V3((r.uniform(-1.6, 1.6), r.uniform(6.6, 9.9), r.uniform(.3, 4.6))), pmat("cf" + c, c, .6, 0), (r.uniform(0, 3), r.uniform(0, 3), r.uniform(0, 3)), r=.05)
 prop("ap_end", medal)
-prop("mina", lambda: [phone_(0, (0, -.530, 1.17), 12, True, 0, 2.3, case="#1F2A28"), phone_(3, (0, -.500, 1.115), -18), *[phone_(i) for i in (1, 5, 8)]])      # 新人は、画面をこちらへ見せる
+prop("mina", lambda: [phone_(0, (0, -.530, 1.135), 12, True, 0, 2.0, case="#1F2A28"), phone_(3, (0, -.500, 1.115), -18), *[phone_(i) for i in (1, 5, 8)]])      # 新人は、画面をこちらへ見せる
 prop("awateru", lambda: phone_(1, img="sheet")); prop("nyu", lambda: [phone_(5, rz=50, img="sheet"), phone_(12, rz=-50, img="sheet"), phone_(9, img="sheet")]); prop("qr", lambda: [phone_(i, (.10, -.50, 1.30), -8, k=1.6, img="cam") for i in (5, 12)])      # 横を向いて座る2人のスマホは、画面が少しこちらへ向く
 def butai():
     """締めの絵の、後ろの列が乗る低い台"""
@@ -352,7 +352,7 @@ def v_qr(u, d):      # 画面がまじゃすこの色に変わる → 2人がス
         bpy.data.objects[f"hp{i}{(.10, -.50, 1.30)}b"].data.materials[0] = sumaho_mat("team" if u > d * .56 + p * .6 else "cam")
 def v_mina(u, d):      # スクリーンに順位。新人は、スマホの画面をこちらへ見せる。部長だけ、遠くに離して見ている
     crowd(u)
-    for n, (i, x, y, f, h) in enumerate(((5, -.86, 8.52, "smile", HOLDP), (1, -.45, 8.26, "n", HOLDP), (0, 0, 7.95, "joy", ((.108, -.585, 1.10), (-.108, -.585, 1.10))), (3, .45, 8.26, "smile", FAR_), (8, .86, 8.52, "joy", HOLDP))):
+    for n, (i, x, y, f, h) in enumerate(((5, -.86, 8.52, "smile", HOLDP), (1, -.45, 8.26, "n", HOLDP), (0, 0, 7.95, "joy", ((.098, -.585, 1.075), (-.098, -.585, 1.075))), (3, .45, 8.26, "smile", FAR_), (8, .86, 8.52, "joy", HOLDP))):
         e = ease(sg(u, .25 + .12 * n, .55 + .12 * n)); b = .004 * S_(u * 4 + n); stand(i, x, y, FR + x * .14, tuple((p[0], p[1], p[2] + b) for p in h), f if e > .5 else "n", 0, .10 * S_(u * 2.1 + n * 1.3) + (-.35 if n == 1 else 0) * ease(sg(u, d * .5, d * .5 + .3)), nod=(0 if i in (0, 3) else -.12) + .05 * S_(u * 2.6 + n))
 RV = (V3((.194, -.335, TOP + TL / 2)), V3((.021, -.206, TOP + TT / 2 + .001)))      # 切る牌: 手牌の右端 → 河
 def v_uteru(u, d):      # 新人が、牌を1枚切る → 両手を上げて喜ぶ。両どなりが拍手
@@ -426,7 +426,7 @@ if not TLN:
     t_ = 0.0
     for k, v in SCN.items(): TLN.append(dict(key=k, t=[t_, t_ + v[3]])); t_ += v[3]
 def pose_t(t): s = next((s for s in TLN if s["t"][0] <= t < s["t"][1]), TLN[-1]); return pose(s["key"], t - s["t"][0], s["t"][1] - s["t"][0])
-FIT = Fit(sc, cam, {**PEOPLE, **clone_people()}, texts={"スクリーン": rect_of(SCREEN, on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end")), "横断幕": rect_of(bpy.data.objects["bnt"], on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end", "zen")), "パソコン": rect_of(PCS, on=lambda: NOW[0] in ("keisan", "ss_same")), "賞品の札": rect_of(bpy.data.objects["kf1"], on=lambda: NOW[0] == "ap_end"), "新人のスマホ": rect_of(bpy.data.objects[f"hp0{(0, -.530, 1.17)}b"], on=lambda: NOW[0] == "mina")})
+FIT = Fit(sc, cam, {**PEOPLE, **clone_people()}, texts={"スクリーン": rect_of(SCREEN, on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end")), "横断幕": rect_of(bpy.data.objects["bnt"], on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end", "zen")), "パソコン": rect_of(PCS, on=lambda: NOW[0] in ("keisan", "ss_same")), "賞品の札": rect_of(bpy.data.objects["kf1"], on=lambda: NOW[0] == "ap_end"), "新人のスマホ": rect_of(bpy.data.objects[f"hp0{(0, -.530, 1.135)}b"], on=lambda: NOW[0] == "mina")})
 FITO = {"ap_end": dict(must=("c0", "c1", "c2", "c3", "c5", "c6", "c7", "c8"), top=.432), "keisan": dict(must=("c0",)), "ss_same": dict(must=()), "mina": dict(must=("c0", "c1", "c3", "c5", "c8")), "kiku": dict(must=("c0", "c1", "c3"))}
 FIT.plan([(s["key"], *s["t"]) for s in TLN], pose_t, OUT, FITO, at=(.34, .50, .66, .82, .97), part=arg("--fit_only", ""))
 if arg("--fit_only", ""): sys.exit(0)

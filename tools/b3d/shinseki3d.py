@@ -225,7 +225,7 @@ def asobi():
 ASOE = {}; rec(asobi, ASO)
 SMA, SMAE = [], {}
 exec(compile(open(os.path.join(HERE, "sumaho3d.py"), encoding="utf-8").read(), "sumaho3d.py", "exec"))
-def mago(i): SMAE[i] = sumaho(f"sma{i}", RT(i), (0, 0, 0), .112, (0, 0, 0), "oshogatsu", True)      # 孫のスマホ（画面をこちらに向けて見せる。形は sumaho3d.py）
+def mago(i): SMAE[i] = sumaho(f"sma{i}", RT(i), (0, 0, 0), .150, (0, 0, 0), "oshogatsu", True)      # 孫のスマホ（画面をこちらに向けて見せる。形は sumaho3d.py）
 rec(lambda: [mago(i) for i in (12, 8)], SMA)
 CHA = []; rec(lambda: (cyl_p("cha1", .034, .062, V3((0, 0, 0)), pmat("yunomi", "#3F6F7F", .4, .1), RT(14)), cyl_p("cha2", .029, .004, V3((0, 0, .031)), pmat("ocha", "#8FA03C", .1, .02), RT(14))), CHA)      # おじいちゃんの湯のみ（手に持つ）
 PLACE = {}      # 団らんの場面の居場所: i → (場所, 向き, 座る, 手, 現れる順)
@@ -379,11 +379,11 @@ def pose2(t):
             else:
                 x, y = Q_.get(i, (0, 0)); p = PD + V3((x, y, -FL)); show_ = nm in ("shiranai", "raku") and i in (12, 8); sx = 1 if x < 0 else -1; a_ = ease(sg(u, .10 + .25 * (i == 8), .45 + .25 * (i == 8))) if nm == "shiranai" else 1
                 y9 = ease(sg(math.sin(u * 1.9 + (i == 13) * 1.4), .3, .9)) if nm == "jikan" else 0; hop = jumps(u, i, .07, .8) if nm == "raku" else 0
-                out = (V3((sx * -.235, -.650, 1.12)) if show_ else None); hs = STAND if not show_ else (STAND[0], V3(STAND[1]).lerp(V3((-.235, -.640, 1.13)), a_)) if sx < 0 else (V3(STAND[0]).lerp(V3((.235, -.640, 1.13)), a_), STAND[1])
+                out = (V3((sx * -.235, -.650, 1.12)) if show_ else None); hs = STAND if not show_ else (STAND[0], V3(STAND[1]).lerp(V3((-.235, -.640, 1.10)), a_)) if sx > 0 else (V3(STAND[0]).lerp(V3((.235, -.640, 1.10)), a_), STAND[1])      # 内側の手で、おじいちゃんとこちらに見せる（外側だと、画面の端にかかる）
                 if nm == "jikan": hs = (V3(STAND[0]).lerp(V3((.045, -.575, 1.20)), y9), STAND[1])      # あくび
                 if nm == "raku" and not show_: hs = (cheer(i, t)[0], STAND[1])
                 B = put_person(i, p, math.pi + sx * .42 * (1 if show_ else 0), FL + hop, 0, None, hs); fc_ = ("n" if y9 < .4 else "worry") if nm == "jikan" else "joy" if nm == "raku" or i in (8, 13) else "smile"
-                if show_: h_ = V3(B["R" if sx > 0 else "L"]["hand"].location); e = SMAE[i]; e.location = h_ + V3((0, .020, .078)); e.rotation_euler = (math.radians(-6), 0, sx * .25)
+                if show_: h_ = V3(B["L" if sx > 0 else "R"]["hand"].location); e = SMAE[i]; e.location = h_ + V3((0, .024, .100)); e.rotation_euler = (math.radians(-6), 0, sx * -.12)
         elif nm == "ap_end":      # 優勝＝中学生と祖父母のチーム（12〜15）が前。ほかの3チームは、ひな壇の1〜3段で拍手
             c_ = .020 + .075 * abs(math.sin(t * 9 + i)); z = jumps(u, i, .10, .9) if tm == 3 else 0
             if tm == 3: p = V3(((m - 1.5) * .66, -2.75, 0)); hands = (cheer(i, t)[0], STAND[1])
