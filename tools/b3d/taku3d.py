@@ -25,7 +25,7 @@ def pose_t(t):
     for i in (4, 5, 17, 18): PEOPLE[f"c{i}"]["root"].location = (0, 0, -60) if i in (4, 18) else PEOPLE[f"c{i}"]["root"].location
     for i in range(4):      # 足: いすにすわった短い足にする。箱が透けて見える間は、すね・くつを出さない（箱の中に足が入って見える）
         q = PEOPLE[f"c{i}"]; h_ = q["body"].get("lean_max"); legs_pose(q, 1)
-        for th_, sh_, so_, sx, hp in q["legs"]: vis([sh_] + list(sh_.children_recursive) + [so_] + list(so_.children_recursive), False)
+        for th_, sh_, so_, sx, hp in q["legs"]: vis([sh_] + list(sh_.children_recursive) + [so_] + list(so_.children_recursive), "--ashi" in sys.argv)
     sc.view_settings.exposure = .10; w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
     cam_data.lens *= WIDE; bpy.context.view_layer.update()
 SEG = [dict(key="hook", t=[0, T_TITLE], old=0), dict(key="title", t=[T_TITLE, T_HAND], old=TI["title"])] + [dict(key=k, t=[T_HAND + TI[k] - TI["hand"], T_HAND + min(O_END, TE[k]) - TI["hand"]], old=TI[k]) for k in KEYS[KEYS.index("hand"):]]

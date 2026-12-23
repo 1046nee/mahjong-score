@@ -21,7 +21,7 @@ def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
 borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"}); LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
-TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]; EV_BELT = .95      # ローラーについてから、角に着くまで
+TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]; EV_BELT = .76      # ローラーについてから、角に着くまで
 V1 = json.load(open(os.path.join(VD, "voice.json"), encoding="utf-8")); V2 = dict(json.load(open(os.path.join(VD2, "voice.json"), encoding="utf-8"))); KEYS = "hook title free member set hand drop drum magnet suck flip reject stack wait two rise outro".split(); LEAD = {"rise": 1.0, "hook": .25, "outro": .7, "title": .35}
 SAYS = []; PAUSE = dict(jibun=.35, sheet=.55, ap_calc=.5, ap_in=.9, ap_done=.8, ap_look=.7, ap_end=1.5); t_ = T3
 def put(k, L, a, f, gap):

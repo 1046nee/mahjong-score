@@ -417,7 +417,7 @@ def crowd(t):
     """まわりの卓: 順番に山へ手をのばして打っている。頭も少し動く"""
     for i in range(16):
         q = (t * .42 + i * .377) % 1.7; seat_(i, ("smile", "n", "joy", "n", "smile")[(i * 3) % 5], TB(.048, -.455, TOP + .03).lerp(TB(.10, -.27, TOP + .09), S_(math.pi * q)) if q < 1 else None, .10 * S_(i * 1.7) + .10 * S_(t * .9 + i * 2.1))
-    rows_off()
+    rows_off(); bpy.data.objects["pdc"].location = SD + V3((.32, .12, TOP + .012))
 def clap(u, p=0.0): x = .026 + .050 * abs(S_(5.6 * u + p)); return ((x, -.545, 1.06), (-x, -.545, 1.06))
 def walk_to(i, x0, x1, y, th, u, t1, hands, face, bow):
     """横から歩いてきて、止まって前かがみになる"""
@@ -441,13 +441,13 @@ def v_nyu(u, d):      # 席の2人が、スマホで打ちこむ
 def v_tie(u, d):      # スクリーンが赤くなる → 頭をかかえる
     crowd(u); k = ease(sg(u, d * .48, d * .48 + .3)); at_desk(0, "smile" if u < d * .36 else "worry", R=lerp3((.10, -.52, 1.03 + .012 * S_(u * 15) * (1 - k)), (.165, -.700, 1.285), k), L=lerp3((-.10, -.52, 1.03 + .012 * S_(u * 15 + 2) * (1 - k)), (-.165, -.700, 1.285), k), turn=.10 * S_(u * 11) * k, nod=.05 + .06 * k)
 def v_keisan(u, d):      # 電卓をたたく手
-    crowd(u); q = u * 11; b = max(0, S_(q)); n = int(q / math.tau); at_desk(0, "worry", R=(-.055 + .022 * ((n * 5) % 3 - 1), -.505 - .018 * ((n * 7) % 3 - 1), .955 + .045 * (1 - b)), L=(-.13, -.545, .99), turn=.25 + .30 * (S_(u * 2.4) > .2) * 0 + .16 * S_(u * 2.4)); PEOPLE[NM[0]]["root"].location.x += .44; stool.location = SD + V3((.44, .56, 0))
+    crowd(u); q = u * 11; b = max(0, S_(q)); n = int(q / math.tau); at_desk(0, "worry", R=(.120 + .026 * ((n * 5) % 3 - 1), -.500 - .020 * ((n * 7) % 3 - 1), 1.000 + .045 * (1 - b)), L=(-.13, -.545, .99), turn=.25 + .30 * (S_(u * 2.4) > .2) * 0 + .16 * S_(u * 2.4)); PEOPLE[NM[0]]["root"].location.x += .44; stool.location = SD + V3((.44, .56, 0)); bpy.data.objects["pdc"].location = SD + V3((.32, .25, TOP + .012))
 def v_awateru(u, d):      # 手をふり回してあわてる
     crowd(u); a, b = S_(u * 12.5), S_(u * 12.5 + 1.9); stand(0, .78 + .05 * S_(u * 6.2), D_ + .10, FR - .12 + .16 * S_(u * 6.2), ((.40 + .03 * b, -.56, 1.38 + .09 * a), (-.40 + .03 * a, -.56, 1.38 + .09 * b)), "worry", 3 + 2 * S_(u * 12.5), .30 * S_(u * 5.1)); q = S_(math.pi * sg(u, .5, 1.3)); stand(1, -.78, D_ + .20, FR + .60, None, "n", 4 + 7 * q, -.10 * q)
 def v_same(u, d): crowd(u); gone(0)
 def v_qr(u, d):      # 画面がまじゃすこの色に変わる → 2人がスマホを向ける
     crowd(u); kyaku((1, 3))
-    for i, k, s, p in ((6, 1, -1, 0), (5, 3, 1, .18)): r = ease(sg(u, d * .38 + p, d * .38 + p + .4)); e = ease(sg(u, d * .72 + p * .6, d * .72 + p * .6 + .2)); seat_k(i, k, "joy" if e > .4 else "smile", lerp3(HOLDP[0], (.10, -.52, 1.24 + .012 * S_(u * 3)), r), .80 * s * (.55 + .45 * r) * (1 - .15 * e), nod=.06 * S_(math.pi * e)); q = QP[i]; q.location = lerp3((0, -.545, 1.0), (.10, -.50, 1.30 + .012 * S_(u * 3)), r); q.rotation_euler = (math.radians(-38 + 30 * r), 0, 0)
+    for i, k, s, p in ((6, 1, -1, 0), (5, 3, 1, .18)): r = ease(sg(u, d * .38 + p, d * .38 + p + .4)); e = ease(sg(u, d * .72 + p * .6, d * .72 + p * .6 + .2)); seat_k(i, k, "joy" if e > .4 else "smile", lerp3(HOLDP[0], (.235, -.655, 1.36 + .010 * S_(u * 3)), r) if k == 3 else HOLDP[0], .80 * s * (.55 + .45 * r) * (1 - .15 * e), nod=.06 * S_(math.pi * e), left=lerp3(HOLDP[1], (-.235, -.655, 1.36 + .010 * S_(u * 3)), r) if k == 1 else HOLDP[1]); q = QP[i]; q.location = lerp3((0, -.545, 1.0), ((.235 if k == 3 else -.235), -.640, 1.445 + .010 * S_(u * 3)), r); q.rotation_euler = (math.radians(-38 + 34 * r), 0, (.55 if k == 3 else -.55) * r)      # カメラの側の手で上げる（反対の手だと、頭にかくれて見えない）
 def v_mina(u, d):
     base(); crowd(u)
     for n, (i, x, y, f, h) in enumerate(((5, -.84, 8.75, "smile", HOLDP), (0, -.42, 8.45, "joy", HOLDP), (1, 0, 8.35, "smile", HOLDP), (3, .42, 8.45, "n", FAR_), (8, .84, 8.75, "joy", HOLDP))): e = ease(sg(u, .45 + .16 * n, .75 + .16 * n)); b = .004 * S_(u * 4 + n); stand(i, x, y, FR + x * .14, tuple((p[0], p[1], p[2] + b) for p in h), f if e > .5 else "n", 0, .10 * S_(u * 2.1 + n * 1.3) + (-.30 if n == 0 else .30 if n == 4 else 0) * ease(sg(u, d * .55, d * .55 + .3)), nod=(-.12 if i != 3 else .06) + .05 * S_(u * 2.6 + n))

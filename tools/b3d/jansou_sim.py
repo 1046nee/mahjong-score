@@ -16,9 +16,9 @@ T_OPEN = 3.10; T_LID = .55       # 手で寄せ始めてから、ふたが上が
 T_SHUT = 6.0                     # ふたが下り始める
 T_PICK = 8.0; T_ALLUP = 22.0    # 拾い始め・全部拾い終わる目標
 LEN = 25.4                       # 計算する長さ
-DRUM = dict(z=.36, r1=.262, slope=.20, hub=.055)      # 皿: 真ん中が高く、ふちへ下がる円すい
-WY = .262; ZW = .600; HALF = 17 * TW / 2
-RP = .030; RC = .222; ZC = .458  # 磁石のローラー: 半径・卓の真ん中からの距離・軸の高さ
+DRUM = dict(z=.535, r1=.262, slope=.14, hub=.040, hub_h=.024, cap_h=.022, fin_z=.040, fin_h=.028); BASE = .487      # 皿: 真ん中が高く、ふちへ下がる円すい
+WY = .262; ZW = .665; HALF = 17 * TW / 2
+RP = .020; RC = .222; ZC = .613  # 磁石のローラー: 半径・卓の真ん中からの距離・軸の高さ
 VB = .32                         # ベルトの速さ
 def floor_z(r): return DRUM["z"] + DRUM["slope"] * (DRUM["r1"] - np.minimum(r, DRUM["r1"]))
 def ease(k): k = max(0., min(1., k)); return k * k * (3 - 2 * k)
@@ -55,7 +55,7 @@ Q180 = np.array([0., 1, 0, 0])
 # ---------- 席0の、ローラー → ベルト → 角 の道 ----------
 Ev = np.array([-1, -1, 0]) / math.sqrt(2); Zv = np.array([0, 0, 1.]); CP = Ev * RC + Zv * ZC; ST = np.array([-.262, -WY, ZW + TT / 2])
 def _beta():
-    lo, hi = .1, 1.4
+    lo, hi = -.2, 1.4
     for _ in range(60):
         b = (lo + hi) / 2; p = CP + (RP + TT / 2) * (-Ev * math.sin(b) + Zv * math.cos(b)); v = ST - p; g = math.atan2(v @ Zv, v @ Ev)
         if g > b: lo = b
@@ -99,20 +99,20 @@ def model():
     import mujoco
     seg = 48; r1 = DRUM["r1"]; v = [(r * math.cos(math.tau * a / seg), r * math.sin(math.tau * a / seg), z) for r, z in ((.02, DRUM["slope"] * (r1 - .02)), (r1, 0), (r1, -.03)) for a in range(seg)]
     X = ['<mujoco><compiler angle="radian"/><option timestep="0.002" cone="elliptic" impratio="3" iterations="12" tolerance="1e-7"><flag multiccd="enable"/></option><size memory="800M"/>',
-         '<default><geom solref="0.005 1" solimp="0.9 0.98 0.001" friction="0.32 0.002 0.0001" contype="2" conaffinity="0"/></default>', f'<asset><mesh name="cone" vertex="{" ".join(f"{c:.5f}" for p in v for c in p)}"/><mesh name="cap" vertex="{" ".join(f"{r_*math.cos(math.tau*a/16):.5f} {r_*math.sin(math.tau*a/16):.5f} {z_:.4f}" for r_, z_ in ((.046, 0), (.019, .034)) for a in range(16))}"/></asset><worldbody>']
+         '<default><geom solref="0.005 1" solimp="0.9 0.98 0.001" friction="0.32 0.002 0.0001" contype="2" conaffinity="0"/></default>', f'<asset><mesh name="cone" vertex="{" ".join(f"{c:.5f}" for p in v for c in p)}"/><mesh name="cap" vertex="{" ".join(f"{r_*math.cos(math.tau*a/16):.5f} {r_*math.sin(math.tau*a/16):.5f} {z_:.4f}" for r_, z_ in ((.046, 0), (.019, DRUM["cap_h"])) for a in range(16))}"/></asset><worldbody>']
     B = lambda p, h, extra="": X.append(f'<geom type="box" pos="{p[0]} {p[1]} {p[2]}" size="{h[0]} {h[1]} {h[2]}" {extra}/>')
     m = (HOLE + .003 + .50) / 2; w = (.50 - HOLE - .003) / 2
     for sx in (-1, 1): B((sx * m, 0, TOP - .02), (w, .5, .02)); B((0, sx * m, TOP - .02), (HOLE + .003, w, .02))
     for sx in (-1, 1): B((sx * .395, 0, TOP + .03), (.02, .42, .05), 'friction="0.1 0.001 0.0001"'); B((0, sx * .395, TOP + .03), (.42, .02, .05), 'friction="0.1 0.001 0.0001"')
     ns = 40
-    for a in range(ns): t = math.tau * (a + .5) / ns; B(((r1 + .010) * math.cos(t), (r1 + .010) * math.sin(t), .53), (.012, r1 * math.pi / ns + .004, .19), f'euler="0 0 {t}" friction="0.08 0.001 0.0001"')
-    X.append(f'<geom type="cylinder" pos="0 0 .66" size=".018 .30" friction="0.1 0.001 0.0001"/>')
+    for a in range(ns): t = math.tau * (a + .5) / ns; B(((r1 + .010) * math.cos(t), (r1 + .010) * math.sin(t), .625), (.012, r1 * math.pi / ns + .004, .11), f'euler="0 0 {t}" friction="0.08 0.001 0.0001"')
+    X.append(f'<geom type="cylinder" pos="0 0 .76" size=".018 .20" friction="0.1 0.001 0.0001"/>')
     for s in range(4):      # ローラー（くっついていない牌には、ただの丸い棒）
         t = s * math.pi / 2 + math.radians(225); c = (RC * math.cos(t), RC * math.sin(t), ZC); a = (-math.sin(t) * .024, math.cos(t) * .024)
         X.append(f'<geom type="capsule" fromto="{c[0]-a[0]} {c[1]-a[1]} {c[2]} {c[0]+a[0]} {c[1]+a[1]} {c[2]}" size="{RP-.002}" friction="0.05 0.001 0.0001"/>')
     X.append(f'<body name="disk" pos="0 0 {DRUM["z"]}"><joint name="jd" type="hinge" axis="0 0 1" armature="500"/><geom type="mesh" mesh="cone" mass="5" friction="0.26 0.002 0.0001"/></body>')
-    X.append(f'<body name="fin" pos="0 0 {DRUM["z"]}"><joint name="jf" type="hinge" axis="0 0 1" armature="500"/><geom type="cylinder" pos="0 0 {DRUM["hub"]+.012}" size=".045 .025" mass="1"/><geom type="mesh" mesh="cap" pos="0 0 {DRUM["hub"]+.037}" mass="1" friction="0.05 0.001 0.0001"/>')
-    for q in range(3): t = math.tau * q / 3; X.append(f'<geom type="box" pos="{.105*math.cos(t)} {.105*math.sin(t)} {.058}" size=".065 .005 .018" euler="0 {math.atan(DRUM["slope"])} {t}" mass="1" friction="0.15 0.001 0.0001"/>')
+    X.append(f'<body name="fin" pos="0 0 {DRUM["z"]}"><joint name="jf" type="hinge" axis="0 0 1" armature="500"/><geom type="cylinder" pos="0 0 {DRUM["hub"]+.004}" size=".045 {DRUM["hub_h"]/2}" mass="1"/><geom type="mesh" mesh="cap" pos="0 0 {DRUM["hub"]+.004+DRUM["hub_h"]/2}" mass="1" friction="0.05 0.001 0.0001"/>')
+    for q in range(3): t = math.tau * q / 3; X.append(f'<geom type="box" pos="{.105*math.cos(t)} {.105*math.sin(t)} {DRUM["fin_z"]}" size=".065 .005 {DRUM["fin_h"]/2}" euler="0 {math.atan(DRUM["slope"])} {t}" mass="1" friction="0.15 0.001 0.0001"/>')
     X.append('</body>'); X.append(f'<body name="lid" mocap="true" pos="0 0 {TOP-.004}"><geom type="box" size="{HOLE} {HOLE} .008"/></body>')
     for i in range(8): X.append(f'<body name="h{i}" mocap="true" pos="0 0 2"><geom type="box" size=".034 .010 .024" friction="0.15 0.001 0.0001"/></body>')
     P, Q = play()

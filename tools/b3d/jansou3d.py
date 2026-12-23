@@ -78,10 +78,10 @@ def drum_build(tag, C, detail=True):
     if detail:
         for q in range(48): a = math.tau * q / 48; bbox(f"dr_tooth{tag}{q}", (.014, .012, .016), V3((math.cos(a) * (R1 + .008), math.sin(a) * (R1 + .008), -.022)), DARKS, (0, 0, a), e, r=.05)
     f = bpy.data.objects.new("fin" + tag, None); add(f); f.location = C + V3((0, 0, JS.DRUM["z"])); FINS[tag] = f; zh = JS.DRUM["hub"]
-    cyl_p("fn_hub" + tag, .045, .050, V3((0, 0, zh + .012)), DARKS, f); lathe("fn_hub2" + tag, ORNG, [(.046, zh + .036), (.044, zh + .041), (.019, zh + .071), (.0, zh + .071)], f, 32)      # 上は円すい（牌が乗って残らない）
-    for q in range(3): a = math.tau * q / 3; bbox(f"fn_{tag}{q}", (.130, .010, .036), V3((math.cos(a) * .105, math.sin(a) * .105, .058)), ORNG, (0, math.atan(SL), a), f, r=.12)
+    hz = zh + .004 + JS.DRUM["hub_h"] / 2; ch = JS.DRUM["cap_h"]; cyl_p("fn_hub" + tag, .045, JS.DRUM["hub_h"], V3((0, 0, zh + .004)), DARKS, f); lathe("fn_hub2" + tag, ORNG, [(.046, hz - .001), (.044, hz + .004), (.019, hz + ch), (.0, hz + ch)], f, 32)      # 上は円すい（牌が乗って残らない）
+    for q in range(3): a = math.tau * q / 3; bbox(f"fn_{tag}{q}", (.130, .010, JS.DRUM["fin_h"]), V3((math.cos(a) * .105, math.sin(a) * .105, JS.DRUM["fin_z"])), ORNG, (0, math.atan(SL), a), f, r=.12)
     gp = lambda a: abs((a - math.pi / 4) % (math.pi / 2) - 0) < .17 or abs((a - math.pi / 4) % (math.pi / 2) - math.pi / 2) < .17      # 吸い込み口の所は、壁をあける
-    w = lathe("dr_b" + tag, ACRY, [(R1 + .010, .012), (R1 + .010, .042)], None, 72); w2 = lathe("dr_c" + tag, ACRY, [(R1 + .010, .042), (R1 + .010, .235)], None, 72, gp); w.location = w2.location = C + V3((0, 0, JS.DRUM["z"])); STILL_[tag] = [w, w2, f]
+    w = lathe("dr_b" + tag, ACRY, [(R1 + .010, .012), (R1 + .010, .034)], None, 72); w2 = lathe("dr_c" + tag, ACRY, [(R1 + .010, .034), (R1 + .010, .112)], None, 72, gp); w.location = w2.location = C + V3((0, 0, JS.DRUM["z"])); STILL_[tag] = [w, w2, f]
     return e
 STILL_ = {}
 def cyl_p(name, r, h, loc, m, parent=None, rot=(0, 0, 0)):
@@ -154,9 +154,9 @@ def table_shell(tag, C, main=False):
     """卓の外がわ。主役の卓だけ、中が透ける材質と、細かい機械を持つ"""
     O = V3(C); bm, cm = (BODYM, BODYD)
     frame_mesh("tf" + tag, bm, O)
-    c_ = bbox("tcase" + tag, (.80, .80, .34), O + V3((0, 0, .46)), cm, r=.04)
+    c_ = bbox("tcase" + tag, (.80, .80, .19), O + V3((0, 0, JS.BASE + .085)), cm, r=.04)
     if main: CASE.append(c_)
-    bbox("tfoot" + tag, (.62, .62, .05), O + V3((0, 0, .03)), RUBBER, r=.1); bbox("tpole" + tag, (.24, .24, .26), O + V3((0, 0, .17)), DARKS, r=.08)
+    bbox("tfoot" + tag, (.62, .62, .05), O + V3((0, 0, .03)), RUBBER, r=.1); bbox("tpole" + tag, (.24, .24, .44), O + V3((0, 0, .26)), DARKS, r=.08)
     for s in range(4):
         e = bpy.data.objects.new(f"tside{tag}{s}", None); add(e); e.location = O; e.rotation_euler = (0, 0, s * math.pi / 2)
         score_panel(tag, s, e); point_box(tag, s, e); cyl_p(f"tbtn{tag}{s}", .014, .012, V3((0, -.399, TOP + .001)), ORNG, e); cyl_p(f"tbtn{tag}{s}r", .017, .006, V3((0, -.399, TOP + .000)), STEEL, e)
@@ -172,15 +172,15 @@ def table_shell(tag, C, main=False):
 def machine():
     """卓の中の機械（主役の卓だけ）"""
     global LID, GEAR2
-    LID = center_unit("M", V3((0, 0, TOP))); cyl_p("lidp", .018, .56, V3((0, 0, -.292)), STEEL, LID)
+    LID = center_unit("M", V3((0, 0, TOP))); cyl_p("lidp", .018, .40, V3((0, 0, -.212)), STEEL, LID)
     for s in range(4):
         q = Rz(s)
         o = bbox(f"plate{s}", (2 * HALF + .010, .044, .012), q @ V3((0, -WY, TOP - .006)), FELTM, (0, 0, s * math.pi / 2), r=.004); PLATES.append((o, s))
         e = bpy.data.objects.new(f"tray{s}", None); add(e); e.rotation_euler = (0, 0, s * math.pi / 2); TRAYS.append(e)
         bbox(f"tr{s}", (2 * HALF + .012, .046, .008), V3((0, -WY, -.005)), STEEL, parent=e, r=.03); bbox(f"trb{s}", (2 * HALF + .012, .004, .022), V3((0, -WY - .024, .006)), clear_mat(f"trg{s}", a=.2), parent=e, r=.03)
-        for sx in (-1, 1): cyl_p(f"trp{s}{sx}", .007, .24, V3((sx * .17, -WY - .012, -.125)), BRASS, e)      # 山を押し上げる棒
+        for sx in (-1, 1): cyl_p(f"trp{s}{sx}", .007, .15, V3((sx * .17, -WY - .012, -.082)), BRASS, e)      # 山を押し上げる棒
         f = bpy.data.objects.new(f"lane{s}", None); add(f); f.rotation_euler = (0, 0, s * math.pi / 2)
-        for sx in (-1, 1): cyl_p(f"trg{s}{sx}", .012, .12, V3((sx * .17, -WY - .012, .37)), STEEL, f)
+        for sx in (-1, 1): cyl_p(f"trg{s}{sx}", .012, .06, V3((sx * .17, -WY - .012, JS.BASE + .030)), STEEL, f)
         AX = V3((0, 0, 1)).cross(EVR).normalized(); w_ = bpy.data.objects.new(f"wheel{s}", None); add(w_); w_.parent = f; w_.location = CPR; w_.rotation_mode = "QUATERNION"; WHEELS.append(w_); qa = V3((0, 0, 1)).rotation_difference(AX); w_["q"] = tuple(qa)      # 磁石のローラー（軸は、皿のふちにそう向き）
         cyl_p(f"wd{s}", JS.RP - .003, .046, V3((0, 0, 0)), DARKS, w_)
         for sx in (-1, 1): cyl_p(f"we{s}{sx}", JS.RP - .001, .005, V3((0, 0, sx * .0235)), ORNG, w_)
@@ -190,28 +190,28 @@ def machine():
         for p in lp: V += [p - AX * bw / 2, p + AX * bw / 2]
         me = bpy.data.meshes.new(f"belt{s}"); me.from_pydata([tuple(v) for v in V], [], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(lp) - 1)]); me.materials.append(RUBBER); o = bpy.data.objects.new(f"belt{s}", me); add(o); o.parent = f
         cyl_p(f"bend{s}", rt - .001, bw, b1 - NBLT * rt, STEEL, f, tuple(qa.to_euler()))
-        for sx in (-1, 1): flimb(f"lr{s}{sx}", CPR + AX * sx * .029, b1 - NBLT * rt + AX * sx * .029, .005, STEEL, f); flimb(f"ls{s}{sx}", b1 - NBLT * rt + AX * sx * .029, V3((b1.x, b1.y, .30)) + AX * sx * .029 + EVR * .012, .004, STEEL, f)
+        for sx in (-1, 1): flimb(f"lr{s}{sx}", CPR + AX * sx * .029, b1 - NBLT * rt + AX * sx * .029, .005, STEEL, f); flimb(f"ls{s}{sx}", b1 - NBLT * rt + AX * sx * .029, V3((b1.x, b1.y, JS.BASE)) + AX * sx * .029 + EVR * .012, .004, STEEL, f)
         n = int(LBT / .024)
         for k in range(n): o = bbox(f"rib{s}{k}", (.0022, bw * .96, .0012), b0, ORNG if k % 3 == 0 else STEEL, parent=f, r=.2); o.rotation_mode = "QUATERNION"; M_ = Matrix((BDIR, AX, BDIR.cross(AX))).transposed(); o.rotation_quaternion = M_.to_quaternion(); o["b0"] = tuple(b0); o["L"] = LBT; o["k"] = k * LBT / n; RIBS.append(o)
-        u_ = bbox(f"hang{s}", (.026, .030, .010), V3((STN.x, STN.y, ZW + 2 * TT + .0085)), MAGR, parent=f, r=.1); cyl_p(f"hangp{s}", .004, .05, V3((STN.x, STN.y, ZW + 2 * TT + .036)), STEEL, f)      # 角: 1枚目を磁石で持ち上げて、2枚目を下に入れる
+        u_ = bbox(f"hang{s}", (.026, .030, .010), V3((STN.x, STN.y, ZW + 2 * TT + .0085)), MAGR, parent=f, r=.1); cyl_p(f"hangp{s}", .004, .028, V3((STN.x, STN.y, ZW + 2 * TT + .026)), STEEL, f)      # 角: 1枚目を磁石で持ち上げて、2枚目を下に入れる
         pu = bbox(f"push{s}", (.006, .032, .034), V3((JS.PUSH0 - .003, -WY, ZW + TT)), ORNG, parent=f, r=.1); cyl_p(f"pushr{s}", .0045, .075, V3((-.0405 / 1, 0, 0)), STEEL, pu, (0, math.radians(90), 0)); PUSHERS.append(pu)      # 押し板
         for k in range(9): cyl_p(f"tb{s}{k}", .006, .042, V3((-.225 + k * .056, -WY, ZW - .020)), RUBBER, f, (math.radians(90), 0, 0))      # 山の下の送りローラー
-        for k, x in enumerate((-.30, -.10, .10, .30)): cyl_p(f"cb{s}{k}", .008, .01, V3((x, -.385, .60)), BRASS, f, (math.radians(90), 0, 0))
-        curve_line(f"wire{s}", [q @ p for p in (V3((.30, -.34, .33)), V3((.28, -.36, .45)), V3((.10, -.37, .50)), V3((-.15, -.365, .47)), V3((-.30, -.33, .52)))], .003, [M_RED, M_WIRE, BRASS, CYAN][s])
-    mot = V3((.29, .29, .37)); cyl_p("motor", .055, .10, mot, DARKS); cyl_p("motor2", .057, .02, mot, COPPER)
+        for k, x in enumerate((-.30, -.10, .10, .30)): cyl_p(f"cb{s}{k}", .008, .01, V3((x, -.385, .70)), BRASS, f, (math.radians(90), 0, 0))
+        curve_line(f"wire{s}", [q @ p for p in (V3((.30, -.34, .50)), V3((.28, -.36, .575)), V3((.10, -.37, .610)), V3((-.15, -.365, .590)), V3((-.30, -.33, .625)))], .003, [M_RED, M_WIRE, BRASS, CYAN][s])
+    mot = V3((.29, .29, .545)); cyl_p("motor", .055, .10, mot, DARKS); cyl_p("motor2", .057, .02, mot, COPPER)
     for k in range(12): a = math.tau * k / 12; bbox(f"mfin{k}", (.004, .012, .09), mot + V3((math.cos(a) * .058, math.sin(a) * .058, 0)), DARKS, (0, 0, a), r=.05)
-    GEAR2 = bpy.data.objects.new("gear2", None); add(GEAR2); GEAR2.location = (.2225, .2225, .338)
+    GEAR2 = bpy.data.objects.new("gear2", None); add(GEAR2); GEAR2.location = (.2225, .2225, JS.DRUM["z"] - .022)
     cyl_p("g2", .032, .02, V3((0, 0, 0)), BRASS, GEAR2)
     for k in range(10): a = math.tau * k / 10; bbox(f"g2t{k}", (.014, .010, .02), V3((math.cos(a) * .035, math.sin(a) * .035, 0)), BRASS, (0, 0, a), GEAR2, r=.05)
-    bbox("pcb", (.20, .006, .11), V3((-.05, .385, .44)), PCB, r=.02)      # 基板
-    for k in range(14): bbox(f"chip{k}", (rj.uniform(.01, .034), .008, rj.uniform(.008, .022)), V3((-.13 + (k % 7) * .027, .378, .41 + (k // 7) * .055)), RUBBER if k % 3 else BRASS, r=.05)
-    for k in range(5): bbox(f"pled{k}", (.006, .006, .006), V3((-.12 + k * .02, .379, .485)), LEDG if k != 2 else LEDR, r=.1)
+    bbox("pcb", (.20, .006, .090), V3((-.05, .385, .600)), PCB, r=.02)      # 基板
+    for k in range(14): bbox(f"chip{k}", (rj.uniform(.01, .034), .008, rj.uniform(.008, .022)), V3((-.13 + (k % 7) * .027, .378, .578 + (k // 7) * .038)), RUBBER if k % 3 else BRASS, r=.05)
+    for k in range(5): bbox(f"pled{k}", (.006, .006, .006), V3((-.12 + k * .02, .379, .637)), LEDG if k != 2 else LEDR, r=.1)
     for sx in (-1, 1):
-        for sy in (-1, 1): bbox(f"fr{sx}{sy}", (.024, .024, .34), V3((sx * .38, sy * .38, .46)), STEEL, r=.05)
-    bbox("mbase", (.78, .78, .014), V3((0, 0, .30)), DARKS, r=.02)
-    for k, (p, e_, c_) in enumerate([((-.24, .10, .68), .55, "#FFC890"), ((.10, .24, .68), .45, "#9FDFFF"), ((.24, -.10, .67), .55, "#FFD2A0"), ((-.10, -.12, .70), .35, "#BFE8FF"), ((0, 0, .33), .3, "#FF9A5A")]): o = light(f"ml{k}", V3(p), e_, c_, .03); o["e"] = e_; MLS.append(o)
+        for sy in (-1, 1): bbox(f"fr{sx}{sy}", (.024, .024, .20), V3((sx * .38, sy * .38, .59)), STEEL, r=.05)
+    bbox("mbase", (.78, .78, .012), V3((0, 0, JS.BASE - .002)), DARKS, r=.02)
+    for k, (p, e_, c_) in enumerate([((-.24, .10, .712), .55, "#FFC890"), ((.10, .24, .712), .45, "#9FDFFF"), ((.24, -.10, .706), .55, "#FFD2A0"), ((-.10, -.12, .722), .35, "#BFE8FF"), ((0, 0, .519), .3, "#FF9A5A")]): o = light(f"ml{k}", V3(p), e_, c_, .03); o["e"] = e_; MLS.append(o)
 def inner_wall():      # カメラが箱の中にいるときの、箱の内がわ（うすい灰青。店やひざが見えると、卓の中に見えない）
-    a, z0, z1 = .398, .305, .7525; V = [(x, y, z) for z in (z0, z1) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a))]; me = bpy.data.meshes.new("inwall"); me.from_pydata(V, [], [(k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4) for k in range(4)]); me.materials.append(pmat("mc_inwall", "#93A9B4", .55, .10, 8)); o = bpy.data.objects.new("inwall", me); add(o); o.hide_render = True; return o
+    a, z0, z1 = .398, JS.BASE + .004, .7525; V = [(x, y, z) for z in (z0, z1) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a))]; me = bpy.data.meshes.new("inwall"); me.from_pydata(V, [], [(k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4) for k in range(4)]); me.materials.append(pmat("mc_inwall", "#93A9B4", .55, .10, 8)); o = bpy.data.objects.new("inwall", me); add(o); o.hide_render = True; return o
 INW = inner_wall(); table_shell("M", (0, 0, 0), True); machine(); DRUM_E = drum_build("M", V3((0, 0, 0))); FIN_E = FINS["M"]
 
 # ================= 牌 =================
@@ -304,7 +304,7 @@ def hero(tag, code, flip):
     halo = ring_mesh("halo" + tag, .0245, .0262, 0, glow("halo_" + tag, "#FF4030" if flip else "#3CFF9A", 5)); halo.parent = r_; halo.location = (0, 0, -TT / 2 - .001)
     return dict(root=r_, mats=mats, line=cl, halo=halo, flip=flip, tile=o, mg=mg)
 H1 = hero("1", "z7", False); H2 = hero("2", "m5", False); H3 = hero("3", "m5", True)      # 同じ牌を、上下だけ変えて並べる
-HP1 = V3((-.045, -.060, .600)); HP2 = V3((-.071, -.049, .600)); HP3 = V3((-.021, -.068, .600))
+HP1 = V3((-.045, -.060, .672)); HP2 = V3((-.071, -.049, .672)); HP3 = V3((-.021, -.068, .672))
 def face_cam(nrm, roll=0.0):
     """牌の表（+Z）を nrm に向け、絵の上（+Y）を上にする"""
     z = nrm.normalized(); x = V3((0, 0, 1)).cross(z).normalized(); y = z.cross(x); return Matrix((x, y, z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), roll)
@@ -546,22 +546,22 @@ CARD = None      # 見本の札は字幕の側（jansou_clip.py）で出す
 # ================= カメラ（1本の道） =================
 def TT_(k, u): return TI[k] + (TE[k] - TI[k]) * u
 CAMK = [  # (時刻, 場所, 見る所, レンズ)
-    (0.0, (.80, -.98, .74), (0, 0, .50), 34), (TT_("hook", .95), (.54, -.62, .58), (0, 0, .43), 32),
-    (TT_("title", .10), (.92, -1.45, .98), (0, -.05, .66), 32), (TT_("title", .20), (.45, -2.9, 1.40), (0, -.4, .95), 30), (TT_("title", .34), (.05, -6.4, 1.6), (0, -3.6, 1.5), 28), (TT_("title", .52), (.35, -11.6, 1.75), (0, -6.0, 2.75), 28), (TT_("title", .98), (.30, -12.0, 1.7), (0, -6.0, 2.60), 28),
-    (TT_("free", .30), (.38, -9.0, 1.6), (0, -5.6, 1.35), 28), (TT_("free", .62), (.42, -5.9, 1.55), (-.7, -3.0, 1.05), 28), (TT_("free", 1.0), (-.25, -4.75, 1.62), (-2.2, -2.85, .95), 30),
-    (TT_("member", .45), (-.55, -4.25, 1.75), (-2.6, -3.1, .95), 30), (TT_("member", 1.0), (-.95, -3.62, 1.86), (-2.80, -2.72, .92), 32),
-    (TT_("set", .40), (.25, -3.7, 1.58), (2.2, -2.3, .98), 30), (TT_("set", .95), (.78, -3.50, 1.50), (2.35, -2.2, .98), 32),
-    (TT_("hand", .35), (.95, -1.40, 1.86), (0, -.02, .78), 32), (TT_("hand", .95), (.70, -.86, 1.72), (0, 0, .77), 32),
-    (TT_("drop", .16), (.40, -.50, 1.32), (0, 0, .76), 30), (TT_("drop", .37), (.17, -.22, .905), (0, 0, .70), 26), (TT_("drop", .64), (.105, -.135, .765), (-.01, .0, .44), 24),
-    (TT_("drum", .12), (.10, -.165, .675), (0, .02, .42), 24), (TT_("drum", .92), (-.12, -.15, .665), (.02, .04, .42), 24),
-    (TT_("magnet", .22), (-.028, -.170, .632), HP1, 62), (TT_("magnet", .95), (-.018, -.158, .626), HP1, 68),
-    (TT_("suck", .24), (-.005, -.045, .625), (-.178, -.178, .492), 32), (TT_("suck", .92), (.02, .0, .655), (-.190, -.190, .515), 33),
-    (TT_("flip", .20), (-.030, -.185, .632), (HP2 + HP3) / 2, 46), (TT_("flip", .95), (-.022, -.172, .626), (HP2 + HP3) / 2, 49), (TT_("reject", .52), (-.012, -.176, .636), (-.046, -.058, .594), 46), (TT_("reject", .95), (.03, -.13, .668), (-.03, -.03, .47), 32),
-    (TT_("stack", .22), (-.06, -.045, .690), (-.07, -.262, .612), 27), (TT_("stack", .85), (.07, -.035, .700), (.03, -.262, .614), 27),
-    (TT_("wait", .16), (.30, -.30, .725), (0, -.05, .66), 26), (TT_("wait", .42), (.70, -.88, .86), (0, 0, .68), 34), (TT_("wait", 1.0), (.72, -.96, .88), (0, 0, .68), 34),
-    (TT_("two", .95), (.95, -.72, .93), (0, 0, .68), 34),
-    (TT_("rise", .22), (.76, -.86, 1.66), (0, 0, .76), 33), (TT_("rise", .97), (.62, -.74, 1.52), (0, -.02, .77), 33),
-    (TT_("outro", .16), (.45, -1.7, 2.1), (0, 0, .7), 28), (TT_("outro", .58), (.10, -4.7, 4.7), (0, -.55, .35), 32), (TT_("outro", 1.0), (0, -5.2, 5.3), (0, -.65, .35), 33)]
+    (0.0, (.80, -.98, 0.74), (0, 0, 0.613), 34), (TT_("hook", .95), (.54, -.62, 0.58), (0, 0, 0.574), 32),
+    (TT_("title", .10), (.92, -1.45, 0.98), (0, -.05, 0.701), 32), (TT_("title", .20), (.45, -2.9, 1.4), (0, -.4, 0.95), 30), (TT_("title", .34), (.05, -6.4, 1.6), (0, -3.6, 1.5), 28), (TT_("title", .52), (.35, -11.6, 1.75), (0, -6.0, 2.75), 28), (TT_("title", .98), (.30, -12.0, 1.7), (0, -6.0, 2.6), 28),
+    (TT_("free", .30), (.38, -9.0, 1.6), (0, -5.6, 1.35), 28), (TT_("free", .62), (.42, -5.9, 1.55), (-.7, -3.0, 1.05), 28), (TT_("free", 1.0), (-.25, -4.75, 1.62), (-2.2, -2.85, 0.95), 30),
+    (TT_("member", .45), (-.55, -4.25, 1.75), (-2.6, -3.1, 0.95), 30), (TT_("member", 1.0), (-.95, -3.62, 1.86), (-2.80, -2.72, 0.92), 32),
+    (TT_("set", .40), (.25, -3.7, 1.58), (2.2, -2.3, 0.98), 30), (TT_("set", .95), (.78, -3.50, 1.5), (2.35, -2.2, 0.98), 32),
+    (TT_("hand", .35), (.95, -1.40, 1.86), (0, -.02, 0.78), 32), (TT_("hand", .95), (.70, -.86, 1.72), (0, 0, 0.77), 32),
+    (TT_("drop", .16), (.40, -.50, 1.32), (0, 0, 0.76), 30), (TT_("drop", .37), (.17, -.22, 0.905), (0, 0, 0.722), 26), (TT_("drop", .64), (.105, -.135, 0.765), (-.01, .0, 0.58), 24),
+    (TT_("drum", .12), (.10, -.165, 0.709), (0, .02, 0.569), 24), (TT_("drum", .92), (-.12, -.15, 0.703), (.02, .04, 0.569), 24),
+    (TT_("magnet", .22), (-.028, -.170, 0.685), HP1, 62), (TT_("magnet", .95), (-.018, -.158, 0.682), HP1, 68),
+    (TT_("suck", .24), (-.005, -.045, 0.681), (-.178, -.178, 0.608), 32), (TT_("suck", .92), (.02, .0, 0.698), (-.190, -.190, 0.621), 33),
+    (TT_("flip", .20), (-.030, -.185, 0.685), (HP2 + HP3) / 2, 46), (TT_("flip", .95), (-.022, -.172, 0.682), (HP2 + HP3) / 2, 49), (TT_("reject", .52), (-.012, -.176, 0.687), (-.046, -.058, 0.664), 46), (TT_("reject", .95), (.03, -.13, 0.705), (-.03, -.03, 0.596), 32),
+    (TT_("stack", .22), (-.06, -.045, 0.717), (-.07, -.262, 0.674), 27), (TT_("stack", .85), (.07, -.035, 0.722), (.03, -.262, 0.675), 27),
+    (TT_("wait", .16), (.30, -.30, 0.736), (0, -.05, 0.701), 26), (TT_("wait", .42), (.70, -.88, 0.86), (0, 0, 0.712), 34), (TT_("wait", 1.0), (.72, -.96, 0.88), (0, 0, 0.712), 34),
+    (TT_("two", .95), (.95, -.72, 0.93), (0, 0, 0.712), 34),
+    (TT_("rise", .22), (.76, -.86, 1.66), (0, 0, 0.76), 33), (TT_("rise", .97), (.62, -.74, 1.52), (0, -.02, 0.77), 33),
+    (TT_("outro", .16), (.45, -1.7, 2.1), (0, 0, 0.722), 28), (TT_("outro", .58), (.10, -4.7, 4.7), (0, -.55, 0.53), 32), (TT_("outro", 1.0), (0, -5.2, 5.3), (0, -.65, 0.53), 33)]
 _CT = np.array([k[0] for k in CAMK]); _CV = np.array([[*k[1], *k[2], k[3]] for k in CAMK], float)
 assert (np.diff(_CT) > 0).all(), "カメラの時刻の順がおかしい"
 def _tan():
@@ -613,7 +613,7 @@ r_ = sc.render; r_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.sample
 sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transparent_max_bounces = 16; sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False; sc.cycles.sample_clamp_indirect = 4
 r_.use_persistent_data = True; r_.resolution_x, r_.resolution_y = SIZE; r_.image_settings.file_format = "PNG"; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
 # 字幕の側で引き出し線をのせる場所（コマごとの画面の位置）
-ANCH = {"drumA": V3((.02, .10, .42)), "holeA": V3((0, 0, TOP)), "wheel": CPR, "topset": V3((-.05, -.10, TOP + .02)), "lowset": V3((.0, -WY, ZW + .02)), "wallA": V3((.0, -WY, ZW + .035)), "tableF": FC + V3((0, 0, 1.75)), "tableS": SC_ + V3((0, 0, 1.75)), "under": V3((0, 0, .44))}
+ANCH = {"drumA": V3((.02, .10, .57)), "holeA": V3((0, 0, TOP)), "wheel": CPR, "topset": V3((-.05, -.10, TOP + .02)), "lowset": V3((.0, -WY, ZW + .02)), "wallA": V3((.0, -WY, ZW + .035)), "tableF": FC + V3((0, 0, 1.75)), "tableS": SC_ + V3((0, 0, 1.75)), "under": V3((0, 0, .57))}
 def anchors():
     out = {}
     pts = dict(ANCH); pts["mag1"] = H1["mg"].matrix_world.translation; pts["mag2"] = H2["mg"].matrix_world.translation; pts["mag3"] = H3["mg"].matrix_world.translation; pts["mid2"] = H2["root"].matrix_world.translation; pts["mid3"] = H3["root"].matrix_world.translation
