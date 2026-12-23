@@ -66,7 +66,7 @@ BG = None
 def app_bg():
     global BG
     if BG is None:      # 最後の店の絵をぼかして暗くした上に
-        k, a, b = SHOTS[[s[0] for s in SHOTS].index("clock")]; g = frame3d(b - .05, k, a, b).filter(ImageFilter.GaussianBlur(34)); BG = Image.blend(g, Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
+        k, a, b = SHOTS[[s[0] for s in SHOTS].index("sheet")]; g = frame3d(b - .05, k, a, b).filter(ImageFilter.GaussianBlur(34)); BG = Image.blend(g, Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
     return BG.copy()
 def head(im, big, small, u, col=WHITE):
     a = ease(u / .3)
@@ -80,7 +80,7 @@ def app(t, key, a, b):
     im = app_bg(); u = t - a; d = b - a; PW = PHONE_W; CY = PHONE_CY
     if key == "ap_calc": put_phone(im, "in0", PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "麻雀のスコア管理アプリ", u - .1)
     elif key == "ap_input": n = min(5, int(u / (d - .3) * 6)); put_phone(im, ("in0", "in1", "in2", "in3", "in4", "done")[n], PW, W / 2, CY); head(im, "計算は自動", "点数を入れるだけ。残り1人の点数も自動", u)
-    elif key == "ap_look": n = min(2, int(u / d * 3)); put_phone(im, ("rank", "stats", "ichart")[n], PW, W / 2, CY); head(im, "すぐ見返せる", ("順位", "1人ずつの成績", "スコアの推移")[n], u)
+    elif key == "ap_look": n = min(2, int(u / d * 3)); put_phone(im, ("done", "stats2", "ichart")[n], PW, W / 2, CY); head(im, "すぐ見返せる", ("順位", "1人ずつの成績", "スコアの推移")[n], u)
     elif key == "ap_photo":      # 手書きの表が、アプリの画面に替わる
         k = ease((u - .4) / .4); sh = SHEET.rotate(-6 - 14 * k, Image.BICUBIC, expand=True); im.alpha_composite(sh, (int(W / 2 - sh.width / 2 - 900 * k), int(CY - sh.height / 2)))if k < 1 else None
         if k > 0: put_phone(im, "stats", PW, W / 2 + 900 * (1 - k), CY)
@@ -130,9 +130,9 @@ def over(im, t, k, a, b):
         for i, (x, s_, c, at) in enumerate(((W * .305, "フリー", GR, .8), (W * .695, "セット", OR, 1.25))): q = ease((u - at) / .25); (plate(im, x, 640, 380, 150, c, int(245 * q)), ctext(im, x, 636, s_, 84, (255, 255, 255, int(255 * q)))) if q > 0 else None
     if k in ("free", "free2", "fill", "pay", "lasthan", "moshi", "record"): plate(im, 240, 308, 230, 96, GR, 245); ctext(im, 240, 306, "フリー", 54, WHITE)
     if k in ("set", "time", "talk"): plate(im, 240, 308, 230, 96, OR, 245); ctext(im, 240, 306, "セット", 54, WHITE)
-    if k == "pay": chips(im, 470, [("1試合", "500円"), ("2試合", "1,000円"), ("3試合", "1,500円")], u - .35, .45, GR); note(im, "例: 1試合500円の店（300〜600円が目安）", u - .4)
+    if k == "pay": bubble(im, spot(t, "c18", a, b), "ありがとうございます", u - 1.25, 54, -150); chips(im, 470, [("1試合", "500円"), ("2試合", "1,000円"), ("3試合", "1,500円")], u - .35, .45, GR); note(im, "例: 1試合500円の店（300〜600円が目安）", u - .4)
     if k == "fill":
-        if u < d * .42: bubble(im, (.36, .50), "あと1人、足りない…", u - .2, 60, -60)
+        if u < d * .42: bubble(im, (.30, .40), "あと1人、足りない…", u - .1, 58, -60, till=d * .30)
         else: bubble(im, spot(t, "c17", a, b), "店員の、私が入ります！", u - d * .50, 60, -60)
         note(im, "店員が卓に入ることを「本走」と言う", u - .5)
     if k == "time":      # 1卓1時間1,600円の例で、3時間分を4人で割る
@@ -141,15 +141,15 @@ def over(im, t, k, a, b):
             z = ease(v / .25)
             if z > 0: plate(im, x, 480 + 20 * (1 - z), 268, 176, WHITE, int(247 * z)); ctext(im, x, 440 + 20 * (1 - z), s1, 46, (*INK, int(255 * z))); ctext(im, x, 514 + 20 * (1 - z), s2, 60, (*c, int(255 * z)))
         note(im, "例: 1卓1時間1,600円を、4人で割る", q[0])
-    if k == "lasthan": bubble(im, spot(t, "c4", a, b), "ラス半で！", u - 1.4, till=d - 1.4 - .75); bubble(im, spot(t, "c17", a, b), "はい、ラス半です", u - d + .70, 60); note(im, "ラス半＝次の試合でやめる、の合図", u - 1.6)
-    if k == "moshi": bubble(im, spot(t, "c4", a, b), "もしラスで", u - .8); note(im, "もしラス＝次でやめるかもしれない", u - .8)
+    if k == "lasthan": bubble(im, spot(t, "c4", a, b), "ラス半で！", u - .75);  note(im, "ラス半＝次の試合でやめる、の合図", u - 1.6)
+    if k == "moshi": bubble(im, spot(t, "c4", a, b), "もしラスで", u - .55); note(im, "もしラス＝次でやめるかもしれない", u - .8)
     if k == "record":      # どこかの店の物ではない、見本の札
         q = ease((u - .5) / .3)
         if q > 0:
             plate(im, W / 2, 560, 640, 330, WHITE, int(245 * q)); al = int(255 * q); ctext(im, W / 2, 450, "お店のアプリ（見本）", 40, (*GR, al), 700)
             for i, (n_, v_) in enumerate((("平均着順", "2.38"), ("トップ率", "28%"), ("打った数", "64"))): ctext(im, W / 2 + (i - 1) * 205, 545, n_, 34, (91, 107, 104, al), 700); ctext(im, W / 2 + (i - 1) * 205, 630, v_, 70, (*INK, al))
     if k == "talk":
-        for i, (n_, s_, at, dy) in enumerate((("c8", "それロン！", .15, -170), ("c10", "うそでしょ", .75, -190), ("c9", "もう1回！", 1.35, -330))): bubble(im, spot(t, n_, a, b), s_, u - at, 58, dy)
+        for i, (n_, s_, at, dy) in enumerate((("c10", "それロン！", .10, -170), ("c9", "うそでしょ", .72, -170), ("c11", "もう1回！", 1.34, -170))): bubble(im, spot(t, n_, a, b), s_, u - at, 62, dy, till=.50 if i < 2 else 9)
     if k == "home": plate(im, W / 2, 330, 620, 130, OR, 240); ctext(im, W / 2, 327, "家だと 毎局これ", 72, WHITE)
     if k == "dora" and u > 1.25:      # めくれたドラを、丸と札で示す（真上の引いた絵なので、牌は小さい）
         p = spot(t, "dora", a, b); z = ease((u - 1.25) / .25)
@@ -157,7 +157,7 @@ def over(im, t, k, a, b):
     if k == "dora": q = ease((u - 1.3) / .25); (plate(im, W / 2, 330, 520, 130, GR, int(240 * q)), ctext(im, W / 2, 327, "ドラまで自動", 72, (255, 255, 255, int(255 * q)))) if q > 0 else None
     if k == "auto": plate(im, W / 2, 330, 620, 130, GR, int(240 * ease((u - .3) / .3))); ctext(im, W / 2, 327, "積まなくていい", 72, (255, 255, 255, int(255 * ease((u - .3) / .3))))
     if k == "clock":
-        m = int(12 + u * 14); plate(im, W / 2, 1226, 640, 136, OR, 245); ctext(im, W / 2, 1223, f"＋{m}分　＋{int(m / 60 * 1600):,}円", 68, WHITE)
+        m = int(u * 14); plate(im, W / 2, 1226, 640, 136, OR, 245); ctext(im, W / 2, 1223, f"＋{m}分　＋{int(m / 60 * 1600):,}円", 68, WHITE)
 def audio(path):
     SR = SK.SR; N = int(END * SR); v = np.zeros(N)
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:N - i]
@@ -183,7 +183,7 @@ def comp(t):
     if k == "ap_end": endcard(im, t - a, "麻雀のスコア記録は"); return im.convert("RGB")
     if k == "messy": im = sheet_(t, a, b, "messy"); subtitle(im, t); return im.convert("RGB")      # 手書きのスコアが読めない・合わない（全動画に共通の場面）
     if not k.startswith("ap_"): over(im, t, k, a, b)
-    if k == "night": q = ease((t - .15) / .3); (plate(im, W / 2, 345, 836, 160, WHITE, int(245 * q)), ctext(im, W / 2, 342, "雀荘ってどんな所？", 84, (*INK, int(255 * q)))) if q > 0 else None
+    if k == "night": q = ease((t + .3) / .3); (plate(im, W / 2, 1390, 836, 160, WHITE, int(245 * q)), ctext(im, W / 2, 1387, "雀荘ってどんな所？", 84, (*INK, int(255 * q)))) if q > 0 else None
     subtitle(im, t); return im.convert("RGB")
 if __name__ == "__main__":
     only = os.environ.get("JC_AT", "")

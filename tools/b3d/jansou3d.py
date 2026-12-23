@@ -332,14 +332,14 @@ def carpet(name, c1, c2, w_=.5):
     """タイルカーペット: 50cm角の2色の市松に近い並び・継ぎ目・毛足の細かい凹凸。つやは無し"""
     if name in bpy.data.materials: return bpy.data.materials[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m); L = nt.links; g = nt.nodes.new("ShaderNodeNewGeometry"); b = nt.nodes.new("ShaderNodeTexBrick"); b.offset = 0; b.squash = 1
-    for k, v in (("Scale", 1.0), ("Brick Width", w_), ("Row Height", w_), ("Mortar Size", .003), ("Mortar Smooth", .6)): b.inputs[k].default_value = v
-    for k, c in (("Color1", c1), ("Color2", c2), ("Mortar", "#2C343C")): b.inputs[k].default_value = hexc(c)
-    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 260; n.inputs["Detail"].default_value = 3; mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "OVERLAY"; mx.inputs["Factor"].default_value = .45
+    for k, v in (("Scale", 1.0), ("Brick Width", w_), ("Row Height", w_), ("Mortar Size", .0015), ("Mortar Smooth", .6)): b.inputs[k].default_value = v
+    for k, c in (("Color1", c1), ("Color2", c2), ("Mortar", c2)): b.inputs[k].default_value = hexc(c)
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 42; n.inputs["Detail"].default_value = 9; n.inputs["Roughness"].default_value = .85; mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "OVERLAY"; mx.inputs["Factor"].default_value = .85
     L.new(g.outputs["Position"], b.inputs["Vector"]); L.new(g.outputs["Position"], n.inputs["Vector"]); L.new(b.outputs["Color"], mx.inputs[6]); L.new(n.outputs["Fac"], mx.inputs[7]); L.new(mx.outputs[2], bs.inputs["Base Color"])
     bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .5; bp.inputs["Distance"].default_value = .004; L.new(n.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], bs.inputs["Normal"])
     bs.inputs["Roughness"].default_value = 1.0; bs.inputs["Specular IOR Level"].default_value = .08; bs.inputs["Sheen Weight"].default_value = .25; return m
 def room():
-    fl = carpet("rm_floor", "#66727D", "#5C6873")      # 床はつやのないタイルカーペット（2026-12-22 ユーザーの指定。前は木の床）
+    fl = carpet("rm_floor", "#6A7681", "#545F69")      # 床はつやのないタイルカーペット（2026-12-22 ユーザーの指定。前は木の床）
     bbox("floor", (2 * RX, RY1 - RY0, .1), V3((0, (RY0 + RY1) / 2, -.05)), fl, r=.001)
     for k, x in enumerate((-.62, .62)): bbox(f"aisle{k}", (.03, RY1 - RY0 - .4, .004), V3((x, (RY0 + RY1) / 2, .002)), carpet("aisle", "#B9A27C", "#B9A27C"), r=.01)
     wl = pmat("rm_wall", "#CFCCC0", .85, .07, 2, .03); wd = pmat("rm_wd", "#5C3D27", .5, .3, 10, .25, dark="#3E2818")
