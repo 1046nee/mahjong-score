@@ -90,7 +90,7 @@ with sync_playwright() as p:
             o = []
             for k in range(len(DAYS)):
                 L = 4 if KIND == "line" or k < 4 else min(n, 4 + (k - 3)); T8 = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 2, 5, 7], [1, 3, 4, 6]]
-                for r in range(6 if L == 8 else 4): T = T8[r] if L == 8 else [i for i in range(L) if i not in [(r + q) % L for q in range(L - 4)]]; o.append((k, T, four_pts([((26 if k > (18 if KIND == "line" else 8) else 6) if i == 0 else 16 if i == 2 else 0) * (KIND == "line") for i in T])))
+                for r in range(6 if L == 8 else 4): T = T8[r] if L == 8 else [i for i in range(L) if i not in [(r + q) % L for q in range(L - 4)]]; w = 75 if k > 18 else 30; o.append((k, T, four_pts(((w - 10, 0, 85, 0) if R.random() < .8 else (w + 10, 0, -110, 0)) if KIND == "line" else (0,) * 4)))      # LINE: 主役は平均着順が1位で、こうへいにだけ少し負け越す
             return o
         def ok(L):      # LINE の話: 主役（ゆうすけ）は平均着順が1位で2.3着より良い・ここ1年はもっと良い・こうへいにだけ負け越し
             if KIND != "line": return True
