@@ -3310,6 +3310,7 @@ body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(va
   <symbol id="i-eye" viewBox="0 0 48 48"><path d="M4 24 C11 13 18 10 24 10 C30 10 37 13 44 24 C37 35 30 38 24 38 C18 38 11 35 4 24 Z" fill="#fff" stroke="var(--i1)" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="var(--i1)"/><circle cx="27" cy="21" r="2.6" fill="#fff"/></symbol>
   <symbol id="i-qr" viewBox="0 0 48 48"><path d="M7 7h13v13H7zM28 7h13v13H28zM7 28h13v13H7z" fill="none" stroke="var(--i1)" stroke-width="4" stroke-linejoin="round"/><path d="M12 12h3v3h-3zM33 12h3v3h-3zM12 33h3v3h-3z" fill="var(--i1)"/><path d="M28 28h5v5h-5zM36 28h5v5h-5zM32 33h4v4h-4zM28 37h5v4h-5zM36 37h5v4h-5z" fill="var(--i2)"/></symbol>
   <symbol id="i-image" viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="5" fill="#fff" stroke="var(--i1)" stroke-width="4"/><path d="M9 36 L19 24 L27 32 L32 27 L39 36 Z" fill="var(--i2)"/><circle cx="33" cy="18" r="3.6" fill="var(--i4)"/></symbol>
+  <symbol id="i-help" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#fff" stroke="var(--i1)" stroke-width="4"/><path d="M18.3 19.4a5.8 5.8 0 1 1 8.7 5c-2.2 1.3-3 2.3-3 4.5" fill="none" stroke="var(--i1)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="34.8" r="2.7" fill="var(--i1)"/></symbol>
   <symbol id="i-lock" viewBox="0 0 48 48"><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="var(--i1)" stroke-width="5" stroke-linecap="round"/><rect x="9" y="20" width="30" height="23" rx="6" fill="var(--i1)"/><circle cx="24" cy="31" r="3.6" fill="var(--i3)"/></symbol>
   <symbol id="i-phoneAdd" viewBox="0 0 48 48"><rect x="12" y="3" width="20" height="41" rx="4.5" fill="var(--i1)"/><rect x="14" y="7" width="16" height="30" rx="2" fill="var(--i3)"/><circle cx="34" cy="31" r="10" fill="var(--i4)" stroke="#fff" stroke-width="3"/><path d="M34 26 V36 M29 31 H39" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></symbol>
   <symbol id="i-checklist" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="6" fill="#fff" stroke="var(--i1)" stroke-width="3.6"/><g stroke="var(--i1)" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17 l2.8 2.8 l4.6-5"/><path d="M13 30 l2.8 2.8 l4.6-5"/></g><g stroke="var(--i2)" stroke-width="3.6" stroke-linecap="round"><path d="M25 17 H35"/><path d="M25 30 H35"/></g></symbol>
@@ -4838,6 +4839,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="end-game-wrap" style="display:none"><button type="button" class="end-game-btn" onclick="confirmEndGame()">対局を終了する</button>
       <div class="end-game-note">終了から12時間で記録が確定します。</div></div>
     <div class="act-list" id="game-acts">
+      <button type="button" class="act-row" id="help-row" onclick="openHelp()"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-help"/></svg></span><span class="al">お助け　役の一覧と点数表</span><small>困った時に</small><span class="chev" aria-hidden="true">›</span></button>
       <button type="button" class="act-row" id="compose-btn" style="display:none" onclick="makeResultImage(activeGame)"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span><span class="al">結果を画像にする</span><small>LINE・SNS用</small><span class="chev" aria-hidden="true">›</span></button>
       <button type="button" class="act-row" id="csv-btn" style="display:none" onclick="openCsvModal(activeGame)"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-table"/></svg></span><span class="al">表計算用（CSV）に書き出す</span><small>Excelなど</small><span class="chev" aria-hidden="true">›</span></button>
       <button type="button" class="act-row" id="circle-add-btn" style="display:none" onclick="openAddToCircle()"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-people"/></svg></span><span class="al">仲間ページに追加する</span><small>通算成績に</small><span class="chev" aria-hidden="true">›</span></button>
@@ -12117,7 +12119,7 @@ function scoreMainHtml(g) {
   const seg = (!collapsed && hasRounds && (s.bonusEnabled || gOn(s))) ? metricToggleHtml(s) : '';
   let html = `<div class="rk-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:${collapsed ? '0' : '8px'}">
     <div style="display:flex;align-items:center;gap:8px;min-width:0"><div class="card-title" style="margin-bottom:0;flex-shrink:0">総合順位</div></div>
-    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${g === activeGame && !isGameEnded(g) && !isGameLocked(g) ? `<button class="edit-tab img-only dice-btn" aria-label="サイコロ" title="サイコロ" onclick="openDice()"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="#C92F42"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor"/></svg></button>` : ''}${(collapsed || !hasRounds) ? '' : `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(${g === activeGame ? 'activeGame' : 'detailGame'},'score')">${ico('image', 15)}</button>`}${collapseBtnHtml('score')}</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${g === activeGame && !isGameEnded(g) && !isGameLocked(g) ? `<button class="edit-tab img-only help-btn" aria-label="お助け（役の一覧・点数表）" title="お助け（役の一覧・点数表）" onclick="openHelp()">${ico('help', 17)}</button><button class="edit-tab img-only dice-btn" aria-label="サイコロ" title="サイコロ" onclick="openDice()"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="#C92F42"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor"/></svg></button>` : ''}${(collapsed || !hasRounds) ? '' : `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(${g === activeGame ? 'activeGame' : 'detailGame'},'score')">${ico('image', 15)}</button>`}${collapseBtnHtml('score')}</div>
   </div>`;
   if (collapsed) return html;
   // 「内訳」は切り替えの行の左に置く（カードの下に足すと、Gにしたときだけカードが大きくなる。2026-12-04 ユーザーの指定）
@@ -18969,6 +18971,19 @@ async function openDice() {
   body.innerHTML = `<div class="sheet-body">${D.html(three)}<button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
   document.getElementById('form-modal').classList.add('open');
   D.bind(body, { three, hist: diceLog[g.id] || (diceLog[g.id] = []) });
+}
+// お助け（2026-12-24・総合順位の右上の「？」と、画面の下のリストの先頭）: 役の一覧と、子・親の点数表。部品は /assets/help.js・開いた時に読み込む。見るだけで、記録や計算には触らない
+let helpP = null;
+function loadHelp() {
+  if (window.Help) return Promise.resolve(window.Help);
+  return helpP || (helpP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/help.js'; sc.onload = () => ok(window.Help); sc.onerror = () => { helpP = null; ng(); }; document.head.appendChild(sc); }));
+}
+async function openHelp(tab) {
+  let H; try { H = await loadHelp(); } catch (e) { showToast('読み込めませんでした。電波を確かめてください'); return; }
+  const body = document.getElementById('form-modal-body'); document.getElementById('form-modal-title').textContent = 'お助け';
+  body.innerHTML = `<div class="sheet-body tall">${H.html()}<button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
+  document.getElementById('form-modal').classList.add('open');
+  H.bind(body, { three: !!activeGame && Number(activeGame.settings.numPlayers) === 3, tab });
 }
 // 表彰台: 対局を終えたとき（と、終えた試合の「表彰台」ボタン）。3位までを台に乗せ、1位にトロフィー
 async function openPodium(g) {
