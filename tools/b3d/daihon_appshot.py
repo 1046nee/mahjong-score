@@ -16,6 +16,20 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=MJ)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
 R = random.Random(11)
+def sc(p):      # アプリの標準（25,000点持ち・30,000点返し・順位点10-30）のスコア
+    o = sorted(range(4), key=lambda i: -p[i]); return [(p[i] - 300) / 10 + (50, 10, -10, -30)[o.index(i)] for i in range(4)]
+def search(make, ok, n=6000):
+    """動画の話に合う結果になる点数の並びを、種を変えながら探す。make()＝[(卓, 点), …]・ok(その並び)＝合うか"""
+    global R
+    for q in range(n):
+        R = random.Random(q); L = make()
+        if ok(L): print("種", q); return L
+    raise SystemExit("合う並びが無い")
+def total(L, key=lambda i: i):
+    o = {}
+    for T, p in L:
+        for i, v in zip(T, sc(p)): o[key(i)] = o.get(key(i), 0) + v
+    return o
 def four_pts(bias=(0, 0, 0, 0)):
     """合計 100,000 点の、それらしい4人の点数（百点単位で返す）。bias＝勝ちやすさ"""
     while True:
@@ -39,7 +53,7 @@ def typed(g, table, pts, name="in"):
     g.wait_for_timeout(150); cap(name + "_pick4"); ids = g.evaluate("() => [...document.querySelectorAll('[id^=\"si-\"]')].filter(e => e.offsetParent).map(e => e.id)"); s = sorted(table); p = [pts[table.index(i)] for i in s]; assert len(ids) == 4, ids
     for k in range(3): g.evaluate("([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [ids[k], str(p[k])])
     g.wait_for_timeout(250); cap(name + "_typed"); g.evaluate("autoFill()"); g.wait_for_timeout(300); g.evaluate("() => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === '入力完了').pop(); if (b) b.scrollIntoView({block: 'end'}); }"); g.wait_for_timeout(250); cap(name + "_filled"); g.evaluate("submitRound()"); g.wait_for_timeout(700)
-HIDE = "#toast, .toast, .fab, .fnav, .gnav { display: none !important; }"
+HIDE = "#toast, .toast, .fab, .fnav, .gnav, .ft { display: none !important; }"      # .ft＝サイト共通の足もと（外のアイコンが読めず、壊れた画像の印が出る）
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP", timezone_id="Asia/Tokyo")
     c.add_init_script("if (!localStorage.getItem('__nologin')) localStorage.setItem('__smoke_user', JSON.stringify({ uid: 'uidSHOT01', displayName: %s }))" % json.dumps(NAMES[0]))
@@ -50,22 +64,37 @@ with sync_playwright() as p:
         g.evaluate("() => { const st = document.createElement('style'); st.textContent = '#team-card *{word-break:auto-phrase}'; document.head.appendChild(st); }")
         setup(g, NAMES, "社内麻雀大会", [{"name": n, "members": [k * 4 + m for m in range(4)]} for k, (n, _) in enumerate(TEAMS)]); at(g, "#vs-team", "calc"); start(g)
         # 卓: 3D（shokuba3d.py）と同じ席。1試合目は t=(k-o)%10、2試合目は t=(k-3o)%10 ＝ どの卓も4チームから1人ずつ
-        T1 = [[((t + o) % 10) * 4 + o for o in range(4)] for t in range(10)]; T2 = [[((t + 3 * o) % 10) * 4 + o for o in range(4)] for t in range(10)]
-        bias = {0: 62, 3: 52, 4: -10, 1: 8, 2: -6}; star = 16      # 若手が1位・社長が2位・個人の1位は総務の山崎
-        for j, T in enumerate(T1 + T2[:-1]): play(g, T, four_pts([bias.get(i // 4, 0) + (190 if i == star else 0) for i in T]))
-        g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); print("前", log("#team-card")); at(g, "#team-card", "team0"); T = T2[-1]; typed(g, T, four_pts([bias.get(i // 4, 0) for i in T])); print("後", log("#team-card")); at(g, "#team-card", "team"); print("個人", log("#team-card + .card")); at(g, "#team-card + .card", "kojin")
+        PM = {3: (3, 0, 1, 2)}; T1 = [[((t + o) % 10) * 4 + o for o in range(4)] for t in range(10)]; T2 = [[((t + 3 * o) % 10) * 4 + PM.get((t + 3 * o) % 10, (0, 1, 2, 3))[o] for o in range(4)] for t in range(10)]; T2 = T2[1:] + T2[:1]      # 最後の1卓に、新人の小林と社長が同席する
+        bias = {0: 45, 3: 45, 4: 0, 1: 8}; star = 16; tm = lambda i: i // 4      # 若手が社長チームを最後に抜く・個人の1位は、総務の山崎
+        def ok(L): x, y, k = total(L[:-1], tm), total(L, tm), total(L); return max(x, key=x.get) == 3 and max(y, key=y.get) == 0 and sorted(y, key=y.get)[-2] == 3 and max(k, key=k.get) == star and y[0] - y[3] < 40
+        L = search(lambda: [(T, four_pts([bias.get(i // 4, 0) + (110 if i == star else 0) for i in T])) for T in T1 + T2], ok)
+        for T, p_ in L[:-1]: play(g, T, p_)
+        g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); print("前", log("#team-card")); at(g, "#team-card", "team0"); typed(g, *L[-1]); print("後", log("#team-card")); at(g, "#team-card", "team"); print("個人", log("#team-card + .card")); at(g, "#team-card + .card", "kojin")
         print("成績", log("#rank-card")); at(g, "#rank-card", "seiseki")
     if KIND == "gonin":
         setup(g, NAMES, "いつもの5人"); at(g, "#s-name", "calc", -120); start(g, 4)
-        for r in range(9): out = r % 5; T = [i for i in range(5) if i != out]; play(g, T, four_pts([60 if i == 4 else 30 if i == 1 else 0 for i in T]))      # 1人ずつ交代で見る。1試合だけ残す
-        typed(g, [0, 1, 2, 3], four_pts((0, 60, -20, 10))); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); print(log("#view-game")); at(g, "#rank-card", "seiseki"); print(log("#rank-card"))
+        def ok(L): x, y = total(L[:-1]), total(L); z = sorted(y.values()); return max(y, key=y.get) == 4 and z[-1] - z[-2] < 25 and z[-1] < 75 and z[0] > -75
+        L = search(lambda: [([i for i in range(5) if i != (r + 1) % 5], four_pts([18 if i == 4 else 0 for i in range(5) if i != (r + 1) % 5])) for r in range(10)], ok)      # 1人ずつ交代で見る（10試合＝全員が8回打つ）。最後の1試合を、画面に打ちこむ
+        for T, p_ in L[:-1]: play(g, T, p_)
+        typed(g, *L[-1]); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); print(log("#view-game")); at(g, "#rank-card", "seiseki"); print(log("#rank-card"))
     if KIND in ("sasou", "line"):
         made = []; n = len(NAMES); DAYS = [f"{y}-{m:02d}-{d:02d}T18:00" for y, m, d in ((2025, 1, 11), (2025, 2, 22), (2025, 4, 5), (2025, 5, 17), (2025, 6, 28), (2025, 8, 9), (2025, 9, 20), (2025, 11, 1), (2025, 12, 13), (2026, 1, 24), (2026, 3, 7), (2026, 4, 18), (2026, 5, 30), (2026, 7, 11), (2026, 8, 22), (2026, 10, 3), (2026, 11, 14), (2026, 12, 20))]
+        def plan():
+            o = []
+            for k in range(len(DAYS)):
+                L = 4 if KIND == "line" or k < 4 else min(n, 4 + (k - 3)); T8 = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 2, 5, 7], [1, 3, 4, 6]]
+                for r in range(6 if L == 8 else 4): T = T8[r] if L == 8 else [i for i in range(L) if i not in [(r + q) % L for q in range(L - 4)]]; o.append((k, T, four_pts([((26 if k > 8 else 6) if i == 0 else 16 if i == 2 else 0) * (KIND == "line") for i in T])))
+            return o
+        def ok(L):      # LINE の話: 主役（ゆうすけ）は平均着順が1位で2.3着より良い・ここ1年はもっと良い・こうへいにだけ負け越し
+            if KIND != "line": return True
+            rk = lambda p, j: 1 + sum(v > p[j] for v in p); av = lambda i, X: sum(rk(p, T.index(i)) for _, T, p in X) / len(X); Y = [x for x in L if DAYS[x[0]] > "2025-12-23"]; w = [sum(p[0] > p[j] for _, T, p in L) for j in (1, 2, 3)]; N = len(L); A = [av(i, L) for i in range(4)]
+            return A[0] == min(A) and 2.10 < A[0] < 2.28 and av(0, Y) < A[0] - .08 and w[1] < N * .48 and w[0] > N * .54 and w[2] > N * .54 and max(A) < 2.95
+        PL = search(plan, ok)
         for k, day in enumerate(DAYS):
             mem = list(range(4)) if KIND == "line" or k < 4 else list(range(min(n, 4 + (k - 3)))); T8 = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 2, 5, 7], [1, 3, 4, 6]]; L = len(mem)      # さそう方法は、4人から始まって、少しずつ8人に増える
             setup(g, [NAMES[i] for i in mem], "いつもの麻雀"); start(g, 0); g.add_style_tag(content=HIDE)
             for r in range(6 if L == 8 else 4):
-                T = T8[r] if L == 8 else [i for i in range(L) if i not in [(r + q) % L for q in range(L - 4)]]; nice = [(34 if KIND == "line" else 20) if i == 0 else -26 if i == 2 else 14 if i == 1 else 0 for i in T]; play(g, T, four_pts(nice if DAYS[k] > "2025-12-23" else [-x for x in nice]))
+                _, T, p_ = [x for x in PL if x[0] == k][r]; play(g, T, p_)
             made.append(g.evaluate("sessionId")); g.evaluate("leaveGame()"); g.evaluate(f"setTag('{made[-1]}', 'play', 0)")
             g.evaluate("""async ([gid, at]) => { const g = appState.games.find(x => x.id === gid), D = firebase.database();
               for (let i = 0; i < g.rounds.length; i++) { const t = new Date(at + ':00+09:00'); t.setMinutes(t.getMinutes() + i * 45); g.rounds[i].at = t.toISOString(); await D.ref('sessions/' + gid + '/rounds/' + i + '/at').set(g.rounds[i].at); }

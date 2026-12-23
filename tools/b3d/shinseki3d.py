@@ -300,7 +300,7 @@ def pose2(t):
             else:
                 p = TC[0] + Rz(s_) @ V3((0, -.75, 0)); g_ = ease(sg(u, .34, .58)) * (1 - ease(sg(u, .86, 1.10))); rs_ = PEOPLE[NM[i]]["body"]; hd_ = (V3(rs_["R"]["rest"]).lerp(TB(.10, -.385 + .10 * ease(sg(u, .60, .82)), TOP + .055 - .025 * ease(sg(u, .60, .82))), g_), V3(rs_["L"]["rest"]).lerp(TB(-.10, -.385 + .10 * ease(sg(u, .60, .82)), TOP + .055 - .025 * ease(sg(u, .60, .82))), g_).lerp(V3((-.27 - .03 * math.sin(t * 9), -.70, 1.45)), w_)) if i == 12 else hd_; B = put_person(i, p, s_ * math.pi / 2, 0, 1, None, hd_); fc_ = "joy" if i in (12, 14) and w_ > .3 else "smile"; HTURN[i] = {0: -.42, 14: .30}.get(i, 0)
         elif nm == "asobi":      # 羽根つき（12・13）・こま（8・9）・たこあげ（10）
-            q_ = {12: (-.70, -42.45), 13: (.42, -42.35), 8: (.94, -41.62), 9: (1.72, -41.68), 10: (-1.62, -41.75)}.get(i); away = q_ is None; p = V3((*q_, 0)) if q_ else V3((0, 0, -60)); th = {12: math.pi + .72, 13: math.pi - .72, 8: math.pi + .35, 9: math.pi - .45, 10: math.pi + .12}.get(i, 0); hd_ = STAND; fc_ = "joy" if (i + int(t * 1.3)) % 2 else "smile"
+            q_ = {12: (-.70, -42.45), 13: (.42, -42.35), 8: (.94, -41.62), 9: (1.72, -41.68), 10: (-1.62, -41.75)}.get(i); away = q_ is None or i in (12, 13) and ASOC[0] < u <= ASOC[1]; p = V3((*q_, 0)) if q_ else V3((0, 0, -60)); th = {12: math.pi + .72, 13: math.pi - .72, 8: math.pi + .35, 9: math.pi - .45, 10: math.pi + .12}.get(i, 0); hd_ = STAND; fc_ = "joy" if (i + int(t * 1.3)) % 2 else "smile"
             if i in (12, 13):      # 自分の番に、羽子板で打つ（打つ瞬間に、板が羽根の来る所へ行く）
                 ph_ = (u - HANE0) / HANET - (i == 13); d_ = abs(ph_ - 2 * round(ph_ / 2)) * HANET; k_ = 1 - ease(min(1, d_ / .20)); sd_ = -1 if i == 12 else 1; h_ = V3((sd_ * .235, -.66, 1.06)).lerp(V3((sd_ * .215, -.56, 1.17)), k_); hd_ = (h_, STAND[1]) if sd_ > 0 else (STAND[0], h_)      # 相手の側の手で持つ
             elif i == 10: hd_ = (V3((.262, -.64, 1.24 + .02 * math.sin(t * 5))), STAND[1])
@@ -367,7 +367,7 @@ def pose2(t):
             away = tm != 3; p = V3(({12: -1.08, 13: 1.08, 14: -.33, 15: .33}[i], -2.35 if i < 14 else -2.72, 0)) if not away else V3((0, 0, -60)); k_ = ease(sg(u, PROT + .10, PROT + .40)); hop = jump(u, PROT + .16 + .08 * (i == 13), .13) if i in (12, 13) else 0
             B = put_person(i, p, math.pi, FL + hop, 0, None, mix(STAND, cheer(i, t), k_) if i in (12, 13) else mix(STAND, ((.075, -.565, 1.10), STAND[1]) if i == 14 else (STAND[0], (-.075, -.565, 1.10)), k_)); fc_ = ("joy" if u > PROT else "smile") if i < 14 else "smile"
         elif group:
-            away = tm != me_t; p = V3((((m - 1.5) if tm < 3 else (-1.5, 1.5, -.5, .5)[m]) * .64, -2.35, 0)) if not away else V3((0, 0, -60))
+            away = tm != me_t; p = V3((((m - 1.5) if tm < 3 else (-1.5, 1.5, -.5, .5)[m]) * .74, -2.35, 0)) if not away else V3((0, 0, -60))
             hop = jump(u, .12 + .07 * m, .11); hands = (V3(STAND[0]).lerp(cheer(i, t)[0], ease(sg(u, .02 + .07 * m, .30 + .07 * m))), STAND[1])
             B = put_person(i, p, math.pi, FL + hop, 0, None, hands)
         else: C, s = seat(i); p = C + Rz(s) @ V3((0, -.8 + SHIFT, 0)); B = put_person(i, p, s * math.pi / 2, 0, 1, None, playhand(i, t)); ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, s * math.pi / 2)
@@ -378,7 +378,7 @@ def pose2(t):
         for o, x, y, z0, v, ph in SNF: o.hide_render = True      # 朝は晴れ
     if nm == "pain": PEN.location = PD + V3((.06, .07, .2715)); PEN.rotation_euler = (math.radians(90), 0, .7)      # 持つ手が無いので、寝かせて置く
     if nm == "asobi":
-        n_ = math.floor((u - HANE0) / HANET); q_ = (u - HANE0) / HANET - n_; a, b = (HIT[12], HIT[13]) if n_ % 2 == 0 else (HIT[13], HIT[12]); h = ASOE["hane"]; h.scale = (1.9,) * 3; pz = .5 * 9.8 * HANET ** 2 * q_ * (1 - q_); h.location = a.lerp(b, q_) + V3((0, 0, pz)); v = (b - a) / HANET + V3((0, 0, 9.8 * HANET * (.5 - q_))); h.rotation_euler = (-v).to_track_quat("Z", "Y").to_euler()      # 山なりに飛び、おもりが前になる
+        n_ = math.floor((u - HANE0) / HANET); q_ = (u - HANE0) / HANET - n_; a, b = (HIT[12], HIT[13]) if n_ % 2 == 0 else (HIT[13], HIT[12]); h = ASOE["hane"]; h.scale = (1.9,) * 3; pz = .5 * 9.8 * HANET ** 2 * q_ * (1 - q_); h.location = a.lerp(b, q_) + V3((0, 0, pz)); v = (b - a) / HANET + V3((0, 0, 9.8 * HANET * (.5 - q_))); h.rotation_euler = (-v).to_track_quat("Z", "Y").to_euler(); h.location.z -= 60 * (ASOC[0] < u <= ASOC[1])      # 山なりに飛び、おもりが前になる
         for k in (0, 1): ASOE[f"koma{k}"].rotation_euler = (.10 * math.cos(u * 5 + k), .10 * math.sin(u * 5 + k), u * 17 + k); ASOE[f"koma{k}"].scale = (1.55,) * 3
         KP = [V3((-1.34 + .74 * j + .07 * math.sin(u * 1.5 - j * .7), -41.55 - .04 * j, 2.86 + .10 * j + .07 * math.sin(u * 2.2 - j * .9))) for j in range(4)]; sp_ = ASOE["ito"].data.splines[0]; PT_ = []
         for j, kp_ in enumerate(KP): T_ = ASOE[f"tako{j}"]; T_.location = kp_; T_.rotation_euler = (math.radians(-10), .10 * math.sin(u * 2.4 - j), .12 * math.sin(u * 1.7 - j))      # 風のゆれが、手前のたこから順に伝わる

@@ -440,7 +440,7 @@ if ROSTER:
     for i_, (p_, u_) in MLG.items(): FOLK[i_] = guest(person(_R, p_), u_)
 SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135      # 手足が短い分、席を卓に寄せる（卓の座標の手の行き先は、体の中では SHIFT だけ手前）
 def TB(x, y, z): return V3((x / SC1, (y + .8 - SHIFT - .8 * SC1) / SC1, z / SC1 + SIT_DROP))      # 卓の座標 → 体の中の座標
-def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2, SC1, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s); PRE[f"c{i}"][1]["lean_max"] = .12
+def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2, SC1, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s); B = PRE[f"c{i}"][1]; B["lean_max"] = .06; B["R"]["rest"], B["L"]["rest"] = TB(.15, -.48, TOP + .03), TB(-.15, -.48, TOP + .03)      # 休みの手は、卓のふちのすぐ上（前の場所は短い腕では届かず、体が29度も前へ倒れて、頭が卓をかくした。2026-12-23）
 if not FAST:
     import bpy.ops as _bo
     key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
@@ -453,7 +453,7 @@ if not FAST:
     for i_ in CLERKS:      # 店員: 前立てとボタンを外して（ネクタイが見えるように）、胸に名札
         for o in [o for o in bpy.data.objects if o.name == f"placket{200 + i_}" or o.name in [f"btn{200 + i_}{k}" for k in range(3)]]: o.hide_render = True
         BK_ = mat("suit_b", "#17191D", .6); SH_ = mat("suit_s", "#0E0F11", .3); q_ = PEOPLE[f"c{i_}"]
-        for o in [x for k in "RL" for q2 in ("ua", "fa") for x in [q_["body"][k][q2]] + list(q_["body"][k][q2].children_recursive) if x.type == "MESH"]: o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(BK_)      # 上着は長そで（手首まで黒）
+        for o in [x for k in "RL" for q2 in ("ua", "fa", "eb") for x in [q_["body"][k][q2]] + list(q_["body"][k][q2].children_recursive) if x.type == "MESH"]: o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(BK_)      # 上着は長そで（手首まで黒）
         for l_ in q_["legs"]:      # 黒い革ぐつ
             for o in [l_[2]] + list(l_[2].children):
                 if o.type == "MESH": o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(SH_)
@@ -465,7 +465,7 @@ def feet(s, D, L=.42):
     p0, p1 = max(0, k - 2) * L, min(k, n) * L; sw = (p0 + (p1 - p0) * e - s, .060 * math.sin(math.pi * u) * min(1.0, (p1 - p0) / L)); st = (min(k - 1, n) * L - s, 0.0); return ("feet", sw, st) if k % 2 else ("feet", st, sw)
 def legs_pose(p, k, ph=None, amp=1.0):
     """脚: k=0 立つ〜1 座る。歩くときの ph は feet() の値（置いた足が動かない）。数字なら足の角度で、前へ動いている間だけ足を上げる（amp＝歩幅。0 で足がそろう）。p["floor"]＝床にすわって足を前へ投げ出す。立つときは胴もまっすぐにする（前かがみのままだと、服のすそから足の付け根が出る）"""
-    p["body"]["stand"] = k < .5; p["body"]["torso_rx"] = math.radians(-1.5 - globals().get("LEAN", 8.5) * k); fl = p.get("floor"); LL = TH_LEN + SN_LEN; z_ = p["root"].scale[0]
+    p["body"]["stand"] = k < .5; p["body"]["torso_rx"] = math.radians(-1.5 - globals().get("LEAN", 3.0) * k); fl = p.get("floor"); LL = TH_LEN + SN_LEN; z_ = p["root"].scale[0]
     for th_, sh_, so_, sx, hp in p["legs"]:
         if isinstance(ph, tuple): y, z = ph[1] if sx > 0 else ph[2]; an0 = hp + V3((0, y / z_, z / z_ - LL)); d = min(LL, (an0 - hp).length); kn0 = hp.lerp(an0, TH_LEN / LL) + V3((0, .5 * math.sqrt(LL * LL - d * d), 0))
         else: w = 0 if ph is None else ph + (0 if sx > 0 else math.pi); sw, up = (0, 0) if ph is None else (amp * math.sin(w), .045 * amp * max(0, math.cos(w))); kn0 = hp + V3((0, .10 * sw + .4 * up, .5 * up - TH_LEN)); an0 = kn0 + V3((0, .07 * sw - .04 * max(0, -sw), .5 * up - SN_LEN))
@@ -483,8 +483,8 @@ GUEST = [V3((-3.4, -8.9, 0)), V3((-.6, -8.4, 0)), V3((0, -7.2, 0)), V3((0, -4.6,
 CLERK = [V3((-3.0, -5.25, 0)), V3((-2.2, -5.25, 0)), V3((-1.95, -4.6, 0)), V3((-3.55, -4.0, 0)), V3((-3.40, -3.2, 0)), V3((-3.03, -2.7, 0))]
 def walk_in(nm, pts, t, a, b, th1, z0=0.0):
     p = PEOPLE[nm]; k = sg(t, a, b); k = k * .75 + ease(k) * .25; c, d = smooth_path(pts, k); L = sum((y - x).length for x, y in zip(pts, pts[1:])); th = math.atan2(-d.x, d.y); s = ease(sg(t, b - .15, b + .3))
-    dth = (th1 - th + math.pi) % math.tau - math.pi; hop = .10 * math.sin(math.pi * sg(t, b - .15, b + .3)); walking = a < t < b - .1; ph = k * L * 9.2; am = min(1.0, max(0.0, (t - a) / .25), max(0.0, (b - .1 - t) / .35)) if walking else 0.0      # 足の角度は進んだ距離から（すべらない）。歩き始めと終わりは歩幅を0へ
-    place_body(p, c, th + dth * ease(sg(t, b - .5, b + .2)), .020 * abs(math.sin(ph)) * am + hop - (LEG_DROP * (1 - s) + SIT_DROP * s) * SC1); legs_pose(p, s, ph if walking else None, am); R = V3(p["body"]["R"]["rest"])
+    dth = (th1 - th + math.pi) % math.tau - math.pi; hop = .10 * math.sin(math.pi * sg(t, b - .15, b + .3)); walking = a < t < b; ph = k * L * 9.2; am = min(1.0, max(0.0, (t - a) / .25), max(0.0, (b - .1 - t) / .35)) if walking else 0.0      # 腕のふりは進んだ距離から。足は feet()（置いた足が動かない）
+    place_body(p, c, th + dth * ease(sg(t, b - .5, b + .2)), .020 * abs(math.sin(ph)) * am + hop - (LEG_DROP * (1 - s) + SIT_DROP * s) * SC1); legs_pose(p, s, feet(k * L, L) if walking else None); R = V3(p["body"]["R"]["rest"])
     if s < .5:
         sw = .16 * math.sin(ph) * am; pose_body(p["body"], V3((.178, -.775 + sw * .8, .91)), V3((-.178, -.775 - sw * .8, .91)))
     else: pose_body(p["body"], R, None)

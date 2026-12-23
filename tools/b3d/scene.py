@@ -269,7 +269,7 @@ SLV = .70 if SHORT else .58      # 半袖の長さ（肩→ひじの何割まで
 def pose_arm(A, sh, w):
     """腕1本を、肩 sh・手首 w の位置に合わせる。ひじは外・後ろ・下へ曲がる。手は前腕の向きに向ける"""
     sh, w = Vector(sh), Vector(w)
-    if SHORT and w.z > sh.z + .15: w.x = A["sx"] * max(abs(w.x), .38); w.y = max(w.y, sh.y + .13); w.z = min(w.z, sh.z + .30)      # 上げた手は、大きな頭のうしろにかくれないよう、外と前へ
+    if SHORT and w.z > sh.z + .15: w.x = A["sx"] * (abs(w.x) if abs(w.x) >= .38 else max(.30, .42 + (abs(w.x) - .25) * 2.4)); w.y = max(w.y, sh.y + .13); w.z = min(w.z, sh.z + .30)      # 上げた手は、大きな頭のうしろにかくれないよう、外と前へ
     if SHORT and (w - sh).length > (UA_LEN + FA_LEN) * .985: w = sh + (w - sh).normalized() * (UA_LEN + FA_LEN) * .985      # 届かない所へは伸ばさない（手は届く所まで）
     if SHORT and (w - sh).length < (UA_LEN + FA_LEN) * .86 and w.z < sh.z - .08: w = sh + (w - sh).normalized() * (UA_LEN + FA_LEN) * .86      # 短い腕はほとんどまっすぐ（ひじを大きく折ると、枝のように見える）
     el = ik_elbow(sh, w, Vector((.35 * A["sx"], -.45, -.7) if SHORT else (.55 * A["sx"], -.45, -.7)))

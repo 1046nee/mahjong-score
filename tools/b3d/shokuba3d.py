@@ -71,6 +71,61 @@ def room():
     bbox("scr", (3.6, .03, 1.5), V3((0, Y1 - .09, 1.50)), WHT, r=.01); bbox("scr2", (3.7, .08, .08), V3((0, Y1 - .10, 2.28)), al, r=.1)
     fit(text3d("scrt1", "本日の議題", V3((-.95, Y1 - .11, 2.02)), .3, INK_, ext=.001), 1.35); fit(text3d("scrt2", "麻　雀", V3((0, Y1 - .11, 1.42)), .7, RED_, ext=.001), 2.3)
 rec(room, ROOM)
+def screen_mat(name, kind):
+    """パソコンの画面: 表計算（hyo）・グラフ（graph）・メール（mail）。どの製品の画面でもない柄"""
+    H_, W_ = 144, 240; A = np.ones((H_, W_, 4), np.float32); c = lambda h: hexc(h)[:3]; A[:, :, :3] = c("#F7FAFB"); A[-14:, :, :3] = c({"hyo": "#2E8B57", "graph": "#2F62C0", "mail": "#5A6B86"}[kind]); r = random.Random(len(kind))
+    if kind == "hyo":
+        for y in range(10, 126, 12): A[y, 6:-6, :3] = c("#C9D3D6")
+        for x in range(6, 236, 32): A[8:126, x, :3] = c("#C9D3D6")
+        for y in range(13, 122, 12):
+            for x in range(10, 226, 32): A[y:y + 5, x:x + r.randrange(8, 24), :3] = c("#51666A" if r.random() < .8 else "#D0342C")
+    elif kind == "graph":
+        for q in range(8): h = r.randrange(24, 92); A[12:12 + h, 16 + q * 27:34 + q * 27, :3] = c(("#4C8FD6", "#E8A53C")[q % 2])
+        A[10:12, 8:-8, :3] = c("#51666A")
+    else:
+        for q in range(8): y = 112 - q * 14; A[y:y + 8, 10:18, :3] = c("#D0342C" if q < 5 else "#C9D3D6"); A[y + 1:y + 6, 26:26 + r.randrange(90, 190), :3] = c("#51666A" if q < 5 else "#A9B5B8")
+    im = bpy.data.images.new(name, W_, H_); im.pixels.foreach_set(A.ravel()); m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m); tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = im; nt.links.new(tx.outputs[0], bs.inputs["Base Color"]); nt.links.new(tx.outputs[0], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = .75; bs.inputs["Roughness"].default_value = .3; return m
+SMT = {}
+def gamen(name, w_, h_, par, loc, kind, rx=90):
+    """画面の板（uv 付き。正面は -y）"""
+    if kind not in SMT: SMT[kind] = screen_mat("scr_" + kind, kind)
+    me = bpy.data.meshes.new(name); me.from_pydata([(-w_ / 2, 0, -h_ / 2), (w_ / 2, 0, -h_ / 2), (w_ / 2, 0, h_ / 2), (-w_ / 2, 0, h_ / 2)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new()
+    for q, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[q].uv = c
+    me.materials.append(SMT[kind]); o = bpy.data.objects.new(name, me); add(o); o.parent = par; o.location = loc; o.rotation_euler = (math.radians(rx - 90), 0, 0); return o
+PCB, PCG = pmat("of_pcb", "#23272C", .45, .03), pmat("of_pcg", "#C3C9CD", .35, .03, metal=.4)
+def monitor(name, p, a=0.0, kind="hyo"):
+    """机の上のパソコン: 画面・足・キーボード・マウス"""
+    e = koro(name, p, a); bbox(name + "1", (.56, .030, .345), V3((0, .09, .30)), PCB, parent=e, r=.04); gamen(name + "2", .525, .305, e, V3((0, .0735, .305)), kind); bbox(name + "3", (.05, .035, .16), V3((0, .115, .09)), PCG, parent=e, r=.1); bbox(name + "4", (.23, .17, .014), V3((0, .10, .007)), PCG, parent=e, r=.1)
+    bbox(name + "5", (.42, .13, .016), V3((-.03, -.13, .010)), WHT, parent=e, r=.06); [bbox(f"{name}k{q}", (.385, .020, .006), V3((-.03, -.085 - q * .029, .020)), pmat("of_key", "#D9DEE1", .6, .02), parent=e, r=.1) for q in range(4)]; fsphere(name + "6", .030, V3((.25, -.13, .012)), PCB, (.75, 1.15, .55), e); return e
+def laptop(name, p, a=0.0, kind="graph"):
+    e = koro(name, p, a); bbox(name + "1", (.33, .23, .015), V3((0, 0, .0085)), PCG, parent=e, r=.05); [bbox(f"{name}k{q}", (.285, .021, .004), V3((0, .065 - q * .029, .0175)), PCB, parent=e, r=.1) for q in range(4)]; bbox(name + "t", (.10, .055, .003), V3((0, -.078, .0172)), pmat("of_tp", "#AEB6BA", .4, .02), parent=e, r=.05)
+    s_ = koro(name + "s", (0, .115, .016), 0, math.radians(-18)); s_.parent = e; bbox(name + "2", (.33, .010, .215), V3((0, .006, .108)), PCG, parent=s_, r=.04); gamen(name + "3", .305, .185, s_, V3((0, -.0005, .110)), kind); return e
+def files(name, p, a, n, seed):
+    """背の太いファイルを並べる（白いラベルつき）"""
+    e = koro(name, p, a); r = random.Random(seed); x = 0
+    for q in range(n): w_ = r.uniform(.050, .078); c = r.choice(("#2F62C0", "#3E8E5A", "#D0342C", "#F0F2F3", "#2B3A44", "#E8A53C")); bbox(f"{name}{q}", (w_ - .003, .24, .30), V3((x + w_ / 2, 0, .15)), pmat("fl" + c, c, .55, .03), parent=e, r=.05); bbox(f"{name}l{q}", (w_ * .62, .004, .12), V3((x + w_ / 2, -.121, .19)), WHT, parent=e, r=.03); fsphere(f"{name}r{q}", .011, V3((x + w_ / 2, -.121, .070)), PCB, (1, .4, 1), e); x += w_
+    return e
+def denwa(name, p, a=0.0): e = koro(name, p, a); bbox(name + "1", (.19, .20, .040), V3((0, 0, .025)), PCB, (math.radians(10), 0, 0), e, r=.1); bbox(name + "2", (.052, .20, .034), V3((-.062, 0, .062)), PCB, (math.radians(10), 0, 0), e, r=.3); [bbox(f"{name}k{q}", (.020, .018, .008), V3((.010 + (q % 3) * .028, .030 - (q // 3) * .027, .054 - (q // 3) * .005)), PCG, (math.radians(10), 0, 0), e, r=.2) for q in range(12)]; bbox(name + "3", (.080, .030, .006), V3((.038, .070, .062)), pmat("lcd", "#B9CDA8", .3, .02), (math.radians(10), 0, 0), e, r=.1)
+def mug(name, p, c): cyl_p(name, .036, .085, V3(p) + V3((0, 0, .043)), pmat("mg" + c, c, .35, .03)); cyl_p(name + "c", .031, .004, V3(p) + V3((0, 0, .086)), pmat("of_cof", "#4A2E1C", .2, .03)); curve_line(name + "h", [V3(p) + V3((.036 + .022 * math.sin(math.pi * q / 8), 0, .022 + .044 * q / 8)) for q in range(9)], .0055, pmat("mg" + c, c, .35, .03))
+def trays(name, p, a=0.0): e = koro(name, p, a); [(bbox(f"{name}t{q}", (.25, .33, .012), V3((0, 0, .008 + q * .070)), pmat("of_tray", "#5A6B72", .5, .03), parent=e, r=.04), bbox(f"{name}p{q}", (.21, .297, .012 + .010 * (q % 2)), V3((0, -.012, .022 + q * .070)), WHT, parent=e, r=.02)) for q in range(3)]; [bbox(f"{name}s{a_}{b_}", (.012, .012, .15), V3((a_ * .118, b_ * .158, .080)), pmat("of_tray", "#5A6B72", .5, .03), parent=e, r=.1) for a_ in (-1, 1) for b_ in (-1, 1)]
+def hako(name, p, a, s_=(.44, .32, .30), tx="書類"):
+    e = koro(name, p, a); bx = pmat("of_box", "#C99A63", .85, .08, 30, .05); bbox(name + "1", s_, V3((0, 0, s_[2] / 2)), bx, parent=e, r=.02); bbox(name + "2", (.055, s_[1] + .004, .004), V3((0, 0, s_[2] + .001)), pmat("of_tp2", "#E3C893", .4, .02), parent=e, r=.1); o = fit(text3d(name + "3", tx, V3((0, -s_[1] / 2 - .003, s_[2] * .55)), .1, INK_, ext=.001), .15); o.parent = e; return e
+def fukugoki(p, a):
+    """複合機（コピー機）"""
+    e = koro("fk", p, a); w2 = pmat("of_fk", "#E4E8EA", .5, .03); bbox("fk1", (.60, .60, .78), V3((0, 0, .41)), w2, parent=e, r=.04); bbox("fk2", (.62, .60, .13), V3((0, .01, 1.02)), w2, parent=e, r=.10); bbox("fk3", (.58, .56, .10), V3((0, .02, .90)), pmat("of_fkd", "#4A545A", .6, .03), parent=e, r=.03); [bbox(f"fkd{q}", (.52, .012, .13), V3((0, -.302, .15 + q * .155)), pmat("of_fk2", "#D3D9DC", .5, .03), parent=e, r=.05) for q in range(4)]; [bbox(f"fkh{q}", (.16, .012, .018), V3((0, -.310, .19 + q * .155)), PCB, parent=e, r=.2) for q in range(4)]
+    bbox("fkp", (.26, .13, .014), V3((.12, -.34, 1.02)), PCB, (math.radians(28), 0, 0), e, r=.06); gamen("fkg", .17, .085, e, V3((.10, -.350, 1.031)), "mail", 28 - 0); bbox("fko", (.30, .22, .010), V3((-.05, -.05, .872)), WHT, (0, 0, .12), e, r=.02); [bbox(f"fkw{a_}{b_}", (.05, .05, .04), V3((a_ * .24, b_ * .24, .02)), PCB, parent=e, r=.2) for a_ in (-1, 1) for b_ in (-1, 1)]
+def shigoto():
+    """部屋のまわりの、仕事の物（大会のために、わきへ寄せてある）"""
+    cb, dk = pmat("of_cab", "#D5DADC", .5, .03), pmat("of_dk", "#E9E4DA", .5, .05, 10, .05)
+    for q in range(6):      # 左の窓の下の低い棚
+        y = -1.55 + q * 1.62; bbox(f"cb{q}", (.44, 1.58, .74), V3((-RX + .32, y, .37)), cb, r=.02); [bbox(f"cbh{q}{b_}", (.014, .16, .018), V3((-RX + .546, y + b_ * .40, .60)), PCB, r=.2) for b_ in (-1, 1)]; bbox(f"cbt{q}", (.47, 1.60, .024), V3((-RX + .32, y, .752)), dk, r=.03)
+    Z = .765; X = -RX + .30; files("fa", (X, -2.20, Z), math.pi / 2, 7, 3); monitor("ma", (X, -1.05, Z), math.pi / 2 + .10, "hyo"); denwa("da", (X + .04, -.45, Z), math.pi / 2); laptop("la", (X, .35, Z), math.pi / 2 - .12, "graph"); mug("ga", (X + .10, .78, Z), "#D9728A"); files("fb", (X, 1.15, Z), math.pi / 2, 8, 5); trays("ta", (X, 2.15, Z), math.pi / 2); monitor("mb", (X, 3.05, Z), math.pi / 2, "mail"); files("fc", (X, 4.0, Z), math.pi / 2, 9, 8); laptop("lb", (X, 5.2, Z), math.pi / 2, "hyo"); files("fd", (X, 6.1, Z), math.pi / 2, 8, 9)
+    for q, (y, kd) in enumerate(((1.05, "mail"), (2.75, "hyo"), (4.45, "graph"), (6.15, "hyo"))):      # 右の壁へ寄せた仕事の机
+        C = V3((RX - .42, y, 0)); bbox(f"wd{q}", (.66, 1.42, .030), C + V3((0, 0, .70)), dk, r=.03); bbox(f"wdr{q}", (.52, .38, .62), C + V3((.02, .48, .345)), cb, r=.03); [bbox(f"wdh{q}{z}", (.012, .14, .016), C + V3((-.246, .48, .18 + z * .19)), PCB, r=.2) for z in range(3)]; [cyl_p(f"wdl{q}{b_}", .018, .69, C + V3((-.28, b_ * .66, .345)), STEEL) for b_ in (-1,)]
+        monitor(f"mc{q}", C + V3((.06, -.18, .716)), -math.pi / 2, kd); denwa(f"dc{q}", C + V3((.10, .52, .716)), -math.pi / 2); mug(f"gc{q}", C + V3((-.16, .28, .716)), ("#3FA08A", "#F2C230", "#2F62C0", "#E8792B")[q]); bbox(f"fs{q}", (.004, .07, .07), C + V3((.013, -.40, 1.10)), pmat("of_fsn", "#F6DE6A", .8, .02), (0, 0, .1), r=.02)
+    fukugoki((-RX + .55, -3.55, 0), math.pi / 2 + .55); hako("hk1", (-RX + .60, -2.72, 0), math.pi / 2 + .2); hako("hk2", (-RX + .60, -2.72, .302), math.pi / 2 - .1, (.40, .30, .24), "備品"); hako("hk3", (.30, -.62, 0), .25, (.42, .32, .28), "書類"); laptop("lc", (.30, -.62, .284), .15, "mail"); files("fe", (-.44, -.55, 0), -.2, 5, 12)
+    for q, (x, y, a, c) in enumerate(((-.62, .55, .3, "#2B2F36"), (.70, 1.5, -.4, "#5A3A26"), (-.66, 2.9, .2, "#2B3A56"), (.64, 3.9, -.2, "#2B2F36"))):      # 床に置いた通勤かばん
+        e = koro(f"kb{q}", (x, y, 0), a); bbox(f"kb1{q}", (.36, .11, .26), V3((0, 0, .13)), pmat("kbn" + c, c, .5, .04), parent=e, r=.12); curve_line(f"kb2{q}", [V3((-.075 + .15 * w / 8, 0, .255 + .055 * math.sin(math.pi * w / 8))) for w in range(9)], .009, pmat("kbn" + c, c, .5, .04)).parent = e
 def banner():
     """横断幕（紅白のふち）。天井からひもで下げる"""
     e = koro("banner", (0, .55, 2.34)); parented(e, lambda: (bbox("bn", (5.2, .012, .74), V3((0, 0, 0)), pmat("bn_w", "#FBF8F1", .85, .02, 20, .03), r=.005), [bbox(f"bns{sx}{j}", (.105, .014, .74), V3((sx * (2.55 - j * .21), -.001, 0)), RED_, r=.005) for sx in (-1, 1) for j in range(3)],
@@ -131,7 +186,7 @@ def suitup(i, col):
         for o in [l_[2]] + list(l_[2].children):
             if o.type == "MESH": o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(sh)
 for i in range(16): suitup(i, FOLK[i]["sleeve"])
-FACES = smile_kit([200 + i for i in range(16)]); HACHI, HTXT = {}, {}; NAMES_ = {0: "新人", 1: "社長", 2: "課長", 3: "部長", 8: "副社長", 4: "総務", 9: "課長", 11: "部長"}
+rec(shigoto, ROOM); FACES = smile_kit([200 + i for i in range(16)]); HACHI, HTXT = {}, {}; NAMES_ = {0: "新人", 1: "社長", 2: "課長", 3: "部長", 8: "副社長", 4: "総務", 9: "課長", 11: "部長"}
 WTX = pmat("of_wt", "#FFFFFF", .6, .01)
 for i in range(16):
     t, s = SEAT0[i]; HACHI[i] = hachimaki(NM[i], TMM[team_of(t, s)])
@@ -160,7 +215,7 @@ def shaincho(i):      # 首から下げた社員証
     T = TOR(i); y = .0925 + .004; bl = pmat("of_str", "#2F62C0", .6, .02)
     for sx in (-1, 1): bbox(f"ss{i}{sx}", (.007, .004, .150), V3((sx * .030, y - .002, .070)), bl, (0, math.radians(sx * 22), 0), T, r=.1)
     bbox(f"sc{i}", (.052, .005, .066), V3((0, y + .002, -.030)), WTX, parent=T, r=.08); bbox(f"sd{i}", (.022, .006, .026), V3((-.010, y + .003, -.022)), bl, parent=T, r=.1)
-for i in (5, 13): shaincho(i)
+for i in (5, 13, 6, 2): shaincho(i)
 for sg_ in ("sigh",):      # 課長の青ざめた線と汗（ロンの場面だけ）
     hd = bpy.data.objects["headroot202"]; GLOOM = [_line(f"glm{k}", hd, [(.020 + .013 * k, .046 - .008 * q) for q in range(5)], mat("glm", "#4A78B8", .6), .0021) for k in range(4)] + [fsphere("ase1", .012, V3((-.092, .075, .030)), pmat("ase", "#8FD0F2", .1, .02), (.8, .6, 1.35), hd), fsphere("ase2", .008, V3((-.092, .075, .049)), pmat("ase", "#8FD0F2", .1, .02), (.6, .5, 1.2), hd)]
 ODO = [fsphere("odo", .0165, V3((0, .1125, -.066)), mat("mouth_in", "#7A2E2A", .5), (.85, .28, 1.12), bpy.data.objects["headroot201"])] + [_line(f"odb{sx}", bpy.data.objects["headroot201"], [(sx * (.030 + .040 * q / 6), .040 + .010 * math.sin(math.pi * q / 6)) for q in range(7)], mat("eye", "#1E1A18", .35), .0032) for sx in (-1, 1)]      # 社長のおどろいた顔
@@ -205,6 +260,7 @@ def desk_s():
     bbox("sdt", (1.18, .62, .04), SD + V3((0, 0, TOP - .02)), WHT, r=.05); [cyl_p(f"sdl{a}{b}", .018, TOP - .04, SD + V3((a * .53, b * .25, (TOP - .04) / 2)), STEEL) for a in (-1, 1) for b in (-1, 1)]; r = random.Random(3)
     for j in range(16): kami(f"sk{j}", SD + V3((-.36, .06, TOP + .004 + j * .0065)), (0, 0, r.uniform(-.22, .22)), .95, 5)
     kami("skc", SD + V3((.02, .02, TOP + .003)), (0, 0, .08), 1.0); cyl_p("skp", .0045, .16, SD + V3((.13, -.10, TOP + .007)), pmat("j2pg", "#1F7A4D", .35, .05), None, (math.radians(90), 0, .6))
+    mug("gs", SD + V3((-.10, .22, TOP)), "#E8792B")
     c = koro("dentaku", SD + V3((.30, .06, TOP + .012)), -.15); parented(c, lambda: (bbox("dt0", (.13, .19, .022), V3((0, 0, 0)), pmat("dtk", "#30363C", .45, .03), r=.1), bbox("dt1", (.108, .040, .006), V3((0, .062, .012)), pmat("lcd", "#B9CDA8", .3, .02), r=.05), [bbox(f"dk{q}", (.021, .019, .008), V3((-.040 + (q % 4) * .027, .022 - (q // 4) * .027, .013)), WHT if q % 4 < 3 else ORG, r=.2) for q in range(16)]))
     o = _tl("hitori", "z7", SD + V3((.46, -.13, TOP + TL * 2.2 / 2 + .001)), 2.2); o.rotation_euler = (math.radians(90), 0, .12)
 DSK = []; prop("utenai,uteru", desk_s)
@@ -231,6 +287,13 @@ def medal():
     r = random.Random(5)
     for q in range(120): c = TCOL[q % 8]; bbox(f"cf{q}", (.052, .004, .036), V3((r.uniform(-1.7, 1.7), r.uniform(-3.9, -.6), r.uniform(.1, 2.7))), pmat("cf" + c, c, .6, 0), (r.uniform(0, 3), r.uniform(0, 3), r.uniform(0, 3)), r=.05)
 prop("ap_end", medal)
+def temae():
+    """手前の仕事机（左: ノートパソコンと書類・右: パソコンと電話）。人のいる場面で、画面の下の両わきに見える（2026-12-23 ユーザーの指定: パソコンなど、業務で使う物を近くに）"""
+    dk, cb = pmat("of_dk", "#E9E4DA", .5, .05, 10, .05), pmat("of_cab", "#D5DADC", .5, .03); H = .60
+    for sx in (-1, 1): C = V3((sx * 1.02, -4.42, 0)); bbox(f"fd{sx}", (1.05, .56, .030), C + V3((0, 0, H - .015)), dk, r=.03); bbox(f"fdr{sx}", (.36, .48, H - .05), C + V3((sx * .28, .01, (H - .03) / 2)), cb, r=.03); [cyl_p(f"fdl{sx}{b_}", .017, H - .03, C + V3((-sx * .49, b_ * .24, (H - .03) / 2)), STEEL) for b_ in (-1, 1)]
+    laptop("flp", (-.74, -4.42, H), .16, "hyo"); mug("fmg", (-.98, -4.56, H), "#D9728A"); trays("ftr", (-1.18, -4.34, H), .05); [kami(f"fkm{j}", (-.62 + .004 * j, -4.60, H + .004 + j * .003), (0, 0, .25 - .11 * j), .62, 5) for j in range(3)]
+    monitor("fmo", (.90, -4.34, H), -.14, "graph"); denwa("fdn", (.62, -4.50, H), -.10); files("ffl", (1.26, -4.32, H), -.05, 5, 21); mug("fmh", (.74, -4.62, H), "#3FA08A")
+prop("teams,mina,keihin,ap_end", temae)
 # ================= 人の動き =================
 def facing(p, q): return math.atan2(-(q[0] - p[0]), q[1] - p[1])
 FR = math.pi
@@ -292,7 +355,7 @@ stool, _stool = _St(), stool
 #        (置き方, カメラ (場所, 見る所, レンズ, しぼり))
 A0, A1 = TC[0], TC[1]
 STILL = {"ron": (s_ron, (A0 + V3((.26, -2.45, 1.90)), A0 + V3((.0, .16, 1.13)), 60, 4)), "zen": (s_zen, (V3((.0, -4.9, 8.9)), V3((0, 4.05, .75)), 60, 11)), "teams": (s_teams, (V3((0, -6.45, 1.95)), V3((0, -3.0, 1.08)), 54, 5.6)),
-         "ten": (s_ten, (V3((0, DY * 2, 34)), V3((0, DY * 2, 0)), 132, 16)), "keihin": (s_keihin, (V3((.05, -6.30, 2.35)), V3((0, -2.75, .92)), 53, 5.6)), "hashiru": (s_hashiru, (V3((.30, -5.35, 1.55)), V3((.02, -2.35, 1.02)), 50, 5.6)),
+         "ten": (s_ten, (V3((0, DY * 2 - .75, 34)), V3((0, DY * 2 - .75, 0)), 116, 16)), "keihin": (s_keihin, (V3((.05, -6.30, 2.35)), V3((0, -2.75, .92)), 53, 5.6)), "hashiru": (s_hashiru, (V3((.30, -5.35, 1.55)), V3((.02, -2.35, 1.02)), 50, 5.6)),
          "utenai": (s_utenai, (V3((.34, -5.20, 1.72)), V3((.03, -2.75, 1.00)), 62, 3.2)), "nozoku": (s_nozoku, (A0 + V3((.62, -2.30, 1.85)), A0 + V3((-.12, .06, 1.10)), 62, 4)), "mina": (s_mina, (V3((0, -6.35, 2.05)), V3((0, -2.9, 1.08)), 47, 8)),
          "uteru": (s_uteru, (A1 + V3((-.36, -2.45, 1.90)), A1 + V3((-.02, .18, 1.12)), 60, 4)), "ap_end": (s_end, (V3((0, -6.45, 2.10)), V3((0, -2.6, 1.10)), 50, 6))}
 w = bpy.data.worlds.new("ow"); sc.world = w; w.use_nodes = True; bg_ = w.node_tree.nodes["Background"]; bg_.inputs[0].default_value = hexc("#BFE2F5"); bg_.inputs[1].default_value = 1.15
