@@ -21,7 +21,7 @@ def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
 borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"}); LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
-TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]
+TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]; EV_BELT = .95      # ローラーについてから、角に着くまで
 V1 = json.load(open(os.path.join(VD, "voice.json"), encoding="utf-8")); V2 = dict(json.load(open(os.path.join(VD2, "voice.json"), encoding="utf-8"))); KEYS = "hook title free member set hand drop drum magnet suck flip reject stack wait two rise outro".split(); LEAD = {"rise": 1.0, "hook": .25, "outro": .7, "title": .35}
 SAYS = []; PAUSE = dict(jibun=.35, sheet=.55, ap_calc=.5, ap_in=.9, ap_done=.8, ap_look=.7, ap_end=1.5); t_ = T3
 def put(k, L, a, f, gap):
@@ -75,17 +75,19 @@ def comp(t):
 def audio(path):
     SR = SK.SR; N = int(END * SR); v = np.zeros(N)
     for a, du, c, k, j, f in SAYS: x = SK.decode(f, SR); i = int(a * SR); x = x[:N - i]; v[i:i + len(x)] += x
-    v *= .9 / (np.abs(v).max() + 1e-9); P = np.load(SIM)["pos"].astype(float); acc = np.linalg.norm(np.diff(P, 2, axis=0), axis=2) * 30; acc[:, np.abs(P[1:-1, :, 2]).max(0) > 2] = 0
+    v *= .9 / (np.abs(v).max() + 1e-9); Z = np.load(SIM); ACC = {k: np.linalg.norm(np.diff(Z[k + "_pos"].astype(float), 2, axis=0), axis=2) * 30 for k in "AM"}
     BANK = [FO.sound("牌")[0] for _ in range(4)]; hits = np.zeros(N); rng = np.random.default_rng(5)
-    def rattle(t0, t1, f0, sp, gain, cap):      # 牌の音は、物理計算でぶつかった瞬間に鳴らす
-        for f in range(int(f0), min(len(acc) - 1, int(f0 + (t1 - t0) * 30 * sp))):
+    def rattle(t0, t1, f0, gain, cap, w="M"):      # 牌の音は、物理計算でぶつかった瞬間に鳴らす
+        acc = ACC[w]
+        for f in range(max(0, int(f0)), min(len(acc) - 1, int(f0 + (t1 - t0) * 30))):
             for i in np.argsort(-acc[f])[:cap]:
                 if acc[f][i] < .28: break
-                q = int((t0 + (f - f0 + rng.random()) / 30 / sp) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
+                q = int((t0 + (f - f0 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: x = x[:N - q]; hits[q:q + len(x)] += x
-    rattle(0, K["hook"][1], 330, 1, .10, 3); far = np.convolve(hits, np.ones(9) / 9, "same"); hits[:] = 0      # 外から聞くと、こもった音
-    rattle(EV["drop"], K["drum"][1], 0, 1, .34, 5); rattle(K["drum"][1], K["stack"][1], (K["drum"][1] - EV["drop"]) * 30, 1, .10, 2); rattle(EV["rb"], K["outro"][0] + .5, 0, 1.75, .26, 4); rattle(K["outro"][0] + .5, T3, 200, 1, .06, 2); fx = far + hits; fx /= max(1, np.abs(fx).max() / .8)
-    cues = [(p + (1.3 if p < K["stack"][0] else .65), BANK[n % 4], -24, "onset") for n, p in enumerate(PICKS) if n % (1 if p < K["stack"][0] else 6) == 0 and p + .75 < K["stack"][1]] + [(EV["up"] + .78, BANK[0], -8, "onset"), FO.cue(K["sheet"][0] + .3, "鉛筆"), FO.cue(K["ap_end"][0] + .05, "拍手", -3)] + [FO.cue(K["ap_in"][0] + .35 + i * (K["ap_in"][1] - K["ap_in"][0] - .8) / 5, "タップ") for i in range(1, 5)] + [FO.cue(K[k][0], "めくる") for k in ("ap_calc", "ap_done", "ap_look")]
+    rattle(0, K["hook"][1], EV["mix0"] * 30, .10, 3); far = np.convolve(hits, np.ones(9) / 9, "same"); hits[:] = 0      # 外から聞くと、こもった音
+    rattle(EV["b0"], EV["drop"], 0, .20, 3, "A"); rattle(EV["drop"], K["drum"][1], (EV["drop"] - EV["b0"]) * 30, .34, 5, "A"); rattle(K["drum"][1], K["stack"][1], (K["drum"][1] - EV["b0"]) * 30, .10, 2, "A")
+    rattle(EV["tsb"], EV["tsb"] + 6.6, 0, .24, 4); rattle(EV["tsb"] + 6.6, T3, 198, .06, 2); fx = far + hits; fx /= max(1, np.abs(fx).max() / .8)
+    cues = [(p + EV_BELT, BANK[n % 4], -24 if K["suck"][0] < p < K["wait"][0] else -30, "onset") for n, p in enumerate(PICKS) if n % 3 == 0] + [(EV["up"] + .78, BANK[0], -8, "onset"), FO.cue(K["sheet"][0] + .3, "鉛筆"), FO.cue(K["ap_end"][0] + .05, "拍手", -3)] + [FO.cue(K["ap_in"][0] + .35 + i * (K["ap_in"][1] - K["ap_in"][0] - .8) / 5, "タップ") for i in range(1, 5)] + [FO.cue(K[k][0], "めくる") for k in ("ap_calc", "ap_done", "ap_look")]
     try: cues.append((EV["btn"], SK.decode(SK.fetch("mixkit-2579"), SR), -10, "onset"))
     except Exception as e: print("ボタンの音なし", e)
     bed = None

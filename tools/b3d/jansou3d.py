@@ -159,7 +159,7 @@ def table_shell(tag, C, main=False):
     M_ = O
     for j, (s_, p) in enumerate([((.74, .086, .012), (0, -.327)), ((.74, .086, .012), (0, .327)), ((.086, .57, .012), (-.327, 0)), ((.086, .57, .012), (.327, 0))]): bbox(f"tfe{j}", s_, M_ + V3((p[0], p[1], TOP - .006)), FELTM, r=.004)
     for sx in (-1, 1):
-        for sy in (-1, 1): bbox(f"tfc{sx}{sy}", (.0550, .0550, .012), M_ + V3((sx * .2567, sy * .2567, TOP - .006)), FELTM, r=.004)
+        for sy in (-1, 1): bbox(f"tfc{sx}{sy}", (.0640, .0640, .012), M_ + V3((sx * .2567, sy * .2567, TOP - .0067)), FELTM, r=.004)
     sq_ring("tmid", HSQ + .003, .2405, TOP, FELTM); sq_ring("tmid2", HSQ + .0015, HSQ + .006, TOP + .0006, STEEL, .030)
 def machine():
     """卓の中の機械（主役の卓だけ）"""
@@ -203,7 +203,7 @@ def machine():
     bbox("mbase", (.78, .78, .014), V3((0, 0, .30)), DARKS, r=.02)
     for k, (p, e_, c_) in enumerate([((-.24, .10, .68), .55, "#FFC890"), ((.10, .24, .68), .45, "#9FDFFF"), ((.24, -.10, .67), .55, "#FFD2A0"), ((-.10, -.12, .70), .35, "#BFE8FF"), ((0, 0, .33), .3, "#FF9A5A")]): o = light(f"ml{k}", V3(p), e_, c_, .03); o["e"] = e_; MLS.append(o)
 def inner_wall():      # カメラが箱の中にいるときの、箱の内がわ（うすい灰青。店やひざが見えると、卓の中に見えない）
-    a, z0, z1 = .398, .305, .742; V = [(x, y, z) for z in (z0, z1) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a))]; me = bpy.data.meshes.new("inwall"); me.from_pydata(V, [], [(k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4) for k in range(4)]); me.materials.append(pmat("mc_inwall", "#93A9B4", .55, .10, 8)); o = bpy.data.objects.new("inwall", me); add(o); o.hide_render = True; return o
+    a, z0, z1 = .398, .305, .7525; V = [(x, y, z) for z in (z0, z1) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a))]; me = bpy.data.meshes.new("inwall"); me.from_pydata(V, [], [(k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4) for k in range(4)]); me.materials.append(pmat("mc_inwall", "#93A9B4", .55, .10, 8)); o = bpy.data.objects.new("inwall", me); add(o); o.hide_render = True; return o
 INW = inner_wall(); table_shell("M", (0, 0, 0), True); machine(); DRUM_E = drum_build("M", V3((0, 0, 0))); FIN_E = FINS["M"]
 
 # ================= 牌 =================
@@ -522,7 +522,7 @@ def people(t):
         if u < 1: k = math.sin(math.pi * u); w = R.lerp(TB(.10, -.30, TOP + .10), k)
         wl = None
         if nm in ("c0", "c1", "c2", "c3"):
-            tau = t - B0 if t < TSB - .3 else t - TSB; a = sg(tau, -.15, .10) * (1 - sg(tau, 5.45, 5.7))      # 両手で牌を真ん中へ集める（牌を押す計算と同じ動き）
+            tau = t - B0 if t < TSB - .3 else t - TSB; a = sg(tau, -.15, .10) * (1 - sg(tau, 5.45, 5.7)); a *= 1 - (ease(sg(t, T6 - .45, T6 - .05)) if nm in ("c0", "c1") and t < TSB - .3 else 0)      # 両手で牌を真ん中へ集める（牌を押す計算と同じ動き）
             if a > 0: hr, hl = JS.hand(s, 1, tau), JS.hand(s, -1, tau); w = w.lerp(TB(hr[0], hr[1], TOP + hr[2] + .022), a); wl = V3(B["L"]["rest"]).lerp(TB(hl[0], hl[1], TOP + hl[2] + .022), a)
             if nm == "c0":
                 b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.0, -.425, TOP + .045), ease(min(1, b * 1.5)))
@@ -544,7 +544,7 @@ CAMK = [  # (時刻, 場所, 見る所, レンズ)
     (TT_("member", .45), (-.55, -4.25, 1.75), (-2.6, -3.1, .95), 30), (TT_("member", 1.0), (-.95, -3.62, 1.86), (-2.80, -2.72, .92), 32),
     (TT_("set", .40), (.25, -3.7, 1.58), (2.2, -2.3, .98), 30), (TT_("set", .95), (.78, -3.50, 1.50), (2.35, -2.2, .98), 32),
     (TT_("hand", .35), (.95, -1.40, 1.86), (0, -.02, .78), 32), (TT_("hand", .95), (.70, -.86, 1.72), (0, 0, .77), 32),
-    (TT_("drop", .16), (.40, -.50, 1.32), (0, 0, .76), 30), (TT_("drop", .42), (.17, -.22, .905), (0, 0, .70), 26), (TT_("drop", .70), (.105, -.135, .765), (-.01, .0, .44), 24),
+    (TT_("drop", .16), (.40, -.50, 1.32), (0, 0, .76), 30), (TT_("drop", .37), (.17, -.22, .905), (0, 0, .70), 26), (TT_("drop", .64), (.105, -.135, .765), (-.01, .0, .44), 24),
     (TT_("drum", .12), (.10, -.165, .675), (0, .02, .42), 24), (TT_("drum", .92), (-.12, -.15, .665), (.02, .04, .42), 24),
     (TT_("magnet", .22), (-.028, -.170, .632), HP1, 62), (TT_("magnet", .95), (-.018, -.158, .626), HP1, 68),
     (TT_("suck", .24), (-.005, -.045, .625), (-.178, -.178, .492), 32), (TT_("suck", .92), (.02, .0, .655), (-.190, -.190, .515), 33),
@@ -586,7 +586,7 @@ def pose(t):
     for b in MAINBTN[:1]: b.location.z = TOP + .001 - .006 * math.sin(math.pi * sg(t, TBTN - .08, TBTN + .16))
     x = max(1 - ease(sg(t, TI["title"] + .1, TI["title"] + .9)), ease(sg(t, T6 + .6, T6 + 1.5)) * (1 - ease(sg(t, TI["rise"], TI["rise"] + .5))), ease(sg(t, TI["outro"] + .3, TI["outro"] + 1.0)))      # 透ける時
     set_x(BODYM, 1 - .93 * x); set_x(BODYD, 1 - .95 * x); xo = ease(sg(t, TI["outro"] + .3, TI["outro"] + 1.2)); set_x(FELTM, 1 - .72 * xo); set_x(DRUMM, 1 - (0 if inside else .72 * x * (1 - xo)))      # 外から見るときは、ドラムも透かして中の牌を見せる
-    for o in MLS: o.data.energy = o["e"] * (1.0 if inside else 6.0)
+    for o in MLS: o.data.energy = o["e"] * (1.9 if inside else 6.0)
     for e in SPIN_T: e.rotation_euler = (0, 0, t * 2.4)
     INW.hide_render = not inside
     for o_ in CASE: o_.hide_render = inside      # カメラが箱の中にいるときは、外の箱をかくす
