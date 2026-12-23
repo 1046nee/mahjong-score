@@ -252,7 +252,7 @@ post(bloom=.5, threshold=1.1, disp=.004); r_.use_motion_blur = False; sc.view_se
 O = OUT_
 def LINEUP(i): t, m = divmod(i, 4); return V3(((m - 1.5) * .66, -2.35 + t * .62, t * .52))      # ひな壇に4列（前からチーム0〜3）
 from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
-DESK, MATCH = ("pain", "jikan", "shiranai", "raku"), ("m2", "m3", "m4"); WINR = {"m2": (15, .75), "m3": (12, .60), "m4": (14, .80)}      # 試合ごとに、アガる人と時刻
+DESK, MATCH = ("pain", "jikan", "shiranai", "raku"), ("m2", "m3", "m4"); WINR = {"m2": (15, .75), "m3": (10, .60), "m4": (14, .80)}      # 試合ごとに、アガる人と時刻
 GF4 = ((0, 0, 0, 0), (0, 1, 2, 3), (0, 2, 3, 1), (0, 3, 1, 2))
 def seat_r(i, r): return TC[(i % 4) ^ GF4[i // 4][r]], i // 4      # r＝何試合目か（0〜3）。この組み方なら、4試合で、ほかのチームの12人と1回ずつ当たる
 for a_ in range(16): assert sorted(b_ for r_9 in range(4) for b_ in range(16) if b_ // 4 != a_ // 4 and seat_r(b_, r_9)[0] is seat_r(a_, r_9)[0]) == [b_ for b_ in range(16) if b_ // 4 != a_ // 4]
@@ -398,9 +398,9 @@ def pose2(t):
             hop = jump(u, .12 + .07 * m, .11); hands = (V3(STAND[0]).lerp(cheer(i, t)[0], ease(sg(u, .02 + .07 * m, .30 + .07 * m))), STAND[1])
             B = put_person(i, p, math.pi, FL + hop, 0, None, hands)
         else:
-            C, s = seat_r(i, int(nm[1]) - 1) if nm in MATCH else seat(i); in_ = 1 - ease(sg(u, -.12 + .05 * s, .38 + .05 * s)) if nm in MATCH else 0; p = C + Rz(s) @ V3((0, -.8 + SHIFT - .24 * in_, 0)); hd_ = playhand(i, t)      # 入れかわった人が、座り直して卓に寄る
-            if nm in MATCH and i == WINR[nm][0]: k_ = ease(sg(u, WINR[nm][1], WINR[nm][1] + .22)); hd_ = (V3(PEOPLE[NM[i]]["body"]["R"]["rest"]).lerp(V3((.26 + .02 * math.sin(t * 9), -.70, 1.45)), k_), None); fc_ = "joy" if k_ > .3 else "smile"
-            B = put_person(i, p, s * math.pi / 2, 0, 1, None, hd_); ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, s * math.pi / 2)
+            C, s = seat_r(i, int(nm[1]) - 1) if nm in MATCH else seat(i); in_ = 1 - ease(sg(u, -.12 + .05 * s, .38 + .05 * s)) if nm in MATCH else 0; p = C + Rz(s) @ V3((0, -.8 + SHIFT - .24 * in_, 0)); hd_ = playhand(i, t); hz_ = 0      # 入れかわった人が、座り直して卓に寄る
+            if nm in MATCH and i == WINR[nm][0]: k_ = ease(sg(u, WINR[nm][1], WINR[nm][1] + .22)); hd_ = (V3(PEOPLE[NM[i]]["body"]["R"]["rest"]).lerp(V3((.26 + .02 * math.sin(t * 9), -.70, 1.45)), k_), V3(PEOPLE[NM[i]]["body"]["L"]["rest"]).lerp(V3((-.26 - .02 * math.sin(t * 9), -.70, 1.45)), k_)); fc_ = "joy" if k_ > .3 else "smile"; hz_ = jump(u, WINR[nm][1] + .06, .13)
+            B = put_person(i, p, s * math.pi / 2, hz_, 1, None, hd_); ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, s * math.pi / 2)
         B["head"].rotation_euler[2] = math.radians((14 if ext else 7) * math.sin(t * 1.1 + i * 1.7)) + HTURN.get(i, 0)
         face_set(FACES, 200 + i, fc_ or ("smile" if nm in MATCH and i % 3 == 0 else ("joy" if i % 3 == 0 else "smile") if nm in ("new", "ap_end", "t0", "t1", "t2", "t3", "pro") or (nm == "line" and u > d * .5) else "n"))      # 紹介・賞品・締めは笑顔
         if away: PEOPLE[NM[i]]["root"].location = (0, 0, -60)

@@ -114,7 +114,7 @@ def over(im, t, k, a, b):
         n = int(k[1]); title(im, f"{n}試合目", u + 1, GR, 96, 330)
         for i_, (x, y) in h.items():      # 卓の4人が、どのチームの人か（人は毎回かわる）
             if seat_near(int(i_), n - 1): tag(im, x * W, y * H - 128, "父母高中"[int(i_) // 4], TC[int(i_) // 4], 30)
-        w_, tx, a_ = {"m2": ("15", "ロン！", .95), "m3": ("12", "ツモ！", .80), "m4": ("14", "ロン！ 満貫！", 1.0)}[k]; bubble(im, h.get(w_), tx, u - a_, 66, -225)
+        w_, tx, a_ = {"m2": ("15", "ロン！", .95), "m3": ("10", "ツモ！", .75), "m4": ("14", "ロン！ 満貫！", 1.0)}[k]; bubble(im, h.get(w_), tx, u - a_, 66, -225)
     if k == "jikan": m = int(min(3, u / (d - .5) * 4)); title(im, ("10分経過", "20分経過", "30分経過", "40分経過")[m], u + 1, OR, 100); bubble(im, h.get("13"), "まだかな…", u - .55, 58, -165)
     if k == "shiranai": bubble(im, h.get("12"), "まじゃすこ知らないの？", u - .15, 62, -190, till=IN(2) + .25); bubble(im, h.get("8"), "みんな使ってるよ！", u - IN(2) - .30, 62, -190, OR, WHITE)
 def subtitle(im, t):
