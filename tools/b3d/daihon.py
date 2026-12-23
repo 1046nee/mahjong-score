@@ -153,7 +153,6 @@ def check(names=None):
         if len(ap) > 4: e(f"機能の場面が多い {ap}")
         for s in d["scenes"]:
             if s["key"] != "ap_end":
-                if "アプリ" in s["say"]: e(f"{s['key']}: 「アプリ」と言っている（締めの「あえて、アプリにしていない」と食いちがう）")
                 for c in chunks(s["say"]):
                     t = re.sub("[、。？！]", "", c)
                     if len(t) > OK_LEN: e(f"{s['key']}: 1つの字が長い「{t}」{len(t)}字")

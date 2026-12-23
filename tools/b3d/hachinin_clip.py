@@ -143,23 +143,17 @@ CIR = json.load(open(os.path.join(APP, "circle.json"))) if os.path.exists(os.pat
 def sheet_(t, a, b, key="sheet"):
     """困りごと: 手書きのスコアが読めない・合わない（どの動画でも、まじゃすこの説明の直前。sheet_hook.py）"""
     u = t - a; d = b - a; cut = SAYS_AT[key, 1] - a if (key, 1) in SAYS_AT else d * .5; im = HK(u, d, cut); m_ = HK.to(HK.p["mess"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .035), "これ、なんて読む？", u - .25, 66, -150, till=cut - .45); q = u - cut - .55; m_ = HK.to(HK.p["total"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .045), "合計が +3？　0になるはず", q, 58, -160); return im
-def endcard(im, u, lead="麻雀のスコア記録は", up=0, T=None):
-    """締め: みんなの笑顔の絵の上半分に、緑のぼかしを敷いて題字を置く（2026-12-22 ユーザーの指定「動画の最後は、笑顔の人を必ず映す」。無地のカードでは終わらない）。up＝字の組を上へ詰める量（後ろの列の顔に字がかかる時）
-    T＝ending.py の end_times()。「検索」と言う時に題字が検索の窓に替わり、「あえて、アプリにしていません」「ダウンロードは いりません」を大きく出す（2026-12-23 ユーザーの指定。全動画に共通）"""
-    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 640 + up) / (300 - up), 0, 1)) * 238, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); k2 = ease((u - T["検索"] + .10) / .2) if T else 0; al = int(255 * q * (1 - k2))
-    if al > 3:
-        lg = LOGO.resize((150 - up, 150 - up), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * al / 255))); im.alpha_composite(lg, (int(W / 2 - 75 + up / 2), 262))
-        ctext(im, W / 2, 462 - up, lead, 52, (205, 233, 234, al), 700); ctext(im, W / 2, 562 - up, "まじゃすこ", 128, (255, 255, 255, al)); plate(im, W / 2, 706 - up, 480, 100, OR, al); ctext(im, W / 2, 704 - up, "majasco.jp", 62, (255, 255, 255, al)); plate(im, W / 2, 802 - up - up // 5, 360, 66, GR, int(215 * al / 255), 12); ctext(im, W / 2, 800 - up - up // 5, "登録なし・無料", 42, (255, 255, 255, al), 700)
-    if k2 <= 0: return
-    a2 = int(255 * k2); y0 = 318; plate(im, W / 2, y0, 780, 128, WHITE, a2, 64); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - T["検索"] - .02) / .11) + 1)); tx = "まじゃすこ"[:n]
-    if n: x0 = 210; f = font(80, 900); ctext(im, x0 + tw(tx, 80) / 2, y0 - 3, tx, 80, (*INK, a2))      # 1字ずつ打たれる
-    if int(u * 3) % 2 == 0 and u < T["あえて"]: x_ = 218 + (tw(tx, 80) if n else 0); d.rectangle((x_, y0 - 42, x_ + 5, y0 + 40), fill=(*GR, 255))
-    d.ellipse((800 - 26, y0 - 34, 800 + 26, y0 + 18), outline=(*OR, 255), width=11); d.line((818, y0 + 10, 846, y0 + 38), fill=(*OR, 255), width=13)      # 虫めがね
-    ctext(im, W / 2, 432, "と検索", 56, (255, 255, 255, a2))
-    k3 = ease((u - T["あえて"]) / .22)
-    if k3 > 0: plate(im, W / 2, 560 + 26 * (1 - k3), 836, 138, OR, int(255 * k3), 18); ctext(im, W / 2, 557 + 26 * (1 - k3), "あえて、アプリにしていません", 58, (255, 255, 255, int(255 * k3)))
-    k4 = ease((u - T["ダウンロード"]) / .22)
-    if k4 > 0: ctext(im, W / 2, 688 + 20 * (1 - k4), "ダウンロードは いりません", 64, (255, 255, 255, int(255 * k4))); plate(im, W / 2, 776, 620, 66, GR, int(215 * k4), 12); ctext(im, W / 2, 774, "開くだけで使える・登録なし・無料", 38, (205, 233, 234, int(255 * k4)), 700)
+def endcard(im, u, lead=None, up=0, T=None):
+    """締め（全動画に共通。ending.py）: みんなの笑顔の絵の上に緑のぼかしを敷き、「麻雀のスコア記録アプリは［検索窓: まじゃすこ］で。」だけを出す。
+    窓には、声に合わせて1字ずつ打たれ、打ち終わると虫めがねが押される。ほかの字は出さない（2026-12-23 ユーザーの指定）。up＝字の組を上へ詰める量。lead は使わない"""
+    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 560 + up) / (330 - up), 0, 1)) * 235, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q); t0 = T["まじゃすこ"] if T else .9
+    ctext(im, W / 2, 330 - up // 2, "麻雀のスコア記録アプリは", 66, (255, 255, 255, al)); y0 = 486 - up; WD_, HT_ = 800, 158; plate(im, W / 2, y0, WD_, HT_, WHITE, al, 79); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - t0) / .11) + 1)) if u >= t0 else 0; tx = "まじゃすこ"[:n]; x0 = W / 2 - WD_ / 2 + 62
+    if n: ctext(im, x0 + tw(tx, 100) / 2, y0 - 4, tx, 100, (*INK, al))
+    if int(u * 3) % 2 == 0: x_ = x0 + (tw(tx, 100) + 8 if n else 0); d.rectangle((x_, y0 - 50, x_ + 6, y0 + 48), fill=(*GR, al))      # 点滅するカーソル
+    k = max(0., 1 - abs(u - t0 - .80) / .16); r = 58 + 5 * k; cx = W / 2 + WD_ / 2 - 79; d.ellipse((cx - r, y0 - r, cx + r, y0 + r), fill=(*OR, al)); d.ellipse((cx - 27, y0 - 30, cx + 15, y0 + 12), outline=(255, 255, 255, al), width=10); d.line((cx + 10, y0 + 8, cx + 30, y0 + 28), fill=(255, 255, 255, al), width=12)      # 虫めがねのボタン
+    if k > 0: r2 = 62 + 34 * (1 - k); d.ellipse((cx - r2, y0 - r2, cx + r2, y0 + r2), outline=(255, 255, 255, int(200 * k)), width=6)
+    k3 = ease((u - (T["で"] if T else 1.6) + .45) / .2)
+    if k3 > 0: ctext(im, W / 2, 640 - up, "で。", 72, (255, 255, 255, int(255 * k3)))
 # ---- 音 ----
 def cues():
     s = lambda k: ST[k][0]; d = lambda k: ST[k][1] - ST[k][0]; c = [FO.cue(s("home") + x, "置く", g) for x, g in ((.35, -9), (.95, -9))] + [FO.cue(s("play") + x, "牌", g) for x, g in ((.29, 3), (1.75, -3), (2.7, -2))]

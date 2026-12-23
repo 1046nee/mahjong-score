@@ -60,7 +60,7 @@ def frame(s):
         while any(abs(x - x2) < q + q2 + 16 and abs(max(SAFE[1] + 189, p[1] * H + dy) - y2) < 134 for x2, y2, q2 in done) and p[1] * H + dy > SAFE[1] + 189: dy -= 20      # 2つのふきだしは重ねない（上へずらす）
         while any(abs(x - x2) < q + q2 + 16 and abs(max(SAFE[1] + 189, p[1] * H + dy) - y2) < 134 for x2, y2, q2 in done): dy += 20
         done.append((x, max(SAFE[1] + 189, p[1] * H + dy), q)); bubble(im, p, tx, 9, 62, dy, till=99)
-    if s["key"] == "ap_end": endcard(im, 9, T={"検索": 1, "あえて": 2, "ダウンロード": 3}); return im.convert("RGB")
+    if s["key"] == "ap_end": endcard(im, 9, T={"まじゃすこ": 1, "で": 2}); return im.convert("RGB")
     if kind != "app":
         tx = s["chunk"].rstrip("、。"); z = 78
         while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2

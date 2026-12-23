@@ -474,6 +474,7 @@ MLG = {9: ("p33", "紫ぎざ"), 10: ("p22", "水色しま")}      # セットの
 if ROSTER:
     from guest import guest
     for i_, (p_, u_) in MLG.items(): FOLK[i_] = guest(person(_R, p_), u_)
+for i_, p_ in globals().get("SEATED", {}).items(): FOLK[i_] = person(_R, p_)      # 主役の卓の4人を、名簿の人に（ユニフォームも名簿のまま）
 SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .135      # 手足が短い分、席を卓に寄せる（卓の座標の手の行き先は、体の中では SHIFT だけ手前）
 def TB(x, y, z): return V3((x / SC1, (y + .8 - SHIFT - .8 * SC1) / SC1, z / SC1 + SIT_DROP))      # 卓の座標 → 体の中の座標
 def sit(i, C, s): place_player(f"c{i}", V3(C) + Rz(s) @ V3((0, -.8 + SHIFT, 0)), s * math.pi / 2, SC1, "sit", desk=False, chair=False); SEAT[f"c{i}"] = (V3(C), s); B = PRE[f"c{i}"][1]; B["lean_max"] = .06; B["R"]["rest"], B["L"]["rest"] = TB(.048, -.455, TOP + .016), TB(-.048, -.455, TOP + .016)      # 休みの手は、卓のふちのすぐ上（前の場所は短い腕では届かず、体が29度も前へ倒れて、頭が卓をかくした。2026-12-23）
