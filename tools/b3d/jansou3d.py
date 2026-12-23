@@ -193,7 +193,11 @@ def die(name, a, loc, rz, parent, faces=(1, 2, 3)):
 def center_unit(tag, C, full=True):
     """卓の真ん中の四角い台: 辺ごとにリーチ棒のみぞ・真ん中に透明なケース入りのサイコロ（5と4＝9。配牌の切れ目と合わせてある）。4回まわすと同じ形"""
     L = bpy.data.objects.new("lid" + tag, None); add(L); L.location = C; H = HSQ
-    bbox("lid1" + tag, (2 * H, 2 * H, .016), V3((0, 0, -.004)), DARKS, parent=L, r=.10); bbox("lid2" + tag, (2 * H - .070, 2 * H - .070, .010), V3((0, 0, .006)), LCDB, parent=L, r=.12)
+    # サイコロは台の中に**埋まっている**（2026-12-23 ユーザーの指定。上に飛び出したケースにしない）: 台の真ん中を掘って、口に透明の板を平らにはめる
+    W2 = 2 * H - .070; DW = (.092, .092, .016, .0225); dq = rr_pts(*DW[:3])
+    holed("lid1" + tag, rr_pts(2 * H, 2 * H, .006), [dq], DARKS, L).location = (0, 0, .004); holed("lid2" + tag, rr_pts(W2, W2, .010), [dq], LCDB, L).location = (0, 0, .011)
+    for nm_, w_, z_, h_, r_, mt_ in (("lid1", 2 * H, .004, .016, .006, DARKS), ("lid2", W2, .011, .007, .010, LCDB)): R = rr_pts(w_, w_, r_); n_ = len(R); o = _mk(f"{nm_}{tag}s", [(x, y, z) for z in (z_, z_ - h_) for x, y in R], [(k, n_ + k, n_ + (k + 1) % n_, (k + 1) % n_) for k in range(n_)], [mt_], None, None, L)
+    bq = holed(f"lid1{tag}b", rr_pts(2 * H, 2 * H, .006), [dq], DARKS, L); bq.location = (0, 0, -.012)
     for s in range(4):
         q = Rz(s); a = s * math.pi / 2; y = -(H - .018)
         bbox(f"lids{tag}{s}", (.086, .0145, .0012), q @ V3((0, y, .0045)), LCDB, (0, 0, a), L, r=.2)      # リーチ棒を置くみぞ（まわりに低いふち）
@@ -202,8 +206,9 @@ def center_unit(tag, C, full=True):
         if s in JS.RIICHI: bbox(f"lidr{tag}{s}", (.076, .0082, .0052), q @ V3((0, y, .0078)), STICKW, (0, 0, a), L, r=.35); fsphere(f"lidd{tag}{s}", .0025, q @ V3((0, y, .0105)), M_RED, (1, 1, .3), L)
         bbox(f"lidw{tag}{s}", (.040, .0050, .0016), q @ V3((0, -.078, .0118)), ORNG if s == 0 else CYAN, (0, 0, a), L, r=.3)
         if full: cyl_p(f"lidb{tag}{s}", .0085, .006, q @ V3((.066, -.066, .0125)), ORNG if s % 2 == 0 else STEEL, L)
-    bbox("lidc" + tag, (.094, .094, .006), V3((0, 0, .013)), STEEL, parent=L, r=.16); bbox("lidf" + tag, (.080, .080, .002), V3((0, 0, .0165)), FELTM, parent=L, r=.1); bbox("lid3" + tag, (.084, .084, .032), V3((0, 0, .031)), CLEARD, parent=L, r=.16)
-    for k, (x, y, rz, fc) in enumerate(((-.017, -.008, .35, (5, 1, 4)), (.018, .010, -.5, (4, 1, 2)))): die(f"dice{tag}{k}", .019, V3((x, y, .0272)), rz, L, fc)
+    pocket("lidf" + tag, DW, 0, [(-.002, -.0012, 0), (0, -.0012, 0), (.0008, 0, 0), (.0012, DW[3] - .003, 1), (.0035, DW[3], 2)], [STEEL, LCDB, FELTM], L).location = (0, 0, .011)      # 口に細い金属のふち・底は布
+    c_ = _mk("lid3" + tag, [(x, y, .0112) for x, y in rr_pts(.0905, .0905, .0155)], [tuple(range(28))], [CLEARD], None, None, L)
+    for k, (x, y, rz, fc) in enumerate(((-.017, -.008, .35, (5, 1, 4)), (.018, .010, -.5, (4, 1, 2)))): die(f"dice{tag}{k}", .019, V3((x, y, -.0015)), rz, L, fc)
     return L
 def sq_ring(name, h0, h1, z, m, dz=.012):
     """四角い穴のあいた板（h0＝穴・h1＝外の、真ん中から辺まで）"""

@@ -727,6 +727,7 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 #qr-full .qr-full-box { background: #fff; border-radius: 20px; padding: 20px 18px 16px; width: 100%; max-width: 520px; text-align: center; }
 #qr-full .qr-full-t { font-size: 17px; font-weight: 800; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #qr-full .qr-full-code { margin: 0 auto; width: min(100%, 62vh, 460px); }
+#qr-full .qr-save { margin-top: 12px; }
 #qr-full .qr-svg { display: block; width: 100%; height: auto; }
 #qr-full .qr-full-d { font-size: 13px; color: #555; line-height: 1.7; margin-top: 6px; }
 
@@ -3133,7 +3134,7 @@ button.ios-row:active { background: #F2F6F5; }
    （「あなたの順位」や通算スコアは、ここに置かない＝リンクから見る人には意味がなく、数字はカードの中にある方が分かりやすい。2026-12-23 ユーザーの指定）
    ②下＝白い紙が1枚。**始まる所だけ角を丸く**（--fr）、中の区切りは**背景と同じ色の線（4px・--z1）を、画面の端から端まで**。左右の余白は 16px（--fw）。
    **順位の行の線・表・タブの下の線は、この余白の内側で止める**（画面の端にくっつけない。過去の試合のシートの中の表と同じすき間。2026-12-23 ユーザーの指定）。色の付く行（自分の行・参加していない試合）は、余白の半分（8px）まで広げて角を丸く。画面の端まであるのは、紙の白と、区切りの線だけ。tools/fit_test.py が全画面で確かめる */
-:root { --fw: 16px; --fr: 24px; --fw-line: rgba(23,112,131,.18); --z1: #DBF4F9; --zs: #40707C; --zb: rgba(255,255,255,.68); --zt: rgba(18,63,74,.09); }
+:root { --ln: #D5E0DD; --fw: 16px; --fr: 24px; --fw-line: rgba(23,112,131,.18); --z1: #DBF4F9; --zs: #40707C; --zb: rgba(255,255,255,.68); --zt: rgba(18,63,74,.09); }
 .sanma, body.sanma-mode { --fw-line: rgba(66,97,170,.20); }
 body:has(:is(#view-history, #view-circle).active) { --z1: #E6F1EC; --zs: #4A6862; }
 body:has(.zone.active.sanma), body.sanma-mode:has(#view-setup.active) { --z1: #EAF0FB; --zs: #4F6088; --zt: rgba(44,69,128,.09); }
@@ -3206,29 +3207,48 @@ body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(va
 /* 横に送る札（指標など）も、左右の余白の内側で切る */
 :is(#view-history, #view-circle, #view-mystats, #view-game, #view-detail, #view-watch) :is(.pill-row, .who-row) { margin-left: 0; margin-right: 0; padding: 0 20px 0 0; }
 #view-login .login-benefit:has(+ :not(.login-benefit)) { border-bottom: 1px solid #E6ECEA; margin-bottom: 14px; }
-/* ==== 点数入力の下に残る帯（2026-12-23 ユーザーの指定） ====
-   左＝合計（合ったら緑のチェック・全員分が入って合わない時だけ赤）、右＝次に押すもの1つだけ。#auto-btn と #confirm-btn は同じ場所に入れかわりで出る（sheetDock）。
-   キーボードが出ている間（html.kb）は、キーボードのすぐ上に固定する */
-.sheet-dock { position: sticky; bottom: -18px; z-index: 4; display: flex; align-items: center; gap: 12px; margin: 4px -12px -18px; padding: 11px 14px calc(13px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(#E6ECEA, #E6ECEA) no-repeat 50% 0 / calc(100% - 24px) 1px #fff; }
-.sheet-dock .dk-t { flex: 1 1 0; min-width: 0; text-wrap: balance; word-break: auto-phrase; }
-.sheet-dock .total-check { margin: 0; padding: 0; background: none; text-align: left; font-size: 13px; font-weight: 800; line-height: 1.4; color: #5F6E6B; font-variant-numeric: tabular-nums; }
-#score-sheet .sheet-dock .total-check.ok { background: none; color: #2E7D32; } #score-sheet .sheet-dock .total-check.ng { background: none; color: #C62828; } #score-sheet.sanma .sheet-dock .total-check.ok { color: #4261AA; }
-.sheet-dock .total-check.ok::before { margin-right: 4px; }
-.sheet-dock > button { display: none; flex: none; width: auto; min-width: 178px; height: 50px; margin: 0; padding: 0 18px; border-radius: 99px; font-size: 15px; font-weight: 800; white-space: nowrap; }
-.sheet-dock[data-act="wait"] > .dk-wait, .sheet-dock[data-act="auto"] > #auto-btn, .sheet-dock[data-act="ok"] > #confirm-btn { display: block; }
-.dk-wait { border: 0; background: #E3E9E7; color: #7C8B88; font-family: inherit; } .dk-wait:not(:disabled) { background: #fff; color: var(--pc); box-shadow: inset 0 0 0 1.5px var(--pc); cursor: pointer; }
-.sheet.sanma .dk-wait:not(:disabled) { color: #4261AA; box-shadow: inset 0 0 0 1.5px #4261AA; }
+/* ==== 表・グラフの外側の線（2026-12-23 ユーザーの指定） ====
+   画面の端から端までの白い紙の上で、表やグラフの始まりと終わりが分かるように、細い線（--ln）と角の丸みで囲む。色の地は敷かない＝目立たせない。画像にする時の表（.tbl-scroll が付かない）には出ない */
+.tbl-scroll { border: 1px solid var(--ln); border-radius: 12px; }
+.tbl-scroll > .rounds-table > tbody > tr:last-child > td { border-bottom: 0; }
+.chart-wrap, .mc-trend .mc-spark-row { border: 1px solid var(--ln); border-radius: 12px; background: #fff; }
+.chart-wrap { padding: 10px 8px 8px; box-sizing: border-box; } .mc-trend .mc-spark-row { margin-top: 8px; padding: 6px 0 2px 6px; overflow: hidden; }
+/* ==== シートの中も、端から端まで（2026-12-23 ユーザーの指定） ====
+   シートの中に、ひと回り小さい角丸の箱を入れない。まとまりは白いまま端から端まで並べ、間は薄い帯（6px）で区切る */
+#form-modal .sheet-body { --sx: 16px; --sg: #EDF3F1; }
+#form-modal .sheet-body :is(.mn-group, .mn-more > summary, .sh-opt) { background: none; border: 0; border-radius: 0; margin-left: calc(var(--sx) * -1); margin-right: calc(var(--sx) * -1); padding-left: var(--sx) !important; padding-right: var(--sx) !important; }
+#form-modal .sheet-body.sheet-body :is(.mn-group, .mn-more) { margin-top: 0; border-top: 6px solid var(--sg); } #form-modal .sheet-body.sheet-body .mn-more > .mn-group { border-top: 1px solid var(--sg); }
+#form-modal .sheet-body.sheet-body > .mn-group:first-child { border-top: 1px solid var(--sg); }
+#form-modal .sheet-body .mn-more { margin-left: calc(var(--sx) * -1); margin-right: calc(var(--sx) * -1); } #form-modal .sheet-body .mn-more > :is(summary, .mn-group) { margin-left: 0; margin-right: 0; }
+#form-modal .sheet-body > :is(.mn-group, .mn-more) + .sheet-close { position: relative; margin-top: 18px; } #form-modal .sheet-body > :is(.mn-group, .mn-more) + .sheet-close::before { content: ''; position: absolute; left: calc(var(--sx) * -1); right: calc(var(--sx) * -1); top: -18px; border-top: 6px solid var(--sg); }
+#form-modal .sheet-body .cp-head { margin-top: 0; padding-top: 14px; } #form-modal .sheet-body .mn-group + .cp-head { border-top: 6px solid var(--sg); margin-left: calc(var(--sx) * -1); margin-right: calc(var(--sx) * -1); padding-left: var(--sx); padding-right: var(--sx); }
+#form-modal .sheet-body .sh-qr + .auto-btn { margin-top: 10px !important; }
+#form-modal .sheet-body.sheet-body > .sh-opt { padding-top: 4px; padding-bottom: 16px; margin-bottom: 14px; border-bottom: 6px solid var(--sg); } #form-modal .sheet-body .sh-h .sh-ico { background: var(--pc-tint); }
+#form-modal .sheet-body .rs-box { margin: 0 calc(var(--sx) * -1); padding: 2px var(--sx); border-radius: 0; background: none; border: solid var(--sg); border-width: 6px 0; }
+/* メンバーの成績・対戦を見る: 白い紙を端から端まで。間は地の色（画面の区切りと同じ4px） */
+#form-modal .pf-sheet > :is(.pf-card, .ms-card, .mc-card, .pf-admin, .mu-sel, .mu-cand, .mu-empty, .mu-vs) { margin: 4px calc(var(--sx) * -1) 0; border-radius: 0; box-shadow: none; padding: 16px var(--sx); }
+#form-modal .rs-sheet .rs-sec { padding: 0; border-radius: 0; background: none; box-shadow: none; } #form-modal .rs-sheet .rs-sec.chart-wrap { padding: 10px 8px 8px; border-radius: 12px; background: #fff; }
+#form-modal .cs-sheet .cs-list { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; border-radius: 0; box-shadow: none; border: solid var(--sg); border-width: 6px 0; }
+/* 画面のほうに残っていた、内側の角丸の箱も端から端まで（追加済みの仲間ページ・お気に入りの案内・変更の履歴） */
+:is(#view-game, #view-detail, #view-watch) .gc-box.gc-box { margin: 0 calc(var(--fw) * -1) 8px; padding: 0 var(--fw) 10px; border: 0; border-bottom: 1px solid var(--ln); border-radius: 0; background: none; box-shadow: none; }
+:is(#view-history, #view-mystats, #view-circle) .bm-tip.bm-tip { margin-left: 0; margin-right: 0; border-radius: 0; background: #fff; } .bm-tip.bm-tip summary { padding-left: var(--fw); }
+#view-circle .mp-join.log.log { margin: 4px 0 0; border-radius: 0; box-shadow: none; background: #fff; padding-left: var(--fw); padding-right: var(--fw); }
+#form-modal .pf-sheet > .mc-card { width: auto; max-width: none; }
+#form-modal:has(.sheet-body) .form-modal-box > div:first-child { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; } /* 貼り付く見出しも端から端まで（下を通る白い紙が、左右に見えないように） */
+/* ==== 点数入力の下（2026-12-23 ユーザーの指定で、画面に付いて動く帯をやめて元の形へ） ====
+   上＝合計、下＝ボタン1つ。#auto-btn と #confirm-btn は同じ場所に入れかわりで出る（sheetDock）。貼り付けない・キーボードに付いて動かさない・入力中に画面を勝手に動かさない */
+.sheet-dock > #auto-btn { display: none; margin: 0; } .sheet-dock[data-act="auto"] > #auto-btn { display: block; } .sheet-dock[data-act="auto"] > #confirm-btn { display: none; }
+.sheet-dock > #auto-btn, .sheet-dock > #confirm-btn { min-height: 50px; }
 #score-sheet .sheet-dock > .confirm-btn.hold:disabled { background: var(--pc) !important; cursor: pointer; } #score-sheet.sanma .sheet-dock > .confirm-btn.hold:disabled { background: #4261AA !important; } /* 入れかわった直後の0.38秒（押せないが、見た目は押せる時と同じ） */
-.sheet-dock[data-act="ok"] > #confirm-btn { animation: dk-in .24s cubic-bezier(.2,1.3,.4,1); } @keyframes dk-in { from { transform: scale(.95); } to { transform: none; } }
-html.kb .sheet-dock { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); margin: 0; padding: 8px 14px; box-shadow: 0 -4px 16px rgba(16,40,36,.12); }
-html.kb #score-sheet .sheet-box { padding-bottom: 84px; max-height: calc(100% + 20px - var(--kb, 0px)); }
-@media (max-width: 359px) { .sheet-dock { gap: 8px; padding-left: 10px; padding-right: 10px; } .sheet-dock > button { min-width: 158px; padding: 0 10px; font-size: 14px; } .sheet-dock .total-check { font-size: 12px; } }
-@media (prefers-reduced-motion: reduce) { .sheet-dock[data-act="ok"] > #confirm-btn { animation: none; } }
 /* ==== カレンダー（月）の新しい表示（2026-12-23 ユーザーの指定） ====
    日は丸・今日は金の輪。灰色の箱に入れず、帯の白い地にそのまま置く。日を押すと、その週だけ残して1週間にたたみ（.fold）、すぐ下に試合が出る。
    高さは「マスの高さ×行」で決まるので、JSで測らない（--sel＝選んだ週の行・--rows＝その月の行の数・--r＝そのマスの行） */
 .cal { background: none; border-radius: 0; padding: 0; }
 .cal-mode .seg.xs { margin: 0; }
+/* 紙のカレンダー1枚（2026-12-23 ユーザーの参考動画。活かした所＝上のとじ輪・紙のふち・下に重なった次の紙）。背景の白と分かれて、ひと目でカレンダーと分かる。色は足さず、細い線と薄い影だけ */
+.cal-pg { position: relative; margin: 16px 2px 10px; padding: 18px 10px 10px; border: 1px solid var(--ln); border-radius: 16px; background: #fff; box-shadow: 0 3px 0 -1px #fff, 0 3px 0 0 var(--ln), 0 8px 18px -10px rgba(16,40,36,.22); }
+.cal-pg::before { content: ''; position: absolute; left: 22px; right: 22px; top: -8px; height: 17px; background: radial-gradient(circle at 50% 13px, #C3D0CD 0 2.6px, transparent 3.1px) 50% 0 / 30px 17px repeat-x, linear-gradient(90deg, transparent calc(50% - 2px), #A9BAB6 calc(50% - 2px) calc(50% - .5px), #DCE5E3 calc(50% - .5px) calc(50% + 2px), transparent calc(50% + 2px)) 50% 0 / 30px 13px repeat-x; pointer-events: none; }
+.cal-pg .cal-head { justify-content: flex-start; gap: 6px; margin: 0 0 6px; padding-left: 6px; } .cal-pg .cal-head b { flex: 1; font-size: 18px; } .cal-pg .cal-head b small { margin-left: 7px; font-size: 13px; font-weight: 700; color: #5F6E6B; }
 .cal-nav { background: #EEF3F1; }
 .cal-grid { --cc: 44px; --ch: 20px; --cg: 2px; gap: var(--cg) 4px; grid-template-rows: var(--ch); grid-auto-rows: var(--cc); }
 .cal-w { position: relative; z-index: 1; padding: 0; line-height: var(--ch); background: #fff; }
@@ -4950,12 +4970,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="sheet-members" id="sheet-members"></div>
     </div>
     <div class="sheet-inputs" id="sheet-inputs"></div>
-    <!-- 下に残る帯（2026-12-23）: 左＝合計、右＝次に押すもの1つだけ（残り1人を自動入力 → 入力完了）。キーボードが出ている間は、その上に出る。sheetDock() -->
-    <div class="sheet-dock" id="sheet-dock" data-act="wait">
-      <div class="dk-t" aria-live="polite"><div class="total-check" id="total-check">点数を入力してください</div><div class="total-check" id="chip-check" style="display:none"></div></div>
-      <button type="button" class="dk-wait" id="dock-wait" onclick="sheetDockGo()" disabled>入力完了</button>
+    <!-- 合計と、次に押すボタン1つ（残り1人を自動入力 → 同じ場所が入力完了）。sheetDock() -->
+    <div class="sheet-dock" id="sheet-dock" data-act="ok">
+      <div class="chk-row dk-t" aria-live="polite"><div class="total-check ng" id="total-check">点数を入力してください</div><div class="total-check ng" id="chip-check" style="display:none"></div></div>
       <button type="button" class="auto-btn" id="auto-btn" onclick="autoFill()" disabled>残り1人を自動入力</button>
       <button type="button" class="confirm-btn" id="confirm-btn" onclick="submitRound()" disabled>入力完了</button>
+      <button type="button" class="modal-cancel" id="sheet-cancel" style="width:100%;margin-top:8px" onclick="closeSheet()">キャンセル</button>
     </div>
   </div>
 </div>
@@ -7013,8 +7033,8 @@ function circleCalendarHtml(games, dayOf, rowOf, key = 'circle', rr = 'renderCir
         : `<span class="cal-m none${td}"><b>${yy}年</b><span>—</span></span>`;
     }).join('');
     const yrsNav = (dir, ok) => `<button type="button" class="cal-nav" aria-label="${dir < 0 ? '前の年' : '次の年'}"${ok ? '' : ' disabled'} onclick="${SK}.yc=${yc + dir * CAL_YEARS};${rr}">${dir < 0 ? '‹' : '›'}</button>`;
-    return `<div class="cal">${modeSeg}<div class="cal-head">${yrsNav(-1, years[0] < y0)}<b>${y0}年〜${y1}年</b>${yrsNav(1, years[years.length - 1] > y1)}</div>
-      <div class="cal-year">${cells}</div></div><div class="cal-hint">年を押すと、その年の12か月になります。</div>`;
+    return `<div class="cal">${modeSeg}<div class="cal-pg"><div class="cal-head"><b>${y0}年〜${y1}年</b>${yrsNav(-1, years[0] < y0)}${yrsNav(1, years[years.length - 1] > y1)}</div>
+      <div class="cal-year">${cells}</div></div></div><div class="cal-hint">年を押すと、その年の12か月になります。</div>`;
   }
   if (S.mode === 'year') {
     // 年: 月ごとの「ゲーム数・打った日数」。押すとその月のカレンダー
@@ -7027,8 +7047,8 @@ function circleCalendarHtml(games, dayOf, rowOf, key = 'circle', rr = 'renderCir
     const yearSet = new Set(keys.filter(k => +k.slice(0, 4) === y).flatMap(k => byDay[k].map(x => x.sid)));
     const total = yearSet.size, totalR = calRounds(games, yearSet);
     const ynav = (dir, ok) => `<button type="button" class="cal-nav" aria-label="${dir < 0 ? '前の年' : '次の年'}"${ok ? '' : ' disabled'} onclick="${SK}.month+=${dir * 12};${rr}">${dir < 0 ? '‹' : '›'}</button>`;
-    return `<div class="cal">${modeSeg}<div class="cal-head">${ynav(-1, years[0] < y)}<b>${y}年</b>${ynav(1, years[years.length - 1] > y)}</div>
-      <div class="cal-year">${cells}</div></div><div class="cal-hint">${y}年は${gamesRoundsText(total, totalR)}。月を押すと、その月のカレンダーになります。</div>`;
+    return `<div class="cal">${modeSeg}<div class="cal-pg"><div class="cal-head"><b>${y}年</b>${ynav(-1, years[0] < y)}${ynav(1, years[years.length - 1] > y)}</div>
+      <div class="cal-year">${cells}</div></div></div><div class="cal-hint">${y}年は${gamesRoundsText(total, totalR)}。月を押すと、その月のカレンダーになります。</div>`;
   }
   const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
   const today = ymdLocal(new Date());
@@ -7057,8 +7077,8 @@ function circleCalendarHtml(games, dayOf, rowOf, key = 'circle', rr = 'renderCir
     ? `<div class="cal-day${an ? ' in' : ''}"><div class="gm-month cg-month">${fmtDay(ymdToMs(sel), true)}の試合</div>${byDay[sel].map(rowOf).join('')}</div>`
     : `<div class="cal-hint">${monthGames ? `この月は${gamesRoundsText(monthGames, calRounds(games, monthSet))}。印のある日を押すと、その日の試合が出ます（2日以上にわたる試合は、その全部の日に印）。` : 'この月の試合はありません。'}</div>`;
   return `<div class="cal">${modeSeg}
-    <div class="cal-head">${nav(-1, S.month > minM)}<b>${y}年${m + 1}月</b>${nav(1, S.month < maxM)}</div>
-    <div class="cal-grid${sel ? (fold ? ' fold' : ' unfold') : ''}${an === 'fold' && fold || an === 'open' && !fold ? ' anim' : ''}" style="--sel:${row};--rows:${rows}">${'日月火水木金土'.split('').map((w, i) => `<span class="cal-w${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('')}${cells}</div>
+    <div class="cal-pg"><div class="cal-head"><b>${m + 1}月<small>${y}年</small></b>${nav(-1, S.month > minM)}${nav(1, S.month < maxM)}</div>
+    <div class="cal-grid${sel ? (fold ? ' fold' : ' unfold') : ''}${an === 'fold' && fold || an === 'open' && !fold ? ' anim' : ''}" style="--sel:${row};--rows:${rows}">${'日月火水木金土'.split('').map((w, i) => `<span class="cal-w${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('')}${cells}</div></div>
     ${sel ? `<button type="button" class="cal-fold" aria-expanded="${!fold}" onclick="calOpen('${jsq(key)}');${rr}"><i></i>${fold ? '月を開く' : '1週間にたたむ'}</button>` : ''}
     ${meOf ? `<div class="cal-legend"><span><i class="cal-lg mine">●</i>自分が出た試合がある日</span><span><i class="cal-lg out">○</i>出ていない試合だけの日</span></div>` : ''}
   </div>${dayList}`;
@@ -10199,9 +10219,9 @@ function track(event, params) {
 // 仲間に送るURL。LINEで押すとLINEの中の画面でそのまま開く（点数入力・閲覧はログイン不要なのでそれでよい）。
 // 外のブラウザ（?openExternalBrowser=1）に出すのは、ログインが要る仲間ページの招待リンクだけ（circleInviteUrl）
 // ---- QRコード（共有の画面に大きく出す。外の部品を使わず、ここで作る。2026-12-21）----
-// バイトの形・誤り訂正 M・型番1〜10（URL は30字ほどなので型番3）。作り方は QR の規格（JIS X 0510）どおり。確認は tools/qr_test.py（読み取りの部品で読んで、元の文字に戻るか）
-function qrMatrix(text) {
-  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];   // 誤り訂正 M の、1ブロックの訂正の数・ブロックの数
+// 真ん中にまじゃすこのアイコンを置くので、誤り訂正は H（3割まで読める）。長い文で型番10に入らない時だけ M にして、アイコンは置かない（2026-12-23 ユーザーの指定）。型番1〜10。作り方は QR の規格（JIS X 0510）どおり。確認は tools/qr_test.py（読み取りの部品で読んで、元の文字に戻るか）
+function qrMatrix(text, high = false) {
+  const ECC = high ? [0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28] : [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = high ? [0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8] : [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];   // 誤り訂正 H／M の、1ブロックの訂正の数・ブロックの数
   const data = Array.from(new TextEncoder().encode(text));
   const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const a = Math.floor(v / 7) + 2; r -= (25 * a - 10) * a - 55; if (v >= 7) r -= 36; } return r; };
   const dataCap = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
@@ -10250,7 +10270,7 @@ function qrMatrix(text) {
     }));
   }
   const drawFormat = mask => {
-    const d = (0 << 3) | mask; let r = d;   // 誤り訂正 M＝0
+    const d = ((high ? 2 : 0) << 3) | mask; let r = d;   // 誤り訂正 H＝2・M＝0
     for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
     const b = ((d << 10) | r) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
     for (let i = 0; i <= 5; i++) setF(8, i, bit(i));
@@ -10303,13 +10323,46 @@ function qrMatrix(text) {
   applyMask(best); drawFormat(best);
   return M;
 }
+// {M: マス, logo: アイコンの一辺（マス。0＝置かない）}。アイコンは幅の約2割＝面積の5%ほど
+function qrOf(text) { const H = qrMatrix(text, true), M = H || qrMatrix(text); return M && { M, logo: H && M.length >= 25 ? Math.round(M.length * .2 / 2) * 2 + 1 : 0 }; }
 function qrSvg(text) {
-  const M = qrMatrix(text);
-  if (!M) return '';
-  const n = M.length, q = 4;      // まわりに4マスの白い余白（読み取りに要る）
+  const Q = qrOf(text);
+  if (!Q) return '';
+  const M = Q.M, n = M.length, q = 4, L = Q.logo, a = (n - L) / 2;      // まわりに4マスの白い余白（読み取りに要る）
   let d = '';
-  M.forEach((r, y) => r.forEach((on, x) => { if (on) d += `M${x + q} ${y + q}h1v1h-1z`; }));
-  return `<svg class="qr-svg" viewBox="0 0 ${n + q * 2} ${n + q * 2}" shape-rendering="crispEdges" role="img" aria-label="QRコード"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  M.forEach((r, y) => r.forEach((on, x) => { if (on && !(L && x >= a && x < a + L && y >= a && y < a + L)) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+  return `<svg class="qr-svg" viewBox="0 0 ${n + q * 2} ${n + q * 2}" role="img" aria-label="QRコード"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000" shape-rendering="crispEdges"/>${L ? `<image href="/assets/icon-192.png" x="${a + q + .4}" y="${a + q + .4}" width="${L - .8}" height="${L - .8}"/>` : ''}</svg>`;
+}
+// QRコードの画像（1080×1350）。ゲーム名・QRコード（真ん中にアイコン）・ひとこと。印刷しても、送っても読める
+async function qrImageCanvas(url, title, note) {
+  const Q = qrOf(url), W = 1080, H = 1350, cv = document.createElement('canvas'), c = cv.getContext('2d'), F = "'Noto Sans JP', 'Hiragino Sans', sans-serif";
+  if (!Q) return null;
+  const load = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; }), ic = await load('/assets/favicon.png');
+  cv.width = W; cv.height = H; c.fillStyle = '#DBF4F9'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(60, 210, 960, 960, 44); c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#123F4A';
+  let z = 62, t = title || 'まじゃすこ'; const fit = () => { c.font = `800 ${z}px ${F}`; return c.measureText(t).width; };
+  while (fit() > 960 && z > 40) z -= 2;
+  if (fit() > 960) { while (t.length > 2 && c.measureText(t + '…').width > 960) t = t.slice(0, -1); t += '…'; }
+  c.fillText(t, W / 2, 118);
+  const n = Q.M.length, u = Math.floor(880 / (n + 2)), x0 = Math.round(W / 2 - n * u / 2), y0 = Math.round(690 - n * u / 2), L = Q.logo, a = (n - L) / 2; c.fillStyle = '#000';
+  Q.M.forEach((r, y) => r.forEach((on, x) => { if (on && !(L && x >= a && x < a + L && y >= a && y < a + L)) c.fillRect(x0 + x * u, y0 + y * u, u, u); }));
+  if (L && ic) { const g = u * .4; c.drawImage(ic, x0 + a * u + g, y0 + a * u + g, L * u - g * 2, L * u - g * 2); }
+  c.fillStyle = '#40707C'; c.font = `700 36px ${F}`; c.fillText(note, W / 2, 1222); c.fillStyle = '#177083'; c.font = `800 34px ${F}`; c.fillText('麻雀のスコア記録 まじゃすこ', W / 2, 1284);
+  return cv;
+}
+// 保存: 開いた時に画像を作っておき、押したらすぐ保存が始まる（iPhone は、作るのを待つと保存の画面が開かない）。スマホ＝共有の画面の「画像を保存」・PC＝ダウンロード
+let qrFile = null;
+async function qrPrepare(url, title, note) {
+  qrFile = null; const cv = await qrImageCanvas(url, title, note), b = cv && await new Promise(r => cv.toBlob(r, 'image/png'));
+  if (b) qrFile = new File([b], `まじゃすこ_QR_${(title || 'ゲーム').replace(/[\\/:*?"<>|]/g, '_')}.png`, { type: 'image/png' });
+  const e = document.getElementById('qr-save'); if (e) e.disabled = !qrFile;
+}
+function saveQrImage() {
+  const f = qrFile; if (!f) return;
+  track('share_qr_save', {});
+  const dl = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); showToast('QRコードの画像を保存しました'); };
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(e => { if (e && e.name !== 'AbortError') dl(); });
+  else dl();
 }
 function openQrFull(url, title, desc) {
   // 画面いっぱいに大きく出す。スマホのカメラで読み取るだけで、その試合が開く（2026-12-21 ユーザーの依頼）
@@ -10317,7 +10370,9 @@ function openQrFull(url, title, desc) {
   const el = document.createElement('div'); el.id = 'qr-full'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   el.innerHTML = `<div class="qr-full-box"><div class="qr-full-t">${esc(title || 'この試合')}</div><div class="qr-full-code">${qrSvg(url)}</div>
     <div class="qr-full-d">${desc || 'スマホのカメラで読み取ると、この試合が開きます<br>開いた人は点数の入力・修正もできます'}</div>
+    <button type="button" class="confirm-btn qr-save" id="qr-save" onclick="saveQrImage()" disabled>${ico('image', 18, 'ico-in')}QRコードの画像を保存</button>
     <button type="button" class="sheet-close" onclick="closeQrFull()">閉じる</button></div>`;
+  qrPrepare(url, title, (desc || '').includes('仲間ページ') ? 'カメラで読み取ると、仲間ページが開きます' : 'カメラで読み取ると、この試合が開きます');
   el.addEventListener('click', e => { if (e.target === el) closeQrFull(); });
   document.body.appendChild(el);
   document.addEventListener('keydown', qrKey);
@@ -14661,7 +14716,7 @@ function renderSheetInputs() {
     document.getElementById('confirm-btn').disabled = true;
     document.getElementById('confirm-btn-top').disabled = true;
     document.getElementById('total-check').textContent = 'メンバーを選択してください';
-    document.getElementById('total-check').className = 'total-check';
+    document.getElementById('total-check').className = 'total-check ng';
     document.getElementById('chip-check').style.display = 'none';
     sheetDock(false, true);
     return;
@@ -14807,15 +14862,14 @@ function updateTotal() {
   const btn = document.getElementById('confirm-btn');
   let pointsOk = false;
   if (emptyIndices.length === 0 && total === expected) {
-    el.textContent = `入力合計 ${total.toLocaleString()}`; // チェックの印は .total-check.ok::before で描く
+    el.textContent = `入力合計: ${total.toLocaleString()}`; // チェックの印は .total-check.ok::before で描く
     el.className = 'total-check ok'; pointsOk = true;
   } else if (emptyIndices.length === n) {
     el.textContent = '点数を入力してください';
-    el.className = 'total-check';
+    el.className = 'total-check ng';
   } else {
-    const gap = expected - filled; // 全員分が入ってから合わない時だけ赤くして、いくつ違うかを出す（途中は灰色）
-    el.textContent = `入力合計 ${filled.toLocaleString()}` + (emptyIndices.length ? '' : `（${Math.abs(gap).toLocaleString()}点${gap > 0 ? '足りない' : '多い'}）`);
-    el.className = 'total-check' + (emptyIndices.length ? '' : ' ng');
+    el.textContent = `入力合計: ${filled.toLocaleString()}`;
+    el.className = 'total-check ng';
   }
   sheetTail(pointsOk, values);
 }
@@ -14856,45 +14910,20 @@ function sheetTail(pointsOk, values) {
   sheetDock(pointsOk, chipsOk);
   renderTobiPick(values);
 }
-// ---- 下に残る帯の右のボタンは、次に押すもの1つだけ（2026-12-23 ユーザーの指定） ----
-// 残り1人 → 「残り1人を自動入力」→ 押すと同じ場所がすぐ「入力完了」に変わる。まだ押せない間は「あとn人入れる」など、待っているものを書く。
-// チップのタブで点数が足りない時・点数のタブでチップが合わない時は、直す側へ切り替えるボタン
-let sheetPtsOk = false, sheetChipsOk = true, sheetDockTo = '', sheetAutoAt = 0, sheetHoldT = 0;
+// ---- 下のボタンは1つ（2026-12-23 ユーザーの指定）: 残り1人になると「残り1人を自動入力」、押すと同じ場所がすぐ「入力完了」に変わる。ほかは、押せない間も「入力完了」のまま ----
+let sheetPtsOk = false, sheetChipsOk = true, sheetAutoAt = 0, sheetHoldT = 0;
 function sheetDock(pointsOk = sheetPtsOk, chipsOk = sheetChipsOk) {
-  sheetPtsOk = pointsOk; sheetChipsOk = chipsOk; sheetDockTo = '';
+  sheetPtsOk = pointsOk; sheetChipsOk = chipsOk;
   const dock = document.getElementById('sheet-dock');
   if (!dock || !sheetCtx) return;
-  const n = sheetCtx.settings.numPlayers, wait = document.getElementById('dock-wait'), ok = document.getElementById('confirm-btn');
-  let act = 'wait', tx = '入力完了';
-  if (sheetOrder.length !== n) tx = `あと${n - sheetSelected.length}人選ぶ`;
-  else {
-    const empty = sheetOrder.filter((_, i) => { const e = document.getElementById('si-' + i); return !e || e.value === ''; }).length;
-    if (pointsOk && chipsOk) act = 'ok';
-    else if (sheetTab === 'chips' && !pointsOk) { tx = '点数を入れる'; sheetDockTo = 'pts'; }
-    else if (sheetTab !== 'chips' && pointsOk) { tx = 'チップを直す'; sheetDockTo = 'chips'; }
-    else if (sheetTab !== 'chips' && empty === 1) act = 'auto';
-    else if (sheetTab !== 'chips' && empty > 1 && empty < n) tx = `あと${empty}人入れる`;
-  }
-  dock.dataset.act = act;
-  wait.textContent = tx; wait.disabled = !sheetDockTo;
+  const ok = document.getElementById('confirm-btn');
+  const empty = sheetOrder.filter((_, i) => { const e = document.getElementById('si-' + i); return !e || e.value === ''; }).length;
+  dock.dataset.act = sheetOrder.length === sheetCtx.settings.numPlayers && sheetTab !== 'chips' && empty === 1 ? 'auto' : 'ok';
   // 自動入力を2回続けて押しても、そのまま送られないように、入れかわった直後（0.38秒）だけ押せなくする（見た目は変えない）
   const left = 380 - (Date.now() - sheetAutoAt);
   clearTimeout(sheetHoldT); ok.classList.remove('hold');
-  if (act === 'ok' && left > 0) { ok.disabled = true; ok.classList.add('hold'); sheetHoldT = setTimeout(() => { ok.classList.remove('hold'); ok.disabled = !(sheetPtsOk && sheetChipsOk); }, left); }
+  if (pointsOk && chipsOk && left > 0) { ok.disabled = true; ok.classList.add('hold'); sheetHoldT = setTimeout(() => { ok.classList.remove('hold'); ok.disabled = !(sheetPtsOk && sheetChipsOk); }, left); }
 }
-function sheetDockGo() { if (sheetDockTo) { hapticOnce(); setSheetTab(sheetDockTo); } }
-// キーボードが出ている間は、帯をその上に出し、入れている行が帯に隠れないように真ん中へ寄せる
-(() => {
-  const vv = window.visualViewport, root = document.documentElement;
-  if (vv) {
-    const f = () => { const k = Math.max(0, innerHeight - vv.height - vv.offsetTop), on = k > 60 && vv.scale < 1.05; root.style.setProperty('--kb', (on ? k : 0) + 'px'); root.classList.toggle('kb', on); };
-    vv.addEventListener('resize', f); vv.addEventListener('scroll', f);
-  }
-  document.addEventListener('focusin', e => {
-    const w = e.target.closest && e.target.closest('#sheet-inputs .sheet-row');
-    if (w) setTimeout(() => { if (root.classList.contains('kb') && w.isConnected) w.scrollIntoView({ block: 'center' }); }, 320);
-  });
-})();
 // 飛んだ人がいたら「飛ばしたのは？」（トビ賞を飛ばした人がもらうとき）。最初はトップを選んだ状態。トップ取りなら自動なので知らせるだけ
 function renderTobiPick(values) {
   const box = document.getElementById('tobi-pick');
@@ -14936,9 +14965,9 @@ function updateTotalSc() {
   document.getElementById('auto-btn').disabled = empty !== 1;
   const el = document.getElementById('total-check');
   let ok = false;
-  if (empty === n) { el.textContent = 'スコアを入力してください'; el.className = 'total-check'; }
-  else if (!empty && Math.abs(sum) < 0.05) { el.textContent = 'スコアの合計 0'; el.className = 'total-check ok'; ok = true; }
-  else { el.textContent = `スコアの合計 ${sum > 0 ? '+' : ''}${sum.toFixed(1)}（0にする）`; el.className = 'total-check' + (empty ? '' : ' ng'); }
+  if (empty === n) { el.textContent = 'スコアを入力してください'; el.className = 'total-check ng'; }
+  else if (!empty && Math.abs(sum) < 0.05) { el.textContent = 'スコアの合計: 0'; el.className = 'total-check ok'; ok = true; }
+  else { el.textContent = `スコアの合計: ${sum > 0 ? '+' : ''}${sum.toFixed(1)}（0にする）`; el.className = 'total-check ng'; }
   const box = document.getElementById('sc-fit');
   let fit = true;
   if (box) {
@@ -14979,6 +15008,7 @@ function scSettingsBad(g, settings) {
   return list.every(sc => scFits(sc, settings)) ? '' : 'スコアで入れた試合と合わないので、このウマ・オカにはできません';
 }
 function setSheetTobi(k, j) {
+  if (Date.now() - sheetAutoAt < 450) return; // 自動入力を2回続けて押すと、飛んだ人の欄が出てボタンが下がり、2回目がここに当たる
   sheetTobi[sheetOrder[k]] = sheetOrder[j];
   updateTotal();
 }
