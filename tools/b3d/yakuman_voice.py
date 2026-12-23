@@ -27,10 +27,27 @@ def chunks(text):
             out[k - 1:k + 1] = [out[k - 1] + out[k]]; break
         k += 1
     return out
+WORDS = [("まじゃすこ", "マジャスコ", 0)]      # 読みの辞書（VOICEVOX の user_dict）: 言葉・読み・アクセント（0＝平ら）。商品名は、ひと続きに読む（入れないと「マ・ジャ・スコ」と3つに切れる。2026-12-24）
+_eng = {}
+def _api(u, post=True): return json.load(urllib.request.urlopen(urllib.request.Request(VV + u, method="POST" if post else "GET"), timeout=30))
+def kana(t):
+    """VOICEVOX がどう読むか（カタカナ＋アクセントの印）。エンジンが動いていなければ None"""
+    if t not in _eng:
+        try:
+            if "dict" not in _eng:
+                have = {v["surface"]: v for v in _api("/user_dict", False).values()}
+                for w, r, ac in WORDS:
+                    if w not in have: _api("/user_dict_word?" + urllib.parse.urlencode(dict(surface=w, pronunciation=r, accent_type=ac, word_type="PROPER_NOUN", priority=9)))
+                _eng["dict"] = True
+            _eng[t] = _api("/audio_query?" + urllib.parse.urlencode(dict(text=t, speaker=SPEAKER)))["kana"]
+        except (OSError, ValueError): return None
+    return _eng[t]
 def reading(c):
-    c = re.sub(r"\{([^|}]+)\|([^}]+)\}", r"\2", c)
-    for k in sorted(FIX, key=len, reverse=True): c = c.replace(k, FIX[k])
-    return c
+    """読みまちがう言葉は FIX の読みに置きかえる。**置きかえなくても同じ音で読めるなら、元の漢字のまま渡す**（カタカナにすると、アクセントがくずれるため。2026-12-24）"""
+    c = re.sub(r"\{([^|}]+)\|([^}]+)\}", r"\2", c); r = c
+    for k in sorted(FIX, key=len, reverse=True): r = r.replace(k, FIX[k])
+    if r == c: kana(c); return c
+    a, b = kana(c), kana(r); return c if a and b and re.sub(r"['/_、]", "", a) == re.sub(r"['/_、]", "", b) else r
 def disp(c): return re.sub(r"\{([^|}]+)\|([^}]+)\}", r"\1", c)
 
 def synth(text):

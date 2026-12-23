@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
-from ending import end_times
+from ending import end_times, gap, CLICK
 from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check, cut_check
 DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 30
 GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255); TC = [(208, 52, 44), (47, 98, 192), (46, 154, 88), (226, 124, 14)]
@@ -22,7 +22,7 @@ for k, p in {"ap_calc": .3, "ap_team": .4, "ap_many": .5, "ap_pick": .5, "ap_ran
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None
 for k, a, b in SHOTS:
     u = a + .12
-    for j, (c, d) in enumerate(VK[k][1]): SAYS.append((u, d, c, VK[k][0], j, k)); u += d + .06
+    for j, (c, d) in enumerate(VK[k][1]): SAYS.append((u, d, c, VK[k][0], j, k)); u += d + gap(k, c)
 SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
 for D in DIRS:
     for f in os.listdir(D):
@@ -37,7 +37,7 @@ def seq():      # 選ぶ → 打つ の時刻 [(秒, 絵, 押す所)]
     for i in range(4): o.append((t, f"pick{i + 1}", META["chip"][i])); t += .22
     o += [(t + .02, "scr1", None), (t + .07, "scr2", None)]; t += .12
     for n in range(9): o.append((t, f"type{n:02d}", META["field"][n // 3] if n % 3 == 0 else None)); t += .10 + (.09 if n % 3 == 2 else 0)
-    o.append((t + .10, "filled", META["auto"])); return o      # 「残り1人を自動入力」を押すと、同じ場所が「入力完了」に変わる
+    o.append((t + .10, "filled", META["auto"])); f_ = max(1., (ST["ap_pick"][1] - ST["ap_pick"][0] - .9) / (t + .10)); return [(x[0] * f_, *x[1:]) for x in o]      # 声の長さに合わせて、ゆっくりにする      # 「残り1人を自動入力」を押すと、同じ場所が「入力完了」に変わる
 BOX = [[int(v * KS) for v in q] for q in META["box"]]      # teams.png の、4チームの名前が入る所（上・下・左・右）。撮る時に測る
 def teams(q):
     """チームの枠に、名前が順に入っていく（0〜1）"""
@@ -67,7 +67,7 @@ def app(t, k, a, b):
             SC[n_].paste(screen("teams").getpixel((390, 2)), (0, 0, 780, 4))      # スマホの上の帯は、絵の上端の色になる。流れる間に色が変わらないようにそろえる
         put_phone(im, n_, PW, W / 2, CY); head(im, "何チームでも作れる", "家族でも、友人とでも", u)
     elif k == "ap_pick":
-        q = [x for x in seq() if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "打った人を選ぶ" if q[1][:4] == "pick" else "点数を入れるだけ", "それぞれの卓のスマホから、同時に入れられる" if q[1][:4] == "pick" else "中学生や高校生でも、簡単にスコアを出せる", u)
+        q = [x for x in seq() if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "打った人を選ぶ" if q[1][:4] == "pick" else "点数を入力するだけ", "それぞれの卓のスマホから、同時に入れられる" if q[1][:4] == "pick" else "中学生・高校生も、すぐにスコア計算ができる", u)
     elif k == "ap_rank":      # じいじのトップで、3位の「中学生と祖父母」が1位へ
         if u < .28: scr(im, screen("filled"), 0, (*META["ok"], (u - .04) / .24))
         else:
@@ -131,7 +131,7 @@ def audio(path):
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
     TLINE = (ST["line"][1] - ST["line"][0]) * .42      # 着替わる時刻（shinseki3d.py の sw と同じ）
     v *= .9 / (np.abs(v).max() + 1e-9)
-    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("ap_end", .05, "拍手", -3), ("kazoku", .25, "牌", 0), ("kazoku", .78, "倒牌", 0), ("asobi", .10, "牌", -2), ("asobi", .72, "牌", -2), ("asobi", 1.34, "牌", -2), ("asobi", 1.96, "牌", -2)] + [("new", .5, "ふすま", -2), ("room", .55, "置く", -3), ("room", .95, "置く", -3), ("room", 1.4, "置く", -3), ("game", .15, "タップ", 0), ("game", .45, "タップ", -2), ("cook", .15, "置く", -4), ("cook", .5, "置く", -4), ("toshi", .5, "紙", 0), ("unfair", .4, "めくる", 0), ("unfair", 1.2, "めくる", 0), ("gift", 1.5, "拍手", -4)] + [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("pro", .98, "置く", 1), ("pro", 1.02, "めくる", 2), ("pro", 1.3, "拍手", -5), ("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("m2", .02, "めくる", -1), ("m3", .02, "めくる", -1), ("m4", .02, "めくる", -1), ("m2", .95, "牌", 2), ("m3", .80, "牌", 2), ("m4", 1.0, "牌", 4), ("pain", .3, "鉛筆", 0), ("pain", 1.6, "鉛筆", 0), ("jikan", .2, "鉛筆", 0), ("jikan", 1.2, "鉛筆", 0), ("shiranai", .3, "置く", -2), ("raku", .1, "拍手", -3), ("ap_rank", .12, "タップ", 2), ("ap_rank", .75, "めくる", 0)] + [("ap_pick", x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in seq()[1:-1]]] + sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("new", .1, "雪の足音"), ("room", .3, "ざわめき"), ("game", .05, "ゲーム機"), ("cook", .05, "包丁"), ("cook", .1, "鍋"))), [])
+    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("ap_end", .05, "拍手", -3), ("ap_end", END_T["まじゃすこ"] + CLICK, "クリック", 0), ("kazoku", .25, "牌", 0), ("kazoku", .78, "倒牌", 0), ("asobi", .10, "牌", -2), ("asobi", .72, "牌", -2), ("asobi", 1.34, "牌", -2), ("asobi", 1.96, "牌", -2)] + [("new", .5, "ふすま", -2), ("room", .55, "置く", -3), ("room", .95, "置く", -3), ("room", 1.4, "置く", -3), ("game", .15, "タップ", 0), ("game", .45, "タップ", -2), ("cook", .15, "置く", -4), ("cook", .5, "置く", -4), ("toshi", .5, "紙", 0), ("unfair", .4, "めくる", 0), ("unfair", 1.2, "めくる", 0), ("gift", 1.5, "拍手", -4)] + [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("pro", .98, "置く", 1), ("pro", 1.02, "めくる", 2), ("pro", 1.3, "拍手", -5), ("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("m2", .02, "めくる", -1), ("m3", .02, "めくる", -1), ("m4", .02, "めくる", -1), ("m2", .95, "牌", 2), ("m3", .80, "牌", 2), ("m4", 1.0, "牌", 4), ("pain", .3, "鉛筆", 0), ("pain", 1.6, "鉛筆", 0), ("jikan", .2, "鉛筆", 0), ("jikan", 1.2, "鉛筆", 0), ("shiranai", .3, "置く", -2), ("raku", .1, "拍手", -3), ("ap_rank", .12, "タップ", 2), ("ap_rank", .75, "めくる", 0)] + [("ap_pick", x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in seq()[1:-1]]] + sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("new", .1, "雪の足音"), ("room", .3, "ざわめき"), ("game", .05, "ゲーム機"), ("cook", .05, "包丁"), ("cook", .1, "鍋"))), [])
     bed = None
     try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
     except Exception as e: print("曲なし", e)
