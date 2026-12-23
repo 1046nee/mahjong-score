@@ -244,6 +244,10 @@ me_ = bpy.data.meshes.new("sheet"); w2, h2 = .15, .15 * im_.size[1] / im_.size[0
 for k, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv_.data[k].uv = c
 PD = V3((0, -3.35, FL)); rec(lambda: (bbox("pdesk", (1.0, .95, .04), PD + V3((0, 0, .24)), WD, r=.05), [cyl_p(f"pdl{a}{b}", .022, .22, PD + V3((a * .42, b * .40, .11)), WDD) for a in (-1, 1) for b in (-1, 1)]), SHP)
 for j, (x, y, a) in enumerate(((-.22, .22, 8), (.21, .24, -7), (-.20, -.20, -5), (.22, -.19, 11))): o = bpy.data.objects.new(f"sheet{j}", me_); add(o); o.location = PD + V3((x, y, .2625 + j * .001)); o.rotation_euler = (0, 0, math.radians(a)); SHP.append(o)
+# 「孫と話す時間」の机: 計算の紙のかわりに、お茶とみかん・まわりに座布団（2026-12-24 ユーザーの指定のセリフに合わせる）
+RAKU, RAKS = [], {12: (-.92, .16), 13: (-.50, .66), 10: (.50, .66), 8: (.92, .16)}
+rec(lambda: (mikan("rk", PD + V3((.02, -.14, .262)), 7), [cyl_p(f"rkc{j}", .036, .062, PD + V3((x, y, .293)), pmat("yunomi" if j % 2 else "yunomi2", "#3F6F7F" if j % 2 else "#A8553F", .4, .1)) for j, (x, y) in enumerate(((-.36, -.02), (-.24, .30), (.24, .30), (.36, -.02)))], [cyl_p(f"rkt{j}", .030, .004, PD + V3((x, y, .322)), pmat("ocha", "#8FA03C", .1, .02)) for j, (x, y) in enumerate(((-.36, -.02), (-.24, .30), (.24, .30), (.36, -.02)))],
+             [bbox(f"rkz{i}", (.52, .52, .075), PD + V3((x, y + .02, -FL + FL + .036)), pmat("zabu" + "ab"[k % 2], ("#7A3B52", "#2F4F7A")[k % 2], .9, .10, 60, .1), (0, 0, (-.5, -.15, .15, .5)[k]), r=.22) for k, (i, (x, y)) in enumerate(RAKS.items())]), RAKU)
 PEN = bpy.data.objects.new("pen", None); add(PEN); rec(lambda: (cyl_p("pen1", .0055, .15, V3((0, 0, .085)), pmat("pg", "#1F7A4D", .35, .05), PEN), cyl_p("pen2", .0035, .014, V3((0, 0, .006)), M_WIRE, PEN)), SHP)
 
 cam_data = bpy.data.cameras.new("scam"); cam_data.sensor_fit = "HORIZONTAL"; cam_data.sensor_width = 36; cam_data.clip_end = 300; cam_data.clip_start = .02; cam_data.dof.use_dof = True; cam = bpy.data.objects.new("scam", cam_data); add(cam); sc.camera = cam
@@ -283,7 +287,7 @@ SHOTS = [
     ("pain",   ((.55, -6.15, 2.05), (.02, -2.95, .90), 54), ((.40, -5.95, 1.98), (.02, -2.95, .90), 55), 5.0),      # おじいちゃんが1人で、16人分を計算する
     ("jikan",  ((-.45, -6.05, 1.85), (0, -2.75, 1.00), 55), ((-.30, -5.80, 1.80), (0, -2.75, 1.00), 56), 5.0),
     ("shiranai", ((.10, -6.05, 1.85), (0, -2.75, 1.00), 55), ((0, -5.75, 1.78), (0, -2.75, 1.00), 57), 5.0),
-    ("raku",   ((-.10, -6.05, 1.85), (0, -2.75, 1.02), 54), ((0, -5.85, 1.80), (0, -2.75, 1.02), 55), 5.0),
+    ("raku",   ((-.30, -6.05, 1.75), (0, -2.90, .92), 54), ((.15, -5.75, 1.62), (0, -2.90, .92), 56), 5.0),      # 計算がすぐ終わって、孫と話す時間ができる
     ("ochi",   ((.20, -7.4, 1.75), (0, -2.35, 1.14), 52), ((0, -7.2, 1.70), (0, -2.35, 1.14), 52), 4.5),      # アプリで逆転した直後のオチ
     ("ap_end", ((-.35, -8.9, 2.75), (0, -1.9, 2.52), 54), ((.25, -8.6, 2.65), (0, -1.9, 2.52), 55), 5.6),      # 締め: 優勝チームが賞品を持って前で喜び、ほかの12人が後ろで拍手。全員が笑顔
 ]
@@ -298,12 +302,12 @@ def pose2(t):
     KITE[0] = nm == "asobi" and not ASOC[0] < u <= ASOC[1]
     if nm == "asobi" and u > ASOC[0]:
         c_ = u > ASOC[1]; A, B_, fs = (((-.95, -46.1, .60), (-.42, -41.6, 1.98), 43), ((-1.12, -46.0, .58), (-.44, -41.6, 2.02), 44), 8.0) if c_ else (((1.52, -43.86, .56), (1.34, -41.95, .55), 43), ((1.36, -43.82, .52), (1.33, -41.95, .55), 44), 3.6); k = 1 - (1 - (u - ASOC[c_]) / ((d if c_ else ASOC[1]) - ASOC[c_])) ** 2.0
-    ext = nm in ("new", "asobi"); top = nm == "tables"; group = nm in ("line", "t0", "t1", "t2", "t3", "pro", "ap_end", "toshi", "unfair", "gift", "ochi"); early = nm in ("kazoku", "room", "game", "cook", "talk"); desk = nm in DESK; pre = early or nm in ("toshi", "unfair", "gift"); vis(INN, not ext); vis(EXT, ext); vis(CEIL, not ext and not top); vis(SHP, desk); vis(SMA, nm in ("shiranai", "raku")); mago_scr("oshogatsu" if nm == "raku" else "oshoteam"); vis(GIFT, nm in ("gift", "ap_end")); vis(DAN, nm in ("line", "ap_end")); vis([o for o in DAN if o.name.startswith(("dan1", "danb1"))], nm in ("line", "ap_end", "toshi", "gift")); KEYL.energy = 150 if group else 70 if desk else 40 if nm in MATCH else 0; [setattr(bpy.data.lights[f"kl{q}"], "energy", 0 if group else 58) for q in (0, 1)]
+    ext = nm in ("new", "asobi"); top = nm == "tables"; group = nm in ("line", "t0", "t1", "t2", "t3", "pro", "ap_end", "toshi", "unfair", "gift", "ochi"); early = nm in ("kazoku", "room", "game", "cook", "talk"); desk = nm in DESK; pre = early or nm in ("toshi", "unfair", "gift"); vis(INN, not ext); vis(EXT, ext); vis(CEIL, not ext and not top); vis(SHP, desk); vis([o for o in SHP if o.name.startswith(("sheet", "pen"))], desk and nm != "raku"); vis(SMA, nm == "shiranai"); vis(RAKU, nm == "raku"); mago_scr("oshogatsu" if nm == "raku" else "oshoteam"); vis(GIFT, nm in ("gift", "ap_end")); vis(DAN, nm in ("line", "ap_end")); vis([o for o in DAN if o.name.startswith(("dan1", "danb1"))], nm in ("line", "ap_end", "toshi", "gift")); KEYL.energy = 150 if group else 70 if desk else 40 if nm in MATCH else 0; [setattr(bpy.data.lights[f"kl{q}"], "energy", 0 if group else 58) for q in (0, 1)]
     for K in KOT: vis(K, not ext and not group and not desk and not early)
     global STS; STS = 1.0 if early or desk else 1.35
     if early: vis(KOT[0], True); vis(KTILE, False); KEYL.energy = {"kazoku": 45, "room": 60, "game": 45, "cook": 55, "talk": 30}[nm]; vis(KTILE, nm == "kazoku")
     ko.location, ko.rotation_euler = ((-.6, 2.75, FL + 2.3), (math.radians(50), 0, math.radians(170))) if nm == "game" else ((.5, -5.0, FL + 2.4), (math.radians(52), 0, math.radians(8)))
-    vis(WF, nm == "game"); vis(KOTM, early and nm != "kazoku"); vis(ASO, nm == "asobi"); vis(OTM2, nm == "ochi"); vis(OTO2, nm == "ochi"); vis(KITCH, early); vis(CTRL, early and nm != "kazoku"); vis(CHA, nm == "talk"); vis(LAP, nm in MATCH or top); vis([o for o in LAP if o.name.startswith("lap0")], early or nm in MATCH or top); vis(OTM, nm == "unfair"); vis(OTO, nm == "unfair"); vis(OTH1, nm == "toshi"); vis(GIANT, nm in ("gift", "ap_end")); vis(PILE, nm in ("gift", "ap_end")); vis(PRZ, nm in ("ap_end", "ochi")); PZE.location, PZE.scale = ((.66, -3.02, FL), (.62,) * 3) if nm == "ochi" else ((0, -3.36, FL), (1.25,) * 3)
+    vis(WF, nm == "game"); vis(KOTM, early and nm != "kazoku"); vis(ASO, nm == "asobi"); vis(OTM2, nm == "ochi"); vis(OTO2, nm == "ochi"); vis(KITCH, early); vis(CTRL, early and nm != "kazoku"); vis(CHA, nm in ("talk", "raku")); vis(LAP, nm in MATCH or top); vis([o for o in LAP if o.name.startswith("lap0")], early or nm in MATCH or top); vis(OTM, nm == "unfair"); vis(OTO, nm == "unfair"); vis(OTH1, nm == "toshi"); vis(GIANT, nm in ("gift", "ap_end")); vis(PILE, nm in ("gift", "ap_end")); vis(PRZ, nm in ("ap_end", "ochi")); PZE.location, PZE.scale = ((.66, -3.02, FL), (.62,) * 3) if nm == "ochi" else ((0, -3.36, FL), (1.25,) * 3)
     for o in INN:
         if (top or group) and o.name.startswith(("ks", "ksp", "ksb", "ksc")): o.hide_render = True
     bg_.inputs[0].default_value = hexc("#9CC4E8" if ext else "#16264F"); bg_.inputs[1].default_value = 1.0 if ext else .7
@@ -373,19 +377,24 @@ def pose2(t):
                 for j in range(6): a_ = -.55 + j * .22 + .03 * math.sin(t * 9 + j); e = bpy.data.objects[f"on{i}{j}"]; e.location = m_ + V3((math.sin(a_) * .13, .030 + .007 * j, .040 + math.cos(a_) * .075)); e.rotation_euler = (0, -a_, math.pi)
             if not win and not away: B["head"].rotation_euler[0] -= .36 * dr; e = bpy.data.objects[f"oq{i}"]; e.location = R_ + V3((-.004, .030, .055)); e.rotation_euler = (0, .10, math.pi)
         elif desk:      # おじいちゃんが低い机で計算。孫たちが、後ろで待つ → スマホを見せる → 大助かり
-            Q_ = {"pain": {}, "jikan": {12: (-.62, .98), 13: (.62, .98)}, "shiranai": {12: (-.74, .62), 8: (.74, .62), 13: (-.30, 1.18), 10: (.32, 1.18)}, "raku": {12: (-.74, .62), 8: (.74, .62), 13: (-.30, 1.18), 10: (.32, 1.18)}}[nm]; away = i != 14 and i not in Q_
+            Q_ = {"pain": {}, "jikan": {12: (-.62, .98), 13: (.62, .98)}, "shiranai": {12: (-.74, .62), 8: (.74, .62), 13: (-.30, 1.18), 10: (.32, 1.18)}, "raku": RAKS}[nm]; away = i != 14 and i not in Q_
             if i == 14:
                 k_ = {"pain": 0, "jikan": 0, "shiranai": ease(sg(u, .30, .60)), "raku": 1}[nm]; q9 = u * 13; wr = V3((.060 + .050 * math.sin(u * 2.1) + .008 * math.sin(q9), -.470 + .010 * math.cos(q9 * 1.3), 1.035)); lf = V3((-.150, -.500, 1.030)); th_ = sg(math.sin(u * 2.6 + .6), .55, .95) if nm == "jikan" else 0      # 書く手。ときどき、頭に手をやる
                 h_ = (wr.lerp(V3((.10, -.545, 1.10)), k_), lf.lerp(V3((-.18, -.690, 1.27)), ease(th_)).lerp(V3((-.10, -.545, 1.10)), k_))
-                if nm == "raku": z9 = ease(sg(u, .10, .40)); h_ = tuple(a.lerp(V3((s9 * .25, -.74, 1.42 + .03 * math.sin(u * 8))), z9) for a, s9 in zip(h_, (1, -1)))
-                B = put_person(i, PD + V3((0, .60, -FL)), math.pi, FL - .52, 1, None, h_); B["head"].rotation_euler[0] -= .30 * (1 - k_); fc_ = "joy" if nm == "raku" else "n" if nm == "shiranai" else "worry"; HTURN[i] = {"shiranai": .30 * ease(sg(u, .35, .65)) - .60 * ease(sg(u, 1.25, 1.55)), "jikan": .10 * math.sin(u * 5)}.get(nm, 0); PENH = PEOPLE[NM[i]]["root"].matrix_basis @ V3(B["R"]["hand"].location)
+                if nm == "raku": y_ = ease(sg(u, 2.75, 3.05)); h_ = tuple(V3((s9 * .045, -.560, 1.075)).lerp(V3((s9 * (.10 + .02 * math.sin(u * 7)), -.600, 1.16)), y_) for s9 in (1, -1))      # 湯のみを両手で持って聞く → 笑う
+                B = put_person(i, PD + V3((0, .60, -FL)), math.pi, FL - .52, 1, None, h_); B["head"].rotation_euler[0] -= .30 * (1 - k_); fc_ = "joy" if nm == "raku" else "n" if nm == "shiranai" else "worry"; HTURN[i] = {"shiranai": .30 * ease(sg(u, .35, .65)) - .60 * ease(sg(u, 1.25, 1.55)), "jikan": .10 * math.sin(u * 5), "raku": -.42 * ease(sg(u, .10, .40)) + .84 * ease(sg(u, 1.40, 1.75)) - .42 * ease(sg(u, 2.70, 3.00)) + .05 * math.sin(u * 3)}.get(nm, 0); PENH = PEOPLE[NM[i]]["root"].matrix_basis @ V3(B["R"]["hand"].location)
+                if nm == "raku":
+                    m_ = (V3(B["R"]["hand"].location) + V3(B["L"]["hand"].location)) / 2; CHA[0].location = m_ + V3((0, .012, .010)); CHA[1].location = m_ + V3((0, .012, .041))
+            elif nm == "raku" and not away:      # 孫が、おじいちゃんを囲んで座って話す: 左の中学生 → 右の高校生 → みんなで笑う
+                x, y = Q_[i]; tk = {12: (.05, 1.45), 8: (1.50, 2.70)}.get(i); on_ = bool(tk) and tk[0] < u < tk[1]; la = ease(sg(u, 2.75, 3.05)); g9 = math.sin(u * 9 + i); hs = (V3(STAND[0]).lerp(V3((.16 + .05 * g9, -.60, 1.16 + .05 * math.cos(u * 7))), .95 if on_ else .0), V3(STAND[1]).lerp(V3((-.16 + .04 * g9, -.60, 1.12 + .05 * math.sin(u * 8))), .95 if on_ else .0)) if tk else (V3((.13, -.70, .93)), V3((-.13, -.70, .93)))
+                if tk: q8 = ease(sg(u, tk[0], tk[0] + .25)) * (1 - ease(sg(u, tk[1] - .2, tk[1] + .1))); hs = (V3((.13, -.70, .93)).lerp(V3((.16 + .05 * g9, -.60, 1.16 + .05 * math.cos(u * 7))), q8), V3((-.13, -.70, .93)).lerp(V3((-.16 + .04 * g9, -.60, 1.12 + .05 * math.sin(u * 8))), q8))
+                B = put_person(i, PD + V3((x, y, -FL)), math.pi + math.atan2(-x, 1.25), FL - .50 + .012 * la * abs(math.sin(u * 9 + i)), 1, None, hs); fc_ = "joy" if la > .4 else ("smile" if math.sin(u * 21) > -.2 else "n") if on_ else "smile"; HTURN[i] = (.22 if x < 0 else -.22) + .06 * math.sin(u * 2.3 + i)
             else:
-                x, y = Q_.get(i, (0, 0)); p = PD + V3((x, y, -FL)); show_ = nm in ("shiranai", "raku") and i in (12, 8); sx = 1 if x < 0 else -1; a_ = ease(sg(u, .10 + .25 * (i == 8), .45 + .25 * (i == 8))) if nm == "shiranai" else 1
-                y9 = ease(sg(math.sin(u * 1.9 + (i == 13) * 1.4), .3, .9)) if nm == "jikan" else 0; hop = jumps(u, i, .07, .8) if nm == "raku" else 0
+                x, y = Q_.get(i, (0, 0)); p = PD + V3((x, y, -FL)); show_ = nm == "shiranai" and i in (12, 8); sx = 1 if x < 0 else -1; a_ = ease(sg(u, .10 + .25 * (i == 8), .45 + .25 * (i == 8))) if nm == "shiranai" else 1
+                y9 = ease(sg(math.sin(u * 1.9 + (i == 13) * 1.4), .3, .9)) if nm == "jikan" else 0; hop = 0
                 out = (V3((sx * -.235, -.650, 1.12)) if show_ else None); hs = STAND if not show_ else (STAND[0], V3(STAND[1]).lerp(V3((-.235, -.640, 1.10)), a_)) if sx > 0 else (V3(STAND[0]).lerp(V3((.235, -.640, 1.10)), a_), STAND[1])      # 内側の手で、おじいちゃんとこちらに見せる（外側だと、画面の端にかかる）
                 if nm == "jikan": hs = (V3(STAND[0]).lerp(V3((.045, -.575, 1.20)), y9), STAND[1])      # あくび
-                if nm == "raku" and not show_: hs = (cheer(i, t)[0], STAND[1])
-                B = put_person(i, p, math.pi + sx * .42 * (1 if show_ else 0), FL + hop, 0, None, hs); fc_ = "worry" if nm == "jikan" else "joy" if nm == "raku" or i in (8, 13) else "smile"
+                B = put_person(i, p, math.pi + sx * .42 * (1 if show_ else 0), FL + hop, 0, None, hs); fc_ = "worry" if nm == "jikan" else "joy" if i in (8, 13) else "smile"
                 if show_: h_ = V3(B["L" if sx > 0 else "R"]["hand"].location); e = SMAE[i]; e.location = h_ + V3((0, .024, .100)); e.rotation_euler = (math.radians(-6), 0, sx * -.12)
         elif nm == "ap_end":      # 優勝＝中学生と祖父母のチーム（12〜15）が前。ほかの3チームは、ひな壇の1〜3段で拍手
             c_ = .020 + .075 * abs(math.sin(t * 9 + i)); z = jumps(u, i, .10, .9) if tm == 3 else 0
@@ -440,7 +449,7 @@ def heads():
         if v.z > 0 and q.z > -5: o[str(i)] = [round(v.x, 3), round(1 - v.y, 3)]
     o["_ph"] = sumaho_quads(sc, cam); return o
 from framefit import Fit, rect_of      # 端が切れても、人が途中で切れない画角（カメラが切り替わるごとに計算）
-FIT = Fit(sc, cam, PEOPLE, texts={**{f"たこ{j}": rect_of(ASOE[f"tako{j}"], on=lambda: KITE[0]) for j in range(4)}, **{f"孫{i}のスマホ": rect_of(bpy.data.objects[f"sma{i}b"], on=lambda: NOWS[0] in ("shiranai", "raku")) for i in (12, 8)}}); SEGF = []
+FIT = Fit(sc, cam, PEOPLE, texts={**{f"たこ{j}": rect_of(ASOE[f"tako{j}"], on=lambda: KITE[0]) for j in range(4)}, **{f"孫{i}のスマホ": rect_of(bpy.data.objects[f"sma{i}b"], on=lambda: NOWS[0] == "shiranai") for i in (12, 8)}}); SEGF = []
 for i, s_ in enumerate(SHOTS): e_ = [TS[i]] + [TS[i] + x for x in {"asobi": ASOC}.get(s_[0], ())] + [TS[i + 1]]; SEGF += [(s_[0] + (str(j) if j else ""), e_[j], e_[j + 1]) for j in range(len(e_) - 1)]
 ALL16 = tuple(NM); FITO = {"new": dict(must=ALL16), "line": dict(must=ALL16), "tables": dict(must=ALL16), "ap_end": dict(must=ALL16, top=.432), "cook": dict(must=("c2", "c4", "c6", "c7"), hide=("c1", "c5", "c8", "c12", "c14", "c15")), "asobi2": dict(must=("c10",)), "talk": dict(hide=("c0", "c3", "c10", "c11")), "game": dict(hide=("c6",))}      # 16人いることを見せる絵は、全員を入れる
 FIT.plan(SEGF, pose2, OUT, FITO, part=arg("--fit_only", ""))
