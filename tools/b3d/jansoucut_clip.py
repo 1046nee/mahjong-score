@@ -73,15 +73,16 @@ def app_bg():
         k, a, b = SHOTS[[s[0] for s in SHOTS].index("sheet")]; g = frame3d(b - .05, k, a, b).filter(ImageFilter.GaussianBlur(34)); BG = Image.blend(g, Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
     return BG.copy()
 def head(im, big, small, u, col=WHITE):
+    from safe import HEAD_BIG, HEAD_SMALL, HEAD_ONE
     a = ease(u / .3)
     if a <= 0: return
     z = 72; y_ = 36
     while tw(big, z) > SAFE[2] - SAFE[0]: z -= 2
     while small and tw(small, y_, 700) > SAFE[2] - SAFE[0]: y_ -= 1
-    ctext(im, W / 2, 328 if small else 346, big, z, (*col, int(255 * a)))
-    if small: ctext(im, W / 2, 388, small, y_, (205, 233, 234, int(255 * a)), 700)
+    ctext(im, W / 2, HEAD_BIG if small else HEAD_ONE, big, z, (*col, int(255 * a)))
+    if small: ctext(im, W / 2, HEAD_SMALL, small, y_, (205, 233, 234, int(255 * a)), 700)
 # ---- 4人のスマホ（リアルタイムの同期を見せる）: 大きい1台（入力する人）＋小さい3台。どれも「スマホの枠」の形のまま、まるごと映す（2026-12-23 ユーザーの指定。上半分だけの四角い札にしない） ----
-MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; VH_ = 1585; WHO = ("ゆう", "さと", "けん", "みさ"); BIG = (355, 984, 466); SML = [(698, 606 + 357 * q, 158) for q in range(3)]; OFF = Image.new("RGB", (780, VH_), (24, 34, 37)); X_ = int(62 * KP_)
+MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; VH_ = 1585; WHO = ("ゆう", "さと", "けん", "みさ"); BIG = (355, 984, 466); SML = [(698, 619 + 351 * q, 158) for q in range(3)]; OFF = Image.new("RGB", (780, VH_), (24, 34, 37)); X_ = int(62 * KP_)
 def smooth(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
 def top(n, y=0): return screen(n).crop((0, int(y * KP_), 780, int(y * KP_) + VH_))
 def rank_screen(a, b, z):

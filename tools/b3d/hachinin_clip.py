@@ -113,10 +113,11 @@ def at(name, y):
     if y: o.paste(s.getpixel((390, 2)), (0, 0, 780, 4))      # スマホの上の帯は、絵の上端の色になる。下へ送っても色が変わらないようにそろえる
     return o
 def head(im, big, small, u):
+    from safe import HEAD_BIG, HEAD_SMALL, HEAD_ONE
     a = ease(u / .25); z = 72
     if a <= 0: return
     while tw(big, z) > SAFE[2] - SAFE[0]: z -= 2
-    ctext(im, W / 2, 328 if small else 346, big, z, (255, 255, 255, int(255 * a))); ctext(im, W / 2, 388, small, 36, (205, 233, 234, int(255 * a)), 700) if small else None
+    ctext(im, W / 2, HEAD_BIG if small else HEAD_ONE, big, z, (255, 255, 255, int(255 * a))); ctext(im, W / 2, HEAD_SMALL, small, 36, (205, 233, 234, int(255 * a)), 700) if small else None
 CHIP, OKB = META["chip"], META["ok"]      # 押す所・チーム順位の行（ROW: 上端・高さ）は、撮る時に測った座標
 def seq(d):      # 選ぶ → 打つ の時刻 [(秒, 絵, 押す所)]
     o = [(.0, "pick0", None)]; t = .30
