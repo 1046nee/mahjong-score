@@ -39,11 +39,11 @@ def nu_shelf(*js):
 TANA = [bbox("tn0", (1.16, .26, .035), V3((-1.10, Y1 - .15, SHZ)), WD, r=.08)] + [bbox(f"tn{sx}", (.03, .20, .14), V3((-1.10 + sx * .46, Y1 - .12, SHZ - .08)), WDD, r=.1) for sx in (-1, 1)]      # テレビの上の棚
 def hold(i, off=(0, .004, .072), rz=0.0, show=False, side="R", rx=0.0):
     """スマホを、手の本当の場所に付ける（show＝画面を相手の側へ）"""
-    a, b = PHONE[i]; p = HAND(i, side) + V3(off); R_ = Euler((math.radians(rx), 0, math.radians(rz))); a.location = p; b.location = p + R_.to_matrix() @ V3((0, .0070 if show else -.0070, .003)); a.rotation_euler = b.rotation_euler = R_; vis(PHONE[i], True)
+    a = PHONE[i][0]; a.location = HAND(i, side) + V3(off); a.rotation_euler = (math.radians(rx), 0, math.radians(rz)); a.children[0].rotation_euler[2] = math.pi if show else 0; vis(PHONE[i], True)
 from mathutils import Euler
 for i in range(8):      # こたつの天板に隠れないよう、スマホは胸の高さで持つ
-    for o in PHONE[i]: o.location.z += .085
-PH0 = [[(o.location.copy(), o.rotation_euler.copy()) for o in PHONE[i]] for i in range(8)]
+    PHONE[i][0].location.z += .085
+PH0 = [(PHONE[i][0].location.copy(), PHONE[i][0].rotation_euler.copy()) for i in range(8)]
 MEMO = prop("gonin.kotae", lambda: (bbox("me1", (.105, .010, .140), V3((0, 0, 0)), M_WHITE, parent=RT(4), r=.04), bbox("me2", (.105, .014, .016), V3((0, 0, .066)), pmat("n_red", "#C8322B", .5, .05), parent=RT(4), r=.1), cyl_p("me3", .0055, .135, V3((0, 0, 0)), pmat("pg", "#1F7A4D", .35, .05), RT(4), (math.radians(35), 0, math.radians(-25)))))
 prop("gonin.naisho", lambda: (cyl_p("sy0", .0125, .055, V3((0, 0, 0)), PEOPLE[NM[4]]["body"]["R"]["hand"].data.materials[0], RT(4)), fsphere("sy1", .0125, V3((0, 0, 0)), PEOPLE[NM[4]]["body"]["R"]["hand"].data.materials[0], (1, 1, 1), RT(4))))
 def big_tile(name, code, k=1.0): o = bpy.data.objects.new(name, deck_mesh(code, BK_A)); add(o); o.scale = (k,) * 3; return o
@@ -173,7 +173,7 @@ def still(nm):
     [(setattr(o, "location", p), setattr(o, "rotation_quaternion", q)) for o, (p, q) in zip(ST0, ST00)]; vis(PROPS.get(nm, ()), True); vis(KOT[0], not row); vis(list(LAPS.values()), False); vis(YOBI, False); vis(TANA, nm.startswith("sasou")); vis([o for e in NUO for o in e], nm.startswith("sasou")); [nu(j, (0, 0, -60)) for j in range(3)]
     for i in range(8):
         PEOPLE[NM[i]]["root"].scale = (1, 1, 1); legs(i, True); put_person(i, V3((0, 0, 0)), 0, 0, 0); RT(i).location = (0, 0, -60); vis(PHONE[i], False); vis(CARRY[i], False); vis(WOW[i], False); ZB[i].location = (0, 0, -50)
-        for o, (p, r_e) in zip(PHONE[i], PH0[i]): o.location = p; o.rotation_euler = r_e
+        PHONE[i][0].location, PHONE[i][0].rotation_euler = PH0[i]; PHONE[i][0].children[0].rotation_euler[2] = 0
     vis(OSHO, False); hi = loc[2] >= 3; vis([o for o in CEIL if o.type != "LIGHT"], not hi); vis([o for o in bpy.data.objects if o.name.startswith(("ks0", "ks1", "ksp", "ksb", "ksc"))], not hi); vis([o for o in bpy.data.objects if o.name.startswith("ksb")], not hi and dim > .4); f(); [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], nm == "sasou.f8")
     if nm != "sasou.f8": vis([LAPS[1, s] for s in range(4)], False)
     for o, e in LIG: o.data.energy = e * dim if e else o.data.energy

@@ -224,10 +224,9 @@ def asobi():
     ASOE["ito"] = curve_line("ito", [V3((0, 0, 0))] * 42, .0035, M_WIRE)
 ASOE = {}; rec(asobi, ASO)
 SMA, SMAE = [], {}
-def sumaho(i):      # 孫のスマホ（画面をこちらに向けて見せる）
-    e = bpy.data.objects.new(f"sma{i}", None); add(e); e.parent = RT(i); SMAE[i] = e; bbox(f"sma{i}a", (.098, .013, .180), V3((0, 0, 0)), M_WIRE, parent=e, r=.08); bbox(f"sma{i}b", (.088, .004, .164), V3((0, .0070, .002)), glow("sma_s", "#D7F1F5", 1.6), parent=e, r=.05); bbox(f"sma{i}c", (.070, .002, .030), V3((0, .0095, .050)), pmat("sma_g", "#177083", .5, .02), parent=e, r=.1)
-    for j in range(3): bbox(f"sma{i}d{j}", (.070, .002, .018), V3((0, .0095, .012 - j * .028)), pmat("sma_l" + str(j), ("#D4A017", "#6E8CA8", "#B4C0BD")[j], .5, .02), parent=e, r=.1)
-rec(lambda: [sumaho(i) for i in (12, 8)], SMA)
+exec(compile(open(os.path.join(HERE, "sumaho3d.py"), encoding="utf-8").read(), "sumaho3d.py", "exec"))
+def mago(i): SMAE[i] = sumaho(f"sma{i}", RT(i), (0, 0, 0), .112, (0, 0, 0), "oshogatsu", True)      # 孫のスマホ（画面をこちらに向けて見せる。形は sumaho3d.py）
+rec(lambda: [mago(i) for i in (12, 8)], SMA)
 CHA = []; rec(lambda: (cyl_p("cha1", .034, .062, V3((0, 0, 0)), pmat("yunomi", "#3F6F7F", .4, .1), RT(14)), cyl_p("cha2", .029, .004, V3((0, 0, .031)), pmat("ocha", "#8FA03C", .1, .02), RT(14))), CHA)      # おじいちゃんの湯のみ（手に持つ）
 PLACE = {}      # 団らんの場面の居場所: i → (場所, 向き, 座る, 手, 現れる順)
 for i, s in ((14, 2), (15, 1), (5, 3), (1, 0)): PLACE[i] = (TC[0] + Rz(s) @ V3((0, -.75, 0)), s * math.pi / 2, 1, "kot", 0)
@@ -289,8 +288,9 @@ GIFTC = .12 + sum(d for _, d in dict(json.load(open(arg("--voice2", ""), encodin
 ASOC = (.72, 1.72)      # 羽根つき → こま → たこ、と切り替える時刻（「こま回しをしたり」と言う時に、こまへ寄る）
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
 KITE = [False]      # たこを見せる絵か（字が切れない画角の計算に使う）
+NOWS = [""]
 def pose2(t):
-    n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
+    n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; NOWS[0] = nm; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
     if nm == "gift" and u > GIFTC: A, B_ = ((.55, -6.3, 1.85), (.0, -2.45, .98), 47), ((.25, -6.1, 1.78), (.0, -2.45, .98), 48); k = 1 - (1 - (u - GIFTC) / (d - GIFTC)) ** 2.0      # 賞品へ寄る絵に切り替える
     KITE[0] = nm == "asobi" and not ASOC[0] < u <= ASOC[1]
     if nm == "asobi" and u > ASOC[0]:
@@ -383,7 +383,7 @@ def pose2(t):
                 if nm == "jikan": hs = (V3(STAND[0]).lerp(V3((.045, -.575, 1.20)), y9), STAND[1])      # あくび
                 if nm == "raku" and not show_: hs = (cheer(i, t)[0], STAND[1])
                 B = put_person(i, p, math.pi + sx * .42 * (1 if show_ else 0), FL + hop, 0, None, hs); fc_ = ("n" if y9 < .4 else "worry") if nm == "jikan" else "joy" if nm == "raku" or i in (8, 13) else "smile"
-                if show_: h_ = V3(B["R" if sx > 0 else "L"]["hand"].location); e = SMAE[i]; e.location = h_ + V3((0, .020, .062)); e.rotation_euler = (math.radians(-6), 0, sx * .25)
+                if show_: h_ = V3(B["R" if sx > 0 else "L"]["hand"].location); e = SMAE[i]; e.location = h_ + V3((0, .020, .078)); e.rotation_euler = (math.radians(-6), 0, sx * .25)
         elif nm == "ap_end":      # 優勝＝中学生と祖父母のチーム（12〜15）が前。ほかの3チームは、ひな壇の1〜3段で拍手
             c_ = .020 + .075 * abs(math.sin(t * 9 + i)); z = jumps(u, i, .10, .9) if tm == 3 else 0
             if tm == 3: p = V3(((m - 1.5) * .66, -2.75, 0)); hands = (cheer(i, t)[0], STAND[1])
@@ -435,9 +435,9 @@ def heads():
     for i in range(16):
         q = PEOPLE[NM[i]]["body"]["head"].matrix_world.translation; v = wc(sc, cam, q)
         if v.z > 0 and q.z > -5: o[str(i)] = [round(v.x, 3), round(1 - v.y, 3)]
-    return o
+    o["_ph"] = sumaho_quads(sc, cam); return o
 from framefit import Fit, rect_of      # 端が切れても、人が途中で切れない画角（カメラが切り替わるごとに計算）
-FIT = Fit(sc, cam, PEOPLE, texts={f"たこ{j}": rect_of(ASOE[f"tako{j}"], on=lambda: KITE[0]) for j in range(4)}); SEGF = []
+FIT = Fit(sc, cam, PEOPLE, texts={**{f"たこ{j}": rect_of(ASOE[f"tako{j}"], on=lambda: KITE[0]) for j in range(4)}, **{f"孫{i}のスマホ": rect_of(bpy.data.objects[f"sma{i}b"], on=lambda: NOWS[0] in ("shiranai", "raku")) for i in (12, 8)}}); SEGF = []
 for i, s_ in enumerate(SHOTS): e_ = [TS[i]] + [TS[i] + x for x in {"asobi": ASOC, "gift": (GIFTC,)}.get(s_[0], ())] + [TS[i + 1]]; SEGF += [(s_[0] + (str(j) if j else ""), e_[j], e_[j + 1]) for j in range(len(e_) - 1)]
 ALL16 = tuple(NM); FITO = {"new": dict(must=ALL16), "line": dict(must=ALL16), "tables": dict(must=ALL16), "ap_end": dict(must=ALL16, top=.432), "cook": dict(must=("c2", "c4", "c6", "c7"), hide=("c1", "c5", "c8", "c12", "c14", "c15")), "asobi2": dict(must=("c10",)), "talk": dict(hide=("c0", "c3", "c10", "c11")), "game": dict(hide=("c6",))}      # 16人いることを見せる絵は、全員を入れる
 FIT.plan(SEGF, pose2, OUT, FITO, part=arg("--fit_only", ""))

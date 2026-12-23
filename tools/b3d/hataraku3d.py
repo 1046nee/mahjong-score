@@ -20,15 +20,15 @@ def sit_as(nm, other, face="n", hand=None, turn=0.0):
 def away(*n):
     for x in n: PEOPLE[x]["root"].location = (0, 0, -60)
 UPR, UPL = (.25, -.74, 1.45), (-.25, -.74, 1.45); RH0, LH0 = STAND_; HOLDP = ((.075, -.575, .97), (-.075, -.575, .97)); FRONT_ = math.pi
-RT = lambda i: PEOPLE[f"c{i}"]["root"]; SCRM = glow("h_scr", "#CFEFF5", 2.0)
-def phone_(i, p=(0, -.545, 1.0), rx=-38, show=False): bbox(f"hp{i}{p}", (.085, .012, .160), V3(p), M_WIRE, (math.radians(rx), 0, 0), RT(i), r=.08); bbox(f"hq{i}{p}", (.076, .004, .146), V3(p) + V3((0, .0065 if show else -.0065, .003)), SCRM, (math.radians(rx), 0, 0), RT(i), r=.05)
+RT = lambda i: PEOPLE[f"c{i}"]["root"]
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sumaho3d.py"), encoding="utf-8").read(), "sumaho3d.py", "exec"))
+def phone_(i, p=(0, -.545, 1.0), rx=-38, show=False): return sumaho(f"hp{i}{p}", RT(i), p, .095, (math.radians(rx), 0, 0), "rank", show)
 def reach(nm, r_w, l_w=None):
     """世界の場所へ手を届かせる（stand のあとに呼ぶ）"""
     q = PEOPLE[nm]; iv = q["root"].matrix_basis.inverted(); pose_body(q["body"], iv @ V3(r_w), iv @ V3(l_w) if l_w else V3(q["body"]["L"]["hand"].location))
 def grip(nm, objs, off=(0, .004, .070), side="R"):
     """持つ物を、手の実際の場所に付ける（腕の長さで手の場所が変わっても、手から離れない）。objs は体の子"""
-    p = V3(PEOPLE[nm]["body"][side]["hand"].location) + V3(off)
-    for o in objs: o.location = p + V3((0, .0065 if o.name.startswith("hq") else 0, .003 if o.name.startswith("hq") else 0))
+    objs[0].location = V3(PEOPLE[nm]["body"][side]["hand"].location) + V3(off)      # 先頭が、動かす時に使う点（スマホの本体と画面は、その子）
 WHT_ = pmat("h_white", "#F7F6F1", .6, .03); WET = pmat("h_cloth", "#7FC4D8", .9, .1, 30, .1); PUFF = pmat("h_puff", "#F4F4F4", 1, .02)
 H_, F_, S_ = OTH[1], FC, SC_; HTOP = V3((H_.x, H_.y, TOP))
 # --- 小物 ---
@@ -48,7 +48,7 @@ def tools6():
     P = [C + V3((x, .03, z)) for x in X]; bbox("q61", (.15, .12, .035), P[0] + V3((.02, 0, .018)), WET, (0, 0, .3), r=.4); cyl_p("q61b", .032, .12, P[0] + V3((-.05, .07, .06)), WHT_); cyl_p("q61c", .013, .03, P[0] + V3((-.05, .07, .135)), ORNG)
     cyl_p("q62", .105, .012, P[1] + V3((0, 0, .006)), pmat("h_tray", "#3A2418", .35, .05)); cyl_p("q62b", .034, .10, P[1] + V3((0, 0, .062)), clear_mat("h_cup", a=.25)); cyl_p("q62c", .029, .075, P[1] + V3((0, 0, .052)), pmat("h_dr#E8A53C", "#E8A53C", .15, .02))
     for j, c in enumerate(("m1", "p1", "s1")): o = bpy.data.objects.new(f"q63{j}", deck_mesh(c, BK_A)); add(o); o.scale = (2.3,) * 3; o.location = P[2] + V3((-.066 + j * .066, .01, TL * 2.3 / 2 + .001)); o.rotation_euler = (math.radians(90), 0, 0)
-    bbox("q64", (.088, .014, .165), P[3] + V3((0, .02, .084)), M_WIRE, (math.radians(-10), 0, 0), r=.08); bbox("q64b", (.078, .004, .150), P[3] + V3((0, .0115, .086)), SCRM, (math.radians(-10), 0, 0), r=.05)
+    sumaho("q64", None, P[3] + V3((0, .02, .084)), .080, (math.radians(-10), 0, 0))
     bbox("q65", (.20, .10, .11), P[4] + V3((0, .02, .055)), red, r=.08); bbox("q65b", (.09, .02, .03), P[4] + V3((0, .02, .122)), STEEL, r=.2)
     bbox("q66", (.20, .15, .014), P[5] + V3((0, .01, .007)), WOODT, r=.05); [bbox(f"q66{sx}", (.012, .15, .045), P[5] + V3((sx * .1, .01, .022)), WOODT, r=.05) for sx in (-1, 1)]
     for j in range(8): o = bpy.data.objects.new(f"q67{j}", deck_mesh(f"m{2 + j % 7}", BK_A)); add(o); o.location = P[5] + V3((-.062 + (j % 4) * .041, .045 - (j // 4) * .060, .015 + TT * .7)); o.scale = (1.4,) * 3

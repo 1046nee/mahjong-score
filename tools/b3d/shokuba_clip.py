@@ -11,6 +11,7 @@ import make_clip as MC, sfx, soundkit as SK, foley as FO
 from make_clip import W, H
 from ending import end_times
 from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, cut_check
+from kasane import quad, phones
 SRC, VD, APP, OUTMP4 = sys.argv[1:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 15
 GR, OR, INK, WHITE, RED = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255), (201, 47, 66); SC, PC = {}, {}; G = Guard(); K_ = ""
 def borrow(fn, names):
@@ -26,13 +27,10 @@ def load(p):
     if p not in _im: _im.clear(); _im[p] = Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS).convert("RGBA")
     return _im[p].copy()
 def crisp(im, A):
-    """スクリーンとパソコンの画面に、もとの絵を重ねる（小さく書き出したコマでも、表の字がくっきり読める）。4すみの場所は、コマの .json の _scr・_pc"""
+    """スクリーン・パソコン・手に持つスマホに、もとの絵を重ねる（小さく書き出したコマでも、表の字とスマホの形がくっきり見える。kasane.py）"""
     for k in ("_scr", "_pc"):
-        if k not in A: continue
-        n, q = A[k]; s = screen(n).resize((1600, 850), Image.LANCZOS) if n + "@" not in SC else SC[n + "@"]; SC[n + "@"] = s; D_ = [(x * W, y * H) for x, y in q]; S_ = [(0, 850), (1600, 850), (1600, 0), (0, 0)]      # 左下・右下・右上・左上
-        x0, y0 = int(min(p[0] for p in D_)), int(min(p[1] for p in D_)); w_, h_ = int(max(p[0] for p in D_)) + 1 - x0, int(max(p[1] for p in D_)) + 1 - y0; M, V = [], []
-        for (x, y), (u, v) in zip(D_, S_): x -= x0; y -= y0; M += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]; V += [u, v]
-        c = np.linalg.solve(np.array(M, float), np.array(V, float)); g = s.convert("RGBA").transform((w_, h_), Image.PERSPECTIVE, tuple(c), Image.BICUBIC); m = np.asarray(g.getchannel("A")).astype(float) * .94; g = Image.fromarray((np.asarray(g.convert("RGB")).astype(float) * .955).astype(np.uint8)).convert("RGBA"); g.putalpha(Image.fromarray(m.astype(np.uint8))); im.paste(g, (x0, y0), g)
+        if k in A: quad(im, screen(A[k][0]), A[k][1])
+    phones(im, A)
 def near(t, a, b):      # 同じ場面のコマの中で、いちばん近い1枚
     m = np.where((FN >= a * FPS - .01) & (FN < b * FPS))[0]; assert len(m), ("コマが無い", t); return FR[m[np.abs(FN[m] - t * FPS).argmin()]][1]
 def subtitle(im, t, s):

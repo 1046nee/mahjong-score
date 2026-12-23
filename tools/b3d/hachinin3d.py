@@ -17,7 +17,7 @@ def borrow(fn, names):
     """ほかの場面のファイルから、名前を挙げた関数だけを読む（組み立ては動かさない）"""
     src = open(os.path.join(HERE, fn), encoding="utf-8").read(); tr = ast.parse(src); tr.body = [n for n in tr.body if isinstance(n, ast.FunctionDef) and n.name in names]
     assert len(tr.body) == len(names), (fn, names); exec(compile(tr, fn, "exec"), globals())
-exec(compile(open(os.path.join(HERE, "towns3d.py"), encoding="utf-8").read(), "towns3d.py", "exec")); kit()
+exec(compile(open(os.path.join(HERE, "towns3d.py"), encoding="utf-8").read(), "towns3d.py", "exec")); kit(); exec(compile(open(os.path.join(HERE, "sumaho3d.py"), encoding="utf-8").read(), "sumaho3d.py", "exec"))
 borrow("jansou3d.py", ["text3d", "ease", "sg", "Rz", "cyl_p", "deck_mesh", "wall_slot", "walls", "play", "static_tiles", "P_", "TB", "sit", "legs_pose", "place_body"]); borrow("nenrei_rooms.py", ["tatami", "shoji"])
 V3 = Vector; FONT = os.environ.get("CZ_FONT", ""); TW, TL, TT = JS.TW, JS.TL, JS.TT; TOP = JS.TOP; WY = .262; HALF = 17 * TW / 2; Q180 = Quaternion((1, 0, 0), math.pi)
 DECK = [f"{s}{n}" for s in "mps" for n in range(1, 10) for _ in range(4)] + [f"z{n}" for n in range(1, 8) for _ in range(4)]
@@ -306,7 +306,7 @@ def props():
     CB = pmat("danb", "#C99A5E", .85, .1, 20, .05); b(7, "mk1", (.34, .22, .17), V3((0, -.56, .90)), CB, r=.02); b(7, "mk2", (.30, .18, .02), V3((0, -.56, .975)), pmat("danbi", "#8A6236", .9, .1), r=.02)
     for q in range(8): o = fsphere(f"mkk{q}", .040, V3((-.10 + (q % 4) * .067, -.60 + (q // 4) * .08, .995)), pmat("mikan", "#F08A1C", .5, .08, 60, .12), (1, 1, .85), R_(7)); CARRY[7].append(o)
     o = text3d("mkt", "みかん", (0, -.4488, .89), .085, pmat("sumi", "#1C1A18", .7), rot=(math.radians(90), 0, math.radians(180)), ext=.001); o.parent = R_(7); CARRY[7].append(o)
-    for i in range(8): PHONE.append([bbox(f"ph{i}", (.075, .012, .145), V3((0, -.535, 1.00)), M_WIRE, (math.radians(-38), 0, 0), R_(i), r=.08), bbox(f"phs{i}", (.066, .004, .130), V3((0, -.5405, 1.004)), glow("phscr", "#CFEFF5", 2.0), (math.radians(-38), 0, 0), R_(i), r=.05)])
+    for i in range(8): e_ = sumaho(f"ph{i}", R_(i), (0, -.535, 1.01), .095, (math.radians(-38), 0, 0), "team"); PHONE.append([e_, *e_.children_recursive])      # 先頭が、動かす時に使う点
     rs = random.Random(9)
     for q in range(130): c = ("#D0342C", "#2F62C0", "#2E9A58", "#F0B81E", "#F4F2EA")[q % 5]; CONF.append((bbox(f"cf{q}", (.052, .004, .036), V3((0, 0, -50)), pmat("cf" + c, c, .6, 0), r=.05), rs.uniform(-1.5, 1.5), rs.uniform(-3.2, -.6), rs.uniform(0, 2.6), rs.uniform(.5, .9), rs.uniform(0, 6)))
 KEYL = bpy.data.lights.new("keyl", "AREA"); KEYL.size = 1.5; KEYL.energy = 0; KEYL.color = hexc("#FFF0DC")[:3]; ko_ = bpy.data.objects.new("keyl", KEYL); add(ko_); ko_.location = (-.9, -4.3, FL + 2.3); ko_.rotation_euler = (math.radians(55), 0, math.radians(-16)); ko_.visible_camera = False      # 顔に当てる正面の光

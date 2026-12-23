@@ -43,7 +43,9 @@ def frame3d(t, key, a, b):
     if not c: return Image.new("RGB", (W, H), (20, 24, 28))
     k = min(c, key=lambda q: abs(q - f)); im = _C.get(k)
     if im is None:
-        im = Image.open(FR[k]).convert("RGB").resize((int(W * 1.12), int(H * 1.12)), Image.LANCZOS); _C[k] = im
+        im = Image.open(FR[k]).convert("RGB").resize((int(W * 1.12), int(H * 1.12)), Image.LANCZOS); jp = FR[k][:-4] + ".json"; A = json.load(open(jp)) if os.path.exists(jp) else {}
+        if A.get("_ph"): from kasane import phones; im = im.convert("RGBA"); phones(im, A); im = im.convert("RGB")      # 手に持つスマホの画面と枠を、くっきり重ねる
+        _C[k] = im
         for q in [q for q in _C if abs(q - k) > 40]: del _C[q]
     still = len(c) < 4; z = 1.02 + .10 * ease((t - a) / (b - a)) if still else 1.0; w, h = im.width / 1.12 * (1.12 / z if still else 1.12), im.height / 1.12 * (1.12 / z if still else 1.12); x, y = (im.width - w) / 2, (im.height - h) / 2
     return im.resize((W, H), Image.BILINEAR, box=(max(0, x), max(0, y), min(im.width, x + w), min(im.height, y + h)))
@@ -52,12 +54,13 @@ SC = {}
 def screen(n):
     if n not in SC: SC[n] = Image.open(os.path.join(APP, n + ".png")).convert("RGB")
     return SC[n]
-def phone(name, w, scroll=0.0):
-    """スマホに画面を入れる。形は docs/image-tools.md「スマホの枠」の決まり: 高さ＝幅×2.06・枠3.5%・角15%/11.5%・上の帯10%の真ん中に黒い楕円（幅30%・高さ7%）。帯の色は画面の上端の色"""
-    s = screen(name).convert("RGB"); h = round(w * 2.06); b = round(w * .035); bar = round(w * .10); sw, sh = w - 2 * b, h - 2 * b; k = sw / s.width; im = s.resize((sw, int(s.height * k)), Image.LANCZOS); y = int(max(0, im.height - (sh - bar)) * scroll); body = Image.new("RGB", (sw, sh), s.getpixel((s.width // 2, 2))); body.paste(im.crop((0, y, sw, y + sh - bar)), (0, bar))
-    Q = 4; o = Image.new("L", (w * Q, h * Q), 0); ImageDraw.Draw(o).rounded_rectangle((0, 0, w * Q - 1, h * Q - 1), w * .15 * Q, fill=255); fr = Image.new("RGBA", (w, h), (31, 42, 40, 255)); fr.putalpha(o.resize((w, h), Image.LANCZOS))      # 角は4倍で描いて縮める（ぎざぎざにしない）
-    m = Image.new("L", (sw * Q, sh * Q), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sw * Q - 1, sh * Q - 1), w * .115 * Q, fill=255); a = fr.getchannel("A"); fr.paste(body, (b, b), m.resize((sw, sh), Image.LANCZOS)); fr.putalpha(a)
-    nw, nh = round(w * .30), round(w * .07); n = Image.new("L", (nw * Q, nh * Q), 0); ImageDraw.Draw(n).rounded_rectangle((0, 0, nw * Q - 1, nh * Q - 1), nh * Q / 2, fill=255); fr.paste((31, 42, 40, 255), (round((w - nw) / 2), b + round(w * .015)), n.resize((nw, nh), Image.LANCZOS)); return fr
+def phone(name, w, scroll=0.0, bc=None):
+    """スマホに画面を入れる（name＝画面の名前か、絵そのもの）。形は docs/image-tools.md「スマホの枠」の決まり: 高さ＝幅×2.06・枠3.5%・角15%/11.5%・上の帯10%の真ん中に黒い楕円（幅30%・高さ7%）。帯の色は画面の上端の色（下へ送った絵は bc で決める）。**何台ならべても、大きさだけを変えて、この形のまま、まるごと映す**"""
+    s = (name if hasattr(name, "crop") else screen(name)).convert("RGB"); h = round(w * 2.06); b = round(w * .035); bar = round(w * .10); sw, sh = w - 2 * b, h - 2 * b; k = sw / s.width; im = s.resize((sw, int(s.height * k)), Image.LANCZOS); y = int(max(0, im.height - (sh - bar)) * scroll); body = Image.new("RGB", (sw, sh), bc or s.getpixel((s.width // 2, 2))); body.paste(im.crop((0, y, sw, min(im.height, y + sh - bar))), (0, bar)); g_ = sh - bar - im.height
+    if g_ > 0: body.paste(im.crop((0, im.height - 1, sw, im.height)).resize((sw, g_)), (0, sh - g_))      # 絵が短い時は、いちばん下の色をのばす
+    M = phone.__dict__.setdefault("mask", {})      # 角は4倍で描いて縮める（ぎざぎざにしない）。幅ごとに1回だけ作る
+    if w not in M: r_ = lambda a, c, r: (lambda o: (ImageDraw.Draw(o).rounded_rectangle((0, 0, a * 4 - 1, c * 4 - 1), r * 4, fill=255), o.resize((a, c), Image.LANCZOS))[1])(Image.new("L", (a * 4, c * 4), 0)); nw, nh = round(w * .30), round(w * .07); M[w] = (r_(w, h, w * .15), r_(sw, sh, w * .115), r_(nw, nh, nh / 2))
+    o, m, n = M[w]; fr = Image.new("RGBA", (w, h), (31, 42, 40, 255)); fr.paste(body, (b, b), m); fr.paste((31, 42, 40, 255), (round((w - n.width) / 2), b + round(w * .015)), n); fr.putalpha(o); return fr
 PC = {}
 def put_phone(im, name, w, cx, cy, al=1.0):
     k = (name, w)
@@ -77,57 +80,48 @@ def head(im, big, small, u, col=WHITE):
     while small and tw(small, y_, 700) > SAFE[2] - SAFE[0]: y_ -= 1
     ctext(im, W / 2, 328 if small else 346, big, z, (*col, int(255 * a)))
     if small: ctext(im, W / 2, 388, small, y_, (205, 233, 234, int(255 * a)), 700)
-# ---- 4台のスマホ（リアルタイムの同期を見せる） ----
-MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; TILE_W, TILE_H, TILE_B = 395, 512, 14; TPOS = [(325, 686), (729, 686), (325, 1226), (729, 1226)]; WHO = ("ゆう", "さと", "けん", "みさ")
+# ---- 4人のスマホ（リアルタイムの同期を見せる）: 大きい1台（入力する人）＋小さい3台。どれも「スマホの枠」の形のまま、まるごと映す（2026-12-23 ユーザーの指定。上半分だけの四角い札にしない） ----
+MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; VH_ = 1585; WHO = ("ゆう", "さと", "けん", "みさ"); BIG = (355, 984, 466); SML = [(698, 606 + 357 * q, 158) for q in range(3)]; OFF = Image.new("RGB", (780, VH_), (24, 34, 37)); X_ = int(62 * KP_)
 def smooth(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
-def part(n, box, w): c = screen(n).crop(box); return c.resize((int(w), max(1, int(c.height * w / c.width))), Image.LANCZOS)
-def rank_view(a, b, z):
-    """総合順位（本物の画面の部品。左右のすき間だけ詰めて、字を大きくする）。z＝0〜1 で、a の順位から b の順位へ、名前と点数だけが動く（メダルの列はそのまま）。動き始めた時に、点数が先に変わる"""
-    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; im = Image.new("RGB", (iw, ih), (255, 255, 255)); im.paste(part(a, (30, int(KP_ * (MT[a]["top"] + 10)), 190, int(KP_ * (MT[a]["top"] + 40))), 160), (12, 8)); A, B = MT[a]["rows"], MT[b]["rows"]; Y = {n: i for i, (n, *_ ) in enumerate(B)}; k = iw / 466; R = A if z < 1 else B; src = a if z < 1 else b; o = []; fit_ = lambda g: g.resize((max(1, round(g.width * k)), round(g.height * k)), Image.LANCZOS); X1 = round(102 * k); cut = lambda n_, x0, x1, y, h: screen(n_).crop((x0, int(KP_ * y) + 3, x1, int(KP_ * (y + h)) - 3))
-    for i, (n, y, h) in enumerate(R):
-        im.paste(fit_(cut(src, 26, 128, y, h)), (0, int(66 + i * 95)))      # メダル
-        jy = Y[n]; pos = i + (jy - i) * smooth(z) if z < 1 else i; yb = next(q[1] for q in B if q[0] == n); sr, sy = (b, yb) if z > 0 else (a, y); L_, R_ = cut(src, 128, 254, y, h), cut(sr, 518, 756, sy, h); row = Image.new("RGB", (364, L_.height), (255, 255, 255)); row.paste(L_, (0, 0)); row.paste(R_, (126, 0)); o.append((jy < i and 0 < z < 1, pos, fit_(row), n))
-    d = ImageDraw.Draw(im)
-    for up, pos, row, n in sorted(o, key=lambda q: q[0]):      # 上がる行を手前に
-        y = int(66 + pos * 95); im.paste(row, (X1, y))
-        if up: d.rounded_rectangle((X1 - 2, y - 3, iw - 2, y + row.height + 2), 16, outline=OR, width=6)
+def top(n, y=0): return screen(n).crop((0, int(y * KP_), 780, int(y * KP_) + VH_))
+def rank_screen(a, b, z):
+    """総合順位の画面（本物）。z＝0〜1 で、名前と点数の所だけが、a の並びから b の並びへ動く（メダルの列はそのまま）。動き始めた時に、点数が先に変わる"""
+    if z <= 0 or z >= 1: return top(b if z >= 1 else a)
+    A, B = MT[a]["rows"], MT[b]["rows"]; im = top(a); d = ImageDraw.Draw(im); px = lambda v: int(round(v * KP_)); d.rectangle((X_, px(A[0][1]) + 3, 780, px(A[-1][1] + A[-1][2]) - 3), fill=WHITE); L_ = []
+    for i, (n, y, h) in enumerate(A): j, yb = next((j, q[1]) for j, q in enumerate(B) if q[0] == n); L_.append((j < i, y + (B[j][1] - y) * smooth(z), h, screen(b).crop((X_, px(yb) + 3, 780, px(yb + h) - 3))))
+    for up, y, h, row in sorted(L_, key=lambda q: q[0]):      # 上がる行を手前に
+        im.paste(row, (X_, px(y) + 3))
+        if up: d.rounded_rectangle((X_ - 8, px(y), 772, px(y + h)), 18, outline=OR, width=8)
     return im
-def input_view(n, press=0.0):
-    """点数の入力の画面（題・4人の点数・入力完了のボタン）"""
-    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; im = Image.new("RGB", (iw, ih), (255, 255, 255)); im.paste(part(n, (36, 128, 366, 216), 235), (8, 2))
-    for q, yc in enumerate((356, 476, 600, 720)): c = Image.new("RGB", (440, 116), (255, 255, 255)); s_ = screen(n); c.paste(s_.crop((36, yc - 58, 216, yc + 58)), (0, 0)); c.paste(s_.crop((484, yc - 58, 744, yc + 58)), (180, 0)); im.paste(c.resize((iw - 16, 80), Image.LANCZOS), (8, 70 + q * 78))
-    x0, y0, x1, y1 = (int(KP_ * v) for v in MT["dock"]); im.paste(part(n, (x0 + 8, y0 + 6, x1 - 8, y1 - 8), iw - 12), (6, ih - 62)); return im      # 下に残る帯（合計と、次に押すもの1つ）
-def table_view(n):
-    """試合ごとのスコアの表"""
-    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; y0 = int(KP_ * (MT["rounds"][1] - 46)); c = screen(n).crop((0, y0, 780, y0 + int(780 * ih / iw))); return c.resize((iw, ih), Image.LANCZOS)
-def tile(im, n_, view, x, y, glow_=0.0, dim=0.0):
-    """スマホの上半分（黒い枠・持ち主の名前）"""
-    w, h = TILE_W, TILE_H; f = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(f); d.rounded_rectangle((0, 0, w - 1, h - 1), 44, fill=(31, 42, 40, 255)); m = Image.new("L", view.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, view.width - 1, view.height - 1), 24, fill=255); v = Image.blend(view, Image.new("RGB", view.size, (31, 42, 40)), dim) if dim else view; f.paste(v, (TILE_B, 48), m)
-    if glow_ > 0: g = 8 + 24 * (1 - glow_); ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((x - w / 2 - g, y - h / 2 - g, x + w / 2 + g, y + h / 2 + g), 48 + g, outline=(255, 214, 120, int(255 * glow_)), width=10); im.alpha_composite(ov)
-    im.alpha_composite(f, (int(x - w / 2), int(y - h / 2))); ctext(im, x, y - h / 2 + 25, WHO[n_] + "のスマホ", 28, WHITE)
+def device(im, n_, view, pos, glow_=0.0, name=1.0, bc=None):
+    """1人分のスマホ。pos＝(中心x, 中心y, 幅)。大きい時は名前を上に、小さい時は右に書く"""
+    x, y, w = pos; w = int(round(w)); h = w * 2.06
+    if glow_ > 0: g = (8 + 24 * (1 - glow_)) * (.5 + .5 * w / BIG[2]); ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((x - w / 2 - g, y - h / 2 - g, x + w / 2 + g, y + h / 2 + g), w * .15 + g, outline=(255, 214, 120, int(255 * glow_)), width=max(5, round(w * .02))); im.alpha_composite(ov)
+    p = phone(view, w, bc=bc); im.alpha_composite(p, (int(round(x - p.width / 2)), int(round(y - p.height / 2)))); big = (w - SML[0][2]) / (BIG[2] - SML[0][2]); al = int(255 * name)
+    if al > 8 and big > .9: ctext(im, x, y - h / 2 - 38, WHO[n_] + "のスマホ", 46, (*WHITE, al))
+    if al > 8 and big < .1: ctext(im, x + w / 2 + 80, y - 26, WHO[n_], 58, (*WHITE, al)); ctext(im, x + w / 2 + 80, y + 34, "のスマホ", 32, (205, 233, 234, al), 700)
 def finger(im, x, y, k):
     if 0 < k < 1: r_ = 16 + 34 * k; ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r_, y - r_, x + r_, y + r_), fill=(*OR, int(150 * (1 - k * .4))), outline=(*OR, 235), width=5); im.alpha_composite(ov)
-BLANK = None
 def app(t, key, a, b):
-    global BLANK
     im = app_bg(); u = t - a; d = b - a; PW = PHONE_W; CY = PHONE_CY; at_ = lambda j: SAYS_AT[key, j] - a
-    if BLANK is None: BLANK = Image.new("RGB", (TILE_W - 2 * TILE_B, TILE_H - 62), (214, 226, 224))
     if key == "ap_calc": put_phone(im, "rank", PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
     elif key == "ap_look": n = min(2, int(u / d * 3)); put_phone(im, ("done3", "stats3", "ichart3")[n], PW, W / 2, CY); head(im, "全員のスマホが スコア表", ("順位", "1人ずつの成績", "スコアの推移")[n], u)
     elif key == "ap_link":      # 1台から、URLが3台へ飛んで、届いた順に同じ画面が開く
-        T0, T1 = .35, 1.05; arr = [0] + [T1 + .16 * i for i in range(3)]
-        for n_, (x, y) in enumerate(TPOS):
-            k_ = ease((u - .07 * n_) / .30); on = n_ == 0 or u >= arr[n_]; q = 1 if n_ == 0 else ease((u - arr[n_]) / .3); v = rank_view("rk0", "rk0", 0) if on else BLANK; v = Image.blend(BLANK, v, q) if on and q < 1 else v
-            if k_ > .02: tile(im, n_, v, x, y + 70 * (1 - k_), max(0, 1 - (u - arr[n_]) / .6) if n_ and on else 0, 0 if on else .35)
-        for n_ in (1, 2, 3):
-            z = (u - T0 - .16 * (n_ - 1)) / (T1 - T0)
-            if 0 < z < 1: z = smooth(z); x0, y0 = TPOS[0]; x1, y1 = TPOS[n_]; x, y = x0 + (x1 - x0) * z, y0 + (y1 - y0) * z - 120 * 4 * z * (1 - z) * .5; plate(im, x, y, 190, 84, OR, 250, 42); ctext(im, x, y - 2, "URL", 50, WHITE)
+        T0, T1 = .35, 1.05; arr = [T1 + .16 * i for i in range(3)]; q = ease(u / .35); x, y, w = BIG; device(im, 0, top("rk0"), (W / 2 + (x - W / 2) * q, PHONE_CY + (y - PHONE_CY) * q, PW + (w - PW) * q), 0, max(0, q * 5 - 4))      # 前の場面の1台が、左へよって、小さい3台が並ぶ
+        for j, (x, y, w) in enumerate(SML): k_ = ease((u - .10 - .07 * j) / .30); v = ease((u - arr[j]) / .3); device(im, j + 1, Image.blend(OFF, top("rk0"), v), (x, y + 70 * (1 - k_), w), max(0, 1 - (u - arr[j]) / .6) if u >= arr[j] else 0, k_) if k_ > .02 else None
+        for j, (x1, y1, _) in enumerate(SML):
+            z = (u - T0 - .16 * j) / (T1 - T0)
+            if 0 < z < 1: z = smooth(z); x = BIG[0] + (x1 - BIG[0]) * z; y = BIG[1] - 200 + (y1 - BIG[1] + 200) * z - 60 * 4 * z * (1 - z); plate(im, x, y, 170, 78, OR, 250, 39); ctext(im, x, y - 2, "URL", 48, WHITE)
         head(im, "URLを送るだけ" if u < T1 + .4 else "4人が つながった", "ログインいらず", u)
     elif key in ("ap_input", "ap_sync", "ap_auto", "ap_edit"):
-        ed = key == "ap_edit"; me_ = 3 if ed else 0; seq_ = ("edit", "edit1", "edit2") if ed else ("in0", "in1", "in2", "in3", "in4"); A, B = ("rk1", "rk2") if ed else ("rk0", "rk1"); tp = at_(1) if ed else d if key == "ap_input" else 0.0      # tp＝「入力完了」を押す時刻
-        for n_, (x, y) in enumerate(TPOS):
-            z = -1 if key == "ap_input" else (u - tp - .12) / .75 if key != "ap_auto" else 2; v = input_view(seq_[min(len(seq_) - 1, int(max(0, u - .15) / max(.1, tp - .55) * len(seq_)))]) if n_ == me_ and u < tp else table_view("rk1") if key == "ap_auto" else rank_view(A, B, max(0, min(1, z))) ; tile(im, n_, v, x, y, max(0, 1 - (u - tp) / .7) if key in ("ap_sync", "ap_edit") and u >= tp else 0)
-        if key != "ap_auto" and (key == "ap_input" or ed): finger(im, TPOS[me_][0] + (((MT["ok"][0] + MT["ok"][2]) / 2 - MT["dock"][0]) / (MT["dock"][2] - MT["dock"][0]) - .5) * (TILE_W - 40), TPOS[me_][1] + TILE_H / 2 - 40, (u - tp + .30) / .32)
+        ed = key == "ap_edit"; seq_ = ("edit", "edit1", "edit2") if ed else ("in0", "in1", "in2", "in3", "in4"); A, B = ("rk1", "rk2") if ed else ("rk0", "rk1"); tp = at_(1) if ed else d if key == "ap_input" else 0.0; z = -1 if key == "ap_input" else (u - tp - .12) / .75 if key != "ap_auto" else 2; g = max(0, 1 - (u - tp) / .7) if key in ("ap_sync", "ap_edit") and u >= tp else 0; v = rank_screen(A, B, z)      # tp＝「入力完了」を押す時刻
+        c = ease((u - .05) / .40) if ed else 0; mix = lambda p, q: tuple(m + (n - m) * c for m, n in zip(p, q)); pos = [mix(BIG, SML[2]), SML[0], SML[1], mix(SML[2], BIG)]; me_ = 3 if ed else 0      # 直す人が変わる時は、みさのスマホが大きくなって、ゆうのスマホと場所を入れかわる
+        for n_ in sorted(range(4), key=lambda q: q == me_):      # 入力する人のスマホを、いちばん手前に
+            w_ = v; bc = None
+            if n_ == me_ and u < tp: w_ = top(seq_[min(len(seq_) - 1, int(max(0, u - (.55 if ed else .15)) / max(.1, tp - (.85 if ed else .55)) * len(seq_)))]) if not ed or u > .5 else v
+            elif n_ == me_ and key == "ap_auto": w_ = top("rk1", (MT["rounds"][1] - 62) * smooth((u - .15) / .8)); bc = WHITE      # 下へ送ると、全部の試合の表が出る
+            device(im, n_, w_, pos[n_], g, 1 if n_ in (1, 2) or not ed else max(0, c * 5 - 4), bc)
+        if key == "ap_input" or ed: q = (BIG[2] - 2 * round(BIG[2] * .035)) / 340; ok = MT["ok"]; finger(im, BIG[0] + ((ok[0] + ok[2]) / 2 - 170) * q, BIG[1] - BIG[2] * 1.03 + BIG[2] * .135 + (ok[1] + ok[3]) / 2 * q, (u - tp + .30) / .32)
         big, small = {"ap_input": ("1人が 点数を入れると…", "卓に出ている点数を、そのまま"), "ap_sync": ("4台とも 同時に変わる", "スコアも順位も、リアルタイムで同期"), "ap_auto": ("計算も集計も 自動", "全部の試合のスコアが、表になる"), "ap_edit": ("誰が入れても 全員に同期", "みささんが、3試合目を直すと…" if u < tp else "4人の順位が、また同時に変わる")}[key]; head(im, big, small, u)
     return im
 G = Guard(); _ct0 = ctext
@@ -252,7 +246,7 @@ END_T = end_times(dict(VO)["ap_end"])      # 締めの「検索」「あえて�
 if __name__ == "__main__":
     only = os.environ.get("JC_AT", "")
     if only:
-        for x in only.split(","): a, b = ST[x]; comp(a + (b - a) * .6).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x}.png"))
+        for x in only.split(","): k, _, q = x.partition(":"); a, b = ST[k]; comp(a + (b - a) * float(q or .6)).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x.replace(':', '_')}.png"))
         G.report(); sys.exit(0)
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
