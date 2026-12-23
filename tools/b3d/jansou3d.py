@@ -52,7 +52,7 @@ def clear_mat(name, col="#CDEBF5", a=.10):
 ACRY = clear_mat("mc_acryl")
 
 # ================= 全自動卓（主役・原点） =================
-WY = .262; ZW = .600; HALF = 17 * TW / 2; Q180 = Quaternion((1, 0, 0), math.pi)
+WY = JS.WY; ZW = JS.ZW; HALF = 17 * TW / 2; Q180 = Quaternion((1, 0, 0), math.pi)
 def Rz(s): return Quaternion((0, 0, 1), s * math.pi / 2)
 def ring_mesh(name, r0, r1, z, m, half=None, seg=64):
     """丸い穴のあいた板（half があれば外は四角）"""
@@ -177,7 +177,7 @@ def machine():
         q = Rz(s)
         o = bbox(f"plate{s}", (2 * HALF + .010, .044, .012), q @ V3((0, -WY, TOP - .006)), FELTM, (0, 0, s * math.pi / 2), r=.004); PLATES.append((o, s))
         e = bpy.data.objects.new(f"tray{s}", None); add(e); e.rotation_euler = (0, 0, s * math.pi / 2); TRAYS.append(e)
-        bbox(f"tr{s}", (2 * HALF + .012, .046, .008), V3((0, -WY, -.005)), STEEL, parent=e, r=.03); bbox(f"trb{s}", (2 * HALF + .012, .004, .022), V3((0, -WY - .024, .006)), clear_mat(f"trg{s}", a=.2), parent=e, r=.03)
+        bbox(f"tr{s}", (2 * HALF + .010, .0445, .008), V3((0, -WY, -.0062)), STEEL, parent=e, r=.03); bbox(f"trf{s}", (2 * HALF + .010, .0445, .002), V3((0, -WY, -.0012)), FELTM, parent=e, r=.03);      # 台の上は卓と同じ布（上がりきると、卓の面とそろう）
         for sx in (-1, 1): cyl_p(f"trp{s}{sx}", .007, .15, V3((sx * .17, -WY - .012, -.082)), BRASS, e)      # 山を押し上げる棒
         f = bpy.data.objects.new(f"lane{s}", None); add(f); f.rotation_euler = (0, 0, s * math.pi / 2)
         for sx in (-1, 1): cyl_p(f"trg{s}{sx}", .012, .06, V3((sx * .17, -WY - .012, JS.BASE + .030)), STEEL, f)
@@ -212,7 +212,10 @@ def machine():
     for k, (p, e_, c_) in enumerate([((-.24, .10, .712), .55, "#FFC890"), ((.10, .24, .712), .45, "#9FDFFF"), ((.24, -.10, .706), .55, "#FFD2A0"), ((-.10, -.12, .722), .35, "#BFE8FF"), ((0, 0, .519), .3, "#FF9A5A")]): o = light(f"ml{k}", V3(p), e_, c_, .03); o["e"] = e_; MLS.append(o)
 def inner_wall():      # カメラが箱の中にいるときの、箱の内がわ（うすい灰青。店やひざが見えると、卓の中に見えない）
     a, z0, z1 = .398, JS.BASE + .004, .7525; V = [(x, y, z) for z in (z0, z1) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a))]; me = bpy.data.meshes.new("inwall"); me.from_pydata(V, [], [(k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4) for k in range(4)]); me.materials.append(pmat("mc_inwall", "#93A9B4", .55, .10, 8)); o = bpy.data.objects.new("inwall", me); add(o); o.hide_render = True; return o
-INW = inner_wall(); table_shell("M", (0, 0, 0), True); machine(); DRUM_E = drum_build("M", V3((0, 0, 0))); FIN_E = FINS["M"]
+def inner_ceil():      # 同じく、天井（卓の面の裏）。まん中はふたの裏につける
+    a, h, z = .398, HSQ + .004, .7440; V = [(x * r, y * r, z) for r in (h, a) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; me = bpy.data.meshes.new("inceil"); me.from_pydata(V, [], [(k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4) for k in range(4)]); me.materials.append(pmat("mc_inceil", "#7F96A2", .6, .10, 8)); o = bpy.data.objects.new("inceil", me); add(o); o.hide_render = True
+    c = bbox("lidin", (2 * HSQ - .006, 2 * HSQ - .006, .003), V3((0, 0, -.0140)), pmat("mc_inceil", "#7F96A2", .6, .10, 8), parent=bpy.data.objects["lidM"], r=.03); c.hide_render = True; return [o, c]
+INW = inner_wall(); table_shell("M", (0, 0, 0), True); machine(); INC = inner_ceil(); DRUM_E = drum_build("M", V3((0, 0, 0))); FIN_E = FINS["M"]
 
 # ================= 牌 =================
 CODES = [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)]
@@ -585,7 +588,7 @@ def pose(t):
     # 山の台: 待っている間は下・上がる時は上へ。出口の板はそのとき下がる
     zA = rise_A(t) if t > TE["stack"] else 0.0; zB = (TOP - ZW) * ease(sg(t, TBU, TBU + .8)) * (1 - ease(sg(t, TBU + 1.0, TBU + 1.4))); z = max(zA, zB)
     for e in TRAYS: e.location.z = ZW + z
-    for o, s in PLATES: o.hide_render = z > .13; o.location.z = TOP - .006 - .03 * ease(z / .05)
+    for o, s in PLATES: o.hide_render = z > .5 * (TOP - ZW); o.location.z = TOP - .006 - .03 * ease(z / .05)
     run = max(0, (t - T6) if t > T6 else t if t < TI["title"] + 1 else 0) * JS.VB      # ローラーとベルトの面が進んだ長さ（牌の進む速さと同じ）
     for w_ in WHEELS: w_.rotation_quaternion = Quaternion(w_["q"]) @ Quaternion((0, 0, 1), run / JS.RP)
     for o in RIBS: o.location = V3(o["b0"]) + BDIR * ((o["k"] + run) % o["L"])
@@ -596,7 +599,7 @@ def pose(t):
     set_x(BODYM, 1 - .93 * x); set_x(BODYD, 1 - .95 * x); xo = ease(sg(t, TI["outro"] + .3, TI["outro"] + 1.2)); set_x(FELTM, 1 - .72 * xo); set_x(DRUMM, 1 - (0 if inside else .72 * x * (1 - xo)))      # 外から見るときは、ドラムも透かして中の牌を見せる
     for o in MLS: o.data.energy = o["e"] * (1.9 if inside else 6.0)
     for e in SPIN_T: e.rotation_euler = (0, 0, t * 2.4)
-    INW.hide_render = not inside
+    INW.hide_render = not inside; [setattr(o_, "hide_render", not inside) for o_ in INC]
     for o_ in CASE: o_.hide_render = inside      # カメラが箱の中にいるときは、外の箱をかくす
     up = loc.z > 2.45 or t > TI["outro"] + .2
     for o in CEIL: o.hide_render = up
