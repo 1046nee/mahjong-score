@@ -82,6 +82,8 @@ def main():
             if ua:
                 kw["user_agent"] = ua
             c = br.new_context(**kw)
+            # 「新しい牌がそろいました」の案内は、出る時がパソコンの混み具合で変わる。押したいボタンの前に出ると止まるので、このテストではすぐ消す
+            c.add_init_script("new MutationObserver(() => document.querySelectorAll('.clx-ov').forEach(e => e.remove())).observe(document, { childList: true, subtree: true });")
 
             def route_fb(route):
                 body = FIREBASE_STUB + AUTH_STUB if "firebase-app-compat" in route.request.url else "/* stub */"
@@ -241,9 +243,9 @@ def main():
             pg.evaluate(f"circleTab = '{t}'; renderCircle()")
             tabs[t] = pg.evaluate("document.getElementById('circle-body').innerText")
         pg.evaluate("circleTab = 'rank'; renderCircle()")
-        results.append(("[5e] タブで通算順位・成績表・対戦成績（総当たり表）・試合・名簿を切り替えて見られる", True,
+        results.append(("[5e] タブで通算順位・成績表・総当たり表（下に対戦成績のカードは出ない）・試合・名簿を切り替えて見られる", True,
                         "通算順位" in tabs["rank"] and "むにぃ" in tabs["rank"] and "平均着順" in tabs["grid"] and "トップ率" in tabs["grid"]
-                        and "対戦成績" in tabs["h2h"] and "総当たり表" in tabs["h2h"] and "金曜会1" in tabs["games"] and "名簿（5人）" in tabs["people"]))
+                        and "対戦成績" not in tabs["h2h"] and "総当たり表" in tabs["h2h"] and "金曜会1" in tabs["games"] and "名簿（5人）" in tabs["people"]))
         pg.evaluate("openCircleMember(Object.keys(circleData.roster).find(m => circleData.roster[m].name === 'たろう'))")
         mt = pg.evaluate("document.getElementById('form-modal-body').innerText")
         pg.evaluate("closeFormModal()")

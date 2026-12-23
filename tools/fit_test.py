@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """狭い画面（320/360/390px）と大きな数字（-12,300点・+1,000超のスコア）で、数字が欠けないか・横にはみ出さないか・
 見出しの左右が重ならないか・ボタンの文字が折れていないかを確かめる（マイページ・結果のシート・推移の点・仲間ページの順位とメンバー）。
+**表・行の線・色の付く所が、画面の左右の端にくっついていないか**も、ゲーム・結果の詳細・ゲームを作る・マイページ・仲間ページ・自分の成績・ログインで見る（2026-12-23 ユーザーの指定。左右の余白の内側で止める）。
 推移のグラフの単位「試合」と、横に広い画面（844×390・1280×800）でグラフの高さが変わらず横に広がることも見る。
 スタブのFirebase（tools/smoke_test・account_test と同じ）。本番には触らない。
 
@@ -46,6 +47,28 @@ CHECK_JS = r"""(sel) => {
   document.querySelectorAll('.seg.xs button, .seg.sm button, .ch-act, .pill').forEach(b => { if (b.offsetParent && (b.scrollHeight > b.clientHeight + 2 || b.scrollWidth > b.clientWidth + 1)) bad.push(`ボタンの文字が折れている「${b.textContent.trim()}」`); });
   return page.concat(bad);
 }"""
+# 画面の左右の端（7px以内）にくっついている線・地の色・字。白い紙・フッター・カードの区切りの線（上。端から端まで引く決まり）・余白の内側で止めた線（background-size が calc(100% - …)）は数えない
+EDGE_JS = r"""() => {
+  const W = document.documentElement.clientWidth, G = 7, out = new Set(), nums = c => (c.match(/[\d.]+/g) || []).map(Number);
+  const alpha = c => c === 'transparent' ? 0 : nums(c).length > 3 ? nums(c)[3] : 1, white = c => nums(c).slice(0, 3).every(v => v > 252);
+  for (const e of document.querySelectorAll('.view.active *')) {
+    const s = getComputedStyle(e);
+    if (s.display === 'none' || s.visibility === 'hidden' || s.position === 'fixed' || e.closest('footer') || (e.closest('svg') && e.tagName !== 'svg')) continue;
+    const r = e.getBoundingClientRect(); let L = r.left, R = r.right;
+    if (r.width < 1 || r.height < 1) continue;
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) { const b = p.getBoundingClientRect(); L = Math.max(L, b.left); R = Math.min(R, b.right); }
+    if (R - L < 1 || (L > G && R < W - G)) continue;
+    const why = [];
+    const sep = e.matches('.card, .ms-card, .seg.tabbar, #end-game-wrap');
+    for (const d of ['Top', 'Bottom', 'Left', 'Right']) if (!(sep && d === 'Top') && parseFloat(s['border' + d + 'Width']) > 0 && s['border' + d + 'Style'] !== 'none' && alpha(s['border' + d + 'Color']) > .04) why.push('線');
+    if (alpha(s.backgroundColor) > .04 && !white(s.backgroundColor)) why.push('地の色');
+    if (s.backgroundImage !== 'none' && !/calc\(100% - /.test(s.backgroundSize)) why.push('地の絵');
+    if (/inset/.test(s.boxShadow)) why.push('内側の線');
+    if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); if (Math.max(b.left, L) < G || Math.min(b.right, R) > W - G) why.push('字'); }
+    if (why.length) out.add(`${e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + String(e.className.baseVal ?? e.className).trim().split(/\s+/).slice(0, 2).join('.')}（${[...new Set(why)].join('・')}）`);
+  }
+  return [...out].slice(0, 6);
+}"""
 # 数字や短い文を出す所（欠けてはいけない所）
 NUM_SEL = ".rl-v, .rl-mo, .rl-mv, .rl-nm small, .mp-it b, .mp-it span, .mc-grid b, .mc-head > span, .mc-head b, .lb-val, .lb-sub, .pd-val, .pd-sub, .rs-sc, .rs-n, .sp-sc, .cc-row, .ch-act, .gm-sc, .gm-res, .pp-sub2, .lc-val, .lc-sub, .lc-rk, .sp-c, .sp-meta, .ht-sc b, .cg-sc, .rg-sc, .sp-big, .sp-wsc, .sp-lsc"
 
@@ -66,6 +89,13 @@ def main():
             pg.on("pageerror", lambda e: errors.append(str(e)))
             pg.goto(app, wait_until="load")
             pg.wait_for_timeout(500)
+
+            def edge(name, js=""):      # 端にくっついている物がないか
+                if js:
+                    pg.evaluate(js)
+                    pg.wait_for_timeout(150)
+                allbad.extend(f"[{width}] {name} 画面の端にくっついている: {b}" for b in pg.evaluate(EDGE_JS))
+            edge("ログイン", "showView('login')")
             # 大きな数字の試合: 最低点数 -15,000・通算スコア +1,000超・長い名前
             pg.evaluate("showView('setup')")
             pg.evaluate("(a) => { setupMembers = a; renderMembers(); document.getElementById('s-name').value = 'とても長い名前のゲーム（大きな数字の確認）'; }",
@@ -80,6 +110,10 @@ def main():
                   pts.forEach((v, i) => { document.getElementById('si-' + i).value = v; }); autoFill();
                   await new Promise(r => setTimeout(r, 60)); submitRound(); await new Promise(r => setTimeout(r, 250)); }""", pts)
             gid = pg.evaluate("sessionId")
+            edge("ゲーム", "collapsedCards.mx = false; renderMxCard()")
+            edge("結果の詳細", "viewDetail(activeGame)")
+            edge("ゲームを作る", "showView('setup')")
+            pg.evaluate("showView('game')")
             pg.evaluate("leaveGame()")
             pg.evaluate(f"setTag('{gid}', 'play', 0)")
             pg.evaluate("(u) => localStorage.setItem('__smoke_next_uid', u)", "uidFIT0001")
@@ -96,6 +130,12 @@ def main():
                 pg.evaluate(f"histView = '{hv}'; renderHistory()")
                 pg.wait_for_timeout(200)
                 allbad += [f"[{width}] 過去の試合 {hv}: {b}" for b in pg.evaluate(CHECK_JS, NUM_SEL)]
+                edge(f"過去の試合 {hv}")
+            for pane in ("sum", "h2h", "clx"):
+                edge(f"マイページ {pane}", f"setMpPane('{pane}')")
+            edge("自分の成績", "showView('mystats')")
+            pg.evaluate("showView('history'); setMpPane('sum')")
+            pg.wait_for_timeout(200)
             if OUT:
                 pg.screenshot(path=os.path.join(OUT, f"fit_{width}_mypage.png"), full_page=False)
             # 結果のシート
@@ -137,9 +177,10 @@ def main():
             pg.wait_for_function("() => circleData && circleData.games && Object.keys(circleData.games).length >= 1", timeout=15000)
             pg.wait_for_timeout(500)
             pg.evaluate("closeFormModal && closeFormModal()")
-            for t in ["rank", "h2h", "people"]:
-                pg.evaluate(f"circleTab = '{t}'; renderCircle()")
+            for t in ["rank", "grid", "h2h", "people", "games"]:
+                pg.evaluate(f"circleGamesView = 'list'; circleTab = '{t}'; renderCircle()")
                 pg.wait_for_timeout(200)
+                edge(f"仲間ページ {t}")
                 allbad += [f"[{width}] 仲間ページ {t}: {b}" for b in pg.evaluate(CHECK_JS, NUM_SEL)]
             # 期間の名前がいちばん長いとき（各自の直近1000戦）
             pg.evaluate("circleTab = 'rank'; setMpPeriod('n1000')")
