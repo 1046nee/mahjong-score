@@ -92,7 +92,8 @@ def bbox(name, size, loc, m, rot=(0, 0, 0), parent=None, r=.04):
     if k not in _BC:
         import bmesh
         me = bpy.data.meshes.new("bc_" + m.name); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=r, segments=2, affect="EDGES"); bm.to_mesh(me); bm.free()
+        # profile=.5 を必ず書く（書かないと、角が丸くならず内側へえぐれる。いすの座面が十字に見えた。2026-12-23）
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=r, segments=2, profile=.5, affect="EDGES"); bm.to_mesh(me); bm.free()
         for p in me.polygons: p.use_smooth = True
         me.materials.append(m); _BC[k] = me
     o = bpy.data.objects.new(name, _BC[k]); add(o)

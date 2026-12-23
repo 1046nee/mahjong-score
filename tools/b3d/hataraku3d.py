@@ -22,7 +22,13 @@ def away(*n):
 UPR, UPL = (.25, -.74, 1.45), (-.25, -.74, 1.45); R0, L0 = STAND_; HOLDP = ((.075, -.575, .97), (-.075, -.575, .97)); FRONT_ = math.pi
 RT = lambda i: PEOPLE[f"c{i}"]["root"]; SCRM = glow("h_scr", "#CFEFF5", 2.0)
 def phone_(i, p=(0, -.545, 1.0), rx=-38, show=False): bbox(f"hp{i}{p}", (.085, .012, .160), V3(p), M_WIRE, (math.radians(rx), 0, 0), RT(i), r=.08); bbox(f"hq{i}{p}", (.076, .004, .146), V3(p) + V3((0, .0065 if show else -.0065, .003)), SCRM, (math.radians(rx), 0, 0), RT(i), r=.05)
-_NEW = bpy.data.materials.get
+def reach(nm, r_w, l_w=None):
+    """世界の場所へ手を届かせる（stand のあとに呼ぶ）"""
+    q = PEOPLE[nm]; iv = q["root"].matrix_basis.inverted(); pose_body(q["body"], iv @ V3(r_w), iv @ V3(l_w) if l_w else V3(q["body"]["L"]["hand"].location))
+def grip(nm, objs, off=(0, .004, .070), side="R"):
+    """持つ物を、手の実際の場所に付ける（腕の長さで手の場所が変わっても、手から離れない）。objs は体の子"""
+    p = V3(PEOPLE[nm]["body"][side]["hand"].location) + V3(off)
+    for o in objs: o.location = p + V3((0, .0065 if o.name.startswith("hq") else 0, .003 if o.name.startswith("hq") else 0))
 WHT_ = pmat("h_white", "#F7F6F1", .6, .03); WET = pmat("h_cloth", "#7FC4D8", .9, .1, 30, .1); PUFF = pmat("h_puff", "#F4F4F4", 1, .02)
 H_, F_, S_ = OTH[1], FC, SC_; HTOP = V3((H_.x, H_.y, TOP))
 # --- 小物 ---
@@ -31,12 +37,26 @@ def tiles_(rows, C, w_=TW + .003, back=BK_A):
     for r_, row in enumerate(rows):
         for c_, code in enumerate(row):
             if code: o = bpy.data.objects.new(f"ht{r_}{c_}{code}{len(bpy.data.objects)}", deck_mesh(code, back)); add(o); o.location = V3(C) + V3(((c_ - (len(row) - 1) / 2) * w_, ((len(rows) - 1) / 2 - r_) * (TL + .004), TT / 2))
-prop("fuku", lambda: tiles_([[f"{s}{n}" for n in range(1, 10)] for s in "mps"], HTOP + V3((-.13, .02, 0)), TW + .005))
+prop("fuku", lambda: tiles_([[f"{s}{n}" for n in range(1, 10)] + [f"z{1 + (j * 2 + q) % 7}" for q in range(3)] for j, s in enumerate("mpsmps")], HTOP + V3((.02, .06, 0)), TW + .005))
 def tray():
     e = RT(18); cyl_p("ty", .17, .014, V3((0, -.50, 1.015)), pmat("h_tray", "#3A2418", .35, .05), e)
     for k, (x, y, c) in enumerate(((-.075, -.47, "#E8A53C"), (.075, -.47, "#7A4A2A"), (0, -.56, "#8FBF4A"))): cyl_p(f"tc{k}", .036, .10, V3((x, y, 1.072)), clear_mat("h_cup", a=.25), e); cyl_p(f"td{k}", .031, .075, V3((x, y, 1.062)), pmat("h_dr" + c, c, .15, .02), e)
 prop("nomi", tray)
-prop("daiso", lambda: phone_(4, (.150, -.735, 1.235), 0))
+def tools6():
+    """6つの仕事の道具: 牌をふく布・お盆・牌・電話・工具箱・牌の箱。番号の札を前に付ける"""
+    C = V3((0, -5.62, 0)); z = .50; bbox("q6t", (1.62, .40, .05), C + V3((0, 0, z - .025)), WOODT, r=.06); bbox("q6b", (1.54, .34, z - .05), C + V3((0, 0, (z - .05) / 2)), WHT_, r=.01); X = [(-.66 + .264 * j) for j in range(6)]; red = pmat("h_box", "#C8382E", .4, .05)
+    P = [C + V3((x, .03, z)) for x in X]; bbox("q61", (.15, .12, .035), P[0] + V3((.02, 0, .018)), WET, (0, 0, .3), r=.4); cyl_p("q61b", .032, .12, P[0] + V3((-.05, .07, .06)), WHT_); cyl_p("q61c", .013, .03, P[0] + V3((-.05, .07, .135)), ORNG)
+    cyl_p("q62", .105, .012, P[1] + V3((0, 0, .006)), pmat("h_tray", "#3A2418", .35, .05)); cyl_p("q62b", .034, .10, P[1] + V3((0, 0, .062)), clear_mat("h_cup", a=.25)); cyl_p("q62c", .029, .075, P[1] + V3((0, 0, .052)), pmat("h_dr#E8A53C", "#E8A53C", .15, .02))
+    for j, c in enumerate(("m1", "p1", "s1")): o = bpy.data.objects.new(f"q63{j}", deck_mesh(c, BK_A)); add(o); o.scale = (2.3,) * 3; o.location = P[2] + V3((-.066 + j * .066, .01, TL * 2.3 / 2 + .001)); o.rotation_euler = (math.radians(90), 0, 0)
+    bbox("q64", (.088, .014, .165), P[3] + V3((0, .02, .084)), M_WIRE, (math.radians(-10), 0, 0), r=.08); bbox("q64b", (.078, .004, .150), P[3] + V3((0, .0115, .086)), SCRM, (math.radians(-10), 0, 0), r=.05)
+    bbox("q65", (.20, .10, .11), P[4] + V3((0, .02, .055)), red, r=.08); bbox("q65b", (.09, .02, .03), P[4] + V3((0, .02, .122)), STEEL, r=.2)
+    bbox("q66", (.20, .15, .014), P[5] + V3((0, .01, .007)), WOODT, r=.05); [bbox(f"q66{sx}", (.012, .15, .045), P[5] + V3((sx * .1, .01, .022)), WOODT, r=.05) for sx in (-1, 1)]
+    for j in range(8): o = bpy.data.objects.new(f"q67{j}", deck_mesh(f"m{2 + j % 7}", BK_A)); add(o); o.location = P[5] + V3((-.062 + (j % 4) * .041, .045 - (j // 4) * .060, .015 + TT * .7)); o.scale = (1.4,) * 3
+    for j in range(6): cyl_p(f"q6n{j}", .048, .010, C + V3((X[j], -.176, z - .10)), ORNG, None, (math.radians(90), 0, 0)); o = text3d(f"q6m{j}", str(j + 1), C + V3((X[j], -.183, z - .10)), .075, WHT_, ext=.001)
+def yubi():      # 立てた人さし指
+    B_ = PEOPLE["c17"]["body"]["R"]["hand"]; m = B_.data.materials[0] if B_.type == "MESH" else [o for o in B_.children_recursive if o.type == "MESH"][0].data.materials[0]; e = RT(17); cyl_p("yb0", .0135, .060, V3((0, 0, 0)), m, e); fsphere("yb1", .0135, V3((0, 0, 0)), m, (1, 1, 1), e)
+prop("op", tools6); prop("op", yubi)
+prop("daiso", lambda: phone_(4, (.150, -.735, 1.235), 0)); PH4 = list(PROPS["daiso"])
 def stop_():
     q_ = random.Random(4)
     for k in range(26): z = .03 + .40 * (k / 26); fsphere(f"pf{k}", .022 + .055 * k / 26, V3((q_.gauss(0, .03 + .07 * k / 26), q_.gauss(0, .03 + .05 * k / 26), TOP + z)), PUFF, (1, 1, .9))
@@ -56,40 +76,53 @@ def angry(i):
     for sx in (-1, 1): fsphere(f"ck{i}{sx}", .020, V3((sx * .072, .074, -.042)), pmat("h_red", "#EE8A78", .8), (1, .45, .8), hd)
     for k, (x, z, r) in enumerate(((-.105, .130, .026), (.105, .130, .026), (-.140, .165, .036), (.140, .165, .036), (-.165, .215, .046), (.165, .215, .046))): fsphere(f"st{i}{k}", r, V3((x, 0, z)), PUFF, (1, .8, .8), hd)
 prop("mome", lambda: (angry(8), angry(10), paper(RT(8), (.02, -.50, 1.02), 62)))
-prop("teian", lambda: phone_(17, (.265, -.725, 1.53), 0, True))
+prop("ap_calc", lambda: phone_(17, (.265, -.725, 1.53), 0, True)); PH17 = list(PROPS["ap_calc"])
 prop("zen", lambda: [phone_(i) for i in range(18) if i != 5])
 # --- 場面: 名前 → (人の置き方, カメラ (場所, 見る所, レンズ, しぼり)) ---
-def _fuku(): away("c15", "c17", "c12"); a = (H_.x - .80, H_.y - .16); stand("c17", a, facing(a, (H_.x + .5, H_.y - .75)), ((.02, -.50, .92), (-.13, -.50, .92)), "smile", 12, turn=-.45)
+def _fuku(): away("c15", "c17", "c12"); a = (H_.x - .66, H_.y - .34); stand("c17", a, facing(a, (H_.x + .5, H_.y - .75)), ((.02, -.50, .92), (-.13, -.50, .92)), "smile", 14, turn=-.30); w = V3((H_.x - .235, H_.y - .175, TOP + .052)); reach("c17", w, (H_.x - .43, H_.y - .43, TOP + .050)); hw = PEOPLE["c17"]["root"].matrix_basis @ V3(PEOPLE["c17"]["body"]["R"]["hand"].location); bpy.data.objects["fk"].location = (hw.x + .02, hw.y + .01, TOP + TT + .012)
 def _nomi(): stand("c18", (-.05, -3.75), FRONT_ + .12, ((.13, -.56, .99), (-.13, -.56, .99)), "smile", walk=1.1)
-def _daiso(): away("c18"); sit_as("c17", "c4", "smile", TB(.08, -.28, TOP + .08)); stand("c4", (-.80, -2.95), facing((-.80, -2.95), (-2.6, -4.9)), ((.185, -.74, 1.20), L0), "smile")
+def _daiso(): away("c18"); sit_as("c17", "c4", "smile", TB(.08, -.28, TOP + .08)); stand("c4", (-.62, -3.10), facing((-.62, -3.10), (-3.9, -3.7)), ((.185, -.74, 1.20), L0), "smile"); grip("c4", PH4, (-.022, .012, .045))
 def _tomaru():
     for k in range(4): sit_as(f"c{k}", f"c{k}", "worry")
     away("c0"); vis([o for o in bpy.data.objects if o.name.startswith("chM0")], False); stand("c17", (-.55, -.98), facing((-.55, -.98), (.5, -3.4)), ((.25, -.74, 1.45), (-.20, -.775, .90)), "n")
-def _sanma(): away("c15", "c17", "c12"); stand("c17", (H_.x + .02, H_.y + .98), FRONT_, ((.10, -.46, .90), (-.12, -.48, .90)), "n", 8)
+def _sanma(): away("c15", "c17", "c12"); stand("c17", (H_.x + .02, H_.y + .80), FRONT_, None, "n", 10); reach("c17", (H_.x - .10, H_.y + .235, TOP + .060), (H_.x + .215, H_.y + .235, TOP + .075)); PEOPLE["c17"]["body"]["head"].rotation_euler[0] -= .16
 def _mome():
     for n in ("c9", "c11"): sit_as(n, n, "worry")
     a, b = (S_.x - .46, S_.y - 1.22), (S_.x + .46, S_.y - 1.22); stand("c8", a, FRONT_ + .75, ((.10, -.52, 1.02), (-.10, -.52, 1.02)), "n", 6); stand("c10", b, FRONT_ - .75, ((.22, -.55, 1.12), L0), "n", 6); away("c17", "c18")
     for n in (8, 10): vis(FACES[200 + n]["base"], False); vis(FACES[200 + n]["frown"], True)
-def _teian(): 
-    a, b = (S_.x - .66, S_.y - 1.05), (S_.x + .66, S_.y - 1.05); stand("c8", a, FRONT_ + .35, None, "smile", turn=.5); stand("c10", b, FRONT_ - .35, None, "smile", turn=-.5); stand("c17", (S_.x, S_.y - 1.42), FRONT_, ((.25, -.74, 1.47), L0), "joy")
+def _calc(): 
+    a, b = (S_.x - .66, S_.y - 1.05), (S_.x + .66, S_.y - 1.05); stand("c8", a, FRONT_ + .35, None, "smile", turn=.5); stand("c10", b, FRONT_ - .35, None, "smile", turn=-.5); stand("c17", (S_.x, S_.y - 1.42), FRONT_, ((.235, -.64, 1.34), L0), "joy"); grip("c17", PH17)
+def cup17():      # 店員の湯のみ
+    e = RT(17); cyl_p("yn0", .036, .066, V3((0, 0, 0)), pmat("yunomi", "#3F6F7F", .4, .1), e); cyl_p("yn1", .030, .004, V3((0, 0, 0)), pmat("ocha", "#8FA03C", .1, .02), e)
+prop("zen", cup17)
+def isu(c):      # 手前に置く1脚（主役の卓の、手前のいすを写す）
+    L = [o for o in bpy.data.objects if o.name.startswith(("chM0", "sdM0")) and o.type == "MESH"]; ys = V3((0, -.80, 0))
+    for o in L: q = o.copy(); add(q); q.parent = None; q.name = "zisu"; q.matrix_world = Matrix.Translation(V3(c)) @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Translation(-ys) @ o.matrix_world
+bpy.context.view_layer.update(); prop("zen", lambda: isu((0, -3.78, 0)))
 def _zen():
     for i in range(18):
-        if i == 5: continue
-        n = f"c{i}"; q = PEOPLE[n]
-        if i != 17: legs_pose(q, 1); pose_body(q["body"], *[V3(x) for x in HOLDP]); face_set(FACES, 200 + i, "joy" if i % 3 == 0 else "smile")
-    for n, x, y, f_ in (("c8", -1.18, -3.30, "joy"), ("c10", -.60, -3.18, "smile"), ("c17", 0, -3.36, "joy"), ("c9", .60, -3.18, "joy"), ("c4", 1.18, -3.30, "smile")): stand(n, (x, y), FRONT_ + x * .15, HOLDP, f_)
+        if i in (5, 17): continue
+        q = PEOPLE[f"c{i}"]; legs_pose(q, 1); pose_body(q["body"], *[V3(x) for x in HOLDP]); q["body"]["head"].rotation_euler[0] -= .10; face_set(FACES, 200 + i, "joy" if i % 3 == 0 else "smile")
+    for n, x, y, f_ in (("c8", -1.16, -3.12, "joy"), ("c10", -.60, -2.92, "smile"), ("c9", .60, -2.92, "joy"), ("c4", 1.16, -3.12, "smile")): stand(n, (x, y), FRONT_ + x * .15, HOLDP, f_); PEOPLE[n]["body"]["head"].rotation_euler[0] -= .10
+    q = PEOPLE["c17"]; q["body"]["bow"] = 0; r = q["root"]; r.scale = (1.15,) * 3; r.rotation_euler = (0, 0, FRONT_); r.location = V3((0, -3.78, 0)) + V3((0, -.8 * 1.15, -SIT_DROP * 1.15)); legs_pose(q, 1); pose_body(q["body"], V3((.034, -.540, 1.02)), V3((-.034, -.540, 1.02))); face_set(FACES, 217, "joy"); p = (V3(q["body"]["R"]["hand"].location) + V3(q["body"]["L"]["hand"].location)) / 2
+    bpy.data.objects["yn0"].location = p + V3((0, .016, .020)); bpy.data.objects["yn1"].location = p + V3((0, .016, .053)); away("c18")
+def _end():
+    """締め: お客さんと店員が、通路に2列で並ぶ。言い合っていた2人（c8・c10）は、まん中で肩を並べる"""
     away("c18")
-def _op(): stand("c17", (0, -4.75), FRONT_, ((.075, -.585, 1.13), (-.10, -.60, .97)), "n"); away("c18")
+    for n, x, y, f_, hd in (("c8", -.30, -3.42, "joy", (UPR, L0)), ("c10", .30, -3.42, "joy", (R0, UPL)), ("c4", -.92, -3.24, "smile", (UPR, L0)), ("c17", .92, -3.24, "joy", (R0, UPL)), ("c9", -.62, -2.62, "smile", (UPR, UPL)), ("c11", 0, -2.62, "joy", (UPR, UPL)), ("c0", .62, -2.62, "smile", (UPR, UPL)), ("c1", -1.22, -2.52, "joy", (UPR, L0)), ("c3", 1.22, -2.52, "smile", (R0, UPL))): stand(n, (x, y), FRONT_ + x * .10, hd, f_)
+def _op():
+    stand("c17", (0, -5.02), FRONT_, ((.215, -.66, 1.300), L0), "smile"); away("c18"); p = V3(PEOPLE["c17"]["body"]["R"]["hand"].location)
+    for n_, dz in (("yb0", .058), ("yb1", .088)): bpy.data.objects[n_].location = p + V3((0, 0, dz))
 STILL = {
-    "op": (_op, ((0, -8.3, 1.30), (0, -4.7, 1.12), 58, 4)), "fuku": (_fuku, ((H_.x - .02, H_.y - 2.05, 1.95), (H_.x - .22, H_.y - .02, .88), 44, 5.6)), "nomi": (_nomi, ((.18, -5.85, 1.42), (-.05, -3.7, .95), 42, 4)),
-    "honso": (None, ((-1.60, -5.20, 2.40), (-2.18, -2.15, 1.0), 50, 4)), "daiso": (_daiso, ((-3.55, -4.55, 2.30), (-1.75, -2.30, .98), 42, 4.5)), "tomaru": (_tomaru, ((.35, -3.25, 1.95), (-.06, -.25, .93), 42, 5.6)),
-    "sanma": (_sanma, ((H_.x, H_.y - .62, 2.45), (H_.x, H_.y + .10, TOP), 62, 5.6)), "mome": (_mome, ((S_.x, -5.75, 1.45), (S_.x, -3.3, .98), 44, 4)), "teian": (_teian, ((S_.x - .05, -5.80, 1.50), (S_.x, -3.4, 1.05), 44, 4)), "zen": (_zen, ((.0, -6.25, 1.62), (0, -3.2, 1.12), 32, 8))}
+    "op": (_op, ((.10, -8.3, 1.62), (0, -5.1, .92), 58, 5.6)), "fuku": (_fuku, ((H_.x + .62, H_.y - 1.95, 2.05), (H_.x - .20, H_.y - .08, .90), 46, 5.6)), "nomi": (_nomi, ((.18, -5.85, 1.42), (-.05, -3.7, .95), 42, 4)),
+    "honso": (None, ((-1.60, -5.20, 2.40), (-2.18, -2.15, 1.0), 50, 4)), "daiso": (_daiso, ((-3.72, -3.62, 2.12), (-1.52, -2.72, 1.02), 40, 4.5)), "tomaru": (_tomaru, ((.35, -3.25, 1.95), (-.06, -.25, .93), 42, 5.6)),
+    "sanma": (_sanma, ((H_.x + .10, H_.y - 1.62, 2.02), (H_.x + .02, H_.y + .22, .86), 50, 5.6)), "mome": (_mome, ((S_.x, -5.75, 1.45), (S_.x, -3.3, .98), 44, 4)), "ap_calc": (_calc, ((S_.x - .05, -5.80, 1.50), (S_.x, -3.4, 1.05), 44, 4)), "zen": (_zen, ((.0, -6.55, 1.85), (0, -3.3, 1.02), 46, 8)), "ap_end": (_end, ((0, -6.75, 2.05), (0, -2.95, 1.06), 48, 6))}
 ALLP = [f"c{i}" for i in range(19)]
 def still(nm):
     b0, k0 = ("fill", .97) if nm == "honso" else ("choose", .93); pose2(TS[nm2i[b0]] + SHOTS[nm2i[b0]][1] * k0)      # 店のふだんの様子（場面の名前で選ぶ。番号だと、#0 に場面を足した時にずれる）
     f, (loc, tgt, lens, fs) = STILL[nm]
     for k, L in PROPS.items(): vis(L, k == nm)
-    vis(HIDE_H, nm not in ('fuku', 'sanma')); vis(HIDE_S, nm != 'fuku'); vis(HIDE_M, nm != 'tomaru')
+    vis(HIDE_H, nm not in ('fuku', 'sanma')); vis(HIDE_S, nm not in ('fuku', 'sanma')); vis(HIDE_M, nm != 'tomaru')
     if f: f()
     loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
     for k in ALLP:

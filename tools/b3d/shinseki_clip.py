@@ -89,7 +89,7 @@ def over(im, t, k, a, b):
     if k in ("new", "room", "asobi", "game", "cook", "talk"): title(im, "日本のお正月の過ごし方", u + 1, WHITE, 76, 320, INK)
     h = heads_at(t, a, b); IN = lambda j: SAYS_AT[k, j] - ST[k][0]
     if k == "kazoku": bubble(im, h.get("12"), "ツモ！", u - .80, 74, -190)
-    if k == "asobi": bubble(im, h.get("13"), "えいっ！", u - .55, 60, -190)
+    if k == "asobi": bubble(im, h.get("13"), "えいっ！", u - .16, 60, -190, till=.50); bubble(im, h.get("8"), "まわれ！", u - .90, 60, -150, till=.74)
     if k == "new": bubble(im, h.get("14"), "よく来たね！", u - .25, 66, -170)
     if k == "game": bubble(im, h.get("12"), "負けないぞ！", u - .15, 64, -170)
     if k == "cook": bubble(im, h.get("7"), "おせち、できたよ", u - .15, 60, -170)
@@ -105,13 +105,13 @@ def over(im, t, k, a, b):
         for n, (x, y) in heads_at(t, a, b).items(): tag(im, x * W, y * H, "父母高中"[int(n) // 4], TC[int(n) // 4], 30)
         title(im, "4チーム × 4卓", u, GR, 84, 330)
     if k == "pain":
-        for w_, s_, at_ in (("0", "これ、7？ 1？", .5), ("12", "4枚、足すの？", 1.3)): bubble(im, h.get(w_), s_, u - at_, 56, -170)
+        for w_, s_, at_ in (("0", "これ、7？ 1？", .5), ("12", "4枚、足すの？", 1.3)): bubble(im, h.get(w_), s_, u - at_, 56, -170 if w_ == "0" else -300)
 def subtitle(im, t):
     s = next(((c, k) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
     if not s or s[1].startswith("ap_") or s[1] == "kazoku": return
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 510 if s[1] == "tables" else 330 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else TC[3] if s[1] == "pro" else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 510 if s[1] in ("tables", "room") else 330 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else TC[3] if s[1] == "pro" else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]

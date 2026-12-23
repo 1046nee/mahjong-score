@@ -249,7 +249,7 @@ def limb(name, a, b, r, m, parent=None):
 
 # 手足の長さ（2026-12-22 ユーザーの指定「腕も足も長すぎる。短めにしてキャッチーに」。どうぶつの森のような、手足の短い頭身）。顔・髪・胴・服は変えない
 #   short＝腕 約2/3・脚 約1/2（学園・出身地・生まれた順・雀荘・まとめ画像・人の見本）／long＝前の長さ（牌をつかむ所作の動画。短いと河や山に手が届かない）。--limbs で選べる
-LIMBS = arg("--limbs", "short" if arg("--scene", "chi") in ("chizu", "nenrei", "gakuen", "jansou", "jansoucut", "hataraku", "rekishi", "sasou", "hachinin", "shinseki", "matome") or arg("--sheet", "") else "long"); SHORT = LIMBS == "short"
+LIMBS = arg("--limbs", "short" if arg("--scene", "chi") in ("chizu", "nenrei", "gakuen", "jansou", "jansoucut", "hataraku", "rekishi", "sasou", "hachinin", "shinseki", "shokuba", "matome") or arg("--sheet", "") else "long"); SHORT = LIMBS == "short"
 UA_LEN, FA_LEN = (.118, .104) if SHORT else (.29, .27)        # 上腕・前腕の長さ（固定。腕を伸び縮みさせない）
 TH_LEN, SN_LEN = (.105, .090) if SHORT else (.31, .29)        # もも・すねの長さ（gakuen3d.py の place_player）
 TORSO_H, HIP_Z, TORSO_W, TORSO_D = (.28, .87, .62, .74) if SHORT else (.52, .62, 1.0, 1.0)      # 胴（服）の縦の長さ・脚の付け根の高さ。short は服を短く、すそを広げ、脚を服のすぐ下から出す（2026-12-22 ユーザーの指摘「服が縦に長い・足の生え方が変」）
@@ -1311,7 +1311,7 @@ if SHEET:
     sys.exit(0)
 
 class _GkLib(Exception): pass
-if SCENE in ("chizu", "nenrei", "jansou", "jansoucut", "hataraku", "rekishi", "sasou", "hachinin", "shinseki", "matome", "stage", "share"):    # 出身地の日本地図・生まれた順（nenrei）（2026-12-17〜）。人の作り・動きは gakuen3d.py の関数を使う（GK_LIB_ONLY で組み立ての前で止める）
+if SCENE in ("chizu", "nenrei", "jansou", "jansoucut", "hataraku", "rekishi", "sasou", "hachinin", "shinseki", "shokuba", "matome", "stage", "share"):    # 出身地の日本地図・生まれた順（nenrei）（2026-12-17〜）。人の作り・動きは gakuen3d.py の関数を使う（GK_LIB_ONLY で組み立ての前で止める）
     os.makedirs(OUT, exist_ok=True); GK_LIB_ONLY = True
     try: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gakuen3d.py"), encoding="utf-8").read(), "gakuen3d.py", "exec"))
     except _GkLib: pass

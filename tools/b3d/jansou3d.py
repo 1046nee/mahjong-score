@@ -459,12 +459,17 @@ if not FAST:
                 if o.type == "MESH": o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(SH_)
         T0_ = PEOPLE[f"c{i_}"]["body"]["torso"]; box(f"nafuda{i_}", (.044, .006, .018), (-.052, .125 * TORSO_D * .985 + .004, .012), M_WHITE, bevel=.002, parent=T0_)
     bpy.context.view_layer.update(); print("人", len(PEOPLE), flush=True)
+def feet(s, D, L=.42):
+    """歩く足の置き場所（床に着いた足は、体が進んでも動かない＝すべらない）。s＝進んだ距離・D＝止まる所までの道のり・L＝1歩（m）。返す値を legs_pose の ph に渡す。始めと終わりは両足がそろう"""
+    n = max(1, round(D / L)); L = D / n; s = max(0.0, min(D, s)); k = min(n + 1, int(s / L + .5) + 1); a = 0.0 if k == 1 else (k - 1.5) * L; b = D if k == n + 1 else (k - .5) * L; u = min(1.0, max(0.0, (s - a) / max(1e-6, b - a))); e = u * u * (3 - 2 * u)      # k＝前へ出している足の番号
+    p0, p1 = max(0, k - 2) * L, min(k, n) * L; sw = (p0 + (p1 - p0) * e - s, .060 * math.sin(math.pi * u) * min(1.0, (p1 - p0) / L)); st = (min(k - 1, n) * L - s, 0.0); return ("feet", sw, st) if k % 2 else ("feet", st, sw)
 def legs_pose(p, k, ph=None, amp=1.0):
-    """脚: k=0 立つ〜1 座る。ph があれば歩く（amp＝歩幅。0 で足がそろう）。立つときは胴もまっすぐにする（前かがみのままだと、服のすそから足の付け根が出る）"""
-    p["body"]["stand"] = k < .5; p["body"]["torso_rx"] = math.radians(-1.5 - globals().get("LEAN", 8.5) * k)
+    """脚: k=0 立つ〜1 座る。歩くときの ph は feet() の値（置いた足が動かない）。数字なら足の角度で、前へ動いている間だけ足を上げる（amp＝歩幅。0 で足がそろう）。p["floor"]＝床にすわって足を前へ投げ出す。立つときは胴もまっすぐにする（前かがみのままだと、服のすそから足の付け根が出る）"""
+    p["body"]["stand"] = k < .5; p["body"]["torso_rx"] = math.radians(-1.5 - globals().get("LEAN", 8.5) * k); fl = p.get("floor"); LL = TH_LEN + SN_LEN; z_ = p["root"].scale[0]
     for th_, sh_, so_, sx, hp in p["legs"]:
-        sw = 0 if ph is None else amp * math.sin(ph + (0 if sx > 0 else math.pi)); kn0 = hp + V3((0, .10 * sw, -TH_LEN)); an0 = kn0 + V3((0, .07 * sw - .04 * max(0, -sw), -SN_LEN + .04 * max(0, sw)))
-        kn1 = hp + V3((0, .20, -.03)); an1 = kn1 + V3((0, .05, -.15)); kn = kn0.lerp(kn1, k); an = an0.lerp(an1, k); set_limb(th_, hp, kn); set_limb(sh_, kn, an); so_.location = an + V3((0, .04, 0))
+        if isinstance(ph, tuple): y, z = ph[1] if sx > 0 else ph[2]; an0 = hp + V3((0, y / z_, z / z_ - LL)); d = min(LL, (an0 - hp).length); kn0 = hp.lerp(an0, TH_LEN / LL) + V3((0, .5 * math.sqrt(LL * LL - d * d), 0))
+        else: w = 0 if ph is None else ph + (0 if sx > 0 else math.pi); sw, up = (0, 0) if ph is None else (amp * math.sin(w), .045 * amp * max(0, math.cos(w))); kn0 = hp + V3((0, .10 * sw + .4 * up, .5 * up - TH_LEN)); an0 = kn0 + V3((0, .07 * sw - .04 * max(0, -sw), .5 * up - SN_LEN))
+        kn1 = hp + (V3((sx * .02, TH_LEN, 0)) if fl else V3((0, .20, -.03))); an1 = kn1 + (V3((sx * .02, SN_LEN, -.055)) if fl else V3((0, .05, -.15))); kn = kn0.lerp(kn1, k); an = an0.lerp(an1, k); set_limb(th_, hp, kn); set_limb(sh_, kn, an); so_.location = an + V3((0, .04, 0)); so_.rotation_euler = (.7 if fl and k > .5 else 0, 0, 0)
 def place_body(p, b, th, z=0.0): p["root"].rotation_euler = (0, 0, th); p["root"].location = V3((b.x, b.y, z)) - V3((.8 * SC1 * math.sin(th), -.8 * SC1 * math.cos(th), 0))
 def path_at(pts, k):
     L = [(b - a).length for a, b in zip(pts, pts[1:])]; d = k * sum(L)

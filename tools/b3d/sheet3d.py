@@ -33,7 +33,7 @@ def cone(r1, r2, h, n=24):
     for p in me.polygons: p.use_smooth = n > 8 and len(p.vertices) == 4
     return me
 def box(sx, sy, sz, r=.12):
-    b = bmesh.new(); bmesh.ops.create_cube(b, size=1); bmesh.ops.scale(b, vec=(sx, sy, sz), verts=b.verts); bmesh.ops.bevel(b, geom=b.edges[:], offset=min(sx, sy, sz) * r, segments=3, affect="EDGES"); me = bpy.data.meshes.new("b"); b.to_mesh(me); return me
+    b = bmesh.new(); bmesh.ops.create_cube(b, size=1); bmesh.ops.scale(b, vec=(sx, sy, sz), verts=b.verts); bmesh.ops.bevel(b, geom=b.edges[:], offset=min(sx, sy, sz) * r, segments=3, profile=.5, affect="EDGES"); me = bpy.data.meshes.new("b"); b.to_mesh(me); return me
 wd = [os.path.join(d, f) for d, _, fs in os.walk(os.path.join(os.environ.get("PH_CACHE", ""), "wood_floor")) for f in fs if "diff" in f.lower() and f.lower().endswith((".jpg", ".png"))]
 ob("desk", sheet("d", 4, 4, None, -.024, 0, 1), mat("wood", "#8A5A36", .55, wd[0] if wd else None, 3))
 PW, PH = .60, .75; S1 = ob("s1", sheet("s1", PW, PH, None), mat("paper", "#F7F4EA", .9, TEX), rot=(0, 0, math.radians(-5))); ob("s0", sheet("s0", PW, PH, None, -.011, .0, 4), mat("paper2", "#EDE8DA", .9, TEX), (.17, .13, 0), (0, 0, math.radians(17)))
