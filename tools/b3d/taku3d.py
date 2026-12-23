@@ -4,7 +4,7 @@
 カメラは1度も切らない: 透けた卓の下（hook）→ 卓の上へ回りこむ（title）→ 牌と一緒に中へ → 山が上がる → 引き。
 もとの時刻（jansou3d.py の台本の時刻）を o、この動画の時刻を t とする。hook は o=t、title の間は o を止めずに世界だけ hand の頭へつなぐ、そのあとは o = t - T_HAND + hand の頭
 """
-SEATED = {0: "p33", 1: "p03", 2: "p01", 3: "p09"}      # 卓の4人（2026-12-23 ユーザーの指定: 見た目が特徴的な4人を、ユニフォームも顔もそのままで。名前や説明は、動画の中で一切出さない）
+SEATED = {0: "p36", 1: "p38", 2: "p01", 3: "p09"}      # 卓の4人（2026-12-23 ユーザーの指定: 見た目が特徴的な4人を、ユニフォームも顔もそのままで。名前や説明は、動画の中で一切出さない）
 _s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jansoucut3d.py"), encoding="utf-8").read(); exec(compile(_s[:_s.index('if "--list" in sys.argv')], "jansoucut3d.py", "exec"))
 import time; nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}
 T_TITLE = TI["title"]; BR = 2.0; T_HAND = T_TITLE + BR; O_END = TI["outro"] + 3.9; T_ALL = T_HAND + O_END - TI["hand"]; NF_ = int(T_ALL * FPS)
