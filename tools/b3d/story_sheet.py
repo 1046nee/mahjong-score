@@ -20,7 +20,7 @@ def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
 borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"})
-LOGO = Image.open(os.path.join(HERE, "..", "..", "assets", "logo-mark.png")).convert("RGBA") if os.path.exists(os.path.join(HERE, "..", "..", "assets", "logo-mark.png")) else Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
+LOGO = Image.open(os.path.join(HERE, "..", "..", "assets", "favicon.png")).convert("RGBA")
 full = lambda p: Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS).convert("RGBA")
 _f = next(s for s in J["scenes"] if s["img"].startswith("3d:")); BG = Image.blend(full(os.path.join(D, _f["img"][3:].split("+")[0] + ".png")).convert("RGB").filter(ImageFilter.GaussianBlur(34)), Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
 def heads(n): p = os.path.join(D, n + ".json"); return json.load(open(p)) if os.path.exists(p) else {}

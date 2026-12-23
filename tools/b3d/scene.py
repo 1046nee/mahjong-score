@@ -1153,8 +1153,11 @@ def build_player(i, P):
                 for k in range(3): flower(f"fl{i}{sx}{k}", (sx * .13, hy + .015 - k * .01, hz - .035 - k * .045), ax)
             else:
                 for k in range(2): flower(f"fl{i}{sx}{k}", (sx * .142, hy + .03 - k * .02, hz + .035 - k * .05), ax, .024)
-        for k, (bx, bz) in enumerate([(-.05, .03), (.0, -.02), (.055, .04)]):      # 後ろの髪にも
-            flower(f"flb{i}{k}", (bx, hy - .132 - (.012 if k == 1 else 0), hz + bz), "y-", .024)
+        def back_y(x, z):      # 後ろの髪の、いちばん外の面（髪の形ごとにちがう。決め打ちだと、まん中の花が髪にうまった）
+            ys = [c.y for o in hd.children if o.type == "MESH" and o.data.materials and o.data.materials[0] in (hm, hm2) for c in (o.matrix_basis @ v.co for v in o.data.vertices) if abs(c.x - x) < .022 and abs(c.z - z) < .022 and c.y < hy]
+            return min(ys) if ys else hy - .132
+        for k, (bx, bz) in enumerate([(-.050, .062), (-.004, .036), (.042, .010)]):      # 後ろの髪にも、ななめに3つ並べる（左右に離すと、後ろ姿で目と鼻に見えた。2026-12-23）
+            flower(f"flb{i}{k}", (bx, back_y(bx, hz + bz) - .003, hz + bz), "y-", .024)
     if "braids" in accs:      # 髪に沿った短い編み込みを左右に1つずつ（2026-12-22 ユーザーの指定「菅原」。動物の耳の形に立てたら「やりすぎ。編み込んでいる程度に」）
         for sx in (-1, 1):
             for k in range(3):      # 耳になる位置だけ、3回編む（長く編むと「編み込みすぎ」。2026-12-22 ユーザーの指定）

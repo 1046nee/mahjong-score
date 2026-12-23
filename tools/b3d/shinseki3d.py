@@ -288,11 +288,13 @@ VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(a
 GIFTC = .12 + sum(d for _, d in dict(json.load(open(arg("--voice2", ""), encoding="utf-8")))["gift"][:1]) + .06      # 「1位のチームに」と言い始める時刻
 ASOC = (.72, 1.72)      # 羽根つき → こま → たこ、と切り替える時刻（「こま回しをしたり」と言う時に、こまへ寄る）
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
+KITE = [False]      # たこを見せる絵か（字が切れない画角の計算に使う）
 def pose2(t):
     n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
     if nm == "gift" and u > GIFTC: A, B_ = ((.55, -6.3, 1.85), (.0, -2.45, .98), 47), ((.25, -6.1, 1.78), (.0, -2.45, .98), 48); k = 1 - (1 - (u - GIFTC) / (d - GIFTC)) ** 2.0      # 賞品へ寄る絵に切り替える
+    KITE[0] = nm == "asobi" and not ASOC[0] < u <= ASOC[1]
     if nm == "asobi" and u > ASOC[0]:
-        c_ = u > ASOC[1]; A, B_, fs = (((-.55, -45.15, .62), (-.12, -41.6, 2.12), 43), ((-.70, -45.05, .60), (-.16, -41.6, 2.18), 44), 8.0) if c_ else (((1.52, -43.86, .56), (1.34, -41.95, .66), 43), ((1.36, -43.82, .52), (1.33, -41.95, .66), 44), 3.6); k = 1 - (1 - (u - ASOC[c_]) / ((d if c_ else ASOC[1]) - ASOC[c_])) ** 2.0
+        c_ = u > ASOC[1]; A, B_, fs = (((-.95, -46.1, .60), (-.42, -41.6, 1.98), 43), ((-1.12, -46.0, .58), (-.44, -41.6, 2.02), 44), 8.0) if c_ else (((1.52, -43.86, .56), (1.34, -41.95, .66), 43), ((1.36, -43.82, .52), (1.33, -41.95, .66), 44), 3.6); k = 1 - (1 - (u - ASOC[c_]) / ((d if c_ else ASOC[1]) - ASOC[c_])) ** 2.0
     ext = nm in ("new", "asobi"); top = nm == "tables"; group = nm in ("line", "t0", "t1", "t2", "t3", "pro", "ap_end", "toshi", "unfair", "gift", "ochi"); early = nm in ("kazoku", "room", "game", "cook", "talk"); desk = nm in DESK; pre = early or nm in ("toshi", "unfair", "gift"); vis(INN, not ext); vis(EXT, ext); vis(CEIL, not ext and not top); vis(SHP, desk); vis(SMA, nm in ("shiranai", "raku")); vis(GIFT, nm in ("gift", "ap_end")); vis(DAN, nm in ("line", "ap_end")); vis([o for o in DAN if o.name.startswith(("dan1", "danb1"))], nm in ("line", "ap_end", "toshi", "gift")); KEYL.energy = 150 if group else 70 if desk else 40 if nm in MATCH else 0; [setattr(bpy.data.lights[f"kl{q}"], "energy", 0 if group else 58) for q in (0, 1)]
     for K in KOT: vis(K, not ext and not group and not desk and not early)
     global STS; STS = 1.0 if early or desk else 1.35
@@ -315,7 +317,7 @@ def pose2(t):
             else:
                 p = TC[0] + Rz(s_) @ V3((0, -.75, 0)); g_ = ease(sg(u, .34, .58)) * (1 - ease(sg(u, .86, 1.10))); rs_ = PEOPLE[NM[i]]["body"]; hd_ = (V3(rs_["R"]["rest"]).lerp(TB(.10, -.385 + .10 * ease(sg(u, .60, .82)), TOP + .055 - .025 * ease(sg(u, .60, .82))), g_), V3(rs_["L"]["rest"]).lerp(TB(-.10, -.385 + .10 * ease(sg(u, .60, .82)), TOP + .055 - .025 * ease(sg(u, .60, .82))), g_).lerp(V3((-.27 - .03 * math.sin(t * 9), -.70, 1.45)), w_)) if i == 12 else hd_; B = put_person(i, p, s_ * math.pi / 2, 0, 1, None, hd_); fc_ = "joy" if i in (12, 14) and w_ > .3 else "smile"; HTURN[i] = {0: -.42, 14: .30}.get(i, 0)
         elif nm == "asobi":      # 羽根つき（12・13）・こま（8・9）・たこあげ（10）
-            q_ = {12: (-.70, -42.45), 13: (.42, -42.35), 8: (.94, -41.62), 9: (1.72, -41.68), 10: (-1.62, -41.75)}.get(i); away = q_ is None or i in (12, 13) and ASOC[0] < u <= ASOC[1]; p = V3((*q_, 0)) if q_ else V3((0, 0, -60)); th = {12: math.pi + .72, 13: math.pi - .72, 8: math.pi + .35, 9: math.pi - .45, 10: math.pi + .12}.get(i, 0); hd_ = STAND; fc_ = "joy" if (i + int(t * 1.3)) % 2 else "smile"
+            q_ = {12: (-.70, -42.45), 13: (.42, -42.35), 8: (.94, -41.62), 9: (1.72, -41.68), 10: (-1.62, -41.75)}.get(i); away = q_ is None or i in (12, 13) and u > ASOC[0] or i in (8, 9) and u > ASOC[1]; p = V3((*q_, 0)) if q_ else V3((0, 0, -60)); th = {12: math.pi + .72, 13: math.pi - .72, 8: math.pi + .35, 9: math.pi - .45, 10: math.pi + .12}.get(i, 0); hd_ = STAND; fc_ = "joy" if (i + int(t * 1.3)) % 2 else "smile"
             if i in (12, 13):      # 自分の番に、羽子板で打つ（打つ瞬間に、板が羽根の来る所へ行く）
                 ph_ = (u - HANE0) / HANET - (i == 13); d_ = abs(ph_ - 2 * round(ph_ / 2)) * HANET; k_ = 1 - ease(min(1, d_ / .20)); sd_ = -1 if i == 12 else 1; h_ = V3((sd_ * .235, -.66, 1.06)).lerp(V3((sd_ * .215, -.56, 1.17)), k_); hd_ = (h_, STAND[1]) if sd_ > 0 else (STAND[0], h_)      # 相手の側の手で持つ
             elif i == 10: hd_ = (V3((.262, -.64, 1.24 + .02 * math.sin(t * 5))), STAND[1])
@@ -408,7 +410,8 @@ def pose2(t):
         for o, x, y, z0, v, ph in SNF: o.hide_render = True      # 朝は晴れ
     if desk: w9 = nm in ("pain", "jikan"); PEN.location = PENH + V3((.004, -.030, -.052)) if w9 else PD + V3((.06, .07, .2715)); PEN.rotation_euler = (.42 + .10 * math.sin(u * 13), .30, 0) if w9 else (math.radians(90), 0, .7)      # 書いている間は手に持ち、終わったら机に寝かせる
     if nm == "asobi":
-        n_ = math.floor((u - HANE0) / HANET); q_ = (u - HANE0) / HANET - n_; a, b = (HIT[12], HIT[13]) if n_ % 2 == 0 else (HIT[13], HIT[12]); h = ASOE["hane"]; h.scale = (1.9,) * 3; pz = .5 * 9.8 * HANET ** 2 * q_ * (1 - q_); h.location = a.lerp(b, q_) + V3((0, 0, pz)); v = (b - a) / HANET + V3((0, 0, 9.8 * HANET * (.5 - q_))); h.rotation_euler = (-v).to_track_quat("Z", "Y").to_euler(); h.location.z -= 60 * (ASOC[0] < u <= ASOC[1])      # 山なりに飛び、おもりが前になる
+        n_ = math.floor((u - HANE0) / HANET); q_ = (u - HANE0) / HANET - n_; a, b = (HIT[12], HIT[13]) if n_ % 2 == 0 else (HIT[13], HIT[12]); h = ASOE["hane"]; h.scale = (1.9,) * 3; pz = .5 * 9.8 * HANET ** 2 * q_ * (1 - q_); h.location = a.lerp(b, q_) + V3((0, 0, pz)); v = (b - a) / HANET + V3((0, 0, 9.8 * HANET * (.5 - q_))); h.rotation_euler = (-v).to_track_quat("Z", "Y").to_euler(); h.location.z -= 60 * (u > ASOC[0])      # 山なりに飛び、おもりが前になる
+        vis([ASOE["koma0"], ASOE["koma1"]] + list(ASOE["koma0"].children_recursive) + list(ASOE["koma1"].children_recursive), u <= ASOC[1])
         for k in (0, 1): ASOE[f"koma{k}"].rotation_euler = (.10 * math.cos(u * 5 + k), .10 * math.sin(u * 5 + k), u * 17 + k); ASOE[f"koma{k}"].scale = (1.55,) * 3
         KP = [V3((-1.34 + .74 * j + .07 * math.sin(u * 1.5 - j * .7), -41.55 - .04 * j, 2.86 + .10 * j + .07 * math.sin(u * 2.2 - j * .9))) for j in range(4)]; sp_ = ASOE["ito"].data.splines[0]; PT_ = []
         for j, kp_ in enumerate(KP): T_ = ASOE[f"tako{j}"]; T_.location = kp_; T_.rotation_euler = (math.radians(-10), .10 * math.sin(u * 2.4 - j), .12 * math.sin(u * 1.7 - j))      # 風のゆれが、手前のたこから順に伝わる
@@ -433,11 +436,17 @@ def heads():
         q = PEOPLE[NM[i]]["body"]["head"].matrix_world.translation; v = wc(sc, cam, q)
         if v.z > 0 and q.z > -5: o[str(i)] = [round(v.x, 3), round(1 - v.y, 3)]
     return o
+from framefit import Fit, rect_of      # 端が切れても、人が途中で切れない画角（カメラが切り替わるごとに計算）
+FIT = Fit(sc, cam, PEOPLE, texts={f"たこ{j}": rect_of(ASOE[f"tako{j}"], on=lambda: KITE[0]) for j in range(4)}); SEGF = []
+for i, s_ in enumerate(SHOTS): e_ = [TS[i]] + [TS[i] + x for x in {"asobi": ASOC, "gift": (GIFTC,)}.get(s_[0], ())] + [TS[i + 1]]; SEGF += [(s_[0] + (str(j) if j else ""), e_[j], e_[j + 1]) for j in range(len(e_) - 1)]
+ALL16 = tuple(NM); FITO = {"new": dict(must=ALL16), "line": dict(must=ALL16), "tables": dict(must=ALL16), "ap_end": dict(must=ALL16, top=.432), "cook": dict(must=("c2", "c4", "c6", "c7"), hide=("c1", "c5", "c8", "c12", "c14", "c15")), "asobi2": dict(must=("c10",)), "talk": dict(hide=("c0", "c3", "c10", "c11")), "game": dict(hide=("c6",))}      # 16人いることを見せる絵は、全員を入れる
+FIT.plan(SEGF, pose2, OUT, FITO, part=arg("--fit_only", ""))
+if arg("--fit_only", ""): sys.exit(0)
 NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}; only = arg("--frames", "")
 todo = eval(only, {"range": range, "NF": NF2, "S": lambda k, u=.6: int((TS[nm2i[k]] + (TS[nm2i[k] + 1] - TS[nm2i[k]]) * u) * FPS)}) if only else range(NF2)
 json.dump(dict(fps=FPS, shots=[dict(key=s_[0], t=[TS[i], TS[i + 1]]) for i, s_ in enumerate(SHOTS)]), open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue
-    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads(), open(fp[:-4] + ".json", "w")); bodies_check(PEOPLE); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
+    t0 = time.time(); nm = pose2(f / FPS); FIT.apply(f / FPS); json.dump({**heads(), "_cut": FIT.cut()}, open(fp[:-4] + ".json", "w")); bodies_check(PEOPLE); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
 print("DONE", flush=True)

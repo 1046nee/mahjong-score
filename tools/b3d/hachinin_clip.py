@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
 from ending import end_times
-from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check
+from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check, cut_check
 from sheet_hook import Hook
 from hachinin_voice import ROUNDS, TEAMS
 NAMES = {c: c for c in "ABCDEFGH"}      # 8人は A〜H。3Dの印・表・アプリの画面で同じ（2026-12-22 ユーザーの指定）
@@ -33,7 +33,7 @@ END = t_; ST = {k: (a, b) for k, a, b in SHOTS}
 for D in DIRS:
     for f in os.listdir(D):
         if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
-LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
+LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 # ---- 場面3D ----
 def heads_at(t, a, b):
     c = [k for k in FR if a * FPS <= k < b * FPS]
@@ -45,7 +45,7 @@ def bubble(im, p, tx, u, z=70, dy=-165, col=WHITE, ink=INK, till=9):
     if k <= 0.01 or not p: return
     w = tw(tx, z) + 64; h = z + 56; hx, hy = p[0] * W, p[1] * H; x = max(SAFE[0] + w / 2, min(SAFE[2] - w / 2, hx)); y = max(SAFE[1] + 130 + h / 2, hy + dy); px = max(x - w / 2 + 44, min(x + w / 2 - 44, hx)); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(ov).polygon([(px - 24, y + h / 2 - 4), (px + 24, y + h / 2 - 4), (px + (hx - px) * .5, y + h / 2 + 40)], fill=(*col, int(250 * k))); im.alpha_composite(ov); plate(im, x, y, w, h, col, int(250 * k), 30); ctext(im, x, y - 2, tx, z, (*ink, int(255 * k)))
-def title(im, s, u, col=GR, z=88, y=345, ink=WHITE):
+def title(im, s, u, col=GR, z=88, y=368, ink=WHITE):
     q = ease((u - .1) / .25)
     while tw(s, z) > SAFE[2] - SAFE[0] - 70: z -= 2
     if q > 0: plate(im, W / 2, y, tw(s, z) + 70, z + 58, col, int(245 * q), 20); ctext(im, W / 2, y - 2, s, z, (*ink, int(255 * q)))
@@ -95,7 +95,7 @@ def subtitle(im, t):
     if not s or s[1].startswith("ap_"): return
     tx = s[0].rstrip("、。"); z = 74; top = s[1] in ("swap", "three")
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 920 if top else 330 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + 60, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 920 if top else 362 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + 60, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 # ---- アプリの画面（動く） ----
 PW, PY = PHONE_W, PHONE_CY; VW_ = META["vw"]; KS = 780 / VW_; ROW = META["rows"]; RX = (VW_ - 32) / 2      # KS＝画面の1px → 絵のpx
 def app_bg():
@@ -110,10 +110,10 @@ def scr(im, s, dy=0, tap=None):
     return lambda x, y: (ox + x * k, oy + y * k)
 def at(name, y): s = screen(name); y = int(max(0, min(s.height - 1584, y * KS))); return s.crop((0, y, 780, y + 1584))
 def head(im, big, small, u):
-    a = ease(u / .25); z = 80
+    a = ease(u / .25); z = 72
     if a <= 0: return
     while tw(big, z) > SAFE[2] - SAFE[0]: z -= 2
-    ctext(im, W / 2, 298, big, z, (255, 255, 255, int(255 * a))); ctext(im, W / 2, 376, small, 38, (205, 233, 234, int(255 * a)), 700) if small else None
+    ctext(im, W / 2, 328 if small else 346, big, z, (255, 255, 255, int(255 * a))); ctext(im, W / 2, 388, small, 36, (205, 233, 234, int(255 * a)), 700) if small else None
 CHIP, OKB = META["chip"], META["ok"]      # 押す所・チーム順位の行（ROW: 上端・高さ）は、撮る時に測った座標
 def seq(d):      # 選ぶ → 打つ の時刻 [(秒, 絵, 押す所)]
     o = [(.0, "pick0", None)]; t = .30
@@ -144,16 +144,17 @@ def sheet_(t, a, b, key="sheet"):
     """困りごと: 手書きのスコアが読めない・合わない（どの動画でも、まじゃすこの説明の直前。sheet_hook.py）"""
     u = t - a; d = b - a; cut = SAYS_AT[key, 1] - a if (key, 1) in SAYS_AT else d * .5; im = HK(u, d, cut); m_ = HK.to(HK.p["mess"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .035), "これ、なんて読む？", u - .25, 66, -150, till=cut - .45); q = u - cut - .55; m_ = HK.to(HK.p["total"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .045), "合計が +3？　0になるはず", q, 58, -160); return im
 def endcard(im, u, lead=None, up=0, T=None):
-    """締め（全動画に共通。ending.py）: みんなの笑顔の絵の上に緑のぼかしを敷き、「麻雀のスコア記録アプリは［検索窓: まじゃすこ］で。」だけを出す。
-    窓には、声に合わせて1字ずつ打たれ、打ち終わると虫めがねが押される。ほかの字は出さない（2026-12-23 ユーザーの指定）。up＝字の組を上へ詰める量。lead は使わない"""
-    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 560 + up) / (330 - up), 0, 1)) * 235, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q); t0 = T["まじゃすこ"] if T else .9
-    ctext(im, W / 2, 330 - up // 2, "麻雀のスコア記録アプリは", 66, (255, 255, 255, al)); y0 = 486 - up; WD_, HT_ = 800, 158; plate(im, W / 2, y0, WD_, HT_, WHITE, al, 79); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - t0) / .11) + 1)) if u >= t0 else 0; tx = "まじゃすこ"[:n]; x0 = W / 2 - WD_ / 2 + 62
+    """締め（全動画に共通。ending.py）: みんなの笑顔の絵の上に緑のぼかしを敷き、**上から ロゴのマーク →「麻雀のスコア記録アプリは」→［検索窓: まじゃすこ］→「で。」**（ロゴは 2026-12-23 ユーザーの指定で戻した）。
+    窓には、声に合わせて1字ずつ打たれ、打ち終わると虫めがねが押される。ほかの字は出さない（2026-12-23 ユーザーの指定）。up＝字の組を上へ詰める量（その分ロゴを小さくする）。lead は使わない。顔は y 830 より下に置く（framefit の top）"""
+    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 700 + up) / 300, 0, 1)) * 235, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q); t0 = T["まじゃすこ"] if T else .9
+    z = 150 - up; y1 = 294 + z; pop = 1 + .10 * max(0., 1 - abs(u - .30) / .12); z2 = int(z * (.8 + .2 * q) * pop); lg = LOGO.resize((z2, z2), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * q))); im.alpha_composite(lg, (int(W / 2 - z2 / 2), int(294 + z / 2 - z2 / 2)))      # ロゴのマーク（SAFE の上の端から）
+    ctext(im, W / 2, y1 + 50, "麻雀のスコア記録アプリは", 66, (255, 255, 255, al)); y0 = y1 + 178; WD_, HT_ = 800, 150; plate(im, W / 2, y0, WD_, HT_, WHITE, al, 75); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - t0) / .11) + 1)) if u >= t0 else 0; tx = "まじゃすこ"[:n]; x0 = W / 2 - WD_ / 2 + 62
     if n: ctext(im, x0 + tw(tx, 100) / 2, y0 - 4, tx, 100, (*INK, al))
-    if int(u * 3) % 2 == 0: x_ = x0 + (tw(tx, 100) + 8 if n else 0); d.rectangle((x_, y0 - 50, x_ + 6, y0 + 48), fill=(*GR, al))      # 点滅するカーソル
-    k = max(0., 1 - abs(u - t0 - .80) / .16); r = 58 + 5 * k; cx = W / 2 + WD_ / 2 - 79; d.ellipse((cx - r, y0 - r, cx + r, y0 + r), fill=(*OR, al)); d.ellipse((cx - 27, y0 - 30, cx + 15, y0 + 12), outline=(255, 255, 255, al), width=10); d.line((cx + 10, y0 + 8, cx + 30, y0 + 28), fill=(255, 255, 255, al), width=12)      # 虫めがねのボタン
-    if k > 0: r2 = 62 + 34 * (1 - k); d.ellipse((cx - r2, y0 - r2, cx + r2, y0 + r2), outline=(255, 255, 255, int(200 * k)), width=6)
+    if int(u * 3) % 2 == 0: x_ = x0 + (tw(tx, 100) + 8 if n else 0); d.rectangle((x_, y0 - 48, x_ + 6, y0 + 46), fill=(*GR, al))      # 点滅するカーソル
+    k = max(0., 1 - abs(u - t0 - .80) / .16); r = 55 + 5 * k; cx = W / 2 + WD_ / 2 - 75; d.ellipse((cx - r, y0 - r, cx + r, y0 + r), fill=(*OR, al)); d.ellipse((cx - 27, y0 - 30, cx + 15, y0 + 12), outline=(255, 255, 255, al), width=10); d.line((cx + 10, y0 + 8, cx + 30, y0 + 28), fill=(255, 255, 255, al), width=12)      # 虫めがねのボタン
+    if k > 0: r2 = 59 + 34 * (1 - k); d.ellipse((cx - r2, y0 - r2, cx + r2, y0 + r2), outline=(255, 255, 255, int(200 * k)), width=6)
     k3 = ease((u - (T["で"] if T else 1.6) + .45) / .2)
-    if k3 > 0: ctext(im, W / 2, 640 - up, "で。", 72, (255, 255, 255, int(255 * k3)))
+    if k3 > 0: ctext(im, W / 2, y0 + 128, "で。", 72, (255, 255, 255, int(255 * k3)))
 # ---- 音 ----
 def cues():
     s = lambda k: ST[k][0]; d = lambda k: ST[k][1] - ST[k][0]; c = [FO.cue(s("home") + x, "置く", g) for x, g in ((.35, -9), (.95, -9))] + [FO.cue(s("play") + x, "牌", g) for x, g in ((.29, 3), (1.75, -3), (2.7, -2))]
@@ -184,6 +185,6 @@ def main():
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); [heads_check([x for x in [FR[max(q for q in FR if a3 * FPS <= q < b3 * FPS)][:-4] + ".json"] if os.path.exists(x)], k) for k, (a3, b3) in T3.items()]; print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); cut_check(list(FR.values())); [heads_check([x for x in [FR[max(q for q in FR if a3 * FPS <= q < b3 * FPS)][:-4] + ".json"] if os.path.exists(x)], k) for k, (a3, b3) in T3.items()]; print("ok", round(END, 1), "秒")
 END_T = end_times(dict(VO)["ap_end"])      # 締めの「検索」「あえて」「ダウンロード」と言い始める時刻
 if __name__ == "__main__": main()

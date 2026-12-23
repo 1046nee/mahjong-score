@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, sfx, soundkit as SK, foley as FO
 from make_clip import W, H
 from ending import end_times
-from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check
+from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, cut_check
 from sheet_hook import Hook
 SRC, VD, VD2, APP, ENDF, SIM, OUTMP4 = sys.argv[1:8]; RATE = int(sys.argv[8]) if len(sys.argv) > 8 else 15
 GR, OR, INK, WHITE, RED, GN = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255), (201, 47, 66), (30, 150, 100); SC, PC = {}, {}; G = Guard(); K_ = ""
@@ -20,7 +20,7 @@ borrow("jansoucut_clip.py", {"font", "tw", "ease", "ctext", "plate", "screen", "
 def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
-borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"}); LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
+borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"}); LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]; EV_BELT = .76      # ローラーについてから、角に着くまで
 V1 = json.load(open(os.path.join(VD, "voice.json"), encoding="utf-8")); V2 = dict(json.load(open(os.path.join(VD2, "voice.json"), encoding="utf-8"))); KEYS = "hook title free member set hand drop drum magnet suck flip reject stack wait two rise outro".split(); LEAD = {"rise": 1.0, "hook": .25, "outro": .7, "title": .35}
 SAYS = []; PAUSE = dict(jibun=.35, sheet=.55, ap_calc=.5, ap_in=.9, ap_done=.8, ap_look=.7, ap_end=1.5); t_ = T3
@@ -45,7 +45,7 @@ def subtitle(im, t):
     if not s or s[3] == "ap_end" or (s[3].startswith("ap_")): return
     tx = s[2].rstrip("、。"); z = 78
     while tw(tx, z) > 760: z -= 2
-    plate(im, W / 2, 330 if s[3] == "sheet" else 1410, tw(tx, z) + 90, z + 72, OR if s[3] in ("jibun", "sheet") else GR, 235); ctext(im, W / 2, (330 if s[3] == "sheet" else 1410) - 2, tx, z, WHITE)
+    plate(im, W / 2, 368 if s[3] == "sheet" else 1410, tw(tx, z) + 90, z + 72, OR if s[3] in ("jibun", "sheet") else GR, 235); ctext(im, W / 2, (368 if s[3] == "sheet" else 1410) - 2, tx, z, WHITE)
 HOOK = Hook(os.environ["SHEET_HOOK"]) if os.environ.get("SHEET_HOOK") else None; BG = None
 def phone_scene(name, big, small, u, sub=None):
     global BG
@@ -59,7 +59,7 @@ def comp(t):
         if k == "jibun": z = 1 + .10 * ease(u / d); w_, h_ = W / z, H / z; im = im.resize((W, H), Image.BICUBIC, box=((W - w_) / 2, (H - h_) * .40, (W + w_) / 2, (H - h_) * .40 + h_))
         label(im, A, t, "under", "次に使う牌", .9, K["hook"][1] - .5, 230, 330, OR)
         q = fade(t, K["title"][0] + .15, K["title"][1] + 1.5, .3)
-        if q > 0: plate(im, W / 2, 330, 800, 178, WHITE, int(248 * q)); ctext(im, W / 2, 326, "全自動卓の中", 112, (*INK, int(255 * q)))
+        if q > 0: plate(im, W / 2, 384, 800, 178, WHITE, int(248 * q)); ctext(im, W / 2, 380, "全自動卓の中", 112, (*INK, int(255 * q)))
         label(im, A, t, "drumA", "ドラム", say_t("drum") + .3, K["drum"][1] - .1, 210, -520); label(im, A, t, "mag1", "磁石", say_t("magnet", 1), K["magnet"][1] - .05, 230, 330, OR); label(im, A, t, "wheel", "吸い込み口", say_t("suck") + .25, K["suck"][1] - .2, 200, -480)
         label(im, A, t, "mid2", "真ん中の線", say_t("flip") + .75, K["flip"][1], 60, -400, (150, 110, 10), 48); label(im, A, t, "mag2", "磁石", say_t("flip", 1), K["flip"][1], 60, 330, OR, 48); label(im, A, t, "mid3", "逆さま", say_t("reject") + .2, EV["reject"] + .1, 0, -400, RED)
         q = fade(t, K["flip"][0] + .3, K["reject"][1] - .1)
@@ -102,4 +102,4 @@ if __name__ == "__main__":
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(dict(FR)); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(dict(FR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")

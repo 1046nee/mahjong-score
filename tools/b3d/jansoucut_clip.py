@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
 from ending import end_times
-from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check
+from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, cut_check
 from sheet_hook import Hook
 DIRS, VDIR, APP, SIM, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:6]; RATE = int(sys.argv[6]) if len(sys.argv) > 6 else 30
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
@@ -72,11 +72,11 @@ def app_bg():
 def head(im, big, small, u, col=WHITE):
     a = ease(u / .3)
     if a <= 0: return
-    z = 80; y_ = 38
+    z = 72; y_ = 36
     while tw(big, z) > SAFE[2] - SAFE[0]: z -= 2
     while small and tw(small, y_, 700) > SAFE[2] - SAFE[0]: y_ -= 1
-    ctext(im, W / 2, 298, big, z, (*col, int(255 * a)))
-    if small: ctext(im, W / 2, 376, small, y_, (205, 233, 234, int(255 * a)), 700)
+    ctext(im, W / 2, 328 if small else 346, big, z, (*col, int(255 * a)))
+    if small: ctext(im, W / 2, 388, small, y_, (205, 233, 234, int(255 * a)), 700)
 # ---- 4台のスマホ（リアルタイムの同期を見せる） ----
 MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; TILE_W, TILE_H, TILE_B = 395, 512, 14; TPOS = [(325, 686), (729, 686), (325, 1226), (729, 1226)]; WHO = ("ゆう", "さと", "けん", "みさ")
 def smooth(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
@@ -139,13 +139,13 @@ import ast
 _t = ast.parse(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hachinin_clip.py"), encoding="utf-8").read()); _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in ("endcard", "sheet_", "bubble")]; assert len(_t.body) == 3; exec(compile(_t, "hachinin_clip.py", "exec"))      # 締め（笑顔の絵の上に題字）・困りごとの場面・ふきだし
 HK = Hook(os.environ["SHEET_HOOK"]); SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
 SHEET = Image.open(os.path.join(APP, "sheet.png")).convert("RGBA").resize((560, 700), Image.LANCZOS)
-LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
+LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 def subtitle(im, t):
     s = next(((c, k) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
     if not s or s[1].startswith("ap_"): return      # 始まりは上の題字と同じ言葉なので、下には出さない。紹介の間は、上の見出しが字幕の役目
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 330 if s[1] == "messy" else 1410; col = OR if (s[1] in ("kowai", "sheet", "nayami", "staff", "clock")) else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困りごと＝オレンジ・ほか＝緑
+    y = 368 if s[1] == "messy" else 1410; col = OR if (s[1] in ("kowai", "sheet", "nayami", "staff", "clock")) else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困りごと＝オレンジ・ほか＝緑
 def chips(im, y, items, u, step, col):
     """料金の図: 1つずつ増えていく札"""
     w_ = 268; x0 = W / 2 - (len(items) - 1) * (w_ + 16) / 2
@@ -177,14 +177,14 @@ def over(im, t, k, a, b):
     if k == "oshieru": bubble(im, spot(t, "c4", a, b), "これ、何点…？", u - .15, 56, -170, till=d * .34); bubble(im, spot(t, "c18", a, b), "3,900点ですよ", u - d * .40, 60, -150, till=d * .30); bubble(im, spot(t, "c4", a, b), "なるほど！", u - d * .74, 60, -170)
     if k == "set": bubble(im, spot(t, "c10", a, b), "いつもの4人で！", u - d * .45, 58, -170)
     if k == "nayami":      # だんだん時間がたつ
-        n_ = min(2, int(u / d * 3)); q = ease((u - d * n_ / 3) / .2); plate(im, W / 2, 330, 470, 120, OR, int(245 * q)); ctext(im, W / 2, 327, ("5分経過", "15分経過", "30分経過")[n_], 72, (255, 255, 255, int(255 * q)))
+        n_ = min(2, int(u / d * 3)); q = ease((u - d * n_ / 3) / .2); plate(im, W / 2, 356, 470, 120, OR, int(245 * q)); ctext(im, W / 2, 353, ("5分経過", "15分経過", "30分経過")[n_], 72, (255, 255, 255, int(255 * q)))
         for n_, s_, a0, a1 in (("c11", "ウマって、何？", .25, .95), ("c8", "えっと、-32.8…？", 1.05, 1.95), ("c9", "もう1回、最初から", 2.05, 9)): bubble(im, spot(t, n_, a, b), s_, u - a0, 56, -170, till=a1 - a0)
     if k == "staff": bubble(im, spot(t, "c8", a, b), "計算、お願いできます？", u - .25, 54, -170, till=d * .36 - .25); bubble(im, spot(t, "c17", a, b), "すみません、セットは…", u - d * .42, 54, -170)
     if k == "greet": bubble(im, spot(t, "c18", a, b), "いらっしゃいませ！", u - .4, 66, -150)
     if k == "choose":
         for i, (x, s_, c, at) in enumerate(((W * .305, "フリー", GR, .8), (W * .695, "セット", OR, 1.25))): q = ease((u - at) / .25); (plate(im, x, 640, 380, 150, c, int(245 * q)), ctext(im, x, 636, s_, 84, (255, 255, 255, int(255 * q)))) if q > 0 else None
-    if k in ("free", "free2", "fill", "oshieru", "pay", "lasthan", "moshi"): plate(im, 240, 308, 230, 96, GR, 245); ctext(im, 240, 306, "フリー", 54, WHITE)
-    if k in ("set", "time", "talk"): plate(im, 240, 308, 230, 96, OR, 245); ctext(im, 240, 306, "セット", 54, WHITE)
+    if k in ("free", "free2", "fill", "oshieru", "pay", "lasthan", "moshi"): plate(im, 240, 342, 230, 96, GR, 245); ctext(im, 240, 340, "フリー", 54, WHITE)
+    if k in ("set", "time", "talk"): plate(im, 240, 342, 230, 96, OR, 245); ctext(im, 240, 340, "セット", 54, WHITE)
     if k == "pay": bubble(im, spot(t, "c18", a, b), "ありがとうございます", u - 1.25, 54, -150); chips(im, 470, [("1試合", "500円"), ("2試合", "1,000円"), ("3試合", "1,500円")], u - .35, .45, GR); note(im, "例: 1試合500円の店（300〜600円が目安）", u - .4)
     if k == "fill":
         if u < d * .42: bubble(im, (.30, .40), "あと1人、足りない…", u - .1, 58, -60, till=d * .30)
@@ -205,12 +205,12 @@ def over(im, t, k, a, b):
             for i, (n_, v_) in enumerate((("平均着順", "2.38"), ("トップ率", "28%"), ("打った数", "64"))): ctext(im, W / 2 + (i - 1) * 205, 545, n_, 34, (91, 107, 104, al), 700); ctext(im, W / 2 + (i - 1) * 205, 630, v_, 70, (*INK, al))
     if k == "talk":
         for i, (n_, s_, at, dy) in enumerate((("c10", "それロン！", .10, -170), ("c9", "うそでしょ", .72, -170), ("c11", "もう1回！", 1.34, -170))): bubble(im, spot(t, n_, a, b), s_, u - at, 62, dy, till=.50 if i < 2 else 9)
-    if k == "home": plate(im, W / 2, 330, 620, 130, OR, 240); ctext(im, W / 2, 327, "家だと 毎局これ", 72, WHITE)
+    if k == "home": plate(im, W / 2, 360, 620, 130, OR, 240); ctext(im, W / 2, 357, "家だと 毎局これ", 72, WHITE)
     if k == "dora" and u > 1.25:      # めくれたドラを、丸と札で示す（真上の引いた絵なので、牌は小さい）
         p = spot(t, "dora", a, b); z = ease((u - 1.25) / .25)
         if p: x, y = p[0] * W, p[1] * H; r = 62 + 50 * (1 - z); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r, y - r, x + r, y + r), outline=(*OR, int(255 * z)), width=11); im.alpha_composite(ov); plate(im, x + 175, y, 170, 92, OR, int(245 * z)); ctext(im, x + 175, y - 2, "ドラ", 60, (255, 255, 255, int(255 * z)))
-    if k == "dora": q = ease((u - 1.3) / .25); (plate(im, W / 2, 330, 520, 130, GR, int(240 * q)), ctext(im, W / 2, 327, "ドラまで自動", 72, (255, 255, 255, int(255 * q)))) if q > 0 else None
-    if k == "auto": plate(im, W / 2, 330, 620, 130, GR, int(240 * ease((u - .3) / .3))); ctext(im, W / 2, 327, "積まなくていい", 72, (255, 255, 255, int(255 * ease((u - .3) / .3))))
+    if k == "dora": q = ease((u - 1.3) / .25); (plate(im, W / 2, 360, 520, 130, GR, int(240 * q)), ctext(im, W / 2, 357, "ドラまで自動", 72, (255, 255, 255, int(255 * q)))) if q > 0 else None
+    if k == "auto": plate(im, W / 2, 360, 620, 130, GR, int(240 * ease((u - .3) / .3))); ctext(im, W / 2, 357, "積まなくていい", 72, (255, 255, 255, int(255 * ease((u - .3) / .3))))
     if k == "clock":
         m = int(30 + u * 14); plate(im, W / 2, 1226, 640, 136, OR, 245); ctext(im, W / 2, 1223, f"＋{m}分　＋{int(m / 60 * 1600):,}円", 68, WHITE)
 def audio(path):
@@ -236,7 +236,7 @@ def audio(path):
     y = SK.mix(END, v, bed, cues, [], bed_db=-16); y = y[:N] + hits[:len(y[:N])] / max(1, np.abs(hits).max() / .8); y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
 def disp(t, a):
     """卓の4か所に出ている点数を、1つずつ札で示す"""
-    t3 = t - a + DISP[0]; im = frame3d(t3, "ap_disp", *DISP).convert("RGBA"); u = t - a; title_ = ease(u / .25); plate(im, W / 2, 330, 760, 130, GR, int(245 * title_)); ctext(im, W / 2, 327, "卓に出ている点数を", 74, (255, 255, 255, int(255 * title_)))
+    t3 = t - a + DISP[0]; im = frame3d(t3, "ap_disp", *DISP).convert("RGBA"); u = t - a; title_ = ease(u / .25); plate(im, W / 2, 360, 760, 130, GR, int(245 * title_)); ctext(im, W / 2, 357, "卓に出ている点数を", 74, (255, 255, 255, int(255 * title_)))
     for n_, (dx, dy) in enumerate(((0, 78), (0, 150), (0, -105), (0, -150))):
         p = spot(t3, f"d{n_}", *DISP); q = ease((u - .30 - .25 * n_) / .22)
         if p and q > 0: x, y = max(SAFE[0] + 150, min(BTN[0] - 150, p[0] * W + dx)), p[1] * H + dy; plate(im, x, y, 296, 84, WHITE, int(248 * q)); ctext(im, x, y - 2, ("ゆう 40,200", "さと 17,500", "けん 25,100", "みさ 17,200")[n_], 46, (*INK, int(255 * q)))
@@ -257,4 +257,4 @@ if __name__ == "__main__":
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); cut_check(list(FR.values())); print("ok", round(END, 1), "秒")

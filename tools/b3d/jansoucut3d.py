@@ -441,6 +441,14 @@ def heads():
     if DORA: v = wc(sc, cam, DORA["p"]); o["dora"] = [round(v.x, 3), round(1 - v.y, 3)]
     return o
 if "--list" in sys.argv: print([(s_[0], round(TS[i], 2)) for i, s_ in enumerate(SHOTS)], TS[-1])
+if not FAST:      # 端が切れても、人と字が途中で切れない画角（framefit.py。場面ごとに1回だけ計算して、fit*.json に残す）
+    from framefit import Fit, rect_of
+    NOWN = [""]; on_ = lambda *k: lambda: NOWN[0] in k
+    def _posen(t): NOWN[0] = pose2(t); return NOWN[0]
+    FIT = Fit(sc, cam, PEOPLE, texts={"看板": rect_of(bpy.data.objects["sign1"], on=on_("night")), "はじめての方も": rect_of(bpy.data.objects["hfudat"], on=on_("night")), "喧嘩上等": rect_of(bpy.data.objects["kwg2"], on=on_("kowai"))})
+    UE = ("c0", "c1", "c2", "c3"); FITO = {"ap_end": dict(must=("c8", "c9", "c10", "c11", "c17"), top=.432), "suki": dict(must=("c8", "c9", "c10", "c11")), "sheet": dict(must=("c11",)), "auto": dict(must=(), hide=UE), "ap_disp": dict(must=(), hide=UE)}      # 真上から卓だけを見せる絵では、4人を出さない（頭が端で切れて、卓も小さくなる）
+    FIT.plan([(s_[0], TS[i], TS[i + 1]) for i, s_ in enumerate(SHOTS)], _posen, OUT, FITO, part=arg("--fit_only", ""))
+    if arg("--fit_only", ""): sys.exit(0)
 only = arg("--frames", ""); NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}
 todo = eval(only, {"range": range, "NF": NF2, "S": lambda k, u=.6: int((TS[nm2i[k]] + SHOTS[nm2i[k]][1] * u) * FPS)}) if only else range(NF2)
 json.dump(dict(fps=FPS, shots=[dict(key=s_[0], t=[TS[i], TS[i + 1]], old=s_[2], speed=s_[3]) for i, s_ in enumerate(SHOTS)], drop=T6, rb=RB, up=TUP, btn=TBTN), open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
@@ -448,5 +456,5 @@ import time
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue
-    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads() if not FAST else {}, open(fp[:-4] + ".json", "w")); (None if FAST else bodies_check(PEOPLE)); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
+    t0 = time.time(); nm = pose2(f / FPS); (None if FAST else FIT.apply(f / FPS)); json.dump({**heads(), "_cut": FIT.cut()} if not FAST else {}, open(fp[:-4] + ".json", "w")); (None if FAST else bodies_check(PEOPLE)); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
 print("DONE", flush=True)

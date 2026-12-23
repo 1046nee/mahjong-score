@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
 from ending import end_times
-from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check
+from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check, cut_check
 DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 30
 GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255); TC = [(208, 52, 44), (47, 98, 192), (46, 154, 88), (226, 124, 14)]
 _t = ast.parse(open(os.path.join(HERE, "jansoucut_clip.py"), encoding="utf-8").read()); _n = {"font", "tw", "ease", "ctext", "plate", "frame3d", "screen", "phone", "put_phone"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "jansoucut_clip.py", "exec"))
@@ -27,7 +27,7 @@ SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
 for D in DIRS:
     for f in os.listdir(D):
         if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
-LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
+LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 def app_bg():
     global BG
     if BG is None: a, b = ST["shiranai"]; BG = Image.blend(frame3d(b - .05, "shiranai", a, b).filter(ImageFilter.GaussianBlur(34)), Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
@@ -107,11 +107,11 @@ def over(im, t, k, a, b):
     if k == "pro": title(im, "祖父母は、元麻雀プロ！", u - 1.0, OR, 84); bubble(im, h.get("14"), "腕が鳴るのう", u - 1.55, 62, -170)
     if k == "tables":
         for n, (x, y) in heads_at(t, a, b).items(): tag(im, x * W, y * H, "父母高中"[int(n) // 4], TC[int(n) // 4], 30)
-        title(im, "1試合目　4チーム × 4卓", u, GR, 72, 330)
+        title(im, "1試合目　4チーム × 4卓", u, GR, 72, 360)
     if k == "pain":
         title(im, "16人分 × 4試合", u - IN(1), OR, 88); bubble(im, h.get("14"), "えーと、7と8で…", u - .45, 60, -180)
     if k in ("m2", "m3", "m4"):
-        n = int(k[1]); title(im, f"{n}試合目", u + 1, GR, 96, 330)
+        n = int(k[1]); title(im, f"{n}試合目", u + 1, GR, 96, 372)
         for i_, (x, y) in h.items():      # 卓の4人が、どのチームの人か（人は毎回かわる）
             if seat_near(int(i_), n - 1): tag(im, x * W, y * H - 128, "父母高中"[int(i_) // 4], TC[int(i_) // 4], 30)
         w_, tx, a_ = {"m2": ("15", "ロン！", .95), "m3": ("10", "ツモ！", .75), "m4": ("14", "ロン！ 満貫！", 1.0)}[k]; bubble(im, h.get(w_), tx, u - a_, 66, -225)
@@ -150,4 +150,4 @@ if __name__ == "__main__":
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); cut_check(list(FR.values())); print("ok", round(END, 1), "秒")
