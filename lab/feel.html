@@ -120,6 +120,7 @@ button { font: inherit; }
 .binfo b { font-size: 13.5px; }
 </style>
 <script src="/assets/fun.js"></script>
+<script src="/assets/dice.js"></script>
 </head>
 <body>
 <main>
@@ -169,7 +170,7 @@ button { font: inherit; }
 
   <div class="card">
     <h2><i>6</i>サイコロ（ゲーム画面）</h2>
-    <p class="hint">東家の人がふります。合計の目から、ふった人から見て「自分・右の人・対面・左の人」のだれかをすぐ出します。仮親を決めたあとの2回目もそのままふれます。</p>
+    <p class="hint">合計の目だけ、振った人（自分）から順に、牌の山を光らせて数えます。何回でも振れて、記録が下にたまります。</p>
     <div class="row" style="margin-bottom:6px"><button class="btn" id="dz4">四麻</button><button class="btn" id="dz3">三麻</button></div>
     <div id="dicebox"></div>
   </div>
@@ -302,9 +303,9 @@ document.querySelectorAll('#medals .mw').forEach(mw => {
   });
 });
 
-// 6・8・9 は /assets/fun.js（アプリと同じ部品）
+// 6 は /assets/dice.js、8・9 は /assets/fun.js（アプリと同じ部品）
 window.hapticOnce = () => tick1();
-function diceDemo(three) { $('dicebox').innerHTML = Fun.diceHtml(three); Fun.bindDice($('dicebox')); }
+function diceDemo(three) { $('dicebox').innerHTML = Dice.html(three); Dice.bind($('dicebox'), { three }); }
 diceDemo(false); $('dz4').addEventListener('click', () => diceDemo(false)); $('dz3').addEventListener('click', () => diceDemo(true));
 // 7 実績バッジ（案）: 形・地の色・柄。縁は金・銀・銅の金属
 const MET = { g: ['#7A5600', '#F3D36B', '#FFF4C2', '#C99512'], s: ['#4E5A62', '#D3DAE0', '#FFFFFF', '#9AA5AD'], b: ['#5E3214', '#E9B48A', '#FBD7B4', '#B86A2E'] };

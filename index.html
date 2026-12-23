@@ -18949,21 +18949,26 @@ document.addEventListener('click', e => {
   if (!b || b.disabled || b.closest('#form-modal-body .no-tick')) return;
   hapticOnce(); uiClick();
 });
-// ---- 楽しくなる部品（/assets/fun.js・使うときに読み込む。2026-12-04）: サイコロ・表彰台とトロフィー・チップの山 ----
+// ---- 楽しくなる部品（/assets/fun.js・使うときに読み込む。2026-12-04）: 表彰台とトロフィー・チップの山 ----
 let funP = null;
 function loadFun() {
   if (window.Fun) return Promise.resolve(window.Fun);
   return funP || (funP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/fun.js'; sc.onload = () => ok(window.Fun); sc.onerror = () => { funP = null; ng(); }; document.head.appendChild(sc); }));
 }
-// サイコロ（ゲーム画面の総合順位の右上）。東家がふり、合計の目から「自分・右の人・対面・左の人」。2回目もそのままふれる
+// サイコロ（ゲーム画面の総合順位の右上。部品は /assets/dice.js・開いた時に読み込む）。合計の目から「自分・右の人・対面・左の人」。振った記録は、ページを開いている間だけゲームごとに覚える
+let diceP = null; const diceLog = {};
+function loadDice() {
+  if (window.Dice) return Promise.resolve(window.Dice);
+  return diceP || (diceP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/dice.js'; sc.onload = () => ok(window.Dice); sc.onerror = () => { diceP = null; ng(); }; document.head.appendChild(sc); }));
+}
 async function openDice() {
   const g = activeGame; if (!g) return;
-  let F; try { F = await loadFun(); } catch (e) { showToast('読み込めませんでした。電波を確かめてください'); return; }
+  let D; try { D = await loadDice(); } catch (e) { showToast('読み込めませんでした。電波を確かめてください'); return; }
+  const three = Number(g.settings.numPlayers) === 3, body = document.getElementById('form-modal-body');
   document.getElementById('form-modal-title').textContent = 'サイコロ';
-  const body = document.getElementById('form-modal-body');
-  body.innerHTML = `<div class="sheet-body">${F.diceHtml(Number(g.settings.numPlayers) === 3)}<button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
-  F.bindDice(body);
+  body.innerHTML = `<div class="sheet-body">${D.html(three)}<button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
   document.getElementById('form-modal').classList.add('open');
+  D.bind(body, { three, hist: diceLog[g.id] || (diceLog[g.id] = []) });
 }
 // 表彰台: 対局を終えたとき（と、終えた試合の「表彰台」ボタン）。3位までを台に乗せ、1位にトロフィー
 async function openPodium(g) {

@@ -58,6 +58,7 @@
 3j. **画像（Canvas）の文字・帯を触ったら `python tools/img_text_test.py`**（スタブ。maxWidth 付きの fillText＝細長い字がないこと・長い条件で帯が折り返すこと）
 3k. **結果をまとめた画像（assets/share-img.js）・選ぶ画面・成績表の項目を触ったら `python tools/share_img_test.py`**（スタブ。15通りの人数と試合数で、1枚・3:4・はみ出し）
 3l. **点数入力の画面を触ったら `python tools/sheet_test.py`**（スタブ・約35秒。チップ・焼き鳥・チョンボ・トビ賞・チーム戦・三麻・修正・320px・キーボード）
+3m. **サイコロの画面（assets/dice.js・assets/dice/・openDice）を触ったら `python tools/dice_test.py`**（スタブ・約1分。出た目と3Dの面・席の数え方・記録・320〜430px）
 3e. **画面の組み方・文字の大きさを変えたら `python tools/fit_test.py`**（スタブ。320〜390px・大きな数字で、数字の欠け・はみ出し・重なりがないか）
 3i. **ページ・画像・動画を足したり変えたりしたら `python tools/weight_test.py`**（1ページで送る量の上限。CIがpushごとに実行し、超えるとデプロイが止まる）。
    送る量はそのまま費用になる（Hosting は Blaze。2026-11-13 に1日6GB出て無料枠を超えた）。作る前に軽くする方法を考える。詳細は docs/site-spec.md「送る量をおさえる」
