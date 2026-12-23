@@ -595,11 +595,7 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 /* 絵は丸の幅の72%の正方形の枠に収める（縦長の牌・正方形・横長の札のどれでも）。高さの割合は入れ物の高さが決まっていないと効かず、はみ出した（2026-10-28） */
 .av-ill { width: 72%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; pointer-events: none; flex: none; }
 .av-ill.w { width: 84%; }
-.mp-av-btn { position: relative; border: 0; background: none; padding: 0 0 1px; margin: 0 8px 0 0; flex: none; cursor: pointer; display: inline-flex; vertical-align: middle; }
 .av-prev { display: flex; align-items: center; gap: 12px; margin: 2px 0 14px; } .av-prev b { display: block; font-size: 16px; } .av-prev small { display: block; font-size: 12px; color: #6B7A77; line-height: 1.5; }
-.mp-name-btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-width: 0; text-align: left; }
-.mp-name-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mp-name-pen { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #F4F7F6; color: #8A9AA5; flex: none; }
 .av-picks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } /* 1行6つ（2026-10-27） */
 .av-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 8px; padding-bottom: 2px; }
 .av-tabs::-webkit-scrollbar { display: none; }
@@ -1829,15 +1825,9 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .hist-card, .my-h2h { margin-top: 12px; }
 .hist-card #hist-head { margin: 0; }
 #hist-acts { flex: none; }
-/* カードの上の「期間＋四麻｜三麻」（上の段と同じもの・2026-10-07） */
-.low-filt { margin-top: 12px; }
-.low-filt .mp-filters .mp-pwrap { margin-bottom: 0; }
-#circle-body > .low-filt { margin-bottom: -6px; } /* すぐ下のタブとの間を詰める */
-/* 上の線（.mp-split）から下の期間＋四麻｜三麻までは、個人と同じ間（17px）。2026-10-08 仲間ページだけ45px空いていた */
-#circle-body { padding-top: 0; } #circle-body > .low-filt:first-child { margin-top: 0; }
+#circle-body { padding-top: 0; }
 /* 見出し（.pg-head）から上の期間＋四麻｜三麻までも詰める（24px → 12px。個人・仲間ページ同じ） */
 #mp-stats > .mp-sec:first-child, #circle-top > .mp-sec:first-child { margin-top: 12px; }
-#mp-pane-filt + .mp-pane-tabs { margin-top: 10px; }
 .hist-card .gm-month:first-child { margin-top: 4px; }
 .cg-games { margin-top: 8px; }
 .rounds-table th.th-link { cursor: pointer; }
@@ -2099,7 +2089,7 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 /* 対戦成績の順位（h2hRankListHtml・2026-12-02）: 行＝順位・顔・名前・勝-負・勝率、下に相手ごとの札 */
 .hk-list { margin: 4px 0 6px; }
 .hk-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 6px; padding: 10px 0; border-bottom: 1px solid #EDF1F0; }
-.hk-row.me { background: var(--pc-tint); margin: 0 -10px; padding: 10px; border-radius: 12px; border-bottom-color: transparent; }
+.hk-row.me { background: var(--pc-tint); margin: 0 calc(-1 * var(--fw)); padding: 10px var(--fw); border-bottom-color: transparent; }
 .hk-n { padding-top: 5px; text-align: center; font-size: 13px; font-weight: 900; color: #6B7A77; font-variant-numeric: tabular-nums; }
 .hk-tp { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .hk-av { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 9px; font-weight: 800; font-style: normal; overflow: hidden; }
@@ -2121,7 +2111,6 @@ button.hk-c { cursor: pointer; } button.hk-c:active { opacity: .7; }
 .ms-card .mc-cond { margin: 0 0 8px; }
 .mc-cond { display: block; margin: -4px 0 8px; font-size: 11.5px; font-weight: 700; color: #5F6E6B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 条件：すべての期間・… */
 /* 成績カードのまとまりと、その下（過去の試合・相手・仲間ページの中身）を分ける線 */
-.mp-split { height: 0; border-top: 1px solid #C9D9D4; margin: 2px 0 16px; }
 .sk-seg { display: flex; gap: 2px; padding: 3px; margin: -2px 0 10px; border-radius: 10px; background: var(--pc-tint); box-shadow: inset 0 0 0 1px var(--pc-line2); } /* 主色の淡い地＋選んだものは主色で塗る（2026-10-07 目立たせた） */
 .sk-seg button { flex: 1; border: 0; background: none; padding: 5px 0; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 800; color: var(--pc-ink); cursor: pointer; }
 .sk-seg button.on { background: var(--pc); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
@@ -3151,6 +3140,151 @@ button.ios-row:active { background: #F2F6F5; }
 .toggle-btn { min-height: 36px; padding: 6px 8px; border-radius: 8px; background: transparent; color: #4F5C5A; font-weight: 700; }
 .toggle-btn.active, .sanma .toggle-btn.active { background: #fff; color: var(--pc); font-weight: 800; box-shadow: var(--sh-thumb); }
 .grecaptcha-badge { visibility: hidden; } /* reCAPTCHA のバッジは隠し、プライバシーポリシーに書く（Googleが認める方法） */
+/* ==== カードをやめて、画面の左端から右端まで（2026-12-23 ユーザーの指定） ====
+   対象（.zone）＝ゲームの画面・結果の詳細・見るだけ・ゲームを作る・マイページ・仲間ページ。**今までの色（水色・薄緑・三麻の青）と中身は変えず**、
+   ①上＝地の色の上に、題・自分の順位・大きな数字を直接置く（ロゴの帯も同じ地に続ける。ボタンは半分すけた白の丸）
+   ②下＝白い紙が1枚。**始まる所だけ角を丸く**（--fr）、中の区切りは地の色の帯（8px）と細い線だけ。左右の余白は 16px（--fw）、順位の行・表・タブは画面の端まで */
+:root { --fw: 16px; --fr: 24px; --fw-line: rgba(23,112,131,.18); --z0: #CDEBF3; --z1: #DBF4F9; --zs: #40707C; --zb: rgba(255,255,255,.68); --zt: rgba(18,63,74,.09); }
+.sanma, body.sanma-mode { --fw-line: rgba(66,97,170,.20); }
+body:has(:is(#view-history, #view-circle).active) { --z0: #D3E6DE; --z1: #E6F1EC; --zs: #4A6862; }
+body:has(.zone.active.sanma), body.sanma-mode:has(#view-setup.active) { --z0: #D8E3F8; --z1: #EAF0FB; --zs: #4F6088; --zt: rgba(44,69,128,.09); }
+:is(#view-game, #view-detail, #view-watch, #view-history, #view-circle, #view-setup).zone.zone { background: linear-gradient(180deg, var(--z0) 0, var(--z1) 190px) no-repeat, var(--z1); } /* 三麻などの #id.sanma の地の色より強く */
+/* ロゴの帯も、同じ地の続きに見せる */
+body:has(.zone.active) .global-header-wrap { background: linear-gradient(var(--z0), var(--z0)) center / min(100%, 960px) 100% no-repeat; border-bottom: 0; } /* 広い画面では、下の画面と同じ960pxの幅だけ */
+body:has(.zone.active) .global-header { padding-top: 5px; padding-bottom: 5px; }
+body:has(.zone.active) .header-back, body:has(.zone.active) .hdr-acct { background: var(--zb); border-color: transparent; }
+/* 題と右のボタン（真ん中で高さをそろえる） */
+:is(#view-game, #view-detail, #view-watch, #view-setup) .page-title-row { padding: 8px var(--fw) 0; gap: 10px; }
+:is(#view-game, #view-detail, #view-watch, #view-setup) .page-title-row h1 { font-size: 22px; font-weight: 900; line-height: 1.25; color: var(--pc-ink); overflow-wrap: anywhere; }
+:is(#game-date, #detail-date, #watch-date) { margin-top: 1px !important; font-size: 12px !important; font-weight: 700; color: var(--zs) !important; }
+:is(#view-game, #view-detail, #view-watch) .title-actions .title-edit-btn.title-edit-btn { height: 34px; padding: 0 14px; border-color: transparent; border-radius: 99px; background: var(--zb); color: var(--pc); font-size: 13px; font-weight: 800; box-shadow: none; }
+.title-actions .title-edit-btn.title-edit-btn:active, body:has(.zone.active) :is(.header-back, .hdr-acct):active { background: #fff; }
+/* 今の自分（左＝順位・右＝スコアと、すぐ上の人との差。下の行は高さをそろえる） */
+.me-now { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 5px var(--fw) 0; color: var(--pc-ink); font-variant-numeric: tabular-nums; }
+.me-now .nw-r { min-width: 0; } .me-now .nw-l { display: block; font-size: 12px; font-weight: 800; line-height: 1.3; color: var(--zs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-now .nw-k { display: flex; align-items: baseline; white-space: nowrap; line-height: 1; } .me-now .nw-k b { font-size: 36px; font-weight: 900; letter-spacing: -.02em; } .me-now .nw-k i { font-style: normal; font-size: 17px; font-weight: 900; margin-left: 2px; } .me-now .nw-k small { font-size: 13px; font-weight: 800; color: var(--zs); margin-left: 6px; }
+.me-now .nw-s { flex: none; text-align: right; } .me-now .nw-s b { display: block; font-size: 25px; font-weight: 900; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; } .me-now .nw-s b.pos { color: #1A237E; } .me-now .nw-s b.neg { color: #C62828; } .me-now .nw-s .pu { font-size: 13px; }
+.me-now .nw-d { display: block; margin-top: 1px; font-size: 12px; font-weight: 800; line-height: 1.3; color: var(--zs); white-space: nowrap; } .me-now .nw-d em { font-style: normal; font-size: 14px; font-weight: 900; color: var(--pc); margin-left: 5px; }
+#view-watch .watch-badge { margin-left: var(--fw); margin-right: var(--fw); }
+/* 白い紙: 始まる所だけ角を丸く */
+:is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body, #view-setup .form-body) { margin-top: 10px; padding: 0 0 110px; gap: 0; background: #fff; border-radius: var(--fr) var(--fr) 0 0; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
+#view-setup .form-body { padding-bottom: 8px; } #view-detail .detail-body, #view-watch .detail-body { padding-bottom: 28px; }
+:is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body) > :not(.card):not(.act-list):not(:empty) { margin-left: var(--fw); margin-right: var(--fw); }
+:is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body) > :is(#game-state, #game-circles, #detail-circles, .gs-box):not(:empty) { margin-top: 12px; }
+:is(#view-game, #view-detail, #view-watch, #view-setup) .card { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 12px var(--fw); }
+:is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body, #view-setup .form-body) > .card:not([style*="none"]) ~ .card { border-top: 8px solid var(--z1); }
+:is(#view-game, #view-detail, #view-watch) .card.askme { margin: 14px var(--fw) 2px; border: 1px solid #F2E3B3; border-radius: 16px; background: #FFF8E6; } #view-game #askme-card + .card, #view-game #askme-card + .card[style*="none"] + .card { border-top: 0; }
+#view-game #end-game-wrap { margin: 0; padding: 14px var(--fw) 4px; border-top: 8px solid var(--z1); }
+:is(#view-game, #view-detail, #view-watch) .act-list { margin: 10px 0 0; border-radius: 0; box-shadow: none; border: solid #E6ECEA; border-width: 1px 0; background: #E6ECEA; }
+/* 順位の行: 小さなカードをやめて、端から端までの行を線で区切る（1行の高さは前より詰める） */
+:is(#view-game, #view-detail, #view-watch) .score-cards { gap: 0; margin: 0 calc(-1 * var(--fw)) -6px; }
+:is(#view-game, #view-detail, #view-watch) .score-card { border-radius: 0; box-shadow: none; background: none; border-top: 1px solid #E6ECEA; padding: 6px var(--fw) 6px 12px; }
+:is(#view-game, #view-detail, #view-watch) .score-cards > .auto-btn { width: calc(100% - 2 * var(--fw)); margin: 8px var(--fw) 12px !important; }
+/* 表も端から端まで（1画面に見える人が増える） */
+:is(#view-game, #view-detail, #view-watch, #view-circle) .card .tbl-scroll, #mp-pane-sum .tbl-scroll, #view-mystats .tbl-scroll { margin-left: calc(-1 * var(--fw)); margin-right: calc(-1 * var(--fw)); }
+
+/* ---- マイページ・仲間ページ: 切り替え → 期間と四麻｜三麻 → 大きな数字 → 白い紙 ---- */
+/* 個人⇔仲間ページの切り替え: 選んでいる方が白い札（個人は鉛筆＝もう一度押すと名前とアイコンを変える・仲間ページは▾＝ほかの仲間ページ） */
+:is(#view-history, #view-circle) .sw-wrap { margin: 0; }
+:is(#view-history, #view-circle) .sw-row { gap: 6px; padding: 6px 12px 4px; border-bottom: 0; } :is(#view-history, #view-circle) .sw-sep { display: none; }
+:is(#view-history, #view-circle) .sw-chip { height: 38px; padding: 0 14px 0 8px; border-radius: 99px; background: rgba(255,255,255,.42); color: var(--zs); font-size: 14.5px; }
+:is(#view-history, #view-circle) .sw-chip.on { background: #fff; color: var(--pc-ink); box-shadow: 0 1px 5px rgba(18,63,74,.13); } :is(#view-history, #view-circle) .sw-chip.on::after { display: none; } :is(#view-history, #view-circle) .sw-chip:not(.on) .sw-av { opacity: 1; }
+:is(#view-history, #view-circle) .sw-chip.add { padding-left: 14px; color: var(--pc); } .sw-chip.me { max-width: 48%; } .sw-pen { display: inline-flex; flex: none; margin-left: 1px; } .sw-pen .ico { --i1: #8A9AA5; --i2: #8A9AA5; }
+#circle-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px var(--fw) 0; } #circle-head .pg-top { order: 2; flex: none; height: auto; } #view-circle:has(#circle-switch .sw-chip) #circle-title { display: none; }
+#circle-head:has(#circle-title) .pg-top { max-width: 100%; } #view-circle:not(:has(#circle-switch .sw-chip)) #circle-head { flex-wrap: wrap; } #view-circle:not(:has(#circle-switch .sw-chip)) #circle-head .pg-top { order: 0; flex: 1 1 100%; }
+#circle-sub { flex: 1 1 0; min-width: 0; margin: 0; } #circle-head .cc-rows { min-width: 0; margin: 0; } #circle-head .cc-row { white-space: normal; line-height: 1.35; } #circle-head .cc-row, #circle-head .cc-row b { color: var(--zs); } #circle-head .cc-row.none { display: none; }
+#circle-head .ch-act { height: 34px; padding: 0 13px 0 11px; border-radius: 99px; background: var(--zb); box-shadow: none; font-size: 13px; }
+:is(#mp-stats, #circle-top) > .mp-sec:first-child { margin: 8px var(--fw) 0; } :is(#mp-stats, #circle-top) .mp-filters { margin-bottom: 0; } :is(#mp-stats, #circle-top) .flt.mp-pwrap { margin-bottom: 0; }
+:is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap { border: 1px solid transparent; background: var(--zb); color: var(--pc-ink); } :is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap .ico { --i1: var(--pc-ink); --i2: var(--pc-ink); }
+:is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap.on { background: var(--pc); color: #fff; } :is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap.on .ico { --i1: #fff; --i2: #fff; } :is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap.on .flt-x { background: rgba(255,255,255,.24); color: #fff; } /* 期間で絞っている時だけ、主色の地 */
+:is(#mp-stats, #circle-top, #ctx-bar) .mode-seg { background: var(--zt); } #ctx-bar .flt.mp-pwrap:not(.on) { background: #EDF3F1; }
+/* 大きな数字: 通算スコアを主役に、右に平均着順、下に率。白い紙はその下から */
+:is(#mp-stats, #circle-top) .mc-card { width: auto; margin: 0 calc(-1 * var(--fw)); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.mc-top, .mc-sheet { display: block; } .mc-n { display: none; }
+:is(#mp-stats, #circle-top) .mc-top { padding: 14px var(--fw) 14px; } :is(#mp-stats, #circle-top) :is(.mc-head, .mc-cond) { display: none; } :is(#mp-stats, #circle-top) .mc-n { display: inline; margin-left: 9px; font-style: normal; font-weight: 700; }
+:is(#mp-stats, #circle-top) .mc-grid { gap: 10px 12px; margin: 0; align-items: end; } :is(#mp-stats, #circle-top) .mc-grid small { font-size: 12px; font-weight: 800; color: var(--zs); white-space: nowrap; } :is(#mp-stats, #circle-top) .mc-grid b { color: var(--pc-ink); } :is(#mp-stats, #circle-top) .mc-grid b.pos { color: #1A237E; } :is(#mp-stats, #circle-top) .mc-grid b.neg { color: #C62828; }
+:is(#mp-stats, #circle-top) .mc-grid > span:nth-child(2) { order: -1; grid-column: span 4; } :is(#mp-stats, #circle-top) .mc-grid > span:nth-child(2) b { font-size: clamp(38px, 11.6vw, 46px); line-height: 1.05; letter-spacing: -.03em; } :is(#mp-stats, #circle-top) .mc-grid > span:nth-child(2) .pu { margin-left: 4px; font-size: 16px; }
+:is(#mp-stats, #circle-top) .mc-grid > span:nth-child(1) { grid-column: span 2; } :is(#mp-stats, #circle-top) .mc-grid > span:nth-child(1) b { font-size: 28px; line-height: 1.2; } :is(#mp-stats, #circle-top) .mc-grid b.sm { font-size: 20px; }
+:is(#mp-stats, #circle-top) .mc-sheet { padding: 16px var(--fw) 12px; background: #fff; border-radius: var(--fr) var(--fr) 0 0; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
+:is(#mp-stats, #circle-top) .sk-seg { margin: 0 0 10px; }
+/* 下のタブと中身（紙の続き。区切りは地の色の帯8px） */
+#mp-pane-tabs.mp-pane-tabs { margin: 8px 0 0; } #view-history .mp-pane-in, #mp-pane-hist .hist-card { margin-left: 0; margin-right: 0; }
+#view-circle #circle-body { padding: 8px 0 90px; gap: 8px; } #view-mystats .detail-body { padding-left: 0; padding-right: 0; }
+#view-circle #circle-body > :not(.card):not(.seg.tabbar), #view-circle #circle-body > .askme, #view-mystats .detail-body > :not(.card):not(.ms-card):not(.seg.tabbar) { margin-left: var(--fw); margin-right: var(--fw); }
+:is(#view-circle #circle-body, #view-game .game-body, #view-detail .detail-body, #view-watch .detail-body) > :is(.auto-btn, .end-game-btn) { width: calc(100% - 2 * var(--fw)); }
+#view-circle #circle-body > .seg.tabbar, #mp-pane-tabs .seg.tabbar, #view-mystats .seg.tabbar { margin: 0; border-radius: 0; clip-path: none; box-shadow: none; padding: 0 8px; }
+#view-circle #circle-body > .seg.tabbar + .card { margin-top: -8px; }
+#view-circle #circle-body > .card:not(.askme), #view-circle #circle-body > .seg.tabbar + .card, #view-history .card, #view-history .ms-card, #mp-pane-tabs ~ .mp-pane-in > .ms-card:first-child, #mp-pane-tabs ~ .mp-pane-in > .card:first-child, #mp-pane-tabs ~ #mp-pane-hist > .hist-card, #view-mystats .ms-card, #view-mystats .card { border: 0; border-radius: 0; clip-path: none; box-shadow: none; }
+#view-circle #circle-body > .askme { border-radius: 16px; box-shadow: none; }
+#view-circle #circle-body > :not(.seg.tabbar) ~ .seg.tabbar, #view-circle:not(:has(#circle-top .mc-sheet)) #circle-body > .seg.tabbar { border-radius: var(--fr) var(--fr) 0 0; margin-top: 4px; } /* 上に案内などが入って、紙がタブから始まる時は、ここの角を丸く */
+/* 過去の試合の一覧: 1試合ずつの枠をやめ、端から端までの行に。形式の色（四麻＝緑・三麻＝青・チーム戦＝オレンジ）は、左の端の線で残す */
+:is(#view-history, #view-circle) .hist-card .gm-list, #view-circle #circle-body > .card .gm-list { gap: 0; margin-left: calc(-1 * var(--fw)); margin-right: calc(-1 * var(--fw)); }
+:is(#view-history, #view-circle) .card .gm-list .gr { border-radius: 0; box-shadow: inset 4px 0 0 var(--kb, #D5DEDB); border-top: 1px solid #E6ECEA; padding: 11px var(--fw); }
+/* ログイン: できることの3つも、端から端までの行 */
+#view-login .login-benefit { margin: 0 calc(-1 * var(--fw)); border-radius: 0; box-shadow: none; padding: 13px var(--fw); border-top: 1px solid #E6ECEA; }
+#view-login .login-benefit:has(+ :not(.login-benefit)) { border-bottom: 1px solid #E6ECEA; margin-bottom: 14px; }
+/* ==== 点数入力の下に残る帯（2026-12-23 ユーザーの指定） ====
+   左＝合計（合ったら緑のチェック・全員分が入って合わない時だけ赤）、右＝次に押すもの1つだけ。#auto-btn と #confirm-btn は同じ場所に入れかわりで出る（sheetDock）。
+   キーボードが出ている間（html.kb）は、キーボードのすぐ上に固定する */
+.sheet-dock { position: sticky; bottom: -18px; z-index: 4; display: flex; align-items: center; gap: 12px; margin: 4px -12px -18px; padding: 11px 14px calc(13px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid #E6ECEA; }
+.sheet-dock .dk-t { flex: 1 1 0; min-width: 0; }
+.sheet-dock .total-check { margin: 0; padding: 0; background: none; text-align: left; font-size: 13px; font-weight: 800; line-height: 1.4; color: #5F6E6B; font-variant-numeric: tabular-nums; }
+#score-sheet .sheet-dock .total-check.ok { background: none; color: #2E7D32; } #score-sheet .sheet-dock .total-check.ng { background: none; color: #C62828; } #score-sheet.sanma .sheet-dock .total-check.ok { color: #4261AA; }
+.sheet-dock .total-check.ok::before { margin-right: 4px; }
+.sheet-dock > button { display: none; flex: none; width: auto; min-width: 178px; height: 50px; margin: 0; padding: 0 18px; border-radius: 99px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+.sheet-dock[data-act="wait"] > .dk-wait, .sheet-dock[data-act="auto"] > #auto-btn, .sheet-dock[data-act="ok"] > #confirm-btn { display: block; }
+.dk-wait { border: 0; background: #E3E9E7; color: #7C8B88; font-family: inherit; } .dk-wait:not(:disabled) { background: #fff; color: var(--pc); box-shadow: inset 0 0 0 1.5px var(--pc); cursor: pointer; }
+.sheet.sanma .dk-wait:not(:disabled) { color: #4261AA; box-shadow: inset 0 0 0 1.5px #4261AA; }
+#score-sheet .sheet-dock > .confirm-btn.hold:disabled { background: var(--pc) !important; cursor: pointer; } #score-sheet.sanma .sheet-dock > .confirm-btn.hold:disabled { background: #4261AA !important; } /* 入れかわった直後の0.38秒（押せないが、見た目は押せる時と同じ） */
+.sheet-dock[data-act="ok"] > #confirm-btn { animation: dk-in .24s cubic-bezier(.2,1.3,.4,1); } @keyframes dk-in { from { transform: scale(.95); } to { transform: none; } }
+html.kb .sheet-dock { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); margin: 0; padding: 8px 14px; box-shadow: 0 -4px 16px rgba(16,40,36,.12); }
+html.kb #score-sheet .sheet-box { padding-bottom: 84px; max-height: calc(100% + 20px - var(--kb, 0px)); }
+@media (max-width: 359px) { .sheet-dock { gap: 8px; padding-left: 10px; padding-right: 10px; } .sheet-dock > button { min-width: 158px; padding: 0 10px; font-size: 14px; } .sheet-dock .total-check { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .sheet-dock[data-act="ok"] > #confirm-btn { animation: none; } }
+/* ==== カレンダー（月）の新しい表示（2026-12-23 ユーザーの指定） ====
+   日は丸・今日は金の輪。灰色の箱に入れず、帯の白い地にそのまま置く。日を押すと、その週だけ残して1週間にたたみ（.fold）、すぐ下に試合が出る。
+   高さは「マスの高さ×行」で決まるので、JSで測らない（--sel＝選んだ週の行・--rows＝その月の行の数・--r＝そのマスの行） */
+.cal { background: none; border-radius: 0; padding: 0; }
+.cal-mode .seg.xs { margin: 0; }
+.cal-nav { background: #EEF3F1; }
+.cal-grid { --cc: 44px; --ch: 20px; --cg: 2px; gap: var(--cg) 4px; grid-template-rows: var(--ch); grid-auto-rows: var(--cc); }
+.cal-w { position: relative; z-index: 1; padding: 0; line-height: var(--ch); background: #fff; }
+.cal-c { aspect-ratio: auto; justify-self: center; width: min(var(--cc), 100%); height: var(--cc); border-radius: 50%; gap: 0; } .cal-c b { font-size: 15px; line-height: 1.15; }
+.cal-c.has { background: var(--pc-tint); box-shadow: none; } .cal-c.has i { font-size: 8.5px; } .cal-c.has.out { background: #F1F4F3; box-shadow: none; } .cal-c.has.on { background: var(--pc); } .cal-c.has.out.on { background: #6B7A77; }
+.cal-c.today { outline: 0; box-shadow: inset 0 0 0 2px #E3B341; } .cal-c.has.on.today { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #E3B341; }
+.cal-lg { border-radius: 50%; } .cal-lg.mine { background: var(--pc-tint); box-shadow: none; } .cal-lg.out { box-shadow: none; }
+.cal-grid.fold { overflow: hidden; height: calc(var(--ch) + var(--cg) * 2 + var(--cc) + 2px); padding-bottom: 2px; } .cal-grid.fold .cal-c { transform: translateY(calc(var(--sel) * -1 * (var(--cc) + var(--cg)))); }
+.cal-grid.fold .cal-c.has.on.today { box-shadow: inset 0 0 0 2px #E3B341; } /* たたんだ時は、輪の外側が切れないように内側へ */
+.cal-grid.fold.anim { animation: cal-h .38s cubic-bezier(.2,.8,.2,1); } .cal-grid.fold.anim .cal-c { animation: cal-y .38s cubic-bezier(.2,.8,.2,1); }
+@keyframes cal-h { from { height: calc(var(--ch) + var(--rows) * (var(--cc) + var(--cg))); } } @keyframes cal-y { from { transform: none; } }
+.cal-grid.unfold.anim { overflow: hidden; animation: cal-h2 .38s cubic-bezier(.2,.8,.2,1); height: calc(var(--ch) + var(--rows) * (var(--cc) + var(--cg))); } .cal-grid.unfold.anim .cal-c { animation: cal-y2 .38s cubic-bezier(.2,.8,.2,1); }
+@keyframes cal-h2 { from { height: calc(var(--ch) + var(--cg) + var(--cc)); } } @keyframes cal-y2 { from { transform: translateY(calc(var(--sel) * -1 * (var(--cc) + var(--cg)))); } }
+.cal-fold { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; padding: 8px 0 2px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 800; color: var(--pc); cursor: pointer; } .cal-fold i { width: 34px; height: 4px; border-radius: 2px; background: #D3DEDB; }
+.cal-day.in { animation: cal-in .32s cubic-bezier(.2,.8,.2,1); } @keyframes cal-in { from { opacity: 0; transform: translateY(14px); } }
+@media (max-width: 359px) { .cal-grid { --cc: 37px; gap: var(--cg) 2px; } .cal-c b { font-size: 13.5px; } }
+@media (prefers-reduced-motion: reduce) { .cal-grid.anim, .cal-grid.anim .cal-c, .cal-day.in { animation: none; } }
+/* ==== 上に残る帯（#ctx-bar）で、期間と四麻｜三麻も変えられる（2026-12-23 ユーザーの指定） ====
+   左＝顔・名前と、その下に「個人／仲間ページ・選んでいるタブ」の2行。右＝期間と四麻｜三麻。左か空いた所を押すといちばん上へ */
+#ctx-bar { height: 50px; padding: 0 12px 0 14px; }
+#ctx-bar .cb-l { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+#ctx-bar .cb-tx { display: block; min-width: 0; } #ctx-bar .cb-nm { display: block; font-size: 14.5px; line-height: 1.25; }
+#ctx-bar .cb-sub { display: flex; align-items: center; gap: 5px; min-width: 0; margin-top: 1px; font-size: 10.5px; line-height: 1.3; } #ctx-bar .cb-k { padding: 0 6px; font-size: 10px; line-height: 15px; } #ctx-bar .cb-tab { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ctx-bar .cb-f { flex: none; } #ctx-bar .mp-filters { display: flex; align-items: center; gap: 6px; margin: 0; height: auto; } #ctx-bar .mp-filters .gk-tab { display: none; }
+#ctx-bar .flt.mp-pwrap { height: 30px; margin: 0; max-width: 150px; } #ctx-bar .mp-period > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #ctx-bar .seg.xs.mode-seg { margin: 0; }
+@media (max-width: 359px) { :is(#view-game, #view-detail, #view-watch) .page-title-row h1 { font-size: 19px; } :is(#view-game, #view-detail) .title-actions .title-edit-btn.title-edit-btn { padding: 0 11px; font-size: 12.5px; } #circle-head .ch-act { padding: 0 10px 0 8px; } #ctx-bar { padding: 0 8px; } #ctx-bar .cb-av { display: none; } #ctx-bar .mp-filters { gap: 4px; } #ctx-bar .flt.mp-pwrap { max-width: 118px; } }
+/* ==== 仲間ページから始める（2026-12-23 ユーザーの指定） ==== */
+.fab.circle-start { left: 50%; right: auto; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 15px 26px; font-weight: 800; white-space: nowrap; z-index: 80; }
+.wst-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; } .wst-top .seg.xs { margin: 0; }
+.wst-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; margin-bottom: 16px; padding: 4px 0; }
+.wst-p { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 4px 0; border: 0; background: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wst-p .pp-av { width: 52px; height: 52px; font-size: 21px; opacity: .42; transition: opacity .2s, box-shadow .2s; } .wst-n { max-width: 100%; font-size: 12.5px; font-weight: 700; color: #7C8B88; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wst-p.on .pp-av { opacity: 1; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--pc); } .wst-p.on .wst-n { color: #1F2A28; font-weight: 900; }
+.wst-rule { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: #5F6E6B; text-align: center; line-height: 1.6; }
+.wst-go { display: block; width: 100%; height: 52px; border: 0; border-radius: 99px; background: #E75620; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; } .wst-go:disabled { background: #E3E9E7; color: #7C8B88; cursor: default; }
+/* LPの「チーム戦のデモ」（ゲームの画面の写し）も、本物と同じ組み方に見せる */
+.game-body.lp-team-demo { gap: 0; padding: 0; background: linear-gradient(180deg, #CDEBF3 0, #DBF4F9 90px) no-repeat, #DBF4F9; } .lp-team-demo .page-title-row { padding: 14px 16px 10px; } .lp-team-demo .page-title-row h1 { font-size: 20px; font-weight: 900; color: #0F4F5C; }
+.lp-team-demo .card.card { margin: 0; padding: 12px 16px; border: 0; border-top: 8px solid #DBF4F9; border-radius: 0; box-shadow: none; } .lp-team-demo .page-title-row + .card.card { border-top: 0; border-radius: 24px 24px 0 0; }
+.lp-team-demo .score-cards { gap: 0; margin: 0 -16px -6px; } .lp-team-demo .score-card { padding: 6px 16px 6px 12px; border-top: 1px solid #E6ECEA; border-radius: 0; box-shadow: none; } .lp-team-demo .score-cards > .auto-btn { width: calc(100% - 32px); margin: 8px 16px 12px !important; } .lp-team-demo .tbl-scroll { margin: 0 -16px; }
 </style>
   <link rel="stylesheet" href="/assets/site-foot.css">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -4518,7 +4652,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <!-- SETUP -->
-<div id="view-setup" class="view">
+<div id="view-setup" class="view zone">
   <div class="page-title-row">
     <h1>ゲーム設定</h1>
   </div>
@@ -4618,7 +4752,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <!-- GAME -->
-<div id="view-game" class="view">
+<div id="view-game" class="view zone">
   <div class="page-title-row">
     <div style="min-width:0">
       <h1 id="game-title">ゲーム中</h1>
@@ -4629,6 +4763,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="edit-tab title-edit-btn" id="game-edit-btn" onclick="openGameEdit()">設定の編集</button>
     </div>
   </div>
+  <div class="me-now" id="game-now" style="display:none"></div>
   <div class="game-body">
     <div id="game-state" style="display:none"></div>
     <div id="game-circles"></div>
@@ -4736,13 +4871,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <!-- HISTORY（マイページ: 上に自分のカード、下は「個人｜仲間」の切り替え） -->
-<div id="view-history" class="view">
+<div id="view-history" class="view zone">
   <div id="account-card" class="mp-bar" style="display:none"></div>
   <div id="hist-circles" class="sw-wrap"></div>
-  <div class="pg-head" id="mp-head"></div>
   <div id="mp-me">
     <div id="mp-stats"></div>
-    <div id="mp-pane-filt" class="mp-pane-in low-filt"></div>
     <div id="mp-pane-tabs" class="mp-pane-tabs"></div>
     <div id="mp-pane-sum" class="mp-pane-in"></div>
     <div id="mp-pane-h2h" class="mp-pane-in"></div>
@@ -4789,7 +4922,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <!-- CIRCLE（仲間ページ: 複数のゲームを仲間ごとにまとめる） -->
-<div id="view-circle" class="view">
+<div id="view-circle" class="view zone">
   <div id="circle-acct" class="mp-bar" style="display:none"></div>
   <div id="circle-switch" class="sw-wrap"></div>
   <div class="pg-head" id="circle-head">
@@ -4798,6 +4931,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <div id="circle-top"></div>
   <div class="detail-body" id="circle-body"></div>
+  <button type="button" class="fab circle-start" id="circle-start" onclick="openCircleStart()" style="display:none">＋ この仲間ではじめる</button>
 </div>
 
 <!-- JOIN（仲間ページへの招待リンク #join=コード） -->
@@ -4806,7 +4940,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <!-- DETAIL -->
-<div id="view-detail" class="view">
+<div id="view-detail" class="view zone">
   <div class="page-title-row">
     <div style="min-width:0">
       <h1 id="detail-title">結果詳細</h1>
@@ -4817,17 +4951,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="edit-tab title-edit-btn" id="detail-edit-btn" onclick="openDetailEdit()">設定の編集</button>
     </div>
   </div>
+  <div class="me-now" id="detail-now" style="display:none"></div>
   <div class="detail-body" id="detail-body"></div>
 </div>
 
 <!-- WATCH（見るだけのリンク #v=ID／仲間ページを見ているだけの人が開いた試合） -->
-<div id="view-watch" class="view">
+<div id="view-watch" class="view zone">
   <div class="page-title-row">
     <div style="min-width:0">
       <h1 id="watch-title">結果</h1>
       <div id="watch-date" style="font-size:11px;color:#9aa8a4;margin-top:2px"></div>
     </div>
   </div>
+  <div class="me-now" id="watch-now" style="display:none"></div>
   <div class="watch-badge"><span class="live" id="watch-live"></span><span id="watch-note">見るだけのページです（点数は変えられません）</span></div>
   <div class="detail-body" id="watch-body"></div>
 </div>
@@ -4850,10 +4986,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="sheet-members" id="sheet-members"></div>
     </div>
     <div class="sheet-inputs" id="sheet-inputs"></div>
-    <button class="auto-btn" id="auto-btn" onclick="autoFill()" disabled>残り1人を自動入力</button>
-    <div class="chk-row"><div class="total-check ng" id="total-check">点数を入力してください</div><div class="total-check ng" id="chip-check" style="display:none"></div></div>
-    <button class="confirm-btn" id="confirm-btn" onclick="submitRound()" disabled>入力完了</button>
-    <button class="modal-cancel" id="sheet-cancel" style="width:100%;margin-top:8px" onclick="closeSheet()">キャンセル</button>
+    <!-- 下に残る帯（2026-12-23）: 左＝合計、右＝次に押すもの1つだけ（残り1人を自動入力 → 入力完了）。キーボードが出ている間は、その上に出る。sheetDock() -->
+    <div class="sheet-dock" id="sheet-dock" data-act="wait">
+      <div class="dk-t" aria-live="polite"><div class="total-check" id="total-check">点数を入力してください</div><div class="total-check" id="chip-check" style="display:none"></div></div>
+      <button type="button" class="dk-wait" id="dock-wait" onclick="sheetDockGo()" disabled>入力完了</button>
+      <button type="button" class="auto-btn" id="auto-btn" onclick="autoFill()" disabled>残り1人を自動入力</button>
+      <button type="button" class="confirm-btn" id="confirm-btn" onclick="submitRound()" disabled>入力完了</button>
+    </div>
   </div>
 </div>
 
@@ -6366,11 +6505,9 @@ function renderCircle() {
       ? `<div class="mc-card${mpMode === 3 ? ' s3' : ''}">${mpStatsInnerHtml(mpMode, mine[mpMode], false, circleData.name || '仲間ページ')}</div>`
       : mpEmptyCardHtml(mpMode, circleData.name || '仲間ページ', !gids.length ? 'まだ試合がありません' : myM ? `この仲間ページでの${viewOther ? esc(rosterName(myM)) + 'さん' : 'あなた'}の${mpMode === 3 ? '三麻' : '四麻'}の対戦成績はありません。` : '名簿で自分を選ぶと、ここに成績が出ます'); // 素点・順位点の欄は空のカードの中にもう入っている（外にもう1つ足していた）
   }
-  setCircleTopHtml(`<div class="mp-sec">${mpFiltersHtml(segHtml)}${circleWithRowHtml()}${topHtml}<div class="mp-split" role="separator"></div></div>`);
+  setCircleTopHtml(`<div class="mp-sec">${mpFiltersHtml(segHtml)}${circleWithRowHtml()}${topHtml}</div>`);
   circlePeriodPillDone = true; // 見出しの右の期間のピルはやめた（タブのすぐ下＝カードの上に、上と同じ「期間＋四麻｜三麻」を出す。2026-10-07）
   applyMpTheme();
-  // タブ（順位・成績表・対戦…）の上にも、上と同じ「期間＋四麻｜三麻」（下まで読んでいても指の届くところで変えられる。2026-10-07）
-  if (segHtml) html += `<div class="low-filt">${mpFiltersHtml(segHtml)}</div>`;
   html += `<div class="seg sm tabbar" role="tablist">${CIRCLE_TABS.map(([k, l]) =>
     `<button type="button" role="tab" class="${circleTab === k ? 'on' : ''}" aria-selected="${circleTab === k}" onclick="circleTab='${jsq(k)}';renderCircle()">${l}</button>`).join('')}</div>`;
   const modes = circleModes();
@@ -6403,8 +6540,64 @@ function renderCircle() {
   body.innerHTML = html;
   if (Math.abs(window.scrollY - y0) > 1) window.scrollTo(0, y0);
   requestAnimationFrame(() => { body.style.minHeight = ''; });
+  document.getElementById('circle-start').style.display = role && Object.keys(roster).length >= 3 ? '' : 'none';
   revealOnInRows(body);
   updateScrollHints();
+}
+// ---- この仲間ではじめる（2026-12-23 ユーザーの指定） ----
+// 名簿の顔を押して今日のメンバーを選ぶだけで、ゲームを作って点数入力の画面へ。ルールは、この仲間ページのいちばん新しいゲーム（同じ形式）と同じ。
+// 作ったゲームは、はじめからこの仲間ページに入っている（仲間は、URLを送らなくてもここから開ける）。席と名簿の連携は、1試合入ったあと、仲間ページを開いた時に bindLaterSeats が付ける
+const wst = { pick: [], np: 4 };
+function circleNewestGame(np) {
+  return Object.entries((circleData && circleData.games) || {}).map(([sid, e]) => ({ sid, e, g: circleSess[sid], at: Date.parse(e.at) || 0 }))
+    .filter(x => x.g && x.g.settings && Number(x.g.settings.numPlayers) === np).sort((a, b) => b.at - a.at)[0];
+}
+function circleLastMids(np) { // 前回のメンバー（名簿にいる人だけ）
+  const x = circleNewestGame(np), ro = rosterOf(); if (!x) return [];
+  const seats = x.e.seats || {}; return x.g.settings.playerNames.map((_, i) => (seats[i] || {}).mid).filter(m => m && ro[m]);
+}
+function circleStartRule(np) { const x = circleNewestGame(np); return { same: !!x, r: cleanRule(x ? x.g.settings : RULE_TEMPLATES[np === 3 ? 1 : 0].r) }; }
+function openCircleStart() {
+  if (!circleRole()) return;
+  wst.np = Number(mpMode) === 3 ? 3 : 4; wst.pick = [];
+  // 並び: 自分 → よく出ている人
+  const cnt = {}; Object.values(circleData.games || {}).forEach(e => Object.values((e && e.seats) || {}).forEach(x => { if (x && x.mid) cnt[x.mid] = (cnt[x.mid] || 0) + 1; }));
+  const me = myCircleMid(), ids = Object.keys(rosterOf()).sort((a, b) => (b === me) - (a === me) || (cnt[b] || 0) - (cnt[a] || 0) || rosterName(a).localeCompare(rosterName(b), 'ja'));
+  document.getElementById('form-modal-title').textContent = '今日のメンバー';
+  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body wst" id="wst">
+    <div class="wst-top"><div class="seg xs mode-seg" role="tablist" aria-label="形式">${[4, 3].map(n => `<button type="button" role="tab" data-np="${n}" onclick="wst.np=${n};paintCircleStart()">${n === 3 ? '三麻' : '四麻'}</button>`).join('')}</div>
+      <button type="button" class="btn-tint" id="wst-same" onclick="wst.pick=circleLastMids(wst.np);hapticOnce();paintCircleStart()">前回と同じ</button></div>
+    <div class="wst-list">${ids.map(m => `<button type="button" class="wst-p" data-mid="${esc(m)}" aria-pressed="false" onclick="toggleCircleStart('${jsq(m)}')"><span class="pp-av" style="background:${avColor(m)}">${avInner(m, rosterName(m))}</span><span class="wst-n">${esc(rosterName(m))}</span></button>`).join('')}</div>
+    <div class="wst-rule" id="wst-rule"></div>
+    <button type="button" class="wst-go" id="wst-go" onclick="startCircleGame()" disabled></button></div>`;
+  document.getElementById('form-modal').classList.add('open');
+  paintCircleStart();
+  track('circle_start_open');
+}
+function toggleCircleStart(m) { wst.pick = wst.pick.includes(m) ? wst.pick.filter(x => x !== m) : [...wst.pick, m]; hapticOnce(); paintCircleStart(); }
+function paintCircleStart() {
+  const box = document.getElementById('wst'); if (!box) return;
+  box.classList.toggle('sanma', wst.np === 3);
+  box.querySelectorAll('.mode-seg button').forEach(b => { const on = Number(b.dataset.np) === wst.np; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  box.querySelectorAll('.wst-p').forEach(b => { const on = wst.pick.includes(b.dataset.mid); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const last = circleLastMids(wst.np), { same, r } = circleStartRule(wst.np), left = wst.np - wst.pick.length, go = document.getElementById('wst-go');
+  document.getElementById('wst-same').style.visibility = last.length >= wst.np && (last.length !== wst.pick.length || last.some(m => !wst.pick.includes(m))) ? '' : 'hidden';
+  document.getElementById('wst-rule').textContent = `ルール: ${same ? '前回と同じ ' : ''}${ruleSummary(r)}`;
+  go.disabled = left > 0; go.textContent = left > 0 ? `あと${left}人選ぶ` : `この${wst.pick.length}人ではじめる`;
+  queueSegInds();
+}
+async function startCircleGame() {
+  if (wst.pick.length < wst.np) return;
+  const cid = circleId, np = wst.np, names = wst.pick.map(rosterName), meI = wst.pick.indexOf(myCircleMid()), { r } = circleStartRule(np), { name, at, ...rule } = r, rate = RATE_FEATURE ? r.rate : 0;
+  closeFormModal();
+  const ok = await createGame(todayStr(), { ...rule, numPlayers: np, playerNames: names, rate, chipRate: rate > 0 ? r.chipRate : 1, yakitoriPenalty: r.yakitori ? penNum(r.yakitoriPenalty, 0) : 0, teamMode: false }, { toGame: true, saveNames: false });
+  if (!ok) return;
+  const sid = sessionId; if (meI >= 0) setTag(sid, 'play', meI);
+  track('circle_start', { num_players: np, member_count: names.length });
+  try {
+    const snap = await db.ref('sessions/' + sid).once('value'); await addGameToCircle(cid, normGame(snap.val(), sid), false);
+    if (sessionId === sid && activeGame) renderGame();
+  } catch (e) { showToast('ゲームは作れました。仲間ページには「仲間ページに追加する」から入れられます'); }
 }
 // 開いたときの自分の順位などを控える（マイページの仲間ページのカードに出す）
 function saveCircleSummary(st, nGames) {
@@ -6832,7 +7025,11 @@ let circleGamesView = 'tile'; // 既定はタイル（2026-10-07・個人の過�
 const calS = { mup: { month: null, day: null, mode: 'years', yc: null }, cm: { month: null, day: null, mode: 'years', yc: null }, circle: { month: null, day: null, mode: 'years', yc: null }, hist: { month: null, day: null, mode: 'years', yc: null }, ms: { month: null, day: null, mode: 'years', yc: null } }; // 最初は年一覧
 const CAL_YEARS = 9; // 年一覧に並べる年の数（3×3。真ん中が今年）
 // 「今日」: どの単位でも今日のところへ戻る（年一覧＝今年が真ん中・年＝今年・月＝今月）
-function calToday(key) { const S = calS[key], t = new Date(); S.yc = null; S.month = t.getFullYear() * 12 + t.getMonth(); S.day = ymdLocal(t); }
+function calToday(key) { const S = calS[key], t = new Date(); S.yc = null; S.month = t.getFullYear() * 12 + t.getMonth(); S.day = ymdLocal(t); S.open = false; }
+// 月の日を押す: その週だけ残して1週間にたたみ、すぐ下に試合を出す（2026-12-23 ユーザーの指定）。「月を開く」で戻すと、たたまずに日を選べる。
+// S.open＝自分で月を開いている・S.anim＝次に描くときの動き（fold＝たたむ・open＝開く・list＝試合だけ入れかわる）。動きは CSS（.cal-grid.fold / .cal-day.in）
+function calDay(key, day) { const S = calS[key]; S.anim = S.open || S.day ? 'list' : 'fold'; S.day = day; }
+function calOpen(key) { const S = calS[key]; S.open = !S.open; S.anim = S.open ? 'open' : 'fold'; }
 // カレンダーの案内に出す試合数（選んだゲームの試合の合計）
 function calRounds(games, sids) { return games.filter(x => x.g && sids.has(x.sid)).reduce((a, x) => a + (x.g.rounds || []).length, 0); }
 // meOf(x)＝その試合に自分が出たか（渡したときだけ、出た試合と出ていない試合を分けて見せる＝仲間ページ。2026-10-09）
@@ -6874,7 +7071,7 @@ function circleCalendarHtml(games, dayOf, rowOf, key = 'circle', rr = 'renderCir
     keys.filter(k => +k.slice(0, 4) === y).forEach(k => { const mm = +k.slice(5, 7) - 1; perMonth[mm].days++; byDay[k].forEach(x => perMonth[mm].games.add(x.sid)); });
     const td = i => (y === thisY && i === thisM ? ' today' : '');
     const cells = perMonth.map((p, i) => p.games.size
-      ? `<button type="button" class="cal-m${td(i)}${outCls(p.games)}" onclick="${SK}.month=${y * 12 + i};${SK}.mode='month';${SK}.day=null;${rr}"><b>${i + 1}月</b><span>${p.games.size}ゲーム</span>${mineLine(p.games)}</button>`
+      ? `<button type="button" class="cal-m${td(i)}${outCls(p.games)}" onclick="${SK}.month=${y * 12 + i};${SK}.mode='month';${SK}.day=null;${SK}.open=false;${rr}"><b>${i + 1}月</b><span>${p.games.size}ゲーム</span>${mineLine(p.games)}</button>`
       : `<span class="cal-m none${td(i)}"><b>${i + 1}月</b><span>—</span></span>`).join('');
     const yearSet = new Set(keys.filter(k => +k.slice(0, 4) === y).flatMap(k => byDay[k].map(x => x.sid)));
     const total = yearSet.size, totalR = calRounds(games, yearSet);
@@ -6888,7 +7085,7 @@ function circleCalendarHtml(games, dayOf, rowOf, key = 'circle', rr = 'renderCir
   const monthSet = new Set(keys.filter(k => k.startsWith(pre)).flatMap(k => byDay[k].map(x => x.sid)));
   const monthGames = monthSet.size;
   let cells = '';
-  for (let i = 0; i < first.getDay(); i++) cells += '<span class="cal-c empty"></span>';
+  for (let i = 0; i < first.getDay(); i++) cells += '<span class="cal-c empty" style="--r:0"></span>';
   for (let d = 1; d <= days; d++) {
     const k = pre + String(d).padStart(2, '0');
     const n = (byDay[k] || []).length;
@@ -6896,19 +7093,22 @@ function circleCalendarHtml(games, dayOf, rowOf, key = 'circle', rr = 'renderCir
     // 自分が出た試合のある日＝今までの印（●）。出ていない試合だけの日＝灰色の点線の枠に ○
     const dayOut = meOf && n && !byDay[k].some(x => mineSet.has(x.sid));
     cells += n
-      ? `<button type="button" class="cal-c has${dayOut ? ' out' : ''}${S.day === k ? ' on' : ''}${k === today ? ' today' : ''}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}" onclick="${SK}.day='${jsq(k)}';${rr}"><b>${d}</b><i>${n > 1 ? n + '件' : dayOut ? '○' : '●'}</i></button>`
-      : `<span class="cal-c${k === today ? ' today' : ''}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}"><b>${d}</b></span>`;
+      ? `<button type="button" class="cal-c has${dayOut ? ' out' : ''}${S.day === k ? ' on' : ''}${k === today ? ' today' : ''}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}" style="--r:${Math.floor((first.getDay() + d - 1) / 7)}" onclick="calDay('${jsq(key)}','${jsq(k)}');${rr}"><b>${d}</b><i>${n > 1 ? n + '件' : dayOut ? '○' : '●'}</i></button>`
+      : `<span class="cal-c${k === today ? ' today' : ''}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}" style="--r:${Math.floor((first.getDay() + d - 1) / 7)}"><b>${d}</b></span>`;
   }
   const allMonths = keys.map(k => +k.slice(0, 4) * 12 + (+k.slice(5, 7) - 1));
   const minM = Math.min(...allMonths), maxM = Math.max(...allMonths);
-  const nav = (dir, ok) => `<button type="button" class="cal-nav" aria-label="${dir < 0 ? '前の月' : '次の月'}"${ok ? '' : ' disabled'} onclick="${SK}.month+=${dir};${SK}.day=null;${rr}">${dir < 0 ? '‹' : '›'}</button>`;
+  const nav = (dir, ok) => `<button type="button" class="cal-nav" aria-label="${dir < 0 ? '前の月' : '次の月'}"${ok ? '' : ' disabled'} onclick="${SK}.month+=${dir};${SK}.day=null;${SK}.open=false;${rr}">${dir < 0 ? '‹' : '›'}</button>`;
   const sel = S.day && byDay[S.day] && S.day.startsWith(pre) ? S.day : null;
+  const an = S.anim; S.anim = '';
+  const row = sel ? Math.floor((first.getDay() + Number(sel.slice(8)) - 1) / 7) : 0, rows = Math.ceil((first.getDay() + days) / 7), fold = sel && !S.open;
   const dayList = sel
-    ? `<div class="gm-month cg-month">${fmtDay(ymdToMs(sel), true)}の試合</div>${byDay[sel].map(rowOf).join('')}`
+    ? `<div class="cal-day${an ? ' in' : ''}"><div class="gm-month cg-month">${fmtDay(ymdToMs(sel), true)}の試合</div>${byDay[sel].map(rowOf).join('')}</div>`
     : `<div class="cal-hint">${monthGames ? `この月は${gamesRoundsText(monthGames, calRounds(games, monthSet))}。印のある日を押すと、その日の試合が出ます（2日以上にわたる試合は、その全部の日に印）。` : 'この月の試合はありません。'}</div>`;
   return `<div class="cal">${modeSeg}
     <div class="cal-head">${nav(-1, S.month > minM)}<b>${y}年${m + 1}月</b>${nav(1, S.month < maxM)}</div>
-    <div class="cal-grid">${'日月火水木金土'.split('').map((w, i) => `<span class="cal-w${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('')}${cells}</div>
+    <div class="cal-grid${sel ? (fold ? ' fold' : ' unfold') : ''}${an === 'fold' && fold || an === 'open' && !fold ? ' anim' : ''}" style="--sel:${row};--rows:${rows}">${'日月火水木金土'.split('').map((w, i) => `<span class="cal-w${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('')}${cells}</div>
+    ${sel ? `<button type="button" class="cal-fold" aria-expanded="${!fold}" onclick="calOpen('${jsq(key)}');${rr}"><i></i>${fold ? '月を開く' : '1週間にたたむ'}</button>` : ''}
     ${meOf ? `<div class="cal-legend"><span><i class="cal-lg mine">●</i>自分が出た試合がある日</span><span><i class="cal-lg out">○</i>出ていない試合だけの日</span></div>` : ''}
   </div>${dayList}`;
 }
@@ -8461,7 +8661,7 @@ function mpSwitchHtml(active) {
     ? chip(active !== 'me', `${circleAvHtml(name, cur)}<span class="sw-cn">${esc(name)}</span><span class="sw-dd">${ico('chevron', 12)}</span>`, active !== 'me' ? 'circlePickerSort=false;openCirclePicker()' : `openCircle('${jsq(cur)}')`, ' circ')
     : (loginAvailable() ? chip(false, '＋ 仲間ページ', 'openCircleEntryMenu()', ' add') : '');
   return `<div class="sw-row" role="tablist" aria-label="個人と仲間ページの切り替え">
-    ${chip(active === 'me', `${myAvatarHtml(20)}<span class="sw-cn">${esc(myLabel())}</span>`, "showView('history')", ' me')}
+    ${chip(active === 'me', `${myAvatarHtml(22)}<span class="sw-cn">${esc(myLabel())}</span>${active === 'me' ? `<span class="sw-pen" role="img" aria-label="アイコンと名前を変える">${ico('pencil', 12)}</span>` : ''}`, active === 'me' ? 'openMyAvatarEdit()' : "showView('history')", ' me')}
     ${circ ? '<span class="sw-sep" aria-hidden="true"></span>' : ''}${circ}
   </div>`;
 }
@@ -8492,7 +8692,6 @@ function renderCircleSection() {
   if (!el) return;
   el.innerHTML = mpSwitchHtml('me');
   swShowOn('hist-circles');
-  renderMpHead();
 }
 // 仲間ページが多くて切り替えが横に長いとき、選んでいる項目が見えるところまで横に送る（ページは動かさない）
 function swShowOn(id) {
@@ -8500,23 +8699,6 @@ function swShowOn(id) {
   if (!row || !on) return;
   const l = on.offsetLeft - row.offsetLeft, r = l + on.offsetWidth;
   if (l < row.scrollLeft || r > row.scrollLeft + row.clientWidth) row.scrollLeft = Math.max(0, l - 16);
-}
-// 個人の見出し: 「個人」と、自分が出た四麻・三麻のゲーム数・試合数（仲間ページの見出しと同じ形・同じ高さ）
-function renderMpHead() {
-  const el = document.getElementById('mp-head');
-  if (!el) return;
-  if (!currentUser) { el.innerHTML = ''; return; }
-  const c = { 4: { g: 0, r: 0 }, 3: { g: 0, r: 0 } };
-  (appState.games || []).forEach(g => {
-    const t = tagOf(g.id);
-    if (!g.settings || t.role === 'watch' || t.me == null) return;
-    const np = g.settings.numPlayers === 3 ? 3 : 4, me = t.me;
-    const n = (g.rounds || []).filter(r => roundMembers(r, g.settings).includes(me)).length;
-    if (!n) return;
-    c[np].g++; c[np].r += n;
-  });
-  const row = np => `<span class="cc-row${c[np].g ? '' : ' none'}"><span class="gk k${np} cc-k">${kindSvg(np, 16)}</span><b>${np === 3 ? '三麻' : '四麻'}</b>${c[np].g ? gamesRoundsText(c[np].g, c[np].r) : 'まだありません'}</span>`;
-  el.innerHTML = `<div class="pg-top"><h1><button type="button" class="mp-av-btn" aria-label="アイコンと名前を変える" onclick="openMyAvatarEdit()">${myAvatarHtml(28)}</button><button type="button" class="ci-name mp-name-btn" aria-label="名前を変える" onclick="openMyNameEdit()"><span class="mp-name-t">${esc(myLabel())}</span><i class="mp-name-pen">${ico('pencil', 11)}</i></button></h1></div><span class="cc-rows">${row(4)}${row(3)}</span>`;
 }
 function openCircleEntryMenu() {
   document.getElementById('form-modal-title').textContent = '仲間ページ';
@@ -10495,18 +10677,21 @@ function updateCtxBar() {
   let bar = document.getElementById('ctx-bar');
   const mp = document.getElementById('view-history'), cv = document.getElementById('view-circle');
   const isMp = mp && mp.classList.contains('active'), isC = cv && cv.classList.contains('active') && typeof circleData !== 'undefined' && circleData;
-  const head = isMp ? document.getElementById('mp-head') : isC ? document.getElementById('circle-head') : null;
+  const head = isMp ? document.querySelector('#mp-stats .mp-filters') || document.getElementById('hist-circles') : isC ? document.querySelector('#circle-top .mp-filters') || document.getElementById('circle-head') : null;
   const show = !!head && head.offsetParent && head.getBoundingClientRect().bottom < 0 && !document.querySelector('.modal-backdrop.open, .sheet.open, .img-modal.open');
-  if (!bar) { if (!show) return; bar = document.createElement('div'); bar.id = 'ctx-bar'; bar.setAttribute('role', 'button'); bar.setAttribute('aria-label', 'いちばん上へ'); bar.onclick = () => scrollTo({ top: 0, behavior: 'smooth' }); document.body.appendChild(bar); }
+  if (!bar) { if (!show) return; bar = document.createElement('div'); bar.id = 'ctx-bar'; bar.onclick = () => scrollTo({ top: 0, behavior: 'smooth' }); document.body.appendChild(bar); }
   if (show) {
     const tab = document.querySelector(isMp ? '#mp-pane-tabs .seg button.on' : '#circle-body > .seg.tabbar button.on');
     const nm = isMp ? myLabel() : (circleData.name || '仲間ページ');
     const col = isMp ? getComputedStyle(mp).getPropertyValue('--pc').trim() : (cv.style.getPropertyValue('--circ-frame') || '').trim();
-    const key = [isMp ? 'me' : circleId, nm, tab ? tab.textContent : '', col].join('|');
+    // 期間と四麻｜三麻も、ここで変えられる（2026-12-23 ユーザーの指定）。上のカードの上にあるものを写す（押した時の働きも同じ）
+    const src = document.querySelector(isMp ? '#mp-stats .mp-filters' : '#circle-top .mp-filters');
+    const flt = src ? src.outerHTML.replace(/<span class="seg-ind[^>]*><\/span>/g, '').replace(/ has-ind/g, '') : '';
+    const key = [isMp ? 'me' : circleId, nm, tab ? tab.textContent : '', col, flt].join('|');
     if (key !== ctxBarKey) {
       ctxBarKey = key;
       bar.style.setProperty('--ctx-c', col || 'var(--pc)');
-      bar.innerHTML = `<span class="cb-av">${isMp ? myAvatarHtml(24) : circleAvHtml(nm, circleId, 24)}</span><span class="cb-nm">${esc(nm)}</span><span class="cb-k">${isMp ? '個人' : '仲間ページ'}</span>${tab ? `<span class="cb-tab">${esc(tab.textContent.trim())}</span>` : ''}`;
+      bar.innerHTML = `<button type="button" class="cb-l" aria-label="いちばん上へ"><span class="cb-av">${isMp ? myAvatarHtml(26) : circleAvHtml(nm, circleId, 26)}</span><span class="cb-tx"><span class="cb-nm">${esc(nm)}</span><span class="cb-sub"><b class="cb-k">${isMp ? '個人' : '仲間ページ'}</b>${tab ? `<span class="cb-tab">${esc(tab.textContent.trim())}</span>` : ''}</span></span></button>${flt ? `<div class="cb-f" onclick="event.stopPropagation()">${flt}</div>` : ''}`;
     }
   }
   bar.classList.toggle('on', show);
@@ -14135,7 +14320,8 @@ function settingsLogHtml(g) {
 function renderGame() {
   if (!activeGame) return;
   const s = activeGame.settings;
-  document.getElementById('game-title').textContent = activeGame.name;
+  renderNow('game', activeGame);
+  setGameTitle('game-title', activeGame.name);
   // グループ名に日付を入れなくても分かるよう、作成日を自動表示する
   // 2日以上にわたる試合（対局日を2日以上にした・入力した日が2日以上にわたる）には必ず日の区切り（記録が確定したあとは要約だけ）
   const multiDay = gameDaysList(activeGame).length > 1;
@@ -14571,8 +14757,9 @@ function renderSheetInputs() {
     document.getElementById('confirm-btn').disabled = true;
     document.getElementById('confirm-btn-top').disabled = true;
     document.getElementById('total-check').textContent = 'メンバーを選択してください';
-    document.getElementById('total-check').className = 'total-check ng';
+    document.getElementById('total-check').className = 'total-check';
     document.getElementById('chip-check').style.display = 'none';
+    sheetDock(false, true);
     return;
   }
   sheetOrder = sheetSelected.slice();
@@ -14634,8 +14821,7 @@ function setSheetTab(t) {
   if (!box) return;
   box.classList.toggle('tab-chips', t === 'chips');
   box.querySelectorAll('.sheet-tab button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  const auto = document.getElementById('auto-btn');
-  if (auto) auto.style.display = t === 'chips' ? 'none' : '';
+  sheetDock();
 }
 // チップの基準値 = 開始時チップ数 + それまでの試合のチップ差の累計（最新の持ちチップを自動参照）。
 // 修正時は修正対象より前の試合まで
@@ -14717,14 +14903,15 @@ function updateTotal() {
   const btn = document.getElementById('confirm-btn');
   let pointsOk = false;
   if (emptyIndices.length === 0 && total === expected) {
-    el.textContent = `入力合計: ${total.toLocaleString()}`; // チェックの印は .total-check.ok::before で描く
+    el.textContent = `入力合計 ${total.toLocaleString()}`; // チェックの印は .total-check.ok::before で描く
     el.className = 'total-check ok'; pointsOk = true;
   } else if (emptyIndices.length === n) {
     el.textContent = '点数を入力してください';
-    el.className = 'total-check ng';
+    el.className = 'total-check';
   } else {
-    el.textContent = `入力合計: ${filled.toLocaleString()}`;
-    el.className = 'total-check ng';
+    const gap = expected - filled; // 全員分が入ってから合わない時だけ赤くして、いくつ違うかを出す（途中は灰色）
+    el.textContent = `入力合計 ${filled.toLocaleString()}` + (emptyIndices.length ? '' : `（${Math.abs(gap).toLocaleString()}点${gap > 0 ? '足りない' : '多い'}）`);
+    el.className = 'total-check' + (emptyIndices.length ? '' : ' ng');
   }
   sheetTail(pointsOk, values);
 }
@@ -14762,8 +14949,48 @@ function sheetTail(pointsOk, values) {
   // 合計が合った瞬間に2回コツッ（手ざわり。2026-12-04）
   if (pointsOk && chipsOk && !sheetAllOk) { sheetAllOk = true; sheetOkAt = Date.now(); haptic(2, 90); } else if (!(pointsOk && chipsOk)) sheetAllOk = false;
   document.getElementById('confirm-btn-top').disabled = btn.disabled;
+  sheetDock(pointsOk, chipsOk);
   renderTobiPick(values);
 }
+// ---- 下に残る帯の右のボタンは、次に押すもの1つだけ（2026-12-23 ユーザーの指定） ----
+// 残り1人 → 「残り1人を自動入力」→ 押すと同じ場所がすぐ「入力完了」に変わる。まだ押せない間は「あとn人入れる」など、待っているものを書く。
+// チップのタブで点数が足りない時・点数のタブでチップが合わない時は、直す側へ切り替えるボタン
+let sheetPtsOk = false, sheetChipsOk = true, sheetDockTo = '', sheetAutoAt = 0, sheetHoldT = 0;
+function sheetDock(pointsOk = sheetPtsOk, chipsOk = sheetChipsOk) {
+  sheetPtsOk = pointsOk; sheetChipsOk = chipsOk; sheetDockTo = '';
+  const dock = document.getElementById('sheet-dock');
+  if (!dock || !sheetCtx) return;
+  const n = sheetCtx.settings.numPlayers, wait = document.getElementById('dock-wait'), ok = document.getElementById('confirm-btn');
+  let act = 'wait', tx = '入力完了';
+  if (sheetOrder.length !== n) tx = `あと${n - sheetSelected.length}人選ぶ`;
+  else {
+    const empty = sheetOrder.filter((_, i) => { const e = document.getElementById('si-' + i); return !e || e.value === ''; }).length;
+    if (pointsOk && chipsOk) act = 'ok';
+    else if (sheetTab === 'chips' && !pointsOk) { tx = '点数を入れる'; sheetDockTo = 'pts'; }
+    else if (sheetTab !== 'chips' && pointsOk) { tx = 'チップを直す'; sheetDockTo = 'chips'; }
+    else if (sheetTab !== 'chips' && empty === 1) act = 'auto';
+    else if (sheetTab !== 'chips' && empty > 1 && empty < n) tx = `あと${empty}人入れる`;
+  }
+  dock.dataset.act = act;
+  wait.textContent = tx; wait.disabled = !sheetDockTo;
+  // 自動入力を2回続けて押しても、そのまま送られないように、入れかわった直後（0.38秒）だけ押せなくする（見た目は変えない）
+  const left = 380 - (Date.now() - sheetAutoAt);
+  clearTimeout(sheetHoldT); ok.classList.remove('hold');
+  if (act === 'ok' && left > 0) { ok.disabled = true; ok.classList.add('hold'); sheetHoldT = setTimeout(() => { ok.classList.remove('hold'); ok.disabled = !(sheetPtsOk && sheetChipsOk); }, left); }
+}
+function sheetDockGo() { if (sheetDockTo) { hapticOnce(); setSheetTab(sheetDockTo); } }
+// キーボードが出ている間は、帯をその上に出し、入れている行が帯に隠れないように真ん中へ寄せる
+(() => {
+  const vv = window.visualViewport, root = document.documentElement;
+  if (vv) {
+    const f = () => { const k = Math.max(0, innerHeight - vv.height - vv.offsetTop), on = k > 60 && vv.scale < 1.05; root.style.setProperty('--kb', (on ? k : 0) + 'px'); root.classList.toggle('kb', on); };
+    vv.addEventListener('resize', f); vv.addEventListener('scroll', f);
+  }
+  document.addEventListener('focusin', e => {
+    const w = e.target.closest && e.target.closest('#sheet-inputs .sheet-row');
+    if (w) setTimeout(() => { if (root.classList.contains('kb') && w.isConnected) w.scrollIntoView({ block: 'center' }); }, 320);
+  });
+})();
 // 飛んだ人がいたら「飛ばしたのは？」（トビ賞を飛ばした人がもらうとき）。最初はトップを選んだ状態。トップ取りなら自動なので知らせるだけ
 function renderTobiPick(values) {
   const box = document.getElementById('tobi-pick');
@@ -14805,9 +15032,9 @@ function updateTotalSc() {
   document.getElementById('auto-btn').disabled = empty !== 1;
   const el = document.getElementById('total-check');
   let ok = false;
-  if (empty === n) { el.textContent = 'スコアを入力してください'; el.className = 'total-check ng'; }
-  else if (!empty && Math.abs(sum) < 0.05) { el.textContent = 'スコアの合計: 0'; el.className = 'total-check ok'; ok = true; }
-  else { el.textContent = `スコアの合計: ${sum > 0 ? '+' : ''}${sum.toFixed(1)}（0にする）`; el.className = 'total-check ng'; }
+  if (empty === n) { el.textContent = 'スコアを入力してください'; el.className = 'total-check'; }
+  else if (!empty && Math.abs(sum) < 0.05) { el.textContent = 'スコアの合計 0'; el.className = 'total-check ok'; ok = true; }
+  else { el.textContent = `スコアの合計 ${sum > 0 ? '+' : ''}${sum.toFixed(1)}（0にする）`; el.className = 'total-check' + (empty ? '' : ' ng'); }
   const box = document.getElementById('sc-fit');
   let fit = true;
   if (box) {
@@ -14859,7 +15086,7 @@ function autoFill() {
     const v = sheetScValues(), e = v.indexOf(null);
     if (e < 0 || v.filter(x => x == null).length !== 1) return;
     document.getElementById('si-' + e).value = (Math.round(-v.reduce((a, x) => a + (x || 0), 0) * 10) / 10).toFixed(1);
-    updateTotal(); return;
+    sheetAutoAt = Date.now(); updateTotal(); return;
   }
   const expected = sheetCtx.settings.startPoints * n;
   let filledSum = 0, emptyIdx = -1;
@@ -14870,6 +15097,7 @@ function autoFill() {
   }
   if (emptyIdx < 0) return;
   document.getElementById('si-' + emptyIdx).value = (expected - filledSum) / 100;
+  sheetAutoAt = Date.now();
   updateTotal();
 }
 function submitRound() {
@@ -15549,10 +15777,6 @@ function myAutoName() {
   return best ? best[0] : '';
 }
 function myLabel() { return myNameSet() || myAutoName() || '個人'; }
-function openMyNameEdit() { // 名前はアイコンと同じシートで変える（2026-10-27）
-  openMyAvatarEdit();
-  setTimeout(() => { const el = document.getElementById('my-name'); if (el) { el.focus(); el.select(); } }, 60);
-}
 // ログインしたら、アカウントの名前を正にする（アカウントに無ければ、この端末の控えを上げる）
 async function loadMyName() {
   if (!currentUser) return;
@@ -17143,17 +17367,17 @@ function mcScopeHtml(label) {
   return `<em class="mc-scope">${mark}<span>${esc(label)}</span></em>`;
 }
 function mpStatsEmptyInnerHtml(np, scopeLabel, msg) {
-  return `<span class="mc-head"><b>${np === 3 ? '三麻' : '四麻'}${mcScopeHtml(scopeLabel)}</b><span>${gamesRoundsText(0, 0)}</span></span>${statCondHtml()}${statKindSegHtml()}
+  return `<span class="mc-top"><span class="mc-head"><b>${np === 3 ? '三麻' : '四麻'}${mcScopeHtml(scopeLabel)}</b><span>${gamesRoundsText(0, 0)}</span></span>${statCondHtml()}${statKindSegHtml()}
     <span class="mc-grid mc-nil${np === 3 ? ' s3g' : ''}">
       <span><small>平均着順</small><b>—</b></span>
-      <span><small>通算スコア</small><b>—</b></span>
+      <span><small>通算スコア<i class="mc-n">${gamesRoundsText(0, 0)}</i></small><b>—</b></span>
       <span><small>トップ率</small><b class="sm">—</b></span>
       ${np === 3 ? '' : '<span><small>連対率</small><b class="sm">—</b></span>'}
       <span><small>ラス回避</small><b class="sm">—</b></span>
-    </span>
-    <span class="mc-bar" role="img" aria-label="着順の分布（まだありません）"></span>
+    </span></span>
+    <span class="mc-sheet"><span class="mc-bar" role="img" aria-label="着順の分布（まだありません）"></span>
     ${msPtsEmptyHtml()}
-    <span class="mc-trend"><span class="mc-trend-h"><small>通算スコアの推移</small>${sparkUnitSegHtml()}</span>${emptySparkHtml(msg)}</span>`;
+    <span class="mc-trend"><span class="mc-trend-h"><small>通算スコアの推移</small>${sparkUnitSegHtml()}</span>${emptySparkHtml(msg)}</span></span>`;
 }
 function mpEmptyCardHtml(np, scopeLabel, msg) {
   return `<div class="mc-card${np === 3 ? ' s3' : ''}">${mpStatsEmptyInnerHtml(np, scopeLabel, msg)}</div>`;
@@ -17228,18 +17452,18 @@ function mpStatsInnerHtml(np, m, withMore, scopeLabel) {
     return `<i class="${rkCls(i + 1, np)}" style="width:${w.toFixed(2)}%">${w >= 18 ? `${i + 1}着 ${Math.round(w)}%` : w >= 9 ? Math.round(w) + '%' : ''}</i>`;
   }).join('');
   const nDays = new Set(hist.map(x => ymdLocal(new Date(x.t)))).size;
-  return `<span class="mc-head"><b>${np === 3 ? '三麻' : '四麻'}${mcScopeHtml(scopeLabel)}</b><span>${gamesRoundsText(m.groups, n)}</span></span>${statCondHtml()}${statKindSegHtml()}
+  return `<span class="mc-top"><span class="mc-head"><b>${np === 3 ? '三麻' : '四麻'}${mcScopeHtml(scopeLabel)}</b><span>${gamesRoundsText(m.groups, n)}</span></span>${statCondHtml()}${statKindSegHtml()}
     <span class="mc-grid${np === 3 ? ' s3g' : ''}">
       <span><small>平均着順</small><b>${(m.avgRankSum / n).toFixed(2)}</b></span>
-      <span><small>通算スコア</small><b class="${scoreCls(m.score)}">${ptsHtml(m.score)}</b></span>
+      <span><small>通算スコア<i class="mc-n">${gamesRoundsText(m.groups, n)}</i></small><b class="${scoreCls(m.score)}">${ptsHtml(m.score)}</b></span>
       <span><small>トップ率</small><b class="sm">${pctText((c[0] || 0) / n)}</b></span>
       ${np === 3 ? '' : `<span><small>連対率</small><b class="sm">${pctText(((c[0] || 0) + (c[1] || 0)) / n)}</b></span>`}
       <span><small>ラス回避</small><b class="sm">${pctText((n - m.lastCount) / n)}</b></span>
-    </span>
-    <span class="mc-bar" role="img" aria-label="着順の分布">${bar}</span>
+    </span></span>
+    <span class="mc-sheet"><span class="mc-bar" role="img" aria-label="着順の分布">${bar}</span>
     ${msModeHtml(np, m)}
     ${trendHtml(hist, np, m.score)}
-    ${withMore ? `<span class="mc-foot"><span class="mc-more">詳しく${ico('chevron', 12)}</span></span>` : ''}`;
+    ${withMore ? `<span class="mc-foot"><span class="mc-more">詳しく${ico('chevron', 12)}</span></span>` : ''}</span>`;
 }
 // 直近の試合の通算スコアの推移（折れ線。点は1試合ごと・色は着順。左に目盛りの数値、最後の点に最終の通算スコア）
 // endVal＝いまの通算スコア。直近の前の時点（endVal − 直近の合計）から積み上げる
@@ -17670,11 +17894,11 @@ function mpStatsHtml(st) {
     const msg = !any ? 'まだ試合がありません。試合を作るか「試合を追加」で取り込むと、ここに成績が出ます'
       : st.untagged ? `あなたの${mpMode === 3 ? '三麻' : '四麻'}の対戦成績はありません。<br>過去の試合で自分を選ぶと、ここに成績が出ます`
       : `あなたの${mpMode === 3 ? '三麻' : '四麻'}の対戦成績はありません。`;
-    return `<div class="mp-sec">${period}${mpEmptyCardHtml(mpMode, '個人', msg)}<div class="mp-split" role="separator"></div></div>`;
+    return `<div class="mp-sec">${period}${mpEmptyCardHtml(mpMode, '個人', msg)}</div>`;
   }
   // 成績カードのすぐ下に点数の細かい数字（素点・順位点・最高/最低点数・5万点以上・箱下）。タブの中に隠さない（2026-10-02）
   return `<div class="mp-sec">${period}${mpModeCardHtml(mpMode, st.modes[mpMode])}
-    <div class="mp-split" role="separator"></div></div>`;
+    </div>`;
 }
 
 // ---- 過去の試合の1行（自分が出た／出ていない／まだ選んでいない、がひと目でわかる形） ----
@@ -17891,7 +18115,6 @@ function renderMpPanes(st) {
   // 過去の試合のすぐ上の1行: 小さい期間のピル（上の期間と同じもの）＋「＋ 追加」「まとめて送る」（2026-10-07 縦に長くしないよう1行に）
   // カードの上に、上と同じ「期間＋四麻｜三麻」（2026-10-07）
   const hc = histModeCounts();
-  document.getElementById('mp-pane-filt').innerHTML = mpFiltersHtml(modeSegHtml({ 4: st.modes[4] ? st.modes[4].games : hc[4] ? 0.5 : 0, 3: st.modes[3] ? st.modes[3].games : hc[3] ? 0.5 : 0 }, 'renderHistory()'));
   document.getElementById('mp-pane-sum').innerHTML = pane === 'sum' ? cmp : '';
   document.getElementById('mp-pane-h2h').innerHTML = pane === 'h2h' ? myH2HCardHtml('renderMpPanes(collectMyStats())') : '';
   document.getElementById('mp-pane-hist').style.display = pane === 'hist' ? '' : 'none';
@@ -18568,10 +18791,28 @@ function viewDetail(g) {
   showView('detail');
 }
 // 結果詳細の本文だけを再描画する（スコア/チップ切替時に履歴を汚さないためshowViewとは分離）
+// ---- 今の自分: 題の下に、順位・スコア・すぐ上の人との差（2026-12-23 ユーザーの指定「カードの上の部分」）。「あなたはどれ？」で選んでいない人には出さない ----
+function nowHtml(g) {
+  if (!g || !(g.rounds || []).length) return '';
+  const s = g.settings, me = tagOf(g.id).me; if (me == null) return '';
+  const one = v => Math.round(v * 10) / 10, t = gameTotals(g), act = t.map((_, i) => i).filter(i => g.rounds.some(r => roundMembers(r, s).includes(i))), k = act.indexOf(me); if (k < 0) return '';
+  const gr = rankGroups(act.map(i => t[i])), x = gr[k], top = x.start === 0;
+  // 上との差: 1位なら次の人との差、ほかは1つ上の順位の人との差
+  const up = act.map((m, q) => ({ m, q })).filter(o => (top ? gr[o.q].start > 0 : gr[o.q].start < x.start)).sort((a, b) => (top ? t[b.m] - t[a.m] : t[a.m] - t[b.m]))[0];
+  const d = up ? Math.abs(one(t[me] - t[up.m])).toFixed(1) : '';
+  let team = ''; // チーム戦は、自分のチームの順位も
+  if (s.teamMode && s.teams) { const T = normalizedTeams(s), ti = memberTeamIndex(s, me); if (ti >= 0) team = `${esc(T[ti].name)} ${rankGroups(T.map(q => one(q.members.reduce((a, m) => a + (t[m] || 0), 0))))[ti].start + 1}位 ・ `; }
+  return `<div class="nw-r"><span class="nw-l">${team}あなた</span><span class="nw-k"><b>${x.start + 1}</b><i>位${x.size > 1 ? 'タイ' : ''}</i><small>/ ${act.length}人</small></span></div>
+    <div class="nw-s"><b class="${scoreCls(t[me])}">${ptsHtml(t[me])}</b>${up ? `<span class="nw-d">${top ? `${gr[up.q].start + 1}位との差` : `${gr[up.q].start + 1}位まで`}<em>${d}</em></span>` : ''}</div>`;
+}
+// 長いゲーム名は字を小さくする（最大40文字。22pxのままだと4行になる）
+function setGameTitle(id, name) { const el = document.getElementById(id), n = String(name || '').length; if (!el) return; el.textContent = name; el.style.fontSize = n > 24 ? '16px' : n > 13 ? '18px' : ''; }
+function renderNow(view, g) { const el = document.getElementById(view + '-now'), h = nowHtml(g); if (el) { el.innerHTML = h; el.style.display = h ? '' : 'none'; } }
 function renderDetailBody(g) {
   detailGame = g;
   const P = detailRO ? 'watch' : 'detail'; // 見るだけの画面（view-watch）は同じ部品で、入力・修正の入り口を出さない
-  document.getElementById(P + '-title').textContent = g.name;
+  renderNow(P, g);
+  setGameTitle(P + '-title', g.name);
   const multiDayD = gameDaysList(g).length > 1; // 試合の画面と同じく、2日以上にわたる試合には必ず日の区切り
   document.getElementById(P + '-date').innerHTML = (playDateMs(g) != null || multiDayD) ? '対局日 ' + esc(fmtGameDays(g))
     : g.createdAt ? '作成日 ' + new Date(g.createdAt).toLocaleDateString('ja-JP') : '';

@@ -129,7 +129,7 @@ with sync_playwright() as p:
     cshot(["#mp-stats .mc-card", "#mp-stats .sp-pop"], "spark-pop", pad=8, pad_b=10)
     pg.evaluate("document.querySelectorAll('.sp-pop').forEach(p => p.remove())")
     pg.evaluate("setMpPane('h2h')"); pg.wait_for_timeout(300)
-    cshot(["#mp-pane-filt", "#mp-pane-tabs", "#mp-pane-h2h .card"], "my-h2h")
+    cshot(["#mp-pane-tabs", "#mp-pane-h2h .card"], "my-h2h")
     # 仲間ページ
     pg.evaluate("openCreateCircle(); document.getElementById('cc-name').value = '金曜定例会'; document.getElementById('cc-me').value = '太郎';")
     pg.evaluate("runCreateCircle()")

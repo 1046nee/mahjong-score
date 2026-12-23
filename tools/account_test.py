@@ -487,6 +487,21 @@ def main():
         results.append(("[9b] ログインから戻ると自動で参加が完了し、仲間ページが開く", True,
                         db_of(pgj)["circleMembers"][cid].get(U3, {}).get("role") == "editor"))
 
+        # この仲間ではじめる（2026-12-23〜）: 名簿から選ぶだけでゲームができ、はじめから仲間ページに入っている。ルールは前回と同じ
+        pgj.evaluate("closeFormModal()")
+        g_before = set(db_of(pgj)["circles"][cid]["games"])
+        rule0 = pgj.evaluate("(() => { const s = circleNewestGame(4).g.settings; return [s.startPoints, s.returnPoints, s.uma.join()]; })()")
+        pgj.click("#circle-start")
+        wst0 = pgj.evaluate("(() => { const b = document.getElementById('wst-go'); return [b.disabled, b.textContent]; })()")
+        for k in range(4):
+            pgj.locator("#wst .wst-p").nth(k).click()
+        wst1 = pgj.evaluate("(() => { const b = document.getElementById('wst-go'); return [b.disabled, b.textContent, wst.pick.map(rosterName)]; })()")
+        pgj.click("#wst-go")
+        pgj.wait_for_function(SAFE % ("document.querySelector('#view-game').classList.contains('active') && activeGame && !activeGame.rounds.length && Object.keys(JSON.parse(localStorage.getItem('__smoke_db')).circles['" + cid + "'].games).includes(activeGame.id)"), timeout=15000)
+        ng = pgj.evaluate("({ id: activeGame.id, n: activeGame.settings.playerNames, r: [activeGame.settings.startPoints, activeGame.settings.returnPoints, activeGame.settings.uma.join()] })")
+        results.append(("[9c] 仲間ページの「この仲間ではじめる」: 4人選ぶと、同じルールのゲームができて、はじめから仲間ページに入っている", True,
+                        wst0 == [True, "あと4人選ぶ"] and wst1[:2] == [False, "この4人ではじめる"] and ng["n"] == wst1[2] and ng["r"] == rule0 and ng["id"] not in g_before))
+
         # ---- 10. マイページ（成績が最初・四麻/三麻は別カード・期間・自分をその場で選ぶ・まとめて送る/取り込む・対局日） ----
         pg.evaluate("(u) => localStorage.setItem('__smoke_user', JSON.stringify({ uid: u, displayName: 'テスト1' }))", U1)
         pg.reload(wait_until="load")
@@ -496,9 +511,21 @@ def main():
         pg.wait_for_timeout(300)
         top = pg.evaluate("document.getElementById('mp-me').firstElementChild.innerText")
         # 名前とアイコンの帯はやめた（2026-10-08）。名前とログアウトはヘッダー右上のマイページを押したメニューに
-        bar = pg.evaluate("(() => { hdrAcctClick(); const t = document.getElementById('form-modal-body').innerText; closeFormModal(); return t.includes('ログアウト') && document.getElementById('account-card').style.display === 'none' && document.getElementById('mp-head').innerText.includes(myLabel()) ? t : ''; })()")
+        bar = pg.evaluate("(() => { hdrAcctClick(); const t = document.getElementById('form-modal-body').innerText; closeFormModal(); return t.includes('ログアウト') && document.getElementById('account-card').style.display === 'none' && document.querySelector('#hist-circles .sw-chip.me.on').innerText.includes(myLabel()) ? t : ''; })()")
         results.append(("[10a] マイページのいちばん上は自分の成績（四麻のカード：平均着順・通算スコア・トップ率・ラス回避・直近のスコアの推移）", True,
                         "テスト1" in bar and all(w in top for w in ["四麻", "平均着順", "通算スコア", "トップ率", "ラス回避", "スコアの推移"])))
+        # 個人の札をもう一度押すと、アイコンと名前を変えるシート（2026-12-23〜）
+        pg.click("#hist-circles .sw-chip.me.on")
+        pen = pg.evaluate("(() => { const ok = document.getElementById('form-modal').classList.contains('open') && !!document.getElementById('my-name'); closeFormModal(); return ok; })()")
+        results.append(("[10a11] 選んでいる個人の札（鉛筆）を押すと、アイコンと名前を変えるシートが開く", True, pen))
+        # 下まで読んでいても、上に残る帯で期間と四麻｜三麻を変えられる（押しても上へ戻らない）
+        pg.evaluate("scrollTo(0, 700)"); pg.wait_for_timeout(300)
+        y0 = pg.evaluate("[document.getElementById('ctx-bar').classList.contains('on'), scrollY, document.querySelectorAll('#ctx-bar .mode-seg button').length]")
+        pg.select_option("#ctx-bar select", "d30") if pg.evaluate("!!document.querySelector('#ctx-bar select option[value=d30]')") else pg.evaluate("() => { const e = document.querySelector('#ctx-bar select'); e.value = [...e.options].map(o => o.value).find(v => v[0] === 'y'); e.dispatchEvent(new Event('change', { bubbles: true })); }")
+        pg.wait_for_timeout(300)
+        y1 = pg.evaluate("[curPeriod() !== 'all', document.querySelector('#mp-stats .mp-pwrap').classList.contains('on'), document.querySelector('#ctx-bar .mp-pwrap').classList.contains('on')]")
+        pg.evaluate("setMpPeriod('all'); scrollTo(0, 0)"); pg.wait_for_timeout(200)
+        results.append(("[10a12] 上に残る帯の期間を変えると、成績も帯も変わる", True, y0[0] and y0[1] > 0 and y0[2] == 2 and y1 == [True, True, True]))
         tabs = pg.evaluate("document.getElementById('mp-pane-tabs').innerText")
         stats_txt = pg.evaluate("document.getElementById('mp-stats').innerText")
         shown = pg.evaluate("document.getElementById('mp-pane-hist').style.display === 'none' && document.getElementById('mp-pane-sum').innerText.includes('成績表')")
