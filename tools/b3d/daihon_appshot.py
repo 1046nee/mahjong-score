@@ -70,7 +70,12 @@ with sync_playwright() as p:
         L = search(lambda: [(T, four_pts([bias.get(i // 4, 0) + (110 if i == star else 0) for i in T])) for T in T1 + T2], ok)
         for T, p_ in L[:-1]: play(g, T, p_)
         g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); print("前", log("#team-card")); at(g, "#team-card", "team0"); typed(g, *L[-1]); print("後", log("#team-card")); at(g, "#team-card", "team"); print("個人", log("#team-card + .card")); at(g, "#team-card + .card", "kojin")
-        print("成績", log("#rank-card")); at(g, "#rank-card", "seiseki")
+        # 同じチームの2人目を選んだ時の知らせ（隠している toast を、この1枚だけ出す）
+        g.evaluate("window.scrollTo(0, 0)"); g.evaluate("openSheet(-1)"); g.wait_for_timeout(300); [g.evaluate("i => toggleSheetMember(i)", i) for i in g.evaluate("() => [...sheetSelected]")]; g.evaluate("toggleSheetMember(0)"); g.wait_for_timeout(100); g.evaluate("toggleSheetMember(1)"); print("選べた人", g.evaluate("() => [...sheetSelected]")); g.add_style_tag(content="#toast, .toast { display: block !important; }"); g.wait_for_timeout(350); g.screenshot(path=os.path.join(OUT, "same.png")); g.evaluate("closeSheet && closeSheet()")
+        # 同点: 35,000点が2人（表計算の画面 ss_tie と同じ点数）。別のゲームに1試合だけ入れて、4人のスコアを大きく見せる
+        g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); g.add_style_tag(content=HIDE); setup(g, ["小林", "吉田課長", "木村部長", "社長"], "社内麻雀大会 1卓"); start(g); play(g, [0, 1, 2, 3], [350, 350, 200, 100]); g.wait_for_timeout(400); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(200); g.screenshot(path=os.path.join(OUT, "tie.png")); print("同点", log("#view-game"))
+        q = c.new_page(); q.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); q.wait_for_timeout(400); svg = q.evaluate("qrSvg('https://majasco.jp/')"); q.set_viewport_size({"width": 490, "height": 690})
+        q.set_content(f'<style>*{{margin:0;box-sizing:border-box}}body{{background:#fff;font-family:"Noto Sans JP",sans-serif;text-align:center;color:#12343B;padding:26px 24px}}h1{{font-size:50px;font-weight:900}}p{{font-size:29px;font-weight:800;margin-top:10px}}svg{{width:400px;height:400px;margin-top:20px}}</style><h1>今の順位は、ここ</h1>{svg}<p>ダウンロードは、いりません</p>'); q.wait_for_timeout(300); q.screenshot(path=os.path.join(OUT, "qr.png"))
     if KIND == "gonin":
         setup(g, NAMES, "いつもの5人"); at(g, "#s-name", "calc", -120); start(g, 4)
         def ok(L): x, y = total(L[:-1]), total(L); z = sorted(y.values()); return max(y, key=y.get) == 4 and z[-1] - z[-2] < 25 and z[-1] < 75 and z[0] > -75

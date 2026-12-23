@@ -81,7 +81,7 @@ prop("zen", lambda: [phone_(i) for i in range(18) if i != 5])
 # --- 場面: 名前 → (人の置き方, カメラ (場所, 見る所, レンズ, しぼり)) ---
 def _fuku():      # 卓のわき（左）に立って、牌の上を布でふく。卓の向こうに立たせると、卓が高くて体がかくれ、頭だけが卓に乗って見える
     away("c15", "c17", "c12"); a = (H_.x - .82, H_.y + .06); stand("c17", a, facing(a, (H_.x + .35, H_.y - .34)), None, "smile", 7); reach("c17", (H_.x - .30, H_.y - .08, TOP + TT + .030), (H_.x - .46, H_.y + .20, TOP + .045)); PEOPLE["c17"]["body"]["head"].rotation_euler[2] = -.62; hw = PEOPLE["c17"]["root"].matrix_basis @ V3(PEOPLE["c17"]["body"]["R"]["hand"].location); bpy.data.objects["fk"].location = (hw.x + .03, hw.y, TOP + TT + .011); PEOPLE["c17"]["body"]["head"].rotation_euler[0] -= .14
-def _nomi(): stand("c18", (-.05, -3.75), FRONT_ + .12, ((.13, -.56, .99), (-.13, -.56, .99)), "smile", walk=1.1)
+def _nomi(): stand("c18", (-.05, -3.75), FRONT_ + .12, ((.13, -.56, .99), (-.13, -.56, .99)), "smile", walk=.45)      # 足は、少しだけ開く（大きく開くと、正面からは1本足に見える）
 def _daiso(): away("c18"); sit_as("c17", "c4", "smile", TB(.08, -.28, TOP + .08)); stand("c4", (-.62, -3.10), facing((-.62, -3.10), (-3.9, -3.7)), ((.185, -.74, 1.20), LH0), "smile"); grip("c4", PH4, (-.022, .012, .045))
 def _tomaru():
     for k in range(4): sit_as(f"c{k}", f"c{k}", "worry")
