@@ -86,7 +86,7 @@ STILL = {
     "sanma": (_sanma, ((H_.x, H_.y - .62, 2.45), (H_.x, H_.y + .10, TOP), 62, 5.6)), "mome": (_mome, ((S_.x, -5.75, 1.45), (S_.x, -3.3, .98), 44, 4)), "teian": (_teian, ((S_.x - .05, -5.80, 1.50), (S_.x, -3.4, 1.05), 44, 4)), "zen": (_zen, ((.0, -6.25, 1.62), (0, -3.2, 1.12), 32, 8))}
 ALLP = [f"c{i}" for i in range(19)]
 def still(nm):
-    pose2(TS[4 if nm == "honso" else 2] + SHOTS[4 if nm == "honso" else 2][1] * .93 if nm != "honso" else TS[nm2i["fill"]] + SHOTS[nm2i["fill"]][1] * .97)
+    b0, k0 = ("fill", .97) if nm == "honso" else ("choose", .93); pose2(TS[nm2i[b0]] + SHOTS[nm2i[b0]][1] * k0)      # 店のふだんの様子（場面の名前で選ぶ。番号だと、#0 に場面を足した時にずれる）
     f, (loc, tgt, lens, fs) = STILL[nm]
     for k, L in PROPS.items(): vis(L, k == nm)
     vis(HIDE_H, nm not in ('fuku', 'sanma')); vis(HIDE_S, nm != 'fuku'); vis(HIDE_M, nm != 'tomaru')
