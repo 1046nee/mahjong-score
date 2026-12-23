@@ -1926,6 +1926,7 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .cp-list { padding: 0 12px; } .cp-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: 0; border-top: .5px solid #E3E9E8; background: none; font: inherit; text-align: left; cursor: pointer; }
 .cp-row:first-child { border-top: 0; } .cp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cp-t b { font-size: 15px; font-weight: 800; color: #1F2A28; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cp-t small { font-size: 12px; color: #5F6E6B; }
 .cp-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 10px; min-height: 30px; }
+.cp-now { display: flex; align-items: center; gap: 12px; margin: 0 2px 10px; } .mn-group + .cp-head { margin-top: 16px; } .cp-head + .mn-group:not(.cp-list) { margin-top: 0; } /* ▾の中: 今の仲間ページと、その 共有・設定 */
 .cp-row.sort { cursor: default; } .cp-mv { flex: none; display: flex; gap: 6px; } .cp-mv button { width: 36px; height: 32px; border: 1px solid var(--pc-line2); border-radius: 10px; background: #fff; color: var(--pc); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; } .cp-mv button:disabled { opacity: .35; cursor: default; } .cp-mv .cp-hide { width: auto; padding: 0 10px; font-size: 13px; color: #5F6E6B; border-color: #D5DEDC; }
 .cp-on { flex: none; font-size: 11px; font-weight: 800; color: var(--pc); }
 .sw-chip.add { color: var(--pc); font-size: 13px; font-weight: 800; }
@@ -3142,31 +3143,25 @@ button.ios-row:active { background: #F2F6F5; }
 .grecaptcha-badge { visibility: hidden; } /* reCAPTCHA のバッジは隠し、プライバシーポリシーに書く（Googleが認める方法） */
 /* ==== カードをやめて、画面の左端から右端まで（2026-12-23 ユーザーの指定） ====
    対象（.zone）＝ゲームの画面・結果の詳細・見るだけ・ゲームを作る・マイページ・仲間ページ。**今までの色（水色・薄緑・三麻の青）と中身は変えず**、
-   ①上＝地の色の上に、題・自分の順位・大きな数字を直接置く（ロゴの帯も同じ地に続ける。ボタンは半分すけた白の丸）
+   ①上＝地の色の上に、題と、だれが見ても同じ情報（形式・人数・試合数・日付）だけ。マイページ・仲間ページは、切り替えの札と、期間・四麻｜三麻だけ。ボタンは半分すけた白の丸。**ロゴの帯は白**
+   （「あなたの順位」や通算スコアは、ここに置かない＝リンクから見る人には意味がなく、数字はカードの中にある方が分かりやすい。2026-12-23 ユーザーの指定）
    ②下＝白い紙が1枚。**始まる所だけ角を丸く**（--fr）、中の区切りは地の色の帯（8px）と細い線だけ。左右の余白は 16px（--fw）、順位の行・表・タブは画面の端まで */
-:root { --fw: 16px; --fr: 24px; --fw-line: rgba(23,112,131,.18); --z0: #CDEBF3; --z1: #DBF4F9; --zs: #40707C; --zb: rgba(255,255,255,.68); --zt: rgba(18,63,74,.09); }
+:root { --fw: 16px; --fr: 24px; --fw-line: rgba(23,112,131,.18); --z1: #DBF4F9; --zs: #40707C; --zb: rgba(255,255,255,.68); --zt: rgba(18,63,74,.09); }
 .sanma, body.sanma-mode { --fw-line: rgba(66,97,170,.20); }
-body:has(:is(#view-history, #view-circle).active) { --z0: #D3E6DE; --z1: #E6F1EC; --zs: #4A6862; }
-body:has(.zone.active.sanma), body.sanma-mode:has(#view-setup.active) { --z0: #D8E3F8; --z1: #EAF0FB; --zs: #4F6088; --zt: rgba(44,69,128,.09); }
-:is(#view-game, #view-detail, #view-watch, #view-history, #view-circle, #view-setup).zone.zone { background: linear-gradient(180deg, var(--z0) 0, var(--z1) 190px) no-repeat, var(--z1); } /* 三麻などの #id.sanma の地の色より強く */
-/* ロゴの帯も、同じ地の続きに見せる */
-body:has(.zone.active) .global-header-wrap { background: linear-gradient(var(--z0), var(--z0)) center / min(100%, 960px) 100% no-repeat; border-bottom: 0; } /* 広い画面では、下の画面と同じ960pxの幅だけ */
-body:has(.zone.active) .global-header { padding-top: 5px; padding-bottom: 5px; }
-body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh - 52px); } body.sheet-open:has(.zone.active) > .global-header-wrap { box-shadow: 0 2px 0 var(--z0); } /* シートを開いて後ろが少し縮む時も、ロゴの帯との間をあけない（帯の高さ52pxの分、縮む中心をそろえる） */
-@media (max-width: 359px) { body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh - 48px); } }
-body:has(.zone.active) .header-back, body:has(.zone.active) .hdr-acct { background: var(--zb); border-color: transparent; }
+body:has(:is(#view-history, #view-circle).active) { --z1: #E6F1EC; --zs: #4A6862; }
+body:has(.zone.active.sanma), body.sanma-mode:has(#view-setup.active) { --z1: #EAF0FB; --zs: #4F6088; --zt: rgba(44,69,128,.09); }
+:is(#view-game, #view-detail, #view-watch, #view-history, #view-circle, #view-setup).zone.zone { background: var(--z1); } /* 三麻などの #id.sanma の地の色より強く */
+/* シートを開いて後ろが少し縮む時も、ロゴの帯との間をあけない（帯の高さの分、縮む中心をそろえる） */
+body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh - 59px); }
+@media (max-width: 359px) { body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh - 55px); } }
 /* 題と右のボタン（真ん中で高さをそろえる） */
-:is(#view-game, #view-detail, #view-watch, #view-setup) .page-title-row { padding: 8px var(--fw) 0; gap: 10px; }
+:is(#view-game, #view-detail, #view-watch, #view-setup) .page-title-row { padding: 12px var(--fw) 0; gap: 10px; }
 :is(#view-game, #view-detail, #view-watch, #view-setup) .page-title-row h1 { font-size: 22px; font-weight: 900; line-height: 1.25; color: var(--pc-ink); overflow-wrap: anywhere; }
-:is(#game-date, #detail-date, #watch-date) { margin-top: 1px !important; font-size: 12px !important; font-weight: 700; color: var(--zs) !important; }
 :is(#view-game, #view-detail, #view-watch) .title-actions .title-edit-btn.title-edit-btn { height: 34px; padding: 0 14px; border-color: transparent; border-radius: 99px; background: var(--zb); color: var(--pc); font-size: 13px; font-weight: 800; box-shadow: none; }
-.title-actions .title-edit-btn.title-edit-btn:active, body:has(.zone.active) :is(.header-back, .hdr-acct):active { background: #fff; }
-/* 今の自分（左＝順位・右＝スコアと、すぐ上の人との差。下の行は高さをそろえる） */
-.me-now { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 5px var(--fw) 0; color: var(--pc-ink); font-variant-numeric: tabular-nums; }
-.me-now .nw-r { min-width: 0; } .me-now .nw-l { display: block; font-size: 12px; font-weight: 800; line-height: 1.3; color: var(--zs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.me-now .nw-k { display: flex; align-items: baseline; white-space: nowrap; line-height: 1; } .me-now .nw-k b { font-size: 36px; font-weight: 900; letter-spacing: -.02em; } .me-now .nw-k i { font-style: normal; font-size: 17px; font-weight: 900; margin-left: 2px; } .me-now .nw-k small { font-size: 13px; font-weight: 800; color: var(--zs); margin-left: 6px; }
-.me-now .nw-s { flex: none; text-align: right; } .me-now .nw-s b { display: block; font-size: 25px; font-weight: 900; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; } .me-now .nw-s b.pos { color: #1A237E; } .me-now .nw-s b.neg { color: #C62828; } .me-now .nw-s .pu { font-size: 13px; }
-.me-now .nw-d { display: block; margin-top: 1px; font-size: 12px; font-weight: 800; line-height: 1.3; color: var(--zs); white-space: nowrap; } .me-now .nw-d em { font-style: normal; font-size: 14px; font-weight: 900; color: var(--pc); margin-left: 5px; }
+.title-actions .title-edit-btn.title-edit-btn:active { background: #fff; }
+/* だれが見ても同じ情報の1行: 形式・人数・試合数・日付 */
+.gm-now { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 4px var(--fw) 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--zs); font-variant-numeric: tabular-nums; }
+.gm-now > span { white-space: nowrap; } .gm-now > span:empty { display: none; }
 #view-watch .watch-badge { margin-left: var(--fw); margin-right: var(--fw); }
 /* 白い紙: 始まる所だけ角を丸く */
 :is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body, #view-setup .form-body) { margin-top: 10px; padding: 0 0 110px; gap: 0; background: #fff; border-radius: var(--fr) var(--fr) 0 0; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
@@ -3185,30 +3180,24 @@ body:has(.zone.active) .header-back, body:has(.zone.active) .hdr-acct { backgrou
 /* 表も端から端まで（1画面に見える人が増える） */
 :is(#view-game, #view-detail, #view-watch, #view-circle) .card .tbl-scroll, #mp-pane-sum .tbl-scroll, #view-mystats .tbl-scroll { margin-left: calc(-1 * var(--fw)); margin-right: calc(-1 * var(--fw)); }
 
-/* ---- マイページ・仲間ページ: 切り替え → 期間と四麻｜三麻 → 大きな数字 → 白い紙 ---- */
-/* 個人⇔仲間ページの切り替え: 選んでいる方が白い札（個人は鉛筆＝もう一度押すと名前とアイコンを変える・仲間ページは▾＝ほかの仲間ページ） */
+/* ---- マイページ・仲間ページ: 切り替え → 期間と四麻｜三麻 → 白い紙（成績のカード → タブと中身） ---- */
+/* 個人⇔仲間ページの切り替え: 選んでいる方が白い札（個人は鉛筆＝もう一度押すと名前とアイコンを変える・仲間ページは▾＝共有・設定・ほかの仲間ページ） */
 :is(#view-history, #view-circle) .sw-wrap { margin: 0; }
 :is(#view-history, #view-circle) .sw-row { gap: 6px; padding: 6px 12px 4px; border-bottom: 0; } :is(#view-history, #view-circle) .sw-sep { display: none; }
 :is(#view-history, #view-circle) .sw-chip { height: 38px; padding: 0 14px 0 8px; border-radius: 99px; background: rgba(255,255,255,.42); color: var(--zs); font-size: 14.5px; }
 :is(#view-history, #view-circle) .sw-chip.on { background: #fff; color: var(--pc-ink); box-shadow: 0 1px 5px rgba(18,63,74,.13); } :is(#view-history, #view-circle) .sw-chip.on::after { display: none; } :is(#view-history, #view-circle) .sw-chip:not(.on) .sw-av { opacity: 1; }
 :is(#view-history, #view-circle) .sw-chip.add { padding-left: 14px; color: var(--pc); } .sw-chip.me { max-width: 48%; } .sw-pen { display: inline-flex; flex: none; margin-left: 1px; } .sw-pen .ico { --i1: #8A9AA5; --i2: #8A9AA5; }
-#circle-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px var(--fw) 0; } #circle-head .pg-top { order: 2; flex: none; height: auto; } #view-circle:has(#circle-switch .sw-chip) #circle-title { display: none; }
-#circle-head:has(#circle-title) .pg-top { max-width: 100%; } #view-circle:not(:has(#circle-switch .sw-chip)) #circle-head { flex-wrap: wrap; } #view-circle:not(:has(#circle-switch .sw-chip)) #circle-head .pg-top { order: 0; flex: 1 1 100%; }
-#circle-sub { flex: 1 1 0; min-width: 0; margin: 0; } #circle-head .cc-rows { min-width: 0; margin: 0; } #circle-head .cc-row { white-space: normal; line-height: 1.35; } #circle-head .cc-row, #circle-head .cc-row b { color: var(--zs); } #circle-head .cc-row.none { display: none; }
+/* 仲間ページの題と人数は、切り替えの札が無い人（ログインしていない人）だけに出す。札がある人は、札の▾の中に 共有・設定 がある（個人のページと上の形をそろえる） */
+#view-circle:has(#circle-switch .sw-chip) #circle-head { display: none; }
+#circle-head { padding: 12px var(--fw) 0; } #circle-head .pg-top { height: auto; gap: 10px; } #circle-sub { margin: 0; } #circle-head .cc-rows { margin: 4px 0 0; } #circle-head .cc-row, #circle-head .cc-row b { color: var(--zs); } #circle-head .cc-row.none { display: none; }
 #circle-head .ch-act { height: 34px; padding: 0 13px 0 11px; border-radius: 99px; background: var(--zb); box-shadow: none; font-size: 13px; }
 :is(#mp-stats, #circle-top) > .mp-sec:first-child { margin: 8px var(--fw) 0; } :is(#mp-stats, #circle-top) .mp-filters { margin-bottom: 0; } :is(#mp-stats, #circle-top) .flt.mp-pwrap { margin-bottom: 0; }
 :is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap { border: 1px solid transparent; background: var(--zb); color: var(--pc-ink); } :is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap .ico { --i1: var(--pc-ink); --i2: var(--pc-ink); }
 :is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap.on { background: var(--pc); color: #fff; } :is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap.on .ico { --i1: #fff; --i2: #fff; } :is(#mp-stats, #circle-top, #ctx-bar) .flt.mp-pwrap.on .flt-x { background: rgba(255,255,255,.24); color: #fff; } /* 期間で絞っている時だけ、主色の地 */
 :is(#mp-stats, #circle-top, #ctx-bar) .mode-seg { background: var(--zt); } #ctx-bar .flt.mp-pwrap:not(.on) { background: #EDF3F1; }
-/* 大きな数字: 通算スコアを主役に、右に平均着順、下に率。白い紙はその下から */
-:is(#mp-stats, #circle-top) .mc-card { width: auto; margin: 0 calc(-1 * var(--fw)); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.mc-top, .mc-sheet { display: block; } .mc-n { display: none; }
-:is(#mp-stats, #circle-top) .mc-top { padding: 14px var(--fw) 14px; } :is(#mp-stats, #circle-top) :is(.mc-head, .mc-cond) { display: none; } :is(#mp-stats, #circle-top) .mc-n { display: inline; margin-left: 9px; font-style: normal; font-weight: 700; }
-:is(#mp-stats, #circle-top) .mc-grid { gap: 10px 12px; margin: 0; align-items: end; } :is(#mp-stats, #circle-top) .mc-grid small { font-size: 12px; font-weight: 800; color: var(--zs); white-space: nowrap; } :is(#mp-stats, #circle-top) .mc-grid b { color: var(--pc-ink); } :is(#mp-stats, #circle-top) .mc-grid b.pos { color: #1A237E; } :is(#mp-stats, #circle-top) .mc-grid b.neg { color: #C62828; }
-:is(#mp-stats, #circle-top) .mc-grid > span:nth-child(2) { order: -1; grid-column: span 4; } :is(#mp-stats, #circle-top) .mc-grid > span:nth-child(2) b { font-size: clamp(38px, 11.6vw, 46px); line-height: 1.05; letter-spacing: -.03em; } :is(#mp-stats, #circle-top) .mc-grid > span:nth-child(2) .pu { margin-left: 4px; font-size: 16px; }
-:is(#mp-stats, #circle-top) .mc-grid > span:nth-child(1) { grid-column: span 2; } :is(#mp-stats, #circle-top) .mc-grid > span:nth-child(1) b { font-size: 28px; line-height: 1.2; } :is(#mp-stats, #circle-top) .mc-grid b.sm { font-size: 20px; }
-:is(#mp-stats, #circle-top) .mc-sheet { padding: 16px var(--fw) 12px; background: #fff; border-radius: var(--fr) var(--fr) 0 0; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
-:is(#mp-stats, #circle-top) .sk-seg { margin: 0 0 10px; }
+/* 成績のカード: 中の並びは前のまま（見出し・条件・平均着順と通算スコア・率・着順の帯・素点・推移）。始まりだけ丸い白い紙にして、端から端まで */
+:is(#mp-stats, #circle-top) .mc-card { width: auto; margin: 10px calc(-1 * var(--fw)) 0; padding: 16px var(--fw) 12px; border: 0; border-radius: var(--fr) var(--fr) 0 0; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
+:is(#mp-stats, #circle-top) .mp-filters + .mc-card { margin-top: 0; } /* 期間の行は高さ44pxで、下に14px空いている */
 /* 下のタブと中身（紙の続き。区切りは地の色の帯8px） */
 #mp-pane-tabs.mp-pane-tabs { margin: 8px 0 0; } #view-history .mp-pane-in, #mp-pane-hist .hist-card { margin-left: 0; margin-right: 0; }
 #view-circle #circle-body { padding: 8px 0 90px; gap: 8px; } #view-mystats .detail-body { padding-left: 0; padding-right: 0; }
@@ -3218,7 +3207,7 @@ body:has(.zone.active) .header-back, body:has(.zone.active) .hdr-acct { backgrou
 #view-circle #circle-body > .seg.tabbar + .card { margin-top: -8px; }
 #view-circle #circle-body > .card:not(.askme), #view-circle #circle-body > .seg.tabbar + .card, #view-history .card, #view-history .ms-card, #mp-pane-tabs ~ .mp-pane-in > .ms-card:first-child, #mp-pane-tabs ~ .mp-pane-in > .card:first-child, #mp-pane-tabs ~ #mp-pane-hist > .hist-card, #view-mystats .ms-card, #view-mystats .card { border: 0; border-radius: 0; clip-path: none; box-shadow: none; }
 #view-circle #circle-body > .askme { border-radius: 16px; box-shadow: none; }
-#view-circle #circle-body > :not(.seg.tabbar) ~ .seg.tabbar, #view-circle:not(:has(#circle-top .mc-sheet)) #circle-body > .seg.tabbar { border-radius: var(--fr) var(--fr) 0 0; margin-top: 4px; } /* 上に案内などが入って、紙がタブから始まる時は、ここの角を丸く */
+#view-circle #circle-body > :not(.seg.tabbar) ~ .seg.tabbar, #view-circle:not(:has(#circle-top .mc-card)) #circle-body > .seg.tabbar { border-radius: var(--fr) var(--fr) 0 0; margin-top: 4px; } /* 上に案内などが入って、紙がタブから始まる時は、ここの角を丸く */
 /* 過去の試合の一覧: 1試合ずつの枠をやめ、端から端までの行に。形式の色（四麻＝緑・三麻＝青・チーム戦＝オレンジ）は、左の端の線で残す */
 :is(#view-history, #view-circle) .hist-card .gm-list, #view-circle #circle-body > .card .gm-list { gap: 0; margin-left: calc(-1 * var(--fw)); margin-right: calc(-1 * var(--fw)); }
 :is(#view-history, #view-circle) .card .gm-list .gr { border-radius: 0; box-shadow: inset 4px 0 0 var(--kb, #D5DEDB); border-top: 1px solid #E6ECEA; padding: 11px var(--fw); }
@@ -4756,16 +4745,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- GAME -->
 <div id="view-game" class="view zone">
   <div class="page-title-row">
-    <div style="min-width:0">
-      <h1 id="game-title">ゲーム中</h1>
-      <div id="game-date" style="font-size:11px;color:#9aa8a4;margin-top:2px"></div>
-    </div>
+    <div style="min-width:0"><h1 id="game-title">ゲーム中</h1></div>
     <div class="title-actions">
       <button class="edit-tab title-edit-btn" onclick="openShareSheet()">共有</button>
       <button class="edit-tab title-edit-btn" id="game-edit-btn" onclick="openGameEdit()">設定の編集</button>
     </div>
   </div>
-  <div class="me-now" id="game-now" style="display:none"></div>
+  <div class="gm-now"><span id="game-now"></span><span id="game-date"></span></div>
   <div class="game-body">
     <div id="game-state" style="display:none"></div>
     <div id="game-circles"></div>
@@ -4944,28 +4930,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- DETAIL -->
 <div id="view-detail" class="view zone">
   <div class="page-title-row">
-    <div style="min-width:0">
-      <h1 id="detail-title">結果詳細</h1>
-      <div id="detail-date" style="font-size:11px;color:#9aa8a4;margin-top:2px"></div>
-    </div>
+    <div style="min-width:0"><h1 id="detail-title">結果詳細</h1></div>
     <div class="title-actions">
       <button class="edit-tab title-edit-btn" onclick="openShareSheet()">共有</button>
       <button class="edit-tab title-edit-btn" id="detail-edit-btn" onclick="openDetailEdit()">設定の編集</button>
     </div>
   </div>
-  <div class="me-now" id="detail-now" style="display:none"></div>
+  <div class="gm-now"><span id="detail-now"></span><span id="detail-date"></span></div>
   <div class="detail-body" id="detail-body"></div>
 </div>
 
 <!-- WATCH（見るだけのリンク #v=ID／仲間ページを見ているだけの人が開いた試合） -->
 <div id="view-watch" class="view zone">
   <div class="page-title-row">
-    <div style="min-width:0">
-      <h1 id="watch-title">結果</h1>
-      <div id="watch-date" style="font-size:11px;color:#9aa8a4;margin-top:2px"></div>
-    </div>
+    <div style="min-width:0"><h1 id="watch-title">結果</h1></div>
   </div>
-  <div class="me-now" id="watch-now" style="display:none"></div>
+  <div class="gm-now"><span id="watch-now"></span><span id="watch-date"></span></div>
   <div class="watch-badge"><span class="live" id="watch-live"></span><span id="watch-note">見るだけのページです（点数は変えられません）</span></div>
   <div class="detail-body" id="watch-body"></div>
 </div>
@@ -8667,23 +8647,28 @@ function mpSwitchHtml(active) {
     ${circ ? '<span class="sw-sep" aria-hidden="true"></span>' : ''}${circ}
   </div>`;
 }
-// 仲間ページの一覧（選ぶ・ぱっと見で管理する）: アイコン・名前・自分の立場・名簿の人数・試合（ゲーム）の数。下に「＋ 作る・参加する」
+// 仲間ページの札の▾: 今の仲間ページの 共有・設定 → ほかの仲間ページの一覧（アイコン・名前・自分の立場・名簿の人数・ゲームの数） → 「作る・参加する」
 function openCirclePicker() {
-  const list = allCircleEntries();
+  const list = allCircleEntries(), here = document.getElementById('view-circle').classList.contains('active') ? circleId : null;
   const ROLE = { owner: '作成者', admin: '管理者', editor: '編集メンバー' };
+  let nowRow = '';
   const rows = list.map(([cid, m], k) => {
     const info = circleCardInfo[cid] || {}, name = m.name || info.name || '仲間ページ', on = cid === circleId && document.getElementById('view-circle').classList.contains('active');
     const role = cid === circleId && circleRole() ? ROLE[circleRole()] : info.owner && info.owner === myUid() ? '作成者' : m.member ? '参加中' : '見ただけ';
     const nums = info.people != null ? ` ・ 名簿 ${info.people}人 ・ ${info.games}ゲーム` : '';
     if (circlePickerSort) return `<div class="cp-row sort">${circleAvHtml(name, cid, 34)}<span class="cp-t"><b>${esc(name)}</b><small>${role}${nums}</small></span>
       <span class="cp-mv"><button type="button" aria-label="上へ" onclick="moveCircleOrder('${jsq(cid)}',-1)"${k === 0 ? ' disabled' : ''}>↑</button><button type="button" aria-label="下へ" onclick="moveCircleOrder('${jsq(cid)}',1)"${k === list.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="cp-hide" onclick="hideCircle('${jsq(cid)}')">外す</button></span></div>`;
-    return `<button type="button" class="cp-row${on ? ' on' : ''}" onclick="closeFormModal();openCircle('${jsq(cid)}')">${circleAvHtml(name, cid, 34)}
-      <span class="cp-t"><b>${esc(name)}</b><small>${role}${nums}</small></span>${on ? `<span class="cp-on">表示中</span>` : `<span class="mb-chev">${ico('chevron', 14)}</span>`}</button>`;
+    if (on) { nowRow = `<div class="cp-now">${circleAvHtml(name, cid, 38)}<span class="cp-t"><b>${esc(name)}</b><small>${role}${nums}</small></span><span class="cp-on">表示中</span></div>`; return ''; }
+    return `<button type="button" class="cp-row" onclick="closeFormModal();openCircle('${jsq(cid)}')">${circleAvHtml(name, cid, 34)}
+      <span class="cp-t"><b>${esc(name)}</b><small>${role}${nums}</small></span><span class="mb-chev">${ico('chevron', 14)}</span></button>`;
   }).join('');
+  // 今開いている仲間ページの 共有・設定（2026-12-23。前はページの上に並べていた。個人のページと上の形をそろえるために、ここへ入れた）
+  const acts = here && circleData && !circlePickerSort ? `${nowRow}<div class="mn-group">${menuBtnHtml('share', '共有', 'リンク・QRコード・参加コードで見せる', 'openCircleShare()')}${circleRole() ? menuBtnHtml('gear', '設定', '名前・アイコン・メンバーの役割', 'openCircleSettings()') : ''}</div>` : '';
+  const nList = acts && nowRow ? list.length - 1 : list.length;
   document.getElementById('form-modal-title').textContent = '仲間ページ';
-  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body"><div class="cp-head"><span class="mn-sub" style="margin:0">${list.length}つ</span>
+  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body">${acts}<div class="cp-head"><span class="mn-sub" style="margin:0">${acts ? `ほかの仲間ページ${nList ? ` ${nList}つ` : ''}` : `${nList}つ`}</span>
       ${list.length ? `<button type="button" class="btn-tint" onclick="circlePickerSort=!circlePickerSort;openCirclePicker()">${circlePickerSort ? '完了' : '並べ替え・外す'}</button>` : ''}</div>
-    <div class="mn-group cp-list">${rows}</div>
+    ${rows ? `<div class="mn-group cp-list">${rows}</div>` : ''}
     ${loginAvailable() ? `<div class="mn-group">${menuBtnHtml('people', '作る・参加する', '新しい仲間ページ・参加コード', 'openCircleEntryMenu()')}</div>` : ''}
     <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
   document.getElementById('form-modal').classList.add('open');
@@ -10623,7 +10608,7 @@ function setWatchNote(live, at) {
 function showWatchMissing() {
   detailRO = true;
   document.getElementById('watch-title').textContent = '見るだけのリンク';
-  document.getElementById('watch-date').textContent = '';
+  renderNow('watch', null); document.getElementById('watch-date').textContent = '';
   setWatchNote(false);
   document.getElementById('watch-body').innerHTML = `<div class="card"><div style="font-size:13px;color:#555;line-height:1.8">このリンクの結果は見つかりませんでした。リンクが途中で切れていないか確認してください。</div></div>${watchCtaHtml()}`;
   showView('watch', true);
@@ -17369,17 +17354,17 @@ function mcScopeHtml(label) {
   return `<em class="mc-scope">${mark}<span>${esc(label)}</span></em>`;
 }
 function mpStatsEmptyInnerHtml(np, scopeLabel, msg) {
-  return `<span class="mc-top"><span class="mc-head"><b>${np === 3 ? '三麻' : '四麻'}${mcScopeHtml(scopeLabel)}</b><span>${gamesRoundsText(0, 0)}</span></span>${statCondHtml()}${statKindSegHtml()}
+  return `<span class="mc-head"><b>${np === 3 ? '三麻' : '四麻'}${mcScopeHtml(scopeLabel)}</b><span>${gamesRoundsText(0, 0)}</span></span>${statCondHtml()}${statKindSegHtml()}
     <span class="mc-grid mc-nil${np === 3 ? ' s3g' : ''}">
       <span><small>平均着順</small><b>—</b></span>
-      <span><small>通算スコア<i class="mc-n">${gamesRoundsText(0, 0)}</i></small><b>—</b></span>
+      <span><small>通算スコア</small><b>—</b></span>
       <span><small>トップ率</small><b class="sm">—</b></span>
       ${np === 3 ? '' : '<span><small>連対率</small><b class="sm">—</b></span>'}
       <span><small>ラス回避</small><b class="sm">—</b></span>
-    </span></span>
-    <span class="mc-sheet"><span class="mc-bar" role="img" aria-label="着順の分布（まだありません）"></span>
+    </span>
+    <span class="mc-bar" role="img" aria-label="着順の分布（まだありません）"></span>
     ${msPtsEmptyHtml()}
-    <span class="mc-trend"><span class="mc-trend-h"><small>通算スコアの推移</small>${sparkUnitSegHtml()}</span>${emptySparkHtml(msg)}</span></span>`;
+    <span class="mc-trend"><span class="mc-trend-h"><small>通算スコアの推移</small>${sparkUnitSegHtml()}</span>${emptySparkHtml(msg)}</span>`;
 }
 function mpEmptyCardHtml(np, scopeLabel, msg) {
   return `<div class="mc-card${np === 3 ? ' s3' : ''}">${mpStatsEmptyInnerHtml(np, scopeLabel, msg)}</div>`;
@@ -17454,18 +17439,18 @@ function mpStatsInnerHtml(np, m, withMore, scopeLabel) {
     return `<i class="${rkCls(i + 1, np)}" style="width:${w.toFixed(2)}%">${w >= 18 ? `${i + 1}着 ${Math.round(w)}%` : w >= 9 ? Math.round(w) + '%' : ''}</i>`;
   }).join('');
   const nDays = new Set(hist.map(x => ymdLocal(new Date(x.t)))).size;
-  return `<span class="mc-top"><span class="mc-head"><b>${np === 3 ? '三麻' : '四麻'}${mcScopeHtml(scopeLabel)}</b><span>${gamesRoundsText(m.groups, n)}</span></span>${statCondHtml()}${statKindSegHtml()}
+  return `<span class="mc-head"><b>${np === 3 ? '三麻' : '四麻'}${mcScopeHtml(scopeLabel)}</b><span>${gamesRoundsText(m.groups, n)}</span></span>${statCondHtml()}${statKindSegHtml()}
     <span class="mc-grid${np === 3 ? ' s3g' : ''}">
       <span><small>平均着順</small><b>${(m.avgRankSum / n).toFixed(2)}</b></span>
-      <span><small>通算スコア<i class="mc-n">${gamesRoundsText(m.groups, n)}</i></small><b class="${scoreCls(m.score)}">${ptsHtml(m.score)}</b></span>
+      <span><small>通算スコア</small><b class="${scoreCls(m.score)}">${ptsHtml(m.score)}</b></span>
       <span><small>トップ率</small><b class="sm">${pctText((c[0] || 0) / n)}</b></span>
       ${np === 3 ? '' : `<span><small>連対率</small><b class="sm">${pctText(((c[0] || 0) + (c[1] || 0)) / n)}</b></span>`}
       <span><small>ラス回避</small><b class="sm">${pctText((n - m.lastCount) / n)}</b></span>
-    </span></span>
-    <span class="mc-sheet"><span class="mc-bar" role="img" aria-label="着順の分布">${bar}</span>
+    </span>
+    <span class="mc-bar" role="img" aria-label="着順の分布">${bar}</span>
     ${msModeHtml(np, m)}
     ${trendHtml(hist, np, m.score)}
-    ${withMore ? `<span class="mc-foot"><span class="mc-more">詳しく${ico('chevron', 12)}</span></span>` : ''}</span>`;
+    ${withMore ? `<span class="mc-foot"><span class="mc-more">詳しく${ico('chevron', 12)}</span></span>` : ''}`;
 }
 // 直近の試合の通算スコアの推移（折れ線。点は1試合ごと・色は着順。左に目盛りの数値、最後の点に最終の通算スコア）
 // endVal＝いまの通算スコア。直近の前の時点（endVal − 直近の合計）から積み上げる
@@ -18793,23 +18778,15 @@ function viewDetail(g) {
   showView('detail');
 }
 // 結果詳細の本文だけを再描画する（スコア/チップ切替時に履歴を汚さないためshowViewとは分離）
-// ---- 今の自分: 題の下に、順位・スコア・すぐ上の人との差（2026-12-23 ユーザーの指定「カードの上の部分」）。「あなたはどれ？」で選んでいない人には出さない ----
-function nowHtml(g) {
-  if (!g || !(g.rounds || []).length) return '';
-  const s = g.settings, me = tagOf(g.id).me; if (me == null) return '';
-  const one = v => Math.round(v * 10) / 10, t = gameTotals(g), act = t.map((_, i) => i).filter(i => g.rounds.some(r => roundMembers(r, s).includes(i))), k = act.indexOf(me); if (k < 0) return '';
-  const gr = rankGroups(act.map(i => t[i])), x = gr[k], top = x.start === 0;
-  // 上との差: 1位なら次の人との差、ほかは1つ上の順位の人との差
-  const up = act.map((m, q) => ({ m, q })).filter(o => (top ? gr[o.q].start > 0 : gr[o.q].start < x.start)).sort((a, b) => (top ? t[b.m] - t[a.m] : t[a.m] - t[b.m]))[0];
-  const d = up ? Math.abs(one(t[me] - t[up.m])).toFixed(1) : '';
-  let team = ''; // チーム戦は、自分のチームの順位も
-  if (s.teamMode && s.teams) { const T = normalizedTeams(s), ti = memberTeamIndex(s, me); if (ti >= 0) team = `${esc(T[ti].name)} ${rankGroups(T.map(q => one(q.members.reduce((a, m) => a + (t[m] || 0), 0))))[ti].start + 1}位 ・ `; }
-  return `<div class="nw-r"><span class="nw-l">${team}あなた</span><span class="nw-k"><b>${x.start + 1}</b><i>位${x.size > 1 ? 'タイ' : ''}</i><small>/ ${act.length}人</small></span></div>
-    <div class="nw-s"><b class="${scoreCls(t[me])}">${ptsHtml(t[me])}</b>${up ? `<span class="nw-d">${top ? `${gr[up.q].start + 1}位との差` : `${gr[up.q].start + 1}位まで`}<em>${d}</em></span>` : ''}</div>`;
+// ---- 題の下の1行: 形式・人数・試合数（だれが見ても同じ情報だけ。リンクから見る人にも分かるように、「あなたの順位」は出さない。2026-12-23 ユーザーの指定） ----
+function gameFacts(g) {
+  if (!g || !g.settings) return '';
+  const s = g.settings, r = (g.rounds || []).length;
+  return [s.numPlayers === 3 ? '三麻' : '四麻', s.teamMode && s.teams ? `${normalizedTeams(s).length}チーム` : '', `${(s.playerNames || []).filter(x => String(x || '').trim()).length}人`, r ? `${r}試合` : ''].filter(Boolean).join(' ・ ');
 }
 // 長いゲーム名は字を小さくする（最大40文字。22pxのままだと4行になる）
 function setGameTitle(id, name) { const el = document.getElementById(id), n = String(name || '').length; if (!el) return; el.textContent = name; el.style.fontSize = n > 24 ? '16px' : n > 13 ? '18px' : ''; }
-function renderNow(view, g) { const el = document.getElementById(view + '-now'), h = nowHtml(g); if (el) { el.innerHTML = h; el.style.display = h ? '' : 'none'; } }
+function renderNow(view, g) { const el = document.getElementById(view + '-now'); if (el) el.textContent = gameFacts(g); }
 function renderDetailBody(g) {
   detailGame = g;
   const P = detailRO ? 'watch' : 'detail'; // 見るだけの画面（view-watch）は同じ部品で、入力・修正の入り口を出さない

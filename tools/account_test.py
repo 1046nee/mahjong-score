@@ -487,6 +487,20 @@ def main():
         results.append(("[9b] ログインから戻ると自動で参加が完了し、仲間ページが開く", True,
                         db_of(pgj)["circleMembers"][cid].get(U3, {}).get("role") == "editor"))
 
+        # 仲間ページの札の▾（2026-12-23〜）: 共有・設定はこの中。ページの上は個人のページと同じ形（札 → 期間と四麻｜三麻 → 成績のカード）
+        pgj.evaluate("closeFormModal()")
+        pgj.click("#circle-switch .sw-chip.on")
+        dd = pgj.evaluate("(() => { const b = document.getElementById('form-modal-body'), t = b.innerText; const top = document.querySelector('#circle-top .mc-card'); return { t, head: getComputedStyle(document.getElementById('circle-head')).display, card: top ? top.innerText : '' }; })()")
+        pgj.click("#form-modal-body .menu-btn:has-text('設定')")
+        pgj.wait_for_timeout(500)
+        dd2 = pgj.evaluate("document.getElementById('form-modal-title').textContent")
+        pgj.evaluate("closeFormModal(); openCirclePicker()")
+        pgj.click("#form-modal-body .menu-btn:has-text('共有')")
+        pgj.wait_for_timeout(200)
+        dd3 = pgj.evaluate("!!document.getElementById('circle-share')")
+        results.append(("[9d] 仲間ページの札の▾を押すと、共有・設定と「作る・参加する」が出て、押すとそれぞれの画面が開く。上の形は個人のページと同じ", True,
+                        all(w in dd["t"] for w in ["共有", "設定", "表示中", "作る・参加する"]) and dd["head"] == "none" and "設定" in dd2 and dd3))
+
         # この仲間ではじめる（2026-12-23〜）: 名簿から選ぶだけでゲームができ、はじめから仲間ページに入っている。ルールは前回と同じ
         pgj.evaluate("closeFormModal()")
         g_before = set(db_of(pgj)["circles"][cid]["games"])
@@ -499,6 +513,9 @@ def main():
         pgj.click("#wst-go")
         pgj.wait_for_function(SAFE % ("document.querySelector('#view-game').classList.contains('active') && activeGame && !activeGame.rounds.length && Object.keys(JSON.parse(localStorage.getItem('__smoke_db')).circles['" + cid + "'].games).includes(activeGame.id)"), timeout=15000)
         ng = pgj.evaluate("({ id: activeGame.id, n: activeGame.settings.playerNames, r: [activeGame.settings.startPoints, activeGame.settings.returnPoints, activeGame.settings.uma.join()] })")
+        gm = pgj.evaluate("[document.querySelector('#view-game .gm-now').innerText, document.querySelector('#view-game .page-title-row').innerText]")
+        results.append(("[9e] ゲームの画面の上は、だれが見ても同じ情報だけ（形式・人数・日付。「あなた」は出さない）", True,
+                        "四麻" in gm[0] and "4人" in gm[0] and "日 2" in gm[0] and "あなた" not in gm[0] + gm[1]))
         results.append(("[9c] 仲間ページの「この仲間ではじめる」: 4人選ぶと、同じルールのゲームができて、はじめから仲間ページに入っている", True,
                         wst0 == [True, "あと4人選ぶ"] and wst1[:2] == [False, "この4人ではじめる"] and ng["n"] == wst1[2] and ng["r"] == rule0 and ng["id"] not in g_before))
 
