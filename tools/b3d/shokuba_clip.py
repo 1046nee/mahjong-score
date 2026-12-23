@@ -25,6 +25,14 @@ FR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(
 def load(p):
     if p not in _im: _im.clear(); _im[p] = Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS).convert("RGBA")
     return _im[p].copy()
+def crisp(im, A):
+    """スクリーンとパソコンの画面に、もとの絵を重ねる（小さく書き出したコマでも、表の字がくっきり読める）。4すみの場所は、コマの .json の _scr・_pc"""
+    for k in ("_scr", "_pc"):
+        if k not in A: continue
+        n, q = A[k]; s = screen(n).resize((1600, 850), Image.LANCZOS) if n + "@" not in SC else SC[n + "@"]; SC[n + "@"] = s; D_ = [(x * W, y * H) for x, y in q]; S_ = [(0, 850), (1600, 850), (1600, 0), (0, 0)]      # 左下・右下・右上・左上
+        x0, y0 = int(min(p[0] for p in D_)), int(min(p[1] for p in D_)); w_, h_ = int(max(p[0] for p in D_)) + 1 - x0, int(max(p[1] for p in D_)) + 1 - y0; M, V = [], []
+        for (x, y), (u, v) in zip(D_, S_): x -= x0; y -= y0; M += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]; V += [u, v]
+        c = np.linalg.solve(np.array(M, float), np.array(V, float)); g = s.convert("RGBA").transform((w_, h_), Image.PERSPECTIVE, tuple(c), Image.BICUBIC); m = np.asarray(g.getchannel("A")).astype(float) * .94; g = Image.fromarray((np.asarray(g.convert("RGB")).astype(float) * .955).astype(np.uint8)).convert("RGBA"); g.putalpha(Image.fromarray(m.astype(np.uint8))); im.paste(g, (x0, y0), g)
 def near(t, a, b):      # 同じ場面のコマの中で、いちばん近い1枚
     m = np.where((FN >= a * FPS - .01) & (FN < b * FPS))[0]; assert len(m), ("コマが無い", t); return FR[m[np.abs(FN[m] - t * FPS).argmin()]][1]
 def subtitle(im, t, s):
@@ -73,7 +81,7 @@ def comp(t):
     global K_
     s = next((s for s in TL if s["t"][0] <= t < s["t"][1]), TL[-1]); k = s["key"]; a, b = s["t"]; u, d = t - a, b - a; K_ = k
     if k in ("ap_calc", "ap_tie", "ap_team", "ap_same"): return app(k, u, d).convert("RGB")
-    p = near(t, a, b); im = load(p); A = json.load(open(p[:-4] + ".json"))
+    p = near(t, a, b); im = load(p); A = json.load(open(p[:-4] + ".json")); crisp(im, A)
     if k == "ap_end": endcard(im, u, T=END_T); return im.convert("RGB")
     for j, (who, tx) in enumerate(s["bub"]):
         q, dy, z = BUB[k, j]; end = next((BUB[k, i][0] for i in range(j + 1, len(s["bub"]))), 9) * d - .05

@@ -82,24 +82,24 @@ MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; TILE_W, T
 def smooth(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
 def part(n, box, w): c = screen(n).crop(box); return c.resize((int(w), max(1, int(c.height * w / c.width))), Image.LANCZOS)
 def rank_view(a, b, z):
-    """総合順位（本物の画面の部品。左右のすき間だけ詰めて、字を大きくする）。z＝0〜1 で、a の順位から b の順位へ行が動く。動き始めた時に、点数が先に変わる"""
-    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; im = Image.new("RGB", (iw, ih), (255, 255, 255)); im.paste(part(a, (56, int(KP_ * (MT[a]["top"] + 14)), 216, int(KP_ * (MT[a]["top"] + 44))), 160), (12, 8)); A, B = MT[a]["rows"], MT[b]["rows"]; Y = {n: i for i, (n, *_ ) in enumerate(B)}; k = iw / 466; R = A if z < 1 else B; src = a if z < 1 else b; o = []
+    """総合順位（本物の画面の部品。左右のすき間だけ詰めて、字を大きくする）。z＝0〜1 で、a の順位から b の順位へ、名前と点数だけが動く（メダルの列はそのまま）。動き始めた時に、点数が先に変わる"""
+    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; im = Image.new("RGB", (iw, ih), (255, 255, 255)); im.paste(part(a, (30, int(KP_ * (MT[a]["top"] + 10)), 190, int(KP_ * (MT[a]["top"] + 40))), 160), (12, 8)); A, B = MT[a]["rows"], MT[b]["rows"]; Y = {n: i for i, (n, *_ ) in enumerate(B)}; k = iw / 466; R = A if z < 1 else B; src = a if z < 1 else b; o = []; fit_ = lambda g: g.resize((max(1, round(g.width * k)), round(g.height * k)), Image.LANCZOS); X1 = round(102 * k); cut = lambda n_, x0, x1, y, h: screen(n_).crop((x0, int(KP_ * y) + 3, x1, int(KP_ * (y + h)) - 3))
     for i, (n, y, h) in enumerate(R):
-        jy = Y[n]; pos = i + (jy - i) * smooth(z) if z < 1 else i; yb = next(q[1] for q in B if q[0] == n); left = screen(src).crop((62, int(KP_ * y), 290, int(KP_ * (y + h)))); sr, sy = (b, yb) if z > 0 else (a, y); right = screen(sr).crop((480, int(KP_ * sy), 718, int(KP_ * (sy + h)))); row = Image.new("RGB", (466, left.height), (255, 255, 255)); row.paste(left, (0, 0)); row.paste(right, (228, 0)); up = jy < i and 0 < z < 1; o.append((up, pos, row.resize((iw, int(row.height * k)), Image.LANCZOS), n))
+        im.paste(fit_(cut(src, 26, 128, y, h)), (0, int(66 + i * 95)))      # メダル
+        jy = Y[n]; pos = i + (jy - i) * smooth(z) if z < 1 else i; yb = next(q[1] for q in B if q[0] == n); sr, sy = (b, yb) if z > 0 else (a, y); L_, R_ = cut(src, 128, 254, y, h), cut(sr, 518, 756, sy, h); row = Image.new("RGB", (364, L_.height), (255, 255, 255)); row.paste(L_, (0, 0)); row.paste(R_, (126, 0)); o.append((jy < i and 0 < z < 1, pos, fit_(row), n))
     d = ImageDraw.Draw(im)
     for up, pos, row, n in sorted(o, key=lambda q: q[0]):      # 上がる行を手前に
-        y = int(66 + pos * 95)
-        if up: d.rounded_rectangle((3, y - 4, iw - 3, y + row.height + 4), 16, fill=OR)
-        im.paste(row.crop((8, 0, iw - 8, row.height)) if up else row, (8 if up else 0, y))
+        y = int(66 + pos * 95); im.paste(row, (X1, y))
+        if up: d.rounded_rectangle((X1 - 2, y - 3, iw - 2, y + row.height + 2), 16, outline=OR, width=6)
     return im
 def input_view(n, press=0.0):
     """点数の入力の画面（題・4人の点数・入力完了のボタン）"""
     iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; im = Image.new("RGB", (iw, ih), (255, 255, 255)); im.paste(part(n, (36, 128, 366, 216), 235), (8, 2))
     for q, yc in enumerate((356, 476, 600, 720)): c = Image.new("RGB", (440, 116), (255, 255, 255)); s_ = screen(n); c.paste(s_.crop((36, yc - 58, 216, yc + 58)), (0, 0)); c.paste(s_.crop((484, yc - 58, 744, yc + 58)), (180, 0)); im.paste(c.resize((iw - 16, 80), Image.LANCZOS), (8, 70 + q * 78))
-    im.paste(part(n, (40, 1054, 740, 1172), iw - 16), (8, ih - 62)); return im
+    x0, y0, x1, y1 = (int(KP_ * v) for v in MT["dock"]); im.paste(part(n, (x0 + 8, y0 + 6, x1 - 8, y1 - 8), iw - 12), (6, ih - 62)); return im      # 下に残る帯（合計と、次に押すもの1つ）
 def table_view(n):
     """試合ごとのスコアの表"""
-    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; y0 = int(KP_ * (MT[n]["top"] + MT[n]["h"] + 8)); c = screen(n).crop((34, y0, 746, y0 + int(712 * ih / iw))); return c.resize((iw, ih), Image.LANCZOS)
+    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; y0 = int(KP_ * (MT["rounds"][1] - 46)); c = screen(n).crop((0, y0, 780, y0 + int(780 * ih / iw))); return c.resize((iw, ih), Image.LANCZOS)
 def tile(im, n_, view, x, y, glow_=0.0, dim=0.0):
     """スマホの上半分（黒い枠・持ち主の名前）"""
     w, h = TILE_W, TILE_H; f = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(f); d.rounded_rectangle((0, 0, w - 1, h - 1), 44, fill=(31, 42, 40, 255)); m = Image.new("L", view.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, view.width - 1, view.height - 1), 24, fill=255); v = Image.blend(view, Image.new("RGB", view.size, (31, 42, 40)), dim) if dim else view; f.paste(v, (TILE_B, 48), m)
@@ -127,7 +127,7 @@ def app(t, key, a, b):
         ed = key == "ap_edit"; me_ = 3 if ed else 0; seq_ = ("edit", "edit1", "edit2") if ed else ("in0", "in1", "in2", "in3", "in4"); A, B = ("rk1", "rk2") if ed else ("rk0", "rk1"); tp = at_(1) if ed else d if key == "ap_input" else 0.0      # tp＝「入力完了」を押す時刻
         for n_, (x, y) in enumerate(TPOS):
             z = -1 if key == "ap_input" else (u - tp - .12) / .75 if key != "ap_auto" else 2; v = input_view(seq_[min(len(seq_) - 1, int(max(0, u - .15) / max(.1, tp - .55) * len(seq_)))]) if n_ == me_ and u < tp else table_view("rk1") if key == "ap_auto" else rank_view(A, B, max(0, min(1, z))) ; tile(im, n_, v, x, y, max(0, 1 - (u - tp) / .7) if key in ("ap_sync", "ap_edit") and u >= tp else 0)
-        if key != "ap_auto" and (key == "ap_input" or ed): finger(im, TPOS[me_][0], TPOS[me_][1] + TILE_H / 2 - 46, (u - tp + .30) / .32)
+        if key != "ap_auto" and (key == "ap_input" or ed): finger(im, TPOS[me_][0] + (((MT["ok"][0] + MT["ok"][2]) / 2 - MT["dock"][0]) / (MT["dock"][2] - MT["dock"][0]) - .5) * (TILE_W - 40), TPOS[me_][1] + TILE_H / 2 - 40, (u - tp + .30) / .32)
         big, small = {"ap_input": ("1人が 点数を入れると…", "卓に出ている点数を、そのまま"), "ap_sync": ("4台とも 同時に変わる", "スコアも順位も、リアルタイムで同期"), "ap_auto": ("計算も集計も 自動", "全部の試合のスコアが、表になる"), "ap_edit": ("誰が入れても 全員に同期", "みささんが、3試合目を直すと…" if u < tp else "4人の順位が、また同時に変わる")}[key]; head(im, big, small, u)
     return im
 G = Guard(); _ct0 = ctext

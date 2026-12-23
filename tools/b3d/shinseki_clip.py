@@ -35,20 +35,28 @@ def app_bg():
 def seq():      # 選ぶ → 打つ の時刻 [(秒, 絵, 押す所)]
     o = [(.0, "pick0", None)]; t = .35
     for i in range(4): o.append((t, f"pick{i + 1}", META["chip"][i])); t += .22
-    t += .10
+    o += [(t + .02, "scr1", None), (t + .07, "scr2", None)]; t += .12
     for n in range(9): o.append((t, f"type{n:02d}", META["field"][n // 3] if n % 3 == 0 else None)); t += .10 + (.09 if n % 3 == 2 else 0)
-    o.append((t + .05, "filled", None)); return o
-BOX = ((350, 538), (650, 757), (868, 1057), (1168, 1357))      # teams.png の、4チームの名前が入る所（上・下）
+    o.append((t + .10, "filled", META["auto"])); return o      # 「残り1人を自動入力」を押すと、同じ場所が「入力完了」に変わる
+BOX = [[int(v * KS) for v in q] for q in META["box"]]      # teams.png の、4チームの名前が入る所（上・下・左・右）。撮る時に測る
 def teams(q):
     """チームの枠に、名前が順に入っていく（0〜1）"""
     n = int(max(0, min(1, q)) * 32); nm = f"teams@{n}"
     if nm not in SC:
         s = screen("teams").copy(); g = ImageDraw.Draw(s)
-        for j, (y0, y1) in enumerate(BOX):
-            z = max(0, min(1, n / 8 - j)); x = 84 + int(612 * z)
-            if z < 1: g.rectangle((x, y0, 696, y1), fill=(255, 255, 255))
+        for j, (y0, y1, x0, x1) in enumerate(BOX):
+            z = max(0, min(1, n / 8 - j)); x = x0 + int((x1 - x0) * z)
+            if z < 1: g.rectangle((x, y0, x1, y1), fill=(255, 255, 255))
         SC[nm] = s
     return nm
+def rank3(z):
+    """チーム順位: メダルの列はそのまま、3位の行が1位へ、1・2位の行が1つずつ下へ（名前と点数の所だけが動く）。z<0＝点数だけ変わった所"""
+    B, A = at("before", 0).copy(), at("after", 0); x0 = int(62 * KS); q = lambda v: int(round(v * KS)); C = [A.crop((x0, q(y) + 3, 780, q(y + h) - 3)) for y, h in ROWS[:4]]; Y = [y for y, _ in ROWS[:4]]; z = max(0., min(1., z)); z = z * z * (3 - 2 * z); d = ImageDraw.Draw(B); d.rectangle((x0, q(Y[0]) + 3, 780, q(Y[3] + ROWS[3][1]) - 3), fill=WHITE)
+    for m, n0 in ((3, 3), (1, 0), (2, 1), (0, 2)):      # 後の順位 m の行は、前は n0 番目にいた（最後に描く＝上がる行を手前に）
+        y = q(Y[n0] + (Y[m] - Y[n0]) * z) + 3
+        if m == 0 and z > 0: d.rectangle((x0, y + 5, 780, y + C[0].height + 9), fill=(205, 214, 212))      # 動く行を手前に見せる影
+        B.paste(C[m], (x0, y))
+    return B
 def app(t, k, a, b):
     im = app_bg(); u = t - a; d = b - a; CY = PY
     if k == "ap_calc": put_phone(im, teams(0), PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
@@ -64,15 +72,8 @@ def app(t, k, a, b):
     elif k == "ap_rank":      # じいじのトップで、3位の「中学生と祖父母」が1位へ
         if u < .36: scr(im, screen("filled"), 0, (*META["ok"], (u - .12) / .24))
         else:
-            z = (u - .95) / .50; f = 0 if u < 2.1 else 330 * ease((u - 2.1) / .4); s = at("before", 0) if z < 1 else at("after", f)
-            if -.45 <= z < 1:      # 先に点数が変わり（-27.6 → +37.6）、それから3位の行が1位へ上がる。R0＝前の行・ROWS＝後の行（名前の長さで高さがちがう）
-                z = max(0, z); z = z * z * (3 - 2 * z); s = s.copy(); R0 = META["rows0"]; c = [s.crop((48, int(KS * y), 732, int(KS * (y + h)))) for y, h in R0[:3]]; c[2].paste(at("after", 0).crop((496, int(KS * ROWS[0][0]), 732, int(KS * sum(ROWS[0])))), (448, 0)); ImageDraw.Draw(s).rectangle((48, int(KS * R0[0][0]), 732, int(KS * sum(R0[2]))), fill=(255, 255, 255))
-                for n, m in ((0, 1), (1, 2), (2, 0)):
-                    y_ = int(KS * (R0[n][0] + (ROWS[m][0] - R0[n][0]) * z))
-                    if n == 2 and z > 0: s.paste((205, 214, 212), (44, y_ + 6, 738, y_ + c[2].height + 10))      # 動く行を手前に見せる影
-                    s.paste(c[n], (48, y_))
-            P = scr(im, s)
-            if 1.45 < u < 2.1: x0, y0 = P(14, ROWS[0][0] - 7); x1, y1 = P(VW_ - 14, sum(ROWS[0]) + 5); ImageDraw.Draw(im).rounded_rectangle((x0, y0, x1, y1), 18, outline=TC[3], width=9)
+            z = (u - .95) / .50; f = 0 if u < 2.1 else 330 * ease((u - 2.1) / .4); s = at("before", 0) if u < .50 else rank3(z) if z < 1 else at("after", f); P = scr(im, s)      # 先に点数が変わり（-21.3 → +43.9）、それから3位の行が1位へ上がる
+            if 1.45 < u < 2.1: y, h = ROWS[0]; x0, y0 = P(5, y + 1); x1, y1 = P(VW_ - 5, y + h - 1); ImageDraw.Draw(im).rounded_rectangle((x0, y0, x1, y1), 18, outline=TC[3], width=9)
         head(im, "点数を入れると…" if u < .75 else "じいじで、逆転1位！" if u < 2.1 else "16人分も、一瞬で計算", "チームの順位が、その場で変わる" if u < 2.1 else "個人の順位も、自動", u)
     elif k == "ap_keep": c = META["top"]["chart"] - 70; f = c * (lambda z: z * z * (3 - 2 * z))(min(1, max(0, (u - .3) / (d - .7)))); scr(im, at("after", f)); head(im, "来年も見返せる", "ログインしておくと、アカウントに残る", u)
     return im

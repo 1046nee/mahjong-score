@@ -260,7 +260,8 @@ def medal():
     r = random.Random(5)
     for q in range(170): c = TCOL[q % 8]; bbox(f"cf{q}", (.052, .036, .003), V3((r.uniform(-1.6, 1.6), r.uniform(6.6, 9.9), r.uniform(.3, 4.6))), pmat("cf" + c, c, .6, 0), (r.uniform(0, 3), r.uniform(0, 3), r.uniform(0, 3)), r=.05)
 prop("ap_end", medal)
-prop("nyu", lambda: [phone_(5, rz=50), phone_(12, rz=-50), phone_(14)]); prop("qr", lambda: [phone_(i, (.10, -.50, 1.30), -8, k=1.6, img="ph_cam") for i in (5, 12)])      # 横を向いて座る2人のスマホは、画面が少しこちらへ向く
+prop("mina", lambda: [phone_(0, (0, -.540, 1.035), 14, True, 0, 1.75, "ph_app"), phone_(3, (0, -.500, 1.115), -18), *[phone_(i) for i in (1, 5, 8)]])      # 新人は、画面をこちらへ見せる
+prop("awateru", lambda: phone_(1)); prop("nyu", lambda: [phone_(5, rz=50), phone_(12, rz=-50), phone_(9)]); prop("qr", lambda: [phone_(i, (.10, -.50, 1.30), -8, k=1.6, img="ph_cam") for i in (5, 12)])      # 横を向いて座る2人のスマホは、画面が少しこちらへ向く
 def butai():
     """締めの絵の、後ろの列が乗る低い台"""
     bbox("bt_", (2.5, .80, STG), V3((0, 9.35, STG / 2)), pmat("kd_c", "#FFFFFF", .85, .03, 20, .05), r=.02); bbox("bt_t", (2.54, .84, .03), V3((0, 9.35, STG - .014)), OAK, r=.03); [bbox(f"bt_r{j}", (.156, .008, .16), V3((-1.17 + j * .334, 8.944, STG - .13)), RED_, r=.02) for j in range(8)]
@@ -333,13 +334,13 @@ def v_tanomu(u, d):      # 課長が肩ごしに頼む → 新人が手を上げ
     stand(2, .86, D_ + .34, FR - .50, ((.20, -.60, 1.12 + .035 * b * (1 - k)), (-.178, -.775, .91)), "smile" if k < .5 else "joy", 5 + 5 * S_(math.pi * sg(u, d * .55, d * .55 + .55)))
 def v_nyu(u, d):      # ちがうチームの3人が、スマホで打ちこむ → 「はずだった」で、顔を見合わせる
     crowd(u); kyaku((1, 2, 3)); hm = ease(sg(u, d * .66, d * .66 + .25))
-    for i, k, a, p in ((12, 1, .75, 0), (5, 3, -.75, 1.4), (14, 2, .0, .7)):
+    for i, k, a, p in ((12, 1, .75, 0), (5, 3, -.75, 1.4), (9, 2, .0, .7)):
         lk = ease(sg(u, d * .56 + p * .1, d * .56 + p * .1 + .3)); tp = .014 * max(0, S_(u * 13 + p)) * (1 - lk); h = HOLDP[0]; seat_k(i, k, "worry" if hm > .5 else "smile", (h[0], h[1], h[2] + tp), a * lk + .10 * S_(u * 1.3 + p), nod=.12 * (1 - lk), left=HOLDP[1])
 def v_tie(u, d):      # 表の同点の所が大きく映る → 頭をかかえる
     crowd(u); k = ease(sg(u, d * .34, d * .34 + .3)); at_desk(0, "n" if u < d * .30 else "worry", R=lerp3((.10, -.52, 1.03 + .012 * S_(u * 15) * (1 - k)), (.165, -.700, 1.285), k), L=lerp3((-.10, -.52, 1.03 + .012 * S_(u * 15 + 2) * (1 - k)), (-.165, -.700, 1.285), k), turn=.10 * S_(u * 11) * k, nod=.05 + .06 * k)
 def v_keisan(u, d):      # 横顔: パソコンはわきへよけて、電卓をたたく → 合わなくて、頭に手をやる
-    crowd(u, (6, 7, 8, 9)); q = u * 11; w_ = ease(sg(u, d * .44, d * .44 + .25)); b = max(0, S_(q)) * (1 - w_ * .8); n = int(q / math.tau); PCO.location = SD + V3((.235, -.03, TOP)); PCO.rotation_euler = (0, 0, math.pi + .80); PDC.location = SD + V3((-.10, .16, TOP + .012)); PDC.rotation_euler = (0, 0, math.pi - .10); PDK.location = SD + V3((-.22, -.14, TOP + .003))
-    at_desk(0, "worry", R=(.100 + .026 * ((n * 5) % 3 - 1), -.540 + .020 * ((n * 7) % 3 - 1), 1.012 + .045 * (1 - b)), L=lerp3((-.13, -.560, 1.00), (-.060, -.640, 1.225), w_), turn=.10 * S_(u * 2.4) * (1 - w_) + .10 * S_(u * 7) * w_, nod=.10 + .05 * w_)
+    crowd(u, (6, 7, 8, 9)); q = u * 11; w_ = ease(sg(u, d * .44, d * .44 + .25)); b = max(0, S_(q)) * (1 - w_ * .8); n = int(q / math.tau); PCO.location = SD + V3((.235, -.03, TOP)); PCO.rotation_euler = (0, 0, math.pi + .80); PDC.location = SD + V3((-.10, .215, TOP + .012)); PDC.rotation_euler = (0, 0, math.pi - .06); PDK.location = SD + V3((-.22, -.14, TOP + .003))
+    at_desk(0, "worry", R=lerp3((.100 + .024 * ((n * 5) % 3 - 1), -.500 + .018 * ((n * 7) % 3 - 1), 1.018 + .045 * (1 - b)), (.085, -.640, 1.215), w_), L=(-.13, -.545, 1.00), turn=.10 * S_(u * 2.4) * (1 - w_) + .10 * S_(u * 7) * w_, nod=.10 + .05 * w_)
 def v_awateru(u, d):      # 机の前へ出て、手をふり回してあわてる（社長が、そのわきで表を上書きしている）
     crowd(u); a, b = S_(u * 12.5), S_(u * 12.5 + 1.9); stand(0, .42 + .04 * S_(u * 6.2), 7.50, FR - .10 + .14 * S_(u * 6.2), ((.270 + .025 * b, -.600, 1.36 + .09 * a), (-.270 + .025 * a, -.600, 1.36 + .09 * b)), "worry", 3 + 2 * S_(u * 12.5), .30 * S_(u * 5.1)); q = S_(math.pi * sg(u, .5, 1.3)); stand(1, -.46, 7.62, FR + .42, HOLDP, "n", 2 + 7 * q, -.10 * q, nod=.06)
 def v_same(u, d): crowd(u); away(0)
@@ -349,8 +350,8 @@ def ph_at(i, k, w_, n_, r):
 def v_qr(u, d):      # 画面がまじゃすこの色に変わる → 2人がスマホを向ける
     crowd(u); kyaku((1, 3))
     for i, k, s, p in ((12, 1, -1, 0), (5, 3, 1, .18)):
-        r = ease(sg(u, d * .34 + p, d * .34 + p + .4)); e = ease(sg(u, d * .72 + p * .6, d * .72 + p * .6 + .2)); seat_k(i, k, "smile"); m = ph_at(i, k, (-s * .47, KC.y + .33, 1.10 + .008 * S_(u * 3 + p)), (-s * .30, -.95), r); g = m + V3((0, -.012, -.085))
-        seat_k(i, k, "joy" if e > .4 else "smile", tuple(V3(HOLDP[0]).lerp(g, r)) if k == 1 else HOLDP[0], .95 * s * (.40 + .60 * r) * (1 - .15 * e), nod=.06 * S_(math.pi * e), left=tuple(V3(HOLDP[1]).lerp(g, r)) if k == 3 else HOLDP[1])      # スクリーンの側の手で上げる（頭の横から、画面が見える）
+        r = ease(sg(u, d * .34 + p, d * .34 + p + .4)); e = ease(sg(u, d * .60 + p * .6, d * .60 + p * .6 + .2)); seat_k(i, k, "smile"); m = ph_at(i, k, (-s * .325, KC.y - .07, 1.085 + .008 * S_(u * 3 + p)), (-s * .50, -.87), r); g = m + V3((0, -.012, -.095))
+        seat_k(i, k, "joy" if e > .4 else "smile", tuple(V3(HOLDP[0]).lerp(g, r)) if k == 3 else HOLDP[0], .85 * s * (1 - r) - .10 * s * r, nod=.06 * S_(math.pi * e), left=tuple(V3(HOLDP[1]).lerp(g, r)) if k == 1 else HOLDP[1])      # はじめはスクリーンを見て、それからカメラの側の手でスマホを上げる（スクリーンの側だと、頭にかくれて見えない）。顔はスマホへ向く
         q = bpy.data.objects[f"hq{i}{(.10, -.50, 1.30)}"]; q.data.materials[0] = SMT["ph_app" if u > d * .56 + p * .6 else "ph_cam"]
 def v_mina(u, d):      # スクリーンに順位。新人は、スマホの画面をこちらへ見せる。部長だけ、遠くに離して見ている
     crowd(u)
@@ -413,6 +414,8 @@ def heads():
     for i in range(16):
         v = _wc(sc, cam, PEOPLE[NM[i]]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
         if v.z > 0 and 0 < v.x < 1 and 0 < v.y < 1: o[{0: "N", 1: "P", 2: "C", 3: "D", 4: "K", 9: "B"}.get(i, f"c{i}")] = [round(v.x, 3), round(1 - v.y, 3)]
+    for k, q, on in (("scr", SCREEN, NOW[0] not in ("keisan", "ss_same", "zen", "ap_end")), ("pc", PCS, NOW[0] in ("keisan", "ss_same"))):      # スクリーンとパソコンの画面の4すみ（左下・右下・右上・左上）と、映している絵の名前。小さい絵で書き出しても字が読めるように、shokuba_clip.py が、もとの絵を重ねる
+        if on: o["_" + k] = [next(n for n, m in SMT.items() if m == q.data.materials[0]), [[round(p.x, 5), round(1 - p.y, 5)] for p in (_wc(sc, cam, q.matrix_world @ v.co) for v in q.data.vertices)]]
     return o
 # ================= 書き出し（--timeline <daihon.py --timeline の出力>。無ければ場面ごとの静止画） =================
 from framefit import Fit, rect_of
@@ -427,7 +430,7 @@ if not TLN:
     for k, v in SCN.items(): TLN.append(dict(key=k, t=[t_, t_ + v[3]])); t_ += v[3]
 def pose_t(t): s = next((s for s in TLN if s["t"][0] <= t < s["t"][1]), TLN[-1]); return pose(s["key"], t - s["t"][0], s["t"][1] - s["t"][0])
 FIT = Fit(sc, cam, {**PEOPLE, **clone_people()}, texts={"スクリーン": rect_of(SCREEN, on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end")), "横断幕": rect_of(bpy.data.objects["bnt"], on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end", "zen")), "パソコン": rect_of(PCS, on=lambda: NOW[0] in ("keisan", "ss_same")), "賞品の札": rect_of(bpy.data.objects["kf1"], on=lambda: NOW[0] == "ap_end")})
-FITO = {"ap_end": dict(must=("c0", "c1", "c2", "c3", "c5", "c6", "c7", "c8"), top=.432), "keisan": dict(must=("c0",)), "mina": dict(must=("c0", "c1", "c3", "c5", "c8")), "kiku": dict(must=("c0", "c1", "c3"))}
+FITO = {"ap_end": dict(must=("c0", "c1", "c2", "c3", "c5", "c6", "c7", "c8"), top=.432), "keisan": dict(must=("c0",)), "ss_same": dict(must=()), "mina": dict(must=("c0", "c1", "c3", "c5", "c8")), "kiku": dict(must=("c0", "c1", "c3"))}
 FIT.plan([(s["key"], *s["t"]) for s in TLN], pose_t, OUT, FITO, at=(.34, .50, .66, .82, .97), part=arg("--fit_only", ""))
 if arg("--fit_only", ""): sys.exit(0)
 def write(fp, t):
