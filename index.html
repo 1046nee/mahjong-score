@@ -3152,6 +3152,8 @@ body:has(.zone.active.sanma), body.sanma-mode:has(#view-setup.active) { --z0: #D
 /* ロゴの帯も、同じ地の続きに見せる */
 body:has(.zone.active) .global-header-wrap { background: linear-gradient(var(--z0), var(--z0)) center / min(100%, 960px) 100% no-repeat; border-bottom: 0; } /* 広い画面では、下の画面と同じ960pxの幅だけ */
 body:has(.zone.active) .global-header { padding-top: 5px; padding-bottom: 5px; }
+body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh - 52px); } body.sheet-open:has(.zone.active) > .global-header-wrap { box-shadow: 0 2px 0 var(--z0); } /* シートを開いて後ろが少し縮む時も、ロゴの帯との間をあけない（帯の高さ52pxの分、縮む中心をそろえる） */
+@media (max-width: 359px) { body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(var(--sheet-sy, 0px) + 45vh - 48px); } }
 body:has(.zone.active) .header-back, body:has(.zone.active) .hdr-acct { background: var(--zb); border-color: transparent; }
 /* 題と右のボタン（真ん中で高さをそろえる） */
 :is(#view-game, #view-detail, #view-watch, #view-setup) .page-title-row { padding: 8px var(--fw) 0; gap: 10px; }
