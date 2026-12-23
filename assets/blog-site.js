@@ -44,6 +44,9 @@ const READ_ICON = {
   more: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/></svg>',
 };
 const BLOG_POSTS = [
+  { url: '/blog-jantama-tenjou.html', cat: 'ai', date: '2026.12.23', tag: '雀魂',
+    title: '【雀魂】天上の戦とは？参加できるのは444人に1人｜魂天だけのレート戦を数字で読む',
+    desc: '期間・ごほうび・設定と、参加できる人数の見積もり、新しいレーティングMRの読み方。' },
   { url: '/blog-jansou.html', cat: 'beginner', date: '2026.12.22', tag: '図解',
     title: '【初めての雀荘】フリーとセットの違い・料金の目安・ラス半の意味を図解',
     desc: '1人で行くフリーと友達と行くセット、料金の数え方、雀荘のことば、初めて行く日の流れ。' },
