@@ -27,6 +27,16 @@ INN, CEIL, EXT, SNF, KOT = [], [], [], [], [[], [], [], []]; OUT_ = V3((0, -40, 
 _tc = TC; TC = [V3((0, -1.4, 0)), V3((0, 1.4, 0))]; rec(room_in, INN); rec(oki_kazoku, INN); TC = _tc      # 電灯は真ん中の列に2つ
 [setattr(n.inputs["Mortar Size"], "default_value", .013) for n in bpy.data.materials["rs_tatami"].node_tree.nodes if n.type == "TEX_BRICK"]
 for o in [o for o in INN if o.name.startswith("bag")]: INN.remove(o); bpy.data.objects.remove(o, do_unlink=True)
+SUITS = (("萬", "#C8322B"), ("筒", "#27407E"), ("索", "#2E8B57"))      # 「寿」と同じように掲げる、牌の種類の字（遊び心。2026-12-23 ユーザーの指定）
+def suit_tako(name, ch, c, par, loc, rot=(0, 0, 0), k=1.0, tail=True):
+    """牌の字のたこ（白い紙・左右の色の帯・筆の字・しっぽ）。壁の「寿」と同じ形"""
+    e = bpy.data.objects.new(name, None); add(e); e.parent = par; e.location = loc; e.rotation_euler = rot; e.scale = (k,) * 3; m = pmat("st" + c, c, .5, .05); wht = pmat("n_wht", "#F7F3E8", .6, .03); bbox(name + "p", (.62, .012, .72), V3((0, 0, 0)), wht, parent=e, r=.02)
+    for sx in (-1, 1): bbox(f"{name}s{sx}", (.075, .014, .72), V3((sx * .272, -.003, 0)), m, parent=e, r=.02)
+    o = fit(text3d(name + "t", ch, V3((0, -.012, 0)), .42, m, ext=.003), .42); o.parent = e
+    if tail:
+        for sx in (-1, 1): o = curve_line(f"{name}a{sx}", [V3((sx * (.20 + .02 * q) + .03 * math.sin(q * 1.3), -.01, -.36 - .055 * q)) for q in range(6)], .012, wht if sx < 0 else m); o.parent = e
+    return e
+rec(lambda: [suit_tako(f"suit{j}", ch, c, None, V3((-1.55 + j * 1.55, Y1 - .06, FL + 2.60)), (0, (.06, -.05, .07)[j], 0)) for j, (ch, c) in enumerate(SUITS)], INN)      # 奥の壁の上に、萬・筒・索
 def kotatsu4(k):
     """こたつ k（色は2通り）。hachinin の kotatsu は 0 と 1 で色と牌の裏の色を分けるので、TC を差し替えて呼ぶ"""
     global TC
@@ -199,9 +209,8 @@ def asobi():
         e = bpy.data.objects.new(f"koma{k}", None); add(e); e.location = (x, y, .022); ASOE[f"koma{k}"] = e
         for nm_, pr, m in (("a", [(.003, 0), (.010, .018), (.052, .048), (.058, .062)], red), ("b", [(.058, .062), (.040, .066)], gold), ("c", [(.040, .066), (.018, .068)], pmat("n_wht", "#F7F3E8", .6, .03)), ("d", [(.018, .068), (.007, .070), (.007, .115), (0, .116)], wd)): o = lathe(f"koma{k}{nm_}", [(r_ * 1.35, z * 1.35) for r_, z in pr], V3((0, 0, 0)), m, 28); o.parent = e
         o = bbox(f"koma{k}m", (.030, .012, .003), V3((.068, 0, .087)), M_WIRE, parent=e, r=.1)      # 回っているのが分かる印
-    e = bpy.data.objects.new("tako", None); add(e); ASOE["tako"] = e; bbox("tako1", (.52, .012, .66), V3((0, 0, 0)), pmat("n_wht", "#F7F3E8", .6, .03), parent=e, r=.01); [bbox(f"tako2{q}", (.55, .016, .02) if q < 2 else (.02, .016, .69), V3((0, 0, (-.33, .33)[q]) if q < 2 else ((-.26, .26)[q - 2], 0, 0)), red, parent=e, r=.05) for q in range(4)]; o = fit(text3d("takot", "寿", V3((0, -.012, 0)), .5, red, ext=.002), .40); o.parent = e
-    for sx in (-1, 1): bbox(f"takos{sx}", (.035, .006, .62), V3((sx * .17, .004, -.62)), pmat("n_red", "#C8322B", .5, .05), (math.radians(8), math.radians(sx * 5), 0), e, r=.02)
-    ASOE["ito"] = curve_line("ito", [V3((0, 0, 0))] * 12, .0035, M_WIRE)
+    for j, (ch, c) in enumerate((("寿", "#C8322B"),) + SUITS): ASOE[f"tako{j}"] = suit_tako(f"rt{j}", ch, c, None, V3((0, 0, 0)), k=.80)      # 連だこ: 1本の糸に、寿・萬・筒・索
+    ASOE["ito"] = curve_line("ito", [V3((0, 0, 0))] * 42, .0035, M_WIRE)
 ASOE = {}; rec(asobi, ASO)
 CHA = []; rec(lambda: (cyl_p("cha1", .034, .062, V3((0, 0, 0)), pmat("yunomi", "#3F6F7F", .4, .1), RT(14)), cyl_p("cha2", .029, .004, V3((0, 0, .031)), pmat("ocha", "#8FA03C", .1, .02), RT(14))), CHA)      # おじいちゃんの湯のみ（手に持つ）
 PLACE = {}      # 団らんの場面の居場所: i → (場所, 向き, 座る, 手, 現れる順)
@@ -359,8 +368,10 @@ def pose2(t):
     if nm == "asobi":
         n_ = math.floor((u - HANE0) / HANET); q_ = (u - HANE0) / HANET - n_; a, b = (HIT[12], HIT[13]) if n_ % 2 == 0 else (HIT[13], HIT[12]); h = ASOE["hane"]; h.scale = (1.9,) * 3; pz = .5 * 9.8 * HANET ** 2 * q_ * (1 - q_); h.location = a.lerp(b, q_) + V3((0, 0, pz)); v = (b - a) / HANET + V3((0, 0, 9.8 * HANET * (.5 - q_))); h.rotation_euler = (-v).to_track_quat("Z", "Y").to_euler()      # 山なりに飛び、おもりが前になる
         for k in (0, 1): ASOE[f"koma{k}"].rotation_euler = (.10 * math.cos(u * 5 + k), .10 * math.sin(u * 5 + k), u * 17 + k)
-        K_ = V3((-1.10 + .10 * math.sin(u * 1.5), -41.55, 2.92 + .06 * math.sin(u * 2.2))); T_ = ASOE["tako"]; T_.location = K_; T_.rotation_euler = (math.radians(-10), .10 * math.sin(u * 2.4), .12 * math.sin(u * 1.7)); sp_ = ASOE["ito"].data.splines[0]
-        for j in range(12): w_ = j / 11; p_ = STR["a"].lerp(K_, w_) - V3((0, 0, .16 * 4 * w_ * (1 - w_))); sp_.points[j].co = (p_.x, p_.y, p_.z, 1)
+        KP = [V3((-1.20 + .72 * j + .07 * math.sin(u * 1.5 - j * .7), -41.55 - .04 * j, 2.86 + .10 * j + .07 * math.sin(u * 2.2 - j * .9))) for j in range(4)]; sp_ = ASOE["ito"].data.splines[0]; PT_ = []
+        for j, kp_ in enumerate(KP): T_ = ASOE[f"tako{j}"]; T_.location = kp_; T_.rotation_euler = (math.radians(-10), .10 * math.sin(u * 2.4 - j), .12 * math.sin(u * 1.7 - j))      # 風のゆれが、手前のたこから順に伝わる
+        for a_, b_, n_, sg_ in ((STR["a"], KP[0], 12, .16), (KP[0], KP[1], 10, .05), (KP[1], KP[2], 10, .05), (KP[2], KP[3], 10, .05)): PT_ += [a_.lerp(b_, j / (n_ - 1)) - V3((0, -.03, sg_ * 4 * (j / (n_ - 1)) * (1 - j / (n_ - 1)))) for j in range(n_)]
+        for j, p_ in enumerate(PT_): sp_.points[j].co = (p_.x, p_.y, p_.z, 1)
     if GV and GT:      # 手わたす1枚: おじいちゃんの右手 → 孫の左手 → 胸の前
         wl_ = lambda q, h: (RT(q).matrix_basis @ V3(h)); e = bpy.data.objects["og142"]; hA, hB = wl_(14, GV[0]["R"]["hand"].location), wl_(12, GT[0]["L"]["hand"].location); k_ = ease(sg(u, .72, .92)); o_ = RT(14).matrix_basis.inverted(); e.location = o_ @ (hA.lerp(hB, k_) + V3((0, -.035, .075))); e.rotation_euler = (0, .10, math.pi)
     a, b = V3(A[0]).lerp(V3(B_[0]), k), V3(A[1]).lerp(V3(B_[1]), k); cam.location = a; cam.rotation_euler = ((0, 0, 0) if top else (b - a).to_track_quat("-Z", "Y").to_euler()); cam_data.lens = (A[2] + (B_[2] - A[2]) * k) * WIDE; cam_data.dof.focus_distance = (b - a).length; cam_data.dof.aperture_fstop = fs

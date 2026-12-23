@@ -86,19 +86,35 @@ def deal(u):
     for s in range(4):
         q = Rz(s)
         for j in range(13): c = j // 2 if j < 12 else 6; l = j % 2 if j < 12 else 0; P[n] = q @ V3((-.080 + TW * c, -.335, z + TT * (l + .5))); Q[n] = q @ Q180; n += 1
-    SL = [(s, k) for s, c in enumerate((22, 20, 22, 20)) for k in range(c)]; m = 0      # 残り84枚＝上下2枚ずつ42列。席ごとに必ず偶数にする（21枚ずつにすると、端に上の段だけの牌ができて宙に浮く）
-    while n < 136: s, k = SL[m]; q = Rz(s); P[n] = q @ V3((-HALF + TW * (3 + k // 2), -WY, z + TT * (1 - k % 2 + .5))); Q[n] = q @ Q180; n += 1; m += 1
-    i = 52 + 6; k = ease(sg(u, 1.05, 1.45)); P[i][2] += .030 * math.sin(math.pi * k); Q[i] = Rz(0) @ (Quaternion((1, 0, 0), math.pi * (1 - k))); return P, Q, i      # 席0の山の上段をめくる
-stack_check("自動配牌", deal(.8)[0])
+    # 残り84枚の並べ方は、本当のやり方どおり（2026-12-23 ユーザーの指摘）: 席0の山を右から9列で切り、その左（7列目→）から時計回りに52枚（26列）を配った形。
+    #   席0に残る9列＝切れ目の側から 王牌7列（8〜14列目）＋海底の側の2列（15・16列目。少し離す）。ドラ表示牌＝切れ目から3列目の上。嶺上牌＝切れ目の1・2列目で、いちばん端の上の1枚は、切れ目の側へ下ろす
+    ST_ = [(0, k) for k in range(8, 17)] + [(1, k) for k in range(17)] + [(2, k) for k in range(16)]; di = 0; dn = ease(sg(u, 1.00, 1.30))
+    for s, k in ST_:
+        q = Rz(s); gx = .012 if s == 0 and k > 14 else 0
+        for l in (0, 1):
+            x_, z_ = -HALF + TW * (k + .5) + gx, z + TT * (l + .5)
+            if s == 0 and k == 8 and l == 1: x_ -= (TW + .004) * ease(min(1, dn * 1.6)); z_ = z_ - TT * ease(max(0, dn * 2.2 - 1.2)) + .012 * math.sin(math.pi * dn)
+            if s == 0 and k == 10 and l == 1: di = n
+            P[n] = q @ V3((x_, -WY, z_)); Q[n] = q @ Q180; n += 1
+    assert n == 136, n; i = di; k = ease(sg(u, 1.35, 1.75)); P[i][2] += .030 * math.sin(math.pi * k); Q[i] = Quaternion((1, 0, 0), math.pi * (1 - k)); return P, Q, i      # 表示牌をめくる
+stack_check("自動配牌", deal(.8)[0]); stack_check("自動配牌の終わり", deal(3)[0])
 def upright(nm, p, th, hands, deg=0.0, face="smile"):
     """立たせる（1.4倍）。deg＝前へ倒す角度。手の場所は体の中の座標で、倒した分も一緒に回る"""
     q = PEOPLE[nm]; B = q["body"]; k4 = 1.4; r0 = q["root"]; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); r0.location = V3((p[0], p[1], 0)) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, -LEG_DROP * k4)); legs_pose(q, 0)
     a = math.radians(deg); B["bow"] = a; B["torso_rx"] -= a; C_ = V3((0, -.80, HIP_Z)); R_ = Quaternion((1, 0, 0), -a); pose_body(B, *[C_ + R_ @ (V3(h) - C_) for h in hands]); B["head"].rotation_euler[0] -= a * .6; face_set(FACES, 200 + int(nm[1:]), face); return q
 def to_dir(p, q): return math.atan2(-(q[0] - p[0]), q[1] - p[1])
+DIGITS = ("40200", "17500", "25100", "17200")      # 卓に出る点数（アプリの画面 in0〜in4 と同じ数字）
 if not FAST:
+    n2 = set(bpy.data.objects); ND = V3((0, -4.02, 0)); bbox("nd1", (1.02, .50, .03), ND + V3((0, 0, .50)), WOODT, r=.05); [cyl_p(f"nd2{sx}", .020, .48, ND + V3((sx * .42, 0, .25)), STEEL) for sx in (-1, 1)]
+    for k, (x, y, a) in enumerate(((-.22, .02, 6), (.20, .05, -9))): o = PAPER_.copy(); add(o); o.location = ND + V3((x, y, .5175 + k * .001)); o.rotation_euler = (0, 0, math.radians(a + 180)); o.scale = (.8,) * 3
+    for x, y in ((.43, -.12), (-.02, -.14)): bbox(f"cal{x}", (.075, .115, .014), ND + V3((x, y, .524)), DARKS, (0, 0, .2), r=.1); bbox(f"cals{x}", (.060, .026, .003), ND + V3((x - .008, y + .036, .533)), pmat("lcd", "#B9CDA8", .3, .02), (0, 0, .2), r=.05); [bbox(f"calk{x}{q}", (.012, .012, .004), ND + V3((x - .020 + (q % 4) * .016 + .004 * (q // 4), y + .010 - (q // 4) * .018, .533)), M_WHITE if q % 4 < 3 else ORNG, (0, 0, .2), r=.2) for q in range(12)]
+    NAY = [o for o in bpy.data.objects if o not in n2]; n2 = set(bpy.data.objects)
+    for s_ in range(4): e = bpy.data.objects[f"tsideM{s_}"]; bbox(f"dg{s_}a", (.26, .070, .006), V3((.10, -.425, TOP + .001)), RUBBER, parent=e, r=.05); o = text3d(f"dg{s_}b", DIGITS[s_], V3((.10, -.425, TOP + .0045)), .165, glow("dgled", "#FF5A46", 5), (0, 0, 0), .0006); o.parent = e
+    DGS = [o for o in bpy.data.objects if o not in n2]
     COIN = cyl_p("coin", .030, .007, V3((0, 0, -60)), GOLD)      # 500円玉（見やすいように少し大きい）
     n1 = set(bpy.data.objects); borrow("nenrei_rooms.py", ["tatami"]); bbox("tatami", (6.5, 6.5, .012), V3((0, 0, .008)), tatami("j2tatami"), r=.001); bbox("oldfelt", (.745, .745, .004), V3((0, 0, TOP - .0005)), FELTM, r=.002); IE = [o for o in bpy.data.objects if o not in n1]      # 「家」の絵: 畳と、機械の無い卓
     IEX = [o for o in bpy.data.objects if o.name.startswith(("tdspM", "tledM", "tbtnM", "tboxM", "lid", "dice", "plate", "chM", "sdM", "aisle"))]; [IEX.append(o) for e in TRAYS for o in e.children_recursive]
+    PAPER2 = PAPER_.copy(); add(PAPER2); PAPER2.scale = (.55,) * 3; PAPER2.rotation_mode = "XYZ"
     CHF = {o.name: o.location.copy() for o in bpy.data.objects if o.name == "chF1"}
 def pay(u):
     """受付で、主人公が店員へ500円玉を手わたす（1試合ごと）"""
@@ -108,6 +124,16 @@ def pay(u):
     for q, s_, w in ((A, sa, qa), (B, sb, qb)):
         r = h0 if s_ == "R" else h1; k = g * (1 - bk); hh = r.lerp(w, k); pose_body(q["body"], hh if s_ == "R" else h0, h1 if s_ == "R" else hh)
     H = lambda q, s_: q["root"].matrix_basis @ V3(q["body"][s_]["hand"].location); k = ease(sg(u, .78, .98)); COIN.location = H(B, sb).lerp(H(A, sa), k) + V3((0, 0, .045 - .01 * k)); COIN.rotation_euler = (0, 0, u)
+def nayami(u, d, t):
+    """4人で悩む: 電卓を打つ・頭をかく・紙を見くらべる・うつむく（だんだん疲れて、頭が下がる）"""
+    tr = ease(u / d); w = lambda f, p=0: math.sin(t * f + p); C = ND + V3((0, 0, .5))
+    for nm, x, y, deg, R, L in (("c8", -.84, .10, 12, (.10 + .012 * w(9), -.50, .96), (-.12, -.52, .95)), ("c9", -.31, .40, 9, (.17 + .02 * w(8), -.64, 1.34), STAND_[1]), ("c10", .31, .40, 12, (.055, -.60, 1.12), (-.10, -.56, 1.00)), ("c11", .84, .10, 14, (.06 + .02 * w(11), -.48, .95 + .012 * w(13)), (-.12, -.52, .95))):
+        p = (ND.x + x, ND.y + y); q = upright(nm, p, to_dir(p, (x * .30, ND.y - .55)), (R, L), deg + 7 * tr + 2 * w(1.7, x * 5), "worry"); q["body"]["head"].rotation_euler[2] = .10 * w(1.9, x * 7)
+def staff(u, d, t):
+    """紙を持って頼む → 店員が両手を前に、申しわけなさそうにおじぎ"""
+    a, b = (-.42, -3.98), (.42, -3.98); k = ease(sg(u, .15, .50)); q = upright("c8", a, to_dir(a, (.22, -4.85)), (V3(STAND_[0]).lerp(V3((.10, -.54, 1.04)), k), V3(STAND_[1]).lerp(V3((-.10, -.54, 1.04)), k)), 4 * k, "worry" if u > d * .62 else "smile"); PAPER2.parent = q["root"]; m_ = (V3(q["body"]["R"]["hand"].location) + V3(q["body"]["L"]["hand"].location)) / 2; PAPER2.location = m_ + V3((0, .035, .030)); PAPER2.rotation_euler = (math.radians(60), 0, math.pi)
+    e = lambda x: x * x * x * (x * (6 * x - 15) + 10); bw = e(sg(u, d * .38, d * .60)) * (1 - e(sg(u, d * .82, d * 1.0))); upright("c17", b, to_dir(b, (-.22, -4.85)), ((.030, -.640, .885), (-.030, -.640, .885)), 26 * bw, "worry")
+    for nm, x in (("c9", -1.02), ("c11", 1.05)): p = (x, -3.45); upright(nm, p, to_dir(p, (0, -4.6)), STAND_, 0, "worry")
 def write(u, t):
     """スコア表: 1人が机にかがんで、鉛筆で書く（鉛筆は手に付ける）"""
     p = (SP_.x - .42, SP_.y + .03); q = upright("c11", p, to_dir(p, (SP_.x + .3, SP_.y - .16)), STAND_, 14, "worry"); iv = q["root"].matrix_basis.inverted(); C0 = SP_ + V3((0, 0, .575)); pose_body(q["body"], iv @ (C0 + V3((-.10 + .010 * math.sin(t * 17), -.10 + .030 * math.sin(t * 7), 0))), iv @ (C0 + V3((-.14, .14, 0)))); PAPER_.rotation_euler = (0, 0, math.radians(-83))
@@ -132,15 +158,17 @@ SHOTS = [
     ("talk",    0, OT("set", .30), .6, ((3.05, -4.85, 2.05), (2.30, -2.10, .98), 46), ((2.95, -4.75, 2.00), (2.30, -2.10, .98), 47), 2.8, None),
     ("home",    0, OT("hand", .30), 1.0, ((.02, -.12, 3.45), (0, 0, .76), 78), ((.02, -.12, 3.38), (0, 0, .76), 78), 6.0, None),
     ("auto",    0, TUP - .15, 1.0, ((.02, -.12, 3.38), (0, 0, .76), 78), ((.02, -.12, 3.34), (0, 0, .76), 79), 6.0, (.9, (0, 0, TOP + .05), .25)),
-    ("dora",    0, TUP - .35, .02, ((.10, -1.00, 2.35), (0, -.02, .78), 56), ((.0, -.74, 1.86), (-.030, -WY + .01, .79), 118), 8.0, (1.3, (-.09, -WY, TOP + .05), .06)),
+    ("dora",    0, TUP - .35, .02, ((.10, -1.00, 2.35), (0, -.02, .78), 56), ((.0, -.74, 1.86), (.020, -WY + .01, .79), 112), 8.0, (1.6, (-HALF + TW * 10.5, -WY, TOP + .05), .06)),
     ("sheet",   0, OT("set", .40), .5, ((1.62, -4.95, 1.62), (1.50, -2.85, .74), 50), ((1.58, -4.80, 1.56), (1.50, -2.85, .74), 52), 4.0, None),
+    ("nayami",  0, G1, .5, ((.30, -5.90, 1.72), (0, -3.95, .92), 31), ((-.12, -5.84, 1.62), (0, -3.95, .93), 32), 5.6, None),      # 4人で、紙と電卓を囲んで悩む
+    ("staff",   0, G1, .5, ((-.30, -5.85, 1.50), (0, -3.95, .95), 35), ((.05, -5.75, 1.46), (0, -3.95, .95), 36), 5.6, None),      # 店員に頼むが、おじぎで断られる
     ("clock",   0, G1, .5, ((.10, 2.35, 1.95), (0, RY1 - .1, 2.02), 66), ((.06, 2.60, 1.98), (0, RY1 - .1, 2.04), 72), 3.0, None),
-    ("messy",   0, OT("set", .40), .5, ((1.60, -3.05, 1.16), PT, 46), ((1.61, -3.02, 1.06), PT, 50), 4.5, None),
+    ("ap_disp", 0, OT("set", .40), .3, ((.02, -.30, 3.30), (0, -.01, .76), 80), ((.02, -.26, 3.10), (0, -.01, .76), 84), 8.0, None),      # 試合のあと、卓の4か所に出ている点数
     ("ap_end",  0, G1, .6, ((-.18, -6.05, 1.55), (0, -3.2, 1.38), 31), ((.12, -5.90, 1.52), (0, -3.2, 1.38), 32), 5.6, None),      # 締め: 4人と店員が通路に並んで、1位の人を囲んで喜ぶ
 ]
 VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}      # 長さは声に合わせる（声＋間）
 from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
-PAUSE = {"night": .5, "greet": 1.0, "choose": .4, "free": .15, "free2": .3, "fill": .6, "pay": .6, "lasthan": .5, "moshi": .7, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": 1.0, "sheet": .3, "messy": 1.4, "clock": .4, "ap_end": 1.5}
+PAUSE = {"night": .5, "greet": 1.0, "choose": .4, "free": .15, "free2": .3, "fill": .6, "pay": .6, "lasthan": .5, "moshi": .7, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": 1.0, "sheet": .3, "nayami": 1.2, "staff": 1.1, "ap_disp": .7, "clock": .4, "ap_end": 1.5}
 SHOTS = [(s_[0], round(VO2.get(s_[0], 0) + PAUSE.get(s_[0], .42), 3)) + s_[2:] for s_ in SHOTS]; TS = [0.0]
 for s_ in SHOTS: TS.append(TS[-1] + s_[1])
 TIMEC = .12 + sum(d + .06 for _, d in dict(json.load(open(arg('--voice2', ''), encoding='utf-8')))['time'][:2])      # 「3時間で」と言い始める時刻
@@ -159,9 +187,9 @@ def pose2(t):
     for o in CEIL: o.hide_render = loc.z > 2.8
     for o in OVER: o.visible_camera = loc.z <= 2.8      # カメラには映さず、照らす光は残す
     if not FAST:
-        for k_ in (4, 11, 17, 18): PEOPLE[f"c{k_}"]["body"]["bow"] = 0
+        for k_ in (4, 8, 9, 10, 11, 17, 18): PEOPLE[f"c{k_}"]["body"]["bow"] = 0
         clerk(True); PEOPLE["c18"]["root"].location = (0, 0, -60); q4 = PEOPLE["c4"]["root"]; q4.scale = (SC1,) * 3
-        for k_ in (8, 9, 10, 11): face_set(FACES, 200 + k_, ("joy" if (k_ + int(u * 1.2)) % 2 else "smile") if nm in ("talk", "ap_end") else "smile" if nm in ("set", "time") else "worry" if nm in ("sheet", "messy") else "n")
+        for k_ in (8, 9, 10, 11): face_set(FACES, 200 + k_, ("joy" if (k_ + int(u * 1.2)) % 2 else "smile") if nm in ("talk", "ap_end") else "smile" if nm in ("set", "time") else "worry" if nm in ("sheet", "nayami", "staff") else "n")
         for k_ in (8, 9, 10, 11): PEOPLE[f"c{k_}"]["root"].scale = (SC1,) * 3
         if nm == "ap_end":      # 卓から立って、通路でカメラの正面に並ぶ。1位の人（c9）が前で両手を上げ、ほかの3人と店員が拍手・手をふる
             for k_, x_, y_ in ((8, -1.16, -3.15), (9, 0, -3.62), (10, -.60, -3.05), (11, .60, -3.05), (17, 1.16, -3.15)):
@@ -176,7 +204,7 @@ def pose2(t):
                 if (q_["root"].location - q_["base"]).length > 1e-4: q_["root"].location = q_["base"]; q_["root"].rotation_euler = (0, 0, q_["th"]); legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
         if nm == "greet": greet(u); face_set(FACES, 217, "smile"); face_set(FACES, 218, "joy" if .75 < u < 1.85 else "smile")
         global LEAN
-        top_ = nm in ("home", "auto", "dora"); LEAN = 0.0 if top_ else 8.5
+        top_ = nm in ("home", "auto", "dora", "ap_disp"); LEAN = 0.0 if top_ else 8.5
         for k_ in range(4):      # 真上の絵では、4人を卓から少し離して背すじを伸ばす（頭が卓にかぶさって、牌が見えなくなるため）
             q_ = PEOPLE[f"c{k_}"]; q_["root"].location = q_["base"] + (Rz(k_) @ V3((0, -.20, 0)) if top_ else V3((0, 0, 0)))
             if top_: legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
@@ -192,7 +220,10 @@ def pose2(t):
             if nm == "lasthan": pose_body(B, R0_, L0_.lerp(V3((-.30 - .03 * math.sin(t * 7) * k_, -.60, 1.40)), k_)); face_set(FACES, 204, "smile")
             else: pose_body(B, R0_.lerp(V3((.055, -.60, 1.14)), k_), L0_); B["head"].rotation_euler[2] = .16 * math.sin(u * 2.6); face_set(FACES, 204, "n")
         COIN.location = (0, 0, -60); PAPER_.rotation_euler = (0, 0, math.radians(-7)); PEOPLE["c4"]["root"].scale = (SC1,) * 3 if nm not in ("greet",) else PEOPLE["c4"]["root"].scale
-        if nm != "sheet" and nm != "ap_end" and abs(PEOPLE["c11"]["root"].scale[0] - SC1) > 1e-6: PEOPLE["c11"]["root"].scale = (SC1,) * 3
+        if nm not in ("sheet", "ap_end", "nayami", "staff") and abs(PEOPLE["c11"]["root"].scale[0] - SC1) > 1e-6: PEOPLE["c11"]["root"].scale = (SC1,) * 3
+        vis(NAY, nm == "nayami"); vis([PAPER2], nm == "staff"); vis(DGS, nm == "ap_disp")
+        if nm == "nayami": nayami(u, d, t)
+        if nm == "staff": staff(u, d, t)
         if nm == "pay": pay(u)
         if nm == "night":      # 主人公が、店の前へ歩いてきて、看板を見上げる
             q_ = PEOPLE["c4"]; a0, a1 = V3((-.95, -8.70, 0)), V3((.30, -7.95, 0)); x_ = min(1, (.15 + .85 * u / (d * .78))); s_ = 1 - (1 - x_) ** 2; v_ = 2 * (1 - x_) * .85 / (d * .78) * (a1 - a0).length; p = a0.lerp(a1, s_); th = to_dir(a0, a1) * (1 - ease(sg(x_, .6, 1))) + to_dir(p, (-.1, -6)) * ease(sg(x_, .6, 1)); B = q_["body"]
@@ -219,6 +250,8 @@ def heads():
     for k in ("c4", "c17", "c18", "c8", "c9", "c10", "c11"):
         v = wc(sc, cam, PEOPLE[k]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
         if v.z > 0: o[k] = [round(v.x, 3), round(1 - v.y, 3)]
+    if DGS and not DGS[0].hide_render:
+        for s_ in range(4): v = wc(sc, cam, bpy.data.objects[f"dg{s_}a"].matrix_world.translation); o[f"d{s_}"] = [round(v.x, 3), round(1 - v.y, 3)]
     if DORA: v = wc(sc, cam, DORA["p"]); o["dora"] = [round(v.x, 3), round(1 - v.y, 3)]
     return o
 if "--list" in sys.argv: print([(s_[0], round(TS[i], 2)) for i, s_ in enumerate(SHOTS)], TS[-1])

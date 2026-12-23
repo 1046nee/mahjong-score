@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
+from ending import end_times
 from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check
 from sheet_hook import Hook
 DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 30
@@ -51,7 +52,7 @@ def teams(q):
     return nm
 def app(t, k, a, b):
     im = app_bg(); u = t - a; d = b - a; CY = PY
-    if k == "ap_calc": put_phone(im, teams(0), PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "麻雀のスコア管理アプリ", u - .1)
+    if k == "ap_calc": put_phone(im, teams(0), PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
     elif k == "ap_team": put_phone(im, teams(u / (d - .5)), PW, W / 2, CY); head(im, "Mリーグのようなチーム戦", "四麻は、4チームから", u)
     elif k == "ap_many":      # 家族も友人も: チームの枠が、下へどんどん続く
         s_ = screen("teams8"); h_ = screen("teams").height; z = max(0, min(1, (u - .15) / (d - .75))); z = z * z * (3 - 2 * z); n_ = f"many@{int(z * 90)}"
@@ -123,12 +124,13 @@ def audio(path):
     y = SK.mix(END, v, bed, cues, [], bed_db=-16)[:len(v)]; y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
 def comp(t):
     k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1])
-    if k == "ap_end": im = frame3d(t - a + FIN[0], k, *FIN).convert("RGBA"); endcard(im, t - a, "麻雀のスコア記録は", 45); return im.convert("RGB")
+    if k == "ap_end": im = frame3d(t - a + FIN[0], k, *FIN).convert("RGBA"); endcard(im, t - a, "麻雀のスコア記録は", 45, T=END_T); return im.convert("RGB")
     if k == "ochi":
         t3 = t - a + OCHI[0]; im = frame3d(t3, k, *OCHI).convert("RGBA"); h = heads_at(t3, *OCHI); bubble(im, h.get("12"), "やったー！", t - a - .35, 70, -190, OR, WHITE, till=.95); bubble(im, h.get("8"), "うそでしょ…", t - a - 1.40, 60, -190); subtitle(im, t); return im.convert("RGB")
     if k == "sheet": im = sheet_(t, a, b); subtitle(im, t); return im.convert("RGB")
     if k.startswith("ap_"): return app(t, k, a, b).convert("RGB")
     im = frame3d(t, k, a, b).convert("RGBA"); over(im, t, k, a, b); subtitle(im, t); return im.convert("RGB")
+END_T = end_times(dict(VO)["ap_end"])      # 締めの「検索」「あえて」「ダウンロード」と言い始める時刻
 if __name__ == "__main__":
     if os.environ.get("HN_AT"):
         for x in os.environ["HN_AT"].split(","): x, _, u = x.partition(":"); a, b = ST[x]; comp(a + (b - a) * float(u or .7)).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x}_{u or 7}.png"))
