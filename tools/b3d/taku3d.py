@@ -15,10 +15,10 @@ for i_, k_ in enumerate(CAMK):      # 牌を真ん中へ集める間は、4人�
     if abs(k_[0] - TT_("hand", .95)) < 1e-6: CAMK[i_] = (k_[0], (.97, -1.42, 1.90), (0, 0, .77), 31)
 # 開いた穴を、板のふちにぶつからずに通る（前は穴の外を通って、板の中が真っ黒に写った）・出たあとは、スコア計算で困る4人の卓へゆっくり寄る（前は店全体の引きで止まって見えた）。2026-12-23 見直しで直した
 CAMK = [k_ for k_ in CAMK if not (TT_("drop", .3) < k_[0] < TT_("drop", .99) or k_[0] > TI["outro"])] + [(TT_("drop", .36), (.17, -.20, .885), (0, 0, .722), 26), (TT_("drop", .50), (.075, -.098, .815), (-.01, .01, .60), 25), (TT_("drop", .64), (.066, -.088, .750), (-.01, .01, .58), 24), (TT_("drop", .86), (.070, -.094, .716), (0, .02, .570), 24)]
-CAMK = sorted(CAMK + [(TI["outro"] + .8, (.62, -1.75, 2.15), (0, 0, .76), 30), (TI["outro"] + 2.6, (.30, -2.05, 2.25), (0, 0, .80), 30), (TI["outro"] + 7.3, (-.35, -1.75, 1.95), (0, 0, .82), 32)], key=lambda k_: k_[0]); PRESSER = "c2"      # ボタンは、画面に映っている奥の人が押す
+CAMK = sorted(CAMK + [(TI["outro"] + 1.0, (1.05, -1.25, 2.12), (0, 0, .80), 30), (TI["outro"] + 2.6, (1.22, -1.42, 2.25), (0, 0, .82), 30), (TI["outro"] + 7.3, (.96, -1.22, 1.98), (0, 0, .84), 32)], key=lambda k_: k_[0]); PRESSER = "c2"      # ボタンは、画面に映っている奥の人が押す
 ANCH["under"] = V3((.13, -.17, ZW + .03)); _CT = np.array([k[0] for k in CAMK]); _CV = np.array([[*k[1], *k[2], k[3]] for k in CAMK], float); _CM = _tan()
 _cam0 = cam_at; P0 = T_TITLE - .35      # 回りこみを始める時刻
-def cam_hook(t): k = ease(max(0, min(1, t / P0))); return V3((.80, -.98, .74)).lerp(V3((.69, -.84, .68)), k), V3((0, 0, .640)).lerp(V3((0, 0, .625)), k), 34
+def cam_hook(t): k = ease(max(0, min(1, t / P0))); return V3((.84, -1.02, 1.30)).lerp(V3((.68, -.83, 1.22)), k), V3((0, 0, .70)).lerp(V3((0, 0, .69)), k), 34
 T_OUT_ = T_HAND + TT_("wait", .22) - TI["hand"]; T_OUTRO = T_HAND + TI["outro"] - TI["hand"]; T_DIVE = T_HAND + TT_("drop", .50) - TI["hand"]
 def NEARD(t):
     """手前の2人を、いすごと後ろへ下げる量（m）"""
@@ -62,8 +62,9 @@ def pose_raw(t):
     d_ = NEARD(t)
     for k_ in (0, 1): PEOPLE[f"c{k_}"]["root"].location = PEOPLE[f"c{k_}"]["root"].location + Rz(k_) @ V3((0, -d_, 0)); pull_chair(f"chM{k_}", (0, 0, 0), k_, d_)
     if t < P0 + .6:      # はじめの絵: 透けた箱の中の、混ざっている牌をはっきり見せる
-        k = 1 - ease(sg(t, P0, P0 + .6)); [set_x(m_, .07 - .05 * k) for m_ in (BODYM, BODYK, BODYD)]
-        for o in MLS: o.data.energy = o["e"] * (6 + 16 * k)
+        k = 1 - ease(sg(t, P0, P0 + .6)); [set_x(m_, .07 - .05 * k) for m_ in (BODYM, BODYK, BODYD)]; set_x(FELTM, 1 - .93 * k)      # 天板も透かして、少し上から皿の牌を見せる（真横からだと、皿が線にしか見えない）
+        for o in MLS: o.data.energy = o["e"] * (6 + 3 * k)
+    if old(t) > TI["outro"]: vis(CEIL, True)
     near_hide(t); sc.view_settings.exposure = .10; w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
     cam_data.lens *= WIDE; bpy.context.view_layer.update()
 SEG = [dict(key="hook", t=[0, T_TITLE], old=0), dict(key="title", t=[T_TITLE, T_HAND], old=TI["title"])] + [dict(key=k, t=[T_HAND + TI[k] - TI["hand"], T_HAND + min(O_END, TE[k]) - TI["hand"]], old=TI[k]) for k in KEYS[KEYS.index("hand"):]]
