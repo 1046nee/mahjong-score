@@ -26,8 +26,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"まじゃすこ","alternateName":["majasco","まじゃすこ / majasco"],"url":"https://majasco.jp/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"まじゃすこ / majasco","url":"https://majasco.jp/","logo":"https://majasco.jp/assets/favicon.png","sameAs":["https://x.com/majasco_jp","https://www.instagram.com/majasco_jp/"]}</script>
 <meta name="theme-color" content="#177083">
-<script>/* 新しい見た目のお試し（lab/ui.html でオンにした端末だけ。ほかの人には何も変わらない。2026-12-23） */
-try { if (localStorage.getItem('mahjong-ui2')) { document.documentElement.classList.add('ui2'); document.write('<link rel="stylesheet" href="/assets/ui2.css?v=1"><script defer src="/assets/ui2.js?v=1"><\/script>'); } } catch (e) {}</script>
 <!-- OGP（SNS/LINE共有時のプレビュー用。og:imageは画像素材ができ次第追加） -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://majasco.jp/">
@@ -11906,7 +11904,7 @@ function scoreCardsListHtml(g) {
       valHtml = `<div class="score-val ${cls}">${p.v >= 0 ? '+' : ''}${p.v.toFixed(1)}<span style="font-size:10px;vertical-align:sub;margin-left:1px">pts</span></div>`;
     }
     const more = grp.start >= RANK_PREVIEW /* start は0から＝11位以下 */ ? ` rk-more${rankShowAll ? '' : ' rk-hide'}` : '';
-    return `<div class="score-card${more}" data-m="${p.mi}">
+    return `<div class="score-card${more}">
       ${hasRounds ? rankBadgeHtml(grp.start, grp.size > 1, grp.isLast) : '<div class="rank-badge" style="color:#ccc"><span class="rank-num" style="font-size:13px">—</span></div>'}
       <div class="score-info">
         <div class="score-name">${teamDotHtml(s, p.mi)}${esc(s.playerNames[p.mi])}${gMode && gEachOn(s) ? `<span class="ge-tag">1pt＝${gEachOf(s, p.mi).r.toLocaleString()}G</span>` : ''}</div>
