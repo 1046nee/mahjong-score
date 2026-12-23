@@ -62,28 +62,85 @@ def ring_mesh(name, r0, r1, z, m, half=None, seg=64):
         k = half / max(abs(c), abs(s)) if half else r1; V.append((k * c, k * s, z))
     for a in range(seg): b = (a + 1) % seg; F.append((2 * a, 2 * a + 1, 2 * b + 1, 2 * b))
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); o = bpy.data.objects.new(name, me); add(o); return o
-def bowl_mesh(name, m, lo, hi, seg=64, parent=None):
-    V, F = JS.bowl("x", ribs=False, seg=seg); me = bpy.data.meshes.new(name); n = len(V) // seg
-    F = [f for f in F if lo <= f[0] // seg < hi]; me.from_pydata(V, [], F); me.materials.append(m)
+def lathe(name, m, prof, parent=None, seg=64, gap=None):
+    """回転体の面。prof＝(半径, 高さ) の列・gap(角度)＝True の所は面を張らない"""
+    V = [(r * math.cos(math.tau * a / seg), r * math.sin(math.tau * a / seg), z) for r, z in prof for a in range(seg)]; F = [(i * seg + a, i * seg + (a + 1) % seg, (i + 1) * seg + (a + 1) % seg, (i + 1) * seg + a) for i in range(len(prof) - 1) for a in range(seg) if not (gap and gap(math.tau * (a + .5) / seg))]
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m)
     for p in me.polygons: p.use_smooth = True
     o = bpy.data.objects.new(name, me); add(o); o.parent = parent; return o
-def drum_build(tag, C, parent_z=JS.DRUM["z"], detail=True):
-    """回るドラム（下は金属の皿と羽根・上は透明の壁）"""
-    e = bpy.data.objects.new("drum" + tag, None); add(e); e.location = C + V3((0, 0, parent_z))
-    bowl_mesh("dr_a" + tag, DRUMM, 0, 5, parent=e); bowl_mesh("dr_b" + tag, ACRY, 5, 6, parent=e)
-    for q in range(4):
-        a = math.tau * q / 4; o = bbox(f"dr_fin{tag}{q}", (.15, .012, .052), V3((math.cos(a) * .165, math.sin(a) * .165, .036)), ORNG, (0, 0, a), e, r=.05)
-    n = 24 if detail else 10
-    for q in range(n): a = math.tau * q / n; cyl_p(f"dr_bolt{tag}{q}", .006, .006, V3((math.cos(a) * .262, math.sin(a) * .262, .088)), BRASS, e)
+FINS = {}
+def drum_build(tag, C, detail=True):
+    """牌を混ぜる皿（真ん中が高い円すい）と、逆に回る3枚の羽根。形は jansou_sim.py の計算と同じ。まわりの透明の壁は動かない"""
+    e = bpy.data.objects.new("drum" + tag, None); add(e); e.location = C + V3((0, 0, JS.DRUM["z"])); R1, SL = JS.DRUM["r1"], JS.DRUM["slope"]
+    lathe("dr_a" + tag, DRUMM, [(.02, SL * (R1 - .02)), (R1, 0), (R1 + .004, .004), (R1 + .004, -.030), (.05, -.030)], e)
+    n = 24 if detail else 8
+    for q in range(n): a = math.tau * q / n; bbox(f"dr_mark{tag}{q}", (.030, .005, .0012), V3((math.cos(a) * .215, math.sin(a) * .215, SL * (R1 - .215) + .0004)), STEEL if q % 3 else BRASS, (0, math.atan(SL), a), e, r=.05)      # 皿の印（回っているのが分かる）
     if detail:
-        cyl_p("dr_hub" + tag, .05, .03, V3((0, 0, .045)), DARKS, e); cyl_p("dr_hub2" + tag, .032, .045, V3((0, 0, .045)), ORNG, e)
-        for q in range(36): a = math.tau * q / 36; bbox(f"dr_tooth{tag}{q}", (.016, .012, .02), V3((math.cos(a) * .19, math.sin(a) * .19, -.028)), DARKS, (0, 0, a), e, r=.05)
-        cyl_p("dr_gear" + tag, .185, .02, V3((0, 0, -.038)), DARKS, e)
+        for q in range(48): a = math.tau * q / 48; bbox(f"dr_tooth{tag}{q}", (.014, .012, .016), V3((math.cos(a) * (R1 + .008), math.sin(a) * (R1 + .008), -.022)), DARKS, (0, 0, a), e, r=.05)
+    f = bpy.data.objects.new("fin" + tag, None); add(f); f.location = C + V3((0, 0, JS.DRUM["z"])); FINS[tag] = f; zh = JS.DRUM["hub"]
+    cyl_p("fn_hub" + tag, .045, .050, V3((0, 0, zh + .012)), DARKS, f); lathe("fn_hub2" + tag, ORNG, [(.046, zh + .036), (.044, zh + .041), (.019, zh + .071), (.0, zh + .071)], f, 32)      # 上は円すい（牌が乗って残らない）
+    for q in range(3): a = math.tau * q / 3; bbox(f"fn_{tag}{q}", (.130, .010, .036), V3((math.cos(a) * .105, math.sin(a) * .105, .058)), ORNG, (0, math.atan(SL), a), f, r=.12)
+    gp = lambda a: abs((a - math.pi / 4) % (math.pi / 2) - 0) < .17 or abs((a - math.pi / 4) % (math.pi / 2) - math.pi / 2) < .17      # 吸い込み口の所は、壁をあける
+    w = lathe("dr_b" + tag, ACRY, [(R1 + .010, .012), (R1 + .010, .042)], None, 72); w2 = lathe("dr_c" + tag, ACRY, [(R1 + .010, .042), (R1 + .010, .235)], None, 72, gp); w.location = w2.location = C + V3((0, 0, JS.DRUM["z"])); STILL_[tag] = [w, w2, f]
     return e
+STILL_ = {}
 def cyl_p(name, r, h, loc, m, parent=None, rot=(0, 0, 0)):
     o = _obj(name, _mesh("cyl", m), parent); o.location = loc; o.scale = (r, r, h); o.rotation_euler = rot; return o
-MAINBTN = []; CASE = []; MLS = []; PLATES = []; TRAYS = []; WHEELS = []; ROLLERS = []; LID = None; GEAR2 = None
-R0 = V3((-.166, -.166, .470)); LANE1 = V3((-.262, -.262, ZW + TT / 2))      # 吸い込み口の場所（席0の側）と、山の入り口
+MAINBTN = []; CASE = []; MLS = []; PLATES = []; TRAYS = []; WHEELS = []; RIBS = []; PUSHERS = []; LID = None; GEAR2 = None
+carry = lambda u: (lambda p, q: (V3(p), Quaternion(q)))(*JS.carry(u))      # 磁石のローラー → ベルト → 角（席0の側）の、牌の道
+CPR = V3(JS.CP); EVR = V3(JS.Ev); NBLT, BDIR = V3(JS.NB), V3(JS.DB); STN = V3(JS.ST); HSQ = JS.HOLE
+SEG7 = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g"}
+def seg7(name, txt, loc, h, m, parent, align=1):
+    """数字の表示（7本の線）。align: 1＝右ぞろえ・0＝真ん中"""
+    w, t = h * .50, h * .13; adv = w + h * .22; V = []; F = []; W_ = adv * len(txt) - h * .22; x0 = -W_ if align else -W_ / 2
+    S_ = dict(a=(0, 1, 1), g=(0, .5, 1), d=(0, 0, 1), f=(0, .5, 0), e=(0, 0, 0), b=(1, .5, 0), c=(1, 0, 0))
+    for c in txt:
+        for k in SEG7[c]:
+            x, y, hor = S_[k]; g = t * .22; b = len(V)
+            if hor: xa, xb, ya, yb = x0 + t * .5 + g, x0 + w - t * .5 - g, y * (h - t), y * (h - t) + t
+            else: xa = x0 + x * (w - t); xb = xa + t; ya = y * (h - t) + t * .5 + g; yb = ya + h / 2 - t * .5 - 2 * g
+            sk = (ya + yb) / 2 * .12; V += [(xa + ya * .12 if not hor else xa + sk, ya, 0), (xb + ya * .12 if not hor else xb + sk, ya, 0), (xb + yb * .12 if not hor else xb + sk, yb, 0), (xa + yb * .12 if not hor else xa + sk, yb, 0)]; F.append((b, b + 1, b + 2, b + 3))
+        x0 += adv
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); o = bpy.data.objects.new(name, me); add(o); o.location = loc; o.parent = parent; return o
+SCORES = ("40200", "17500", "25100", "17200")      # 卓に出る点数（席0から反時計回り。アプリの画面 in0〜in4 と同じ数字）
+LEDA = glow("mc_leda", "#FFB03A", 4.2); STICKW = pmat("mc_stick", "#F6F3EA", .35, .03); CLEARD = clear_mat("mc_dicecase", a=.12); LCDB = pmat("mc_lcd", "#0B0D0F", .22, .03)
+def score_panel(tag, s, e, C=(.185, -.427)):
+    """手元の表示: 4人全員の点数。手前に自分（大きく・オレンジ）、上に対面、左に上家、右に下家"""
+    x, y = C; bbox(f"tdsp{tag}{s}", (.262, .106, .006), V3((x, y, TOP - .001)), RUBBER, parent=e, r=.06); bbox(f"tdsq{tag}{s}", (.250, .094, .0014), V3((x, y, TOP + .0022)), LCDB, parent=e, r=.03); z = TOP + .0034
+    for k, (dx, dy, h, m) in enumerate(((0, -.041, .032, LEDA), (.074, .000, .020, LEDR), (0, .022, .020, LEDR), (-.074, .000, .020, LEDR))): seg7(f"tled{tag}{s}{k}", SCORES[(s + k) % 4], V3((x + dx, y + dy, z)), h, m, e, 0)
+    for k, (dx, dy, sx, sy) in enumerate(((.050, -.001, .0012, .030), (-.050, -.001, .0012, .030))): pass
+def point_box(tag, s, e):
+    """点棒の引き出し（左手側）。10,000点・5,000点・1,000点・100点の点棒が並ぶ"""
+    x, y = -.190, -.427; bbox(f"tbox{tag}{s}", (.230, .100, .006), V3((x, y, TOP - .001)), RUBBER, parent=e, r=.05); bbox(f"tboxi{tag}{s}", (.218, .088, .0014), V3((x, y, TOP + .0022)), DARKS, parent=e, r=.03)
+    for k, (c_, n) in enumerate(((M_RED, 1), (ORNG, 2), (M_WHITE, 4), (M_WHITE, 5))):
+        xx = x - .0815 + k * .0545; [bbox(f"tboxs{tag}{s}{k}{j}", (.0475, .0062, .0038), V3((xx, y - .034 + j * .0135, TOP + .0050)), STICKW, parent=e, r=.3) for j in range(n)]
+        for j in range(n): fsphere(f"tboxd{tag}{s}{k}{j}", .0021, V3((xx, y - .034 + j * .0135, TOP + .0070)), (M_RED if k != 3 else RUBBER), (1.6 if k < 2 else 1, 1, .3), e)
+def die(name, a, loc, rz, parent, faces=(1, 2, 3)):
+    """サイコロ。faces＝上・手前・右の目"""
+    e = bpy.data.objects.new(name, None); add(e); e.parent = parent; e.location = loc; e.rotation_euler = (0, 0, rz); bbox(name + "b", (a, a, a), V3((0, 0, 0)), M_WHITE, parent=e, r=.14); g = .27 * a
+    PT = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, 1), (-1, 1), (1, -1)], 5: [(-1, -1), (1, 1), (-1, 1), (1, -1), (0, 0)], 6: [(-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1)]}
+    for q, v in enumerate((faces[0], faces[1], faces[2], 7 - faces[1], 7 - faces[2])):
+        for j, (u, w) in enumerate(PT[v]): h = a / 2 + .0001; u, w = u * g, w * g; p, sc_ = ((u, w, h), (1, 1, .12)) if q == 0 else ((u, -h, w), (1, .12, 1)) if q == 1 else ((h, u, w), (.12, 1, 1)) if q == 2 else ((u, h, w), (1, .12, 1)) if q == 3 else ((-h, u, w), (.12, 1, 1)); fsphere(f"{name}p{q}{j}", a * (.17 if v == 1 else .10), V3(p), M_RED if v == 1 else RUBBER, sc_, e)
+    return e
+def center_unit(tag, C, full=True):
+    """卓の真ん中の四角い台: 辺ごとにリーチ棒のみぞ・真ん中に透明なケース入りのサイコロ。4回まわすと同じ形"""
+    L = bpy.data.objects.new("lid" + tag, None); add(L); L.location = C; H = HSQ
+    bbox("lid1" + tag, (2 * H, 2 * H, .016), V3((0, 0, -.004)), DARKS, parent=L, r=.10); bbox("lid2" + tag, (2 * H - .070, 2 * H - .070, .010), V3((0, 0, .006)), LCDB, parent=L, r=.12)
+    for s in range(4):
+        q = Rz(s); a = s * math.pi / 2; y = -(H - .018)
+        bbox(f"lids{tag}{s}", (.086, .0145, .0012), q @ V3((0, y, .0045)), LCDB, (0, 0, a), L, r=.2)      # リーチ棒を置くみぞ（まわりに低いふち）
+        for sy in (-1, 1): bbox(f"lidt{tag}{s}{sy}", (.090, .0022, .0036), q @ V3((0, y + sy * .0080, .0056)), STEEL, (0, 0, a), L, r=.3)
+        for sx in (-1, 1): bbox(f"lidu{tag}{s}{sx}", (.0022, .0180, .0036), q @ V3((sx * .0445, y, .0056)), STEEL, (0, 0, a), L, r=.3)
+        if s in JS.RIICHI: bbox(f"lidr{tag}{s}", (.076, .0082, .0052), q @ V3((0, y, .0078)), STICKW, (0, 0, a), L, r=.35); fsphere(f"lidd{tag}{s}", .0025, q @ V3((0, y, .0105)), M_RED, (1, 1, .3), L)
+        bbox(f"lidw{tag}{s}", (.040, .0050, .0016), q @ V3((0, -.078, .0118)), ORNG if s == 0 else CYAN, (0, 0, a), L, r=.3)
+        if full: cyl_p(f"lidb{tag}{s}", .0085, .006, q @ V3((.066, -.066, .0125)), ORNG if s % 2 == 0 else STEEL, L)
+    bbox("lidc" + tag, (.094, .094, .006), V3((0, 0, .013)), STEEL, parent=L, r=.16); bbox("lidf" + tag, (.080, .080, .002), V3((0, 0, .0165)), FELTM, parent=L, r=.1); bbox("lid3" + tag, (.084, .084, .032), V3((0, 0, .031)), CLEARD, parent=L, r=.16)
+    for k, (x, y, rz, fc) in enumerate(((-.017, -.008, .35, (5, 1, 4)), (.018, .010, -.5, (2, 3, 6)))): die(f"dice{tag}{k}", .019, V3((x, y, .0272)), rz, L, fc)
+    return L
+def sq_ring(name, h0, h1, z, m, dz=.012):
+    """四角い穴のあいた板（h0＝穴・h1＝外の、真ん中から辺まで）"""
+    for k, (sx, sy, x, y) in enumerate(((2 * h1, h1 - h0, 0, (h0 + h1) / 2), (2 * h1, h1 - h0, 0, -(h0 + h1) / 2), (h1 - h0, 2 * h0, (h0 + h1) / 2, 0), (h1 - h0, 2 * h0, -(h0 + h1) / 2, 0))):
+        V = [(x + a * sx / 2, y + b * sy / 2, z + c) for c in (-dz, 0) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F = [(4, 5, 6, 7), (3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]; me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); add(bpy.data.objects.new(f"{name}{k}", me))
 def table_shell(tag, C, main=False):
     """卓の外がわ。主役の卓だけ、中が透ける材質と、細かい機械を持つ"""
     O = V3(C); bm, cm = (BODYM, BODYD)
@@ -94,24 +151,20 @@ def table_shell(tag, C, main=False):
     bbox("tfoot" + tag, (.62, .62, .05), O + V3((0, 0, .03)), RUBBER, r=.1); bbox("tpole" + tag, (.24, .24, .26), O + V3((0, 0, .17)), DARKS, r=.08)
     for s in range(4):
         e = bpy.data.objects.new(f"tside{tag}{s}", None); add(e); e.location = O; e.rotation_euler = (0, 0, s * math.pi / 2)
-        bbox(f"tdsp{tag}{s}", (.24, .05, .004), V3((.18, -.425, TOP - .001)), RUBBER, parent=e, r=.02); bbox(f"tled{tag}{s}", (.10, .022, .004), V3((.20, -.425, TOP + .001)), LEDR, parent=e, r=.02)
-        cyl_p(f"tbtn{tag}{s}", .016, .012, V3((0, -.425, TOP + .001)), ORNG, e); bbox(f"tbox{tag}{s}", (.30, .02, .07), V3((-.05, -.50, TOP - .075)), RUBBER, parent=e, r=.06)
+        score_panel(tag, s, e); point_box(tag, s, e); cyl_p(f"tbtn{tag}{s}", .014, .012, V3((0, -.425, TOP + .001)), ORNG, e); cyl_p(f"tbtnr{tag}{s}", .017, .006, V3((0, -.425, TOP + .000)), STEEL, e)
         if main: MAINBTN.append(bpy.data.objects[f"tbtn{tag}{s}"])
     if not main:
-        bbox("tfelt" + tag, (.76, .76, .012), O + V3((0, 0, TOP - .006)), FELTM, r=.004); cyl_p("tlid" + tag, .15, .012, O + V3((0, 0, TOP + .001)), DARKS)
+        bbox("tfelt" + tag, (.76, .76, .012), O + V3((0, 0, TOP - .006)), FELTM, r=.004); center_unit(tag, O + V3((0, 0, TOP)), False)
         return
     M_ = O
     for j, (s_, p) in enumerate([((.74, .086, .012), (0, -.327)), ((.74, .086, .012), (0, .327)), ((.086, .57, .012), (-.327, 0)), ((.086, .57, .012), (.327, 0))]): bbox(f"tfe{j}", s_, M_ + V3((p[0], p[1], TOP - .006)), FELTM, r=.004)
     for sx in (-1, 1):
-        for sy in (-1, 1): bbox(f"tfc{sx}{sy}", (.050, .050, .012), M_ + V3((sx * .259, sy * .259, TOP - .006)), FELTM, r=.004)
-    ring_mesh("tmid", .152, None, TOP, FELTM, half=.241); ring_mesh("tmid2", .152, .16, TOP - .001, BRASS)
+        for sy in (-1, 1): bbox(f"tfc{sx}{sy}", (.0550, .0550, .012), M_ + V3((sx * .2567, sy * .2567, TOP - .006)), FELTM, r=.004)
+    sq_ring("tmid", HSQ + .003, .2405, TOP, FELTM); sq_ring("tmid2", HSQ + .0015, HSQ + .006, TOP + .0006, STEEL, .030)
 def machine():
     """卓の中の機械（主役の卓だけ）"""
     global LID, GEAR2
-    LID = bpy.data.objects.new("lid", None); add(LID); LID.location = (0, 0, TOP)
-    cyl_p("lid1", .150, .014, V3((0, 0, -.006)), DARKS, LID); cyl_p("lid2", .143, .003, V3((0, 0, .002)), pmat("lidtop", "#1D2A33", .35, .08), LID); cyl_p("lid3", .045, .02, V3((0, 0, .010)), clear_mat("dicedome", a=.12), LID); cyl_p("lidp", .02, .30, V3((0, 0, -.16)), STEEL, LID)
-    for sx in (-1, 1): bbox(f"dice{sx}", (.016, .016, .016), V3((sx * .015, sx * .006, .012)), WHITE, (0, 0, .4 + sx), LID, r=.12)
-    for q in range(4): a = math.tau * q / 4 + .78; bbox(f"lidled{q}", (.05, .006, .003), V3((math.cos(a) * .11, math.sin(a) * .11, .004)), CYAN, (0, 0, a + 1.57), LID, r=.1)
+    LID = center_unit("M", V3((0, 0, TOP))); cyl_p("lidp", .018, .56, V3((0, 0, -.292)), STEEL, LID)
     for s in range(4):
         q = Rz(s)
         o = bbox(f"plate{s}", (2 * HALF + .010, .044, .012), q @ V3((0, -WY, TOP - .006)), FELTM, (0, 0, s * math.pi / 2), r=.004); PLATES.append((o, s))
@@ -120,21 +173,26 @@ def machine():
         for sx in (-1, 1): cyl_p(f"trp{s}{sx}", .007, .24, V3((sx * .17, -WY - .012, -.125)), BRASS, e)      # 山を押し上げる棒
         f = bpy.data.objects.new(f"lane{s}", None); add(f); f.rotation_euler = (0, 0, s * math.pi / 2)
         for sx in (-1, 1): cyl_p(f"trg{s}{sx}", .012, .12, V3((sx * .17, -WY - .012, .37)), STEEL, f)
-        w_ = bpy.data.objects.new(f"wheel{s}", None); add(w_); w_.parent = f; w_.location = R0 + V3((-.045, -.045, .012)); w_.rotation_euler = (0, math.radians(90), math.radians(45)); WHEELS.append(w_)      # 吸い込み口: 磁石のついた円盤
-        cyl_p(f"wd{s}", .046, .012, V3((0, 0, 0)), ORNG, w_); cyl_p(f"wd2{s}", .020, .026, V3((0, 0, 0)), STEEL, w_)
-        for k in range(6): a = math.tau * k / 6; cyl_p(f"wm{s}{k}", .0075, .016, V3((math.cos(a) * .034, math.sin(a) * .034, 0)), MAGR if k % 2 else MAGB, w_)
-        a_, b_ = R0 + V3((-.02, -.02, .03)), LANE1 + V3((.012, .012, -.018)); d = b_ - a_      # 斜めに上がるベルト
-        for sx in (-1, 1): flimb(f"lr{s}{sx}", a_ + V3((sx * .022, -sx * .022, 0)), b_ + V3((sx * .022, -sx * .022, 0)), .004, STEEL, f)
-        n = 6
-        for k in range(n):
-            c = a_ + d * (k + .5) / n; r_ = bpy.data.objects.new(f"rl{s}{k}", None); add(r_); r_.parent = f; r_.location = c; r_.rotation_euler = (math.radians(90), 0, math.radians(45)); ROLLERS.append(r_)
-            cyl_p(f"rlc{s}{k}", .008, .05, V3((0, 0, 0)), RUBBER, r_); cyl_p(f"rld{s}{k}", .0085, .006, V3((0, 0, 0)), ORNG, r_)
+        AX = V3((0, 0, 1)).cross(EVR).normalized(); w_ = bpy.data.objects.new(f"wheel{s}", None); add(w_); w_.parent = f; w_.location = CPR; w_.rotation_mode = "QUATERNION"; WHEELS.append(w_); qa = V3((0, 0, 1)).rotation_difference(AX); w_["q"] = tuple(qa)      # 磁石のローラー（軸は、皿のふちにそう向き）
+        cyl_p(f"wd{s}", JS.RP - .003, .046, V3((0, 0, 0)), DARKS, w_)
+        for sx in (-1, 1): cyl_p(f"we{s}{sx}", JS.RP - .001, .005, V3((0, 0, sx * .0235)), ORNG, w_)
+        for k in range(10): a = math.tau * k / 10; bbox(f"wm{s}{k}", (.005, .010, .038), V3((math.cos(a) * (JS.RP - .0035), math.sin(a) * (JS.RP - .0035), 0)), MAGR if k % 2 else MAGB, (0, 0, a), w_, r=.12)
+        b0 = CPR + NBLT * (JS.RP - .0015); LBT = JS.LB - .026; b1 = b0 + BDIR * LBT; bw = .036; V = []; rt = .009      # ベルト: ローラーの上から角の手前まで。先の小さいローラーで折り返す
+        lp = [b0, b1] + [b1 - NBLT * rt + rt * (NBLT * math.cos(a) + BDIR * math.sin(a)) for a in (math.pi * k / 6 for k in range(1, 7))] + [CPR + BDIR * JS.RP * .6 - NBLT * JS.RP * .55]
+        for p in lp: V += [p - AX * bw / 2, p + AX * bw / 2]
+        me = bpy.data.meshes.new(f"belt{s}"); me.from_pydata([tuple(v) for v in V], [], [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(lp) - 1)]); me.materials.append(RUBBER); o = bpy.data.objects.new(f"belt{s}", me); add(o); o.parent = f
+        cyl_p(f"bend{s}", rt - .001, bw, b1 - NBLT * rt, STEEL, f, tuple(qa.to_euler()))
+        for sx in (-1, 1): flimb(f"lr{s}{sx}", CPR + AX * sx * .029, b1 - NBLT * rt + AX * sx * .029, .005, STEEL, f); flimb(f"ls{s}{sx}", b1 - NBLT * rt + AX * sx * .029, V3((b1.x, b1.y, .30)) + AX * sx * .029 + EVR * .012, .004, STEEL, f)
+        n = int(LBT / .024)
+        for k in range(n): o = bbox(f"rib{s}{k}", (.0022, bw * .96, .0012), b0, ORNG if k % 3 == 0 else STEEL, parent=f, r=.2); o.rotation_mode = "QUATERNION"; M_ = Matrix((BDIR, AX, BDIR.cross(AX))).transposed(); o.rotation_quaternion = M_.to_quaternion(); o["b0"] = tuple(b0); o["L"] = LBT; o["k"] = k * LBT / n; RIBS.append(o)
+        u_ = bbox(f"hang{s}", (.026, .030, .010), V3((STN.x, STN.y, ZW + 2 * TT + .0085)), MAGR, parent=f, r=.1); cyl_p(f"hangp{s}", .004, .05, V3((STN.x, STN.y, ZW + 2 * TT + .036)), STEEL, f)      # 角: 1枚目を磁石で持ち上げて、2枚目を下に入れる
+        pu = bbox(f"push{s}", (.006, .032, .034), V3((JS.PUSH0 - .003, -WY, ZW + TT)), ORNG, parent=f, r=.1); cyl_p(f"pushr{s}", .0045, .075, V3((-.0405 / 1, 0, 0)), STEEL, pu, (0, math.radians(90), 0)); PUSHERS.append(pu)      # 押し板
         for k in range(9): cyl_p(f"tb{s}{k}", .006, .042, V3((-.225 + k * .056, -WY, ZW - .020)), RUBBER, f, (math.radians(90), 0, 0))      # 山の下の送りローラー
         for k, x in enumerate((-.30, -.10, .10, .30)): cyl_p(f"cb{s}{k}", .008, .01, V3((x, -.385, .60)), BRASS, f, (math.radians(90), 0, 0))
         curve_line(f"wire{s}", [q @ p for p in (V3((.30, -.34, .33)), V3((.28, -.36, .45)), V3((.10, -.37, .50)), V3((-.15, -.365, .47)), V3((-.30, -.33, .52)))], .003, [M_RED, M_WIRE, BRASS, CYAN][s])
     mot = V3((.29, .29, .37)); cyl_p("motor", .055, .10, mot, DARKS); cyl_p("motor2", .057, .02, mot, COPPER)
     for k in range(12): a = math.tau * k / 12; bbox(f"mfin{k}", (.004, .012, .09), mot + V3((math.cos(a) * .058, math.sin(a) * .058, 0)), DARKS, (0, 0, a), r=.05)
-    GEAR2 = bpy.data.objects.new("gear2", None); add(GEAR2); GEAR2.location = (.29 * .82, .29 * .82, .325)
+    GEAR2 = bpy.data.objects.new("gear2", None); add(GEAR2); GEAR2.location = (.2225, .2225, .338)
     cyl_p("g2", .032, .02, V3((0, 0, 0)), BRASS, GEAR2)
     for k in range(10): a = math.tau * k / 10; bbox(f"g2t{k}", (.014, .010, .02), V3((math.cos(a) * .035, math.sin(a) * .035, 0)), BRASS, (0, 0, a), GEAR2, r=.05)
     bbox("pcb", (.20, .006, .11), V3((-.05, .385, .44)), PCB, r=.02)      # 基板
@@ -144,7 +202,9 @@ def machine():
         for sy in (-1, 1): bbox(f"fr{sx}{sy}", (.024, .024, .34), V3((sx * .38, sy * .38, .46)), STEEL, r=.05)
     bbox("mbase", (.78, .78, .014), V3((0, 0, .30)), DARKS, r=.02)
     for k, (p, e_, c_) in enumerate([((-.24, .10, .68), .55, "#FFC890"), ((.10, .24, .68), .45, "#9FDFFF"), ((.24, -.10, .67), .55, "#FFD2A0"), ((-.10, -.12, .70), .35, "#BFE8FF"), ((0, 0, .33), .3, "#FF9A5A")]): o = light(f"ml{k}", V3(p), e_, c_, .03); o["e"] = e_; MLS.append(o)
-table_shell("M", (0, 0, 0), True); machine(); DRUM_E = drum_build("M", V3((0, 0, 0)))
+def inner_wall():      # カメラが箱の中にいるときの、箱の内がわ（うすい灰青。店やひざが見えると、卓の中に見えない）
+    a, z0, z1 = .398, .305, .742; V = [(x, y, z) for z in (z0, z1) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a))]; me = bpy.data.meshes.new("inwall"); me.from_pydata(V, [], [(k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4) for k in range(4)]); me.materials.append(pmat("mc_inwall", "#93A9B4", .55, .10, 8)); o = bpy.data.objects.new("inwall", me); add(o); o.hide_render = True; return o
+INW = inner_wall(); table_shell("M", (0, 0, 0), True); machine(); DRUM_E = drum_build("M", V3((0, 0, 0))); FIN_E = FINS["M"]
 
 # ================= 牌 =================
 CODES = [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)]
@@ -160,17 +220,12 @@ def make_set(tag, bk, seed):
     for i, c in enumerate(d): o = bpy.data.objects.new(f"set{tag}{i}", deck_mesh(c, bk)); add(o); o.rotation_mode = "QUATERNION"; out.append(o)
     return out, d
 SETA, DA = make_set("A", BK_A, 11); SETB, DB = make_set("B", BK_B, 12)
-SIM = np.load(arg("--sim", "")); SP, SQ, SA = SIM["pos"].astype(float), SIM["rot"].astype(float), SIM["ang"].astype(float); NS = len(SP)
-for i in range(136):      # まれにドラムの外へ抜けた牌は、別の牌の動きを90度まわして使う
-    bad = (SP[:, i, 2] < JS.DRUM["z"] - .01) | ((np.hypot(SP[:, i, 0], SP[:, i, 1]) > .275) & (SP[:, i, 2] < .6))
-    if bad.any():
-        f0 = int(np.argmax(bad)); j = (i + 1) % 136; f1 = max(0, f0 - 8)
-        q90 = Quaternion((0, 0, 1), math.pi / 2)
-        for f in range(f1, NS): x, y, z = SP[f, j]; SP[f, i] = (-y, x, z + .004); SQ[f, i] = q90 @ Quaternion(SQ[f, j])
-SIMF = 30.0
-def sim_at(f):
-    f = max(0., min(NS - 1.001, f)); a = int(f); k = f - a; q0, q1 = SQ[a], SQ[a + 1]; sgn = np.sign((q0 * q1).sum(1))[:, None]; sgn[sgn == 0] = 1; q = q0 + (q1 * sgn - q0) * k
-    return SP[a] + (SP[a + 1] - SP[a]) * k, q / np.linalg.norm(q, axis=1)[:, None], SA[a] + (SA[a + 1] - SA[a]) * k
+SIM = np.load(arg("--sim", "")); SIMF = 30.0      # jansou_sim.py の計算（A＝山にするまで・M＝混ぜつづける）
+SIMS = {k: (SIM[k + "_pos"].astype(float), SIM[k + "_rot"].astype(float), SIM[k + "_ang"].astype(float), SIM[k + "_fin"].astype(float)) for k in "AM"}; PUSHX = SIM["A_push"].astype(float); SP, SQ = SIMS["M"][:2]; NS = len(SP)
+def sim_at(tau, w="M"):
+    """計算の tau 秒目の (場所, 向き, 皿の角度, 羽根の角度)"""
+    P, Q, A, B = SIMS[w]; f = max(0., min(NS - 1.001, tau * SIMF)); a = int(f); k = f - a; q0, q1 = Q[a], Q[a + 1]; sgn = np.sign((q0 * q1).sum(1))[:, None]; sgn[sgn == 0] = 1; q = q0 + (q1 * sgn - q0) * k
+    return P[a] + (P[a + 1] - P[a]) * k, q / np.linalg.norm(q, axis=1)[:, None], A[a] + (A[a + 1] - A[a]) * k, B[a] + (B[a + 1] - B[a]) * k
 def wall_slot(s, k, l, z): q = Rz(s); return q @ V3((-HALF + TW * (k + .5), -WY, z + TT * (l + .5) + .0004 * l)), q @ Q180
 def walls(z):
     P = np.zeros((136, 3)); Q = np.zeros((136, 4))
@@ -183,6 +238,7 @@ def play():
         q = Rz(s)
         for j in range(13): P[n] = q @ V3((-.170 + j * .0268, -.335, TOP + TL / 2)); Q[n] = q @ face; n += 1
         for j in range(9): P[n] = q @ V3((-.070 + (j % 6) * .0275, -.168 - (j // 6) * .038, TOP + TT / 2 + .001)); Q[n] = q @ up; n += 1
+        if s in JS.RIICHI: P[n - 1] = q @ V3((-.070 + 2 * .0275 + .0046, -.206, TOP + TT / 2 + .001)); Q[n - 1] = q @ Quaternion((0, 0, 1), math.pi / 2)      # リーチした人の最後の捨て牌は横向き
     w = walls(TOP)      # 残り48枚＝席2・3の山を中心に残す
     for i in range(n, 136): P[i] = w[0][i]; Q[i] = w[1][i]
     return P, Q
@@ -192,61 +248,28 @@ def stack_check(name, P):
     P = np.asarray(P); z0 = P[:, 2].min(); up = [i for i in range(len(P)) if TT * 1.2 < P[i, 2] - z0 < TT * 1.8 and np.min(np.where(P[:, 2] < P[i, 2] - TT * .5, np.hypot(P[:, 0] - P[i, 0], P[:, 1] - P[i, 1]), 9)) > .004]
     assert not up, (name, "下の段が無い牌", up)
 stack_check("山", WALLW[0])
-def blend(a, b, k):
-    k = ease(k); q0, q1 = a[1], b[1]; sgn = np.sign((q0 * q1).sum(1))[:, None]; sgn[sgn == 0] = 1; q = q0 + (q1 * sgn - q0) * k; n = np.linalg.norm(q, axis=1)[:, None]; n[n < 1e-6] = 1
-    p = a[0] + (b[0] - a[0]) * k; p[:, 2] += .03 * math.sin(math.pi * k) * (np.arange(136) % 5) / 4; return p, q / n
-# --- 組A（緑の背）の拾い上げ ---
-T6 = TI["drop"]; PICK = {}
-fend = min(NS - 2, int((TE["stack"] - T6) * SIMF)); zavg = SP[max(0, fend - 60):fend, :, 2].mean(0); order = list(np.argsort(-zavg))      # 上にある牌から拾う
-ts0 = TI["suck"] + .35; tr1 = TE["reject"]; tst = TI["stack"]; tse = TE["stack"] - .75
-for n, i in enumerate(order):
-    s, j = n % 4, n // 4      # 席 s の山の j 枚目（奥から）
-    if j < 9: tp = ts0 + (tr1 - ts0) * (j + .22 * s) / 9
-    else: tp = tst + (tse - tst) * ((j - 9 + .22 * s) / 25)
-    PICK[int(i)] = (s, j, tp)
-def lane_pos(s, j, u, fast):
-    """拾われてから u 秒後の場所（吸い込み口 → ベルト → 山のすみ → 送られて自分の場所）"""
-    q = Rz(s); k, l = 16 - j // 2, j % 2; d1, d2, d3 = (.16, .22, .30) if fast else (.35, .55, .55)
-    tilt = Quaternion(V3((1, -1, 0)).normalized(), math.radians(40)); base = Quaternion((0, 0, 1), math.radians(45)) @ Q180
-    r0 = R0 + V3((-.012, -.012, .02)); mid = R0 + V3((-.020, -.020, .05))
-    if u < d2 + d1:
-        w = ease((u - d1) / d2); p = mid.lerp(LANE1, w) + V3((0, 0, .008 * math.sin(math.pi * w))); return q @ p, q @ (tilt @ base).slerp(Q180, w)
-    e, _ = wall_slot(0, k, l, ZW); w = ease((u - d1 - d2) / d3); a = V3((LANE1.x, -WY, e.z)); return q @ a.lerp(e, w), q @ Q180
-def set_A(t):
-    if t < TI["hand"] + .35: return PLAY
-    b0 = TI["hand"] + .35; b1 = TI["hand"] + 1.55
-    s0 = sim_at(0)[:2]
-    if t < T6: return blend(PLAY, s0, (t - b0) / (b1 - b0))
-    P, Q, _ = sim_at((t - T6) * SIMF); P = P.copy(); Q = Q.copy()
-    if t > ts0 - .1:
-        for i, (s, j, tp) in PICK.items():
-            u = t - tp
-            if u < 0: continue
-            fast = j >= 9; d1 = .16 if fast else .35
-            if u < d1:
-                k = ease(u / d1); q = Rz(s); r0 = q @ (R0 + V3((-.020, -.020, .05))); p0 = V3(P[i]); p = p0.lerp(r0, k); p.z += .05 * math.sin(math.pi * k); P[i] = p
-                q1 = q @ (Quaternion(V3((1, -1, 0)).normalized(), math.radians(40)) @ Quaternion((0, 0, 1), math.radians(45)) @ Q180); Q[i] = Quaternion(Q[i]).slerp(q1, k)
-            else: p, q = lane_pos(s, j, u, fast); P[i] = p; Q[i] = q
-    P[:, 2] += rise_A(t) if t > TE["stack"] else 0
-    return P, Q
-TR0 = TI["rise"]; RB = TR0 + .35; RS = 1.75; RB1 = RB + 3.0 / RS      # 卓じまい → 組Bが落ちる（1.75倍の速さ）→ ふたが閉まる → 山が上がる
-TBTN = RB1 + .25; TUP = TBTN + .3
+# --- 時刻: 計算の0秒目＝手で寄せ始める所 ---
+B0 = TI["hand"] + .35; T6 = TI["drop"]; assert abs(T6 - B0 - JS.T_OPEN) < .04, ("ふたが開く時刻が、台本とずれた。jansou_sim.py の T_OPEN を直す", T6 - B0)
+PICK = {int(i): (int(s), int(j), B0 + float(tp)) for i, s, j, tp in SIM["A_pick"]}; ts0 = B0 + JS.T_PICK
+assert np.abs(SIMS["A"][0][0] - PLAY[0]).max() < .002, "npz の始めの形が、今の打ち終わった形とちがう。jansou_sim.py を計算し直す"
 def rise_A(t): return (TOP - ZW) * ease(sg(t, TUP, TUP + .8))
+def set_A(t):
+    if t < B0: return PLAY
+    P, Q, _, _ = sim_at(t - B0, "A"); P = P.copy(); P[:, 2] += rise_A(t); return P, Q
+TR0 = TI["rise"]; TSB = TR0 - 2.9; RB = TSB + JS.T_OPEN; RB1 = TSB + JS.T_SHUT      # 2組目: 手で寄せる → 落ちる → ふたが閉まる → 山が上がる（1組目と同じ速さ）
+TBTN = TSB + 5.5; TUP = TBTN + .6
 TBU = TI["drum"] + .4      # 組Bの山が卓の上へ上がる（カメラは中にいるので見えない）
+MIX0 = 11.0      # はじめの場面で見せる、混ざっている所（計算の秒）
 def set_B(t):
-    if t < TI["title"] + 1.2: return sim_at(330 + t * SIMF)[:2]
+    if t < TI["title"] + 1.2: return sim_at(MIX0 + t)[:2]
     if t < TBU + 1.0: P, Q = WALLW; P = P.copy(); P[:, 2] += (TOP - ZW) * ease(sg(t, TBU, TBU + .8)); return P, Q
     if t < TI["magnet"]: P, Q = walls(TOP); return P, Q
-    if t < RB - .35: return PLAY
-    if t < RB: return blend(PLAY, sim_at(0)[:2], sg(t, RB - .35, RB))
-    return sim_at((t - RB) * SIMF * RS if t < RB1 + .6 else (RB1 + .6 - RB) * SIMF * RS + (t - RB1 - .6) * SIMF)[:2]
+    return PLAY if t < TSB else sim_at(t - TSB)[:2]
 def drum_ang(t):
-    if t < T6: return SA[min(NS - 1, int(330 + t * SIMF))] if t < TI["set"] else 0
-    if t < TE["stack"]: return sim_at((t - T6) * SIMF)[2]
-    if t < RB: return 0
-    return sim_at((t - RB) * SIMF * RS if t < RB1 + .6 else (RB1 + .6 - RB) * SIMF * RS + (t - RB1 - .6) * SIMF)[2]
-def lid_z(t):
-    a = ease(sg(t, T6 - .55, T6 - .05)) * (1 - ease(sg(t, T6 + 3.0, T6 + 3.7))); b = ease(sg(t, RB - .3, RB)) * (1 - ease(sg(t, RB1 - .1, RB1 + .2))); return .20 * a + .10 * b
+    """(皿, 羽根) の角度"""
+    if t < B0: return sim_at(MIX0 + t)[2:] if t < TI["set"] else (0, 0)
+    return sim_at(t - B0, "A")[2:] if t < TE["stack"] + 2 else sim_at(t - TSB)[2:] if t > TSB else sim_at(t - B0, "A")[2:]
+def lid_z(t): return JS.LIFT * (JS.lid_up(t - B0) + JS.lid_up(t - TSB))
 def plate_state(t):
     """山の出口の板（0＝ふさがっている・1＝開いて山が出ている）"""
     if t < T6 - .5: return 0 if t < 0 else 1 if False else 0
@@ -277,31 +300,33 @@ HP1 = V3((-.045, -.060, .600)); HP2 = V3((-.071, -.049, .600)); HP3 = V3((-.021,
 def face_cam(nrm, roll=0.0):
     """牌の表（+Z）を nrm に向け、絵の上（+Y）を上にする"""
     z = nrm.normalized(); x = V3((0, 0, 1)).cross(z).normalized(); y = z.cross(x); return Matrix((x, y, z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), roll)
+def pick_near(s, t0): return min((abs(tp - t0), i) for i, (s_, j, tp) in PICK.items() if s_ == s)[1]
+HI1 = pick_near(0, TI["suck"] + .75); HI2 = min((abs(v[2] - TI["reject"] - 2.35), i) for i, v in PICK.items() if v[0] == 0 and i != HI1)[1]; HI3 = max(((v[2], i) for i, v in PICK.items() if v[2] > TI["reject"] + 3), default=(0, 0))[1]
+for i_, c_ in ((HI1, "z7"), (HI2, "m5"), (HI3, "m5")): SETA[i_].data = deck_mesh(c_, BK_A)      # 大きく見せる3枚は、混ざっている牌の中の1枚と入れかわる（そのあいだ、もとの牌は出さない）
+def sim_tile(i, t): P, Q = set_A(t); return V3(P[i]), Quaternion(Q[i])
 def show(h, v):
     for o in [h["tile"], h["halo"], h["line"]] + list(h["mg"].children): o.hide_render = not v
 def heroes(t, camloc):
-    tm, ts_, tf, tj, tk = TI["magnet"], TI["suck"], TI["flip"], TI["reject"], TI["stack"]; low = V3((-.02, -.02, .44))
+    tm, ts_, tf, tj = TI["magnet"], TI["suck"], TI["flip"], TI["reject"]
     def body(h, a):
         for k_, m in enumerate(h["mats"]): m.node_tree.nodes["XA"].inputs["Fac"].default_value = a if k_ != 2 else .5 + .5 * a      # 表の絵は少し濃く残す（上下が読めるように）
-    # 1枚目: ドラムから浮かんで、透けて、磁石が見える → 吸い込み口へ
-    v = tm - .6 < t < ts_ + 1.2; show(H1, v); H1["line"].hide_render = True; H1["halo"].hide_render = True
+    def join(p, q, i, t0, t1):      # 本物の牌の動きへ、なめらかにもどる
+        w = ease(sg(t, t0, t1)); a, b = sim_tile(i, t); return p.lerp(a, w), q.slerp(b, w), w
+    # 1枚目: 皿の中から浮かんで、透けて、磁石が見える → ローラーにくっついて上がる
+    j1 = PICK[HI1][2] + .10; a1 = max(ts_ + .1, j1 - .75); v = tm - .6 < t < j1; show(H1, v); SETA[HI1].hide_render = v; H1["line"].hide_render = True; H1["halo"].hide_render = True
     if v:
-        k = ease(sg(t, tm - .6, tm + .35)); p = low.lerp(HP1, k); q = face_cam(camloc - HP1, .10 * math.sin(t * 1.6)) @ Quaternion((0, 1, 0), (1 - k) * 5 + .22 * math.sin(t * 1.3))
-        w = ease(sg(t, ts_ + .1, ts_ + .95)); r0 = R0 + V3((-.020, -.020, .05)); p = p.lerp(r0, w); p.z += .03 * math.sin(math.pi * w)
-        q = q.slerp(Quaternion(V3((1, -1, 0)).normalized(), math.radians(40)) @ Quaternion((0, 0, 1), math.radians(45)) @ Q180, w)
-        H1["root"].location = p; H1["root"].rotation_quaternion = q; body(H1, 1 - .62 * ease(sg(t, tm + .75, tm + 1.25)) * (1 - w))
+        k = ease(sg(t, tm - .6, tm + .35)); p0, q0 = sim_tile(HI1, t); p = p0.lerp(HP1, k); q = q0.slerp(face_cam(camloc - HP1, .10 * math.sin(t * 1.6)) @ Quaternion((0, 1, 0), .22 * math.sin(t * 1.3)), k)
+        p, q, w = join(p, q, HI1, a1, j1); H1["root"].location = p; H1["root"].rotation_quaternion = q; body(H1, 1 - .62 * ease(sg(t, tm + .75, tm + 1.25)) * (1 - w))
     # 2枚目と3枚目: 上下がちがう2枚を並べる → 逆さまのほうだけ落とす
-    v = tf - .75 < t < tj + 2.6
-    for h, HP in ((H2, HP2), (H3, HP3)):
-        show(h, v)
+    j2 = max(tj + 1.9, PICK[HI2][2] + .10); t3 = tj + 1.75
+    for h, HP, i in ((H2, HP2, HI2), (H3, HP3, HI3)):
+        fl = h["flip"]; v = tf - .75 < t < (t3 + .50 if fl else j2); show(h, v); SETA[i].hide_render = v
         if not v: continue
-        k = ease(sg(t, tf - .75, tf + .2)); p = low.lerp(HP, k); roll = math.pi if h["flip"] else 0; q = face_cam(camloc - (HP2 + HP3) / 2, roll) @ Quaternion((0, 1, 0), (1 - k) * 5 + .12 * math.sin(t * 1.4 + (1 if h["flip"] else 0)))
+        k = ease(sg(t, tf - .75, tf + .2)); p0, q0 = sim_tile(i, t); p = p0.lerp(HP, k); q = q0.slerp(face_cam(camloc - (HP2 + HP3) / 2, math.pi if fl else 0) @ Quaternion((0, 1, 0), .12 * math.sin(t * 1.4 + (1 if fl else 0))), k)
         on = t > tf + 1.0; h["line"].hide_render = not on; h["halo"].hide_render = not (t > tj + .55 and (int(t * 6) % 2 == 0 or t > tj + 1.2)); a = 1 - .62 * ease(sg(t, tf + .15, tf + .7))
-        if h["flip"]:
-            u = max(0, t - (tj + 1.75)); p = p + V3((.02 * u, .05 * u, -.55 * u * u)); q = Quaternion((1, .3, 0), -3.2 * u) @ q; h["line"].hide_render |= u > 0; h["halo"].hide_render |= u > .15
-            if p.z < .42: show(h, False)
-        else:
-            w = ease(sg(t, tj + 1.75, tj + 2.55)); r0 = R0 + V3((-.020, -.020, .05)); p = p.lerp(r0, w); q = q.slerp(Quaternion(V3((1, -1, 0)).normalized(), math.radians(40)) @ Quaternion((0, 0, 1), math.radians(45)) @ Q180, w); a = a + (1 - a) * w; h["line"].hide_render |= w > 0; h["halo"].hide_render |= w > .3
+        if fl:      # 落ちる: 重力のまま落ちて、皿の上の牌にもどる
+            u = max(0, t - t3); z_ = p.z - 2.6 * u * u; w = min(1, 2.6 * u * u / max(.02, p.z - p0.z)); p = V3((p.x + (p0.x - p.x) * w, p.y + (p0.y - p.y) * w, max(p0.z, z_))); q = q.slerp(q0, w); h["line"].hide_render |= u > 0; h["halo"].hide_render |= u > .12; a = a + (1 - a) * w
+        else: p, q, w = join(p, q, i, j2 - .75, j2); a = a + (1 - a) * w; h["line"].hide_render |= w > 0; h["halo"].hide_render |= w > .3
         h["root"].location = p; h["root"].rotation_quaternion = q; body(h, a)
 
 # ================= 店 =================
@@ -325,9 +350,9 @@ def static_tiles(tag, C, bk, seed):
 SPIN_T = []; ULS = []
 def under_tiles(tag, C, bk, seed):
     """ほかの卓の中の、混ざっている牌（物理計算の1コマを、ドラムごと回す）"""
-    e = bpy.data.objects.new("ut" + tag, None); add(e); e.location = C; SPIN_T.append(e); f = 420 + seed * 37; d = DECK[:]; random.Random(seed).shuffle(d)
+    e = bpy.data.objects.new("ut" + tag, None); add(e); e.location = C; SPIN_T.append(e); f = 270 + seed * 23; d = DECK[:]; random.Random(seed).shuffle(d)
     for i in range(136): o = bpy.data.objects.new(f"ut{tag}{i}", deck_mesh(d[i], bk)); add(o); o.parent = e; o.rotation_mode = "QUATERNION"; q = Quaternion(SQ[f, i]); o.rotation_quaternion = q; o.location = V3(SP[f, i]) - q @ V3((0, 0, TT / 2))
-    dr = drum_build(tag, V3((0, 0, 0)), detail=False); dr.parent = e; ULS.append(light("ul" + tag, C + V3((.1, -.1, .67)), 2.2, "#FFC890", .05))
+    dr = drum_build(tag, V3((0, 0, 0)), detail=False); dr.parent = e; FINS[tag].parent = e; [setattr(o, "location", o.location + C) for o in STILL_[tag][:2]]; ULS.append(light("ul" + tag, C + V3((.1, -.1, .67)), 2.2, "#FFC890", .05))
 def carpet(name, c1, c2, w_=.5):
     """タイルカーペット: 50cm角の2色の市松に近い並び・継ぎ目・毛足の細かい凹凸。つやは無し"""
     if name in bpy.data.materials: return bpy.data.materials[name]
@@ -497,8 +522,8 @@ def people(t):
         if u < 1: k = math.sin(math.pi * u); w = R.lerp(TB(.10, -.30, TOP + .10), k)
         wl = None
         if nm in ("c0", "c1", "c2", "c3"):
-            a = sg(t, TI["hand"] + .2, TI["hand"] + .5) * (1 - sg(t, T6 + 2.2, T6 + 2.6)) + sg(t, RB - .5, RB - .3) * (1 - sg(t, RB1 - .3, RB1))      # 両手で牌を真ん中へ集める
-            if a > 0: q = t * 5 + ph; w = w.lerp(TB(.13 + .05 * math.sin(q), -.30 + .06 * math.cos(q), TOP + .06), a); wl = V3(B["L"]["rest"]).lerp(TB(-.13 - .05 * math.sin(q + 1), -.30 + .06 * math.cos(q + 1), TOP + .06), a)
+            tau = t - B0 if t < TSB - .3 else t - TSB; a = sg(tau, -.15, .10) * (1 - sg(tau, 5.45, 5.7))      # 両手で牌を真ん中へ集める（牌を押す計算と同じ動き）
+            if a > 0: hr, hl = JS.hand(s, 1, tau), JS.hand(s, -1, tau); w = w.lerp(TB(hr[0], hr[1], TOP + hr[2] + .022), a); wl = V3(B["L"]["rest"]).lerp(TB(hl[0], hl[1], TOP + hl[2] + .022), a)
             if nm == "c0":
                 b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.0, -.425, TOP + .045), ease(min(1, b * 1.5)))
         if nm in ("c8", "c9", "c10", "c11"):      # セットの4人は、番のときに手を上げる
@@ -519,10 +544,10 @@ CAMK = [  # (時刻, 場所, 見る所, レンズ)
     (TT_("member", .45), (-.55, -4.25, 1.75), (-2.6, -3.1, .95), 30), (TT_("member", 1.0), (-.95, -3.62, 1.86), (-2.80, -2.72, .92), 32),
     (TT_("set", .40), (.25, -3.7, 1.58), (2.2, -2.3, .98), 30), (TT_("set", .95), (.78, -3.50, 1.50), (2.35, -2.2, .98), 32),
     (TT_("hand", .35), (.95, -1.40, 1.86), (0, -.02, .78), 32), (TT_("hand", .95), (.70, -.86, 1.72), (0, 0, .77), 32),
-    (TT_("drop", .35), (.40, -.50, 1.32), (0, 0, .76), 30), (TT_("drop", .62), (.17, -.22, .905), (0, 0, .70), 26), (TT_("drop", .84), (.105, -.135, .765), (-.01, .0, .44), 24),
+    (TT_("drop", .16), (.40, -.50, 1.32), (0, 0, .76), 30), (TT_("drop", .42), (.17, -.22, .905), (0, 0, .70), 26), (TT_("drop", .70), (.105, -.135, .765), (-.01, .0, .44), 24),
     (TT_("drum", .12), (.10, -.165, .675), (0, .02, .42), 24), (TT_("drum", .92), (-.12, -.15, .665), (.02, .04, .42), 24),
     (TT_("magnet", .22), (-.028, -.170, .632), HP1, 62), (TT_("magnet", .95), (-.018, -.158, .626), HP1, 68),
-    (TT_("suck", .24), (-.005, -.045, .625), (-.185, -.185, .525), 34), (TT_("suck", .92), (.02, .0, .655), (-.195, -.195, .54), 34),
+    (TT_("suck", .24), (-.005, -.045, .625), (-.178, -.178, .492), 32), (TT_("suck", .92), (.02, .0, .655), (-.190, -.190, .515), 33),
     (TT_("flip", .20), (-.030, -.185, .632), (HP2 + HP3) / 2, 46), (TT_("flip", .95), (-.022, -.172, .626), (HP2 + HP3) / 2, 49), (TT_("reject", .52), (-.012, -.176, .636), (-.046, -.058, .594), 46), (TT_("reject", .95), (.03, -.13, .668), (-.03, -.03, .47), 32),
     (TT_("stack", .22), (-.06, -.045, .690), (-.07, -.262, .612), 27), (TT_("stack", .85), (.07, -.035, .700), (.03, -.262, .614), 27),
     (TT_("wait", .16), (.30, -.30, .725), (0, -.05, .66), 26), (TT_("wait", .42), (.70, -.88, .86), (0, 0, .68), 34), (TT_("wait", 1.0), (.72, -.96, .88), (0, 0, .68), 34),
@@ -547,20 +572,23 @@ cam_data = bpy.data.cameras.new("jcam"); cam_data.sensor_fit = "HORIZONTAL"; cam
 def pose(t):
     loc, tgt, lens = cam_at(t); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens; dist = (tgt - loc).length
     cam_data.dof.use_dof = True; cam_data.dof.focus_distance = dist; cam_data.dof.aperture_fstop = 2.8 if dist > .6 else 5.6 if dist > .2 else 9.0
-    put(SETA, set_A(t)); put(SETB, set_B(t)); DRUM_E.rotation_euler = (0, 0, drum_ang(t)); GEAR2.rotation_euler = (0, 0, -drum_ang(t) * 5.4); LID.location = (0, 0, TOP + lid_z(t)); bpy.data.objects["lidp"].hide_render = lid_z(t) < .03      # ふたの柱は、上がっている間だけ（閉じると縮む）
+    put(SETA, set_A(t)); put(SETB, set_B(t)); (aD, aF) = drum_ang(t); DRUM_E.rotation_euler = (0, 0, aD); FIN_E.rotation_euler = (0, 0, aF); GEAR2.rotation_euler = (0, 0, -aD * 6.6); LID.location = (0, 0, TOP + lid_z(t)); bpy.data.objects["lidp"].hide_render = lid_z(t) < .03      # ふたの柱は、上がっている間だけ（閉じると縮む）
     inside = max(abs(loc.x), abs(loc.y)) < .52 and loc.z < .78
     # 山の台: 待っている間は下・上がる時は上へ。出口の板はそのとき下がる
     zA = rise_A(t) if t > TE["stack"] else 0.0; zB = (TOP - ZW) * ease(sg(t, TBU, TBU + .8)) * (1 - ease(sg(t, TBU + 1.0, TBU + 1.4))); z = max(zA, zB)
     for e in TRAYS: e.location.z = ZW + z
     for o, s in PLATES: o.hide_render = z > .13; o.location.z = TOP - .006 - .03 * ease(z / .05)
-    run = t > T6 or t < TI["title"]
-    for w_ in WHEELS: w_.rotation_euler = (0, math.radians(90), math.radians(45)); w_.rotation_mode = "XYZ"; w_.rotation_euler.rotate_axis("Z", t * 4.5 if run else 0)
-    for r_ in ROLLERS: r_.rotation_euler = (math.radians(90), 0, math.radians(45)); r_.rotation_euler.rotate_axis("Z", t * 9 if run else 0)
+    run = max(0, (t - T6) if t > T6 else t if t < TI["title"] + 1 else 0) * JS.VB      # ローラーとベルトの面が進んだ長さ（牌の進む速さと同じ）
+    for w_ in WHEELS: w_.rotation_quaternion = Quaternion(w_["q"]) @ Quaternion((0, 0, 1), run / JS.RP)
+    for o in RIBS: o.location = V3(o["b0"]) + BDIR * ((o["k"] + run) % o["L"])
+    f_ = max(0, min(len(PUSHX) - 1.001, (t - B0) * SIMF)); a_ = int(f_)
+    for s, o in enumerate(PUSHERS): o.location.x = PUSHX[a_, s] + (PUSHX[a_ + 1, s] - PUSHX[a_, s]) * (f_ - a_) - .003
     for b in MAINBTN[:1]: b.location.z = TOP + .001 - .006 * math.sin(math.pi * sg(t, TBTN - .08, TBTN + .16))
     x = max(1 - ease(sg(t, TI["title"] + .1, TI["title"] + .9)), ease(sg(t, T6 + .6, T6 + 1.5)) * (1 - ease(sg(t, TI["rise"], TI["rise"] + .5))), ease(sg(t, TI["outro"] + .3, TI["outro"] + 1.0)))      # 透ける時
     set_x(BODYM, 1 - .93 * x); set_x(BODYD, 1 - .95 * x); xo = ease(sg(t, TI["outro"] + .3, TI["outro"] + 1.2)); set_x(FELTM, 1 - .72 * xo); set_x(DRUMM, 1 - (0 if inside else .72 * x * (1 - xo)))      # 外から見るときは、ドラムも透かして中の牌を見せる
     for o in MLS: o.data.energy = o["e"] * (1.0 if inside else 6.0)
     for e in SPIN_T: e.rotation_euler = (0, 0, t * 2.4)
+    INW.hide_render = not inside
     for o_ in CASE: o_.hide_render = inside      # カメラが箱の中にいるときは、外の箱をかくす
     up = loc.z > 2.45 or t > TI["outro"] + .2
     for o in CEIL: o.hide_render = up
@@ -577,7 +605,7 @@ r_ = sc.render; r_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.sample
 sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transparent_max_bounces = 16; sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False; sc.cycles.sample_clamp_indirect = 4
 r_.use_persistent_data = True; r_.resolution_x, r_.resolution_y = SIZE; r_.image_settings.file_format = "PNG"; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
 # 字幕の側で引き出し線をのせる場所（コマごとの画面の位置）
-ANCH = {"drumA": V3((.02, .10, .42)), "holeA": V3((0, 0, TOP)), "wheel": R0 + V3((-.03, -.03, .03)), "topset": V3((-.05, -.10, TOP + .02)), "lowset": V3((.0, -WY, ZW + .02)), "wallA": V3((.0, -WY, ZW + .035)), "tableF": FC + V3((0, 0, 1.75)), "tableS": SC_ + V3((0, 0, 1.75)), "under": V3((0, 0, .44))}
+ANCH = {"drumA": V3((.02, .10, .42)), "holeA": V3((0, 0, TOP)), "wheel": CPR, "topset": V3((-.05, -.10, TOP + .02)), "lowset": V3((.0, -WY, ZW + .02)), "wallA": V3((.0, -WY, ZW + .035)), "tableF": FC + V3((0, 0, 1.75)), "tableS": SC_ + V3((0, 0, 1.75)), "under": V3((0, 0, .44))}
 def anchors():
     out = {}
     pts = dict(ANCH); pts["mag1"] = H1["mg"].matrix_world.translation; pts["mag2"] = H2["mg"].matrix_world.translation; pts["mag3"] = H3["mg"].matrix_world.translation; pts["mid2"] = H2["root"].matrix_world.translation; pts["mid3"] = H3["root"].matrix_world.translation

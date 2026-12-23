@@ -218,14 +218,11 @@ def upright(nm, p, th, hands, deg=0.0, face="smile"):
     q = PEOPLE[nm]; B = q["body"]; k4 = 1.4; r0 = q["root"]; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, th); r0.location = V3((p[0], p[1], 0)) - V3((.8 * k4 * math.sin(th), -.8 * k4 * math.cos(th), 0)) + V3((0, 0, -LEG_DROP * k4)); legs_pose(q, 0)
     a = math.radians(deg); B["bow"] = a; B["torso_rx"] -= a; C_ = V3((0, -.80, HIP_Z)); R_ = Quaternion((1, 0, 0), -a); pose_body(B, *[C_ + R_ @ (V3(h) - C_) for h in hands]); B["head"].rotation_euler[0] -= a * .6; face_set(FACES, 200 + int(nm[1:]), face); return q
 def to_dir(p, q): return math.atan2(-(q[0] - p[0]), q[1] - p[1])
-DIGITS = ("40200", "17500", "25100", "17200")      # 卓に出る点数（アプリの画面 in0〜in4 と同じ数字）
 if not FAST:
     n2 = set(bpy.data.objects); ND = V3((0, -4.02, 0)); bbox("nd1", (1.02, .50, .03), ND + V3((0, 0, .50)), WOODT, r=.05); [cyl_p(f"nd2{sx}", .020, .48, ND + V3((sx * .42, 0, .25)), STEEL) for sx in (-1, 1)]
     for k, (x, y, a) in enumerate(((-.22, .02, 6), (.20, .05, -9))): o = PAPER_.copy(); add(o); o.location = ND + V3((x, y, .5175 + k * .001)); o.rotation_euler = (0, 0, math.radians(a + 180)); o.scale = (.8,) * 3
     for x, y in ((.43, -.12), (-.02, -.14)): bbox(f"cal{x}", (.075, .115, .014), ND + V3((x, y, .524)), DARKS, (0, 0, .2), r=.1); bbox(f"cals{x}", (.060, .026, .003), ND + V3((x - .008, y + .036, .533)), pmat("lcd", "#B9CDA8", .3, .02), (0, 0, .2), r=.05); [bbox(f"calk{x}{q}", (.012, .012, .004), ND + V3((x - .020 + (q % 4) * .016 + .004 * (q // 4), y + .010 - (q // 4) * .018, .533)), M_WHITE if q % 4 < 3 else ORNG, (0, 0, .2), r=.2) for q in range(12)]
-    NAY = [o for o in bpy.data.objects if o not in n2]; n2 = set(bpy.data.objects)
-    for s_ in range(4): e = bpy.data.objects[f"tsideM{s_}"]; bbox(f"dg{s_}a", (.26, .070, .006), V3((.10, -.425, TOP + .001)), RUBBER, parent=e, r=.05); o = text3d(f"dg{s_}b", DIGITS[s_], V3((.10, -.425, TOP + .0045)), .165, glow("dgled", "#FF5A46", 5), (0, 0, 0), .0006); o.parent = e
-    DGS = [o for o in bpy.data.objects if o not in n2]
+    NAY = [o for o in bpy.data.objects if o not in n2]
     COIN = cyl_p("coin", .046, .009, V3((0, 0, -60)), pmat("coin_g", "#E3B23C", .25, .03, metal=1.0))      # 500円玉（見やすいように少し大きい）
     n1 = set(bpy.data.objects); borrow("nenrei_rooms.py", ["tatami"]); bbox("tatami", (6.5, 6.5, .012), V3((0, 0, .008)), tatami("j2tatami"), r=.001); bbox("oldfelt", (.745, .745, .004), V3((0, 0, TOP - .0005)), FELTM, r=.002); IE = [o for o in bpy.data.objects if o not in n1]      # 「家」の絵: 畳と、機械の無い卓
     IEX = [o for o in bpy.data.objects if o.name.startswith(("tdspM", "tledM", "tbtnM", "tboxM", "lid", "dice", "plate", "chM", "sdM")) and not (o.parent and o.parent.name.startswith("headroot"))]; [IEX.append(o) for e in TRAYS for o in e.children_recursive]
@@ -392,7 +389,7 @@ def pose2(t):
             else: pose_body(B, R0_.lerp(V3((.020, -.600, 1.185)), k_), L0_); B["head"].rotation_euler[2] = .20 * math.sin(u * 2.6); B["head"].rotation_euler[1] = .14 * k_; face_set(FACES, 204, "worry" if k_ > .4 else "n")
         COIN.location = (0, 0, -60); PAPER_.rotation_euler = (0, 0, math.radians(-7)); PEOPLE["c4"]["root"].scale = (SC1,) * 3 if nm not in ("greet", "free", "free2") else PEOPLE["c4"]["root"].scale
         if nm not in ("sheet", "ap_end", "nayami", "staff", "kowai", "suki") and abs(PEOPLE["c11"]["root"].scale[0] - SC1) > 1e-6: PEOPLE["c11"]["root"].scale = (SC1,) * 3
-        vis(UKS, nm != "free2"); vis(NAY, nm == "nayami"); vis([PAPER2], nm == "staff"); vis(DGS, nm == "ap_disp")
+        vis(UKS, nm != "free2"); vis(NAY, nm == "nayami"); vis([PAPER2], nm == "staff")
         vis(GONE, False); vis(SUNG, nm == "kowai"); vis(KSET, nm == "kowai"); [setattr(o.data, "energy", 0) for o in KTL]
         for i_ in KOWA: PEOPLE[f"c{i_}"]["root"].location = (0, 0, -60)
         for j, k_ in enumerate((22, 20, 19) if KOWA else ()):      # めがねの光は、1人ずつ順に（最後が親分）
@@ -438,8 +435,8 @@ def heads():
     for k in ("c4", "c17", "c18", "c8", "c9", "c10", "c11"):
         v = wc(sc, cam, PEOPLE[k]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
         if v.z > 0: o[k] = [round(v.x, 3), round(1 - v.y, 3)]
-    if DGS and not DGS[0].hide_render:
-        for s_ in range(4): v = wc(sc, cam, bpy.data.objects[f"dg{s_}a"].matrix_world.translation); o[f"d{s_}"] = [round(v.x, 3), round(1 - v.y, 3)]
+    if not FAST:
+        for s_ in range(4): v = wc(sc, cam, bpy.data.objects[f"tledM{s_}0"].matrix_world.translation); o[f"d{s_}"] = [round(v.x, 3), round(1 - v.y, 3)]
     if DORA: v = wc(sc, cam, DORA["p"]); o["dora"] = [round(v.x, 3), round(1 - v.y, 3)]
     return o
 if "--list" in sys.argv: print([(s_[0], round(TS[i], 2)) for i, s_ in enumerate(SHOTS)], TS[-1])
