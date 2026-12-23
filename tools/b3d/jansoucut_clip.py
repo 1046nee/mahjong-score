@@ -15,7 +15,7 @@ from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check
 from sheet_hook import Hook
 DIRS, VDIR, APP, SIM, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:6]; RATE = int(sys.argv[6]) if len(sys.argv) > 6 else 30
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
-SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS.pop()[1:]; DISP = SHOTS.pop()[1:]; T3 = SHOTS[-1][2]; APAUSE = {"ap_calc": .3, "ap_disp": .7, "ap_input": .7, "ap_look": .7, "ap_share": .7, "ap_all": .5, "ap_edit": .9, "ap_end": 1.5}; t_ = T3
+SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS.pop()[1:]; DISP = SHOTS.pop()[1:]; T3 = SHOTS[-1][2]; APAUSE = {"ap_calc": .3, "ap_link": .9, "ap_disp": .7, "ap_input": .9, "ap_sync": .9, "ap_auto": .5, "ap_edit": 1.2, "ap_look": .7, "ap_end": 1.5}; t_ = T3
 for k in APAUSE: d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + APAUSE[k]; SHOTS.append((k, t_, t_ + d)); t_ += d
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; LEAD = .12
 SAYS = []
@@ -77,19 +77,58 @@ def head(im, big, small, u, col=WHITE):
     while small and tw(small, y_, 700) > SAFE[2] - SAFE[0]: y_ -= 1
     ctext(im, W / 2, 298, big, z, (*col, int(255 * a)))
     if small: ctext(im, W / 2, 376, small, y_, (205, 233, 234, int(255 * a)), 700)
+# ---- 4台のスマホ（リアルタイムの同期を見せる） ----
+MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; TILE_W, TILE_H, TILE_B = 395, 512, 14; TPOS = [(325, 686), (729, 686), (325, 1226), (729, 1226)]; WHO = ("ゆう", "さと", "けん", "みさ")
+def smooth(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
+def part(n, box, w): c = screen(n).crop(box); return c.resize((int(w), max(1, int(c.height * w / c.width))), Image.LANCZOS)
+def rank_view(a, b, z):
+    """総合順位（本物の画面の部品。左右のすき間だけ詰めて、字を大きくする）。z＝0〜1 で、a の順位から b の順位へ行が動く。動き始めた時に、点数が先に変わる"""
+    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; im = Image.new("RGB", (iw, ih), (255, 255, 255)); im.paste(part(a, (56, int(KP_ * (MT[a]["top"] + 14)), 216, int(KP_ * (MT[a]["top"] + 44))), 160), (12, 8)); A, B = MT[a]["rows"], MT[b]["rows"]; Y = {n: i for i, (n, *_ ) in enumerate(B)}; k = iw / 466; R = A if z < 1 else B; src = a if z < 1 else b; o = []
+    for i, (n, y, h) in enumerate(R):
+        jy = Y[n]; pos = i + (jy - i) * smooth(z) if z < 1 else i; yb = next(q[1] for q in B if q[0] == n); left = screen(src).crop((62, int(KP_ * y), 290, int(KP_ * (y + h)))); sr, sy = (b, yb) if z > 0 else (a, y); right = screen(sr).crop((480, int(KP_ * sy), 718, int(KP_ * (sy + h)))); row = Image.new("RGB", (466, left.height), (255, 255, 255)); row.paste(left, (0, 0)); row.paste(right, (228, 0)); up = jy < i and 0 < z < 1; o.append((up, pos, row.resize((iw, int(row.height * k)), Image.LANCZOS), n))
+    d = ImageDraw.Draw(im)
+    for up, pos, row, n in sorted(o, key=lambda q: q[0]):      # 上がる行を手前に
+        y = int(66 + pos * 95)
+        if up: d.rounded_rectangle((3, y - 4, iw - 3, y + row.height + 4), 16, fill=OR)
+        im.paste(row.crop((8, 0, iw - 8, row.height)) if up else row, (8 if up else 0, y))
+    return im
+def input_view(n, press=0.0):
+    """点数の入力の画面（題・4人の点数・入力完了のボタン）"""
+    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; im = Image.new("RGB", (iw, ih), (255, 255, 255)); im.paste(part(n, (36, 128, 366, 216), 235), (8, 2))
+    for q, yc in enumerate((356, 476, 600, 720)): c = Image.new("RGB", (440, 116), (255, 255, 255)); s_ = screen(n); c.paste(s_.crop((36, yc - 58, 216, yc + 58)), (0, 0)); c.paste(s_.crop((484, yc - 58, 744, yc + 58)), (180, 0)); im.paste(c.resize((iw - 16, 80), Image.LANCZOS), (8, 70 + q * 78))
+    im.paste(part(n, (40, 1054, 740, 1172), iw - 16), (8, ih - 62)); return im
+def table_view(n):
+    """試合ごとのスコアの表"""
+    iw, ih = TILE_W - 2 * TILE_B, TILE_H - 62; y0 = int(KP_ * (MT[n]["top"] + MT[n]["h"] + 8)); c = screen(n).crop((34, y0, 746, y0 + int(712 * ih / iw))); return c.resize((iw, ih), Image.LANCZOS)
+def tile(im, n_, view, x, y, glow_=0.0, dim=0.0):
+    """スマホの上半分（黒い枠・持ち主の名前）"""
+    w, h = TILE_W, TILE_H; f = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(f); d.rounded_rectangle((0, 0, w - 1, h - 1), 44, fill=(31, 42, 40, 255)); m = Image.new("L", view.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, view.width - 1, view.height - 1), 24, fill=255); v = Image.blend(view, Image.new("RGB", view.size, (31, 42, 40)), dim) if dim else view; f.paste(v, (TILE_B, 48), m)
+    if glow_ > 0: g = 8 + 24 * (1 - glow_); ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((x - w / 2 - g, y - h / 2 - g, x + w / 2 + g, y + h / 2 + g), 48 + g, outline=(255, 214, 120, int(255 * glow_)), width=10); im.alpha_composite(ov)
+    im.alpha_composite(f, (int(x - w / 2), int(y - h / 2))); ctext(im, x, y - h / 2 + 25, WHO[n_] + "のスマホ", 28, WHITE)
+def finger(im, x, y, k):
+    if 0 < k < 1: r_ = 16 + 34 * k; ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r_, y - r_, x + r_, y + r_), fill=(*OR, int(150 * (1 - k * .4))), outline=(*OR, 235), width=5); im.alpha_composite(ov)
+BLANK = None
 def app(t, key, a, b):
-    im = app_bg(); u = t - a; d = b - a; PW = PHONE_W; CY = PHONE_CY
-    if key == "ap_calc": put_phone(im, "in0", PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
-    elif key == "ap_input": n = min(5, int(u / (d - .3) * 6)); put_phone(im, ("in0", "in1", "in2", "in3", "in4", "done")[n], PW, W / 2, CY); head(im, "入れるだけ" if u < SAYS_AT[key, 1] - a else "計算も集計も 自動", "残り1人の点数も、自動で入る", u)
-    elif key == "ap_look": n = min(2, int(u / d * 3)); put_phone(im, ("done", "stats2", "ichart")[n], PW, W / 2, CY); head(im, "すぐ見返せる", ("順位", "1人ずつの成績", "スコアの推移")[n], u)
-    elif key in ("ap_share", "ap_all", "ap_edit"):      # 4人のスマホが、同時に同じ画面になる
-        CUE = {"ap_share": d * .60, "ap_all": -9, "ap_edit": d * .50}[key]; on = u >= CUE; me_ = {"ap_share": 0, "ap_edit": 3}.get(key, -1); q = ease((u - CUE) / .22) if key != "ap_all" else 1
-        for n_, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-            k_ = ease((u - .10 * n_) / .35) if key == "ap_share" else 1; x, y = W / 2 + sx * 196, 962 + sy * 268 + 60 * (1 - k_); s_ = ("done" if key != "ap_edit" else "stats2") if on else ("in4" if key == "ap_share" else "edit") if n_ == me_ else ("rank" if key == "ap_share" else "done")
-            if k_ > .02: put_phone(im, s_, 246, x, y); ctext(im, x, y - 268, ("ゆう", "さと", "けん", "みさ")[n_], 1, (0, 0, 0, 0)) if False else None
-            if n_ == me_ and CUE - .28 < u < CUE + .05: r_ = 20 + 34 * (u - CUE + .28) / .33; ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r_, y + 118 - r_, x + r_, y + 118 + r_), fill=(*OR, 120), outline=(*OR, 230), width=5); im.alpha_composite(ov)      # 押す指
-            if on and 0 < u - CUE < .55: z_ = (u - CUE) / .55; ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); g_ = 10 + 26 * z_; ImageDraw.Draw(ov).rounded_rectangle((x - 123 - g_, y - 253 - g_, x + 123 + g_, y + 253 + g_), 40 + g_, outline=(255, 214, 120, int(255 * (1 - z_))), width=9); im.alpha_composite(ov)      # 4台が同時に光る
-        head(im, {"ap_share": "4人のスマホに すぐ反映", "ap_all": "全員のスマホがスコア表", "ap_edit": "誰が入れても 同期"}[key], {"ap_share": "URLを送るだけ・ログインいらず", "ap_all": "同じ画面を、4人とも見られる", "ap_edit": "点数の直しも、全員に届く"}[key], u)
+    global BLANK
+    im = app_bg(); u = t - a; d = b - a; PW = PHONE_W; CY = PHONE_CY; at_ = lambda j: SAYS_AT[key, j] - a
+    if BLANK is None: BLANK = Image.new("RGB", (TILE_W - 2 * TILE_B, TILE_H - 62), (214, 226, 224))
+    if key == "ap_calc": put_phone(im, "rank", PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
+    elif key == "ap_look": n = min(2, int(u / d * 3)); put_phone(im, ("done3", "stats3", "ichart3")[n], PW, W / 2, CY); head(im, "全員のスマホが スコア表", ("順位", "1人ずつの成績", "スコアの推移")[n], u)
+    elif key == "ap_link":      # 1台から、URLが3台へ飛んで、届いた順に同じ画面が開く
+        T0, T1 = .35, 1.05; arr = [0] + [T1 + .16 * i for i in range(3)]
+        for n_, (x, y) in enumerate(TPOS):
+            k_ = ease((u - .07 * n_) / .30); on = n_ == 0 or u >= arr[n_]; q = 1 if n_ == 0 else ease((u - arr[n_]) / .3); v = rank_view("rk0", "rk0", 0) if on else BLANK; v = Image.blend(BLANK, v, q) if on and q < 1 else v
+            if k_ > .02: tile(im, n_, v, x, y + 70 * (1 - k_), max(0, 1 - (u - arr[n_]) / .6) if n_ and on else 0, 0 if on else .35)
+        for n_ in (1, 2, 3):
+            z = (u - T0 - .16 * (n_ - 1)) / (T1 - T0)
+            if 0 < z < 1: z = smooth(z); x0, y0 = TPOS[0]; x1, y1 = TPOS[n_]; x, y = x0 + (x1 - x0) * z, y0 + (y1 - y0) * z - 120 * 4 * z * (1 - z) * .5; plate(im, x, y, 190, 84, OR, 250, 42); ctext(im, x, y - 2, "URL", 50, WHITE)
+        head(im, "URLを送るだけ" if u < T1 + .4 else "4人が つながった", "ログインいらず", u)
+    elif key in ("ap_input", "ap_sync", "ap_auto", "ap_edit"):
+        ed = key == "ap_edit"; me_ = 3 if ed else 0; seq_ = ("edit", "edit1", "edit2") if ed else ("in0", "in1", "in2", "in3", "in4"); A, B = ("rk1", "rk2") if ed else ("rk0", "rk1"); tp = at_(1) if ed else d if key == "ap_input" else 0.0      # tp＝「入力完了」を押す時刻
+        for n_, (x, y) in enumerate(TPOS):
+            z = -1 if key == "ap_input" else (u - tp - .12) / .75 if key != "ap_auto" else 2; v = input_view(seq_[min(len(seq_) - 1, int(max(0, u - .15) / max(.1, tp - .55) * len(seq_)))]) if n_ == me_ and u < tp else table_view("rk1") if key == "ap_auto" else rank_view(A, B, max(0, min(1, z))) ; tile(im, n_, v, x, y, max(0, 1 - (u - tp) / .7) if key in ("ap_sync", "ap_edit") and u >= tp else 0)
+        if key != "ap_auto" and (key == "ap_input" or ed): finger(im, TPOS[me_][0], TPOS[me_][1] + TILE_H / 2 - 46, (u - tp + .30) / .32)
+        big, small = {"ap_input": ("1人が 点数を入れると…", "卓に出ている点数を、そのまま"), "ap_sync": ("4台とも 同時に変わる", "スコアも順位も、リアルタイムで同期"), "ap_auto": ("計算も集計も 自動", "全部の試合のスコアが、表になる"), "ap_edit": ("誰が入れても 全員に同期", "みささんが、3試合目を直すと…" if u < tp else "4人の順位が、また同時に変わる")}[key]; head(im, big, small, u)
     return im
 G = Guard(); _ct0 = ctext
 def _gct(im, x, y, s, z, col, w=900):
@@ -103,10 +142,10 @@ SHEET = Image.open(os.path.join(APP, "sheet.png")).convert("RGBA").resize((560, 
 LOGO = Image.open(os.path.join(APP, "logo.png")).convert("RGBA")
 def subtitle(im, t):
     s = next(((c, k) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
-    if not s or s[1].startswith("ap_") or s[1] == "night": return      # 始まりは上の題字と同じ言葉なので、下には出さない。紹介の間は、上の見出しが字幕の役目
+    if not s or s[1].startswith("ap_"): return      # 始まりは上の題字と同じ言葉なので、下には出さない。紹介の間は、上の見出しが字幕の役目
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 330 if s[1] == "messy" else 1410; col = OR if (s[1] in ("sheet", "nayami", "staff", "clock")) else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困りごと＝オレンジ・ほか＝緑
+    y = 330 if s[1] == "messy" else 1410; col = OR if (s[1] in ("kowai", "sheet", "nayami", "staff", "clock")) else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困りごと＝オレンジ・ほか＝緑
 def chips(im, y, items, u, step, col):
     """料金の図: 1つずつ増えていく札"""
     w_ = 268; x0 = W / 2 - (len(items) - 1) * (w_ + 16) / 2
@@ -125,6 +164,10 @@ def note(im, tx, u=1):
     if q > 0: plate(im, W / 2, 1282, tw(tx, 40, 700) + 50, 74, (16, 22, 26), int(205 * q), 12); ctext(im, W / 2, 1280, tx, 40, (255, 255, 255, int(255 * q)), 700)
 def over(im, t, k, a, b):
     u = t - a; d = b - a
+    if k == "kowai": note(im, "※ 行ったことがない人の、頭の中です", u - .2)
+    if k == "suki": bubble(im, spot(t, "c9", a, b), "ようこそ！", u - .35, 62, -150, till=d * .48 - .35); bubble(im, spot(t, "c10", a, b), "一緒に打とう！", u - d * .5, 62, -150)
+    if k == "oshieru": bubble(im, spot(t, "c4", a, b), "これ、何点…？", u - .15, 56, -170, till=d * .34); bubble(im, spot(t, "c18", a, b), "3,900点ですよ", u - d * .40, 60, -150, till=d * .30); bubble(im, spot(t, "c4", a, b), "なるほど！", u - d * .74, 60, -170)
+    if k == "set": bubble(im, spot(t, "c10", a, b), "いつもの4人で！", u - d * .45, 58, -170)
     if k == "nayami":      # だんだん時間がたつ
         n_ = min(2, int(u / d * 3)); q = ease((u - d * n_ / 3) / .2); plate(im, W / 2, 330, 470, 120, OR, int(245 * q)); ctext(im, W / 2, 327, ("5分経過", "15分経過", "30分経過")[n_], 72, (255, 255, 255, int(255 * q)))
         for n_, s_, a0, a1 in (("c11", "ウマって、何？", .25, .95), ("c8", "えっと、-32.8…？", 1.05, 1.95), ("c9", "もう1回、最初から", 2.05, 9)): bubble(im, spot(t, n_, a, b), s_, u - a0, 56, -170, till=a1 - a0)
@@ -132,7 +175,7 @@ def over(im, t, k, a, b):
     if k == "greet": bubble(im, spot(t, "c18", a, b), "いらっしゃいませ！", u - .4, 66, -150)
     if k == "choose":
         for i, (x, s_, c, at) in enumerate(((W * .305, "フリー", GR, .8), (W * .695, "セット", OR, 1.25))): q = ease((u - at) / .25); (plate(im, x, 640, 380, 150, c, int(245 * q)), ctext(im, x, 636, s_, 84, (255, 255, 255, int(255 * q)))) if q > 0 else None
-    if k in ("free", "free2", "fill", "pay", "lasthan", "moshi", "record"): plate(im, 240, 308, 230, 96, GR, 245); ctext(im, 240, 306, "フリー", 54, WHITE)
+    if k in ("free", "free2", "fill", "oshieru", "pay", "lasthan", "moshi"): plate(im, 240, 308, 230, 96, GR, 245); ctext(im, 240, 306, "フリー", 54, WHITE)
     if k in ("set", "time", "talk"): plate(im, 240, 308, 230, 96, OR, 245); ctext(im, 240, 306, "セット", 54, WHITE)
     if k == "pay": bubble(im, spot(t, "c18", a, b), "ありがとうございます", u - 1.25, 54, -150); chips(im, 470, [("1試合", "500円"), ("2試合", "1,000円"), ("3試合", "1,500円")], u - .35, .45, GR); note(im, "例: 1試合500円の店（300〜600円が目安）", u - .4)
     if k == "fill":
@@ -174,7 +217,7 @@ def audio(path):
                 if acc[f][i] < .28: break
                 q = int((a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
-    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", 1.5, "置く", -2), ("sheet", .3, "鉛筆", 0), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), ("ap_disp", .35, "めくる", -2), ("ap_disp", .60, "めくる", -2), ("ap_disp", .85, "めくる", -2), ("ap_disp", 1.10, "めくる", -2), ("auto", .95, "倒牌", 5), ("dora", .8, "牌", 0), ("dora", 1.25, "牌", 4), ("ap_input", .5, "タップ", 0), ("ap_input", .9, "タップ", 0), ("ap_input", 1.3, "タップ", 0))]
+    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", 1.5, "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .05, "置く", 3), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), ("ap_disp", .35, "めくる", -2), ("ap_disp", .60, "めくる", -2), ("ap_disp", .85, "めくる", -2), ("ap_disp", 1.10, "めくる", -2), ("auto", .95, "倒牌", 5), ("dora", .8, "牌", 0), ("dora", 1.25, "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
     cues += sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("choose", .1, "ざわめき"), ("auto", .1, "全自動卓"), ("clock", .05, "時計"))), [])
     try: cues.append((ST["auto"][0] + .05, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))
     except Exception as e: print("ボタンの音なし", e)

@@ -47,6 +47,40 @@ def sparkle(t, t0, c, rad, dur=.7, seed=1):
         if on: o.location = V3(c) + d * rad * (1 - (1 - u) ** 2) * k; z = 2 * (1 - u / k) * q * rad / 60; o.scale = [v * z for v in o["s0"]]
 post(bloom=.55, threshold=1.1, disp=.004); sc.view_settings.look = "AgX - High Contrast"; sc.view_settings.exposure = .15
 
+# ================= 清潔な白い店（2026-12-23 ユーザーの指定） =================
+def repaint(name, c, rough=.7, metal=0.0, emit=None):
+    """材質 name の色を、むらや写真の質感ごと外して塗りかえる"""
+    m = bpy.data.materials.get(name)
+    if m is None: print("材質なし", name); return
+    nt = m.node_tree
+    for n in nt.nodes:
+        if n.type == "BSDF_PRINCIPLED":
+            for k in ("Base Color", "Roughness", "Normal", "Metallic"):
+                for l in list(n.inputs[k].links): nt.links.remove(l)
+            n.inputs["Base Color"].default_value = hexc(c); n.inputs["Roughness"].default_value = rough; n.inputs["Metallic"].default_value = metal
+            if emit is not None: n.inputs["Emission Color"].default_value = hexc(c); n.inputs["Emission Strength"].default_value = emit
+        elif n.type == "EMISSION": n.inputs["Color"].default_value = hexc(c); n.inputs["Strength"].default_value = emit if emit is not None else n.inputs["Strength"].default_value
+def clean():
+    """白い壁・明るい木・昼の光。れんが・ネオン・ちょうちん・豆電球・のれんは使わない（怖そうな店に見せない）"""
+    OAK, WHT2 = "#DCC199", "#F8F8F5"; wm = pmat("cl_white", WHT2, .75, .02); ln = pmat("cl_line", "#D5DADB", .8, .02)
+    for n, c, ro in (("rm_wall", "#FBFBF8", .85), ("rm_wd", OAK, .5), ("rm_ceil", "#FFFFFF", .9), ("fr_brick", "#F7F8F6", .7), ("ctop", "#FFFFFF", .3), ("ctrp", "#EADCC2", .5), ("j2_wood", OAK, .4), ("j2_gold", "#C7CDD0", .3), ("chair_m", "#6FB0B5", .65), ("lampsh", "#FFFFFF", .4), ("sofa", "#8CC5C9", .75), ("st_road", "#C6CACC", .9), ("st_walk", "#E3E5E4", .85), ("sgb", "#177083", .5), ("mbd", "#FFFFFF", .6), ("mbt", "#18343B", .7), ("uket", "#18343B", .6)): repaint(n, c, ro)
+    recolor(BODYM, "#E2C79E", .4); recolor(M_WOODK, "#DCC199", .5) if M_WOODK else None
+    repaint("neon1", "#FFFFFF", emit=2.2); repaint("uwg", "#CFE8F2", emit=.55); repaint("stf", "#FFFFFF", emit=.9)
+    for o in bpy.data.objects:
+        if o.name.startswith(("wain", "rail", "beam")): o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(wm if not o.name.startswith("rail") else ln)
+        if o.name.startswith(("si0", "si1", "si2", "si3", "sl_a", "sl_b", "ld", "cho", "noren", "nt", "sgl", "sgv", "aisle")) and not o.name.startswith("side"): bpy.data.objects.remove(o, do_unlink=True) if False else GONE.append(o)
+    for n, c1, c2 in (("rm_floor", "#B4BBC0", "#A6AEB4"), ("emat", "#2B8593", "#2B8593")):
+        for nd in bpy.data.materials[n].node_tree.nodes:
+            if nd.type == "TEX_BRICK": nd.inputs["Color1"].default_value = hexc(c1); nd.inputs["Color2"].default_value = hexc(c2); nd.inputs["Mortar"].default_value = hexc(c2)
+    for L, _ in LAMPS: L.color = hexc("#FFFAF2")[:3]
+    # 入口の上: 白いひさしと「はじめての方も どうぞ」の札。わきに木の鉢植え
+    a0 = set(bpy.data.objects); bbox("hisashi", (3.2, 1.0, .10), V3((0, RY0 - .55, 2.92)), wm, r=.05); bbox("hfuda", (2.1, .04, .36), V3((0, RY0 - 1.03, 2.70)), pmat("cl_teal", "#177083", .5, .03), r=.06); text3d("hfudat", "はじめての方も、どうぞ", V3((0, RY0 - 1.056, 2.70)), .30, pmat("cl_w", "#FFFFFF", .5, .02), ext=.002)
+    for sx in (-1, 1): bbox(f"hachi{sx}", (.42, .42, .40), V3((sx * 1.95, RY0 - .55, .22)), wm, r=.05); [fsphere(f"ha{sx}{j}", .20 - .02 * (j % 3), V3((sx * 1.95 + .12 * math.cos(j * 2.4), RY0 - .55 + .12 * math.sin(j * 2.4), .52 + .10 * j)), pmat("cl_leaf", "#6DA45C", .8, .2, 12, .2), (1, 1, .95)) for j in range(6)]
+    FRONT.extend(o for o in bpy.data.objects if o not in a0)
+    w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#A9D8F2"); w.node_tree.nodes["Background"].inputs[1].default_value = 1.0; moon.energy = 2.6; moon.color = hexc("#FFF4E2")[:3]
+GONE = []
+if not FAST: clean()
+sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = -.15
 # ================= 足した小物 =================
 HANDS = None
 if not FAST:
@@ -124,6 +158,20 @@ def pay(u):
     for q, s_, w in ((A, sa, qa), (B, sb, qb)):
         r = h0 if s_ == "R" else h1; k = g * (1 - bk); hh = r.lerp(w, k); pose_body(q["body"], hh if s_ == "R" else h0, h1 if s_ == "R" else hh)
     H = lambda q, s_: q["root"].matrix_basis @ V3(q["body"][s_]["hand"].location); k = ease(sg(u, .78, .98)); COIN.location = H(B, sb).lerp(H(A, sa), k) + V3((0, 0, .045 - .01 * k)); COIN.rotation_euler = (0, 0, u)
+NM = {i: f"c{i}" for i in range(19)}; SGE = {}; SUNG = []; KWL = []
+if not FAST:
+    borrow("shinseki3d.py", ["sungla"]); n2 = set(bpy.data.objects); [sungla(i) for i in (8, 9, 10, 11)]; [setattr(e, "location", (0, 0, -.018)) for e in SGE.values()]; SUNG = [o for o in bpy.data.objects if o not in n2]
+    for nm_, p_, c_, e_ in (("kwa", (-1.6, -4.6, .5), "#FF3B30", 60), ("kwb", (1.7, -2.6, 2.2), "#5B3BFF", 70), ("kwc", (0, -5.2, .35), "#FF7A50", 14)): o = light(nm_, V3(p_), 0, c_, .25); o["e"] = e_; KWL.append(o)
+    LE0 = [(o, o.data.energy) for o in bpy.data.objects if o.type == "LIGHT"]
+def four(u, d, t, scary):
+    """通路に並ぶ4人。scary＝腕を組んで、あごを引いてにらむ／そうでなければ、同じ並びで笑って手をふる"""
+    for j, nm in enumerate(("c8", "c9", "c10", "c11")):
+        p = ((-.90, -.30, .30, .90)[j], (-3.72, -3.50, -3.50, -3.72)[j]); th = math.pi - (.22, .07, -.07, -.22)[j] * -1
+        if scary: q = upright(nm, p, th, ((-.050, -.545, 1.00), (.050, -.560, .955)), 3 + .6 * math.sin(t * 1.6 + j), "n"); f = FACES[200 + int(nm[1:])]; vis(f["base"], False); vis(f["frown"], True); q["body"]["head"].rotation_euler[0] -= .10
+        else: k = ease(sg(u, .15 + .10 * j, .45 + .10 * j)); a = .035 * math.sin(t * 8 + j); upright(nm, p, th, (V3(STAND_[0]).lerp(V3((.25 + a, -.74, 1.45)), k), STAND_[1]) if j < 2 else (STAND_[0], V3(STAND_[1]).lerp(V3((-.25 - a, -.74, 1.45)), k)), 0, "joy" if j % 2 else "smile")
+def oshieru(u, d, t):
+    """店員が、主人公の横にかがんで、卓の牌を指さして点数を教える"""
+    p = (-1.18, -2.10); k = ease(sg(u, .20, .60)); wv = math.sin(t * 3.1); th = to_dir(p, (-2.35, -2.95)); upright("c18", p, th, (V3(STAND_[0]).lerp(V3((.16 + .02 * wv, -.50, 1.02)), k), V3((-.13, -.62, .92))), 10 * k, "smile" if u < d * .45 or int(u * 1.5) % 2 else "joy"); B = PEOPLE["c4"]["body"]; B["head"].rotation_euler[2] = .45 * ease(sg(u, .30, .65)) * (1 - ease(sg(u, d * .58, d * .72))); face_set(FACES, 204, "n" if u < d * .55 else "joy")
 def nayami(u, d, t):
     """4人で悩む: 電卓を打つ・頭をかく・紙を見くらべる・うつむく（だんだん疲れて、頭が下がる）"""
     tr = ease(u / d); w = lambda f, p=0: math.sin(t * f + p); C = ND + V3((0, 0, .5))
@@ -144,15 +192,17 @@ ST = V3((1.9, RY0 - .45, 2.05))      # 手前のちょうちん
 PT = tuple(SP_ + V3((-.02, 0, .52))) if not FAST else (0, 0, 0); G1 = OT("set", .02)      # G1＝フリーの4人がそろっている時刻
 SHOTS = [
     ("night",   0, OT("title", .52), 1.0, ((2.42, -9.9, 1.78), (-.25, -6.0, 2.10), 40), ((2.15, -9.5, 1.72), (-.25, -6.0, 2.10), 42), 1.4, None),
+    ("kowai",   0, G1, .5, ((0, -5.90, .78), (0, -3.60, 1.12), 30), ((0, -5.80, .74), (0, -3.60, 1.12), 31), 5.6, None),      # 想像の中の怖い雀荘: 暗い店・サングラス・腕組み
     ("greet",   0, G1, .5, ((1.35, -4.90, 1.62), (-1.80, -4.98, .98), 44), ((1.15, -4.91, 1.56), (-1.80, -4.98, .97), 45), 5.6, None),      # 入ってすぐの受付。店員2人がおじぎする
+    ("suki",    0, G1, .5, ((-.10, -5.92, 1.42), (0, -3.60, 1.02), 30), ((.10, -5.86, 1.38), (0, -3.60, 1.02), 31), 5.6, None),      # 怖そうに見えた4人が、同じ並びで、笑って手をふる
     ("choose",  0, G1, .5, ((.0, -5.84, 2.42), (0, -2.3, 1.10), 23), ((.0, -5.62, 2.38), (0, -2.3, 1.10), 24), 5.6, None),
     ("free",    0, OT("free", .04), .7, ((.95, -9.55, .95), "guest", 50), ((.75, -9.25, .95), "guest", 54), 2.4, None),
     ("free2",   0, OT("free", .62), 1.0, ((.10, -5.0, 1.45), (-1.5, -3.2, .92), 32), ((-.35, -4.7, 1.38), (-1.9, -2.9, .90), 35), 2.8, None),
     ("fill",    0, G1, .8, ((-1.55, -5.25, 2.45), (-2.15, -2.15, 1.00), 50), ((-1.65, -5.15, 2.38), (-2.20, -2.15, 1.00), 51), 4.0, None),      # 人が足りない卓に、店員が入る
+    ("oshieru", 0, G1, .6, ((-3.85, -3.05, 2.05), (-1.42, -2.50, 1.00), 48), ((-3.75, -3.00, 1.98), (-1.42, -2.50, 1.02), 50), 4.5, None),      # 店員が、主人公の横で点数を教える
     ("pay",     0, G1, .8, ((.95, -3.25, 1.62), (-1.42, -4.62, .95), 46), ((.80, -3.34, 1.58), (-1.42, -4.62, .95), 47), 4.0, None),
     ("lasthan", 0, G1, .8, ((-4.05, -2.95, 2.45), (-1.80, -2.70, 1.00), 46), ((-4.02, -2.92, 2.38), (-1.76, -2.70, 1.02), 48), 3.4, None),
     ("moshi",   0, G1 + .6, .8, ((-3.75, -2.30, 2.30), (-1.68, -2.68, 1.05), 54), ((-3.65, -2.32, 2.20), (-1.68, -2.68, 1.07), 56), 3.4, None),
-    ("record",  0, G1, .6, ((.45, -4.9, 1.5), (-2.2, -2.7, .95), 34), ((.35, -4.8, 1.5), (-2.2, -2.7, .95), 35), 2.8, None),
     ("set",     0, OT("set", .02), .8, ((1.35, -5.00, 2.15), (2.32, -2.15, .92), 44), ((1.45, -4.85, 2.08), (2.32, -2.15, .92), 45), 2.8, None),
     ("time",    0, OT("set", .55), .5, ((1.15, -4.30, 2.40), (2.30, -2.25, .86), 42), ((1.25, -4.20, 2.32), (2.30, -2.25, .86), 43), 4.5, None),
     ("talk",    0, OT("set", .30), .6, ((3.05, -4.85, 2.05), (2.30, -2.10, .98), 46), ((2.95, -4.75, 2.00), (2.30, -2.10, .98), 47), 2.8, None),
@@ -168,13 +218,13 @@ SHOTS = [
 ]
 VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}      # 長さは声に合わせる（声＋間）
 from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
-PAUSE = {"night": .5, "greet": 1.0, "choose": .4, "free": .15, "free2": .3, "fill": .6, "pay": .6, "lasthan": .5, "moshi": .7, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": 1.0, "sheet": .3, "nayami": 1.2, "staff": 1.1, "ap_disp": .7, "clock": .4, "ap_end": 1.5}
+PAUSE = {"night": .5, "kowai": .8, "suki": .5, "oshieru": .6, "greet": .7, "choose": .4, "free": .15, "free2": .3, "fill": .6, "pay": .6, "lasthan": .5, "moshi": .7, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": 1.0, "sheet": .3, "nayami": 1.2, "staff": 1.1, "ap_disp": .7, "clock": .4, "ap_end": 1.5}
 SHOTS = [(s_[0], round(VO2.get(s_[0], 0) + PAUSE.get(s_[0], .42), 3)) + s_[2:] for s_ in SHOTS]; TS = [0.0]
 for s_ in SHOTS: TS.append(TS[-1] + s_[1])
 TIMEC = .12 + sum(d + .06 for _, d in dict(json.load(open(arg('--voice2', ''), encoding='utf-8')))['time'][:2])      # 「3時間で」と言い始める時刻
 CUT_ = {"time": (TIMEC, ((3.75, -4.30, 1.95), (2.35, -2.20, .94), 42), ((3.60, -4.20, 1.90), (2.35, -2.20, .94), 43))}      # 途中でカメラを切り替える場面
 OVER = [o for o in bpy.data.objects if o.name.startswith(("lpM", "si0", "si1", "si2", "si3"))]      # 真上から望遠で撮る時に、じゃまになる灯り（光は残す）
-DORA = {}; FREE2 = ("fill", "pay", "lasthan", "moshi", "record"); STAND_ = ((.178, -.775, .91), (-.178, -.775, .91))
+DORA = {}; FREE2 = ("fill", "oshieru", "pay", "lasthan", "moshi", "record"); STAND_ = ((.178, -.775, .91), (-.178, -.775, .91))
 def pose2(t):
     DORA.clear()
     i = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, d, o0, sp, A, B_, fs, spk = SHOTS[i]; u = t - TS[i]; k = u / d; k = 1 - (1 - k) ** 2.2
@@ -220,8 +270,16 @@ def pose2(t):
             if nm == "lasthan": pose_body(B, R0_, L0_.lerp(V3((-.30 - .03 * math.sin(t * 7) * k_, -.60, 1.40)), k_)); face_set(FACES, 204, "smile")
             else: pose_body(B, R0_.lerp(V3((.055, -.60, 1.14)), k_), L0_); B["head"].rotation_euler[2] = .16 * math.sin(u * 2.6); face_set(FACES, 204, "n")
         COIN.location = (0, 0, -60); PAPER_.rotation_euler = (0, 0, math.radians(-7)); PEOPLE["c4"]["root"].scale = (SC1,) * 3 if nm not in ("greet",) else PEOPLE["c4"]["root"].scale
-        if nm not in ("sheet", "ap_end", "nayami", "staff") and abs(PEOPLE["c11"]["root"].scale[0] - SC1) > 1e-6: PEOPLE["c11"]["root"].scale = (SC1,) * 3
+        if nm not in ("sheet", "ap_end", "nayami", "staff", "kowai", "suki") and abs(PEOPLE["c11"]["root"].scale[0] - SC1) > 1e-6: PEOPLE["c11"]["root"].scale = (SC1,) * 3
         vis(NAY, nm == "nayami"); vis([PAPER2], nm == "staff"); vis(DGS, nm == "ap_disp")
+        vis(GONE, False); vis(SUNG, nm == "kowai")
+        for o, e0 in LE0:      # 想像の場面だけ、店の明かりを落として、赤と紫の光にする
+            if nm == "kowai": o.data.energy = o["e"] if o in KWL else o.data.energy * .06 if any(o.data == L for L, _ in LAMPS) else e0 * .06
+            elif not any(o.data == L for L, _ in LAMPS): o.data.energy = 0 if o in KWL else e0
+        sc.view_settings.exposure = -.35 if nm in ("night", "free") else 0 if nm == "kowai" else .28      # 白い店の中は明るく、昼の外は白くとばさない
+        w.node_tree.nodes["Background"].inputs[1].default_value = .03 if nm == "kowai" else 1.0; moon.energy = 0 if nm == "kowai" else 2.6
+        if nm in ("kowai", "suki"): four(u, d, t, nm == "kowai")
+        if nm == "oshieru": oshieru(u, d, t)
         if nm == "nayami": nayami(u, d, t)
         if nm == "staff": staff(u, d, t)
         if nm == "pay": pay(u)
