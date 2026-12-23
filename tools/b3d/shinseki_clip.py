@@ -18,7 +18,7 @@ G = Guard(); _ct = ctext; PW, PY = PHONE_W, PHONE_CY; META = json.load(open(os.p
 _t = ast.parse(open(os.path.join(HERE, "hachinin_clip.py"), encoding="utf-8").read()); _n = {"ctext", "bubble", "title", "head", "scr", "at", "endcard"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "hachinin_clip.py", "exec"))      # 安全な範囲の中に置く字の板・ふきだし・見出し
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
 SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS.pop()[1:]; OCHI = SHOTS.pop()[1:]; RAKU = SHOTS.pop()[1:]; t_ = SHOTS[-1][2]      # FIN＝締めの笑顔の場面（3Dの時刻）。アプリの紹介のあとに出す
-for k, p in {"ap_calc": .3, "ap_team": .4, "ap_many": .5, "ap_pick": .5, "ap_rank": 1.4, "raku": .7, "ochi": 1.3, "ap_keep": .5, "ap_end": 1.5}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
+for k, p in {"ap_calc": .3, "ap_team": .4, "ap_many": .5, "ap_pick": .5, "ap_rank": 1.4, "raku": .7, "ochi": 1.3, "ap_keep": .5, "ap_end": 1.5}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; d = FIN[1] - FIN[0] if k == "ap_end" else d; SHOTS.append((k, t_, t_ + d)); t_ += d
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None
 for k, a, b in SHOTS:
     u = a + .12
@@ -58,7 +58,7 @@ def rank3(z):
     return B
 def app(t, k, a, b):
     im = app_bg(); u = t - a; d = b - a; CY = PY
-    if k == "ap_calc": put_phone(im, teams(0), PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
+    if k == "ap_calc": put_phone(im, teams(0), PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "まじゃすこなら、全部おまかせ", "ダウンロードなしで、すぐ使える", u - .1)
     elif k == "ap_team": put_phone(im, teams(u / (d - .5)), PW, W / 2, CY); head(im, "Mリーグのようなチーム戦", "四麻は、4チームから", u)
     elif k == "ap_many":      # 家族も友人も: チームの枠が、下へどんどん続く
         s_ = screen("teams8"); h_ = screen("teams").height; z = max(0, min(1, (u - .15) / (d - .75))); z = z * z * (3 - 2 * z); n_ = f"many@{int(z * 90)}"
@@ -67,7 +67,7 @@ def app(t, k, a, b):
             SC[n_].paste(screen("teams").getpixel((390, 2)), (0, 0, 780, 4))      # スマホの上の帯は、絵の上端の色になる。流れる間に色が変わらないようにそろえる
         put_phone(im, n_, PW, W / 2, CY); head(im, "何チームでも作れる", "家族でも、友人とでも", u)
     elif k == "ap_pick":
-        q = [x for x in seq() if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "打った人を選ぶ" if q[1][:4] == "pick" else "点数を入れるだけ", "それぞれの卓のスマホから、同時に入れられる", u)
+        q = [x for x in seq() if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "打った人を選ぶ" if q[1][:4] == "pick" else "点数を入れるだけ", "それぞれの卓のスマホから、同時に入れられる" if q[1][:4] == "pick" else "中学生や高校生でも、簡単にスコアを出せる", u)
     elif k == "ap_rank":      # じいじのトップで、3位の「中学生と祖父母」が1位へ
         if u < .28: scr(im, screen("filled"), 0, (*META["ok"], (u - .04) / .24))
         else:
