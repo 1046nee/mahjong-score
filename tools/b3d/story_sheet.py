@@ -53,7 +53,7 @@ def frame(s):
         if b: q = full(os.path.join(D, b + ".png")).crop((0, 330, W, 1590)).resize((432, 504), Image.LANCZOS); ImageDraw.Draw(im).rounded_rectangle((526, 268, 974, 788), 22, fill=WHITE); im.paste(q, (534, 276))
     for o in s.get("over", []): over(im, o, P)
     done = []
-    for j, (who, tx) in enumerate(s["bub"]):
+    for j, (who, tx) in enumerate(reversed(s["bub"])):      # あとの言葉から置く（先に言う方が上に来て、読む順になる）
         p = P.get(who) or [.30 + .4 * (j % 2), .34 + .12 * j]
         if who not in P and kind == "3d": print("ふきだしの人が画面にいない:", K_, who)
         q, dy = tw(tx, 62) / 2 + 32, -170; x = max(SAFE[0] + q, min(SAFE[2] - q, p[0] * W))
