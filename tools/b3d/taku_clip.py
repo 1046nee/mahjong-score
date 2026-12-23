@@ -21,7 +21,7 @@ def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
 borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"}); LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
-TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]; EV_BELT = .76      # ローラーについてから、角に着くまで
+TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; K["outro"] = [K["outro"][0], T3]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]; EV_BELT = .76      # ローラーについてから、角に着くまで
 V1 = json.load(open(os.path.join(VD, "voice.json"), encoding="utf-8")); V2 = dict(json.load(open(os.path.join(VD2, "voice.json"), encoding="utf-8"))); KEYS = "hook title free member set hand drop drum magnet suck flip reject stack wait two rise outro".split(); LEAD = {"rise": 1.0, "hook": .25, "outro": .7, "title": .35}
 SAYS = []; PAUSE = dict(jibun=.35, sheet=.55, ap_calc=.5, ap_in=.9, ap_done=.8, ap_look=.7, ap_end=1.5); t_ = T3
 def put(k, L, a, f, gap):
@@ -64,7 +64,7 @@ def comp(t):
         label(im, A, t, "mid2", "真ん中の線", say_t("flip") + .75, K["flip"][1], 60, -400, (150, 110, 10), 48); label(im, A, t, "mag2", "磁石", say_t("flip", 1), K["flip"][1], 60, 330, OR, 48); label(im, A, t, "mid3", "逆さま", say_t("reject") + .2, EV["reject"] + .1, 0, -400, RED)
         q = fade(t, K["flip"][0] + .3, K["reject"][1] - .1)
         if q > 0: plate(im, W / 2, 332, 640, 62, (16, 22, 26), int(190 * q), 10); ctext(im, W / 2, 330, "※ この見分け方をする機種の場合", 36, (255, 255, 255, int(255 * q)), 700)
-        label(im, A, t, "wallA", "17枚 × 2段", say_t("stack", 1), K["stack"][1] - .1, 60, 330, GN); label(im, A, t, "btn", "ボタン", say_t("rise") + .5, EV["btn"] + .35, 330, -560, OR); label(im, A, t, "topset", "今の局の牌", say_t("two") + .1, K["two"][1] - .1, 540 - A.get("topset", [0])[0] * W, -900, OR, 50); label(im, A, t, "lowset", "次の局の牌", K["wait"][0] + 1.35, K["two"][1] - .1, 230, 330, GN, 50)
+        label(im, A, t, "wallA", "17枚 × 2段", say_t("stack", 1), K["stack"][1] - .1, 60, 330, GN); label(im, A, t, "btn", "ボタン", say_t("rise") + .5, EV["btn"] + .35, 520 - A.get("btn", [0])[0] * W, -900, OR); label(im, A, t, "topset", "今の局の牌", say_t("two") + .1, K["two"][1] - .1, 540 - A.get("topset", [0])[0] * W, -900, OR, 50); label(im, A, t, "lowset", "次の局の牌", K["wait"][0] + 1.35, K["two"][1] - .1, 230, 330, GN, 50)
         subtitle(im, t); return im.convert("RGB")
     if k == "sheet": im = HOOK(u, d, say_t("sheet", 1) - a); subtitle(im, t); return im.convert("RGB")
     if k == "ap_calc": return phone_scene("in0", "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u).convert("RGB")

@@ -12,7 +12,8 @@ import time; nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}
 T_TITLE = TI["title"]; BR = 3.0; T_HAND = T_TITLE + BR; TAIL = 3.3; O_END = TI["outro"] + 3.9 + TAIL; T_ALL = T_HAND + O_END - TI["hand"]; NF_ = int(T_ALL * FPS)
 def old(t): return t if t < T_TITLE + 1.0 else TI["hand"] if t < T_HAND else TI["hand"] + t - T_HAND
 for i_, k_ in enumerate(CAMK):      # 牌を真ん中へ集める間は、4人が入る所で待つ（前は寄っていって、手前の2人が切れた）
-    if abs(k_[0] - TT_("hand", .95)) < 1e-6: CAMK[i_] = (k_[0], (.97, -1.42, 1.90), (0, 0, .77), 31)
+    if abs(k_[0] - TT_("hand", .95)) < 1e-6: CAMK[i_] = (k_[0], (1.02, -1.24, 2.32), (0, 0, .80), 30)
+    if abs(k_[0] - TT_("hand", .35)) < 1e-6: CAMK[i_] = (k_[0], (1.02, -1.22, 2.28), (0, 0, .80), 30)      # 高めから見て、手前の人の頭で奥の人の顔をかくさない
 # 開いた穴を、板のふちにぶつからずに通る（前は穴の外を通って、板の中が真っ黒に写った）・出たあとは、スコア計算で困る4人の卓へゆっくり寄る（前は店全体の引きで止まって見えた）。2026-12-23 見直しで直した
 CAMK = [k_ for k_ in CAMK if not (TT_("drop", .3) < k_[0] < TT_("drop", .99) or k_[0] > TI["outro"])] + [(TT_("drop", .36), (.17, -.20, .885), (0, 0, .722), 26), (TT_("drop", .50), (.075, -.098, .815), (-.01, .01, .60), 25), (TT_("drop", .64), (.066, -.088, .750), (-.01, .01, .58), 24), (TT_("drop", .86), (.070, -.094, .716), (0, .02, .570), 24)]
 CAMK = sorted(CAMK + [(TI["outro"] + 1.0, (1.00, -1.18, 2.30), (0, 0, .80), 30), (TI["outro"] + 2.6, (1.14, -1.30, 2.42), (0, 0, .82), 30), (TI["outro"] + 7.3, (.90, -1.10, 2.26), (0, 0, .84), 32)], key=lambda k_: k_[0]); PRESSER = "c2"; MIX0 = 8.2      # 皿に牌がいちばん多い所から見せる。ボタンは、画面に映っている奥の人が押す
@@ -32,9 +33,9 @@ def cam_at(o):      # pose() が、もとの時刻で呼ぶ
     if t >= t1: return _cam0(old(t))
     k = (t - P0) / (t1 - P0); k = .35 * k + .65 * k * k * (3 - 2 * k); k = k * k * (3 - 2 * k) * .4 + k * .6; a, b = cam_hook(P0), _cam0(o1); ca, cb = a[0] - a[1], b[0] - b[1]; c = V3((0, 0, .72))
     # 卓のまわりを、角度・距離・高さで回る（まっすぐつなぐと、卓や人の頭を通りぬける）
-    f = lambda v: (math.atan2(v.y - c.y, v.x - c.x), math.hypot(v.x, v.y), v.z); (a1, r1, z1), (a2, r2, z2) = f(a[0]), f(b[0]); da = (a2 - a1 + math.pi) % math.tau - math.pi + math.tau; an = a1 + da * k; e_ = min(1, math.sin(math.pi * k) * 1.9); r = r1 + (r2 - r1) * k + .55 * e_; z = z1 + (z2 - z1) * min(1, k * 1.25) + .80 * e_      # 1周して、4人全員の顔を見せる（2026-12-23）
+    f = lambda v: (math.atan2(v.y - c.y, v.x - c.x), math.hypot(v.x, v.y), v.z); (a1, r1, z1), (a2, r2, z2) = f(a[0]), f(b[0]); da = (a2 - a1 + math.pi) % math.tau - math.pi + math.tau; an = a1 + da * k; e_ = min(1, math.sin(math.pi * k) * 1.9); r = r1 + (r2 - r1) * k + .55 * e_; z = z1 + (z2 - z1) * min(1, k * 1.25) + .80 * e_ * (1 - k)      # 1周して、4人全員の顔を見せる（2026-12-23）
     return V3((r * math.cos(an), r * math.sin(an), z)), a[1].lerp(b[1], k), a[2] + (b[2] - a[2]) * k + 5 * math.sin(math.pi * k)
-NOW = [0.0]; NEAR_O = None; NEAR_H = []
+NOW = [0.0]; NEAR_O = None; NEAR_H = []; GLASS = {}; sc.cycles.transparent_max_bounces = 40      # 透けた物が何枚も重なるので（足りないと黒く写る）
 def near_hide(t):
     """中から外へ出る間、カメラのすぐ前に来る機械の部品（赤く光る押し板など）を出さない"""
     global NEAR_O
@@ -48,11 +49,18 @@ def near_hide(t):
     c = cam.location; r = max(abs(c.x), abs(c.y))
     for o, p in NEAR_O:
         if (p - c).length < .30 and not o.hide_render: o.hide_render = True; NEAR_H.append(o)
-    if r > .33:      # 箱のわくを通る前に、箱の内がわ（黒い板）を消して、外の明るい店を見せる
-        INW.hide_render = True; [setattr(o_, "hide_render", True) for o_ in INC]; [setattr(o_, "hide_render", False) for o_ in CASE]
+    k = ease(sg(r, .15, .33))      # わくを通る前に、箱の内がわと天板をガラスのように透かして、外の明るい店を見せる（前は、天板の裏が真っ黒に写った）
+    if k > 0:
+        for o in [INW] + INC:
+            if o.name not in GLASS: GLASS[o.name] = (o.data.materials[0], xmat("tk_" + o.name, "#93A9B4" if o is INW else "#7F96A2", .58))
+            o.data.materials[0] = GLASS[o.name][1]; set_x(GLASS[o.name][1], 1 - k); o.hide_render = k > .98
+        for o in CASE: o.hide_render = False
+        set_x(FELTM, 1 - .90 * k * (1 - ease(sg(r, .50, .80))))
 def pose_raw(t):
     """人・店の片づけは、白い店の動画の、4人が打っている場面（choose）から借りる"""
     while NEAR_H: NEAR_H.pop().hide_render = False
+    for o in [INW] + INC:
+        if o.name in GLASS: o.data.materials[0] = GLASS[o.name][0]
     NOW[0] = 0.0; pose2(TS[nm2i["choose"]] + .5); [pull_chair(f"chM{k}", (0, 0, 0), k, 0) for k in range(4)]; NOW[0] = t; LEAN = 3.0
     pose(old(t)); vis(GONE, False); vis(FRONT, t > T_TITLE and old(t) < TI["outro"]); vis(CHF3, True)
     for i in (4, 5, 17, 18): PEOPLE[f"c{i}"]["root"].location = (0, 0, -60) if i in (4, 17, 18) else PEOPLE[f"c{i}"]["root"].location
@@ -65,6 +73,7 @@ def pose_raw(t):
         k = 1 - ease(sg(t, P0, P0 + .6)); [set_x(m_, .07 - .05 * k) for m_ in (BODYM, BODYK, BODYD)]; set_x(FELTM, 1 - .93 * k)      # 天板も透かして、少し上から皿の牌を見せる（真横からだと、皿が線にしか見えない）
         for o in MLS: o.data.energy = o["e"] * (6 + 3 * k)
     if old(t) > TI["outro"]: vis(CEIL, True)
+    if T_HAND <= t < T_OUT_: set_x(DRUMM, 1)      # 穴から見下ろす時は、皿を透かさない（透けると、もやのように写った）
     near_hide(t); sc.view_settings.exposure = .10; w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
     cam_data.lens *= WIDE; bpy.context.view_layer.update()
 SEG = [dict(key="hook", t=[0, T_TITLE], old=0), dict(key="title", t=[T_TITLE, T_HAND], old=TI["title"])] + [dict(key=k, t=[T_HAND + TI[k] - TI["hand"], T_HAND + min(O_END, TE[k]) - TI["hand"]], old=TI[k]) for k in KEYS[KEYS.index("hand"):]]
