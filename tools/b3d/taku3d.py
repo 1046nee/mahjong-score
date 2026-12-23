@@ -9,14 +9,17 @@
 SEATED = {0: "p36", 1: "p38", 2: "p01", 3: "p09"}      # 卓の4人（2026-12-23 ユーザーの指定: 見た目が特徴的な4人を、ユニフォームも顔もそのままで。名前や説明は、動画の中で一切出さない）
 _s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jansoucut3d.py"), encoding="utf-8").read(); exec(compile(_s[:_s.index('if "--list" in sys.argv')], "jansoucut3d.py", "exec"))
 import time; nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}
-T_TITLE = TI["title"]; BR = 3.0; T_HAND = T_TITLE + BR; O_END = TI["outro"] + 3.9; T_ALL = T_HAND + O_END - TI["hand"]; NF_ = int(T_ALL * FPS)
+T_TITLE = TI["title"]; BR = 3.0; T_HAND = T_TITLE + BR; TAIL = 3.3; O_END = TI["outro"] + 3.9 + TAIL; T_ALL = T_HAND + O_END - TI["hand"]; NF_ = int(T_ALL * FPS)
 def old(t): return t if t < T_TITLE + 1.0 else TI["hand"] if t < T_HAND else TI["hand"] + t - T_HAND
 for i_, k_ in enumerate(CAMK):      # 牌を真ん中へ集める間は、4人が入る所で待つ（前は寄っていって、手前の2人が切れた）
     if abs(k_[0] - TT_("hand", .95)) < 1e-6: CAMK[i_] = (k_[0], (.97, -1.42, 1.90), (0, 0, .77), 31)
-_CT = np.array([k[0] for k in CAMK]); _CV = np.array([[*k[1], *k[2], k[3]] for k in CAMK], float); _CM = _tan()
+# 開いた穴を、板のふちにぶつからずに通る（前は穴の外を通って、板の中が真っ黒に写った）・出たあとは、スコア計算で困る4人の卓へゆっくり寄る（前は店全体の引きで止まって見えた）。2026-12-23 見直しで直した
+CAMK = [k_ for k_ in CAMK if not (TT_("drop", .3) < k_[0] < TT_("drop", .99) or k_[0] > TI["outro"])] + [(TT_("drop", .36), (.17, -.20, .885), (0, 0, .722), 26), (TT_("drop", .50), (.075, -.098, .815), (-.01, .01, .60), 25), (TT_("drop", .64), (.066, -.088, .750), (-.01, .01, .58), 24), (TT_("drop", .86), (.070, -.094, .716), (0, .02, .570), 24)]
+CAMK = sorted(CAMK + [(TI["outro"] + .8, (.62, -1.75, 2.15), (0, 0, .76), 30), (TI["outro"] + 2.6, (.30, -2.05, 2.25), (0, 0, .80), 30), (TI["outro"] + 7.3, (-.35, -1.75, 1.95), (0, 0, .82), 32)], key=lambda k_: k_[0]); PRESSER = "c2"      # ボタンは、画面に映っている奥の人が押す
+ANCH["under"] = V3((.13, -.17, ZW + .03)); _CT = np.array([k[0] for k in CAMK]); _CV = np.array([[*k[1], *k[2], k[3]] for k in CAMK], float); _CM = _tan()
 _cam0 = cam_at; P0 = T_TITLE - .35      # 回りこみを始める時刻
 def cam_hook(t): k = ease(max(0, min(1, t / P0))); return V3((.80, -.98, .74)).lerp(V3((.69, -.84, .68)), k), V3((0, 0, .640)).lerp(V3((0, 0, .625)), k), 34
-T_OUTRO = T_HAND + TI["outro"] - TI["hand"]; T_DIVE = T_HAND + TT_("drop", .50) - TI["hand"]
+T_OUT_ = T_HAND + TT_("wait", .22) - TI["hand"]; T_OUTRO = T_HAND + TI["outro"] - TI["hand"]; T_DIVE = T_HAND + TT_("drop", .50) - TI["hand"]
 def NEARD(t):
     """手前の2人を、いすごと後ろへ下げる量（m）"""
     if t < P0 + .75: return 1.15 * (1 - ease(sg(t, P0, P0 + .75)))
@@ -31,9 +34,25 @@ def cam_at(o):      # pose() が、もとの時刻で呼ぶ
     # 卓のまわりを、角度・距離・高さで回る（まっすぐつなぐと、卓や人の頭を通りぬける）
     f = lambda v: (math.atan2(v.y - c.y, v.x - c.x), math.hypot(v.x, v.y), v.z); (a1, r1, z1), (a2, r2, z2) = f(a[0]), f(b[0]); da = (a2 - a1 + math.pi) % math.tau - math.pi + math.tau; an = a1 + da * k; e_ = min(1, math.sin(math.pi * k) * 1.9); r = r1 + (r2 - r1) * k + .55 * e_; z = z1 + (z2 - z1) * min(1, k * 1.25) + .80 * e_      # 1周して、4人全員の顔を見せる（2026-12-23）
     return V3((r * math.cos(an), r * math.sin(an), z)), a[1].lerp(b[1], k), a[2] + (b[2] - a[2]) * k + 5 * math.sin(math.pi * k)
-NOW = [0.0]
+NOW = [0.0]; NEAR_O = None; NEAR_H = []
+def near_hide(t):
+    """中から外へ出る間、カメラのすぐ前に来る機械の部品（赤く光る押し板など）を出さない"""
+    global NEAR_O
+    if not T_OUT_ - .6 < t < T_OUT_ + .8: return
+    if NEAR_O is None:
+        NEAR_O = []
+        for o in sc.objects:
+            if o.type != "MESH" or max(o.dimensions) > .45 or o.name.startswith(("dice", "tile")): continue
+            p = o.matrix_world @ (sum((V3(c) for c in o.bound_box), V3()) / 8)
+            if max(abs(p.x), abs(p.y)) < .50 and .50 < p.z < TOP - .005: NEAR_O.append((o, p))
+    c = cam.location; r = max(abs(c.x), abs(c.y))
+    for o, p in NEAR_O:
+        if (p - c).length < .30 and not o.hide_render: o.hide_render = True; NEAR_H.append(o)
+    if r > .33:      # 箱のわくを通る前に、箱の内がわ（黒い板）を消して、外の明るい店を見せる
+        INW.hide_render = True; [setattr(o_, "hide_render", True) for o_ in INC]; [setattr(o_, "hide_render", False) for o_ in CASE]
 def pose_raw(t):
     """人・店の片づけは、白い店の動画の、4人が打っている場面（choose）から借りる"""
+    while NEAR_H: NEAR_H.pop().hide_render = False
     NOW[0] = 0.0; pose2(TS[nm2i["choose"]] + .5); [pull_chair(f"chM{k}", (0, 0, 0), k, 0) for k in range(4)]; NOW[0] = t; LEAN = 3.0
     pose(old(t)); vis(GONE, False); vis(FRONT, t > T_TITLE and old(t) < TI["outro"]); vis(CHF3, True)
     for i in (4, 5, 17, 18): PEOPLE[f"c{i}"]["root"].location = (0, 0, -60) if i in (4, 17, 18) else PEOPLE[f"c{i}"]["root"].location
@@ -42,10 +61,13 @@ def pose_raw(t):
         for th_, sh_, so_, sx, hp in q["legs"]: vis([sh_] + list(sh_.children_recursive) + [so_] + list(so_.children_recursive), "--ashi" in sys.argv)
     d_ = NEARD(t)
     for k_ in (0, 1): PEOPLE[f"c{k_}"]["root"].location = PEOPLE[f"c{k_}"]["root"].location + Rz(k_) @ V3((0, -d_, 0)); pull_chair(f"chM{k_}", (0, 0, 0), k_, d_)
-    sc.view_settings.exposure = .10; w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+    if t < P0 + .6:      # はじめの絵: 透けた箱の中の、混ざっている牌をはっきり見せる
+        k = 1 - ease(sg(t, P0, P0 + .6)); [set_x(m_, .07 - .05 * k) for m_ in (BODYM, BODYK, BODYD)]
+        for o in MLS: o.data.energy = o["e"] * (6 + 16 * k)
+    near_hide(t); sc.view_settings.exposure = .10; w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
     cam_data.lens *= WIDE; bpy.context.view_layer.update()
 SEG = [dict(key="hook", t=[0, T_TITLE], old=0), dict(key="title", t=[T_TITLE, T_HAND], old=TI["title"])] + [dict(key=k, t=[T_HAND + TI[k] - TI["hand"], T_HAND + min(O_END, TE[k]) - TI["hand"]], old=TI[k]) for k in KEYS[KEYS.index("hand"):]]
-json.dump(dict(fps=FPS, end=T_ALL, cuts=SEG, hand=T_HAND, o_hand=TI["hand"], ev=dict(b0=B0, tsb=TSB, mix0=MIX0, drop=T6, lid=RB1, btn=TBTN, up=TUP, rb=RB, reject=TI["reject"] + 1.75, picks=sorted(round(v[2], 3) for v in PICK.values()))), open(os.path.join(OUT, "timeline.json"), "w"), ensure_ascii=False, indent=1)
+json.dump(dict(fps=FPS, end=T_ALL - TAIL, cuts=SEG, hand=T_HAND, o_hand=TI["hand"], ev=dict(b0=B0, tsb=TSB, mix0=MIX0, drop=T6, lid=RB1, btn=TBTN, up=TUP, rb=RB, reject=TI["reject"] + 1.75, picks=sorted(round(v[2], 3) for v in PICK.values()))), open(os.path.join(OUT, "timeline.json"), "w"), ensure_ascii=False, indent=1)
 from framefit import Fit
 FIT = Fit(sc, cam, {k_: PEOPLE[k_] for k_ in PEOPLE}); T_IN = T_HAND + TT_("drop", .10) - TI["hand"]; T_OUT = T_HAND + TT_("wait", .30) - TI["hand"]      # 4人が映る間（卓の中へ入るまでと、出てから）
 FIT.track([(0.0, T_IN), (T_OUT, T_ALL - .05)], pose_raw, OUT, part=arg("--fit_only", ""), step=.25, must=lambda t: ["c2", "c3"] + (["c0", "c1"] if NEARD(t) < .02 else []), free=[k_ for k_ in PEOPLE if k_ not in ("c0", "c1", "c2", "c3")])

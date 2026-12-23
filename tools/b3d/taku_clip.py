@@ -29,7 +29,7 @@ def put(k, L, a, f, gap):
 for k in K: put(k, V2["title"] if k == "title" else V1[KEYS.index(k)], K[k][0] + LEAD.get(k, .12), (lambda j: os.path.join(VD2, "voice", f"title_{j}.wav")) if k == "title" else (lambda j, k=k: os.path.join(VD, "voice", f"s{KEYS.index(k):02d}_{j}.wav")), .08)
 for k, p in PAUSE.items(): d = sum(x[1] for x in V2[k]) + .06 * (len(V2[k]) - 1) + p; K[k] = [t_, t_ + d]; put(k, V2[k], t_ + .12, lambda j, k=k: os.path.join(VD2, "voice", f"{k}_{j}.wav"), .06); t_ += d
 END = t_; say_t = lambda k, j=0: next(s[0] for s in SAYS if s[3] == k and s[4] == j); END_T = end_times(V2["ap_end"])
-FR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(SRC, "f*.png"))); FN = np.array([a for a, _ in FR]); FE = sorted(glob.glob(os.path.join(ENDF, "f*.png"))); _im = {}
+FR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(SRC, "f*.png"))); FN = np.array([a for a, _ in FR]); FE = sorted(glob.glob(os.path.join(ENDF, "f*.png")))[1:]; _im = {}
 def load(p):
     if p not in _im: _im.clear(); _im[p] = Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS).convert("RGBA")
     return _im[p].copy()
@@ -39,7 +39,7 @@ def label(im, A, t, key, tx, a, b, dx, dy, col=GR, size=54):
     """部品の名前: 白い板から、指す場所へ細い線"""
     k = fade(t, a, b); p = A.get(key)
     if k <= 0 or not p: return
-    al = int(255 * k); x, y = p[0] * W, p[1] * H; w, h = tw(tx, size) + 64, size + 46; cx = max(SAFE[0] + w / 2, min(BTN[0] - w / 2, x + dx)); cy = max(SAFE[1] + h / 2, min(1290, y + dy)); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); d.line((cx, cy, x, y), fill=(255, 255, 255, al), width=7); d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=(255, 255, 255, al)); d.ellipse((x - 8, y - 8, x + 8, y + 8), fill=(*col, al)); im.alpha_composite(ov); plate(im, cx, cy, w, h, WHITE, al); ctext(im, cx, cy - 2, tx, size, (*col, al))
+    al = int(255 * k); x, y = p[0] * W, p[1] * H; w, h = tw(tx, size) + 64, size + 46; cx = max(SAFE[0] + w / 2, min(BTN[0] - w / 2, x + dx)); cy = max(SAFE[1] + h / 2, min(1262, y + dy)); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); d.line((cx, cy, x, y), fill=(255, 255, 255, al), width=7); d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=(255, 255, 255, al)); d.ellipse((x - 8, y - 8, x + 8, y + 8), fill=(*col, al)); im.alpha_composite(ov); plate(im, cx, cy, w, h, WHITE, al); ctext(im, cx, cy - 2, tx, size, (*col, al))
 def subtitle(im, t):
     s = next((s for s in SAYS if s[0] <= t < s[0] + s[1] + .12), None)
     if not s or s[3] == "ap_end" or (s[3].startswith("ap_")): return
@@ -55,16 +55,16 @@ def comp(t):
     global K_
     k = next((k for k, (a, b) in K.items() if a <= t < b), "ap_end"); a, b = K[k]; u, d = t - a, b - a; K_ = k
     if t < T3 or k == "jibun":
-        p = near(min(t, T3 - .03)); im = load(p); A = json.load(open(p[:-4] + ".json"))
-        if k == "jibun": z = 1 + .10 * ease(u / d); w_, h_ = W / z, H / z; im = im.resize((W, H), Image.BICUBIC, box=((W - w_) / 2, (H - h_) * .40, (W + w_) / 2, (H - h_) * .40 + h_))
+        p = near(t); im = load(p); A = json.load(open(p[:-4] + ".json"))
+        if k == "jibun": z = 1; w_, h_ = W / z, H / z; im = im.resize((W, H), Image.BICUBIC, box=((W - w_) / 2, (H - h_) * .40, (W + w_) / 2, (H - h_) * .40 + h_))
         label(im, A, t, "under", "次に使う牌", .9, K["hook"][1] - .5, 230, 330, OR)
         q = fade(t, K["title"][0] + .15, K["title"][1] + 1.5, .3)
         if q > 0: plate(im, W / 2, 384, 800, 178, WHITE, int(248 * q)); ctext(im, W / 2, 380, "全自動卓の中", 112, (*INK, int(255 * q)))
         label(im, A, t, "drumA", "ドラム", say_t("drum") + .3, K["drum"][1] - .1, 210, -520); label(im, A, t, "mag1", "磁石", say_t("magnet", 1), K["magnet"][1] - .05, 230, 330, OR); label(im, A, t, "wheel", "吸い込み口", say_t("suck") + .25, K["suck"][1] - .2, 200, -480)
         label(im, A, t, "mid2", "真ん中の線", say_t("flip") + .75, K["flip"][1], 60, -400, (150, 110, 10), 48); label(im, A, t, "mag2", "磁石", say_t("flip", 1), K["flip"][1], 60, 330, OR, 48); label(im, A, t, "mid3", "逆さま", say_t("reject") + .2, EV["reject"] + .1, 0, -400, RED)
         q = fade(t, K["flip"][0] + .3, K["reject"][1] - .1)
-        if q > 0: plate(im, W / 2, 1530, 640, 62, (16, 22, 26), int(190 * q), 10); ctext(im, W / 2, 1528, "※ この見分け方をする機種の場合", 36, (255, 255, 255, int(255 * q)), 700)
-        label(im, A, t, "wallA", "17枚 × 2段", say_t("stack", 1), K["stack"][1] - .1, 60, 330, GN); label(im, A, t, "topset", "今の局の牌", say_t("two") + .1, K["two"][1] - .1, -230, -330, OR, 50); label(im, A, t, "lowset", "次の局の牌", K["wait"][0] + 1.35, K["two"][1] - .1, 230, 330, GN, 50)
+        if q > 0: plate(im, W / 2, 332, 640, 62, (16, 22, 26), int(190 * q), 10); ctext(im, W / 2, 330, "※ この見分け方をする機種の場合", 36, (255, 255, 255, int(255 * q)), 700)
+        label(im, A, t, "wallA", "17枚 × 2段", say_t("stack", 1), K["stack"][1] - .1, 60, 330, GN); label(im, A, t, "btn", "ボタン", say_t("rise") + .5, EV["btn"] + .35, 330, -560, OR); label(im, A, t, "topset", "今の局の牌", say_t("two") + .1, K["two"][1] - .1, 540 - A.get("topset", [0])[0] * W, -900, OR, 50); label(im, A, t, "lowset", "次の局の牌", K["wait"][0] + 1.35, K["two"][1] - .1, 230, 330, GN, 50)
         subtitle(im, t); return im.convert("RGB")
     if k == "sheet": im = HOOK(u, d, say_t("sheet", 1) - a); subtitle(im, t); return im.convert("RGB")
     if k == "ap_calc": return phone_scene("in0", "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u).convert("RGB")

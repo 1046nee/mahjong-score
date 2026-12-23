@@ -588,6 +588,7 @@ def walk_in(nm, pts, t, a, b, th1, z0=0.0):
     if s < .5:
         sw = .16 * math.sin(ph) * am; pose_body(p["body"], V3((.178, -.775 + sw * .8, .91)), V3((-.178, -.775 - sw * .8, .91)))
     else: pose_body(p["body"], R, None)
+PRESSER = "c0"      # 次の局のボタンを押す人
 def people(t):
     if FAST: return
     for nm, (C, s) in SEAT.items():
@@ -599,8 +600,8 @@ def people(t):
         if nm in ("c0", "c1", "c2", "c3"):
             tau = t - B0 if t < TSB - .3 else t - TSB; a = sg(tau, -.15, .10) * (1 - sg(tau, 5.45, 5.7)); a *= 1 - (ease(sg(t, T6 - .45, T6 - .05)) if nm in ("c0", "c1") and t < TSB - .3 else 0)      # 両手で牌を真ん中へ集める（牌を押す計算と同じ動き）
             if a > 0: hr, hl = JS.hand(s, 1, tau), JS.hand(s, -1, tau); w = w.lerp(TB(hr[0], hr[1], TOP + hr[2] + .022), a); wl = V3(B["L"]["rest"]).lerp(TB(hl[0], hl[1], TOP + hl[2] + .022), a)
-            if nm == "c0":
-                b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.066, -.075, TOP + .050), ease(min(1, b * 1.5)))      # 次の局のボタン＝真ん中の台の、自分の側の丸いボタン
+            if nm == PRESSER:
+                b = math.sin(math.pi * sg(t, TBTN - .45, TBTN + .35)); w = w.lerp(TB(.066, -.075, TOP + .050 + lid_z(t)), ease(min(1, b * 1.5)))      # 次の局のボタン＝真ん中の台の、自分の側の丸いボタン
         if nm in ("c8", "c9", "c10", "c11"):      # セットの4人は、番のときに手を上げる
             a = ease(sg(t, TI["set"] + .1, TI["set"] + .5)) * (1 - ease(sg(t, TE["set"] - .1, TE["set"] + .5))); w = w.lerp(V3((.25 + .04 * math.sin(t * 9 + ph), -.74, 1.45)), a)
         pose_body(B, w, wl); B["head"].rotation_euler = (B["head"].rotation_euler[0], 0, math.radians(7 * hx))
@@ -682,7 +683,7 @@ r_.use_persistent_data = True; r_.resolution_x, r_.resolution_y = SIZE; r_.image
 ANCH = {"drumA": V3((.02, .10, .57)), "holeA": V3((0, 0, TOP)), "wheel": CPR, "topset": V3((-.05, -.10, TOP + .02)), "lowset": V3((.0, -WY, ZW + .02)), "wallA": V3((.0, -WY, ZW + .035)), "tableF": FC + V3((0, 0, 1.75)), "tableS": SC_ + V3((0, 0, 1.75)), "under": V3((0, 0, .57))}
 def anchors():
     out = {}
-    pts = dict(ANCH); pts["mag1"] = H1["mg"].matrix_world.translation; pts["mag2"] = H2["mg"].matrix_world.translation; pts["mag3"] = H3["mg"].matrix_world.translation; pts["mid2"] = H2["root"].matrix_world.translation; pts["mid3"] = H3["root"].matrix_world.translation
+    pts = dict(ANCH); pts["btn"] = LID.matrix_world @ (Rz(int(PRESSER[1])) @ V3((.066, -.066, .0125))); pts["mag1"] = H1["mg"].matrix_world.translation; pts["mag2"] = H2["mg"].matrix_world.translation; pts["mag3"] = H3["mg"].matrix_world.translation; pts["mid2"] = H2["root"].matrix_world.translation; pts["mid3"] = H3["root"].matrix_world.translation
     if not FAST: pts["clerk"] = PEOPLE["c5"]["body"]["head"].matrix_world.translation + V3((0, 0, .32)); pts["guest"] = PEOPLE["c4"]["body"]["head"].matrix_world.translation + V3((0, 0, .32))
     for k, p in pts.items():
         v = world_to_camera_view(sc, cam, p)
