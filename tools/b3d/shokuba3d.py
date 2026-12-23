@@ -447,16 +447,17 @@ def v_awateru(u, d):      # 手をふり回してあわてる
 def v_same(u, d): crowd(u); gone(0)
 def v_qr(u, d):      # 画面がまじゃすこの色に変わる → 2人がスマホを向ける
     crowd(u); kyaku((1, 3))
-    for i, k, s, p in ((6, 1, -1, 0), (5, 3, 1, .18)): r = ease(sg(u, d * .38 + p, d * .38 + p + .4)); e = ease(sg(u, d * .72 + p * .6, d * .72 + p * .6 + .2)); seat_k(i, k, "joy" if e > .4 else "smile", lerp3(HOLDP[0], (.10, -.52, 1.24 + .012 * S_(u * 3)), r), .80 * s * (.55 + .45 * r) * (1 - .15 * e), nod=.06 * S_(math.pi * e))
+    for i, k, s, p in ((6, 1, -1, 0), (5, 3, 1, .18)): r = ease(sg(u, d * .38 + p, d * .38 + p + .4)); e = ease(sg(u, d * .72 + p * .6, d * .72 + p * .6 + .2)); seat_k(i, k, "joy" if e > .4 else "smile", lerp3(HOLDP[0], (.10, -.52, 1.24 + .012 * S_(u * 3)), r), .80 * s * (.55 + .45 * r) * (1 - .15 * e), nod=.06 * S_(math.pi * e)); q = QP[i]; q.location = lerp3((0, -.545, 1.0), (.10, -.50, 1.30 + .012 * S_(u * 3)), r); q.rotation_euler = (math.radians(-38 + 30 * r), 0, 0)
 def v_mina(u, d):
     base(); crowd(u)
-    for n, (i, x, y, f, h) in enumerate(((5, -.84, 8.75, "smile", HOLDP), (0, -.42, 8.45, "joy", HOLDP), (1, 0, 8.35, "smile", HOLDP), (3, .42, 8.45, "n", FAR_), (8, .84, 8.75, "joy", HOLDP))): e = ease(sg(u, .45 + .16 * n, .75 + .16 * n)); b = .008 * S_(u * 4 + n); stand(i, x, y, FR + x * .14, tuple((p[0], p[1], p[2] + b) for p in h), f if e > .5 else "n", 3 * S_(math.pi * sg(u, d * .6 + .1 * n, d * .6 + .1 * n + .35)), .10 * S_(u * 2.1 + n * 1.3) + (-.30 if n == 0 else .30 if n == 4 else 0) * ease(sg(u, d * .55, d * .55 + .3)), nod=(-.12 if i != 3 else .06) + .05 * S_(u * 2.6 + n))
+    for n, (i, x, y, f, h) in enumerate(((5, -.84, 8.75, "smile", HOLDP), (0, -.42, 8.45, "joy", HOLDP), (1, 0, 8.35, "smile", HOLDP), (3, .42, 8.45, "n", FAR_), (8, .84, 8.75, "joy", HOLDP))): e = ease(sg(u, .45 + .16 * n, .75 + .16 * n)); b = .004 * S_(u * 4 + n); stand(i, x, y, FR + x * .14, tuple((p[0], p[1], p[2] + b) for p in h), f if e > .5 else "n", 0, .10 * S_(u * 2.1 + n * 1.3) + (-.30 if n == 0 else .30 if n == 4 else 0) * ease(sg(u, d * .55, d * .55 + .3)), nod=(-.12 if i != 3 else .06) + .05 * S_(u * 2.6 + n))
 def v_uteru(u, d):      # 新人が牌を切る。両どなりが拍手
     crowd(u); kyaku((1, 2, 3)); k = S_(math.pi * ease(sg(u, d * .18, d * .18 + .8))); r = ease(sg(u, d * .60, d * .60 + .25)); h = TB(.06, -.42, TOP + .05).lerp(TB(.02, -.24, TOP + .06), k); seat_k(0, 2, "joy", tuple(V3(h).lerp(V3((.40, -.56, 1.42 + .02 * S_(u * 9))), r)), .10 * S_(u * 3)); a, b = clap(u), clap(u, 1.1)
     seat_k(2, 1, "smile", a[0], -.30 + .06 * S_(u * 3), left=a[1]); seat_k(1, 3, "joy", b[0], .30 + .06 * S_(u * 2.6), left=b[1])
 def v_end(u, d):
     crowd(u); r = .030 * abs(S_(u * 3.4)); stand(0, 0, 8.10, FR, ((.262, -.600, .985 + r), (-.262, -.600, .985 + r)), "joy", 0, .10 * S_(u * 2.2)); bpy.context.view_layer.update()
-    for o, z in FU: o.location.z = z + r * 1.4
+    KF.location.z = .985 + r      # 札は手と一緒に動く
+    for o, (x0, y0, z0), (a0, b0, c0) in CONF: o.location = (x0 + .06 * S_(u * 2.2 + z0 * 9), y0 + 10.6, .06 + (z0 - .42 * u) % 2.7); o.rotation_euler = (a0 + u * 2.3, b0 + u * 1.7, c0)      # 紙ふぶきが、ひらひら落ちる
     for n, (i, x, y, f) in enumerate(((5, -.52, 8.45, "joy"), (6, .52, 8.45, "smile"), (1, .98, 8.75, "joy"), (7, -.98, 8.75, "smile"), (3, .28, 9.1, "smile"), (2, -.28, 9.1, "joy"))): stand(i, x, y, FR + x * .10, clap(u, n * .9) if i != 2 else ((.25, -.74, 1.45 + .05 * S_(u * 7)), L0), f, 0, .08 * S_(u * 2 + n))
 def seqs(nm, u, d):
     """(スクリーンの絵, パソコンの絵)"""
@@ -472,7 +473,8 @@ def seqs(nm, u, d):
 MOVE = {"kiku": (v_kiku, .05), "zen": (v_zen, .10), "tanomu": (v_tanomu, .04), "nyu": (v_nyu, .05), "ss_tie": (v_tie, .20), "keisan": (v_keisan, .06), "awateru": (v_awateru, .05), "ss_same": (v_same, .20), "qr": (v_qr, .09), "mina": (v_mina, .05), "uteru": (v_uteru, .05), "ap_end": (v_end, .03)}
 if not arg("--timeline", ""): stills()
 else:
-    TLN = [s for s in json.load(open(arg("--timeline", ""), encoding="utf-8")) if s["key"] in MOVE]; STILL0 = dict(STILL); FU = [(o, o.location.z) for o in PROPS.get("ap_end", []) if not o.parent and .5 < o.location.z < 2 and abs(o.location.x) < .5]; print("持ち上げる物", [o.name for o, _ in FU])
+    TLN = [s for s in json.load(open(arg("--timeline", ""), encoding="utf-8")) if s["key"] in MOVE]; STILL0 = dict(STILL); KF = bpy.data.objects["kf"]; CONF = [(o, tuple(o.location), tuple(o.rotation_euler)) for o in PROPS["ap_end"] if o.name.startswith("cf")]
+    QP = {i: bpy.data.objects[f"hp{i}{(.10, -.50, 1.30)}"] for i in (5, 6)}
     F_ = [f for f in range(int(json.load(open(arg("--timeline", ""), encoding="utf-8"))[-1]["t"][1] * FPS)) if any(s["t"][0] <= f / FPS < s["t"][1] for s in TLN)]; sel = arg("--frames", ""); T = lambda k, u=.5: next(int((s["t"][0] + (s["t"][1] - s["t"][0]) * u) * FPS) for s in TLN if s["key"] == k); todo = eval(sel, {"range": range, "NF": F_[-1] + 1, "T": T, "F": F_}) if sel else F_
     for f in todo:
         fp = os.path.join(OUT, f"f{f:04d}.png"); s = next((s for s in TLN if s["t"][0] <= f / FPS < s["t"][1]), None)
