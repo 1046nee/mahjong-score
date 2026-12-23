@@ -64,7 +64,11 @@ def comp(t):
         label(im, A, t, "mid2", "真ん中の線", say_t("flip") + .75, K["flip"][1], 60, -400, (150, 110, 10), 48); label(im, A, t, "mag2", "磁石", say_t("flip", 1), K["flip"][1], 60, 330, OR, 48); label(im, A, t, "mid3", "逆さま", say_t("reject") + .2, EV["reject"] + .1, 0, -400, RED)
         q = fade(t, K["flip"][0] + .3, K["reject"][1] - .1)
         if q > 0: plate(im, W / 2, 332, 640, 62, (16, 22, 26), int(190 * q), 10); ctext(im, W / 2, 330, "※ この見分け方をする機種の場合", 36, (255, 255, 255, int(255 * q)), 700)
-        label(im, A, t, "wallA", "17枚 × 2段", say_t("stack", 1), K["stack"][1] - .1, 60, 330, GN); label(im, A, t, "btn", "ボタン", say_t("rise") + .5, EV["btn"] + .35, 520 - A.get("btn", [0])[0] * W, -900, OR); label(im, A, t, "topset", "今の局の牌", say_t("two") + .1, K["two"][1] - .1, 540 - A.get("topset", [0])[0] * W, -900, OR, 50); label(im, A, t, "lowset", "次の局の牌", K["wait"][0] + 1.35, K["two"][1] - .1, 230, 330, GN, 50)
+        label(im, A, t, "wallA", "17枚 × 2段", say_t("stack", 1), K["stack"][1] - .1, 60, 330, GN); label(im, A, t, "btn", "ボタン", say_t("rise") + .5, EV["btn"] + .35, 520 - A.get("btn", [0])[0] * W, -900, OR)
+        for q in range(2):      # ボタンが押された合図: 広がる光の輪
+            u_ = (t - EV["btn"] - .22 * q) / .5
+            if 0 < u_ < 1 and "btn" in A: x, y = A["btn"][0] * W, A["btn"][1] * H; r = 18 + 74 * ease(u_); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r, y - r * .62, x + r, y + r * .62), outline=(*OR, int(255 * (1 - u_))), width=9); im.alpha_composite(ov)
+        label(im, A, t, "topset", "今の局の牌", say_t("two") + .1, K["two"][1] - .1, 540 - A.get("topset", [0])[0] * W, -900, OR, 50); label(im, A, t, "lowset", "次の局の牌", K["wait"][0] + 1.35, K["two"][1] - .1, 230, 330, GN, 50)
         subtitle(im, t); return im.convert("RGB")
     if k == "sheet": im = HOOK(u, d, say_t("sheet", 1) - a); subtitle(im, t); return im.convert("RGB")
     if k == "ap_calc": return phone_scene("in0", "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u).convert("RGB")

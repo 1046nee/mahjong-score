@@ -588,7 +588,7 @@ def walk_in(nm, pts, t, a, b, th1, z0=0.0):
     if s < .5:
         sw = .16 * math.sin(ph) * am; pose_body(p["body"], V3((.178, -.775 + sw * .8, .91)), V3((-.178, -.775 - sw * .8, .91)))
     else: pose_body(p["body"], R, None)
-PRESSER = "c0"      # 次の局のボタンを押す人
+PRESSER = "c0"; BTN_S = 0      # 次の局のボタンを押す人・どの席のボタンを指すか
 def people(t):
     if FAST: return
     for nm, (C, s) in SEAT.items():
@@ -683,7 +683,7 @@ r_.use_persistent_data = True; r_.resolution_x, r_.resolution_y = SIZE; r_.image
 ANCH = {"drumA": V3((.02, .10, .57)), "holeA": V3((0, 0, TOP)), "wheel": CPR, "topset": V3((-.05, -.10, TOP + .02)), "lowset": V3((.0, -WY, ZW + .02)), "wallA": V3((.0, -WY, ZW + .035)), "tableF": FC + V3((0, 0, 1.75)), "tableS": SC_ + V3((0, 0, 1.75)), "under": V3((0, 0, .57))}
 def anchors():
     out = {}
-    pts = dict(ANCH); pts["btn"] = LID.matrix_world @ (Rz(int(PRESSER[1])) @ V3((.066, -.066, .0125))); pts["mag1"] = H1["mg"].matrix_world.translation; pts["mag2"] = H2["mg"].matrix_world.translation; pts["mag3"] = H3["mg"].matrix_world.translation; pts["mid2"] = H2["root"].matrix_world.translation; pts["mid3"] = H3["root"].matrix_world.translation
+    pts = dict(ANCH); pts["btn"] = LID.matrix_world @ (Rz(BTN_S) @ V3((.066, -.066, .0125))); pts["mag1"] = H1["mg"].matrix_world.translation; pts["mag2"] = H2["mg"].matrix_world.translation; pts["mag3"] = H3["mg"].matrix_world.translation; pts["mid2"] = H2["root"].matrix_world.translation; pts["mid3"] = H3["root"].matrix_world.translation
     if not FAST: pts["clerk"] = PEOPLE["c5"]["body"]["head"].matrix_world.translation + V3((0, 0, .32)); pts["guest"] = PEOPLE["c4"]["body"]["head"].matrix_world.translation + V3((0, 0, .32))
     for k, p in pts.items():
         v = world_to_camera_view(sc, cam, p)
