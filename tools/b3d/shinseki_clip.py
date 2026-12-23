@@ -55,7 +55,9 @@ def app(t, k, a, b):
     elif k == "ap_team": put_phone(im, teams(u / (d - .5)), PW, W / 2, CY); head(im, "Mリーグのようなチーム戦", "四麻は、4チームから", u)
     elif k == "ap_many":      # 家族も友人も: チームの枠が、下へどんどん続く
         s_ = screen("teams8"); h_ = screen("teams").height; z = max(0, min(1, (u - .15) / (d - .75))); z = z * z * (3 - 2 * z); n_ = f"many@{int(z * 90)}"
-        if n_ not in SC: SC[n_] = s_.crop((0, int((s_.height - h_) * int(z * 90) / 90), 780, int((s_.height - h_) * int(z * 90) / 90) + h_))
+        if n_ not in SC:
+            SC[n_] = s_.crop((0, int((s_.height - h_) * int(z * 90) / 90), 780, int((s_.height - h_) * int(z * 90) / 90) + h_))
+            SC[n_].paste(screen("teams").getpixel((390, 2)), (0, 0, 780, 4))      # スマホの上の帯は、絵の上端の色になる。流れる間に色が変わらないようにそろえる
         put_phone(im, n_, PW, W / 2, CY); head(im, "何チームでも作れる", "家族でも、友人とでも", u)
     elif k == "ap_pick":
         q = [x for x in seq() if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "打った人を選ぶ" if q[1][:4] == "pick" else "点数を入れるだけ", "それぞれの卓のスマホから入れられる", u)
