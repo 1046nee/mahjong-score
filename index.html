@@ -1037,7 +1037,7 @@ button.mr-row { cursor: pointer; }
 /* 試合行の「未送信」。普段の保存は一瞬で終わるので、1.2秒たっても送れていないときだけ見えるようにする */
 .pend-mark { font-size: 9px; color: #b26a00; font-weight: 700; margin-top: 1px; animation: pendIn .2s 1.2s both; }
 @keyframes pendIn { from { opacity: 0; } to { opacity: 1; } }
-.toast { white-space: pre-line; line-height: 1.5; }
+.toast { white-space: pre-line; line-height: 1.5; text-wrap: balance; word-break: auto-phrase; } /* 2行になる時、最後の1字だけが残らないように */
 .log-content { flex: 1; min-width: 0; }
 
 /* Rank medal colors */
@@ -3218,7 +3218,7 @@ body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(va
    左＝合計（合ったら緑のチェック・全員分が入って合わない時だけ赤）、右＝次に押すもの1つだけ。#auto-btn と #confirm-btn は同じ場所に入れかわりで出る（sheetDock）。
    キーボードが出ている間（html.kb）は、キーボードのすぐ上に固定する */
 .sheet-dock { position: sticky; bottom: -18px; z-index: 4; display: flex; align-items: center; gap: 12px; margin: 4px -12px -18px; padding: 11px 14px calc(13px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid #E6ECEA; }
-.sheet-dock .dk-t { flex: 1 1 0; min-width: 0; }
+.sheet-dock .dk-t { flex: 1 1 0; min-width: 0; text-wrap: balance; word-break: auto-phrase; }
 .sheet-dock .total-check { margin: 0; padding: 0; background: none; text-align: left; font-size: 13px; font-weight: 800; line-height: 1.4; color: #5F6E6B; font-variant-numeric: tabular-nums; }
 #score-sheet .sheet-dock .total-check.ok { background: none; color: #2E7D32; } #score-sheet .sheet-dock .total-check.ng { background: none; color: #C62828; } #score-sheet.sanma .sheet-dock .total-check.ok { color: #4261AA; }
 .sheet-dock .total-check.ok::before { margin-right: 4px; }
