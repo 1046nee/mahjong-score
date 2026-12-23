@@ -18,7 +18,7 @@ G = Guard(); _ct = ctext; PW, PY = PHONE_W, PHONE_CY; META = json.load(open(os.p
 _t = ast.parse(open(os.path.join(HERE, "hachinin_clip.py"), encoding="utf-8").read()); _n = {"ctext", "bubble", "title", "head", "scr", "at", "endcard", "sheet_"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "hachinin_clip.py", "exec"))      # 安全な範囲の中に置く字の板・ふきだし・見出し
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
 SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS.pop()[1:]; OCHI = SHOTS.pop()[1:]; t_ = SHOTS[-1][2]      # FIN＝締めの笑顔の場面（3Dの時刻）。アプリの紹介のあとに出す
-for k, p in {"sheet": .75, "ap_calc": .3, "ap_team": .4, "ap_pick": .8, "ap_rank": .9, "ochi": 1.3, "ap_keep": .5, "ap_end": 1.5}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
+for k, p in {"sheet": .75, "ap_calc": .3, "ap_team": .4, "ap_many": .5, "ap_pick": .8, "ap_rank": .9, "ochi": 1.3, "ap_keep": .5, "ap_end": 1.5}.items(): d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + p; SHOTS.append((k, t_, t_ + d)); t_ += d
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None
 for k, a, b in SHOTS:
     u = a + .12
@@ -52,7 +52,11 @@ def teams(q):
 def app(t, k, a, b):
     im = app_bg(); u = t - a; d = b - a; CY = PY
     if k == "ap_calc": put_phone(im, teams(0), PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "麻雀のスコア管理アプリ", u - .1)
-    elif k == "ap_team": put_phone(im, teams(u / (d - .5)), PW, W / 2, CY); head(im, "チームに分ける", "四麻のチーム戦は、4チームから", u)
+    elif k == "ap_team": put_phone(im, teams(u / (d - .5)), PW, W / 2, CY); head(im, "Mリーグのようなチーム戦", "四麻は、4チームから", u)
+    elif k == "ap_many":      # 家族も友人も: チームの枠が、下へどんどん続く
+        s_ = screen("teams8"); h_ = screen("teams").height; z = max(0, min(1, (u - .15) / (d - .75))); z = z * z * (3 - 2 * z); n_ = f"many@{int(z * 90)}"
+        if n_ not in SC: SC[n_] = s_.crop((0, int((s_.height - h_) * int(z * 90) / 90), 780, int((s_.height - h_) * int(z * 90) / 90) + h_))
+        put_phone(im, n_, PW, W / 2, CY); head(im, "何チームでも作れる", "家族でも、友人とでも", u)
     elif k == "ap_pick":
         q = [x for x in seq() if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "打った人を選ぶ" if q[1][:4] == "pick" else "点数を入れるだけ", "それぞれの卓のスマホから入れられる", u)
     elif k == "ap_rank":      # じいじのトップで、3位の「中学生と祖父母」が1位へ
@@ -90,6 +94,7 @@ def over(im, t, k, a, b):
         bubble(im, h.get("10"), "こんなに！", u - IN(1), 64, -170, till=IN(2) - IN(1)); bubble(im, h.get("12"), "不公平だ！", u - IN(3), 70, -170, OR, WHITE)
     if k == "gift" and u > IN(1): title(im, "1位に お年玉＋豪華賞品", u - IN(1), OR, 88)
     if k in ("t0", "t1", "t2", "t3"): n = int(k[1]); bubble(im, h.get(("1", "6", "9", "12")[n]), ("父の本気を見せる", "手加減は、なし！", "若さで勝つ！", "お年玉、取り返すぞ")[n], u - .25, 62, -190)      # チーム名は下の字幕だけ（同じ字を2回出さない）。上は一言
+    if k == "pro": title(im, "祖父母は、元麻雀プロ！", u - 1.0, OR, 84); bubble(im, h.get("14"), "腕が鳴るのう", u - 1.55, 62, -170)
     if k == "tables":
         for n, (x, y) in heads_at(t, a, b).items(): tag(im, x * W, y * H, "父母高中"[int(n) // 4], TC[int(n) // 4], 30)
         title(im, "4チーム × 4卓", u, GR, 84, 330)
@@ -100,13 +105,13 @@ def subtitle(im, t):
     if not s or s[1].startswith("ap_"): return
     tx = s[0].rstrip("、。"); z = 78
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 510 if s[1] == "tables" else 330 if s[1] in ("sheet", "room") else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 510 if s[1] == "tables" else 330 if s[1] in ("sheet", "room") else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[1] in ("pain", "sheet") else TC[int(s[1][1])] if s[1] in ("t0", "t1", "t2", "t3") else TC[3] if s[1] == "pro" else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
     for a, du, c, n, j, k in SAYS: x = SK.decode(os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav"), SR); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
     TLINE = (ST["line"][1] - ST["line"][0]) * .42      # 着替わる時刻（shinseki3d.py の sw と同じ）
     v *= .9 / (np.abs(v).max() + 1e-9)
-    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("ap_end", .05, "拍手", -3)] + [("new", .5, "ふすま", -2), ("room", .55, "置く", -3), ("room", .95, "置く", -3), ("room", 1.4, "置く", -3), ("game", .15, "タップ", 0), ("game", .45, "タップ", -2), ("cook", .15, "置く", -4), ("cook", .5, "置く", -4), ("toshi", .5, "紙", 0), ("unfair", .4, "めくる", 0), ("unfair", 1.2, "めくる", 0), ("gift", 1.5, "拍手", -4)] + [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("pain", .3, "鉛筆", 0), ("sheet", .02, "紙", 0), ("sheet", SAYS_AT["sheet", 1] - ST["sheet"][0] + .25, "鉛筆", 2), ("ap_rank", .12, "タップ", 2), ("ap_rank", .75, "めくる", 0)] + [("ap_pick", x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in seq()[1:-1]]] + sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("new", .1, "雪の足音"), ("room", .3, "ざわめき"), ("game", .05, "ゲーム機"), ("cook", .05, "包丁"), ("cook", .1, "鍋"))), [])
+    cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in [("ap_end", .05, "拍手", -3)] + [("new", .5, "ふすま", -2), ("room", .55, "置く", -3), ("room", .95, "置く", -3), ("room", 1.4, "置く", -3), ("game", .15, "タップ", 0), ("game", .45, "タップ", -2), ("cook", .15, "置く", -4), ("cook", .5, "置く", -4), ("toshi", .5, "紙", 0), ("unfair", .4, "めくる", 0), ("unfair", 1.2, "めくる", 0), ("gift", 1.5, "拍手", -4)] + [("line", TLINE, "布", 0), ("line", TLINE + .2, "布", -2)] + [(f"t{i}", .15, "布", -1) for i in range(4)] + [("pro", .98, "置く", 1), ("pro", 1.02, "めくる", 2), ("pro", 1.3, "拍手", -5), ("tables", .3, "置く", 0), ("tables", .8, "牌", -2), ("pain", .3, "鉛筆", 0), ("sheet", .02, "紙", 0), ("sheet", SAYS_AT["sheet", 1] - ST["sheet"][0] + .25, "鉛筆", 2), ("ap_rank", .12, "タップ", 2), ("ap_rank", .75, "めくる", 0)] + [("ap_pick", x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in seq()[1:-1]]] + sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("new", .1, "雪の足音"), ("room", .3, "ざわめき"), ("game", .05, "ゲーム機"), ("cook", .05, "包丁"), ("cook", .1, "鍋"))), [])
     bed = None
     try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
     except Exception as e: print("曲なし", e)

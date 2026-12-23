@@ -176,6 +176,14 @@ def bow(B, deg, hands):
     """上半身を前へ倒す（頭・胴・腕は1つの固まりのまま、脚の付け根を軸に回す）。put_person のあとに呼ぶ"""
     a = math.radians(deg); B["bow"] = a; B["torso_rx"] -= a; C_ = V3((0, -.80, HIP_Z)); R_ = Quaternion((1, 0, 0), -a); h = [C_ + R_ @ (V3(x) - C_) for x in hands]; pose_body(B, *h); B["head"].rotation_euler[0] -= a * .55
 def legs_on(i, on): vis([x for l in PEOPLE[NM[i]]["legs"] for o in l[:3] for x in [o] + list(o.children_recursive)], on)
+PROT = 1.05      # サングラスが顔におさまる時刻
+SUNG = []; SGE = {}
+def sungla(i):
+    """サングラス（頭に付ける。原点＝目の高さ）"""
+    e = bpy.data.objects.new(f"sung{i}", None); add(e); e.parent = PEOPLE[NM[i]]["body"]["head"]; SGE[i] = e; bk = pmat("sg_b", "#0D0E12", .12, .02); [bbox(f"sgl{i}{sx}", (.066, .010, .042), V3((sx * .043, .112, 0)), bk, (0, 0, math.radians(-sx * 20)), e, r=.28) for sx in (-1, 1)]; bbox(f"sgb{i}", (.030, .010, .010), V3((0, .121, .008)), bk, parent=e, r=.2)
+    for sx in (-1, 1): bbox(f"sgt{i}{sx}", (.008, .110, .009), V3((sx * .098, .050, .008)), bk, (0, 0, math.radians(sx * 14)), e, r=.2)
+    [fsphere(f"sgk{i}{j}", .010, V3((.075, .128, .016)), glow("sg_k", "#FFF6D0", 9), (1.9, .3, .22) if j else (.22, .3, 1.9), e) for j in (0, 1)]      # 角の光
+rec(lambda: [sungla(i) for i in (14, 15)], SUNG)
 CHA = []; rec(lambda: (cyl_p("cha1", .034, .062, V3((0, 0, 0)), pmat("yunomi", "#3F6F7F", .4, .1), RT(14)), cyl_p("cha2", .029, .004, V3((0, 0, .031)), pmat("ocha", "#8FA03C", .1, .02), RT(14))), CHA)      # おじいちゃんの湯のみ（手に持つ）
 PLACE = {}      # 団らんの場面の居場所: i → (場所, 向き, 座る, 手, 現れる順)
 for i, s in ((14, 2), (15, 1), (5, 3), (1, 0)): PLACE[i] = (TC[0] + Rz(s) @ V3((0, -.75, 0)), s * math.pi / 2, 1, "kot", 0)
@@ -214,18 +222,19 @@ SHOTS = [
     ("t1",     ((.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
     ("t2",     ((-.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((-.05, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
     ("t3",     ((.25, -7.0, 1.60), (0, -2.35, 1.12), 57), ((0, -6.8, 1.55), (0, -2.35, 1.12), 57), 4.0),
+    ("pro",    ((-.35, -7.3, 1.35), (0, -2.55, 1.16), 60), ((.20, -6.7, 1.30), (0, -2.55, 1.16), 62), 4.0),      # 祖父母は元麻雀プロ: サングラスが上から落ちてきて、顔におさまる
     ("tables", ((0, .10, 7.8), (0, .10, .6), 51), ((0, .10, 7.5), (0, .10, .6), 51), 8.0),
     ("pain",   ((.35, -6.75, 2.55), (0, -2.85, .86), 50), ((.10, -6.50, 2.42), (0, -2.85, .86), 51), 5.6),
     ("ochi",   ((.20, -7.4, 1.75), (0, -2.35, 1.14), 52), ((0, -7.2, 1.70), (0, -2.35, 1.14), 52), 4.5),      # アプリで逆転した直後のオチ
     ("ap_end", ((-.35, -8.9, 2.75), (0, -1.9, 2.52), 54), ((.25, -8.6, 2.65), (0, -1.9, 2.52), 55), 5.6),      # 締め: 優勝チームが賞品を持って前で喜び、ほかの12人が後ろで拍手。全員が笑顔
 ]
-VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"new": 1.0, "room": .8, "game": .55, "cook": .55, "talk": .6, "toshi": .4, "unfair": .5, "gift": .5, "line": .9, "t0": .3, "t1": .3, "t2": .3, "t3": .4, "tables": .6, "prize": .5, "pain": .4, "ochi": 1.3, "ap_end": 1.5}; TS = [0.0]
+VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"new": 1.0, "room": .8, "game": .55, "cook": .55, "talk": .6, "toshi": .4, "unfair": .5, "gift": .5, "line": .9, "t0": .3, "t1": .3, "t2": .3, "t3": .4, "pro": .75, "tables": .6, "prize": .5, "pain": .4, "ochi": 1.3, "ap_end": 1.5}; TS = [0.0]
 GIFTC = .12 + sum(d for _, d in dict(json.load(open(arg("--voice2", ""), encoding="utf-8")))["gift"][:1]) + .06      # 「1位のチームに」と言い始める時刻
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
 def pose2(t):
     n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
     if nm == "gift" and u > GIFTC: A, B_ = ((.95, -6.1, 1.75), (.05, -2.45, 1.02), 58), ((.45, -5.9, 1.68), (.05, -2.45, 1.02), 60); k = 1 - (1 - (u - GIFTC) / (d - GIFTC)) ** 2.0      # 賞品へ寄る絵に切り替える
-    ext = nm == "new"; top = nm == "tables"; group = nm in ("line", "t0", "t1", "t2", "t3", "ap_end", "toshi", "unfair", "gift", "ochi"); early = nm in ("room", "game", "cook", "talk"); pre = early or nm in ("toshi", "unfair", "gift"); vis(INN, not ext); vis(EXT, ext); vis(CEIL, not ext and not top); vis(SHP, nm == "pain"); vis(GIFT, nm in ("gift", "ap_end")); vis(DAN, nm in ("line", "ap_end")); vis([o for o in DAN if o.name.startswith(("dan1", "danb1"))], nm in ("line", "ap_end", "toshi", "gift")); KEYL.energy = 150 if group else 80 if nm == "pain" else 0; [setattr(bpy.data.lights[f"kl{q}"], "energy", 0 if group else 58) for q in (0, 1)]
+    ext = nm == "new"; top = nm == "tables"; group = nm in ("line", "t0", "t1", "t2", "t3", "pro", "ap_end", "toshi", "unfair", "gift", "ochi"); early = nm in ("room", "game", "cook", "talk"); pre = early or nm in ("toshi", "unfair", "gift"); vis(INN, not ext); vis(EXT, ext); vis(CEIL, not ext and not top); vis(SHP, nm == "pain"); vis(GIFT, nm in ("gift", "ap_end")); vis(DAN, nm in ("line", "ap_end")); vis([o for o in DAN if o.name.startswith(("dan1", "danb1"))], nm in ("line", "ap_end", "toshi", "gift")); KEYL.energy = 150 if group else 80 if nm == "pain" else 0; [setattr(bpy.data.lights[f"kl{q}"], "energy", 0 if group else 58) for q in (0, 1)]
     for K in KOT: vis(K, not ext and not group and nm != "pain" and not early)
     global STS; STS = 1.0 if early else 1.35
     if early: vis(KOT[0], True); vis(KTILE, False); KEYL.energy = {"room": 60, "game": 45, "cook": 55, "talk": 30}[nm]
@@ -234,10 +243,15 @@ def pose2(t):
     for o in INN:
         if (top or group) and o.name.startswith(("ks", "ksp", "ksb", "ksc")): o.hide_render = True
     bg_.inputs[0].default_value = hexc("#9CC4E8" if ext else "#16264F"); bg_.inputs[1].default_value = 1.0 if ext else .7
-    k2_ = nm in ("ochi", "t0", "t1", "t2", "t3", "toshi", "unfair", "gift", "pain"); vis(KZ1, not k2_ and not ext and not early); vis([o for o in KZ1 if o.name.startswith(("rd", "bo"))], early or not (k2_ or ext)); vis(KZ2, k2_)
+    k2_ = nm in ("ochi", "t0", "t1", "t2", "t3", "pro", "toshi", "unfair", "gift", "pain"); vis(KZ1, not k2_ and not ext and not early); vis([o for o in KZ1 if o.name.startswith(("rd", "bo"))], early or not (k2_ or ext)); vis(KZ2, k2_)
     sw = lambda i: u > d * .42 + .05 * (i // 4) + .02 * (i % 4)      # 「チームに分かれて」で、前の列から順に着替わる
     team((lambda i: False) if ext or pre else sw if nm == "line" else (lambda i: True)); me_t = int(nm[1]) if nm in ("t0", "t1", "t2", "t3") else -1
-    GV = GT = None
+    GV = GT = None; vis(SUNG, nm == "pro")
+    if nm == "pro":
+        for q_, e in SGE.items():      # 重力どおりに落ちて、鼻の上で小さく1回はねる
+            T_ = PROT - .06 * (q_ == 15); z_ = .5 * 9.8 / (1.5 * STS) * (T_ - u) ** 2 if u < T_ else max(0, .020 * (1 - ((u - T_ - .07) / .07) ** 2)); e.location = (0, 0, -.018 + z_); kx = math.sin(math.pi * sg(u, PROT + .18, PROT + .58)); vis([o for o in e.children if o.name.startswith("sgk")], kx > .02)
+            for o in e.children:
+                if o.name.startswith("sgk"): o.delta_scale = (max(.01, kx),) * 3
     for i in range(16):
         tm, m = divmod(i, 4); ZB[i].location = (0, 0, -50); away = False; PEOPLE[NM[i]]["body"]["bow"] = 0; legs_on(i, not (early and PLACE[i][3] == "kot"))
         fc_ = None
@@ -289,13 +303,16 @@ def pose2(t):
             if i == 15: hands = (V3((.15, -.58, 1.00)), V3((-.15, -.58, 1.00))); z = 0
             B = put_person(i, p, math.pi, FL + z, 0, None, hands)
         elif nm == "line": t0_ = d * .42 + .05 * tm + .02 * m - .17; z = jump(u, t0_, .14); up_ = ease(sg(u, t0_ - .14, t0_ + .14)) * (1 - ease(sg(u, t0_ + .30, t0_ + .62))); B = put_person(i, LINEUP(i), math.pi, FL + LINEUP(i).z + z, 0, None, mix(STAND, cheer(i, t), up_))
+        elif nm == "pro":      # 祖父母が前、中学生が両わき。サングラスが落ちてきたら、孫が両手を上げて喜ぶ
+            away = tm != 3; p = V3(({12: -1.08, 13: 1.08, 14: -.33, 15: .33}[i], -2.35 if i < 14 else -2.72, 0)) if not away else V3((0, 0, -60)); k_ = ease(sg(u, PROT + .10, PROT + .40)); hop = jump(u, PROT + .16 + .08 * (i == 13), .13) if i in (12, 13) else 0
+            B = put_person(i, p, math.pi, FL + hop, 0, None, mix(STAND, cheer(i, t), k_) if i in (12, 13) else mix(STAND, ((.075, -.565, 1.10), STAND[1]) if i == 14 else (STAND[0], (-.075, -.565, 1.10)), k_)); fc_ = ("joy" if u > PROT else "smile") if i < 14 else "smile"
         elif group:
             away = tm != me_t; p = V3(((m - 1.5) * .64, -2.35, 0)) if not away else V3((0, 0, -60))
             hop = jump(u, .12 + .07 * m, .11); hands = (V3(STAND[0]).lerp(cheer(i, t)[0], ease(sg(u, .02 + .07 * m, .30 + .07 * m))), STAND[1])
             B = put_person(i, p, math.pi, FL + hop, 0, None, hands)
         else: C, s = seat(i); p = C + Rz(s) @ V3((0, -.8 + SHIFT, 0)); B = put_person(i, p, s * math.pi / 2, 0, 1, None, playhand(i, t)); ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, s * math.pi / 2)
         B["head"].rotation_euler[2] = math.radians((14 if ext else 7) * math.sin(t * 1.1 + i * 1.7))
-        face_set(FACES, 200 + i, fc_ or ("worry" if nm == "pain" else ("joy" if i % 3 == 0 else "smile") if nm in ("new", "ap_end", "t0", "t1", "t2", "t3") or (nm == "line" and u > d * .5) else "n"))      # 紹介・賞品・締めは笑顔
+        face_set(FACES, 200 + i, fc_ or ("worry" if nm == "pain" else ("joy" if i % 3 == 0 else "smile") if nm in ("new", "ap_end", "t0", "t1", "t2", "t3", "pro") or (nm == "line" and u > d * .5) else "n"))      # 紹介・賞品・締めは笑顔
         if away: PEOPLE[NM[i]]["root"].location = (0, 0, -60)
     if ext:
         for o, x, y, z0, v, ph in SNF: o.hide_render = True      # 朝は晴れ
