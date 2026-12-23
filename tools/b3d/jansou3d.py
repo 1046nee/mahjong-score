@@ -431,9 +431,9 @@ FOLK = [P_(["#3F6FB5", "#3F6FB5"], ("short_messy", "#2A211D")), P_(["#E8E1D0", "
         P_(["#457B9D", "#457B9D"], ("short_messy", "#4A3426"), "tare"), P_(["#D4A373", "#D4A373"], ("mush", "#2A211D"), "nikkori"),
         P_(["#1E2226", "#1E2226"], ("updo", "#3A2620"), "pachi", True)]      # 18＝もう1人の店員（受付のおじぎの場面だけに出る）
 SUIT = ("suit", ["#17191D", "#2B2F36", "#F6F5F0", "#7A1F2B"])      # 店員の服: 黒いスーツ・白いシャツ・えんじのネクタイ（2026-12-22 ユーザーの指定）
-CLERKS = (17, 18) if SCENE in ("jansoucut", "hataraku", "rekishi", "sasou") else (5,)
+CLERKS = (17, 18) if SCENE in ("jansoucut", "hataraku", "rekishi", "sasou", "taku") else (5,)
 for i_ in CLERKS: FOLK[i_].update(uniform=SUIT, collar="#F6F5F0", sleeve="#17191D")
-if SCENE in ("jansoucut", "hataraku", "rekishi", "sasou"): FOLK[5].update(uniform=("lines", ["#5E8C6A", "#5E8C6A"]), collar="#5E8C6A")
+if SCENE in ("jansoucut", "hataraku", "rekishi", "sasou", "taku"): FOLK[5].update(uniform=("lines", ["#5E8C6A", "#5E8C6A"]), collar="#5E8C6A")
 MLG = {9: ("p33", "紫ぎざ"), 10: ("p22", "水色しま")}      # セットの卓（顔がよく映る）の2人は、特徴のある人（guest.py）
 if ROSTER:
     from guest import guest

@@ -67,9 +67,8 @@ def room():
         for k, p in enumerate(((RX - .45, Y1 - .55, 0), (-RX + .5, Y1 - .55, 0), (-RX + .50, -5.6, 0))):
             try: ph_model(f"plant{k}", "potted_plant_02", V3(p), k * 1.3, 1.5)
             except Exception as e: print("植木なし", e)
-    # 奥の壁: スクリーン（「本日の議題 麻雀」を映す）
-    bbox("scr", (3.6, .03, 1.5), V3((0, Y1 - .09, 1.50)), WHT, r=.01); bbox("scr2", (3.7, .08, .08), V3((0, Y1 - .10, 2.28)), al, r=.1)
-    if not os.environ.get("POSTER_PNG"): fit(text3d("scrt1", "本日の議題", V3((-.95, Y1 - .11, 2.02)), .3, INK_, ext=.001), 1.35); fit(text3d("scrt2", "麻　雀", V3((0, Y1 - .11, 1.42)), .7, RED_, ext=.001), 2.3)
+    # 奥の壁: 大きなスクリーン（映す絵は場面ごとに替える。下の SCREEN）
+    bbox("scr", (3.34, .03, 1.82), V3((0, Y1 - .09, 1.44)), pmat("scrfr", "#2B3338", .5, .02), r=.01); bbox("scr2", (3.5, .09, .09), V3((0, Y1 - .10, 2.38)), al, r=.1)
 rec(room, ROOM)
 def screen_mat(name, kind):
     """パソコンの画面: 表計算（hyo）・グラフ（graph）・メール（mail）。どの製品の画面でもない柄"""
@@ -92,10 +91,14 @@ def gamen(name, w_, h_, par, loc, kind, rx=90):
     me = bpy.data.meshes.new(name); me.from_pydata([(-w_ / 2, 0, -h_ / 2), (w_ / 2, 0, -h_ / 2), (w_ / 2, 0, h_ / 2), (-w_ / 2, 0, h_ / 2)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new()
     for q, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[q].uv = c
     me.materials.append(SMT[kind]); o = bpy.data.objects.new(name, me); add(o); o.parent = par; o.location = loc; o.rotation_euler = (math.radians(rx - 90), 0, 0); return o
-def img_mat(name, png, glow_=0.0):
-    im = bpy.data.images.load(png); m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m); tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = im; nt.links.new(tx.outputs[0], bs.inputs["Base Color"]); nt.links.new(tx.outputs[0], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = glow_; bs.inputs["Roughness"].default_value = .8; return m
-if os.environ.get("POSTER_PNG"):      # 奥の壁: イラスト入りのポスター（poster_shot.py。2026-12-23 ユーザーの指定）
-    SMT["poster"] = img_mat("posterm", os.environ["POSTER_PNG"], .35); rec(lambda: gamen("pstr", 3.6, 1.5, None, V3((0, Y1 - .110, 1.50)), "poster"), ROOM)
+def img_mat(name, png, glow_=0.0, only=False):      # only＝光るだけの画面（部屋の明かりを足すと、白く飛んで字が読めない）
+    im = bpy.data.images.load(png); m = bpy.data.materials.new(name); m.use_nodes = True; nt, bs = _nodes(m); tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = im; nt.links.new(tx.outputs[0], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = glow_
+    if only: bs.inputs["Base Color"].default_value = (.01, .01, .01, 1); bs.inputs["Specular IOR Level"].default_value = 0
+    else: nt.links.new(tx.outputs[0], bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = .8; return m
+SD_ = os.environ["SCR_DIR"]      # screen_shot.py の出力: 表計算（ss_*）と、まじゃすこのデザインの画面（mj_*）
+for k in ("ss_in", "ss_tie", "ss_same", "ss_err", "mj_qr", "mj_rank"): SMT[k] = img_mat("m_" + k, os.path.join(SD_, k + ".png"), .80, True)
+rec(lambda: gamen("SCREEN", 3.2, 1.7, None, V3((0, Y1 - .112, 1.44)), "ss_in"), ROOM); SCREEN = bpy.data.objects["SCREEN"]
 PCB, PCG = pmat("of_pcb", "#23272C", .45, .03), pmat("of_pcg", "#C3C9CD", .35, .03, metal=.4)
 def monitor(name, p, a=0.0, kind="hyo"):
     """机の上のパソコン: 画面・足・キーボード・マウス"""
@@ -258,7 +261,7 @@ def hashiru():
     r = random.Random(7)
     for j, (x, y, z) in enumerate(((.50, -2.62, 1.18), (-.46, -2.30, 1.50), (.66, -2.05, 1.62), (-.72, -1.95, 1.12), (.22, -1.80, 1.88), (-.30, -1.45, 2.02), (.95, -1.30, 1.30), (-1.02, -1.10, 1.78), (.52, -.75, 2.12))): kami(f"hf{j}", (x, y, z), (math.radians(90) + r.uniform(-.75, .75), r.uniform(-.5, .5), r.uniform(-.7, .7)), 1.0)
 prop("hashiru", hashiru)
-SD = V3((0, -3.05, 0))
+SD = V3((0, 8.30, 0))      # 新人の机（スクリーンの前。いちばん奥の2卓は、この場面では片づける）
 def desk_s():
     """集計係の机: 電卓・紙の山・えんぴつ・ぽつんと立っている1枚の牌"""
     bbox("sdt", (1.18, .62, .04), SD + V3((0, 0, TOP - .02)), WHT, r=.05); [cyl_p(f"sdl{a}{b}", .018, TOP - .04, SD + V3((a * .53, b * .25, (TOP - .04) / 2)), STEEL) for a in (-1, 1) for b in (-1, 1)]; r = random.Random(3)
@@ -267,7 +270,7 @@ def desk_s():
     mug("gs", SD + V3((-.10, .22, TOP)), "#E8792B")
     c = koro("dentaku", SD + V3((.30, .06, TOP + .012)), -.15); parented(c, lambda: (bbox("dt0", (.13, .19, .022), V3((0, 0, 0)), pmat("dtk", "#30363C", .45, .03), r=.1), bbox("dt1", (.108, .040, .006), V3((0, .062, .012)), pmat("lcd", "#B9CDA8", .3, .02), r=.05), [bbox(f"dk{q}", (.021, .019, .008), V3((-.040 + (q % 4) * .027, .022 - (q // 4) * .027, .013)), WHT if q % 4 < 3 else ORG, r=.2) for q in range(16)]))
     o = _tl("hitori", "z7", SD + V3((.46, -.13, TOP + TL * 2.2 / 2 + .001)), 2.2); o.rotation_euler = (math.radians(90), 0, .12)
-DSK = []; prop("utenai", desk_s)
+DSK = []; 
 def keihin():
     """景品の台（会社が用意）: トロフィー・箱・「特別休暇 1日」の札。どれも架空の物"""
     C = V3((0, -3.25, 0)); z = .44; bbox("kd", (2.02, .66, .44), C + V3((0, 0, .22)), pmat("kd_c", "#FFFFFF", .85, .03, 20, .05), r=.02)
@@ -291,13 +294,14 @@ def medal():
     r = random.Random(5)
     for q in range(120): c = TCOL[q % 8]; bbox(f"cf{q}", (.052, .004, .036), V3((r.uniform(-1.7, 1.7), r.uniform(-3.9, -.6), r.uniform(.1, 2.7))), pmat("cf" + c, c, .6, 0), (r.uniform(0, 3), r.uniform(0, 3), r.uniform(0, 3)), r=.05)
 prop("ap_end", medal)
+prop("nyu", lambda: [phone_(i) for i in (5, 6)]); prop("qr", lambda: [phone_(i, (.10, -.50, 1.30), -8) for i in (5, 6)])
 def temae():
     """手前の仕事机（左: ノートパソコンと書類・右: パソコンと電話）。人のいる場面で、画面の下の両わきに見える（2026-12-23 ユーザーの指定: パソコンなど、業務で使う物を近くに）"""
     dk, cb = pmat("of_dk", "#E9E4DA", .5, .05, 10, .05), pmat("of_cab", "#D5DADC", .5, .03); H = .60
     for sx in (-1, 1): C = V3((sx * 1.02, -4.42, 0)); bbox(f"fd{sx}", (1.05, .56, .030), C + V3((0, 0, H - .015)), dk, r=.03); bbox(f"fdr{sx}", (.36, .48, H - .05), C + V3((sx * .28, .01, (H - .03) / 2)), cb, r=.03); [cyl_p(f"fdl{sx}{b_}", .017, H - .03, C + V3((-sx * .49, b_ * .24, (H - .03) / 2)), STEEL) for b_ in (-1, 1)]
     laptop("flp", (-.74, -4.42, H), .16, "hyo"); mug("fmg", (-.98, -4.56, H), "#D9728A"); trays("ftr", (-1.18, -4.34, H), .05); [kami(f"fkm{j}", (-.62 + .004 * j, -4.60, H + .004 + j * .003), (0, 0, .25 - .11 * j), .62, 5) for j in range(3)]
     monitor("fmo", (.90, -4.34, H), -.14, "graph"); denwa("fdn", (.62, -4.50, H), -.10); files("ffl", (1.26, -4.32, H), -.05, 5, 21); mug("fmh", (.74, -4.62, H), "#3FA08A")
-prop("teams,mina,keihin,ap_end", temae)
+prop("temae", temae)
 # ================= 人の動き =================
 def facing(p, q): return math.atan2(-(q[0] - p[0]), q[1] - p[1])
 FR = math.pi
@@ -323,75 +327,60 @@ def sync():
         if PEOPLE[NM[i]]["root"].scale[0] > 1.01 or PEOPLE[NM[i]]["root"].location.z < -40: continue
         for a, b in pr:
             if not a.name.startswith("hct"): b.matrix_basis = a.matrix_basis.copy(); b.hide_render = a.hide_render
-def s_ron():
-    usual(); L = {5: .3, 9: .9, 11: .75, 13: -.6, 14: .35, 12: 0, 15: .5, 10: .5, 8: .4}
-    for i, a in L.items(): seat_(i, "n", None, a, nod=-.08)
-    seat_(0, "joy", (.25, -.62, 1.30), -.50); seat_(1, "n", (.20, -.62, 1.05), .16, nod=-.05); vis(FACES[201]["base"], False); vis(HIGE, False); vis(ODO, True); seat_(2, "worry", (.040, -.575, 1.10), .55); away(3); vis(CHR[0, 0], False)
 def s_zen(): usual()
-def s_teams():
-    usual(); away(6, 7)
-    for i, x, y, f, h in ((0, -.93, -3.10, "joy", (UPR, L0)), (2, -.31, -3.10, "smile", None), (3, .31, -3.10, "n", ((.050, -.545, 1.00), (-.050, -.560, .955))), (1, .93, -3.10, "joy", CHEER)): stand(i, x, y, FR, h, f)
 def s_ten(): usual(); seat_(4, "n")
-def s_keihin():
-    usual(); stand(0, -.44, -2.40, FR + .05, ((.17, -.62, 1.22), (-.17, -.62, 1.22)), "joy", 8, nod=-.10); stand(5, -1.02, -2.36, FR + .25, None, "smile", 6, .1); stand(6, .20, -2.38, FR - .12, CLAP, "smile", 6, -.15); stand(7, .84, -2.36, FR - .25, None, "smile", 6, -.2)
-def s_hashiru():
-    usual(); stand(4, .02, -2.55, FR, ((.100, -.530, .955), (-.100, -.530, .955)), "worry", 9, walk=1.15)
-    seat_(2, "smile", (.25, -.74, 1.45), -1.0); seat_(9, "smile", (.25, -.74, 1.45), 1.0); seat_(13, "smile", (.25, -.74, 1.45), -.9); seat_(15, "smile", (.25, -.74, 1.45), .9); away(3, 8); vis(CHR[0, 0], False); vis(CHR[1, 0], False)
-def s_utenai():
-    usual()
-    for i in (0, 1, 2, 9, 11): seat_(i, "joy", (.25, -.74, 1.45) if i in (1, 9) else None, .1)
-    away(3, 8); vis(CHR[0, 0], False); vis(CHR[1, 0], False); q = PEOPLE["c4"]; q["body"]["bow"] = 0; r = q["root"]; r.scale = (1, 1, 1); r.rotation_euler = (0, 0, FR); p = SD + V3((0, .56, 0)); r.location = p + V3((0, 0, -SIT_DROP)) - V3((.8 * math.sin(FR), -.8 * math.cos(FR), 0)); legs_pose(q, 1); pose_body(q["body"], V3((-.105, -.50, .98)) if False else V3((.130, -.545, 1.00)), V3((-.100, -.520, .985))); q["body"]["head"].rotation_euler[2] = -.32; face_set(FACES, 204, "worry"); stool.location = p
-def s_nozoku(): usual(); seat_(0, "joy", (.155, -.665, 1.135), -.12); seat_(1, "smile", None, .46, nod=-.06); seat_(2, "joy", None, .40); away(3); vis(CHR[0, 0], False)
-def s_mina():
-    usual(); seat_(4, "smile")
-    for i in range(16):
-        if i not in (0, 1, 3, 5, 8): seat_(i, "joy" if i % 3 == 0 else "smile", HOLDP[0], .05 * math.sin(i), left=HOLDP[1])
-    for i, x, y, f, h in ((5, -1.16, -2.85, "smile", HOLDP), (0, -.58, -3.05, "joy", HOLDP), (1, 0, -3.15, "smile", HOLDP), (3, .58, -3.05, "n", FAR_), (8, 1.16, -2.85, "joy", HOLDP)): stand(i, x, y, FR + x * .14, h, f, nod=-.12 if i != 3 else .06)
-def s_uteru(): usual(); seat_(4, "joy", (.25, -.70, 1.42)); seat_(9, "joy", CLAP[0], .42, left=CLAP[1]); seat_(11, "smile", CLAP[0], -.42, left=CLAP[1]); away(8); vis(CHR[1, 0], False); vis(HACHI[4], True)
-def s_end():
-    usual(); stand(0, 0, -3.02, FR, ((.262, -.600, .985), (-.262, -.600, .985)), "joy")
-    for i, x, y, f, h in ((5, -.62, -2.62, "joy", CLAP), (6, .62, -2.62, "smile", CLAP), (7, -1.16, -2.30, "smile", CLAP), (1, 1.20, -2.70, "joy", CLAP), (4, -.32, -1.98, "joy", (UPR, L0)), (3, .34, -1.98, "smile", CLAP), (2, .98, -1.92, "smile", CLAP), (8, -.98, -1.88, "joy", CLAP)): stand(i, x, y, FR + x * .10, h, f)
-    vis(HACHI[4], True)
-# ---- 2026-12-23 の筋書き（新人が集計を頼まれる）----
 def desk_pc():
-    """新人の机: 開いたノートパソコン・マグカップ"""
-    bbox("pdt", (1.18, .62, .04), SD + V3((0, 0, TOP - .02)), WHT, r=.05); [cyl_p(f"pdl{a}{b}", .018, TOP - .04, SD + V3((a * .53, b * .25, (TOP - .04) / 2)), STEEL) for a in (-1, 1) for b in (-1, 1)]; laptop("pdp", SD + V3((-.06, .02, TOP)), math.pi + .30, "hyo"); mug("pdm", SD + V3((.40, -.06, TOP)), "#E8792B"); kami("pdk", SD + V3((-.42, -.04, TOP + .003)), (0, 0, .15), .8)
-prop("kiku,tanomu,awateru", desk_pc); PROPS.setdefault("keisan", []).extend(PROPS["utenai"]); prop("keisan", lambda: laptop("kep", SD + V3((-.16, .19, TOP)), math.pi - .1, "hyo"))
-def maki():
-    r = random.Random(9)
-    for j, (x, y, z) in enumerate(((.62, -3.0, 1.35), (-.62, -2.9, 1.55), (.36, -2.3, 1.95), (-.40, -2.4, 2.05), (.95, -2.2, 1.70), (-1.0, -2.2, 1.25), (0, -2.0, 2.25))): kami(f"am{j}", (x, y, z), (math.radians(90) + r.uniform(-.75, .75), r.uniform(-.5, .5), r.uniform(-.7, .7)), 1.0)
-prop("awateru", maki)
-def qr_board():
-    """大きく印刷したQRコード（本物。majasco.jp が開く）を、立て札に貼った物"""
-    P_ = V3((0, -2.72, 0)); bbox("qb0", (1.02, .03, 1.42), P_ + V3((0, .02, 1.02)), WHT, r=.02); [cyl_p(f"qb{a}", .018, 1.5, P_ + V3((a * .40, .10, .75)), STEEL) for a in (-1, 1)]; SMT["qr"] = img_mat("qrm", os.environ["QR_PNG"])
-    e = koro("qbe", P_ + V3((0, 0, 1.02))); gamen("qbg", .98, 1.38, e, V3((0, -.001, 0)), "qr")
-if os.environ.get("QR_PNG"): prop("qr", qr_board); prop("qr", lambda: [phone_(i, p_, 0, False) for i, p_ in ((5, (.17, -.50, 1.11)), (2, (.17, -.50, 1.11)), (8, (-.17, -.50, 1.11)), (3, (-.17, -.50, 1.11)))])
+    """新人の机: ノートパソコン（画面は新人の側。映す絵は場面ごとに PCS で替える）・マグカップ・電卓"""
+    bbox("pdt", (1.18, .62, .04), SD + V3((0, 0, TOP - .02)), WHT, r=.05); [cyl_p(f"pdl{a}{b}", .018, TOP - .04, SD + V3((a * .53, b * .25, (TOP - .04) / 2)), STEEL) for a in (-1, 1) for b in (-1, 1)]; laptop("PC", SD + V3((-.02, .02, TOP)), math.pi, "ss_in"); mug("pdm", SD + V3((.46, -.12, TOP)), "#E8792B"); kami("pdk", SD + V3((-.40, .04, TOP + .003)), (0, 0, 3.3), .8)
+    c = koro("pdc", SD + V3((.32, .12, TOP + .012)), math.pi + .15); parented(c, lambda: (bbox("pc0", (.13, .19, .022), V3((0, 0, 0)), pmat("dtk", "#30363C", .45, .03), r=.1), bbox("pc1", (.108, .040, .006), V3((0, .062, .012)), pmat("lcd", "#B9CDA8", .3, .02), r=.05), [bbox(f"pck{q}", (.021, .019, .008), V3((-.040 + (q % 4) * .027, .022 - (q // 4) * .027, .013)), WHT if q % 4 < 3 else ORG, r=.2) for q in range(16)]))
+NEAR_ = "kiku,tanomu,awateru,ss_tie,keisan,ss_same"; prop(NEAR_, desk_pc); PCS = bpy.data.objects["PC3"]
+KC = V3((0, 6.75, 0))      # 見ている席の卓（いちばん奥の卓を、まん中の通路へ動かす）
+SEATV = "nyu,qr,mina,uteru"
+def rows_off():
+    """いちばん奥の2卓（t=8,9）と、その人を片づける"""
+    away(5, 6)
+    for t in (8, 9): vis(SETOBJ[t], False); vis([TBL[t]] + list(TBL[t].children_recursive), False); [vis(CHR[t, k], False) for k in range(4)]
+    for r_, pr, i, t, k in CL:
+        if t in (8, 9): r_.location.z = -60
+def kyaku(seats):
+    """まん中の卓に、席 k → 人 i を座らせる"""
+    rows_off(); t = 9; vis([TBL[t]] + list(TBL[t].children_recursive), True); vis(SETOBJ[t], True); TBL[t].location = KC; SETOBJ[t][0].location = KC
+    for k in range(4): vis(CHR[t, k], k in seats); CHR[t, k][0].location = KC
 def at_desk(i, face="worry", R=(.130, -.545, 1.00), L=(-.100, -.520, .985), turn=0.0, nod=0.0):
     """すみの机に、こちらを向いて座る"""
     q = PEOPLE[NM[i]]; q["body"]["bow"] = 0; r = q["root"]; r.scale = (1, 1, 1); r.rotation_euler = (0, 0, FR); p = SD + V3((0, .56, 0)); r.location = p + V3((0, 0, -SIT_DROP)) - V3((.8 * math.sin(FR), -.8 * math.cos(FR), 0)); legs_pose(q, 1); pose_body(q["body"], V3(R), V3(L)); q["body"]["head"].rotation_euler[2] = turn; q["body"]["head"].rotation_euler[0] += nod; face_set(FACES, 200 + i, face); stool.location = p
-def free_n(): usual(); seat_(4, "smile"); away(3, 8); vis(CHR[0, 0], False); vis(CHR[1, 0], False); vis(CHR[0, 3], False)
-def s_kiku(): free_n(); at_desk(0, "worry", turn=-.10); stand(1, -.66, -2.62, FR + .50, ((.05, -.56, 1.0), (-.05, -.56, .97)), "n", 4); stand(3, .66, -2.62, FR - .50, None, "n", 4)
-def s_tanomu(): free_n(); at_desk(0, "joy", R=(.40, -.56, 1.40), turn=.10); stand(2, .64, -2.58, FR - .45, ((.20, -.60, 1.12), (-.178, -.775, .91)), "smile", 5); vis(CHR[0, 2], False)
-def s_keisan():
-    free_n(); at_desk(0, "worry", turn=-.32)
-    for i in (1, 2, 9, 11): seat_(i, "joy", (.25, -.74, 1.45) if i in (1, 9) else None, .1)
-def s_awateru():
-    free_n(); stand(0, .84, -2.92, FR - .12, ((.40, -.56, 1.42), (-.40, -.56, 1.42)), "worry", 3); stand(1, -.84, -2.70, FR + .60, None, "n", 4); seat_(2, "smile", (.25, -.74, 1.45), -1.0); seat_(9, "smile", (.25, -.74, 1.45), 1.0); seat_(13, "smile", (.25, -.74, 1.45), -.9); seat_(15, "smile", (.25, -.74, 1.45), .9)
-def s_qr():
-    usual()
-    for i, x, y, th, f, h in ((5, -.86, -3.02, .95, "joy", ((.17, -.52, 1.04), None)), (2, -1.34, -2.30, .75, "smile", ((.17, -.52, 1.04), None)), (8, .86, -3.02, -.95, "joy", (None, (-.17, -.52, 1.04))), (3, 1.34, -2.30, -.75, "smile", (None, (-.17, -.52, 1.04)))): stand(i, x, y, FR + th, (h[0] or R0, h[1] or L0), f)
-def s_uteru2(): usual(); seat_(4, "smile"); seat_(0, "joy", (.40, -.56, 1.42), at=(0, 2)); seat_(1, "joy", CLAP[0], .42, at=(0, 3), left=CLAP[1]); seat_(2, "smile", CLAP[0], -.42, left=CLAP[1]); away(3); vis(CHR[0, 0], False)
+def seat_k(i, k, face="n", hand=None, turn=0.0, nod=0.0, left=None): o = V3(TC[9]); TC[9] = KC; seat_(i, face, hand, turn, (9, k), nod, left); TC[9] = o
+def gone(*n):      # もとの席を空ける（いすは残す）
+    for i in n: PEOPLE[NM[i]]["root"].location = (0, 0, -60)
+def base(): usual(); seat_(4, "smile"); rows_off()
+D_ = SD.y
+def s_kiku(): base(); at_desk(0, "worry", turn=-.05); stand(1, -.80, D_ + .30, FR + .55, ((.05, -.56, 1.0), (-.05, -.56, .97)), "n", 4); stand(3, .80, D_ + .30, FR - .55, None, "n", 4)
+def s_tanomu(): base(); at_desk(0, "joy", R=(.40, -.56, 1.40), turn=.10); stand(2, .80, D_ + .30, FR - .50, ((.20, -.60, 1.12), (-.178, -.775, .91)), "smile", 5)
+def s_tie(): base(); at_desk(0, "worry", R=(.10, -.52, 1.05), turn=.0, nod=.05)
+def s_awateru(): base(); stand(0, .78, D_ + .10, FR - .12, ((.40, -.56, 1.42), (-.40, -.56, 1.42)), "worry", 3); stand(1, -.78, D_ + .20, FR + .60, None, "n", 4)
+def s_pc(): base(); at_desk(0, "worry", R=(.05, -.50, .99), L=(-.13, -.545, .99), turn=.25); PEOPLE[NM[0]]["root"].location.x += .44; stool.location = SD + V3((.44, .56, 0))      # 本人は左へ寄せ、画面と電卓を見せる
+def s_pc2(): base(); gone(0)
+def s_nyu(): base(); kyaku((1, 3)); seat_k(6, 1, "smile", HOLDP[0], .75, left=HOLDP[1]); seat_k(5, 3, "smile", HOLDP[0], -.75, left=HOLDP[1])
+def s_qr(): base(); kyaku((1, 3)); seat_k(6, 1, "joy", (.10, -.52, 1.24), -.80); seat_k(5, 3, "joy", (.10, -.52, 1.24), .80)
+def s_mina():
+    base()
+    for i, x, y, f, h in ((5, -.84, 8.75, "smile", HOLDP), (0, -.42, 8.45, "joy", HOLDP), (1, 0, 8.35, "smile", HOLDP), (3, .42, 8.45, "n", FAR_), (8, .84, 8.75, "joy", HOLDP)): stand(i, x, y, FR + x * .14, h, f, nod=-.12 if i != 3 else .06)
+def s_uteru2(): base(); kyaku((1, 2, 3)); seat_k(0, 2, "joy", (.40, -.56, 1.42)); seat_k(2, 1, "smile", CLAP[0], -.30, left=CLAP[1]); seat_k(1, 3, "joy", CLAP[0], .30, left=CLAP[1])
+def s_end():
+    base(); stand(0, 0, 8.10, FR, ((.262, -.600, .985), (-.262, -.600, .985)), "joy")
+    for i, x, y, f, h in ((5, -.52, 8.45, "joy", CLAP), (6, .52, 8.45, "smile", CLAP), (1, .98, 8.75, "joy", CLAP), (7, -.98, 8.75, "smile", CLAP), (3, .28, 9.1, "smile", CLAP), (2, -.28, 9.1, "joy", (UPR, L0))): stand(i, x, y, FR + x * .10, h, f)
 stool = clone(_c)[0]; STOOL = [stool] + list(stool.children_recursive); stool.rotation_euler = (0, 0, FR)
 class _St:      # 集計係のいす（人の中心の場所で置く。いすの形は席0の向き＝中心は y=-.665）
     def __setattr__(s, k, v): _stool.location = V3((v[0], v[1] - .665, 0))
 stool, _stool = _St(), stool
 #        (置き方, カメラ (場所, 見る所, レンズ, しぼり))
 A0, A1 = TC[0], TC[1]
-_dk = (V3((.10, -5.75, 1.78)), V3((0, -2.80, 1.02)), 68, 5.6)
-STILL = {"kiku": (s_kiku, _dk), "tanomu": (s_tanomu, (V3((.10, -5.75, 1.78)), V3((.12, -2.80, 1.02)), 68, 5.6)), "keisan": (s_keisan, (V3((.34, -5.20, 1.72)), V3((.03, -2.75, 1.00)), 62, 3.2)), "awateru": (s_awateru, (V3((.10, -6.0, 1.72)), V3((0, -2.6, 1.06)), 58, 5.6)), "qr": (s_qr, (V3((0, -6.2, 1.55)), V3((0, -2.75, 1.04)), 58, 8)), "ron": (s_ron, (A0 + V3((.26, -2.45, 1.90)), A0 + V3((.0, .16, 1.13)), 60, 4)), "zen": (s_zen, (V3((.0, -4.9, 8.9)), V3((0, 4.05, .75)), 60, 11)), "teams": (s_teams, (V3((0, -6.45, 1.95)), V3((0, -3.0, 1.08)), 54, 5.6)),
-         "ten": (s_ten, (V3((0, DY * 2 - .75, 34)), V3((0, DY * 2 - .75, 0)), 116, 16)), "keihin": (s_keihin, (V3((.05, -6.30, 2.35)), V3((0, -2.75, .92)), 53, 5.6)), "hashiru": (s_hashiru, (V3((.30, -5.35, 1.55)), V3((.02, -2.35, 1.02)), 50, 5.6)),
-         "utenai": (s_utenai, (V3((.34, -5.20, 1.72)), V3((.03, -2.75, 1.00)), 62, 3.2)), "nozoku": (s_nozoku, (A0 + V3((.62, -2.30, 1.85)), A0 + V3((-.12, .06, 1.10)), 62, 4)), "mina": (s_mina, (V3((0, -6.35, 2.05)), V3((0, -2.9, 1.08)), 47, 8)),
-         "uteru": (s_uteru2, (A0 + V3((.30, -2.45, 1.90)), A0 + V3((.0, .18, 1.12)), 60, 4)), "ap_end": (s_end, (V3((0, -6.45, 2.10)), V3((0, -2.6, 1.10)), 50, 6))}
+CK = (V3((0, 4.35, 2.35)), V3((0, 11.3, 1.02)), 66, 9); CS = (V3((0, 3.35, 2.45)), V3((0, 11.3, 1.02)), 66, 9)      # 席から、前のスクリーンを見る
+CP = (SD + V3((-.16, 1.05, 1.42)), SD + V3((.10, .04, .84)), 40, 8)      # 新人の肩ごしに、パソコンの画面
+#        場面: (置き方, カメラ, スクリーンの絵, パソコンの絵)
+STILL = {"kiku": (s_kiku, CK, "ss_err", "ss_err"), "zen": (s_zen, (V3((.0, -4.9, 8.9)), V3((0, 4.05, .75)), 60, 11), "ss_in", None), "tanomu": (s_tanomu, CK, "ss_in", "ss_in"), "nyu": (s_nyu, CS, "ss_in", None),
+         "ss_tie": (s_tie, (V3((0, 5.9, 1.95)), V3((0, 11.3, 1.30)), 57, 9), "ss_tie", "ss_tie"), "keisan": (s_pc, CP, "ss_tie", "ss_tie"), "awateru": (s_awateru, CK, "ss_err", "ss_err"), "ss_same": (s_pc2, (SD + V3((-.05, .78, 1.22)), SD + V3((-.02, .02, .87)), 52, 8), "ss_same", "ss_same"),
+         "qr": (s_qr, CS, "mj_qr", None), "mina": (s_mina, CK, "mj_rank", None), "uteru": (s_uteru2, (V3((.15, 3.95, 2.20)), V3((.0, 11.3, .72)), 58, 6), "mj_rank", None), "ap_end": (s_end, CK, "mj_qr", None), "ten": (s_ten, (V3((0, DY * 2 - .75, 34)), V3((0, DY * 2 - .75, 0)), 116, 16), "ss_in", None)}
 w = bpy.data.worlds.new("ow"); sc.world = w; w.use_nodes = True; bg_ = w.node_tree.nodes["Background"]; bg_.inputs[0].default_value = hexc("#BFE2F5"); bg_.inputs[1].default_value = 1.15
 sun = bpy.data.lights.new("of_sun", "SUN"); sun.energy = 2.2; sun.color = hexc("#FFF4E2")[:3]; sun.angle = .05; so = bpy.data.objects.new("of_sun", sun); add(so); so.rotation_euler = (math.radians(52), 0, math.radians(-62))
 KEYL = bpy.data.lights.new("keyl", "AREA"); KEYL.size = 2.2; KEYL.energy = 60; KEYL.color = hexc("#FFF6EA")[:3]; ko = bpy.data.objects.new("keyl", KEYL); add(ko); ko.location = (-.8, -6.3, 2.6); ko.rotation_euler = (math.radians(58), 0, math.radians(-8)); ko.visible_camera = False
@@ -401,14 +390,19 @@ RW, RH_ = [int(x) for x in arg("--size", "540x960").split("x")]; r_ = sc.render;
 sc.cycles.max_bounces = 6; r_.resolution_x, r_.resolution_y = RW, RH_; r_.resolution_percentage = 100; r_.image_settings.file_format = "PNG"; r_.use_persistent_data = True
 post(bloom=.35, threshold=1.3, disp=.003); r_.use_motion_blur = False; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = .05
 def still(nm):
-    f, (loc, tgt, lens, fs) = STILL[nm]; top = nm == "ten"
+    f, (loc, tgt, lens, fs), sk, pk = STILL[nm]; top = nm == "ten"; SCREEN.data.materials[0] = SMT[sk]
+    if pk: PCS.data.materials[0] = SMT[pk]
+    for t in (8, 9):
+        vis(SETOBJ[t], True); vis([TBL[t]] + list(TBL[t].children_recursive), True); TBL[t].location = TC[t]; SETOBJ[t][0].location = TC[t]
+        for k in range(4): CHR[t, k][0].location = TC[t]
+    for r2, pr, i, t, k in CL: r2.location.z = -SIT_DROP
     for L in PROPS.values(): vis(L, False)
-    vis(PROPS.get(nm, []), True); vis(ROOM, not top); vis(CEIL, not top and nm != "zen"); vis(FRONT, not top and nm != "zen"); bpy.data.objects["banner"].location = (0, Y1 - .16, 2.72) if nm == "zen" else (0, .55, 2.34); vis(BAN, not top); vis(WB, not top); vis(BIG, top); vis(STOOL, nm in ("utenai", "kiku", "tanomu", "keisan")); vis(GLOOM, nm == "ron"); vis(ODO, False); vis(HIGE, True); vis(BADGE, nm in ("hashiru", "utenai"))
+    vis(PROPS.get(nm, []), True); vis(ROOM, not top); vis(CEIL, not top and nm != "zen"); vis(FRONT, not top and nm != "zen"); bpy.data.objects["banner"].location = (0, Y1 - .16, 2.76); vis(BAN, not top); vis(WB, not top); vis(BIG, top); vis(STOOL, nm in ("kiku", "tanomu", "ss_tie", "keisan", "ss_same")); vis(GLOOM, False); vis(ODO, False); vis(HIGE, True); vis(BADGE, nm in ("hashiru", "utenai"))
     for L in CHR.values(): vis(L, True)
     for q in PEOPLE.values(): q["root"].scale = (1, 1, 1)
     for i in range(16): vis(HACHI[i], i != 4)
     f(); sync(); TOPL.energy = 3200 if top else 0; KEYL.energy = 0 if top else 60; sc.view_settings.exposure = -.1 if top else .05
-    loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (0, 0, 0) if top else (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
+    ko.location = V3((-.8, min(loc[1], 6.2), 2.75)); loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (0, 0, 0) if top else (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
     for i in range(16):
         v = _wc(sc, cam, PEOPLE[NM[i]]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
         if v.z > 0 and 0 < v.x < 1 and 0 < v.y < 1: o[{0: "N", 1: "P", 2: "C", 3: "D", 4: "K", 9: "B"}.get(i, f"c{i}")] = [round(v.x, 3), round(1 - v.y, 3)]
