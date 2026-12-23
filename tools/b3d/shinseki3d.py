@@ -189,7 +189,7 @@ def legs_on(i, on): vis([x for l in PEOPLE[NM[i]]["legs"] for o in l[:3] for x i
 LAP = []      # こたつに入る人の、腰のまわりに掛かるふとん（無いと、服のすそがふとんの上に浮いて見える）
 def lap():
     for k_ in range(4):
-     for s in range(4): o = lathe(f"lap{k_}{s}", [(.36, 0), (.335, .035), (.29, .09), (.235, .16), (.190, .225), (.152, .264), (.108, .280)], TC[k_] + Rz(s) @ V3((0, -.755, 0)) + V3((0, 0, FL + .045)), bpy.data.materials[f"fut{k_}m"], 40); o.scale = (1.0, .82, 1); o.rotation_euler = (0, 0, s * math.pi / 2)
+     for s in range(4): o = lathe(f"lap{k_}{s}", [(.36, 0), (.335, .035), (.29, .09), (.235, .16), (.190, .225), (.152, .264), (.108, .280)], TC[k_] + Rz(s) @ V3((0, -.755, 0)) + V3((0, 0, FL + .045)), bpy.data.materials[f"fut{k_ % 2 ^ (k_ // 2)}m"], 40); o.scale = (1.0, .82, 1); o.rotation_euler = (0, 0, s * math.pi / 2)
 rec(lap, LAP)
 # アガった人（奥の席＝席2）の手牌: 14枚。倒すと、表が上になる
 TAO = [bpy.data.objects[f"stK0{44 + q}"] for q in range(13)]; TAOC = "m2 m3 m4 p3 p4 p5 p6 p7 p8 s5 s6 s7 z7 z7".split(); TAO.append(TAO[0].copy()); add(TAO[-1]); TAO[-1].name = "stK0ts"; KOT[0].append(TAO[-1]); KTILE.append(TAO[-1])
