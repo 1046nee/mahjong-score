@@ -183,7 +183,7 @@ def comp(t):
     if k == "ap_end": endcard(im, t - a, "麻雀のスコア記録は"); return im.convert("RGB")
     if k == "messy": im = sheet_(t, a, b, "messy"); subtitle(im, t); return im.convert("RGB")      # 手書きのスコアが読めない・合わない（全動画に共通の場面）
     if not k.startswith("ap_"): over(im, t, k, a, b)
-    if k == "night": q = ease((t + .3) / .3); (plate(im, W / 2, 1390, 836, 160, WHITE, int(245 * q)), ctext(im, W / 2, 1387, "雀荘ってどんな所？", 84, (*INK, int(255 * q)))) if q > 0 else None
+    if k == "night": q = ease((t + .3) / .3); (plate(im, W / 2, 1010, 836, 160, WHITE, int(245 * q)), ctext(im, W / 2, 1007, "雀荘ってどんな所？", 84, (*INK, int(255 * q)))) if q > 0 else None
     subtitle(im, t); return im.convert("RGB")
 if __name__ == "__main__":
     only = os.environ.get("JC_AT", "")
