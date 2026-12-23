@@ -370,7 +370,7 @@ def pose2(t):
                 if (q_["root"].location - q_["base"]).length > 1e-4: q_["root"].location = q_["base"]; q_["root"].rotation_euler = (0, 0, q_["th"]); legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
         if nm == "greet": greet(u); face_set(FACES, 217, "smile"); face_set(FACES, 218, "joy" if .75 < u < 1.85 else "smile")
         global LEAN
-        top_ = nm in ("home", "auto", "dora", "ap_disp"); LEAN = 0.0 if top_ else 3.0
+        top_ = nm in ("home", "auto", "dora", "ap_disp"); LEAN = 0.0 if top_ else 3.0; [pull_chair(f"chM{k_}", (0, 0, 0), k_, .20 if top_ else 0) for k_ in range(4) if f"chM{k_}" in bpy.data.objects]      # 真上の絵では、人といすを一緒に下げる（人だけ下げると、ひざが座面にめり込む）
         for k_ in range(4):      # 真上の絵では、4人を卓から少し離して背すじを伸ばす（頭が卓にかぶさって、牌が見えなくなるため）
             q_ = PEOPLE[f"c{k_}"]; q_["root"].location = q_["base"] + (Rz(k_) @ V3((0, -.20, 0)) if top_ else V3((0, 0, 0)))
             if top_: legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))

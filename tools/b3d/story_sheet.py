@@ -31,10 +31,11 @@ def table5(im):
     for r in range(5):
         ctext(im, x0 - 34, y0 + h * (r + 1), f"{r + 1}試合", 32, (81, 102, 106), 700)
         for c in range(5): see = c == (4 - r) % 5; plate(im, x0 + w * (c + 1), y0 + h * (r + 1), 110, 52, OR if see else (228, 243, 236), 255, 12); ctext(im, x0 + w * (c + 1), y0 + h * (r + 1) - 1, "見る" if see else "打つ", 35, WHITE if see else GR)
-def over(im, o):
+def over(im, o, P={}):
     d = ImageDraw.Draw(im)
     if o == "x":
-        for a, b in (((330, 640), (750, 1060)), ((750, 640), (330, 1060))): d.line((a, b), fill=(210, 44, 44), width=54); [d.ellipse((p[0] - 27, p[1] - 27, p[0] + 27, p[1] + 27), fill=(210, 44, 44)) for p in (a, b)]
+        cx, cy = (P["x"][0] * W, P["x"][1] * H) if "x" in P else (540, 850)
+        for a, b in (((cx - 170, cy - 170), (cx + 170, cy + 170)), ((cx + 170, cy - 170), (cx - 170, cy + 170))): d.line((a, b), fill=(210, 44, 44), width=54); [d.ellipse((p[0] - 27, p[1] - 27, p[0] + 27, p[1] + 27), fill=(210, 44, 44)) for p in (a, b)]
         title(im, "積む より先に…", 9, OR, 92)
     elif o == "5x5": table5(im)
     elif o.startswith("title:"): title(im, o[6:], 9, OR, 92)
@@ -50,7 +51,7 @@ def frame(s):
     else:
         a, _, b = nm.partition("+"); im = full(os.path.join(D, a + ".png")); P = heads(a)
         if b: q = full(os.path.join(D, b + ".png")).crop((0, 330, W, 1590)).resize((432, 504), Image.LANCZOS); ImageDraw.Draw(im).rounded_rectangle((526, 268, 974, 788), 22, fill=WHITE); im.paste(q, (534, 276))
-    for o in s.get("over", []): over(im, o)
+    for o in s.get("over", []): over(im, o, P)
     done = []
     for j, (who, tx) in enumerate(s["bub"]):
         p = P.get(who) or [.30 + .4 * (j % 2), .34 + .12 * j]

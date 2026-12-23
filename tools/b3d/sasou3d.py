@@ -144,18 +144,18 @@ ST0 = [bpy.data.objects[f"stK0{i}"] for i in range(136)]; ST00 = [(o.location.co
 def put_t(i, p, q): ST0[i].rotation_quaternion = q; ST0[i].location = TC[0] + V3(p) - q @ V3((0, 0, TT / 2))
 def r_te():
     """4人が両手で、牌をまぜる（重ならない並び。半分は裏向き）"""
-    G_ = sorted(((x - 5.5) * .0475, (y - 5.5) * .0475) for x in range(12) for y in range(12)); G_ = sorted(G_, key=lambda v: v[0] ** 2 + v[1] ** 2)[:136]; r = random.Random(3); idx = list(range(136)); r.shuffle(idx)
-    for i, (x, y) in zip(idx, G_): put_t(i, (x + r.uniform(-.0015, .0015), y + r.uniform(-.0015, .0015), TOP + TT / 2 + .001), Quaternion((0, 0, 1), r.uniform(0, 6.28)) @ (Q180 if r.random() < .55 else Quaternion()))
+    G_ = sorted(((x - 5.5) * .056, (y - 5.5) * .056) for x in range(12) for y in range(12)); G_ = sorted(G_, key=lambda v: v[0] ** 2 + v[1] ** 2)[:136]; r = random.Random(3); idx = list(range(136)); r.shuffle(idx)
+    for i, (x, y) in zip(idx, G_): put_t(i, (x + r.uniform(-.004, .004), y + r.uniform(-.004, .004), TOP + TT / 2 + .001), Quaternion((0, 0, 1), r.uniform(0, 6.28)) @ (Q180 if r.random() < .55 else Quaternion()))
     for s in range(4): a = s * 1.7; sit_(s, 0, s, ("smile", "joy", "smile", "n")[s], (TB(.13 + .03 * math.cos(a), -.265 + .03 * math.sin(a), TOP + .060), TB(-.12 + .03 * math.cos(a + 2), -.265 + .03 * math.sin(a + 2), TOP + .060)), nod=-.10)
 def r_ikasama():
-    """3人は山を積み終えた。奥の1人だけ、表向きの牌から選んで積んでいる（とぼけた顔で、口笛）"""
+    """ほかの人は山を積み終えた。奥の1人だけ、表向きの牌から選んで積んでいる（とぼけた顔で、口笛）。手前の席は見ている人の席＝だれも座らせない（大きな頭が卓をかくす）"""
     P_t, Q_t = walls(TOP); r = random.Random(4); n = 0
     for i in range(136):
         p, q = V3(P_t[i]), Quaternion(Q_t[i]); l = Rz(2).inverted() @ p
         if abs(l.y + WY) < .03 and l.x > -.02: put_t(i, Rz(2) @ V3((.02 + (n % 5) * .046, -.155 + (n // 5) * .050, TOP + TT / 2 + .001)), Rz(2) @ Quaternion((0, 0, 1), r.uniform(-.5, .5))); n += 1      # まだ積んでいない牌は、表向きで手元に
         else: put_t(i, p, q)
-    sit_(0, 0, 0, "n", turn=.5); sit_(1, 0, 1, "joy", turn=-.75); sit_(3, 0, 3, "smile", turn=.80); sit_(2, 0, 2, "joy", (TB(.085, -.285, TOP + .115), TB(-.12, -.30, TOP + .065)), turn=.22); vis(FACE_[2]["open"], False); vis(WOW[2][:1], True); h = RT(2).matrix_basis @ (HAND(2) + V3((0, .010, .030))); SIKO.location = h; SIKO.rotation_euler = (math.radians(70), 0, FR + .1)
-SIKO = prop("rekishi.ikasama", lambda: big_tile("siko", "z7", 1.15))[0]
+    sit_(1, 0, 1, "joy", turn=-.75); sit_(3, 0, 3, "smile", turn=.80); sit_(2, 0, 2, "joy", (TB(.085, -.285, TOP + .115), TB(-.12, -.30, TOP + .065)), turn=.22); vis(FACE_[2]["open"], False); vis(WOW[2][:1], True); h = RT(2).matrix_basis @ (HAND(2) + V3((0, .010, .030))); SIKO.location = h; SIKO.rotation_euler = (math.radians(70), 0, FR + .1)
+SIKO = prop("rekishi.ikasama", lambda: big_tile("siko", "z7", 1.9))[0]
 NEAR = ((.20, -4.15, 2.05), (0, -1.12, 1.04), 72, 5.6)
 #        (置き方, カメラ (場所, 見る所, レンズ, しぼり), 牌を出す卓, 部屋の明るさ)
 STILL = {"sasou.hitori": (s_hitori, ((.52, -4.05, 2.35), (.0, -1.20, .98), 66, 5.6), (0,), .62), "sasou.app": (s_app, ((.10, -4.75, 2.20), (0, -1.42, .92), 60, 5.6), (), 1), "sasou.sawaru": (s_sawaru, ((-.30, -4.05, 2.05), (.08, -1.12, 1.04), 68, 5.6), (0,), 1), "sasou.yoru": (s_yoru, (OY + V3((-.55, -3.05, 1.50)), OY + V3((-.22, .45, 1.12)), 60, 4), (), .5),
@@ -164,7 +164,7 @@ STILL = {"sasou.hitori": (s_hitori, ((.52, -4.05, 2.35), (.0, -1.20, .98), 66, 5
          "gonin.kotae": (g_kotae, ((.10, -2.30, 1.72), (.34, -.46, 1.16), 50, 5.6), (0,), 1), "gonin.naisho": (g_naisho, ((-.16, -3.35, 3.05), (.14, -1.00, .98), 62, 6.3), (0,), 1), "gonin.koutai": (g_koutai, ((.10, -5.0, 2.55), (-.22, -1.42, .93), 54, 5.6), (0,), 1), "gonin.toriai": (g_toriai, ((.0, -4.25, 2.35), (0, -.88, 1.06), 64, 5.6), (0,), 1), "gonin.ap_end": (g_end, ((0, -5.7, 1.85), (0, -1.85, 1.08), 62, 6), (), 1),
          "line.neko": (l_neko, ((-.30, -2.55, 1.72), (.20, -1.42, .84), 74, 5.6), (), 1),      # トークに並ぶ写真の中の、1枚だけのねこ（talk_shot.py に渡す）
          "line.game": (l_game, ((.95, -3.75, 1.62), (-.14, -.90, 1.26), 66, 8), (), .34), "line.tomo": (l_tomo, ((.40, -4.20, 2.65), (0, -1.22, .98), 62, 5.6), (0,), 1), "line.hiraku": (l_hiraku, ((-.36, -3.65, 2.30), (0, -1.10, .98), 68, 5.6), (), .8), "line.ap_calc": (l_calc, ((-.40, -4.05, 2.05), (.20, -1.12, 1.03), 68, 5.6), (), 1), "line.yatta": (l_yatta, ((-.22, -4.20, 2.20), (.10, -1.20, 1.03), 64, 5.6), (), 1), "line.ap_end": (l_end, ((0, -5.5, 1.85), (0, -1.9, 1.10), 62, 6), (), 1)}
-STILL.update({"rekishi.te": (r_te, ((.30, -3.35, 3.45), (0, -1.34, .82), 60, 6.3), (0,), 1), "rekishi.ikasama": (r_ikasama, ((-.12, -2.42, 2.02), (.02, -.78, .98), 44, 5.6), (0,), 1)})
+STILL.update({"rekishi.te": (r_te, ((.30, -3.35, 3.45), (0, -1.34, .82), 60, 6.3), (0,), 1), "rekishi.ikasama": (r_ikasama, ((-.16, -2.75, 2.06), (.02, -.80, .98), 50, 5.6), (0,), 1)})
 OSHO += [o for o in bpy.data.objects if o.name.startswith(("kj", "sanbo", "mochi", "dai")) and o.name != "mochi_t"]; OUT0 = [o for o in bpy.data.objects if o.name.startswith(("ko", "yo")) and o.type == "LIGHT"]
 LIG = [(o, o.data.energy) for o in bpy.data.objects if o.type == "LIGHT" and o not in OUT0 and o.name not in ("spot5", "plit", "keyl")]
 def still(nm):

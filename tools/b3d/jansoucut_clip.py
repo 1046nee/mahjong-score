@@ -6,7 +6,7 @@
 """
 import json, math, os, subprocess, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
@@ -162,9 +162,17 @@ def note(im, tx, u=1):
     """字幕につける、小さい説明（黒い板）。字幕のすぐ上に置く"""
     q = ease(u / .25)
     if q > 0: plate(im, W / 2, 1282, tw(tx, 40, 700) + 50, 74, (16, 22, 26), int(205 * q), 12); ctext(im, W / 2, 1280, tx, 40, (255, 255, 255, int(255 * q)), 700)
+def manga(im, u, d):
+    """想像の中の怖い店: 牌をたたきつけた瞬間（場面の40%。jansoucut3d.py の kowai と同じ）に、漫画の集中線と「ドン！」"""
+    h = d * .40; v = u - h
+    if v < 0: return
+    k = max(.30, 1 - v / .55); rg = np.random.default_rng(int(u * 12)); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(ov); cx, cy = W * .49, H * .50      # 線は 1/12 秒ごとに描き変える（手描きの感じ）
+    for q in range(84):
+        a = math.tau * (q + rg.uniform(-.35, .35)) / 84; w_ = rg.uniform(.004, .016) * (1 if v > .12 else 1.7); r0 = rg.uniform(.92, 1.25); p = [(cx + 1500 * math.cos(a + e), cy + 1500 * math.sin(a + e)) for e in (-w_, w_)]; dr.polygon([*p, (cx + W * .47 * r0 * math.cos(a), cy + H * .30 * r0 * math.sin(a))], fill=(255, 246, 226, int(150 * k)))
+    im.alpha_composite(ov); z = 1 + 1.1 * max(0, 1 - v / .10) ** 2; f_ = os.environ.get("CZ_FUDE"); f = ImageFont.truetype(f_, int(176 * z)) if f_ and os.path.exists(f_) else font(170 * z); t_ = Image.new("RGBA", (1000, 620), (0, 0, 0, 0)); ImageDraw.Draw(t_).text((500, 310), "ドン！", font=f, fill=(255, 250, 238, 255), stroke_width=14, stroke_fill=(178, 24, 24, 255), anchor="mm"); t_ = t_.rotate(4, resample=Image.BICUBIC); im.alpha_composite(t_.crop((250, 0, 1000, 620)), (int(8 + 6 * math.sin(v * 90) * (v < .3)), int(H * .60) - 310))      # 左の下寄り（顔にかけない）
 def over(im, t, k, a, b):
     u = t - a; d = b - a
-    if k == "kowai": note(im, "※ 行ったことがない人の、頭の中です", u - .2)
+    if k == "kowai": manga(im, u, d); note(im, "※ 行ったことがない人の、頭の中です", u - .2)
     if k == "suki": bubble(im, spot(t, "c9", a, b), "ようこそ！", u - .35, 62, -150, till=d * .48 - .35); bubble(im, spot(t, "c10", a, b), "一緒に打とう！", u - d * .5, 62, -150)
     if k == "oshieru": bubble(im, spot(t, "c4", a, b), "これ、何点…？", u - .15, 56, -170, till=d * .34); bubble(im, spot(t, "c18", a, b), "3,900点ですよ", u - d * .40, 60, -150, till=d * .30); bubble(im, spot(t, "c4", a, b), "なるほど！", u - d * .74, 60, -170)
     if k == "set": bubble(im, spot(t, "c10", a, b), "いつもの4人で！", u - d * .45, 58, -170)
@@ -217,8 +225,9 @@ def audio(path):
                 if acc[f][i] < .28: break
                 q = int((a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
-    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", 1.5, "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .05, "置く", 3), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), ("ap_disp", .35, "めくる", -2), ("ap_disp", .60, "めくる", -2), ("ap_disp", .85, "めくる", -2), ("ap_disp", 1.10, "めくる", -2), ("auto", .95, "倒牌", 5), ("dora", .8, "牌", 0), ("dora", 1.25, "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
+    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", 1.5, "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), ("ap_disp", .35, "めくる", -2), ("ap_disp", .60, "めくる", -2), ("ap_disp", .85, "めくる", -2), ("ap_disp", 1.10, "めくる", -2), ("auto", .95, "倒牌", 5), ("dora", .8, "牌", 0), ("dora", 1.25, "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
     cues += sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("choose", .1, "ざわめき"), ("auto", .1, "全自動卓"), ("clock", .05, "時計"))), [])
+    q = np.arange(int(.7 * SR)) / SR; cues.append((ST["kowai"][0] + .40 * (ST["kowai"][1] - ST["kowai"][0]), np.sin(math.tau * (54 * q + 1.5 * (1 - np.exp(-26 * q)))) * np.exp(-6.5 * q), -9, "onset"))      # 「ドン」（自分で作った低い音）
     try: cues.append((ST["auto"][0] + .05, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))
     except Exception as e: print("ボタンの音なし", e)
     bed = None

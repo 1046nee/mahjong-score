@@ -181,7 +181,7 @@ def suitup(i, col):
     """前立てとボタンを外し（ネクタイが見えるように）、長そで・黒い革ぐつにする"""
     for o in [o for o in bpy.data.objects if o.name == f"placket{200 + i}" or o.name in [f"btn{200 + i}{k}" for k in range(3)]]: bpy.data.objects.remove(o, do_unlink=True)
     m, sh, q = mat("sl_" + col, col, .6), mat("suit_s", "#17181A", .3), PEOPLE[NM[i]]
-    for o in [x for k in "RL" for a in ("ua", "fa") for x in [q["body"][k][a]] + list(q["body"][k][a].children_recursive) if x.type == "MESH"]: o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(m)
+    for o in [x for k in "RL" for a in ("ua", "fa", "eb") for x in [q["body"][k][a]] + list(q["body"][k][a].children_recursive) if x.type == "MESH"]: o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(m)
     for l_ in q["legs"]:
         for o in [l_[2]] + list(l_[2].children):
             if o.type == "MESH": o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(sh)
