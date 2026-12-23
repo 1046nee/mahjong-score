@@ -3,7 +3,7 @@
   python3 tools/b3d/daihon_appshot.py <shokuba|gonin|sasou|line> <出力フォルダ>
 shokuba=10チーム×4人（10卓×2試合）／gonin=5人／sasou=8人＋仲間ページ／line=仲間ページ（ログインなしで開く人の目線）。名前と点数は、動画の手書きの表（sheet_hook）と同じ物を使う
 """
-import functools, http.server, json, os, random, sys, threading
+import datetime, functools, http.server, json, os, random, sys, threading
 MJ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(MJ, "tools")); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from smoke_test import FIREBASE_STUB
 from account_test import AUTH_STUB
@@ -85,11 +85,12 @@ with sync_playwright() as p:
         typed(g, *L[-1]); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); print(log("#view-game")); at(g, "#rank-card", "seiseki"); print(log("#rank-card"))
     if KIND in ("sasou", "line"):
         made = []; n = len(NAMES); DAYS = [f"{y}-{m:02d}-{d:02d}T18:00" for y, m, d in ((2025, 1, 11), (2025, 2, 22), (2025, 4, 5), (2025, 5, 17), (2025, 6, 28), (2025, 8, 9), (2025, 9, 20), (2025, 11, 1), (2025, 12, 13), (2026, 1, 24), (2026, 3, 7), (2026, 4, 18), (2026, 5, 30), (2026, 7, 11), (2026, 8, 22), (2026, 10, 3), (2026, 11, 14), (2026, 12, 20))]
+        if KIND == "line": DAYS = [f"{datetime.date(2025, 4, 13) + datetime.timedelta(days=14 * k)}T18:00" for k in range(45)]      # 写真の枚数（talk_shot.py の many）と同じ45ゲーム
         def plan():
             o = []
             for k in range(len(DAYS)):
                 L = 4 if KIND == "line" or k < 4 else min(n, 4 + (k - 3)); T8 = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 2, 5, 7], [1, 3, 4, 6]]
-                for r in range(6 if L == 8 else 4): T = T8[r] if L == 8 else [i for i in range(L) if i not in [(r + q) % L for q in range(L - 4)]]; o.append((k, T, four_pts([((26 if k > 8 else 6) if i == 0 else 16 if i == 2 else 0) * (KIND == "line") for i in T])))
+                for r in range(6 if L == 8 else 4): T = T8[r] if L == 8 else [i for i in range(L) if i not in [(r + q) % L for q in range(L - 4)]]; o.append((k, T, four_pts([((26 if k > (18 if KIND == "line" else 8) else 6) if i == 0 else 16 if i == 2 else 0) * (KIND == "line") for i in T])))
             return o
         def ok(L):      # LINE の話: 主役（ゆうすけ）は平均着順が1位で2.3着より良い・ここ1年はもっと良い・こうへいにだけ負け越し
             if KIND != "line": return True

@@ -27,7 +27,7 @@ def heads(n): p = os.path.join(D, n + ".json"); return json.load(open(p)) if os.
 def table5(im):
     """5試合の表: だれが見る番か（1試合ごとに交代・全員が4回打つ）"""
     x0, y0, w, h = 250, 296, 120, 62; plate(im, W / 2, y0 + h * 2.5 + 2, 820, h * 6 + 36, WHITE, 245, 24)
-    for c, n in enumerate("ABCDE"): ctext(im, x0 + w * (c + 1), y0 - 2, n, 44, INK)
+    for c, n in enumerate(("はると", "みさき", "けんた", "あおい", "りく")): ctext(im, x0 + w * (c + 1), y0 - 2, n, 34, INK)
     for r in range(5):
         ctext(im, x0 - 34, y0 + h * (r + 1), f"{r + 1}試合", 32, (81, 102, 106), 700)
         for c in range(5): see = c == (4 - r) % 5; plate(im, x0 + w * (c + 1), y0 + h * (r + 1), 110, 52, OR if see else (228, 243, 236), 255, 12); ctext(im, x0 + w * (c + 1), y0 + h * (r + 1) - 1, "見る" if see else "打つ", 35, WHITE if see else GR)

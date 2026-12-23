@@ -106,15 +106,15 @@ SCORES = ("40200", "17500", "25100", "17200")      # 卓に出る点数（席0�
 LEDA = glow("mc_leda", "#FFB03A", 4.2); STICKW = pmat("mc_stick", "#F6F3EA", .35, .03); CLEARD = clear_mat("mc_dicecase", a=.12); LCDB = pmat("mc_lcd", "#0B0D0F", .22, .03)
 def score_panel(tag, s, e, C=(.185, -.427)):
     """手元の表示: 4人全員の点数。手前に自分（大きく・オレンジ）、上に対面、左に上家、右に下家"""
-    x, y = C; bbox(f"tdsp{tag}{s}", (.262, .106, .006), V3((x, y, TOP - .001)), RUBBER, parent=e, r=.06); bbox(f"tdsq{tag}{s}", (.250, .094, .0014), V3((x, y, TOP + .0022)), LCDB, parent=e, r=.03); z = TOP + .0034
+    x, y = C; bbox(f"tdsp{tag}{s}", (.262, .106, .006), V3((x, y, TOP - .001)), RUBBER, parent=e, r=.06); bbox(f"tdsp{tag}{s}q", (.250, .094, .0014), V3((x, y, TOP + .0022)), LCDB, parent=e, r=.03); z = TOP + .0034
     for k, (dx, dy, h, m) in enumerate(((0, -.041, .032, LEDA), (.074, .000, .020, LEDR), (0, .022, .020, LEDR), (-.074, .000, .020, LEDR))): seg7(f"tled{tag}{s}{k}", SCORES[(s + k) % 4], V3((x + dx, y + dy, z)), h, m, e, 0)
     for k, (dx, dy, sx, sy) in enumerate(((.050, -.001, .0012, .030), (-.050, -.001, .0012, .030))): pass
 def point_box(tag, s, e):
     """点棒の引き出し（左手側）。10,000点・5,000点・1,000点・100点の点棒が並ぶ"""
-    x, y = -.190, -.427; bbox(f"tbox{tag}{s}", (.230, .100, .006), V3((x, y, TOP - .001)), RUBBER, parent=e, r=.05); bbox(f"tboxi{tag}{s}", (.218, .088, .0014), V3((x, y, TOP + .0022)), DARKS, parent=e, r=.03)
+    x, y = -.190, -.427; bbox(f"tbox{tag}{s}", (.230, .100, .006), V3((x, y, TOP - .001)), RUBBER, parent=e, r=.05); bbox(f"tbox{tag}{s}i", (.218, .088, .0014), V3((x, y, TOP + .0022)), DARKS, parent=e, r=.03)
     for k, (c_, n) in enumerate(((M_RED, 1), (ORNG, 2), (M_WHITE, 4), (M_WHITE, 5))):
-        xx = x - .0815 + k * .0545; [bbox(f"tboxs{tag}{s}{k}{j}", (.0475, .0062, .0038), V3((xx, y - .034 + j * .0135, TOP + .0050)), STICKW, parent=e, r=.3) for j in range(n)]
-        for j in range(n): fsphere(f"tboxd{tag}{s}{k}{j}", .0021, V3((xx, y - .034 + j * .0135, TOP + .0070)), (M_RED if k != 3 else RUBBER), (1.6 if k < 2 else 1, 1, .3), e)
+        xx = x - .0815 + k * .0545; [bbox(f"tbox{tag}{s}s{k}{j}", (.0475, .0062, .0038), V3((xx, y - .034 + j * .0135, TOP + .0050)), STICKW, parent=e, r=.3) for j in range(n)]
+        for j in range(n): fsphere(f"tbox{tag}{s}d{k}{j}", .0021, V3((xx, y - .034 + j * .0135, TOP + .0070)), (M_RED if k != 3 else RUBBER), (1.6 if k < 2 else 1, 1, .3), e)
 def die(name, a, loc, rz, parent, faces=(1, 2, 3)):
     """サイコロ。faces＝上・手前・右の目"""
     e = bpy.data.objects.new(name, None); add(e); e.parent = parent; e.location = loc; e.rotation_euler = (0, 0, rz); bbox(name + "b", (a, a, a), V3((0, 0, 0)), M_WHITE, parent=e, r=.14); g = .27 * a
@@ -151,7 +151,7 @@ def table_shell(tag, C, main=False):
     bbox("tfoot" + tag, (.62, .62, .05), O + V3((0, 0, .03)), RUBBER, r=.1); bbox("tpole" + tag, (.24, .24, .26), O + V3((0, 0, .17)), DARKS, r=.08)
     for s in range(4):
         e = bpy.data.objects.new(f"tside{tag}{s}", None); add(e); e.location = O; e.rotation_euler = (0, 0, s * math.pi / 2)
-        score_panel(tag, s, e); point_box(tag, s, e); cyl_p(f"tbtn{tag}{s}", .014, .012, V3((0, -.425, TOP + .001)), ORNG, e); cyl_p(f"tbtnr{tag}{s}", .017, .006, V3((0, -.425, TOP + .000)), STEEL, e)
+        score_panel(tag, s, e); point_box(tag, s, e); cyl_p(f"tbtn{tag}{s}", .014, .012, V3((0, -.425, TOP + .001)), ORNG, e); cyl_p(f"tbtn{tag}{s}r", .017, .006, V3((0, -.425, TOP + .000)), STEEL, e)
         if main: MAINBTN.append(bpy.data.objects[f"tbtn{tag}{s}"])
     if not main:
         bbox("tfelt" + tag, (.76, .76, .012), O + V3((0, 0, TOP - .006)), FELTM, r=.004); center_unit(tag, O + V3((0, 0, TOP)), False)

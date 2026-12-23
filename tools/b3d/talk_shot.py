@@ -20,10 +20,10 @@ def page(title, n, day, L): return f'<style>{CSS}</style><div class="hd">{title}
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW).new_page()
     def cap(html, name): g.set_content(html); g.wait_for_timeout(250); g.screenshot(path=os.path.join(OUT, name + ".png"))
-    if KIND == "sasou": cap(page("麻雀なかま", 8, "12月18日（金）", [msg("そうた", "今日、打てる人いる？", "18:02", True), msg("れん", "行く！", "18:02"), msg("ひまり", "行く！", "18:03"), msg("ゆうま", "行けます！", "18:05"), msg("さくら", "私も行く！", "18:06"), msg("そうた", "もう、5人になった", "18:06", True), msg("ほのか", "じゃあ、2卓にしよう", "18:08")]), "talk")
+    if KIND == "sasou": cap(page("麻雀なかま", 8, "12月18日（金）", [msg("そうた", "今日、打てる人いる？", "18:02", True), msg("れん", "行く！", "18:02"), msg("ひまり", "行く！", "18:03"), msg("ゆうま", "行けます！", "18:05"), msg("さくら", "私も行く！", "18:06"), msg("だいき", "行く！", "18:06"), msg("いつき", "混ぜて！", "18:07"), msg("ほのか", "8人だ。2卓にしよう", "18:08")]), "talk")
     else:
         cap(page("いつもの麻雀", 4, "12月20日（日）", [msg("こうへい", "今日の結果！", "23:41"), msg("こうへい", "", "23:41", ph=uri(PH[0])), msg("りさ", "字、読めない…", "23:44"), msg("まなみ", "これ、7？ 1？", "23:45"), msg("ゆうすけ", "書いたけど、分からない", "23:52", True)]), "talk")
-        day_ = lambda n: (lambda d: f"{d.month}/{d.day}")(datetime.date(2026, 1, 11) + datetime.timedelta(days=7 * n))      # 毎週、日曜に1枚
+        day_ = lambda n: (lambda d: f"{d.month}/{d.day}")(datetime.date(2025, 4, 13) + datetime.timedelta(days=14 * n))      # 2週に1回、日曜に1枚（仲間のページのゲームの数と同じ45回）
         R = random.Random(4); U = [uri(x, 360) for x in PH]; c = []; W_, H_, N = 540, 960, 5; k = 0
         for r in range(9):
             for q in range(N):

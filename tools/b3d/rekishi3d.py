@@ -18,7 +18,7 @@ def magjan():
 prop(["han"], magjan)
 prop(["han", "naka", "dice0"], lambda: [bbox(f"rim{j}", s_, V3((x, y, TOP + .003)), pmat("old_wd", "#7A4E2E", .45, .25, 10, .3, dark="#54341D"), r=.06) for j, (s_, x, y) in enumerate((((1.02, .136, .012), 0, -.442), ((1.02, .136, .012), 0, .442), ((.136, .75, .012), -.442, 0), ((.136, .75, .012), .442, 0)))] + [bbox(f"rims{j}", s_, V3((x, y, TOP - .064)), pmat("old_wd", "#7A4E2E", .45, .25, 10, .3, dark="#54341D"), r=.06) for j, (s_, x, y) in enumerate((((1.024, .012, .136), 0, -.508), ((1.024, .012, .136), 0, .508), ((.012, 1.024, .136), -.508, 0), ((.012, 1.024, .136), .508, 0)))])      # 昔の卓は、木のふち
 OLD = ("te", "ikasama", "han", "naka", "dice0")      # 昔の卓: 点数の表示・ボタン・真ん中のふたが無い
-prop(["te", "ikasama", "han", "naka", "dice0", "sticks", "yogore", "tenari"], lambda: bbox("cover", (.745, .745, .004), V3((0, 0, TOP - .0005)), FELTM, r=.002))      # ふたと山の口のない、昔の卓に見せる
+prop(["te", "ikasama", "han", "naka", "dice0", "yogore", "tenari"], lambda: bbox("cover", (.745, .745, .004), V3((0, 0, TOP - .0005)), FELTM, r=.002))      # ふたと山の口のない、昔の卓に見せる
 def tumi():
     for k in range(17):
         for l in range(2):
@@ -34,20 +34,19 @@ def dice():
     bbox("dhole", (.40, .050, .003), V3((0, .17, TOP + .003)), pmat("r_blk", "#050505", .9), r=.1)
 prop(["dice0"], dice)
 def stick(x, y, z, a=0.0, L=.30, m=None): bbox(f"sk{x}{y}", (L, .022, .012), V3((x, y, z)), m or WH, (0, 0, a), r=.4); [fsphere(f"skd{x}{y}{k}", .0052, V3((x + (k - 2) * .013 * math.cos(a), y + (k - 2) * .013 * math.sin(a), z + .0062)), BR, (1, 1, .3)) for k in range(5)]
-def sticks():
-    bbox("sc0", (.34, .10, .022), V3((0, .16, TOP + .012)), STEEL, r=.1); stick(0, .16, TOP + .030); bbox("sc1", (.10, .010, .030), V3((0, .104, TOP + .016)), BODYD, r=.1); fit(big("12 g", 0, .098, TOP + .016, .05, LED_, (math.radians(90), 0, 0)), .064)
-    stick(0, 0, TOP + .024); [bbox(f"ct{sx}", (.030, .060, .034), V3((sx * .135, 0, TOP + .018)), CU, r=.12) for sx in (-1, 1)]; curve_line("wr0", [V3((-.12 + .24 * q / 30, .022 + .010 * math.sin(q * 1.9), TOP + .034)) for q in range(31)], .0016, GLB)
-    stick(0, -.16, TOP + .012); bbox("ic", (.034, .018, .004), V3((.075, -.16, TOP + .020)), GLG, r=.1); [ring_mesh(f"icw{k}", .026 + .018 * k, .029 + .018 * k, TOP + .022, GLG).__setattr__("location", V3((.075, -.16, 0))) for k in range(3)]
-prop(["sticks"], sticks)
 def yogore():
     for k, y in enumerate((.10, .0, -.10)): stick(0.001 * k, y, TOP + .012, .06 * (k - 1), .34)
+    bbox("ic", (.050, .0235, .0132), V3((.095, -.10, TOP + .0122)), pmat("ic_b", "#17352A", .35, .05), (0, 0, .06), r=.1); bbox("ic2", (.022, .014, .0145), V3((.095, -.10, TOP + .0122)), GLG, (0, 0, .06), r=.1)      # 手前の1本だけ、中のICチップが見える
+    for k in range(3): o = ring_mesh(f"icw{k}", .030 + .018 * k, .033 + .018 * k, TOP + .022, GLG); o.location = V3((.095, -.10, 0))
     r = random.Random(5)
-    for k in range(34): fsphere(f"yg{k}", r.uniform(.004, .011), V3((r.uniform(-.15, .15), (.10, 0, -.10)[k % 3] + r.uniform(-.008, .008), TOP + .017)), DIRT, (1.4, 1, .25))
+    for k in range(26): fsphere(f"yg{k}", r.uniform(.004, .011), V3((r.uniform(-.15, .15), (.10, 0)[k % 2] + r.uniform(-.006, .006) + 0, TOP + .017)), DIRT, (1.7, .8, .25))
 prop(["yogore"], yogore)
 def tenari():
     bbox("pn", (.46, .19, .018), V3((0, -.10, TOP + .009)), DARKS, (math.radians(8), 0, 0), r=.06); bbox("pns", (.24, .075, .004), V3((-.085, -.075, TOP + .023)), RUBBER, (math.radians(8), 0, 0), r=.04); big("25000", -.085, -.0755, TOP + .0265, .14, LED_, (math.radians(8), 0, 0))
     for k, (t_, c) in enumerate((("リーチ", "#E75620"), ("支払い", "#177083"))): bbox(f"pb{k}", (.115, .040, .012), V3((.135, -.050 - k * .052, TOP + .028 - k * .007)), pmat("pb" + c, c, .35, .03), (math.radians(8), 0, 0), r=.2); big(t_, .135, -.051 - k * .052, TOP + .0352 - k * .007, .050, WH, (math.radians(8), 0, 0))
 prop(["tenari"], tenari)
+# 1つの卓が、困りごとのたびに姿を変えていく: 全自動（真ん中はただのふた）→ サイコロのケース → 点数の表示（2026-12-23）
+CASE_ = [o for o in bpy.data.objects if o.name.startswith(("lidcM", "lidfM", "lid3M", "diceM", "lidwM", "lidbM"))]; NODISP = ("op", "zen", "dice1")
 # 名前が lid で始まる物のうち、まぶた（lid211 など。頭の子）は除く
 HIDE = [o for o in bpy.data.objects if o.name.startswith(("lid", "dice", "plate")) and not (o.parent and o.parent.name.startswith("headroot"))]; NEWP = [o for o in bpy.data.objects if o.name.startswith(("tdspM", "tledM", "tbtnM", "tboxM"))]
 def folk(face, *n):      # 主役の卓の4人
@@ -57,16 +56,16 @@ def inner(k, u): pose(OT(k, u)); cam_data.lens *= .92; return "in"
 TOPV = ((.0, -.10, 3.40), (0, .0, .76), 80, 8)
 #        (前の動画の時刻, 出す人, 表情, カメラ, 卓の牌を隠すか)
 STILL = {"op": (T_("auto", .62), (1, 2, 3), "n", ((.0, -1.62, 2.02), (0, .16, .86), 46, 7), False), "nokori": (T_("nayami", .55), (), None, None, False), "ap_end": (T_("suki", .85), (), None, None, False), "te": (T_("home"), (0, 1, 2, 3), "n", TOPV, False), "ikasama": (T_("home"), (0, 1, 2, 3), "n", ((-.05, -2.75, 2.05), (0, -.05, .90), 46, 5.6), False), "han": (T_("choose"), (), "n", ((0, -.62, 2.05), (0, -.02, .76), 62, 8), True),
-         "naka": (T_("choose"), (2,), "worry", ((0, -1.55, 1.75), (0, .08, .84), 46, 6), True), "zen": (T_("auto", .9), (0, 1, 2, 3), "smile", TOPV, False), "flip": ("flip", .92), "dice0": (T_("choose"), (2,), "worry", ((.17, -1.42, 1.60), (.20, .16, .86), 48, 6), True), "dice1": (T_("dora", .9), (), "n", ((.16, -.42, 1.10), (0, 0, TOP), 60, 5), False),
-         "suck": ("suck", .55), "sticks": (T_("choose"), (), "n", ((0, -.62, 1.55), (0, -.01, .76), 62, 8), True), "yogore": (T_("choose"), (), "n", ((.10, -.50, 1.22), (0, -.01, .76), 62, 8), True), "tenari": (T_("choose"), (), "n", ((-.03, -.62, 1.30), (0, -.09, .77), 70, 8), True), "hai": (T_("dora", .97), (0, 1, 2, 3), "smile", TOPV, False)}
+         "naka": (T_("choose"), (1, 2, 3), "worry", ((0, -1.85, 1.95), (0, .06, .84), 46, 6), True), "zen": (T_("auto", .9), (0, 1, 2, 3), "smile", TOPV, False), "flip": ("flip", .92), "dice0": (T_("choose"), (1, 2, 3), "worry", ((.17, -1.42, 1.60), (.20, .16, .86), 48, 6), True), "dice1": (T_("dora", .9), (), "n", ((.16, -.42, 1.10), (0, 0, TOP), 60, 5), False),
+         "suck": ("suck", .55), "sticks": (T_("dora", .9), (1, 2, 3), "smile", ((.12, -1.10, 1.30), (.10, -.20, .78), 50, 6), False), "yogore": (T_("choose"), (), "n", ((.10, -.50, 1.22), (0, -.01, .76), 62, 8), True), "tenari": (T_("choose"), (), "n", ((-.03, -.62, 1.30), (0, -.09, .77), 70, 8), True), "hai": (T_("dora", .97), (0, 1, 2, 3), "smile", TOPV, False)}
 def still(nm):
     S_ = STILL[nm]
     if len(S_) == 2: [vis(L, False) for L in PROPS.values()]; vis(HIDE, True); inner(*S_); bpy.context.view_layer.update(); return
     if S_[3] is None:      # 店の動画の場面を、そのままのカメラで（残った困りごと＝4人で紙を囲む／締め＝4人が笑って手をふる）
         [vis(L, False) for L in PROPS.values()]; vis(HIDE, True); vis(NEWP, True); vis(SETA, True); vis([o for e in TRAYS for o in e.children_recursive], True); pose2(S_[0]); bpy.context.view_layer.update(); return
-    t, who, fc, (loc, tgt, lens, fs), hid = S_; pose2(t); [vis(L, False) for L in PROPS.values()]; vis(PROPS.get(nm, ()), True); vis(HIDE, not hid and nm not in OLD); vis(NEWP, nm not in OLD); vis(SETA, not hid); vis([o for e in TRAYS for o in e.children_recursive], not hid)
-    if hid or nm in ("op", "dice1", "ikasama"): folk(fc, *who); [pull_chair(f"chM{k}", (0, 0, 0), k, 0) for k in range(4)]
-    vis([o for o in bpy.data.objects if o.name.startswith(("chM0", "sdM0"))], nm not in ("op", "naka", "dice0"))
+    t, who, fc, (loc, tgt, lens, fs), hid = S_; pose2(t); [vis(L, False) for L in PROPS.values()]; vis(PROPS.get(nm, ()), True); vis(HIDE, not hid and nm not in OLD); vis(NEWP, nm not in OLD); vis(CASE_, not hid and nm not in OLD + ("op", "zen")); vis([o for o in NEWP if o.name.startswith(("tdspM", "tledM"))], nm not in OLD + NODISP); vis(SETA, not hid); vis([o for e in TRAYS for o in e.children_recursive], not hid)
+    if hid or nm in ("op", "dice1", "ikasama", "sticks"): folk(fc, *who); [pull_chair(f"chM{k}", (0, 0, 0), k, 0) for k in range(4)]
+    vis([o for o in bpy.data.objects if o.name.startswith(("chM0", "sdM0"))], nm not in ("op", "naka", "dice0", "sticks"))
     if nm == "ikasama": face_set(FACES, 202, "joy"); q = PEOPLE["c2"]; pose_body(q["body"], TB(.12, -.30, TOP + .07), None)
     loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs
     for o in CEIL: o.hide_render = loc.z > 2.8

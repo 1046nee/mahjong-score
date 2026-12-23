@@ -183,7 +183,7 @@ def length(n, res):
     v = sum(d for _, L in res for _, d in L) + sum(.06 * (len(L) - 1) for _, L in res); return v, v + sum(WAIT[n].values())
 # 静止画の一覧（story_sheet.py）で、3Dの絵のほかに使う物: 画面の絵の名前は daihon_appshot.py・talk_shot.py・jansoucut_appshot.py の出力
 IMG = {"shokuba": dict(ap_calc="app:calc", ap_tie="app:tie", ap_team="app:team", ap_same="app:same"), "hataraku": dict(ap_in="app:in3", ap_done="app:done", ap_look="app:stats2"),
-       "sasou": dict(talk="app:talk", ap_calc="app:in_pick0", ap_in="app:in_filled", ap_circle="app:circle"), "line": dict(talk="app:talk", many="full:many", ap_sel="app:open", ap_avg="app:avg", ap_vs="app:vs", ap_year="app:year"),
+       "sasou": dict(talk="app:talk", ap_calc="app:rank", ap_in="app:in_filled", ap_circle="app:circle"), "line": dict(talk="app:talk", many="full:many", ap_sel="app:open", ap_avg="app:avg", ap_vs="app:vs", ap_year="app:year"),
        "rekishi": dict(ap_calc="app:in0", ap_in="app:in4", ap_done="app:done", dice="3d:dice0+dice1"), "gonin": dict(ap_calc="app:calc", ap_pick="app:in_filled", ap_rank="app:rank")}
 OVER = {("rekishi", "op"): ["x"], ("gonin", "koutai"): ["5x5"], ("sasou", "jansou"): ["note:雀荘は、18歳から"], ("hataraku", "sanma"): ["note:抜き方は、一例"]}
 def story(n):
