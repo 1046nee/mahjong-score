@@ -247,7 +247,7 @@ def audio(path):
 def disp(t, a):
     """卓の4か所に出ている点数を、1つずつ札で示す"""
     t3 = t - a + DISP[0]; im = frame3d(t3, "ap_disp", *DISP).convert("RGBA"); u = t - a; title_ = ease(u / .25); plate(im, W / 2, 360, 760, 130, GR, int(245 * title_)); ctext(im, W / 2, 357, "卓に出ている点数を", 74, (255, 255, 255, int(255 * title_)))
-    for n_, (x, y, ey) in enumerate(((W / 2, 1330, 52), (790, 690, -34), (W / 2, 560, -34), (290, 690, -34))):      # 札の場所は動かさない。線の先だけが、寄っていく数字を追う（数字の上には重ねない）
+    for n_, (x, y, ey) in enumerate(((W / 2, 1330, 52), (790, 690, -72), (W / 2, 560, -72), (290, 690, -72))):      # 札の場所は動かさない。線の先だけが、寄っていく数字を追う（数字には重ねない。重ねると「1」が「9」に見えた）
         p = spot_old(t3, f"d{n_}", *DISP); q = ease((u - .25 - .22 * n_) / .20)
         if p and q > 0: x0, y0 = p[0] * W, p[1] * H + ey; ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); d.line((x, y, x0, y0), fill=(*OR, int(255 * q)), width=7); d.ellipse((x0 - 11, y0 - 11, x0 + 11, y0 + 11), fill=(*OR, int(255 * q)), outline=(255, 255, 255, int(255 * q)), width=3); im.alpha_composite(ov); plate(im, x, y, 296, 84, WHITE, int(248 * q)); ctext(im, x, y - 2, ("ゆう 40,200", "さと 17,500", "けん 25,100", "みさ 17,200")[n_], 46, (*INK, int(255 * q)))
     return im
