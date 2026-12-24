@@ -216,16 +216,16 @@ def naga(n):
     """声を作らずに、長さを見積もる（VOICEVOX に読みの長さだけを聞く。1本 数秒）。場面ごとの秒と、長すぎる場面（tempo.LONG）を出す"""
     import urllib.parse, urllib.request
     import jansou_voice as JV, tempo
-    JV.YV.FIX.update(END_FIX); JV.YV.FIX.update(D[n]["fix"]); T = 0; bad = []
+    JV.YV.FIX.update(END_FIX); JV.YV.FIX.update(D[n]["fix"]); T = 0; bad = []; R = {}
     for s in D[n]["scenes"]:
         v = []
         for c in JV.chunks(s["say"]):
             q = json.load(urllib.request.urlopen(urllib.request.Request(JV.YV.VV + "/audio_query?" + urllib.parse.urlencode(dict(text=JV.reading(c), speaker=JV.YV.SPEAKER)), method="POST")))
             v.append((.03 + .06 + sum((m["consonant_length"] or 0) + m["vowel_length"] + 0 for a in q["accent_phrases"] for m in a["moras"]) + sum((a["pause_mora"] or {"vowel_length": 0})["vowel_length"] * .4 for a in q["accent_phrases"])) / JV.YV.SPEED)
-        t = sum(v) + .06 * (len(v) - 1) + WAIT[n][s["key"]] + (.44 if s["key"] == "ap_end" else 0); T += t
+        t = sum(v) + .06 * (len(v) - 1) + WAIT[n][s["key"]] + (.44 if s["key"] == "ap_end" else 0); T += t; R[s["key"]] = round(t, 2)
         if t > tempo.LONG and s["key"] != "ap_end": bad.append(f"{s['key']} {t:.1f}")
         if "-v" in sys.argv: print(f"  {s['key']:9} {t:4.1f}  " + "｜".join(JV.disp(c) + "＝" + JV.reading(c) for c in JV.chunks(s["say"])))
-    m = D[n].get("maxlen", 60); print(f"{n:8} 場面 {len(D[n]['scenes'])}・見こみ {T:.1f}秒" + ("" if 40 <= T <= m else f"　!! 40〜{m}秒に入っていない") + (("　4秒をこえる場面: " + "・".join(bad)) if bad else "")); return T
+    m = D[n].get("maxlen", 60); print(f"{n:8} 場面 {len(D[n]['scenes'])}・見こみ {T:.1f}秒" + ("" if 40 <= T <= m else f"　!! 40〜{m}秒に入っていない") + (("　4秒をこえる場面: " + "・".join(bad)) if bad else "")); return R
 def voice(n, out):
     import io, wave
     import jansou_voice as JV
@@ -284,7 +284,10 @@ if __name__ == "__main__":
     if "--timeline" in a: json.dump(timeline(a[0], a[1]), open(a[a.index("--timeline") + 1], "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit(0)
     if not a or a[0] == "--check":
         b = check(); print("\n".join(b) or f"ルール: {len(ORDER)}本とも、そろっている"); sys.exit(1 if b else 0)
-    if a[0] == "--naga": [naga(n) for n in ([x for x in a[1:] if x in D] or ORDER)]; sys.exit(0)
+    if a[0] == "--naga":
+        R = {n: naga(n) for n in ([x for x in a[1:] if x in D] or ORDER)}
+        if "--json" in a: json.dump(R, open(a[a.index("--json") + 1], "w"), ensure_ascii=False)      # 台本のページ（daihon_page.py）が、場面の長さに使う
+        sys.exit(0)
     if "--md" in a: print(md(a[0]))
     elif "--story" in a: json.dump(story(a[0]), open(a[a.index("--story") + 1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     else:
