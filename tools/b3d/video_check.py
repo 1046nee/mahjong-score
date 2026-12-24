@@ -55,7 +55,7 @@ def script(fp, kind, end):
     bad = [f"「{w}」→ {r}" for w, r in NG.items() if any(w in x for x in J.values())]; add("使わない言葉がない", not bad, "・".join(bad))
     q = [c for k, L in V for c, d in L if d > 0 and len(re.sub("[、。？！]", "", c)) / d > 13]; add("早口になっていない（1秒13字まで）", not q, "・".join(q[:4]))
     if kind == "soko":      # 直前＝困りごと（読めない・合わない・時間がかかる…）
-        i = next((n for n, k in enumerate(K) if k == "ap_calc" or "まじゃすこ" in J[k]), None); w = J[K[i - 1]] if i else ""; add("「そこで、まじゃすこ」の直前が、困りごと", re.search("読めない|合わない|時間がかかる|大変|終わらない|分からない|戦ったことに|料金は進む", w), f"直前は「{w[:24]}」" if i else "まじゃすこの場面が見つからない")
+        i = next((n for n, k in enumerate(K) if k == "ap_calc" or "まじゃすこ" in J[k]), None); w = J[K[i - 1]] if i else ""; add("「そこで、まじゃすこ」の直前が、困りごと", re.search("読めない|合わない|時間がかかる|大変|終わらない|分からない|戦ったことに|料金は進む|試合を、忘れる", w), f"直前は「{w[:24]}」" if i else "まじゃすこの場面が見つからない")
 def main():
     a = sys.argv[1:]; opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d; mp4 = a[0]; allow = dict(x.split("=", 1) for i, x in enumerate(a) if i and a[i - 1] == "--ok"); (T, ch) = probe(mp4); ch and loud(mp4, ch); n = moves(frames(mp4)); furue(mp4)
     if opt("--log"): log(opt("--log"), allow)
