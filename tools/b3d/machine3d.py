@@ -66,7 +66,15 @@ def tree(p, s=1.0, code="z6"):
     p = V3(p); flimb("tk", p, p + V3((0, 0, .8 * s)), .11 * s, WD)
     for k, (r, h) in enumerate(((.52, 1.05), (.42, 1.45), (.28, 1.78))): fsphere("tc", r * s, p + V3((0, 0, h * s)), GR2 if k % 2 else GR1, (1, 1, .8))
     hai(code, p + V3((0, -.50 * s, .86 * s)), 12 * s, (0, 0, rnd.uniform(-.15, .15)), up=True)
-def sky(top, bot, k=1.0): return (top, bot, k)
+def haikko(code, p, s=20, th=0.0, pose=0, bk=None):
+    """手足のはえた牌の子（世界の住人）。pose 0＝ばんざい・1＝走る・2＝見上げる"""
+    e = empty("hk"); e.location = p; e.rotation_euler = (0, 0, th); h, w, t = TL * s, TW * s, TT * s; o = hai(code, (0, 0, 0), s, bk=bk or rnd.choice(BKS), up=True); o.parent = e; o.location = V3((0, t / 2, h * .28 + h / 2)); L = lambda a, b, r=.045: flimb("hl", V3(a) * h, V3(b) * h, r * h, INK_, e); F = lambda q, r=.075, m=INK_, sc=(1, 1, 1): fsphere("hf", r * h, V3(q) * h, m, sc, e); x = w / h / 2; y = t / h / 2 + .0
+    a = .16 if pose == 1 else 0; L((-.18, y, .32), (-.18, y - a, .06)); L((.18, y, .32), (.18, y + a, .06 + a * .5)); F((-.18, y - a - .04, .05), .08, INK_, (1, 1.4, .7)); F((.18, y + a - .04, .05 + a * .5), .08, INK_, (1, 1.4, .7))
+    for d in (-1, 1): q = (d * (x + .24), y - .03, 1.18 if pose != 1 else .60 + .25 * d); L((d * x, y, .72), q); F(q, .07, IV)
+    for d in (-1, 1): F((d * .17, -.01, 1.20), .062, INK_, (1, .5, 1.25)); F((d * .17 + .015, -.035, 1.225), .02, WHT)
+def kikyu(p, s, m, c="p1"):
+    """気球（かごは牌）"""
+    p = V3(p); fsphere("kq", s, p, m, (1, 1, 1.12)); [fsphere("kb", s * 1.004, p, IV, (.30, 1, 1.121)) for _ in (0,)]; hai(c, p + V3((0, -s * .30, -s * 2.05)), 22 * s, up=True); [flimb("kr", p + V3((a * s * .5, 0, -s * .92)), p + V3((a * s * .26, 0, -s * 1.35)), .02 * s, WD) for a in (-1, 1)]
 # ================= 0 夜の卓: 役満の牌が、ドミノになって倒れていく =================
 YAKU = ["m1", "m9", "p1", "p9", "s1", "s9", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z7"]      # 倒れる順＝国士無双
 @world("taku")
@@ -79,7 +87,8 @@ def _():
         o = bpy.data.objects.new("dm", deck_mesh(c, BKG)); add(o); o.scale = (S,) * 3
         M_ = Matrix.Rotation(th, 4, "Z") @ Matrix.Translation((0, w / 2, 0)) @ Matrix.Rotation(-fall, 4, "X") @ Matrix.Translation((0, -w / 2, h / 2)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Translation((0, 0, -w / 2)); o.rotation_euler = M_.to_euler(); o.location = p + M_.to_translation()
     for i in range(4): q = P[5 + i]; orb(i, (q.x + (.85, -.80, .80, -.75)[i], q.y + .1, 1.15 + .22 * i), .15)
-    stick((-3.6, 1.6, .1), (-2.3, 3.0, .1), 1); stick((3.0, .3, .1), (3.7, 2.2, .1), 5); [bbox("die", (.62,) * 3, (x, y, .31), IV, (0, 0, a), r=.14) for x, y, a in ((3.0, 4.6, .3), (3.8, 4.1, .9))]; [fsphere("dp", .11, (x, y, .63), RED_, (1, 1, .3)) for x, y in ((3.0, 4.6), (3.8, 4.1))]
+    for c, x, y, th, q in (("p5", -2.35, .6, -.6, 1), ("s5", -2.7, 2.1, -.7, 1), ("m5", 2.6, 1.9, .5, 0), ("z7", 2.95, 6.4, .3, 0), ("z5", -3.4, 5.6, -.3, 0)): haikko(c, (x, y, 0), 21, th, q)
+    stick((-3.9, 3.4, .1), (-3.0, 4.6, .1), 1); stick((3.0, .3, .1), (3.7, 2.2, .1), 5); [bbox("die", (.62,) * 3, (x, y, .31), IV, (0, 0, a), r=.14) for x, y, a in ((3.0, 4.6, .3), (3.8, 4.1, .9))]; [fsphere("dp", .11, (x, y, .63), RED_, (1, 1, .3)) for x, y in ((3.0, 4.6), (3.8, 4.1))]
     light("AREA", (0, 1.5, 7), 900, "#FFD9A0", 2.5, (0, 1.5, 0)); light("AREA", (-7, 9, 5), 500, "#4FB4D8", 4, (0, 3, 0)); stars()
 # ================= 1 牌の街 =================
 @world("machi")
@@ -105,7 +114,7 @@ def _():
     for k in range(9): y = .5 + k * 1.5; [fsphere("lt", .10, (x, y, 3.0 + .25 * math.sin(k * 2 + x)), WARM, (1, 1, 1.2)) for x in (-1.3, 0, 1.3)]; flimb("ls", (-3.2, y, 3.35), (3.2, y, 3.35), .015, INK_)
     A = [(-.55, -.6, .55), (.45, .6, .75), (-.35, 2.0, .9), (.5, 3.4, 1.0)]
     for i, p in enumerate(A): orb(i, p, .20); trail(i, [V3(p) + V3((.12 * math.sin(k * .7 + i), .22 * k, .05 * k + .02 * k * k)) for k in range(9, -1, -1)], .07)
-    tori((.9, -.2, 2.25), 1.0); light("AREA", (0, -4, 7), 420, "#FFCF93", 4, (0, 3, 0)); light("AREA", (6, 16, 12), 900, "#5BC0F0", 6, (0, 6, 2)); stars(170, 32, 20, 2, 34)
+    haikko("s7", (-1.95, .3, -.3), 20, .4, 0); haikko("p2", (1.95, .1, -.3), 20, -.4, 0); haikko("m1", (-1.9, 2.3, -.3), 20, .4, 0); kikyu((-1.6, 13, 13.5), 1.3, SAD[0]); tori((.9, -.2, 2.25), 1.0); light("AREA", (0, -4, 7), 420, "#FFCF93", 4, (0, 3, 0)); light("AREA", (6, 16, 12), 900, "#5BC0F0", 6, (0, 6, 2)); stars(170, 32, 20, 2, 34)
 # ================= 2 素点の滝 =================
 @world("taki")
 def _():
@@ -122,6 +131,9 @@ def _():
         s_ = rnd.choice((-1, 1)); x = s_ * rnd.uniform(3.0, 5.4); y = rnd.uniform(4, 9); z = rnd.uniform(-7, 8); o = bbox("wf", (.09, .05, .85), (x, y, z), IV if k % 4 else CYN, (rnd.uniform(-.25, .25), rnd.uniform(-.2, .2), rnd.uniform(0, 3)), r=.3)
     for sx in (-1, 1):
         for k in range(9): z = -7 + 1.9 * k; [hai(rnd.choice(CODES_), (sx * (4.4 + .5 * math.sin(k * 1.7) + j * 1.6), 6 + .5 * j, z), 60, (0, 0, -sx * .35 + rnd.uniform(-.1, .1)), BKS[(k + j) % 4], up=True) for j in range(2)]
+    kikyu((-.95, 8, 5.0), .95, SAD[3], "p8"); kikyu((1.15, 12, 7.6), 1.1, SAD[0], "p9"); tori((.1, 4.6, 3.1), 1.0)
+    for k in range(7): x = -2.6 + k * .9; e = V3((x, 9.5 - .3 * abs(k - 3), 1.5 + .25 * math.sin(k * 2))); hai("z5", e - V3((0, 0, .5)), 30, bk=BKS[k % 4]); haikko(rnd.choice(CODES_), e, 20, 0, 0)
+    haikko("s1", (2.05, -.5, -1.55), 14, .3, 0)
     bbox("deep", (30, 30, .1), (0, 10, -8.5), BLU_); light("AREA", (0, -4, 6), 500, "#FFE2B8", 3, (0, 1, 0)); light("AREA", (0, 9, 9), 900, "#66D0FF", 6, (0, 2, 0)); stars(120, 30, 20, 6, 34)
 # ================= 3 ウマの牧場 =================
 @world("uma")
@@ -138,7 +150,11 @@ def _():
     c = V3((0, 13.5, 1.8)); cyl("mr", 3.6, .35, c, WDL); flimb("mp", c, c + V3((0, 0, 4.2)), .25, GOLD); bpy.ops.mesh.primitive_cone_add(radius1=4.0, radius2=.2, depth=1.8, location=c + V3((0, 0, 4.6)), vertices=16); bpy.context.object.data.materials.append(RED_); fsphere("mt", .35, c + V3((0, 0, 5.7)), WARM)
     for k in range(8): a = TAU * k / 8; p = c + V3((math.cos(a) * 2.8, math.sin(a) * 2.8, .3 + .3 * (k % 2))); uma(k % 4, p, a, .72, .6); flimb("mq", p, p + V3((0, 0, 3.6)), .05, GOLD); fsphere("ml", .16, c + V3((math.cos(a) * 3.9, math.sin(a) * 3.9, 3.75)), WARM)
     [tree((sx * rnd.uniform(3.3, 5.2), rnd.uniform(1, 11), .1), rnd.uniform(.9, 1.4), rnd.choice(("s2", "s3", "s6", "s8"))) for sx in (-1, 1) for _ in range(6)]; bbox("fl", (40, 40, .1), (0, 16, -.25), GR1) if 0 else None
-    for sx in (-1, 1): cyl("hl", 5.2, 3.0, (sx * 7.0, 9, -1.4), GR2)
+    for sx in (-1, 1):      # 応援の牌の子たち・ハードル
+        for k in range(9): haikko(CODES_[(k * 5 + (sx > 0) * 7) % 34], (sx * (2.75 + .45 * (k % 3)), 1.4 + k * .85, (DZ[0] if sx < 0 else DZ[3]) * ease(sg(1.4 + k * .85, -1.5, 5.0)) + .15 + .30 * (k % 3)), 16, -sx * .45, 0)
+    for i in range(4): y = 2.6; hai("z5", (X[i], y, gz(i, y)), 17, (0, 0, 0), BKS[i], up=True); stick((X[i] - .5, y - .02, gz(i, y) + .70), (X[i] + .5, y - .02, gz(i, y) + .70), 5, .12)
+    kikyu((-3.4, 15, 6.2), 1.3, SAD[1], "p7"); kikyu((3.6, 17, 7.4), 1.4, SAD[2], "p6")
+    for sx in (-1, 1): disc("hl", 5.2, 3.0, (sx * 7.0, 9, -1.4), GR2)
     light("AREA", (-3, -5, 8), 900, "#FFE0B0", 4, (0, 1, 0)); light("AREA", (5, 12, 10), 900, "#7CCBFF", 6, (0, 2, 0)); stars(150, 34, 22, 4, 36)
 # ================= 4 オカの丘 =================
 @world("oka")
@@ -152,6 +168,8 @@ def _():
     for k in range(150): a = rnd.uniform(0, TAU); r = rnd.uniform(.35, 1.25); z = rnd.uniform(.3, 9); fsphere("sp", rnd.uniform(.018, .05), (r * math.cos(a), 4.4 + r * math.sin(a), top + z), WHT if k % 3 else ORB[3])
     for k in range(6): a = TAU * k / 6; hai("z6", (1.05 * math.cos(a), 4.4 + 1.05 * math.sin(a), top + .02 + H(1.05 * math.cos(a), 4.4 + 1.05 * math.sin(a)) - top), 14, (0, 0, 0), up=True)
     e, t = uma(1, (-1.25, .7, -1.75), -.55, .78); orb(1, (-1.25, .74, -1.75 + t * .78 + .15), .16); e, t = uma(2, (1.25, .5, -1.85), .55, .78); orb(2, (1.25, .54, -1.85 + t * .78 + .15), .16); fsphere("cl", 1.3, (-1.4, 1.4, -2.45), CLD, (1.3, 1, .6)); fsphere("cl", 1.3, (1.4, 1.2, -2.55), CLD, (1.3, 1, .6))
+    kikyu((-2.7, 10, 7.0), .95, SAD[0], "p3"); kikyu((2.9, 12, 5.6), 1.0, SAD[3], "p4")
+    for x, y in ((-1.25, 3.0), (1.25, 2.9), (-.45, 2.3), (.5, 2.35)): haikko(rnd.choice(("s2", "s3", "s4", "s6", "s8")), (x, y, H(x, y) - .02), 13, -x * .3, 0)
     light("SPOT", (0, 4.4, 16), 5200, "#FFE9A8", 0, (0, 4.4, 0)); light("AREA", (-4, -5, 6), 800, "#FFDCA8", 4, (0, 4, 0)); light("AREA", (6, 13, 8), 700, "#7CD5FF", 6, (0, 5, 0)); stars(170, 30, 20, 2, 32)
 # ================= 5 合計の谷: てんびん =================
 @world("goukei")
@@ -159,20 +177,21 @@ def _():
     N = ("+65.0", "+10.0", "-23.0", "-52.0"); bbox("bs", (2.6, 1.6, .5), (0, 3, -2.2), GOLD, r=.3); hai("z5", (0, 2.9, -1.95), 40, bk=BKG, up=True); flimb("po", (0, 3, -1.9), (0, 3, 3.1), .16, GOLD); fsphere("pt", .32, (0, 3, 3.1), GOLD); stick((-2.7, 3, 2.75), (2.7, 3, 2.75), 1, .40)
     for sx, G_ in ((-1, (0, 1)), (1, (2, 3))):
         c = V3((sx * 1.75, 3, -.05)); cyl("pn", 1.28, .14, c, GOLD); cyl("pn2", 1.12, .17, c, FELT); [flimb("ch", c + V3((1.2 * math.cos(a), 1.2 * math.sin(a), .05)), (sx * 1.75, 3, 2.7), .025, GOLD) for a in (.5, 2.1, 3.6, 5.6)]
-        for q, i in enumerate(G_): orb(i, c + V3(((q - .5) * 1.12, -.35, .36)), .24, N[i], .40, .56)
+        for q, i in enumerate(G_): orb(i, c + V3(((q - .5) * 1.10, -.35, .36)), .24, N[i], .31, (.50, .86)[q])
     moji("合計 0", (0, 2.4, 3.95), 110, "#FFFFFF"); tori((0, 2.9, 4.95), 1.35); 
     for k in range(60): a = rnd.uniform(-2.6, 2.6); hai(rnd.choice(CODES_), (6.5 * math.sin(a) + rnd.uniform(-.6, .6), 8 + 3 * math.cos(a), -3 + rnd.uniform(0, 5.5)), rnd.uniform(30, 55), (0, 0, -a * .3), rnd.choice(BKS), up=True)
+    haikko("z6", (-1.9, 1.6, -2.4), 24, -.3, 0); haikko("z7", (1.9, 1.6, -2.4), 24, .3, 0)
     bbox("gd", (40, 40, .2), (0, 12, -2.55), NIGHT); light("AREA", (0, -5, 7), 700, "#FFE0B0", 3, (0, 3, 0)); light("AREA", (-7, 9, 6), 700, "#5BC0F0", 5, (0, 3, 1)); light("AREA", (7, 9, 6), 500, "#8E7CFF", 5, (0, 3, 1)); stars(170, 28, 20, 2, 30)
 # ================= 6 点の銀河 =================
 @world("ginga")
 def _():
     c = V3((0, 4, .2)); T = Matrix.Rotation(-1.02, 3, "X"); app = arg("--app", "")
     for k in range(1700):      # 渦: よく見ると、小さな牌と光の粒
-        arm = k % 4; u = rnd.random() ** .72; r = 1.35 + 6.4 * u; a = arm * TAU / 4 + 3.1 * math.log(1 + r) + rnd.gauss(0, .16); p = c + T @ V3((r * math.cos(a), r * math.sin(a), rnd.gauss(0, .10 + .12 * u)))
+        arm = k % 4; u = rnd.random() ** .72; r = 1.75 + 6.2 * u; a = arm * TAU / 4 + 3.1 * math.log(1 + r) + rnd.gauss(0, .16); p = c + T @ V3((r * math.cos(a), r * math.sin(a), rnd.gauss(0, .10 + .12 * u)))
         if k % 3: fsphere("gs", rnd.uniform(.012, .042) * (1.5 - .6 * u), p, ORB[arm] if k % 5 else WHT)
         else: hai(rnd.choice(CODES_), p, rnd.uniform(3.2, 7.5) * (1.25 - .5 * u), [rnd.uniform(0, 6) for _ in range(3)], rnd.choice(BKS))
-    for i in range(4): a0 = i * TAU / 4 + .5; Q = [c + T @ V3(((1.1 + .22 * k) * math.cos(a0 + .23 * k), (1.1 + .22 * k) * math.sin(a0 + .23 * k), .1)) for k in range(16, -1, -1)]; trail(i, Q, .07); orb(i, Q[-1], .17)
-    bbox("ph", (1.56, .14, 3.2), (0, 3.0, .35), INK_, (-.10, 0, .0), r=.10); bpy.ops.mesh.primitive_plane_add(size=1); s_ = bpy.context.object; s_.scale = (1.42, 1.42 * 1585 / 780 if app else 2.95, 1); s_.rotation_euler = (math.pi / 2 - .10, 0, 0); s_.location = (0, 2.915, .35); m = bpy.data.materials.new("scr"); m.use_nodes = True; bs = m.node_tree.nodes["Principled BSDF"]
+    for i in range(4): a0 = i * TAU / 4 + .5; Q = [c + T @ V3(((1.55 + .22 * k) * math.cos(a0 + .23 * k), (1.55 + .22 * k) * math.sin(a0 + .23 * k), .1)) for k in range(16, -1, -1)]; trail(i, Q, .07); orb(i, Q[-1], .17)
+    bbox("ph", (2.02, .16, 4.14), (0, 2.2, .35), INK_, (-.10, 0, .0), r=.10); bpy.ops.mesh.primitive_plane_add(size=1); s_ = bpy.context.object; s_.scale = (1.86, 1.86 * 1585 / 780, 1); s_.rotation_euler = (math.pi / 2 - .10, 0, 0); s_.location = (0, 2.105, .35); m = bpy.data.materials.new("scr"); m.use_nodes = True; bs = m.node_tree.nodes["Principled BSDF"]
     if app: tx = m.node_tree.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(app); m.node_tree.links.new(tx.outputs[0], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = 1.0; bs.inputs["Base Color"].default_value = (0, 0, 0, 1)
     s_.data.materials.append(m); light("AREA", (0, -5, 5), 260, "#BFE8FF", 4, (0, 4, 0)); stars(260, 26, 18, -14, 30)
 #        カメラ（場所・見る所・レンズ・しぼり）と、空の色（上・下）
