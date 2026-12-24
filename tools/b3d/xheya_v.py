@@ -45,13 +45,17 @@ def v_warai(u, d): danshou(u); fubuki(u + 1.9, 0)
 def v_mado(u, d): danshou(u + TX["warai"]["t"][1] - TX["warai"]["t"][0])
 CX = {"wabi": (((.12, -2.75, 1.72), (.02, -.80, 1.00), 62), ((.18, -3.75, 1.98), (.05, -.80, 1.08), 58), 6), "kansei": (((.55, -2.70, 1.62), (.0, -.95, .92), 58), ((-.10, -3.95, 2.05), (.10, -.80, 1.20), 56), 6),
       "narabu": (((0, -5.75, 1.75), (0, -1.6, 1.10), 39), ((0, -5.45, 1.62), (0, -1.6, 1.10), 39), 7), "minna": (((1.45, -3.75, 2.50), (-.06, -1.05, 1.06), 46), ((.45, -4.15, 2.30), (-.04, -1.05, 1.10), 46), 6), "ichii": (((-.05, -5.3, 1.75), (-.05, -1.5, 1.10), 47), ((-.05, -4.7, 1.62), (-.05, -1.5, 1.14), 47), 7), "okuri": (((.35, -5.4, 1.9), (-.24, -1.2, .98), 58), ((-.24, -5.0, 2.25), (-.24, -1.15, 1.0), 60), 7), "warai": (((-.75, -4.9, 2.05), (-.28, -1.1, 1.04), 56), ((-.10, -5.0, 2.2), (-.26, -1.1, 1.04), 57), 7), "mado": (((-.24, -4.6, 1.85), (-.24, -1.0, 1.10), 64),) * 2 + (8,)}
+NOBU = ("kansei", "ichii", "okuri", "warai")      # のばした場面。t＝1000×(番号＋1)＋始まりからの秒（場面の終わりをこえても、その場面のまま）
 def posex(t):
-    k = "mado" if MADO_ else next((s["key"] for s in TLX if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TLX[-1]["key"]); s = TX["shiro" if k == "mado" else k]; u, d = t - s["t"][0], s["t"][1] - s["t"][0]; before("xheya." + k); globals()["v_" + k](u, d); after("xheya." + k); (p0, t0, l0), (p1, t1, l1), fs = CX[k]; q = ease(sg(u, 0, d * 1.02)) if k != "kansei" else ease(sg(u, 0, d * .72)); L, T = V3(mix(p0, p1, q)), V3(mix(t0, t1, q)); cam.location = L; cam.rotation_euler = (T - L).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = mix(l0, l1, q) * WIDE; cam_data.dof.focus_distance = (T - L).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); return k
+    if t >= 1000: k_ = NOBU[int(t // 1000) - 1]; t = TX[k_]["t"][0] + t % 1000
+    else: k_ = None
+    k = "mado" if MADO_ else k_ if k_ else next((s["key"] for s in TLX if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TLX[-1]["key"]); s = TX["shiro" if k == "mado" else k]; u, d = t - s["t"][0], s["t"][1] - s["t"][0]; before("xheya." + k); globals()["v_" + k](u, d); after("xheya." + k); (p0, t0, l0), (p1, t1, l1), fs = CX[k]; q = ease(sg(u, 0, d * 1.02)) if k != "kansei" else ease(sg(u, 0, d * .72)); L, T = V3(mix(p0, p1, q)), V3(mix(t0, t1, q)); cam.location = L; cam.rotation_euler = (T - L).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = mix(l0, l1, q) * WIDE; cam_data.dof.focus_distance = (T - L).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); return k
 posex = Modosu(PEOPLE, (), globals()).wrap(posex); FX_ = int(arg("--fps", "30")); a_, b_ = TX["shiro"]["t"]
 if MADO_: KX = [(a_ + k / FX_, f"f{k:04d}.png") for k in range(round((b_ - a_) * FX_))]
 else: KX = [(k / FX_, f"t{round(k / FX_ * 10000):07d}.png") for k in range(round(TLX[-1]["t"][1] * FX_)) if next(s for s in TLX if k / FX_ < s["t"][1] - 1e-6)["key"] in ("wabi", "kansei", "narabu", "minna", "ichii", "okuri", "warai")]
 if arg("--dake_ba", ""): KX = [q for q in KX if next(s for s in TLX if q[0] < s["t"][1] - 1e-6)["key"] in arg("--dake_ba", "").split(",")]      # この場面だけ
 if arg("--at", ""): KX = [(float(x), f"t{round(float(x) * 10000):07d}.png") for x in arg("--at", "").split(",")]
+if arg("--nobi", ""): KX = [(1000 * (NOBU.index(k_) + 1) + n_ / 30, f"n_{k_}_{n_:04d}.png") for k_, n_ in json.load(open(arg("--nobi", "")))["nobi"] if k_ in NOBU]
 HB_ = {i: hako_(i) for i in range(5)}
 def kao():
     """人の顔の場所（A〜E）と、端で切れる人（_cut: 顔の箱が、切れても残る範囲 safe.CROP の外に出た割合）"""

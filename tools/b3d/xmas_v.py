@@ -24,10 +24,12 @@ def pose(o, f):
         d, r, k, v = f(u); v = v and k > .001; o.hide_render = not v
         if v: o.matrix_world = Matrix.Translation(L0 + V3(d)) @ R0 @ Euler(r).to_matrix().to_4x4() @ Matrix.Diagonal((*(S0 * k), 1))
     AN.append(g)
+nobi = lambda u, D: max(0.0, u - D) ** 2 / (max(0.0, u - D) + .8)      # 場面をのばした所: 止まったカメラが、そっと動きつづける（始まりの速さは0）
+NOSERU = [0.0]      # ケーキの「中」が落ちてくるのを、遅らせる秒（声「中を載せます」に合わせる）
 def camera(p0, t0, l0, p1, t1, l1, f=4.0, dur=None, ease=smooth, nm=None):
     cam(p0, t0, l0, f); c = sc.camera; D = dur or TIME[nm]["t"][1] - TIME[nm]["t"][0]
     def g(u):
-        k = ease(u / D); p, t = V3(p0).lerp(V3(p1), k), V3(t0).lerp(V3(t1), k); c.location = p; c.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler(); c.data.lens = lerp(l0, l1, k); c.data.dof.focus_distance = (t - p).length
+        k = ease(u / D) + .05 * nobi(u, D); p, t = V3(p0).lerp(V3(p1), k), V3(t0).lerp(V3(t1), k); c.location = p; c.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler(); c.data.lens = lerp(l0, l1, k); c.data.dof.focus_distance = (t - p).length
     AN.append(g)
 _yuki0 = yuki
 def yuki(n, box, seed=1, r=(.008, .022), keep=None):
@@ -132,7 +134,7 @@ def v_cake():
             d = round((z - .12) / TT - .5); a = T + .02 + .50 * (d + an) / 5
             if d < 4: pose(o, lambda u, a=a, r=r: (r * 1.9 * (1 - eout((u - a) / .34)), (0, 0, 0), cl((u - a) / .06), u >= a))
             else: pose(o, lambda u, a=a: ((0, 0, 1.2 * otosu((u - a) / .42)), (0, 0, 0), cl((u - a) / .06), u >= a))
-        elif nm.startswith("t_z7"): big = o.scale.x > 1.2; a = T + (.62 if big else .42 + .16 * an); pose(o, lambda u, a=a, h=1.6 if big else 1.0: ((0, 0, h * otosu((u - a) / .50)), (0, 0, 0), cl((u - a) / .06), u >= a))
+        elif nm.startswith("t_z7"): big = o.scale.x > 1.2; a = T + NOSERU[0] + (.62 if big else .42 + .16 * an); pose(o, lambda u, a=a, h=1.6 if big else 1.0: ((0, 0, h * otosu((u - a) / .50)), (0, 0, 0), cl((u - a) / .06), u >= a))
     tomoru(mat("hi", "#FFC46A", .5, 26), lambda u: 26 + 5 * math.sin((u + T0G[0]) * 13)); camera((1.0, -4.5, 2.1), (0, 0, .72), 46, (-.2, -4.4, 2.9), (0, 0, .82), 48, 2.6, nm="cake")
 def v_shichi():
     L = nc(s_shichi); T = kiri("shichi"); a = T + .06; T_ = tiles_(L)[0]; B = X3.honmono_shichi(); kieru(B, (0, 0, .6), T, .24); hibana((0, -.5, .8), 1.4, T, 110); pose(T_, lambda u: ((0, 0, 2.0 * otosu((u - a) / .60)), (0, (1 - eout((u - a) / .52)) * -9.42, 0), 1, u >= a)); land = a + .30
@@ -224,6 +226,7 @@ def v_hako():
     AN.append(g)
     for i in range(60): d = V3((rd.uniform(-1, 1), rd.uniform(-.8, .8), rd.uniform(.5, 1.6))); o = ball((d.x * 1.6, d.y * 1.2, .7), .035 * rd.uniform(.6, 1.6), m, 10); pose(o, lambda u, d=d: (d * 2.2 * eout((u - a - .25) / 1.4) - V3((0, 0, .5 * max(0, u - a - .25) ** 2)), (0, 0, 0), smooth((u - a - .22) / .1) * (1 - smooth((u - a - .9) / .7)), u > a + .2))
     camera((-1.6, -7.2, 5.4), (0, .2, .7), 46, (.2, -6.4, 7.6), (0, .45, .85), 53, 5, nm="hako")
+HIKI = 3.0      # 締めの引きの長さ（大きいほど、遠くまで引く）
 def v_shiro():
     """締め: 窓の中の4人から、だんだん引く。空から「白」が、雪のように降る"""
     X3.MADO.clear(); L = nc(s_shiro); sorano(); H_ = list(X3.FURU); S_ = next(o for o in L if o.name.startswith("santa")); S0 = S_.location.copy(); AN.append(lambda u: setattr(S_, "location", S0 + V3((-5.5 + 7.5 * u / DUR("shiro"), 0, -1.6 + 2.2 * u / DUR("shiro") + .12 * math.sin(u * 2.4))))); D = DUR("shiro"); rd = random.Random(31); P_ = [(o, o.location.copy(), o.rotation_euler.copy(), rd.uniform(.75, 1.25), rd.uniform(0, TAU), rd.uniform(.6, 1.5), rd.choice((-1, 1))) for o in H_]; z0, z1 = -.3, 14.0; Y = arg("--mado", os.path.join(OUT, "mado"))
@@ -239,12 +242,16 @@ def v_shiro():
         AN.append(gm)
     W = V3((-1.56, 0, 1.62)); cam((0, -5, 2), (0, 0, 2), 50, 8); c = sc.camera
     def gc(u):
-        k = smooth((u - .55) / (D - 1.2)); d = 1.55 * (17.0 / 1.55) ** k; q = (math.log(d / 1.55) / math.log(17.0 / 1.55)); t = W.lerp(V3((0, 0, 4.3)), smooth(q)); p = V3((lerp(-1.56, .5, smooth(q)), -d, lerp(1.62, 5.2, smooth(q)))); c.location = p; c.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler(); c.data.lens = lerp(50, 44, k); c.data.dof.focus_distance = (V3((t.x, 0, t.z)) - p).length
+        U0 = .55 + (D - 1.2) / 2; v0 = 1.5 / (D - 1.2); k = smooth((u - .55) / (D - 1.2)) if u <= U0 else .5 + v0 * HIKI * (1 - math.exp(-(u - U0) / HIKI))      # まん中から先は、だんだんゆっくりになりながら、長く引き続ける
+        d = 1.55 * (17.0 / 1.55) ** k; q = (math.log(d / 1.55) / math.log(17.0 / 1.55)); t = W.lerp(V3((0, 0, 4.3)), smooth(q)); p = V3((lerp(-1.56, .5, smooth(q)), -d, lerp(1.62, 5.2, smooth(q)))); c.location = p; c.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler(); c.data.lens = lerp(50, 44, k); c.data.dof.focus_distance = (V3((t.x, 0, t.z)) - p).length
     AN.append(gc)
 V_ = {k[2:]: v for k, v in list(globals().items()) if k.startswith("v_")}; NOW = [None]
 def kumu(nm):
     if NOW[0] == nm: return
     NOW[0] = nm; AN.clear(); X3._MC.clear(); [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; [bpy.data.materials.remove(m) for m in list(bpy.data.materials) if not any(m in list(me.materials) for me in _T.values())]; [bpy.data.lights.remove(x) for x in list(bpy.data.lights)]; [bpy.data.worlds.remove(x) for x in list(bpy.data.worlds)]; V_[nm](); sc.view_settings.exposure = {"cake": .15, "shichi": .1, "heya1": 0, "tobira": -.25, "hako": 0, "lease": 0, "kurosu": .1}.get(nm, -.45)
+def koma_n(key, n, fps=30):
+    """場面 key の n コマ目（場面の長さをこえてもよい）。xmas_voice.py の plan.json の nobi を描く時に使う"""
+    kumu(key); T0G[0] = TIME[key]["t"][0]; [f(n / fps) for f in AN]; bpy.context.view_layer.update()
 def koma_(t):
     s = next((s for s in TL_ if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TL_[-1]); kumu(s["key"]); T0G[0] = s["t"][0]; [f(t - s["t"][0]) for f in AN]; bpy.context.view_layer.update(); return s["key"]
 if __name__ == "__main__":
@@ -274,6 +281,13 @@ if __name__ == "__main__":
         print(f"震え・刻み: {'なし ○' if not bad else '× ' + str(len(bad)) + 'か所'}（{len(KE)}場面 のべ{n_}個）", bad[:12]); print(f"どの順でも同じ絵: いちばん大きいずれ {dz:.3f}px", "○" if dz < .05 else "×"); sys.exit(0)
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(arg("--samples", "8")); sc.cycles.use_denoising = True; sc.render.use_persistent_data = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.render.resolution_x, sc.render.resolution_y = map(int, arg("--size", "270x480").split("x")); sc.render.threads_mode = "FIXED" if "--threads" in sys.argv else "AUTO"
     if "--threads" in sys.argv: sc.render.threads = int(arg("--threads", "2"))
+    if arg("--nobi", ""):      # のばした分だけ描く: [[場面, 何コマ目], …] → n_<場面>_<コマ>.png
+        PL = json.load(open(arg("--nobi", ""))); NOSERU[0] = PL["noseru"]; Q = [q for q in PL["nobi"] if q[0] in V_]; ks = set(arg("--dake", "").split(",")) - {""}; Q = [q for q in Q if not ks or q[0] in ks]
+        for key, n in [q for j, q in enumerate(Q) if (j // 6) % m_ == i_]:
+            fp = os.path.join(OUT, f"n_{key}_{n:04d}.png")
+            if os.path.exists(fp): continue
+            t0 = time.time(); koma_n(key, n); sc.render.filepath = fp[:-4] + "_.png"; bpy.ops.render.render(write_still=True); os.replace(fp[:-4] + "_.png", fp); print("NOBI", key, n, round(time.time() - t0, 1), flush=True)
+        sys.exit(0)
     for t in T:
         fp = os.path.join(OUT, f"t{round(t * 10000):07d}.png")
         if os.path.exists(fp) and "--at" not in sys.argv: continue
