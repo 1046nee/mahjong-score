@@ -13,10 +13,10 @@ KAO = ("joy", "smile", "joy", "smile")
 def asobu(u):      # いつもの麻雀: 順番に山へ手をのばして切る。ときどき、みんなで笑う
     for i, s in ((4, 2), (1, 1), (2, 3), (3, 0)): w = ease(sg(math.sin(u * 1.3 + s * 1.1), .2, .5)); uchi(u + .5, i, s, KAO[s] if w < .5 else KAO[(s + 1) % 4], nod=.035 * abs(math.sin(u * 6.5 + s)) * w, T=2.4)
 WT = [2.9, 4.0, 5.3]      # 一人暮らしの場面: 牌に目をおとす・ひらめいて寄る（カットが変わる）・「大丈夫」の秒。--nobi の plan.json の wabi で上書きする
-# ひらめきの部品: 箱から浮かぶ九索3枚・頭の上の電球と「！」・明かり
+# ひらめきの部品: 箱から浮かぶ九索3枚・頭の上の電球・明かり
 HK = [X.tile("s9", (0, 0, -60), (0, 0, 0), .155) for _ in range(3)]; DK = empty("denkyu"); _dm = X.mat("denkyu", "#FFD23C", .25, 2.6, coat=.5); X.tama((0, 0, .062), .062, _dm, (1, 1, 1.06), DK); X.bou((0, 0, -.012), (0, 0, .020), .034, _dm, .046, DK); _km = X.mat("kuchigane", "#8C969C", .3, metal=.9); [X.bou((0, 0, -.022 - .014 * i), (0, 0, -.012 - .014 * i), .030 - .003 * i, _km, None, DK) for i in range(3)]
 _hm = X.mat("hikari_", "#FFE27A", .4, 4); [X.bou((.092 * math.sin(a), 0, .062 + .092 * math.cos(a)), (.122 * math.sin(a), 0, .062 + .122 * math.cos(a)), .0065, _hm, None, DK) for a in [math.radians(q) for q in (-100, -62, -24, 24, 62, 100)]]
-BK = empty("bikkuri"); _bm = X.mat("bikkuri", "#D81400", .35, .25); X.bou((0, 0, .040), (0, 0, .150), .013, _bm, .029, BK); X.tama((0, 0, .008), .020, _bm, (1, 1, 1), BK); HL = X.point((0, -.9, 1.75), 0, "#FFD890", .12); bpy.context.view_layer.update()
+HL = X.point((0, -.9, 1.75), 0, "#FFD890", .12); bpy.context.view_layer.update()
 MITE = lambda: WT[1] + .62      # ひらめく瞬間（寄ってから、九索が浮かんで、目が行ったあと）
 def hirame(u):
     b = WT[1]; f = MITE()
@@ -24,8 +24,8 @@ def hirame(u):
         e = ease(sg(u, b + .02 + .07 * i, b + .50 + .07 * i))
         if u < b: o.location = (0, 0, -60); continue
         k = mix(.155, .56, e); x = (i - 1) * X.TW * k * 1.06; o.scale = (k,) * 3; o.location = (x, mix(KY, KY - .10, e), mix(TOP + .03, TOP + .135, e) + .10 * math.sin(math.pi * e) + .006 * math.sin((u - b) * 3 + i) * e); o.rotation_euler = (math.radians(74) * e, 0, 0)
-    for o, a in ((DK, f), (BK, f + .10)):
-        g = sg(u, a, a + .26) - 1; k = 1 + 2.7 * g ** 3 + 1.7 * g ** 2; o.scale = (max(.001, k * 1.25),) * 3; o.location = (-.02 if o is DK else .175, -.62, 1.605 if o is DK else 1.60) if u >= a else (0, 0, -60); o.rotation_euler = (0, .06 * math.sin((u - a) * 7) * math.exp(-(u - a) * 1.5) + (.16 if o is BK else 0), 0)
+    for o, a in ((DK, f),):      # ひらめきの印は電球だけ（「！」は出さない。2026-12-25 ユーザーの指定）
+        g = sg(u, a, a + .26) - 1; k = 1 + 2.7 * g ** 3 + 1.7 * g ** 2; o.scale = (max(.001, k * 1.25),) * 3; o.location = (0, -.62, 1.605) if u >= a else (0, 0, -60); o.rotation_euler = (0, .06 * math.sin((u - a) * 7) * math.exp(-(u - a) * 1.5), 0)
     HL.data.energy = 26 * ease(sg(u, f, f + .10)) * (1 + .5 * math.exp(-max(0, u - f) * 5))
 def v_wabi(u, d):      # 部屋を見回す（ツリーもリースもない）→ 牌に目をおとす → ひらめく → 両手をにぎって、うなずく
     a, b, c = WT; q = ease(sg(u, a - .25, a + .15)); r = ease(sg(u, .25, .75)) - ease(sg(u, 1.35, 1.95)) * 2 + ease(sg(u, a - .45, a)); f = MITE(); hirame(u); e = ease(sg(u, f - .02, f + .24)); y = ease(sg(u, b + .05, b + .35)) * (1 - e); g = ease(sg(u, c - .10, c + .16)); w = .012 * math.sin((u - c) * 8) * g
