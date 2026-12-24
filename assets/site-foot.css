@@ -26,3 +26,12 @@
   .ft-cols > div:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
   .ft-cols > div:last-child b { grid-column: 1 / -1; }
 }
+
+/* ---- スマホは端から端まで（2026-12-24 ユーザーの指定）: よくある質問・スコア計算の基本・規約など、白い紙が1枚のページ（.body > .card）。絵 → 白い紙（始まる所だけ角を丸く）を、画面の幅いっぱいに ---- */
+@media (max-width: 600px) {
+  body > .body { padding: 0; background: #fff; }
+  body > .body > .eyecatch { max-width: none !important; margin: 0 !important; }
+  body > .body > .eyecatch img { border-radius: 0 !important; aspect-ratio: 3 / 2; object-fit: cover; }
+  body > .body > .card { position: relative; margin: -24px 0 0; padding: 26px 16px 34px; margin-bottom: 0; border-radius: 24px 24px 0 0; }
+  body > .body > .card :is(.card, section, div:not([class])) > figure.fig, body > .body > .card > figure.fig { margin-left: -16px; margin-right: -16px; padding: 14px 16px; background: #F4F7F6; }
+}

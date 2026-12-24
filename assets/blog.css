@@ -187,8 +187,8 @@ body:not(.bs-list) .side-box h2, .bs-list .side-box h2 { border: 0; padding: 0; 
 /* レベル別の動画: 箱ではなく、番号＋説明＋動画を上の線で区切る */
 .blog-post .vcard { background: none; border: 0; border-top: 1px solid #E6ECEA; border-radius: 0; padding: 16px 0 0; margin: 0 0 6px; }
 .blog-post .vcard .cap { margin-bottom: 14px; }
-.blog-post .vdesc { font-size: 14px; margin: 0 0 10px; display: flex; gap: 10px; align-items: flex-start; }
-.blog-post .vno { flex-shrink: 0; width: 24px; height: 24px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 2px; }
+.blog-post .vdesc { position: relative; min-height: 26px; margin: 0 0 10px; padding-left: 34px; font-size: 14px; } /* 番号は絶対配置。flex にすると、ふりがなの前後で文が3つの列に割れる（2026-12-24） */
+.blog-post .vno { position: absolute; left: 0; top: 0; flex-shrink: 0; width: 24px; height: 24px; border-radius: 4px; color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 2px; }
 /* レベルの色: 薄い緑→緑→濃い緑→青（段階が上がるほど濃く。意味のある順番） */
 .blog-post .lv-guide { display: grid; grid-template-columns: 1fr; gap: 0; background: none; border: 1px solid #E6ECEA; border-radius: 6px; padding: 4px 14px; margin: 0 0 8px; font-size: 13px; }
 .blog-post .lv-guide b { font-size: 12px; color: #6B7A77; padding: 6px 0 2px; }
@@ -1099,3 +1099,63 @@ body .blog-post .post-meta a.post-cat, .post-meta .post-cat { color: #fff !impor
 .blog-post .ys-wide { flex-direction: column; align-items: flex-start; gap: 4px; } /* 13〜14枚の手は名前を上に置いて、牌を1行に収める */
 .blog-post .ys-cap { font-size: 13px; line-height: 1.5; color: #4F5C5A; align-self: center; }
 @media (max-width: 480px) { .blog-post .ys-row { gap: 6px; } .blog-post .ys-lb { width: 5.4em; font-size: 11.5px; } .blog-post .yaku-scene .hand img, .blog-post .ys-key img { width: 18px; } .blog-post .yaku-scene img[src*="-yoko"] { width: 24px; } .blog-post .ys-cap { font-size: 12px; } }
+
+/* ==== スマホは端から端まで（2026-12-24 ユーザーの指定。ゲーム画面・ログイン画面と同じ組み方） ====
+   画面の左右にすき間を空けた白いカードをやめ、**白い紙を画面の幅いっぱい**に置く（始まる所だけ角を丸く・24px）。左右の余白は --bw（16px）で、文字の左が全部そろう。
+   記事の中の箱は、役目で2つに分ける（同じ日のユーザーの指定「丸角のカードのほうがよければ残していい」）:
+   ①**読むための帯は、紙の端まで**: 結論・目次・図・牌の例・注意・動画・1枚の表・一覧（本・アプリ・チーム）
+   ②**押すもの・ひとまとまりの物は、丸角のカードのまま**: クイズの答え（.q-ans・.pao-ans）・練習問題（.dj-q）・書いた人（.author-box）・団体の紹介（.org-card）・図の中の小さな札・ボタン
+   表とXの引用は、余白の内側のまま（画面の端にくっつけない）。PC（601px〜）は変えない。トップは index.html、固定ページは assets/site-foot.css の同じ見出しの所 */
+@media (max-width: 600px) {
+  body { --bw: 16px; --tw: min(24px, calc((100vw - 58px) / 14)); }
+  body:not(.bs-list) .post-layout { padding: 10px 0 0; gap: 0; }
+  body:not(.bs-list) .post-layout > .blog-post, body:not(.bs-list) > .blog-post { background: #fff; border: 0; border-radius: 24px 24px 0 0; padding: 10px var(--bw) 26px; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
+  body:not(.bs-list) > .blog-post { margin-top: 10px; }
+  /* ①帯: 紙の端まで伸ばし、中身の左は文字とそろえる */
+  body:not(.bs-list) .blog-post.blog-post > :is(.fg, .post-ans, .post-toc, .ans-box, .yaku-ex, .yaku-scene, .yl-yaku, .check, .callout, .note-box, .aff-box, .profile-head, .rq, .kq, .rj-t, .vs2, .fu-calc, .dt-chart, .bars, .sj-fig, .af-fig, .lg-fig, .half-fig, .km, .hs, .pbs, .rf, .gk, .trip, .len, .form-wrap, .ch-list, .app-list, .sns-list, .ku-list, .ml-org, .lv-guide, .tml, .bk-list) { width: auto; max-width: none; margin-left: calc(var(--bw) * -1); margin-right: calc(var(--bw) * -1); border-left: 0; border-right: 0; border-radius: 0; }
+  body:not(.bs-list) .blog-post.blog-post > :is(.fg, .post-ans, .post-toc, .ans-box, .yaku-ex, .yaku-scene, .yl-yaku, .check, .callout, .note-box, .aff-box, .profile-head, .rq, .kq, .rj-t, .vs2, .fu-calc, .dt-chart, .bars, .sj-fig, .af-fig, .lg-fig, .half-fig, .km, .hs, .pbs, .rf, .gk, .trip, .len) { padding-left: var(--bw); padding-right: var(--bw); }
+  /* 結論と目次は、すき間なく続く1つの帯に。左の青い線の代わりに、細い線で分ける */
+  body:not(.bs-list) .post-layout > .blog-post > :is(.post-ans, .ans-box) { margin-bottom: 0; }
+  body:not(.bs-list) .post-layout > .blog-post > .post-toc { border-top: 1px solid #DCE6E3; }
+  /* 注意の帯は、左の線を画面の端に残す */
+  body:not(.bs-list) .blog-post.blog-post > .callout.callout { border-left: 4px solid #E75620; padding: 12px var(--bw) 12px calc(var(--bw) - 4px); }
+  body:not(.bs-list) .blog-post.blog-post > .callout > :last-child { margin-bottom: 0; }
+  /* 続けて並ぶ組（役の一覧・チェックする項目）は、間を空けずに線で区切る */
+  body:not(.bs-list) .blog-post.blog-post > :is(.yl-yaku, .check) { margin-top: 0; margin-bottom: 0; padding-top: 16px; padding-bottom: 16px; border-bottom: 0; }
+  body:not(.bs-list) .blog-post.blog-post > :is(.yl-yaku:not(:has(+ .yl-yaku)), .check:not(:has(+ .check))) { margin-bottom: 24px; border-bottom: 1px solid #DCE6E3; }
+  body:not(.bs-list) .post-layout > .blog-post > .check h3 { margin-top: 0; }
+  /* 本・アプリ・チームの一覧: 箱をやめ、線だけで区切った行に */
+  body:not(.bs-list) .blog-post.blog-post > h3.tmh { margin-left: calc(var(--bw) * -1) !important; margin-right: calc(var(--bw) * -1) !important; padding-left: var(--bw) !important; padding-right: var(--bw) !important; border-radius: 0 !important; }
+  body:not(.bs-list) .blog-post.blog-post > .tml > * { padding-left: var(--bw); padding-right: var(--bw); }
+  body:not(.bs-list) .blog-post.blog-post > .bk-list { gap: 0; border-bottom: 1px solid #DCE6E3; }
+  body:not(.bs-list) .blog-post.blog-post > .bk-list > .bk { border: 0; border-top: 1px solid #DCE6E3; border-radius: 0; padding: 14px var(--bw); background: none; }
+  /* 動画は、どの入れ物の中でも画面の幅いっぱい */
+  body:not(.bs-list) .blog-post.blog-post :not(li) > .yt { width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); border-radius: 0; }
+  /* 1枚の表の画像（字が細かい）は、紙の端まで大きく。下の説明とボタンは余白の内側 */
+  body:not(.bs-list) .blog-post.blog-post > :is(.sheet-fig, .sheet:not(.part)) { margin-left: calc(var(--bw) * -1) !important; margin-right: calc(var(--bw) * -1) !important; }
+  body:not(.bs-list) .blog-post.blog-post > :is(.sheet-fig, .sheet:not(.part)) :is(a, img) { border-radius: 0; border-left: 0; border-right: 0; }
+  body:not(.bs-list) .blog-post.blog-post > :is(.sheet-fig, .sheet:not(.part)) > :is(figcaption, .sheet-dl) { padding-left: var(--bw); padding-right: var(--bw); }
+  body:not(.bs-list) .blog-post.blog-post > .sheet:not(.part) > .sheet-dl a { border-left: 1.5px solid #C9D6EE; border-right: 1.5px solid #C9D6EE; border-radius: 6px; }
+  /* 広がった分、牌を大きく: 14枚が1行に入る、いちばん大きい幅（390pxで約24px・320pxで約19px） */
+  .blog-post .hand:has(.h-meld) { --tw: min(24px, calc((100vw - 68px) / 15)); } /* 鳴いた手は、横向きの牌とすき間の分だけ小さくして、1行に収める（「右の組は鳴いた面子」と説明しているため） */
+  .blog-post.blog-post :is(.yaku-ex, .yl-hand, .ys-wide) .hand img { width: var(--tw); }
+  .blog-post.blog-post :is(.yaku-ex, .yl-hand, .ys-wide) .hand img[src*="-yoko"] { width: calc(var(--tw) * 1.3226); }
+  .blog-post .yaku-ex.kk .h-in:has(img:nth-child(10)) { flex: 0 0 100%; } /* 長い手は、手牌で1行・「待ち」と待ち牌で次の行（「待ち」の字だけ上の行に残さない） */
+  /* ②丸角のカード: 押す所は、カード全体（指で押しやすい高さ） */
+  .blog-post.blog-post > :is(.q-ans, .pao-ans) { border-radius: 12px; border-color: #C5DAD4; background: #F4FAF7; padding: 0 14px; }
+  .blog-post.blog-post > :is(.q-ans, .pao-ans) > summary { margin: 0 -14px; padding: 12px 14px; line-height: 1.5; }
+  .blog-post.blog-post > :is(.q-ans, .pao-ans)[open] { padding-bottom: 14px; background: #fff; }
+  .blog-post.blog-post > .dj-q { border-radius: 12px; }
+  .blog-post.blog-post .dj-hand .hand img { width: min(24px, calc((100vw - 66px) / 13)); }
+  .blog-post.blog-post > .author-box { border-radius: 16px; }
+  /* 下に続く読みものの組: 見出しと行の左を、記事の文字とそろえる */
+  .post-layout > [data-sidebar] { padding: 22px var(--bw) 30px; }
+  /* 一覧ページ: テーマの目次・記事の一覧・下の組を、白いまま端から端まで */
+  .cat-nav-inner.cat-toc { margin: 0; padding: 2px var(--bw) 6px; border-radius: 0; border-top: 1px solid #EDF1F0; }
+  .bs-list .post-layout { padding: 4px 0 0; gap: 0; }
+  .bs-list .post-list { border: 0; border-radius: 24px 24px 0 0; padding: 6px var(--bw); box-shadow: 0 -4px 18px rgba(18,63,74,.06); }
+  .bs-list .rd-box .post-list { margin-left: calc(var(--bw) * -1); margin-right: calc(var(--bw) * -1); border-radius: 0; box-shadow: none; }
+  .bs-list .side .rd-box + .rd-box { border-top: 0; margin-top: 4px; }
+  .bs-list .app-banner { margin: 0; padding: 0; }
+  .bs-list .app-banner-inner { border-radius: 0; }
+}

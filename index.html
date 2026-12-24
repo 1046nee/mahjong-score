@@ -3232,7 +3232,7 @@ body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(va
 /* 画面のほうに残っていた、内側の角丸の箱も端から端まで（追加済みの仲間ページ・お気に入りの案内・変更の履歴） */
 :is(#view-game, #view-detail, #view-watch) .gc-box.gc-box { margin: 0 calc(var(--fw) * -1) 8px; padding: 0 var(--fw) 10px; border: 0; border-bottom: 1px solid var(--ln); border-radius: 0; background: none; box-shadow: none; }
 :is(#view-history, #view-mystats, #view-circle) .bm-tip.bm-tip { margin-left: 0; margin-right: 0; border-radius: 0; background: #fff; } .bm-tip.bm-tip summary { padding-left: var(--fw); }
-#view-circle .mp-join.log.log { margin: 4px 0 0; border-radius: 0; box-shadow: none; background: #fff; padding-left: var(--fw); padding-right: var(--fw); }
+#view-circle #circle-body > .mp-join.log.log { margin: 4px 0 0; border-radius: 0; box-shadow: none; background: #fff; padding-left: var(--fw); padding-right: var(--fw); }
 #form-modal .pf-sheet > .mc-card { width: auto; max-width: none; }
 #form-modal:has(.sheet-body) .form-modal-box > div:first-child { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; } /* 貼り付く見出しも端から端まで（下を通る白い紙が、左右に見えないように） */
 /* ==== 点数入力の下（2026-12-23 ユーザーの指定で、画面に付いて動く帯をやめて元の形へ） ====
@@ -3288,6 +3288,23 @@ body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(va
 .game-body.lp-team-demo { gap: 0; padding: 0; background: linear-gradient(180deg, #CDEBF3 0, #DBF4F9 90px) no-repeat, #DBF4F9; } .lp-team-demo .page-title-row { padding: 14px 16px 10px; } .lp-team-demo .page-title-row h1 { font-size: 20px; font-weight: 900; color: #0F4F5C; }
 .lp-team-demo .card.card { margin: 0; padding: 12px 16px; border: 0; border-top: 4px solid #DBF4F9; border-radius: 0; box-shadow: none; } .lp-team-demo .page-title-row + .card.card { border-top: 0; border-radius: 24px 24px 0 0; }
 .lp-team-demo .score-cards { gap: 0; margin: 0 0 -6px; } .lp-team-demo .score-card { padding: 6px 0; border-top: 1px solid #E6ECEA; border-radius: 0; box-shadow: none; } .lp-team-demo .score-card > .rank-badge { margin-left: -4px; } .lp-team-demo .score-cards > .auto-btn { margin: 8px 0 12px !important; }
+/* ゲームを作った直後の画面（共有）: 青い地に浮いた小さなカードをやめ、ゲーム画面と同じ白い紙1枚に（2026-12-24）。PCは今までのカード */
+@media (max-width: 600px) {
+  #view-share { background: var(--z1); }
+  #view-share .share-wrap { align-items: stretch; padding: 10px 0 0; }
+  #view-share .share-card { max-width: none; padding: 40px var(--fw) 32px; border-radius: var(--fr) var(--fr) 0 0; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
+}
+/* ==== トップページも、スマホは端から端まで（2026-12-24 ユーザーの指定。記事・一覧は assets/blog.css、固定ページは assets/site-foot.css の同じ見出し） ====
+   点数を入れる見本・使い方の画面・記事の一覧は、画面の幅いっぱい（角丸・影なし）。機能のカードは横に送る列なので、列だけを画面の端まで伸ばす（途中で切れて見えないように）。
+   これまでとの比較表は、丸角のカードのまま（端まで伸ばすと、白い地にとけて、表の終わりが見えない） */
+@media (max-width: 600px) {
+  #view-home .lp-inner > .lp-mini { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding-left: 16px; padding-right: 16px; border-radius: 0; box-shadow: none; border-left: 0; border-right: 0; }
+  #view-home .lp-mini > .lp-mini-t { margin-left: -16px; margin-right: -16px; }
+  #view-home .howto-shot { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); border-radius: 0; }
+  #view-home .features-row { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding-left: 20px; padding-right: 20px; scroll-padding-left: 20px; scroll-padding-right: 20px; }
+  #view-home .lp-arts .post-list { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); border: 0; border-radius: 0; box-shadow: none; padding-left: 16px; padding-right: 16px; }
+  #view-home .lp-arts .lp-art-g + .lp-art-g { border-top: 0; }
+}
 </style>
   <link rel="stylesheet" href="/assets/site-foot.css">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
