@@ -207,7 +207,7 @@ figure[data-team-demo] .lp-shot { background: #DBF4F9; } /* 中を上下に引�
   #view-home .lp-howto-wrap { max-width: 1180px; padding-left: 32px; padding-right: 32px; }
   /* 使い方: 左にスマホ、右に縦の4ステップ */
   #view-home .howto-play { display: grid; grid-template-columns: 340px minmax(0, 460px); grid-template-areas: "phone steps"; justify-content: center; align-items: center; column-gap: 52px; margin-top: 26px; }
-  #view-home .howto-shot { grid-area: phone; } #view-home .howto-phone { --pw: clamp(220px, calc((var(--vh0, 100svh) - 110px) / 2.06), 280px); }
+  #view-home .howto-shot { grid-area: phone; } #view-home .howto-phone { --pw: clamp(220px, calc((var(--vh0, 100svh) - 150px) / 2.06), 280px); }
   #view-home .howto-steps { grid-area: steps; grid-template-columns: 1fr; gap: 6px; margin: 0; }
   #view-home .hs button { display: grid; grid-template-columns: 6px 36px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 12px 8px 12px 0; text-align: left; }
   #view-home .hs-bar { grid-row: 1 / 3; height: 100%; min-height: 44px; } #view-home .hs-bar i { transform: scaleY(var(--p, 0)); transform-origin: top; }
@@ -513,10 +513,10 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 .howto { padding: 14px 2px 4px; line-height: 1.9; }
 .howto h2 { font-size: 22px; font-weight: 900; text-align: center; color: #1a1a1a; margin-bottom: 12px; }
 .howto > p { font-size: 15px; color: #444; }
-.howto-shot { position: relative; background: #177083; border-radius: 26px; padding: 36px 16px 22px; display: flex; justify-content: center; } /* 上は「再生中／停止中」の文字の分あける */
-/* 使い方の4枚は本物の操作デモ動画（2026-11-05〜・tools/record_howto_demo.py＋split_howto_demo.py）。スマホの枠は「打つほど」と同じ形 */
+.howto-shot { display: grid; justify-items: center; gap: 12px; background: #177083; border-radius: 26px; padding: 22px 16px 12px; }
+/* 使い方は本物の操作デモ動画（tools/howto_demo.py が、今のアプリの画面を1コマずつ撮る）。スマホの枠は「打つほど」と同じ形 */
 .howto-phone { --pw: 210px; width: var(--pw); padding: calc(var(--pw) * .035); border-radius: calc(var(--pw) * .15); background: #1F2A28; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
-.howto-phone > .lp-phone-bar { border-radius: calc(var(--pw) * .115) calc(var(--pw) * .115) 0 0; }
+.howto-phone > .lp-phone-bar { transition: background .18s; border-radius: calc(var(--pw) * .115) calc(var(--pw) * .115) 0 0; }
 .howto-phone img { display: block; width: 100%; height: calc(var(--pw) * 1.89); object-fit: cover; object-position: top; border-radius: 0 0 calc(var(--pw) * .115) calc(var(--pw) * .115); background: #fff; }
 /* 使い方は、スマホ1台で1→4を続けて見せる（2026-11-05）。上の帯が今のステップの進み具合。押すとそのステップから。最後まで見たら「もう一度見る」 */
 .howto-play { margin-top: 14px; }
@@ -529,20 +529,23 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 .hs.on .hs-n { animation: lp-pop .42s ease both; }
 .hs-t { display: block; font-size: 12px; font-weight: 800; line-height: 1.35; color: #8A9694; transition: color .25s; } .hs.on .hs-t { color: #177083; } .hs.done .hs-t { color: #1F2A28; }
 .hs-f, .hs-d { display: none; }
-.howto-phone { --pw: clamp(170px, min(230px, calc((var(--vh0, 100svh) - 330px) / 2.06)), 230px); } /* --vh0＝読みこみ時の画面の高さ（JS）。ブラウザの下のバーが出入りしても変えない */
+.howto-phone { --pw: clamp(170px, min(230px, calc((var(--vh0, 100svh) - 352px) / 2.06)), 230px); } /* --vh0＝読みこみ時の画面の高さ（JS）。ブラウザの下のバーが出入りしても変えない */
 .howto-screen { position: relative; height: calc(var(--pw) * 1.89); overflow: hidden; border-radius: 0 0 calc(var(--pw) * .115) calc(var(--pw) * .115); background: #fff; }
 .howto-screen video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .howto-screen img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 0; } .howto-screen img[hidden] { display: none; }
-.howto-again { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); box-shadow: 0 6px 16px rgba(0,0,0,.28); background: #fff; }
-.howto-pause { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #177083; box-shadow: 0 4px 12px rgba(0,0,0,.25); cursor: pointer; } .howto-pause .pl { display: none; } .howto-pause.stop .pl { display: block; } .howto-pause.stop .pz { display: none; } .howto-pause[hidden] { display: none; }
+/* スマホの下の1列: 左に「再生中／停止中」・真ん中に「もう一度見る」・右に止めるボタン（スマホの絵に重ねない） */
+.howto-ctl { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; max-width: 360px; min-height: 40px; }
+.howto-ctl > .howto-again { grid-column: 2; height: 36px; padding: 0 18px; border-radius: 18px; background: #fff; }
+.howto-pause { grid-column: 3; justify-self: end; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #177083; cursor: pointer; } .howto-pause .pl { display: none; } .howto-pause.stop .pl { display: block; } .howto-pause.stop .pz { display: none; } .howto-pause[hidden] { display: none; }
 .howto-screen { cursor: pointer; }
-.howto-state { position: absolute; left: 12px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 1px 10px; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font-size: 12px; font-weight: 800; line-height: 18px; pointer-events: none; }
+.howto-state { grid-column: 1; justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 1px 10px; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font-size: 12px; font-weight: 800; line-height: 18px; pointer-events: none; }
 .howto-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .55; } .howto-state.on::before { opacity: 1; background: #7BE3B0; }
-.howto-again[hidden] { display: none; } /* .btn-tint の display が hidden より強い */
+.howto-ctl > .howto-again[hidden], .howto-ctl[hidden] { display: none; } /* display の指定が hidden より強い */
 .howto-cap { min-height: 84px; margin-top: 12px; } /* 説明は2行まで（320pxでも） */
 .howto-cap h3 { margin: 0 0 6px; font-size: 18px; font-weight: 900; text-align: center; color: #1F2A28; }
 .howto-cap p { margin: 0; font-size: 14.5px; line-height: 1.7; color: #444; text-align: center; }
 .howto-cap.go { animation: lp-capin .3s ease both; }
+@media (max-width: 350px) { .howto h2 { font-size: 18px; } .hs-t { font-size: 10.5px; } } /* 小さいスマホでも、見出しとステップの名前を1行に */
 @keyframes lp-capin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hs.on .hs-n, .howto-cap.go { animation: none; } }
 /* Safariお気に入り登録の案内（使い方の直後）。薄緑ブロックが3画面全体の背景。
@@ -4517,10 +4520,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <ol class="howto-steps">
           <li class="hs on"><button type="button" onclick="howtoGo(0)"><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-n">1</span><span class="hs-t">人数を選ぶ</span><span class="hs-f">人数を選ぶ</span><span class="hs-d">「はじめる」で4人か3人を選ぶだけ。すぐ入力画面が開きます。</span></button></li>
           <li class="hs"><button type="button" onclick="howtoGo(1)"><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-n">2</span><span class="hs-t">URLを送る</span><span class="hs-f">URLをメンバーにシェアする</span><span class="hs-d">右上の「共有」からLINEで送るだけ。全員が同じスコアを見られます。</span></button></li>
-          <li class="hs"><button type="button" onclick="howtoGo(2)"><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-n">3</span><span class="hs-t">点数を入れる</span><span class="hs-f">試合後に表示点数を入力する</span><span class="hs-d">表示点数をそのまま入力。ウマ・オカ込みのスコアを自動で計算します。</span></button></li>
-          <li class="hs"><button type="button" onclick="howtoGo(3)"><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-n">4</span><span class="hs-t">結果を見る</span><span class="hs-f">結果はリアルタイムで全員に</span><span class="hs-d">順位もグラフも自動で記録。全員のスマホでひと目でわかります。</span></button></li>
+          <li class="hs"><button type="button" onclick="howtoGo(2)"><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-n">3</span><span class="hs-t">点数を入れる</span><span class="hs-f">試合後に表示点数を入力する</span><span class="hs-d">3人分を入れれば、残りの1人は自動。ウマ・オカ込みのスコアが出ます。</span></button></li>
+          <li class="hs"><button type="button" onclick="howtoGo(3)"><span class="hs-bar" aria-hidden="true"><i></i></span><span class="hs-n">4</span><span class="hs-t">結果を見る</span><span class="hs-f">結果はリアルタイムで全員に</span><span class="hs-d">成績も推移も自動で記録。下のボタンで、見たい所へすぐ飛べます。</span></button></li>
         </ol>
-        <div class="howto-shot"><span class="howto-state" id="howto-state" aria-live="polite">停止中</span><div class="howto-phone"><span class="lp-phone-bar" style="background:#7F7F7F" aria-hidden="true"><span class="lp-phone-island"></span></span><div class="howto-screen"><img id="howto-still" src="/assets/screens/howto-step-1.jpg" alt="" hidden><video id="howto-video" src="/assets/screens/howto-all.mp4?v=6" poster="/assets/screens/howto-poster.jpg" width="780" height="1584" muted playsinline webkit-playsinline preload="metadata" data-marks="0.0,3.36,12.44,18.72,29.32" aria-hidden="true"></video></div></div><button type="button" class="btn-tint howto-again" id="howto-again" onclick="howtoGo(-1)" hidden>もう一度見る</button><button type="button" class="howto-pause" id="howto-pause" aria-label="動画を止める"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pz" d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/><path class="pl" d="M4.5 2.3v11.4l9-5.7z" fill="currentColor"/></svg></button></div>
+        <div class="howto-shot"><div class="howto-phone"><span class="lp-phone-bar" style="background:#fff" aria-hidden="true"><span class="lp-phone-island"></span></span><div class="howto-screen"><img id="howto-still" src="/assets/screens/howto-step-1.jpg" alt="" hidden><video id="howto-video" src="/assets/screens/howto-all.mp4?v=7" poster="/assets/screens/howto-poster.jpg" width="780" height="1584" muted playsinline webkit-playsinline preload="metadata" data-marks="0,4.1,11.13,17.9,29.33" data-tops="0.00:ffffff,1.17:7f7f7f,2.50:ffffff,4.50:070b0a,7.07:ffffff,11.93:7f7f7f,16.07:ffffff,18.13:7f7f7f,20.03:ffffff,20.93:7f7f7f,22.80:ffffff,24.80:eef5f3,26.30:ffffff,28.30:dbf4f9" aria-hidden="true"></video></div></div><div class="howto-ctl"><span class="howto-state" id="howto-state" aria-live="polite">停止中</span><button type="button" class="btn-tint howto-again" id="howto-again" onclick="howtoGo(-1)" hidden>もう一度見る</button><button type="button" class="howto-pause stop" id="howto-pause" aria-label="動画を動かす"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pz" d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/><path class="pl" d="M4.5 2.3v11.4l9-5.7z" fill="currentColor"/></svg></button></div></div>
         <div class="howto-cap" id="howto-cap" aria-live="polite"><h3>1. 人数を選ぶ</h3><p>「はじめる」で4人か3人を選ぶだけ。すぐ入力画面が開きます。</p></div>
       </div>
     </section>
@@ -10132,15 +10135,16 @@ function initHowtoVideos() {
   const root = document.getElementById('howto-play'), v = document.getElementById('howto-video');
   if (!root || !v) return;
   const items = [...root.querySelectorAll('.hs')], cap = document.getElementById('howto-cap'), btn = document.getElementById('howto-again'), bar = root.querySelector('.lp-phone-bar');
-  const M = v.dataset.marks.split(',').map(Number), TOPS = ['#7F7F7F', '#7F7F7F', '#7F7F7F', '#FFFFFF'];
+  const M = v.dataset.marks.split(',').map(Number), TOPS = v.dataset.tops.split(',').map(x => x.split(':')); // 秒:色（画面のいちばん上の色。howto_demo.py が書く）
+  const barAt = t => { let c = TOPS[0][1]; for (const [a, b] of TOPS) { if (+a > t) break; c = b; } bar.style.background = '#' + c; };
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pic = document.getElementById('howto-still'), pz = document.getElementById('howto-pause');
   let cur = 0, raf = 0, guard = 0, visible = false, broken = false, held = false; // held＝見ている人が止めた（画面に戻っても勝手に動かさない）
   v.muted = true; v.defaultMuted = true;
   const step = i => {
     if (i === cur) return;
-    cur = i; bar.style.background = TOPS[i];
-    if (broken) pic.src = `/assets/screens/howto-step-${i + 1}.jpg`;
+    cur = i;
+    if (broken) { pic.src = `/assets/screens/howto-step-${i + 1}.jpg`; barAt(M[i + 1] - .05); }
     items.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('done', j < i); });
     cap.innerHTML = `<h3>${i + 1}. ${items[i].querySelector('.hs-f').innerHTML}</h3><p>${items[i].querySelector('.hs-d').innerHTML}</p>`;
     cap.classList.remove('go'); void cap.offsetWidth; cap.classList.add('go');
@@ -10149,13 +10153,13 @@ function initHowtoVideos() {
     if (broken) return;
     const t = v.currentTime;
     let i = 0; while (i < 3 && t >= M[i + 1]) i++;
-    step(i);
+    step(i); barAt(t);
     items.forEach((el, j) => el.querySelector('.hs-bar i').style.setProperty('--p', Math.max(0, Math.min(1, (t - M[j]) / (M[j + 1] - M[j])))));
   };
   const tick = () => { paint(); if (!v.paused) raf = requestAnimationFrame(tick); };
   const ask = text => { btn.textContent = text; btn.hidden = false; };
   // 動画を読めない端末でも流れは見せる: 静止画に替えて、ステップを押すと画面が変わるようにする
-  const fallback = () => { broken = true; clearTimeout(guard); v.pause(); btn.hidden = true; pic.src = `/assets/screens/howto-step-${cur + 1}.jpg`; pic.hidden = false; pz.hidden = true; };
+  const fallback = () => { broken = true; clearTimeout(guard); v.pause(); btn.hidden = true; pic.src = `/assets/screens/howto-step-${cur + 1}.jpg`; barAt(M[cur + 1] - .05); pic.hidden = false; root.querySelector('.howto-ctl').hidden = true; };
   const start = () => {
     if (broken) return;
     clearTimeout(guard); btn.hidden = true;
