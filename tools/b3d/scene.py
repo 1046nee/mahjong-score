@@ -348,15 +348,15 @@ BACK = {"dark": "#2F62C8", "green": "#177083"}[THEME]   # 牌の背の色
 _tile_mesh = {}
 TILES3D = arg("--tiles3d", "")      # 3Dの牌（assets/tiles3d/*.glb＝アプリのコレクションと同じ牌）に差しかえる（2026-12-14 ユーザーの指定「牌だけ3Dに」）
 def _red_mat(m0):
-    """表の絵の材質を写して、絵の中の濃い色（字）を赤にする"""
+    """表の絵の材質を写して、絵の中のインク（黒・紺・緑・赤）を全部、赤だけにする（2026-12-24 ユーザーの指定「黒や紺の要素はなく、赤だけに」）。
+    濃い所だけを塗ると、字のふちに紺や緑のにじみが残って黒ずんで見える。ふちのぼけた所も、地の色と赤の間の色に置きかえる"""
     m = m0.copy(); m.name = m0.name + "_red"
     for nd in m.node_tree.nodes:
-        if nd.type == "TEX_IMAGE" and nd.image:
+        if nd.type == "TEX_IMAGE" and nd.image and not nd.image.name.split(".")[0].endswith("_n"):      # _n＝凹凸の絵は、さわらない
             im = nd.image.copy(); im.name = nd.image.name + "_red"
             import numpy as _np
-            px = _np.array(im.pixels[:], dtype=_np.float32).reshape(-1, 4)
-            lum = px[:, :3].mean(1); dark = (lum < .55) & (px[:, 3] > .1)
-            px[dark, 0] = .78; px[dark, 1] = .08 + .1 * lum[dark]; px[dark, 2] = .1 + .1 * lum[dark]
+            px = _np.array(im.pixels[:], dtype=_np.float32).reshape(-1, 4); c_ = px[:, :3]; lum = c_ @ _np.array([.299, .587, .114], _np.float32); paper = _np.median(c_[lum > .8], axis=0) if (lum > .8).any() else _np.array([.93, .93, .90], _np.float32); pl = float(paper @ _np.array([.299, .587, .114]))
+            sat = c_.max(1) - c_.min(1); t_ = _np.clip((pl - lum) / (pl - .30), 0, 1); t_ = _np.maximum(t_, _np.clip((sat - .06) / .45, 0, 1))[:, None]; red = _np.array([.83, .153, .137], _np.float32); px[:, :3] = paper * (1 - t_) + red * t_
             im.pixels[:] = px.ravel().tolist(); im.pack(); nd.image = im
     return m
 def tile_mesh_glb(code):
