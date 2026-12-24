@@ -44,6 +44,9 @@ const READ_ICON = {
   more: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="currentColor" opacity=".55"/></svg>',
 };
 const BLOG_POSTS = [
+  { url: '/blog-naga-mizuchi.html', cat: 'ai', date: '2026.12.24', tag: 'NAGA',
+    title: '【NAGA】新タイプ「ミズチ」とは？競技ルール専門のAIはトップ目でもリーチする｜解析のNPも値下げ',
+    desc: '順位点と素点で競うルールの新タイプ。成績の差、トップ目でもリーチする理由、NPの値下げを要点だけ。' },
   { url: '/blog-jantama-tenjou.html', cat: 'ai', date: '2026.12.23', tag: '雀魂',
     title: '【雀魂】天上の戦とは？参加できるのは444人に1人｜魂天だけのレート戦を数字で読む',
     desc: '期間・ごほうび・設定と、参加できる人数の見積もり、新しいレーティングMRの読み方。' },
