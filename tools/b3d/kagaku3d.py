@@ -6,7 +6,8 @@ import numpy as np
 from xmas3d import *
 import xmas3d as X3
 from xmas3d import _mesh
-bpy.ops.wm.read_factory_settings(use_empty=True); sc = X3.sc = bpy.context.scene; X3._T.clear(); X3._MC.clear()
+if os.environ.get("KAGAKU_LIB"): sc = X3.sc = bpy.context.scene      # 人の出る場面（hitob3d.py）から部品として読む時は、場面を消さない
+else: bpy.ops.wm.read_factory_settings(use_empty=True); sc = X3.sc = bpy.context.scene; X3._T.clear(); X3._MC.clear()
 cl = lambda x, a=0.0, b=1.0: max(a, min(b, x)); lerp = lambda a, b, k: a + (b - a) * k; smooth = lambda k: (lambda k: k * k * (3 - 2 * k))(cl(k))
 def room(c="#0E5B69", c2="#0A2F3A", k=.55, floor=None, z=0.0, rough=.45):
     """背景: 奥へ丸く立ち上がる1色の床と、上へ暗くなる空"""
@@ -72,4 +73,4 @@ def kemuri(n, box_, seed=2, r=(.12, .3), col="#FFFFFF"):
 def main(SH, EXPO):
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(arg("--samples", "24")); sc.cycles.use_denoising = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.render.resolution_x, sc.render.resolution_y = map(int, arg("--size", "360x640").split("x"))
     for nm in arg("--shots", ",".join(SH)).split(","):
-        t0 = time.time(); [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; X3._MC.clear(); n_, u = (nm.split("@") + [None])[:2]; SH[n_](float(u) if u else SH[n_].__defaults__[0]); sc.view_settings.exposure = EXPO.get(n_, 0); sc.render.filepath = os.path.join(OUT, n_ + ".png"); bpy.ops.render.render(write_still=True); print("SHOT", n_, round(time.time() - t0), flush=True)
+        t0 = time.time(); [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; X3._MC.clear(); n_, u = (nm.split("@") + [None])[:2]; SH[n_](float(u) if u else SH[n_].__defaults__[0]); sc.view_settings.exposure = EXPO.get(n_, 0); sc.render.filepath = os.path.join(OUT, (nm.replace("@", "_") if "--tag" in sys.argv else n_) + ".png"); bpy.ops.render.render(write_still=True); print("SHOT", n_, round(time.time() - t0), flush=True)

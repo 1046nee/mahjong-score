@@ -252,7 +252,7 @@ def story(n):
     d = D[n]; o = []
     for s in d["scenes"]:
         k = s["key"]; L = chunks(s["say"]); c = CAP[n, k] if (n, k) in CAP else "" if k == "ap_end" else next(x for x in L if "読めない" in x) if k == "sheet" else L[0] if k in ("fuku",) else L[-1] if k in ("naisho",) else L[-1] if len(L[-1].rstrip("、。")) > 4 or len(L) < 2 else L[-2]; first = k == "ap_calc"
-        o.append(dict(key=k, name=s["name"], line="（全部の動画に共通の、締めの言葉）" if k == "ap_end" else s["say"], chunk=c, bub=s["bub"], ng=s["ng"] or k == "sheet", img="sheet" if k == "sheet" else IMG[n].get(k, "3d:" + k), over=OVER.get((n, k), []), head="そこで、まじゃすこ" if first else s["name"], small="ダウンロードなしで、すぐ使える" if first else ""))
+        o.append(dict(key=k, name=s["name"], line="（全部の動画に共通の、締めの言葉）" if k == "ap_end" else s["say"], chunk=c, bub=s["bub"], ng=s["ng"] or k == "sheet", img="sheet" if k == "sheet" else IMG.get(n, {}).get(k, "3d:" + k), over=OVER.get((n, k), []), head="そこで、まじゃすこ" if first else s["name"], small="ダウンロードなしで、すぐ使える" if first else ""))
     return {"title": f"{d['title']}　静止画（構成の確認用）", "to": f"見せる相手: {d['to']}　／　芯: {d['core']}", "scenes": o, **({"end_top": CHIP_HEAD} if d.get("end") == END_CHIP else {})}
 def md(n):
     d = D[n]; o = [f"## {d['no']}　{d['title']}", f"- 見せる相手: {d['to']}", f"- 芯: **{d['core']}**", f"- つかみ（最初の2秒）: {d['hook']}", f"- 終わり方: {d['last']}", "", "| # | 場面 | 声 | 絵 | 意図 | 遊び |", "|---|---|---|---|---|---|"]

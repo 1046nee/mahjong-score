@@ -249,7 +249,7 @@ def limb(name, a, b, r, m, parent=None):
 
 # 手足の長さ（2026-12-22 ユーザーの指定「腕も足も長すぎる。短めにしてキャッチーに」。どうぶつの森のような、手足の短い頭身）。顔・髪・胴・服は変えない
 #   short＝腕 約2/3・脚 約1/2（学園・出身地・生まれた順・雀荘・まとめ画像・人の見本）／long＝前の長さ（牌をつかむ所作の動画。短いと河や山に手が届かない）。--limbs で選べる
-HITO = ("chizu", "nenrei", "jansou", "taku", "jansoucut", "hataraku", "rekishi", "sasou", "hachinin", "shinseki", "shokuba", "matome", "stage", "share", "dice", "machine", "saikyo", "chip", "xheya")      # 人が主役の動画。**ここに名前を足せば、体の作りも必ず今の決まり（短い体。頭：胴：脚＝44：32：24・腰の部品なし）になる**。一覧を2つに分けていた時に、全自動卓だけ昔の長い体で描いてしまった（2026-12-25）
+HITO = ("chizu", "nenrei", "jansou", "taku", "jansoucut", "hataraku", "rekishi", "sasou", "hachinin", "shinseki", "shokuba", "matome", "stage", "share", "dice", "machine", "saikyo", "chip", "xheya", "hitob")      # 人が主役の動画。**ここに名前を足せば、体の作りも必ず今の決まり（短い体。頭：胴：脚＝44：32：24・腰の部品なし）になる**。一覧を2つに分けていた時に、全自動卓だけ昔の長い体で描いてしまった（2026-12-25）
 LIMBS = arg("--limbs", "short" if arg("--scene", "chi") in HITO + ("gakuen",) or arg("--sheet", "") else "long"); SHORT = LIMBS == "short"
 UA_LEN, FA_LEN = (.118, .104) if SHORT else (.29, .27)        # 上腕・前腕の長さ（固定。腕を伸び縮みさせない）
 TH_LEN, SN_LEN = (.105, .090) if SHORT else (.31, .29)        # もも・すねの長さ（gakuen3d.py の place_player）
