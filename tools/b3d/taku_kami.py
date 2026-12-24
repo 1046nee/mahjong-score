@@ -19,7 +19,7 @@ seg7("xcn", "-225", V3((.032, .038, .0095)), .016, DARKS, XC, 1)
 XHD = []      # 壁の時計の針（待つ場面で、40分くらい進む）
 for nm_, L_, wd_ in (("xh", .12, .020), ("xm", .175, .013)): e_ = bpy.data.objects.new(nm_, None); add(e_); e_.location = (0, RY1 - .148, 2.15); bbox("x" + nm_, (wd_, .010, L_), V3((0, 0, L_ / 2 - .01)), M_WIRE, parent=e_, r=.1); XHD.append(e_)
 STK = [o for o in set(bpy.data.objects) - n0_ if o.type != "EMPTY"]; vis(STK, False)
-json.dump(dict(first=X0F, fps=FPS, cut=XCUT, dur=XD), open(os.path.join(OUT, "x.json"), "w"), indent=1)
+json.dump(dict(first=X0F, fps=FPS, cut=XCUT, dur=XD), open(os.path.join(OUT, "x.json"), "w"), indent=1); __import__("shutil").copy(os.path.join(SD_, f"t{PENJ['n']:02d}.png"), os.path.join(OUT, "sheet.png"))      # 書き終わりかけの紙（taku_clip.py が、アプリの画面へ裏返す）
 XCAM = {"ana": (((.26, -.66, 1.50), (-.03, .48, 1.14), 36), ((.25, -.57, 1.48), (-.02, .48, 1.13), 38)), "kaku": ((.40, 44), (.36, 46)), "toki": (((.66, -1.16, 1.36), (-.24, .40, 1.13), 36), ((.54, -1.06, 1.34), (-.24, .40, 1.13), 37))}
 XB = dict(sh=.10, c=(-.06, .315, .955), tilt=38, turn=-4)      # 書く人を寄せる量・バインダーの真ん中・手前へ傾ける角度・ねじり
 

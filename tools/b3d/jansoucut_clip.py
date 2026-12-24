@@ -10,18 +10,25 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
-from ending import end_times
+from ending import end_times, gap, CLICK
+from tempo import Warp, scene, tempo_check, LEAD
 from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, cut_check
 from sheet_hook import Hook
 DIRS, VDIR, APP, SIM, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:6]; RATE = int(sys.argv[6]) if len(sys.argv) > 6 else 30
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
-SHOTS = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS.pop()[1:]; DISP = SHOTS.pop()[1:]; T3 = SHOTS[-1][2]; APAUSE = {"ap_calc": .3, "ap_link": .9, "ap_disp": .7, "ap_input": .9, "ap_sync": .9, "ap_auto": .5, "ap_edit": 1.2, "ap_look": .7, "ap_end": 1.5}; t_ = T3
-for k in APAUSE: d = sum(x[1] for x in VK[k][1]) + .06 * (len(VK[k][1]) - 1) + APAUSE[k]; SHOTS.append((k, t_, t_ + d)); t_ += d
-END = t_; ST = {k: (a, b) for k, a, b in SHOTS}; LEAD = .12
+SHOTS_ = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS_.pop()[1:]; DISP = SHOTS_.pop()[1:]      # コマを描いた時の時間（元の秒）
+# 声のあとに、動きを見せる秒（ない場面は tempo.TAIL だけ）。前の長さより長くはしない（tempo.py・2026-12-24 ユーザーの指定「テンポよく」）
+EXTRA = dict(kowai=.45, greet=.35, free2=.60, fill=.50, oshieru=.24, pay=.40, lasthan=.26, moshi=.45, time=.35, talk=.24, auto=.45, dora=.60, nayami=.60, staff=.60, clock=.20)
+APAUSE = dict(ap_calc=.22, ap_link=.50, ap_disp=.35, ap_input=.55, ap_sync=.26, ap_auto=.26, ap_edit=.60, ap_look=.40, ap_end=.72)
+dur_ = lambda k, x=0.0: scene([c[1] for c in VK[k][1]], x, [gap(k, c[0]) for c in VK[k][1][:-1]])
+WP = Warp([(a, b, min(b - a, dur_(k, EXTRA.get(k, 0)))) for k, a, b in SHOTS_]); SHOTS = [(k, WP.new(a), WP.new(b - 1e-6)) for k, a, b in SHOTS_]; T3 = t_ = WP.end; SHOTS[-1] = (*SHOTS[-1][:2], T3); OLD0 = {k: a for k, a, b in SHOTS_}
+at_old = lambda k, d: WP.new(OLD0[k] + d)      # 場面 k の頭から、元の d 秒 → 今の秒（3Dの動きに合わせる音・印に使う）
+for k in APAUSE: d = dur_(k, APAUSE[k]); SHOTS.append((k, t_, t_ + d)); t_ += d
+END = t_; ST = {k: (a, b) for k, a, b in SHOTS}
 SAYS = []
 for k, a, b in SHOTS:
     u = a + LEAD
-    for j, (c, d) in enumerate(VK[k][1]): SAYS.append((u, d, c, VK[k][0], j, k)); u += d + .06
+    for j, (c, d) in enumerate(VK[k][1]): SAYS.append((u, d, c, VK[k][0], j, k)); u += d + gap(k, c)
 GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255)
 def font(z, w=900): return MC.font(int(z), w)
 def tw(s, z, w=900): return font(z, w).getlength(s)
@@ -38,7 +45,7 @@ for D in DIRS:
     for f in os.listdir(D):
         if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
 _C = {}
-def frame3d(t, key, a, b):
+def frame_old(t, key, a, b):      # 元の秒で
     f = t * FPS; c = [k for k in FR if a * FPS <= k < b * FPS]
     if not c: return Image.new("RGB", (W, H), (20, 24, 28))
     k = min(c, key=lambda q: abs(q - f)); im = _C.get(k)
@@ -49,6 +56,7 @@ def frame3d(t, key, a, b):
         for q in [q for q in _C if abs(q - k) > 40]: del _C[q]
     still = len(c) < 4; z = 1.02 + .10 * ease((t - a) / (b - a)) if still else 1.0; w, h = im.width / 1.12 * (1.12 / z if still else 1.12), im.height / 1.12 * (1.12 / z if still else 1.12); x, y = (im.width - w) / 2, (im.height - h) / 2
     return im.resize((W, H), Image.BILINEAR, box=(max(0, x), max(0, y), min(im.width, x + w), min(im.height, y + h)))
+def frame3d(t, key, a, b): return frame_old(WP.old(t), key, WP.old(a), WP.old(b - 1e-6))
 # ---- まじゃすこの紹介 ----
 SC = {}
 def screen(n):
@@ -147,12 +155,13 @@ def chips(im, y, items, u, step, col):
     for i, (a, b) in enumerate(items):
         k = ease((u - i * step) / .25)
         if k > 0: x = x0 + i * (w_ + 16); plate(im, x, y + 20 * (1 - k), w_, 170, WHITE, int(245 * k)); ctext(im, x, y - 32 + 20 * (1 - k), a, 50, (*INK, int(255 * k))); ctext(im, x, y + 36 + 20 * (1 - k), b, 44, (*col, int(255 * k)))
-def spot(t, who, a, b):
+def spot_old(t, who, a, b):
     c = [k for k in FR if a * FPS <= k < b * FPS]
     if not c: return None
     k = min(c, key=lambda q: abs(q - t * FPS)); j = FR[k][:-4] + ".json"; p = json.load(open(j)).get(who) if os.path.exists(j) else None
     if p and len(c) < 4: z = 1.02 + .10 * ease((t - a) / (b - a)); p = [.5 + (p[0] - .5) * z, .5 + (p[1] - .5) * z]
     return p
+def spot(t, who, a, b): return spot_old(WP.old(t), who, WP.old(a), WP.old(b - 1e-6))
 def note(im, tx, u=1):
     """字幕につける、小さい説明（黒い板）。字幕のすぐ上に置く"""
     q = ease(u / .25)
@@ -166,18 +175,18 @@ def manga(im, u, d):
         a = math.tau * (q + rg.uniform(-.35, .35)) / 84; w_ = rg.uniform(.004, .016) * (1 if v > .12 else 1.7); r0 = rg.uniform(.92, 1.25); p = [(cx + 1500 * math.cos(a + e), cy + 1500 * math.sin(a + e)) for e in (-w_, w_)]; dr.polygon([*p, (cx + W * .47 * r0 * math.cos(a), cy + H * .30 * r0 * math.sin(a))], fill=(255, 246, 226, int(150 * k)))
     im.alpha_composite(ov); z = 1 + 1.1 * max(0, 1 - v / .10) ** 2; f_ = os.environ.get("CZ_FUDE"); f = ImageFont.truetype(f_, int(176 * z)) if f_ and os.path.exists(f_) else font(170 * z); t_ = Image.new("RGBA", (1000, 620), (0, 0, 0, 0)); ImageDraw.Draw(t_).text((500, 310), "ドン！", font=f, fill=(255, 250, 238, 255), stroke_width=14, stroke_fill=(178, 24, 24, 255), anchor="mm"); t_ = t_.rotate(4, resample=Image.BICUBIC); im.alpha_composite(t_.crop((250, 0, 1000, 620)), (int(8 + 6 * math.sin(v * 90) * (v < .3)), int(H * .60) - 310))      # 左の下寄り（顔にかけない）
 def over(im, t, k, a, b):
-    u = t - a; d = b - a
+    u = t - a; d = b - a; uo = WP.old(t) - OLD0[k]      # uo＝元の秒（3Dの動きに合わせる所だけに使う）
     if k == "kowai": manga(im, u, d); note(im, "※ 行ったことがない人の、頭の中です", u - .2)
     if k == "suki": bubble(im, spot(t, "c9", a, b), "ようこそ！", u - .35, 62, -150, till=d * .48 - .35); bubble(im, spot(t, "c10", a, b), "一緒に打とう！", u - d * .5, 62, -150)
     if k == "oshieru": bubble(im, spot(t, "c4", a, b), "これ、何点…？", u - .15, 56, -170, till=d * .34); bubble(im, spot(t, "c18", a, b), "3,900点ですよ", u - d * .40, 60, -150, till=d * .30); bubble(im, spot(t, "c4", a, b), "なるほど！", u - d * .74, 60, -170)
     if k == "set": bubble(im, spot(t, "c10", a, b), "いつもの4人で！", u - d * .45, 58, -170)
     if k == "nayami":      # だんだん時間がたつ
         n_ = min(2, int(u / d * 3)); q = ease((u - d * n_ / 3) / .2); plate(im, W / 2, 356, 470, 120, OR, int(245 * q)); ctext(im, W / 2, 353, ("5分経過", "15分経過", "30分経過")[n_], 72, (255, 255, 255, int(255 * q)))
-        for n_, s_, a0, a1 in (("c11", "ウマって、何？", .25, .95), ("c8", "えっと、-32.8…？", 1.05, 1.95), ("c9", "もう1回、最初から", 2.05, 9)): bubble(im, spot(t, n_, a, b), s_, u - a0, 56, -170, till=a1 - a0)
+        for n_, s_, a0, a1 in (("c11", "ウマって、何？", .05, .32), ("c8", "えっと、-32.8…？", .34, .63), ("c9", "もう1回、最初から", .65, 9)): bubble(im, spot(t, n_, a, b), s_, u - a0 * d, 56, -170, till=(a1 - a0) * d)
     if k == "staff": bubble(im, spot(t, "c8", a, b), "計算、お願いできます？", u - .25, 54, -170, till=d * .36 - .25); bubble(im, spot(t, "c17", a, b), "すみません、セットは…", u - d * .42, 54, -170)
     if k == "greet": bubble(im, spot(t, "c18", a, b), "いらっしゃいませ！", u - .4, 66, -150)
     if k == "choose":
-        for i, (x, s_, c, at) in enumerate(((W * .305, "フリー", GR, .8), (W * .695, "セット", OR, 1.25))): q = ease((u - at) / .25); (plate(im, x, 640, 380, 150, c, int(245 * q)), ctext(im, x, 636, s_, 84, (255, 255, 255, int(255 * q)))) if q > 0 else None
+        for i, (x, s_, c, at) in enumerate(((W * .305, "フリー", GR, SAYS_AT["choose", 1] - a + .40), (W * .695, "セット", OR, SAYS_AT["choose", 1] - a + .90))): q = ease((u - at) / .25); (plate(im, x, 640, 380, 150, c, int(245 * q)), ctext(im, x, 636, s_, 84, (255, 255, 255, int(255 * q)))) if q > 0 else None
     if k in ("free", "free2", "fill", "oshieru", "pay", "lasthan", "moshi"): plate(im, 240, 342, 230, 96, GR, 245); ctext(im, 240, 340, "フリー", 54, WHITE)
     if k in ("set", "time", "talk"): plate(im, 240, 342, 230, 96, OR, 245); ctext(im, 240, 340, "セット", 54, WHITE)
     if k == "pay": bubble(im, spot(t, "c18", a, b), "ありがとうございます", u - 1.25, 54, -150); chips(im, 470, [("1試合", "500円"), ("2試合", "1,000円"), ("3試合", "1,500円")], u - .35, .45, GR); note(im, "例: 1試合500円の店（300〜600円が目安）", u - .4)
@@ -191,20 +200,20 @@ def over(im, t, k, a, b):
             z = ease(v / .25)
             if z > 0: plate(im, x, 480 + 20 * (1 - z), 268, 176, WHITE, int(247 * z)); ctext(im, x, 440 + 20 * (1 - z), s1, 46, (*INK, int(255 * z))); ctext(im, x, 514 + 20 * (1 - z), s2, 60, (*c, int(255 * z)))
         note(im, "例: 1卓1時間1,600円を、4人で割る", q[0])
-    if k == "lasthan": bubble(im, spot(t, "c4", a, b), "ラス半で！", u - .75);  note(im, "ラス半＝次の試合でやめる、の合図", u - 1.6)
-    if k == "moshi": bubble(im, spot(t, "c4", a, b), "もしラスで", u - .55); note(im, "もしラス＝次でやめるかもしれない", u - .8)
+    if k == "lasthan": bubble(im, spot(t, "c4", a, b), "ラス半で！", u - .55); note(im, "ラス半＝次の試合でやめる、の合図", u - .95)
+    if k == "moshi": bubble(im, spot(t, "c4", a, b), "もしラスで", u - .40); note(im, "もしラス＝次でやめるかもしれない", u - .50)
     if k == "record":      # どこかの店の物ではない、見本の札
         q = ease((u - .5) / .3)
         if q > 0:
             plate(im, W / 2, 560, 640, 330, WHITE, int(245 * q)); al = int(255 * q); ctext(im, W / 2, 450, "お店のアプリ（見本）", 40, (*GR, al), 700)
             for i, (n_, v_) in enumerate((("平均着順", "2.38"), ("トップ率", "28%"), ("打った数", "64"))): ctext(im, W / 2 + (i - 1) * 205, 545, n_, 34, (91, 107, 104, al), 700); ctext(im, W / 2 + (i - 1) * 205, 630, v_, 70, (*INK, al))
     if k == "talk":
-        for i, (n_, s_, at, dy) in enumerate((("c10", "それロン！", .10, -170), ("c9", "うそでしょ", .72, -170), ("c11", "もう1回！", 1.34, -170))): bubble(im, spot(t, n_, a, b), s_, u - at, 62, dy, till=.50 if i < 2 else 9)
+        for i, (n_, s_, at, dy) in enumerate((("c10", "それロン！", .08, -170), ("c9", "うそでしょ", .62, -170), ("c11", "もう1回！", 1.16, -170))): bubble(im, spot(t, n_, a, b), s_, u - at, 62, dy, till=.50 if i < 2 else 9)
     if k == "home": plate(im, W / 2, 360, 620, 130, OR, 240); ctext(im, W / 2, 357, "家だと 毎局これ", 72, WHITE)
-    if k == "dora" and u > 1.25:      # めくれたドラを、丸と札で示す（真上の引いた絵なので、牌は小さい）
-        p = spot(t, "dora", a, b); z = ease((u - 1.25) / .25)
+    if k == "dora" and uo > 1.25:      # めくれたドラを、丸と札で示す（真上の引いた絵なので、牌は小さい）
+        p = spot(t, "dora", a, b); z = ease((uo - 1.25) / .25)
         if p: x, y = p[0] * W, p[1] * H; r = 62 + 50 * (1 - z); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r, y - r, x + r, y + r), outline=(*OR, int(255 * z)), width=11); im.alpha_composite(ov); plate(im, x + 175, y, 170, 92, OR, int(245 * z)); ctext(im, x + 175, y - 2, "ドラ", 60, (255, 255, 255, int(255 * z)))
-    if k == "dora": q = ease((u - 1.3) / .25); (plate(im, W / 2, 360, 520, 130, GR, int(240 * q)), ctext(im, W / 2, 357, "ドラまで自動", 72, (255, 255, 255, int(255 * q)))) if q > 0 else None
+    if k == "dora": q = ease((uo - 1.3) / .25); (plate(im, W / 2, 360, 520, 130, GR, int(240 * q)), ctext(im, W / 2, 357, "ドラまで自動", 72, (255, 255, 255, int(255 * q)))) if q > 0 else None
     if k == "auto": plate(im, W / 2, 360, 620, 130, GR, int(240 * ease((u - .3) / .3))); ctext(im, W / 2, 357, "積まなくていい", 72, (255, 255, 255, int(255 * ease((u - .3) / .3))))
     if k == "clock":
         m = int(30 + u * 14); plate(im, W / 2, 1226, 640, 136, OR, 245); ctext(im, W / 2, 1223, f"＋{m}分　＋{int(m / 60 * 1600):,}円", 68, WHITE)
@@ -218,9 +227,9 @@ def audio(path):
         for f in range(max(0, int(f1)), min(len(acc) - 1, int(f1 + (b - a) * 30))):
             for i in np.argsort(-acc[f])[:cap]:
                 if acc[f][i] < .28: break
-                q = int((a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
+                q = int(WP.new(a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
-    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", 1.5, "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), ("ap_disp", .35, "めくる", -2), ("ap_disp", .60, "めくる", -2), ("ap_disp", .85, "めくる", -2), ("ap_disp", 1.10, "めくる", -2), ("auto", .95, "倒牌", 5), ("dora", .8, "牌", 0), ("dora", 1.25, "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
+    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("ap_end", END_T["まじゃすこ"] + CLICK, "クリック", 0), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", at_old("fill", 1.5) - ST["fill"][0], "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), ("ap_disp", .35, "めくる", -2), ("ap_disp", .60, "めくる", -2), ("ap_disp", .85, "めくる", -2), ("ap_disp", 1.10, "めくる", -2), ("auto", at_old("auto", .95) - ST["auto"][0], "倒牌", 5), ("dora", at_old("dora", .8) - ST["dora"][0], "牌", 0), ("dora", at_old("dora", 1.25) - ST["dora"][0], "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
     cues += sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("choose", .1, "ざわめき"), ("auto", .1, "全自動卓"), ("clock", .05, "時計"))), [])
     q = np.arange(int(.7 * SR)) / SR; cues.append((ST["kowai"][0] + .40 * (ST["kowai"][1] - ST["kowai"][0]), np.sin(math.tau * (54 * q + 1.5 * (1 - np.exp(-26 * q)))) * np.exp(-6.5 * q), -9, "onset"))      # 「ドン」（自分で作った低い音）
     try: cues.append((ST["auto"][0] + .05, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))
@@ -231,25 +240,26 @@ def audio(path):
     y = SK.mix(END, v, bed, cues, [], bed_db=-16); y = y[:N] + hits[:len(y[:N])] / max(1, np.abs(hits).max() / .8); y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
 def disp(t, a):
     """卓の4か所に出ている点数を、1つずつ札で示す"""
-    t3 = t - a + DISP[0]; im = frame3d(t3, "ap_disp", *DISP).convert("RGBA"); u = t - a; title_ = ease(u / .25); plate(im, W / 2, 360, 760, 130, GR, int(245 * title_)); ctext(im, W / 2, 357, "卓に出ている点数を", 74, (255, 255, 255, int(255 * title_)))
+    t3 = t - a + DISP[0]; im = frame_old(t3, "ap_disp", *DISP).convert("RGBA"); u = t - a; title_ = ease(u / .25); plate(im, W / 2, 360, 760, 130, GR, int(245 * title_)); ctext(im, W / 2, 357, "卓に出ている点数を", 74, (255, 255, 255, int(255 * title_)))
     for n_, (x, y, ey) in enumerate(((W / 2, 1330, 52), (790, 690, -34), (W / 2, 560, -34), (290, 690, -34))):      # 札の場所は動かさない。線の先だけが、寄っていく数字を追う（数字の上には重ねない）
-        p = spot(t3, f"d{n_}", *DISP); q = ease((u - .30 - .25 * n_) / .22)
+        p = spot_old(t3, f"d{n_}", *DISP); q = ease((u - .25 - .22 * n_) / .20)
         if p and q > 0: x0, y0 = p[0] * W, p[1] * H + ey; ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); d.line((x, y, x0, y0), fill=(*OR, int(255 * q)), width=7); d.ellipse((x0 - 11, y0 - 11, x0 + 11, y0 + 11), fill=(*OR, int(255 * q)), outline=(255, 255, 255, int(255 * q)), width=3); im.alpha_composite(ov); plate(im, x, y, 296, 84, WHITE, int(248 * q)); ctext(im, x, y - 2, ("ゆう 40,200", "さと 17,500", "けん 25,100", "みさ 17,200")[n_], 46, (*INK, int(255 * q)))
     return im
 def comp(t):
-    k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1]); im = frame3d(t - a + FIN[0], k, *FIN).convert("RGBA") if k == "ap_end" else disp(t, a) if k == "ap_disp" else app(t, k, a, b) if k.startswith("ap_") else frame3d(t, k, a, b).convert("RGBA")
+    k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1]); im = frame_old(t - a + FIN[0], k, *FIN).convert("RGBA") if k == "ap_end" else disp(t, a) if k == "ap_disp" else app(t, k, a, b) if k.startswith("ap_") else frame3d(t, k, a, b).convert("RGBA")
     if k == "ap_end": endcard(im, t - a, "麻雀のスコア記録は", T=END_T); return im.convert("RGB")
     if k == "messy": im = sheet_(t, a, b, "messy"); subtitle(im, t); return im.convert("RGB")      # 手書きのスコアが読めない・合わない（全動画に共通の場面）
     if not k.startswith("ap_"): over(im, t, k, a, b)
     if k == "night": q = ease((t + .3) / .3); (plate(im, W / 2, 1010, 836, 160, WHITE, int(245 * q)), ctext(im, W / 2, 1007, "雀荘ってどんな所？", 84, (*INK, int(255 * q)))) if q > 0 else None
     subtitle(im, t); return im.convert("RGB")
-END_T = end_times(dict(VO)["ap_end"])      # 締めの「検索」「あえて」「ダウンロード」と言い始める時刻
+END_T = end_times(dict(VO)["ap_end"], LEAD)      # 締めの「検索」「あえて」「ダウンロード」と言い始める時刻
+SAYS_ = [(a, d, c, k, j) for a, d, c, n, j, k in SAYS]; ACT_ = ("kowai", "free2", "fill", "moshi", "time", "auto", "dora", "nayami", "staff", "ap_link", "ap_input", "ap_edit", "pay", "greet", "ap_look")
 if __name__ == "__main__":
     only = os.environ.get("JC_AT", "")
     if only:
         for x in only.split(","): k, _, q = x.partition(":"); a, b = ST[k]; comp(a + (b - a) * float(q or .6)).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x.replace(':', '_')}.png"))
-        G.report(); sys.exit(0)
+        G.report(); tempo_check(ST, SAYS_, ACT_); sys.exit(0)
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); cut_check(list(FR.values())); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); tempo_check(ST, SAYS_, ACT_); dark_check(FR); cut_check(list(FR.values())); print("ok", round(END, 1), "秒")
