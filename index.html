@@ -601,7 +601,7 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 #form-modal:has(.av-sheet) .form-modal-box { max-height: 94vh; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--cg0) 0, var(--cg1) 100%); }
 #form-modal:has(.sheet-body.av-sheet) .form-modal-box > div:first-child { background: none; padding-bottom: 6px; } #form-modal:has(.sheet-body.av-sheet) .fm-x { border: 0; background: rgba(255,255,255,.85); box-shadow: 0 1px 3px var(--cgs); }
 #form-modal:has(.av-sheet) .form-modal-box > #form-modal-body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.av-sheet { --rh: 54px; --av: 98px; flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: var(--av) minmax(0, 1fr); grid-template-rows: 48px 40px minmax(0, calc(var(--rh) * 6 + 38px)) auto; grid-template-areas: "me name" "me seg" "body body" "btns btns"; gap: 10px 16px; }
+.av-sheet { --rh: 54px; --av: 98px; flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: var(--av) minmax(0, 1fr); grid-template-rows: 48px 40px minmax(0, calc(var(--rh) * 6 + 42px)) auto; grid-template-areas: "me name" "me seg" "body body" "btns btns"; gap: 10px 16px; }
 .av-me { grid-area: me; position: relative; } .av-me .uav { --s: var(--av) !important; box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(20,60,54,.26); }
 .av-me small { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); padding: 3px 9px; border-radius: 99px; background: #fff; font-size: 11px; font-weight: 800; line-height: 1.25; color: var(--pc); white-space: nowrap; box-shadow: 0 1px 4px rgba(20,60,54,.28); }
 .av-name { grid-area: name; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 13px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px var(--cgs); cursor: text; } .av-name:focus-within { box-shadow: 0 0 0 2px var(--pc); }
@@ -621,7 +621,7 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 .av-row.color .av-sw .ico { --i1: #fff; --i2: rgba(255,255,255,.6); } .av-row.color .av-sw b { font-size: 20px; }
 .av-hd { flex: none; margin: 0 0 -3px 10px; font-size: 12.5px; font-weight: 900; color: #1F2A28; line-height: 1.2; }
 .av-btns { grid-area: btns; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-top: 2px; } .av-btns > .sheet-close { margin: 0; background: rgba(255,255,255,.8); }
-@media (max-width: 359px) { .av-sheet { --av: 92px; column-gap: 12px; grid-template-rows: 46px 36px minmax(0, calc(var(--rh) * 6 + 38px)) auto; } .av-seg button { font-size: 12px; } .av-dot { width: 9px; height: 9px; margin-left: 3px; } .av-row.color .av-sw { width: 40px; } }
+@media (max-width: 359px) { .av-sheet { --av: 92px; column-gap: 12px; grid-template-rows: 46px 36px minmax(0, calc(var(--rh) * 6 + 42px)) auto; } .av-seg button { font-size: 12px; } .av-dot { width: 9px; height: 9px; margin-left: 3px; } .av-row.color .av-sw { width: 40px; } }
 /* PC（760px以上）は左にアイコン・名前・ボタン、右に切り替えと選ぶ一覧の2列 */
 @media (min-width: 760px) {
   #form-modal:has(.av-sheet) .form-modal-box { max-width: min(820px, 94vw); padding: 22px 24px; }
@@ -15761,7 +15761,7 @@ const AV_KAN = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
 const avSuit = (s, name) => AV_KAN.map((k, i) => [s + (i + 1), k + name, k + name]).concat([[s + '5r', '赤五' + name, '赤五' + name]]);
 const AV_TABS = [
   ['item', 'アイテム', [
-    ['', [['', 'なし（人のマーク）', 'なし'], ['ini', '頭文字', '頭文字'], ['chicha', '起家札（表）', '起家 表'], ['chicha-ura', '起家札（裏）', '起家 裏'], ['yakitori', '焼鳥（表）', '焼鳥 表'], ['yakitori-ura', '焼鳥（裏）', '焼鳥 裏']]],
+    ['', [['', 'なし（人のマーク）', '人のマーク'], ['ini', '頭文字', '頭文字'], ['chicha', '起家札（表）', '起家 表'], ['chicha-ura', '起家札（裏）', '起家 裏'], ['yakitori', '焼鳥（表）', '焼鳥 表'], ['yakitori-ura', '焼鳥（裏）', '焼鳥 裏']]],
     // 点棒: 白（tenbo＝1,000点・最初からある名前）と100点棒5本の束、カラー
     ['', [['tb100', '100点棒', '100点棒'], ['tenbo', '1,000点棒', '1,000点棒'], ['tb5000', '5,000点棒', '5,000点棒'], ['tb10000', '10,000点棒', '10,000点棒'], ['tb100x5', '100点棒5本の束', '100点棒×5']]],
     ['', [['ct100', 'カラーの100点棒', 'カラー100'], ['ct500', 'カラーの500点棒', 'カラー500'], ['ct1000', 'カラーの1,000点棒', 'カラー1,000'], ['ct5000', 'カラーの5,000点棒', 'カラー5,000'], ['ct10000', 'カラーの10,000点棒', 'カラー10,000'], ['cttobi', 'トビ点棒', 'トビ点棒']]],
