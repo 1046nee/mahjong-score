@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""アプリの「お助け」（assets/help.js）に入れる、役のデータと牌の絵を作る（2026-12-24〜）。
+"""アプリの「ヘルプ」（assets/help.js）に入れる、役のデータと牌の絵を作る（2026-12-24〜）。
 - 役は、記事「麻雀の役一覧」と同じ tools/hai_sheets.py の YAKU・SHORT から（別に書かない＝記事とずれない）。help.js の「const YAKU = …;」の1行を書きかえる
 - 牌の絵は、真正面から撮った3Dの牌（tools/machi_sheet/tiles3d_front）を小さくして1枚にまとめた物（assets/help/tiles.webp。9列×4段＝萬・筒・索・字）
 実行: python3.13 tools/make_help.py（PIL が要る）"""

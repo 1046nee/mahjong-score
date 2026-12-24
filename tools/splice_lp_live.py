@@ -31,7 +31,7 @@ def main():
 
     pat = re.compile(r'<figure class="lp-show"><figcaption><b>全員の成績、見比べる？</b>.*?</figure>', re.S)
     new = ('<figure class="lp-show"><figcaption><b>全員の成績、見比べる？</b>'
-           '<span>25人でも1枚の表に</span><a href="/news/nakama-page.html">くわしく見る ›</a></figcaption>'
+           '<span>24人でも1枚の表に</span><a href="/news/nakama-page.html">くわしく見る ›</a></figcaption>'
            + kind_wrap_html("grid") + '</figure>')
     s, n = pat.subn(new, s, count=1)
     assert n == 1, "grid"

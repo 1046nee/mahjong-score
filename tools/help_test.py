@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""「お助け」（assets/help.js・openHelp。役の一覧と点数表）を確かめる（2026-12-24〜）。スタブの Firebase。本番には触らない。
+"""「ヘルプ」（assets/help.js・openHelp。役の一覧と点数表）を確かめる（2026-12-24〜）。スタブの Firebase。本番には触らない。
 確かめること: 役38個の名前と翻が記事 blog-yaku-ichiran と同じ／点数（子・親・ロン・ツモ・満貫以上）が記事 blog-score-table と全部同じ／
 「？」は対局中だけ・下の行はいつもある／鳴ける役だけ・翻へ飛ぶ・表を押すと大きく出る／三麻の注意／横にはみ出さない・牌の絵が読める（320〜430px）
 実行: python tools/help_test.py

@@ -103,6 +103,7 @@
 - 自分のアイコンの絵（点棒・サイコロ・チップ・札・卓・おしぼりなど＝`assets/av/*.webp`）と、コレクションのいちばん上の大きい牌（`assets/tiles3d/big/*.webp`）は、**同じ向き・同じ光**（表をこちらに向けて、右と下の側面が少し見える・背景は透明）で描く。前の平らな絵（assets/tiles の chicha.svg・dice.svg など）は、アプリのアイコンには使わない
 - 描く: `<bpyのpython> tools/b3d/real/avicons.py --out <小物のフォルダ> --size 320 --samples 36 --font <YujiSyuku-Regular.ttf>`（小物31個・1個約5〜11秒）／ `… --out <牌のフォルダ> --tiles3d assets/tiles3d --size 360 --samples 36`（牌39枚）。`--only d1,taku` で一部だけ
 - 置く: `python3.13 tools/b3d/real/avicons_webp.py <牌のフォルダ> <小物のフォルダ>`（余白を切って webp に。全部で約680KB。画面では見えた分だけ読む）
+- 100点棒5本の束（tb100x5）は、普通の100点棒と同じ形・同じ点の場所を5本並べる（2026-12-24 ユーザーの指定）
 - 小物を足すとき: avicons.py に形を足す → index.html の `AV_TABS` に1行 → database.rules.json の avatars/k（docs/app-spec.md「マイページの自分のアイコン」）→ `python tools/avatar_fit_test.py`
 
 ## 牌姿図（ブログ用インラインSVG）

@@ -62,8 +62,9 @@ def yakitori(front=True):
     for x, w in ((-.255, .17), (.0, .17), (.255, .17)): b = box((w, .155, .115), (x, 0, .130), mat("#8A3F14", .22, .9), .05); b.rotation_euler.z = rad(7 * (1 if x else -1)); box((w * .42, .030, .012), (x - .02, .035, .188), mat("#B9611F", .25, .8), .006)
     for x in (-.128, .128): cyl(.052, .075, (x, 0, .130), mat("#7DB53A", .35, .5), .012, (0, 90, 0))
 def bundle():
-    for k in range(5): stick(dots="100", loc=((-.016, .012, -.006, .014, 0)[k], .27 - .135 * k, .03 * (k % 2)), W=.125, T=.085)
-    for x in (.30,): box((.075, .73, .135), (x, 0, .012), mat("#E8862B", .55, .1), .03)
+    """100点棒5本の束: **1本ずつの100点棒（stick）を、形・太さ・点の場所まで同じまま**5本並べて、輪ゴムで束ねる（2026-12-24 ユーザーの指定。前は細くした棒で、点がふちに寄っていた）"""
+    for k in range(5): stick(dots="100", loc=((-.018, .014, -.006, .016, 0)[k], .45 - .225 * k, .018 * (k % 2)))
+    box((.075, 1.165, .135), (.33, 0, .010), mat("#E8862B", .55, .1), .03)
 def die(n):
     s = .84; bpy.ops.mesh.primitive_cube_add(size=s); o = bpy.context.active_object; w = mat("#F7F4EC", .2, .7, sss=.12); b_, r_ = mat(INK, .3, .6), mat("#D0261C", .28, .7)
     b = o.modifiers.new("b", "BEVEL"); b.width = s * .15; b.segments = 8; b.limit_method = "NONE"; bpy.ops.object.modifier_apply(modifier="b"); o.data.materials.append(w); o.data.materials.append(b_); o.data.materials.append(r_)
@@ -157,7 +158,7 @@ if T3:
     IDS = [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)] + ["back", "z5p", "m5r", "p5r", "s5r"]
     q_ = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scene.py"), encoding="utf-8").read(); exec(q_[q_.index("def _red_mat(m0):"):q_.index("def tile_mesh_glb(code):")])      # 赤5の塗り方は、動画と同じ
     for k in ONLY or IDS:
-        clear(); t0 = time.time(); bpy.ops.import_scene.gltf(filepath=os.path.join(T3, ("m1" if k == "back" else k[:2]) + ".glb")); L = [o for o in bpy.context.selected_objects]
+        clear(); t0 = time.time(); bpy.ops.import_scene.gltf(filepath=os.path.join(T3, ("m1" if k == "back" else k if k == "z5p" else k[:2]) + ".glb")); L = [o for o in bpy.context.selected_objects]
         tops = [o for o in L if o.parent is None or o.parent not in L]; [setattr(o, "parent", PV) for o in tops]; bpy.context.view_layer.update()
         _, _, W_, H_ = fit(); print("SIZE", k, round(W_, 4), round(H_, 4), [tuple(round(math.degrees(a)) for a in o.rotation_euler) for o in tops], flush=True)
         if k.endswith("5r"):
@@ -166,7 +167,6 @@ if T3:
                     for sl in o.material_slots:
                         if sl.material and sl.material.name.startswith("face"): sl.material = _red_mat(sl.material)
         S_ = 1 / max(W_, H_); PV.scale = (S_,) * 3
-        if k == "z5p": z = max((o.matrix_world @ Vector(c_)).z for o in L if o.type == "MESH" for c_ in o.bound_box); cyl(.062 / S_, .004 / S_, (0, 0, z / 1), mat("#D3301C", .25, .7), 0)
         PV.rotation_euler = (Euler((rad(-14), rad(-12), 0)).to_matrix() @ Euler((0, rad(180 if k == "back" else 0), 0)).to_matrix()).to_euler(); x, y, W_, H_ = fit(); cam.location = (x, y, 4); c.ortho_scale = max(W_, H_) * 1.01; R_.resolution_x, R_.resolution_y = round(SIZE * W_ / H_ * 1.0), SIZE
         R_.filepath = os.path.join(OUT, k + ".png"); bpy.ops.render.render(write_still=True); print("TILE", k, round(time.time() - t0, 1), flush=True)
 else:
