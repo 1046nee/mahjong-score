@@ -24,6 +24,7 @@
 | サイト共通（新ページ・SEO・広告・計測・固定ページ・デプロイ構成） | docs/site-spec.md |
 | SNS（X・Instagram・Threadsの投稿文・画像・運用） | docs/sns-ops.md（投稿予定と文面はNotionのSNS投稿カレンダー） |
 | 画像生成（OGP・SNS画像・イラスト） | docs/image-tools.md |
+| **動画（すべて）** | **docs/video-rules.md（決まり。必ず先に）**。台本が決まっていない案と構成は docs/video-ideas.md |
 | ショート動画（台本・制作・出し方） | docs/video-plan.md（作り方は tools/make_short.py） |
 | まじゃすこの紹介につなげる動画の台本（場面ごとのシリーズ） | docs/video-sokode.md |
 | 3Dの対局の動画（Blender） | docs/video-3d.md（作り方は tools/b3d/scene.py） |
@@ -34,7 +35,7 @@
 
 複数領域にまたがるときは該当するdocを複数読む（例: 新機能→app-spec＋lp-spec、リリース告知→blog-spec＋sns-ops）。
 
-**動画は docs/video-3d.md「作る順番と合格の基準」に従う**（静止画でOKをもらってから書き出す・別のAIが見直す。2026-12-22 ユーザーの決定）。
+**動画は、どれを作る時も docs/video-rules.md を先に読む**（基本・時間・場所・文字・見せ方・音・締めの決まり。2026-12-24 に1か所へまとめた）。できた mp4 は `python3.13 tools/b3d/video_check.py` が全部「○」になってから送る。
 
 **見た目のあるもの（画像・動画・サイト・記事の図）を作るときは、どのタスクでも先に docs/design-basics.md（何を作るか）と docs/design-techniques.md（細部をどう決めるか）を読む**（かわいさの土台。2026-12-22 ユーザーの指定）。
 

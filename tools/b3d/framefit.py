@@ -19,7 +19,7 @@ X0, Y0, X1, Y1 = CROP[0] / 1080, CROP[1] / 1920, CROP[2] / 1080, CROP[3] / 1920;
 
 class Fit:
     def __init__(s, sc, cam, people, step=9, texts=None):
-        s.sc, s.cam, s.P = sc, cam, people; s.seg = []; s.res = {}; s.texts = texts or {}; bpy.context.view_layer.update(); s.head = {}
+        s.sc, s.cam, s.P = sc, cam, people; s.seg = []; s.res = {}; s.now = None; s.texts = texts or {}; bpy.context.view_layer.update(); s.head = {}
         for nm, p in people.items():      # 頭（髪・帽子・ハチマキをふくむ）の点を、頭の座標で持っておく
             h = p["body"]["head"]; inv = h.matrix_world.inverted(); pts = []
             for o in [h] + list(h.children_recursive):
@@ -117,16 +117,20 @@ class Fit:
         """測った箱 S_ から、画角と「その場面だけ出さない人」を決めて、res に入れる"""
         k, dx, dy = s.solve(S_, **o); H = set(o.get("hide", ())); keep = s.main | set(o.get("free", ())) | set(o.get("must") or ())
         for x in S_: H |= {n for n in s.cutlist({m: b for m, b in x.items() if m not in keep and m[:2] != "字:"}, k, dx, dy, .05, .015)}
-        s.res[key] = (round(k, 3), round(dx, 3), round(dy, 3), sorted(H)); L_ = S_[-1]; c0, c1 = s.cutlist(L_), s.cutlist({n: b for n, b in L_.items() if n not in H}, k, dx, dy)
+        go = {n: [round(v, 3) for v in b[6]] for n, b in S_[-1].items() if n[:2] != "字:" and any(n in x and math.dist(b[6], x[n][6]) > .15 for x in S_)}      # 場面の中で歩く人の、着く場所
+        s.res[key] = (round(k, 3), round(dx, 3), round(dy, 3), sorted(H), dict(free=sorted(o.get("free", ())), go=go)); L_ = S_[-1]; c0, c1 = s.cutlist(L_), s.cutlist({n: b for n, b in L_.items() if n not in H}, k, dx, dy)
         print(f"画角 {key:10s} 引く {k:.2f} 横 {dx:+.2f} 縦 {dy:+.2f} ｜切れる人 前: {c0 or 'なし'} → 後: {c1 or 'なし'}" + (f" ｜出さない人 {'・'.join(sorted(H))}" if H else ""), flush=True)
 
     def apply(s, t):
         """pose() のあとに呼ぶ。その場面の画角に直す"""
         key = next((k for k, a, b in s.seg if a <= t < b), s.seg[-1][0]); k, dx, dy, *H = s.res[key]; d = s.cam.data; d.lens *= k; _, _, sx, sy = s._f(); d.shift_x = -dx / sx; d.shift_y = dy / sy
         for n in (H[0] if H else s.hide.get(key, ())): s.P[n]["root"].location = (0, 0, -60)
-        bpy.context.view_layer.update(); return key
+        s.now = key; bpy.context.view_layer.update(); return key
 
-    def cut(s): return s.cutlist(s.boxes())
+    def cut(s):
+        """端で途中で切れている人と字。**切れてよい人は数えない**（場面の opts の free に書いた人・歩いて着く前の人）"""
+        b = s.boxes(); H = s.res.get(s.now, ())[4:]; x = H[0] if H else {}; go = x.get("go", {})
+        return {n: v for n, v in s.cutlist(b).items() if n not in x.get("free", ()) and not (n in go and math.dist(b[n][6], go[n]) > .15)}
 
     # ---- 1本撮り: 時刻ごとに解いて、なめらかにつなぐ ----
     def track(s, spans, pose, out, step=.2, part="", **opt):

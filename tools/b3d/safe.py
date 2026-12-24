@@ -29,16 +29,17 @@ def heads_check(files, name=""):
             if -.2 < p[0] < 1.2 and -.2 < p[1] < 1.2 and not (SAFE[0] + 20 <= x <= SAFE[2] - 20 and SAFE[1] + 40 <= y <= SAFE[3]): bad[k] = (round(x), round(y))
     if bad: print("顔が余白にかかる:", name, bad)
     return bad
-def cut_check(files):
-    """framefit.py が各コマの .json に残した _cut（端を切られた時に、頭や字が途中で切れる物）を集めて、名前ごとに何コマあるかを出す。返すのは、その表"""
-    import json
-    n = {}
-    for f in files:
-        j = f[:-4] + ".json"
-        try: c = json.load(open(j)).get("_cut") or {}
-        except Exception: continue
-        for k, v in c.items(): n.setdefault(k, []).append(v)
-    print("端で切れる人・字:", "・".join(f"{k} {len(v)}コマ（最大{round(max(v) * 100)}%）" for k, v in sorted(n.items(), key=lambda q: -len(q[1]))) or "なし", f"（{len(files)}コマ中）"); return n
+CUT_SEC = .5      # 端で切れてよい長さ（秒）。歩いて入ってくる・カメラが引く途中の、一瞬だけ
+def cut_check(files, fps=30):
+    """framefit.py が各コマの .json に残した _cut（端を切られた時に、頭や字が途中で切れる物）を集めて、**何秒続けて切れているか**を出す。CUT_SEC より長いものが「直す」。返すのは、直す物の {名前: 秒}"""
+    import json, os
+    F = sorted((int(os.path.basename(f)[1:-4]), f) for f in files if os.path.basename(f)[1:-4].isdigit()); run, best = {}, {}; step = min([b - a for (a, _), (b, _) in zip(F, F[1:]) if b > a] or [1])
+    for n, f in F:
+        try: c = json.load(open(f[:-4] + ".json")).get("_cut") or {}
+        except Exception: c = {}
+        for k in c: a, b = run.get(k, (n, n - step)); run[k] = (a if n - b <= step + 1 else n, n); best[k] = max(best.get(k, 0), (run[k][1] - run[k][0] + step) / fps)
+    bad = {k: round(v, 1) for k, v in best.items() if v >= CUT_SEC}; q = "・".join(f"{k} {v}秒" for k, v in sorted(bad.items(), key=lambda q: -q[1])); r = "・".join(f"{k} {v:.1f}" for k, v in sorted(best.items(), key=lambda q: -q[1]) if k not in bad)
+    print("端で切れる人・字:", (q + " ← 直す" if q else "なし") + (f"（{CUT_SEC}秒より短い: {r}）" if r else ""), f"（{len(F)}コマ中）"); return bad
 def dark_check(fr):
     """3Dのコマ {番号: ファイル} に、真っ黒な絵がないか（カメラが壁や人の頭の中に入ると黒くなる）。返すのは、その番号"""
     import numpy as np
