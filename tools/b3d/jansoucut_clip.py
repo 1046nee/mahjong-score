@@ -131,6 +131,10 @@ def app(t, key, a, b):
             elif n_ == me_ and key == "ap_auto": w_ = top("rk1", (MT["rounds"][1] - 62) * smooth((u - .15) / .8)); bc = WHITE      # 下へ送ると、全部の試合の表が出る
             device(im, n_, w_, pos[n_], g, 1 if n_ in (1, 2) or not ed else max(0, c * 5 - 4), bc)
         if key == "ap_input" or ed: q = (BIG[2] - 2 * round(BIG[2] * .035)) / 340; ok = MT["ok"]; finger(im, BIG[0] + ((ok[0] + ok[2]) / 2 - 170) * q, BIG[1] - BIG[2] * 1.03 + BIG[2] * .135 + (ok[1] + ok[3]) / 2 * q, (u - tp + .30) / .32)
+        if key == "ap_sync":      # 「リアルタイムで変わる」の声で、4台に順に ✓ がつく（同じ画面が止まって見えないように）
+            for q_, (x, y, w) in enumerate(pos):
+                k_ = (u - at_(2) + .10 - .13 * q_) / .22
+                if k_ > 0: e_ = ease(k_) * (1 + .25 * max(0, 1 - abs(k_ - .9) / .5)); r_ = (64 if q_ == 0 else 40) * e_; x_, y_ = x + w / 2 - (74 if q_ == 0 else 8), y + w * 1.03 - (96 if q_ == 0 else 14); ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); g_ = ImageDraw.Draw(ov); g_.ellipse((x_ - r_, y_ - r_, x_ + r_, y_ + r_), fill=(28, 135, 84, 255), outline=WHITE, width=max(3, int(r_ * .10))); g_.line([(x_ - r_ * .42, y_ + r_ * .02), (x_ - r_ * .10, y_ + r_ * .34), (x_ + r_ * .46, y_ - r_ * .32)], fill=WHITE, width=max(4, int(r_ * .20)), joint="curve"); im.alpha_composite(ov)
         big, small = {"ap_input": ("1人が 点数を入れると…", "卓に出ている点数を、そのまま"), "ap_sync": ("4台とも 同時に変わる", "スコアも順位も、リアルタイムで同期"), "ap_auto": ("計算も集計も 自動", "全部の試合のスコアが、表になる"), "ap_edit": ("誰が入れても 全員に同期", "みささんが、3試合目を直すと…" if u < tp else "4人の順位が、また同時に変わる")}[key]; head(im, big, small, u)
     return im
 G = Guard(); _ct0 = ctext
@@ -143,10 +147,12 @@ _t = ast.parse(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ha
 HK = Hook(os.environ["SHEET_HOOK"]); SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
 SHEET = Image.open(os.path.join(APP, "sheet.png")).convert("RGBA").resize((560, 700), Image.LANCZOS)
 LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
+TWO = {"最初は、知っている人同士がいい人には": (.21, "最初は", "知っている人同士がいい人には"), "みんな、麻雀が好きで集まった人": (.24, "みんな", "麻雀が好きで集まった人")}      # 1つの声が長くて字が小さくなる所は、字だけ2つに分けて出す（声のどこで替えるか・前・後）
 def subtitle(im, t):
     s = next(((c, k) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
     if not s or s[1].startswith("ap_"): return      # 始まりは上の題字と同じ言葉なので、下には出さない。紹介の間は、上の見出しが字幕の役目
     tx = s[0].rstrip("、。"); z = 78
+    if tx in TWO: a, du = next((a, du) for a, du, c, n, j, k in SAYS if c == s[0]); tx = TWO[tx][1 if t < a + du * TWO[tx][0] else 2]
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
     y = 368 if s[1] == "messy" else 1410; col = OR if (s[1] in ("kowai", "sheet", "nayami", "staff", "clock")) else GR; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, col, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 困りごと＝オレンジ・ほか＝緑
 def chips(im, y, items, u, step, col):
@@ -229,7 +235,7 @@ def audio(path):
                 if acc[f][i] < .28: break
                 q = int(WP.new(a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
-    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("ap_end", END_T["まじゃすこ"] + CLICK, "クリック", 0), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", at_old("fill", 1.5) - ST["fill"][0], "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), *(("ap_disp", .30 + .22 * q_, "めくる", -2) for q_ in range(4)), ("auto", at_old("auto", .95) - ST["auto"][0], "倒牌", 5), ("dora", at_old("dora", .8) - ST["dora"][0], "牌", 0), ("dora", at_old("dora", 1.25) - ST["dora"][0], "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
+    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("ap_end", END_T["まじゃすこ"] + CLICK, "クリック", 0), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", at_old("fill", 1.5) - ST["fill"][0], "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), *(("ap_disp", .30 + .22 * q_, "めくる", -2) for q_ in range(4)), ("auto", at_old("auto", .95) - ST["auto"][0], "倒牌", 5), ("dora", at_old("dora", .8) - ST["dora"][0], "牌", 0), ("dora", at_old("dora", 1.25) - ST["dora"][0], "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), *(("ap_sync", SAYS_AT["ap_sync", 2] - ST["ap_sync"][0] - .02 + .13 * q_, "タップ", -5) for q_ in range(4)), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
     cues += sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("choose", .1, "ざわめき"), ("auto", .1, "全自動卓"), ("clock", .05, "時計"))), [])
     q = np.arange(int(.7 * SR)) / SR; cues.append((ST["kowai"][0] + .40 * (ST["kowai"][1] - ST["kowai"][0]), np.sin(math.tau * (54 * q + 1.5 * (1 - np.exp(-26 * q)))) * np.exp(-6.5 * q), -9, "onset"))      # 「ドン」（自分で作った低い音）
     try: cues.append((ST["auto"][0] + .05, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))

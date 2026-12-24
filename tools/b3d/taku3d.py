@@ -80,7 +80,7 @@ def pose_raw(t):
 SEG = [dict(key="hook", t=[0, T_TITLE], old=0), dict(key="title", t=[T_TITLE, T_HAND], old=TI["title"])] + [dict(key=k, t=[T_HAND + TI[k] - TI["hand"], T_HAND + min(O_END, TE[k]) - TI["hand"]], old=TI[k]) for k in KEYS[KEYS.index("hand"):]]
 json.dump(dict(fps=FPS, end=T_ALL - TAIL, cuts=SEG, hand=T_HAND, o_hand=TI["hand"], ev=dict(b0=B0, tsb=TSB, mix0=MIX0, drop=T6, lid=RB1, btn=TBTN, up=TUP, rb=RB, reject=TI["reject"] + 1.75, picks=sorted(round(v[2], 3) for v in PICK.values()))), open(os.path.join(OUT, "timeline.json"), "w"), ensure_ascii=False, indent=1)
 X0F = 2000; XD = {}; STK = []      # 機能の説明のあとの「スコア計算は、まだ紙とペン」の場面（--voice3 がある時だけ。taku_kami.py）
-if arg("--voice3", ""): exec(compile(open(os.path.join(HERE, "taku_kami.py"), encoding="utf-8").read(), "taku_kami.py", "exec"))
+if arg("--voice3", ""): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "taku_kami.py"), encoding="utf-8").read(), "taku_kami.py", "exec"))
 from framefit import Fit
 FIT = Fit(sc, cam, {k_: PEOPLE[k_] for k_ in PEOPLE}); T_IN = T_HAND + TT_("drop", .10) - TI["hand"]; T_OUT = T_HAND + TT_("wait", .30) - TI["hand"]      # 4人が映る間（卓の中へ入るまでと、出てから）
 FIT.track([(0.0, T_IN), (T_OUT, T_ALL - .05)], pose_raw, OUT, part=arg("--fit_only", ""), step=.25, must=lambda t: ["c2", "c3"] + (["c0", "c1"] if NEARD(t) < .02 else []), free=[k_ for k_ in PEOPLE if k_ not in ("c0", "c1", "c2", "c3")])
