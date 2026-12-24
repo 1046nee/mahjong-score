@@ -99,6 +99,12 @@
 - 罫線: 大きな区切り（1面子1雀頭と2面子1雀頭の境）は黒の二重線、分け方の境（別々の形と4枚形・7枚形）は黒の一重線、それ以外（暗刻の数の境・形どうし）は細い灰色。縦線は細い灰色のまま
 - 解説の横から見た図: 手にある牌は白地に黒の斜め線、待ちの牌は待ち方の色の薄い塗り（2つの待ち方を持つ牌は左右で2色・数字も左右2色＋下に色の線）
 
+## アイコンの小物と大きい牌（3D・2026-12-24〜）
+- 自分のアイコンの絵（点棒・サイコロ・チップ・札・卓・おしぼりなど＝`assets/av/*.webp`）と、コレクションのいちばん上の大きい牌（`assets/tiles3d/big/*.webp`）は、**同じ向き・同じ光**（表をこちらに向けて、右と下の側面が少し見える・背景は透明）で描く。前の平らな絵（assets/tiles の chicha.svg・dice.svg など）は、アプリのアイコンには使わない
+- 描く: `<bpyのpython> tools/b3d/real/avicons.py --out <小物のフォルダ> --size 320 --samples 36 --font <YujiSyuku-Regular.ttf>`（小物31個・1個約5〜11秒）／ `… --out <牌のフォルダ> --tiles3d assets/tiles3d --size 360 --samples 36`（牌39枚）。`--only d1,taku` で一部だけ
+- 置く: `python3.13 tools/b3d/real/avicons_webp.py <牌のフォルダ> <小物のフォルダ>`（余白を切って webp に。全部で約680KB。画面では見えた分だけ読む）
+- 小物を足すとき: avicons.py に形を足す → index.html の `AV_TABS` に1行 → database.rules.json の avatars/k（docs/app-spec.md「マイページの自分のアイコン」）→ `python tools/avatar_fit_test.py`
+
 ## 牌姿図（ブログ用インラインSVG）
 - **tools/make_tile_svg.py** で生成（hand_svg=手牌1列／dora_map_svg=表示牌→ドラ対応図）。
   牌コード: m1..m9/p1..p9/s1..s9/E,S,W,N/Wh(白)/Gr(發)/Rd(中)。一索は鳥柄のため図では使わない（避けた手牌例を作る）

@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """マイページのアイコンが、どこに出してもはみ出さないかを確かめる（2026-10-28〜。スタブ・本番DBには触らない）。
-仮のログインで試合2つ・仲間ページ（自分は本人確認済み）を作り、用意している絵（AV_ICONS）を1つずつ自分のアイコンにして、
+仮のログインで試合2つ・仲間ページ（自分は本人確認済み）を作り、絵を1つずつ自分のアイコンにして、
 マイページ・仲間ページの各タブ・メンバーのシート・ヘッダーを開き、アイコンの絵（img.av-ill）が入れ物の丸からはみ出していないか・丸の真ん中にあるか・
 丸いっぱいに広がっていないか（Googleの写真用の指定が効いていないか）を測る。
+絵の大きさは CSS の種類（牌＝.h・横長＝.w・そのほか・前の花牌の SVG）で決まるので、種類ごとに形のちがう絵を選んで全部の画面を見る（REP）。全部の絵については、
+ファイルがあって読めること・アイコンを選ぶ画面で自分のマスからはみ出さないことを見る。--all で、全部の絵×全部の画面（5分ほど）。
 実行: python tools/avatar_fit_test.py   （ALL PASS と出ればよい。--shot で崩れた所を撮る）
 """
 import os, sys, json, functools, http.server, threading
@@ -15,6 +17,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8797
 U1 = "uidTEST0001"
 SHOT = "--shot" in sys.argv
+REP = ["m1", "s5r", "z5p", "back", "chicha", "tb100x5", "haiyose", "dice", "chip-r", "oolong", "tenbo", "f1"]   # 形のちがう絵（牌・横長・正方形・縦長・斜め・前の花牌）
 
 # 入れ物から何px までのはみ出しを許すか（線の太さ・丸め）
 TOL = 1.5
@@ -22,6 +25,9 @@ MEASURE = """() => {
   const out = [];
   document.querySelectorAll('img.av-ill').forEach(im => {
     if (!im.offsetParent) return;              // 見えていないもの
+    const cell = im.closest('.av-pick');       // アイコンを選ぶ画面の溝: 丸ではなく、自分のマスの中に収まるか
+    if (cell) { const b = im.getBoundingClientRect(), r = cell.getBoundingClientRect(), o = Math.max(r.left - b.left, b.right - r.right, r.top - b.top, b.bottom - r.bottom);
+      if (o > 2.5 || !im.naturalWidth) out.push({ cls: 'av-pick', w: Math.round(r.width), h: Math.round(r.height), over: Math.round(o * 10) / 10, src: im.src.split('/').pop(), why: im.naturalWidth ? 'マスからはみ出し' : '絵が読めない' }); return; }
     const b = im.getBoundingClientRect();
     let p = im.parentElement;                  // 地の色が付いた入れ物（丸）
     while (p && getComputedStyle(p).backgroundColor === 'rgba(0, 0, 0, 0)' && p !== document.body) p = p.parentElement;
@@ -88,6 +94,10 @@ def main():
         pg.wait_for_timeout(500)
         cid = pg.evaluate("circleId")
         icons = pg.evaluate("AV_ICONS.map(x => x[0]).filter(k => k !== 'ini')")
+        miss = pg.evaluate("async ks => (await Promise.all(ks.map(k => new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth ? '' : k); im.onerror = () => r(k); im.src = avSrc(k); })))).filter(Boolean)", icons)
+        errors += [f"絵のファイルが読めない: {miss}"] if miss else []
+        if "--all" not in sys.argv:
+            assert all(k in icons for k in REP), "REP の名前が AV_ICONS に無い"; icons = REP
 
         def check(where, k):
             pg.wait_for_timeout(250)
@@ -104,7 +114,11 @@ def main():
                 pg.evaluate(f"openCircle('{cid}')"); pg.wait_for_timeout(200)
                 pg.evaluate(f"circleTab = '{t}'; renderCircle()"); check(f"仲間ページ:{t}", k)
             pg.evaluate("openCircleMember(myCircleMid())"); check("メンバーのシート", k); pg.evaluate("closeFormModal()")
-            pg.evaluate("openMyAvatarEdit()"); check("アイコンのシート", k); pg.evaluate("closeFormModal()")
+            pg.evaluate("openMyAvatarEdit()")
+            for tab in (["item", "hai", "color"] if k == icons[0] or "--all" in sys.argv else [""]):
+                if tab: pg.evaluate(f"avSetTab('{tab}')"); pg.wait_for_function("() => [...document.querySelectorAll('.av-body img')].every(i => i.complete)")
+                check("アイコンのシート" + tab, k)
+            pg.evaluate("closeFormModal()")
             if pg.evaluate("typeof renderMyStats === 'function'"):
                 pg.evaluate("showView('mystats')"); check("自分の成績", k)
         br.close()

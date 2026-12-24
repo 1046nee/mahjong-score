@@ -367,7 +367,7 @@ desc: 'NAGAの使い方を実際の解析レポートで実演。雀魂の牌譜
       .site-head .hdr-acct.in { background: #EEF7F4; border-color: #B7DCCD; padding: 3px 11px 3px 3px; }
       .site-head .hdr-av { width: 26px; height: 26px; border-radius: 50%; background: #177083; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; overflow: hidden; flex-shrink: 0; }
       .site-head .hdr-av img:not(.av-ill) { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .site-head .hdr-av .av-ill { width: 72%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; } .site-head .hdr-av .av-ill.w { width: 84%; }
+      .site-head .hdr-av .av-ill { width: 76%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; } .site-head .hdr-av .av-ill.w { width: 86%; } .site-head .hdr-av .av-ill.h { transform: rotate(-7deg); }
       @media (max-width: 380px) { .site-head .hdr-acct.in .hdr-label { display: none; } .site-head .hdr-acct.in { padding: 3px; } }
       .site-head .head-app-link { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #177083; background: #E4F3EC; border-radius: 20px; padding: 7px 14px; text-decoration: none; }
       .cat-nav { top: var(--hh, 0px) !important; }
@@ -391,7 +391,8 @@ desc: 'NAGAの使い方を実際の解析レポートで実演。雀魂の牌譜
       try { a = JSON.parse(localStorage.getItem('mj-hdr-acct') || 'null'); } catch (e) {}
       const okBg = c => /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : '';
       let av = '';
-      if (a && a.t === 'ill' && /^[a-z0-9-]+$/.test(a.v || '')) av = `<img class="av-ill${a.w ? ' w' : ''}" src="/assets/tiles/${a.v}.svg" alt="">`;
+      const avHai = k => /^([mps][1-9]|[mps]5r|z[1-7]|z5p|back)$/.test(k), avSrc = k => avHai(k) ? `/assets/tiles3d/${k}.webp` : /^f[1-8]$/.test(k) ? `/assets/tiles/${k}.svg` : `/assets/av/${k}.webp`; // index.html の avSrc と同じ決まり
+      if (a && a.t === 'ill' && /^[a-z0-9-]+$/.test(a.v || '')) av = `<img class="av-ill${avHai(a.v) ? ' h' : a.w ? ' w' : ''}" src="${avSrc(a.v)}" alt="">`;
       else if (a && a.t === 'photo' && /^https:\/\//.test(a.v || '')) av = `<img src="${escHtml(a.v)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${escHtml(String(a.ini || 'M').slice(0, 2)).replace(/'/g, '')}'))">`;
       else if (a && a.t === 'ini') av = escHtml(String(a.v || 'M').slice(0, 2));
       if (!a || !av) return '<a class="hdr-acct" href="/#mypage" aria-label="ログイン">ログイン</a>';

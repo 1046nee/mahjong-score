@@ -590,55 +590,43 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 }
 
 /* マイページの自分のアイコン（2026-10-27）: 丸い地の色＋頭文字か牌・麻雀グッズの絵 */
-.uav { width: var(--s); height: var(--s); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; font-weight: 900; font-size: calc(var(--s) * 0.5); line-height: 1; overflow: hidden; vertical-align: middle; }
+.uav { width: var(--s); height: var(--s); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; font-weight: 900; font-size: calc(var(--s) * 0.5); line-height: 1; overflow: hidden; vertical-align: middle; background-image: radial-gradient(circle at 34% 22%, rgba(255,255,255,.4), rgba(255,255,255,0) 75%); }
 .uav svg { color: #fff; } .uav .ico, .sw-row .sw-chip .uav .ico, .pg-top h1 .uav .ico, .mc-head .mc-scope .uav .ico { --i1: #fff; --i2: rgba(255,255,255,.6); } /* 人のマークは白（背景色が主色と同じでも見える。選んだ札・見出しのアイコンの色に負けないよう、置き場所ごとに書く。2026-12-23） */
-/* 絵は丸の幅の72%の正方形の枠に収める（縦長の牌・正方形・横長の札のどれでも）。高さの割合は入れ物の高さが決まっていないと効かず、はみ出した（2026-10-28） */
-.av-ill { width: 72%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; pointer-events: none; flex: none; }
-.av-ill.w { width: 84%; }
-.av-prev { display: flex; align-items: center; gap: 12px; margin: 2px 0 14px; } .av-prev b { display: block; font-size: 16px; } .av-prev small { display: block; font-size: 12px; color: #6B7A77; line-height: 1.5; }
-.av-picks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } /* 1行6つ（2026-10-27） */
-.av-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 8px; padding-bottom: 2px; }
-.av-tabs::-webkit-scrollbar { display: none; }
-.av-tabs button { flex: none; border: 1.5px solid #E2E8E6; background: #fff; color: #4F5C5A; border-radius: 999px; padding: 5px 9px; font-size: 11.5px; font-weight: 800; font-family: inherit; cursor: pointer; }
-.av-tabs button.on { background: var(--pc); border-color: var(--pc); color: #fff; }
-.av-pick { border: 1.5px solid #E2E8E6; background: #fff; border-radius: 9px; padding: 4px 0 3px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; min-width: 0; }
-.av-pick.nolab { padding: 4px 0; }
-.av-pick small { font-size: 9.5px; color: #4F5C5A; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 1px; }
-/* アイコンと名前のシート: 高さは決まっていて、タブを切り替えても変わらない。中（.av-body）だけが動く */
-#form-modal:has(.av-sheet) .form-modal-box { height: min(90vh, 780px); display: flex; flex-direction: column; }
-/* PC（広い画面）: 左に見本・名前・保存、右に絵柄と背景色を広く。全体を見渡して選べるように（2026-11-06 ユーザーの指摘） */
-#form-modal:has(.av-sheet) .form-modal-box > #form-modal-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.av-sheet { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.av-sheet .av-prev { margin: 0 0 10px; align-items: flex-start; }
-.av-name { flex: 1; min-width: 0; } .av-name label { display: block; font-size: 12px; font-weight: 800; color: #4F5C5A; margin: 0 0 3px; } .av-name input { width: 100%; box-sizing: border-box; } .av-name small { display: block; font-size: 11px; color: #6B7A77; line-height: 1.45; margin-top: 4px; }
-.av-seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; background: #EEF2F1; border-radius: 10px; padding: 3px; margin: 0 0 8px; flex: none; }
+/* 絵は丸の幅の76%の正方形の枠に収める（縦長の牌・正方形・横長の札のどれでも）。高さの割合は入れ物の高さが決まっていないと効かず、はみ出した（2026-10-28） */
+.av-ill { width: 76%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; pointer-events: none; flex: none; filter: drop-shadow(0 calc(var(--s, 26px) * .025) calc(var(--s, 26px) * .03) rgba(10,30,34,.38)); }
+.av-ill.w { width: 86%; } .av-ill.h { transform: rotate(-7deg); } /* 牌は少し傾けて、置いた感じに */
+/* アイコンと名前のシート（2026-12-24 詰めた形に作り直し）。上＝見本と名前、その下に「アイテム｜牌｜背景色」の3つの切り替え、下に選ぶ物、いちばん下にボタン2つを横に並べる。
+   選ぶ物は、薄い色の溝（コレクションと同じ）に種類ごとに1行ずつ、端から端まで並べる＝見出しも、右の空きも無い。3つとも同じ高さ（.av-body）なので、切り替えてもシートの高さは変わらない */
+#form-modal:has(.av-sheet) .form-modal-box { max-height: 94vh; display: flex; flex-direction: column; }
+#form-modal:has(.av-sheet) .form-modal-box > #form-modal-body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.av-sheet { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.av-prev { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 14px; margin: 0 0 12px; }
+.av-me { display: flex; flex-direction: column; align-items: center; gap: 7px; } .av-me .uav { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--pc-line2), 0 6px 12px rgba(20,50,56,.18); } .av-me small { font-size: 11.5px; font-weight: 800; line-height: 1.2; color: var(--pc); white-space: nowrap; }
+.av-name { min-width: 0; } .av-name label { display: block; font-size: 12px; font-weight: 800; color: #4F5C5A; margin: 0 0 3px; } .av-name input { width: 100%; box-sizing: border-box; } .av-name small { display: block; font-size: 11px; color: #6B7A77; line-height: 1.45; margin-top: 4px; text-wrap: balance; }
+.av-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: #EEF2F1; border-radius: 10px; padding: 3px; margin: 0 0 10px; flex: none; }
 .av-seg button { border: 0; background: none; border-radius: 8px; padding: 7px 0; font: inherit; font-size: 13px; font-weight: 800; color: #4F5C5A; cursor: pointer; }
 .av-seg button.on { background: #fff; color: var(--pc); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .av-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-left: 6px; vertical-align: -1px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(0,0,0,.12); }
-/* 絵柄の中の「アイテム｜牌」（下線のタブ）。背景色のときも同じ高さをとって、下の中身の位置を変えない */
-.av-sub { display: flex; gap: 18px; height: 30px; margin: -2px 2px 6px; flex: none; border-bottom: 1px solid #E6ECEA; }
-.av-sub button { border: 0; background: none; padding: 0 2px; font: inherit; font-size: 13px; font-weight: 800; color: #8A9896; cursor: pointer; position: relative; }
-.av-sub button.on { color: var(--pc); } .av-sub button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; border-radius: 2px; background: var(--pc); }
-.av-sub-ph { border-bottom-color: transparent; }
-.av-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -4px 10px; padding: 5px 5px 4px; } /* 上と左右は選んだ色の枠（4px）が切れない分 */
-.av-sec + .av-sec { margin-top: 8px; } .av-sec h4 { font-size: 11.5px; font-weight: 800; color: #6B7A77; margin: 0 0 4px; } .av-sec h5 { font-size: 10.5px; font-weight: 700; color: #8A9896; margin: 6px 0 3px 2px; }
-.av-sheet > .sheet-close { margin-top: 8px; }
-.av-pick.on { border-color: var(--pc); box-shadow: 0 0 0 2px var(--pc-a15, rgba(23,112,131,.15)); }
+.av-body { --rh: 54px; flex: 0 1 calc(var(--rh) * 6 + 38px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 3px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+/* 溝1本＝1つの種類。中の数だけ列を作って、端から端まで均等に並べる */
+.av-row { flex: 0 0 var(--rh); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 6px; border-radius: 12px; background: var(--pc-tint); box-shadow: inset 0 1px 3px rgba(20,70,62,.14); }
+.av-pick { position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.av-pick .av-ill { width: auto; height: 42px; max-width: 94%; aspect-ratio: auto; filter: drop-shadow(0 2px 2px rgba(20,60,54,.28)); transform: none; transition: transform .15s; } .av-pick .av-ill.w { height: 30px; }
+.av-pick.on::before { content: ""; position: absolute; inset: 3px 1px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 2px var(--pc); } .av-pick.on > * { position: relative; } .av-pick.on .av-ill { transform: scale(1.06); }
+.av-row.hai .av-pick .av-ill { height: auto; width: 96%; max-width: none; } .av-row.hai { padding: 0 4px; } .av-row.hai .av-pick.on::before { inset: 3px -1px; border-radius: 8px; }
+.av-hd { flex: none; margin: 0 0 -3px 8px; font-size: 11.5px; font-weight: 800; color: #6B7A77; line-height: 1.2; }
+.av-cols { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px 0; margin: 2px 4px 0; } .av-cols .av-sw { width: min(50px, 92%); justify-self: center; background-image: radial-gradient(circle at 34% 22%, rgba(255,255,255,.4), rgba(255,255,255,0) 75%); } .av-cols.mono { grid-template-columns: repeat(3, calc(100% / 6)); justify-content: center; margin-bottom: 4px; }
+.av-cols .av-sw .ico { --i1: #fff; --i2: rgba(255,255,255,.6); } .av-cols .av-sw b { font-size: 22px; }
+.av-btns { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-top: 12px; } .av-btns > .sheet-close { margin: 0; }
 /* PC（760px以上）は左に顔と名前・右に選ぶ一覧の2列。一覧を広く見せる */
 @media (min-width: 760px) {
-  #form-modal:has(.av-sheet) .form-modal-box { max-width: min(880px, 94vw); height: min(88vh, 760px); padding: 22px 24px; }
-  .av-sheet { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 26px; }
-  .av-sheet > .av-prev { grid-column: 1; grid-row: 1 / 4; flex-direction: column; align-items: center; gap: 14px; margin: 6px 0 0; text-align: center; }
-  .av-sheet > .av-prev > .uav { --s: 120px !important; }
-  .av-sheet .av-name { width: 100%; text-align: left; }
-  .av-sheet > .av-seg { grid-column: 2; grid-row: 1; }
-  .av-sheet > .av-sub { grid-column: 2; grid-row: 2; }
-  .av-sheet > .av-body { grid-column: 2; grid-row: 3 / 6; margin: 0 -4px; }
-  .av-sheet > .confirm-btn { grid-column: 1; grid-row: 4; align-self: end; }
-  .av-sheet > .sheet-close { grid-column: 1; grid-row: 5; }
-  .av-sheet .av-picks { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
-  .av-sheet .av-pick small { font-size: 10.5px; }
-  .av-sheet .av-pal, .av-sheet .av-mono { gap: 10px; } .av-sheet .av-sw b { font-size: 22px; }
+  #form-modal:has(.av-sheet) .form-modal-box { max-width: min(820px, 94vw); padding: 22px 24px; }
+  .av-sheet { display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 26px; }
+  .av-sheet > .av-prev { grid-column: 1; grid-row: 1 / 3; grid-template-columns: 1fr; justify-items: center; gap: 16px; margin: 8px 0 0; } .av-me .uav { --s: 116px !important; } .av-me { gap: 10px; }
+  .av-sheet .av-name { width: 100%; }
+  .av-sheet > .av-seg { grid-column: 2; grid-row: 1; } .av-sheet > .av-body { grid-column: 2; grid-row: 2 / 4; --rh: 62px; min-height: calc(var(--rh) * 6 + 38px); margin: 0; }
+  .av-sheet > .av-btns { grid-column: 1; grid-row: 3; align-self: end; grid-template-columns: 1fr; } .av-btns > .confirm-btn { order: -1; }
+  .av-sheet .av-sw b { font-size: 20px; }
 }
 
 
@@ -1666,18 +1654,33 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 /* 中身が入りきらないときは正方形より少し縦に伸びる（切って隠さない。2026-10-08: 名前の2行目・顔・+n が欠けていた） */
 /* ---- 牌のコレクション（2026-12-11） ---- */
 .clx-card { margin-top: 0; }
-.clx-head { display: flex; align-items: center; gap: 8px; }
-.clx-head .card-title { flex: 1; } .clx-cnt { font-size: 12px; font-weight: 800; color: #4F5C5A; } .clx-cnt b { font-size: 16px; color: var(--pc); }
-.clx-bar { height: 8px; border-radius: 4px; background: #E8EFED; overflow: hidden; margin: 8px 0 4px; } .clx-bar i { display: block; height: 100%; background: var(--pc); border-radius: 4px; }
-.clx-sec { margin-top: 12px; } .clx-sh { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; } .clx-sh b { font-size: 14px; font-weight: 900; } .clx-sh span { font-size: 11.5px; font-weight: 700; color: #6B7A77; } .clx-sh em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; color: #4F5C5A; }
-.clx-g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; } .clx-g.z { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.clx-c { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: #1F2A28; cursor: pointer; }
-.clx-c:disabled { cursor: default; } .clx-c .clx-t { width: 46px; }
-.clx-c span { font-size: 10.5px; font-weight: 800; line-height: 1.25; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.clx-c small { font-size: 9.5px; font-weight: 700; color: #8A9896; }
-.clx-c:not(.on) span { color: #8A9896; }
+.clx-head { display: flex; align-items: baseline; gap: 8px; } .clx-head .card-title { margin: 0; } .clx-head .clx-cnt { margin-left: auto; } .clx-cnt { font-size: 13px; font-weight: 800; color: #4F5C5A; } .clx-cnt b { margin-right: 2px; font-size: 24px; font-weight: 900; color: var(--pc); font-variant-numeric: tabular-nums; }
+/* 牌のケース（2026-12-24 作り直し）。地は普段の薄い緑（三麻のときは薄い青。濃い色は使わない＝ユーザーの指定）。上＝選んだ牌を大きく置く所、下＝萬子・筒子・索子・字牌の4つの溝。取れた牌は溝に入り、まだの所は「くぼみ」に、取れる数が書いてある */
+.clx-mat { --cg0: #EDF8F3; --cg1: #DCEFE6; --cgv: #C5E2D7; --cgs: rgba(20,78,66,.2); --cgh: #B4D8CB; --cgt: #2A6152; position: relative; margin: 10px calc(var(--fw) * -1) 0; padding: 14px var(--fw) 18px; color: #1F2A28; background: linear-gradient(180deg, var(--cg0) 0, var(--cg1) 100%); }
+.sanma .clx-mat, .sanma-mode .clx-mat { --cg0: #F1F5FD; --cg1: #E1E9F9; --cgv: #CBD8F1; --cgs: rgba(38,58,110,.2); --cgh: #BACAEA; --cgt: #34508F; }
+.clx-hero { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 18px; min-height: 156px; }
+.clx-big { position: relative; display: grid; place-items: center; height: 156px; } .clx-big::before { content: ""; position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(255,255,255,.75) 38%, rgba(255,255,255,0) 70%); }
+.clx-big::after { content: ""; position: absolute; left: 16px; right: 8px; bottom: 5px; height: 15px; border-radius: 50%; background: rgba(20,60,54,.32); filter: blur(7px); }
+.clx-big img { position: relative; z-index: 1; width: 114px; aspect-ratio: 287 / 360; object-fit: contain; animation: clxHero .42s cubic-bezier(.2,.9,.3,1.15) both; } @keyframes clxHero { from { transform: translateY(-14px) rotateY(70deg) scale(.86); opacity: 0; } to { transform: none; opacity: 1; } }
+.clx-inf { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; } .clx-k { font-size: 11.5px; font-weight: 800; color: var(--pc); } .clx-n { font-size: 26px; font-weight: 900; line-height: 1.3; } .clx-w { font-size: 15px; font-weight: 800; line-height: 1.45; } .clx-d { font-size: 12px; font-weight: 600; color: #4F5C5A; line-height: 1.5; }
+.clx-3d { display: inline-flex; align-items: center; height: 34px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: 99px; background: #fff; color: var(--pc); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px var(--cgs); }
+.clx-pg { width: 100%; max-width: 190px; height: 8px; margin: 9px 0 5px; border-radius: 4px; background: var(--cgv); overflow: hidden; } .clx-pg i { display: block; height: 100%; border-radius: 4px; background: var(--pc); }
+.clx-sh { display: flex; align-items: baseline; gap: 6px; margin: 11px 2px 4px; } .clx-sh b { font-size: 13.5px; font-weight: 900; } .clx-sh span { font-size: 11.5px; font-weight: 700; color: #4F6B64; } .clx-sh em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; color: #4F6B64; font-variant-numeric: tabular-nums; } .clx-sh em.all { color: var(--pc); }
+/* 溝: 左右は紙の端から8px。牌は溝の中に並ぶ */
+.clx-g { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0 2px; margin: 0 -6px; padding: 5px 6px 6px; border-radius: 11px; background: var(--cgv); box-shadow: inset 0 2px 4px var(--cgs), 0 1px 0 rgba(255,255,255,.8); }
+.clx-c { position: relative; min-width: 0; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; } .clx-c img { transition: transform .16s; filter: drop-shadow(0 2px 2px var(--cgs)); }
+.clx-c[aria-pressed="true"] img { transform: translateY(-5px) scale(1.1); filter: drop-shadow(0 5px 4px rgba(20,60,54,.4)); }
+/* まだの牌＝くぼみ（牌の表の形）。数＝取れる数、字牌は牌の字 */
+.clx-hole { display: grid; place-items: center; width: 100%; aspect-ratio: 159 / 200; } .clx-hole i { display: grid; place-items: center; width: 88%; height: 88%; border-radius: 6px; background: var(--cgh); box-shadow: inset 0 2px 3px var(--cgs); font-style: normal; font-size: 12px; font-weight: 800; color: var(--cgt); font-variant-numeric: tabular-nums; letter-spacing: -.02em; } .clx-hole i.z { font-size: 17px; }
+.clx-c[aria-pressed="true"] .clx-hole i { background: #fff; color: var(--pc); box-shadow: 0 0 0 2px var(--pc); }
+.clx-rest { grid-column: span 2; align-self: center; text-align: center; font-size: 11px; font-weight: 800; line-height: 1.3; color: var(--cgt); } .clx-rest b { font-size: 17px; font-weight: 900; color: var(--pc); }
+.clx-next { margin-top: 16px; } .clx-next h4 { margin: 0 0 2px; font-size: 14px; font-weight: 900; color: #1F2A28; }
+.clx-nx { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid #E6ECEA; background: none; font: inherit; color: #1F2A28; text-align: left; cursor: pointer; } .clx-nx:first-of-type { border-top: 0; }
+.clx-nx .nt { min-width: 0; font-size: 14px; font-weight: 800; } .clx-nx .nl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; } .clx-nx .nt small { font-size: 11.5px; font-weight: 700; color: #6B7A77; } .clx-nx .nb { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: #E8EFED; overflow: hidden; } .clx-nx .nb i { display: block; height: 100%; border-radius: 3px; background: var(--pc); } .clx-nx em { max-width: 9.5em; font-style: normal; font-size: 12.5px; font-weight: 800; color: var(--pc); text-align: right; }
+@media (max-width: 359px) { .clx-hero { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; } .clx-big img { width: 100px; } .clx-big { height: 140px; } .clx-n { font-size: 23px; } .clx-hole i { font-size: 10.5px; } } /* 小さいスマホ: 日付が1行に収まるように */
+@media (min-width: 760px) { .clx-mat { margin-left: 0; margin-right: 0; border-radius: 18px; padding: 24px 28px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; } .clx-hero { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 10px; } .clx-inf { align-items: center; text-align: center; } .clx-rows .clx-sh:first-child { margin-top: 0; } .clx-hole i { font-size: 16px; } .clx-hole i.z { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .clx-big img { animation: none; } }
 .clx-t { width: 100%; aspect-ratio: 159 / 200; object-fit: contain; display: block; }
-.clx-t.no { opacity: .4; filter: grayscale(.7); }
 .t3d { position: fixed; inset: 0; z-index: 3100; background: rgba(12,22,20,.97); display: none; flex-direction: column; align-items: center; color: #fff; }
 .t3d.on { display: flex; }
 .t3d canvas { width: 100%; flex: 1; min-height: 0; touch-action: none; display: block; }
@@ -2233,7 +2236,7 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .av-mono { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-top: 10px; padding-top: 10px; border-top: .5px solid #D5DEDB; }
 .av-sw.none { visibility: hidden; }
 .av-sw.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1F2A28; }
-.av-sw { display: grid; place-items: center; padding: 0; overflow: hidden; color: #fff; } .av-sw .av-ill { width: 66%; } .av-sw .av-ill.w { width: 78%; } .av-sw b { font-size: 15px; font-weight: 900; line-height: 1; }
+.av-sw { display: grid; place-items: center; padding: 0; overflow: hidden; color: #fff; } .av-sw .av-ill { width: 74%; } .av-sw .av-ill.w { width: 86%; } .av-sw b { font-size: 15px; font-weight: 900; line-height: 1; }
 .chip-rows { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
 .chip-row { display: flex; align-items: center; gap: 6px; }
 .chip-row label { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3172,7 +3175,8 @@ body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(va
 :is(#view-history, #view-circle) .sw-row { gap: 6px; padding: 6px 12px 4px; border-bottom: 0; } :is(#view-history, #view-circle) .sw-sep { display: none; }
 :is(#view-history, #view-circle) .sw-chip { height: 38px; padding: 0 14px 0 8px; border-radius: 99px; background: rgba(255,255,255,.42); color: var(--zs); font-size: 14.5px; }
 :is(#view-history, #view-circle) .sw-chip.on { background: #fff; color: var(--pc-ink); box-shadow: 0 1px 5px rgba(18,63,74,.13); } :is(#view-history, #view-circle) .sw-chip.on::after { display: none; } :is(#view-history, #view-circle) .sw-chip:not(.on) .sw-av { opacity: 1; }
-:is(#view-history, #view-circle) .sw-chip.add { padding-left: 14px; color: var(--pc); } .sw-chip.me { max-width: 48%; } .sw-pen { display: inline-flex; flex: none; margin-left: 1px; } .sw-pen .ico { --i1: #8A9AA5; --i2: #8A9AA5; }
+:is(#view-history, #view-circle) .sw-chip.add { padding-left: 14px; color: var(--pc); } .sw-chip.me { max-width: 48%; } .sw-pen { display: inline-flex; flex: none; margin-left: 1px; } .sw-pen .ico { --i1: #8A9AA5; --i2: #8A9AA5; } :is(#view-history, #view-circle) .sw-chip { height: 48px; gap: 8px; }
+@media (max-width: 759px) { :is(#view-history, #view-circle) .sw-chip:is(.me, .add) { flex: 1 1 0; max-width: none; } :is(#view-history, #view-circle) .sw-chip.circ { flex: 1.2 1 0; max-width: none; } :is(#view-history, #view-circle) .sw-chip.add { justify-content: center; padding-left: 0; } .sw-chip > :is(.sw-pen, .sw-dd) { margin-left: auto; } } /* スマホは2つの札で画面の幅いっぱい（右に空きを作らない）。鉛筆と▾は札の右の端（2026-12-24） */
 /* 仲間ページの題と人数は、切り替えの札が無い人（ログインしていない人）だけに出す。札がある人は、札の▾の中に 共有・設定 がある（個人のページと上の形をそろえる） */
 #view-circle:has(#circle-switch .sw-chip) #circle-head { display: none; }
 #circle-head { padding: 12px var(--fw) 0; } #circle-head .pg-top { height: auto; gap: 10px; } #circle-sub { margin: 0; } #circle-head .cc-rows { margin: 4px 0 0; } #circle-head .cc-row, #circle-head .cc-row b { color: var(--zs); } #circle-head .cc-row.none { display: none; }
@@ -7197,13 +7201,14 @@ function imgRun(ctx, x, y, parts) {
   parts.forEach(([t, fs, bold, col]) => { ctx.font = imgFont(fs, bold); ctx.fillStyle = col; ctx.fillText(t, x, y); x += ctx.measureText(t).width; });
   return x;
 }
-// a＝本人が決めたアイコン {k,c}（無ければ頭文字）。絵は画面の .av-ill と同じ大きさ（丸の直径の72%の正方形に収める。横長の絵は84%）
+// a＝本人が決めたアイコン {k,c}（無ければ頭文字）。絵は画面の .av-ill と同じ大きさ（丸の直径の76%の正方形に収める。横長の絵は86%）
 function imgAvatar(ctx, cx, cy, r, color, nm, fs, a) {
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = validAv(a) ? a.c : color; ctx.fill();
+  if (validAv(a)) { const g = ctx.createRadialGradient(cx - r * .32, cy - r * .56, 0, cx - r * .32, cy - r * .56, r * 1.5); g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fill(); } // 画面の .uav と同じ光
   const im = validAv(a) && a.k !== 'ini' ? avImgs[a.k] : null;
   if (im && im.img) {
-    const box = r * 2 * (AV_WIDE[a.k] ? 0.84 : 0.72), k = Math.min(box / im.w, box / im.h), w = im.w * k, h = im.h * k;
-    ctx.drawImage(im.img, cx - w / 2, cy - h / 2, w, h);
+    const box = r * 2 * (AV_WIDE[a.k] ? 0.86 : 0.76), k = Math.min(box / im.w, box / im.h), w = im.w * k, h = im.h * k;
+    ctx.save(); ctx.translate(cx, cy); if (avIsHai(a.k)) ctx.rotate(-7 * Math.PI / 180); ctx.drawImage(im.img, -w / 2, -h / 2, w, h); ctx.restore();
     return;
   }
   ctx.fillStyle = '#ffffff'; ctx.font = imgFont(fs, true); ctx.textAlign = 'center'; ctx.fillText(avInitial(nm), cx, cy + 1); ctx.textAlign = 'left';
@@ -7212,7 +7217,7 @@ function imgAvatar(ctx, cx, cy, r, color, nm, fs, a) {
 const avImgs = {}; // k → { img, w, h } ／ 読めなかったら { fail: 1 }
 function avImgLoad(k) {
   if (avImgs[k]) return avImgs[k].p || Promise.resolve(avImgs[k]);
-  const p = fetch(`/assets/tiles/${k}.svg`).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise(res => {
+  const p = !/\.svg$/.test(avSrc(k)) ? new Promise(res => { const img = new Image(); img.onload = () => res(avImgs[k] = { img, w: img.naturalWidth, h: img.naturalHeight }); img.onerror = () => res(avImgs[k] = { fail: 1 }); img.src = avSrc(k); }) : fetch(avSrc(k)).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => new Promise(res => {
     const vb = ((t.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 60 60').split(/[\s,]+/).map(Number), w = vb[2] || 60, h = vb[3] || 60;
     const svg = t.replace(/<svg\b([^>]*)>/, (m0, at) => `<svg${at.replace(/\s(width|height)="[^"]*"/g, '')} width="${w * 4}" height="${h * 4}">`);
     const img = new Image();
@@ -8636,10 +8641,10 @@ function mpSwitchHtml(active) {
   const ids = list.map(([cid]) => cid), cur = active !== 'me' ? active : (ids.includes(lastCircleId()) ? lastCircleId() : ids[0]);
   const ent = list.find(([cid]) => cid === cur), name = ent ? (ent[1].name || (circleCardInfo[cur] || {}).name || '仲間ページ') : '';
   const circ = cur
-    ? chip(active !== 'me', `${circleAvHtml(name, cur)}<span class="sw-cn">${esc(name)}</span><span class="sw-dd">${ico('chevron', 12)}</span>`, active !== 'me' ? 'circlePickerSort=false;openCirclePicker()' : `openCircle('${jsq(cur)}')`, ' circ')
+    ? chip(active !== 'me', `${circleAvHtml(name, cur, 30)}<span class="sw-cn">${esc(name)}</span><span class="sw-dd">${ico('chevron', 12)}</span>`, active !== 'me' ? 'circlePickerSort=false;openCirclePicker()' : `openCircle('${jsq(cur)}')`, ' circ')
     : (loginAvailable() ? chip(false, '＋ 仲間ページ', 'openCircleEntryMenu()', ' add') : '');
   return `<div class="sw-row" role="tablist" aria-label="個人と仲間ページの切り替え">
-    ${chip(active === 'me', `${myAvatarHtml(22)}<span class="sw-cn">${esc(myLabel())}</span>${active === 'me' ? `<span class="sw-pen" role="img" aria-label="アイコンと名前を変える">${ico('pencil', 12)}</span>` : ''}`, active === 'me' ? 'openMyAvatarEdit()' : "showView('history')", ' me')}
+    ${chip(active === 'me', `${myAvatarHtml(34)}<span class="sw-cn">${esc(myLabel())}</span>${active === 'me' ? `<span class="sw-pen" role="img" aria-label="アイコンと名前を変える">${ico('pencil', 12)}</span>` : ''}`, active === 'me' ? 'openMyAvatarEdit()' : "showView('history')", ' me')}
     ${circ ? '<span class="sw-sep" aria-hidden="true"></span>' : ''}${circ}
   </div>`;
 }
@@ -15745,54 +15750,43 @@ async function loadMyName() {
 // 本人確認済みの人のアイコンになる。作成者・管理者は変えられない）。この端末にも控える（ルールを貼る前・通信できないときも自分の画面では使える）。
 // 決めていなければ今までどおり主色の丸に人のマーク
 const MY_AV_KEY = 'mahjong-my-avatar';
-// 選べる絵はすべての牌（萬子・筒子・索子の一〜九と赤五・字牌・花牌）と麻雀グッズ（2026-10-27 ユーザーの依頼で広げた）。
-// シートのタブは「アイテム」「牌」「地の色」の3つ。アイテムと牌は、種類ごとの見出しの下に1行6つで並べる（2026-10-27 ユーザーの依頼）
-// 1つ＝[名前（保存する値）, 読み上げの名前, 絵の下に出す短い名前（無ければ出さない＝牌）]
+// 選べる絵は3Dの牌（萬子・筒子・索子の一〜九と赤五・字牌・白ポッチ・牌の裏）と麻雀グッズ（2026-10-27 ユーザーの依頼で広げた。2026-12-24 から全部3D）。
+// シートの切り替えは「アイテム｜牌｜背景色」の3つ。絵柄（アイテムか牌）と背景色は、別々に1つずつ選ぶ
+// AV_TABS＝[id, 名前, 行…]。行＝[見出し（無ければ空）, 絵…]。**1行が溝1本**で、中の数だけ端から端まで均等に並ぶ（右に空きを作らない。アイテムは6行・1行5〜6個、牌は4行・1行9〜10枚）
+// 絵＝[名前（保存する値）, 読み上げの名前, 見本の下に出す短い名前]。名前が空（''）の絵は「なし」＝人のマーク（保存しない）
 const AV_KAN = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
-// シートは「絵柄」と「背景色」の2つのタブで、それぞれ1つずつ選ぶ（2026-10-27 ユーザーの依頼）。絵柄の中は「アイテム｜牌」に分かれる。
-// AV_TABS＝[id, 名前, まとまり…]。まとまり＝[見出し, 絵…, 中の小見出しごとの絵（あれば）]。絵＝[名前（保存する値）, 読み上げの名前, 絵の下の短い名前]
-// 名前が空（''）の絵は「なし」＝人のマーク（保存しない）
+const avSuit = (s, name) => AV_KAN.map((k, i) => [s + (i + 1), k + name, k + name]).concat([[s + '5r', '赤五' + name, '赤五' + name]]);
 const AV_TABS = [
   ['item', 'アイテム', [
-    ['基本', [['', 'なし（人のマーク）', 'なし'], ['ini', '頭文字', '頭文字']]],
-    ['札', [['chicha', '起家札（表）', '起家 表'], ['chicha-ura', '起家札（裏）', '起家 裏'], ['yakitori', '焼鳥（表）', '焼鳥 表'], ['yakitori-ura', '焼鳥（裏）', '焼鳥 裏']]],
-    // 点棒: ノーマル（tenbo＝1,000点・最初からある名前）と100点棒5本の束、カラー
-    ['点棒', [], [
-      ['ノーマル', [['tb100', '100点棒', '100'], ['tenbo', '1,000点棒', '1,000'], ['tb5000', '5,000点棒', '5,000'], ['tb10000', '10,000点棒', '10,000'], ['tb100x5', '100点棒5本の束', '100×5']]],
-      ['カラー', [['ct100', 'カラーの100点棒', '100'], ['ct500', 'カラーの500点棒', '500'], ['ct1000', 'カラーの1,000点棒', '1,000'], ['ct5000', 'カラーの5,000点棒', '5,000'], ['ct10000', 'カラーの10,000点棒', '10,000'], ['cttobi', 'トビ点棒', 'トビ']]]]],
+    ['', [['', 'なし（人のマーク）', 'なし'], ['ini', '頭文字', '頭文字'], ['chicha', '起家札（表）', '起家 表'], ['chicha-ura', '起家札（裏）', '起家 裏'], ['yakitori', '焼鳥（表）', '焼鳥 表'], ['yakitori-ura', '焼鳥（裏）', '焼鳥 裏']]],
+    // 点棒: 白（tenbo＝1,000点・最初からある名前）と100点棒5本の束、カラー
+    ['', [['tb100', '100点棒', '100点棒'], ['tenbo', '1,000点棒', '1,000点棒'], ['tb5000', '5,000点棒', '5,000点棒'], ['tb10000', '10,000点棒', '10,000点棒'], ['tb100x5', '100点棒5本の束', '100点棒×5']]],
+    ['', [['ct100', 'カラーの100点棒', 'カラー100'], ['ct500', 'カラーの500点棒', 'カラー500'], ['ct1000', 'カラーの1,000点棒', 'カラー1,000'], ['ct5000', 'カラーの5,000点棒', 'カラー5,000'], ['ct10000', 'カラーの10,000点棒', 'カラー10,000'], ['cttobi', 'トビ点棒', 'トビ点棒']]],
     // サイコロ（dice＝5の目・最初からある名前）
-    ['サイコロ', [['d1', 'サイコロ1', '1'], ['d2', 'サイコロ2', '2'], ['d3', 'サイコロ3', '3'], ['d4', 'サイコロ4', '4'], ['dice', 'サイコロ5', '5'], ['d6', 'サイコロ6', '6']]],
-    ['チップ', [['chip-r', '赤のチップ', '赤'], ['chip-b', '青のチップ', '青'], ['chip-g', '緑のチップ', '緑'], ['chip-o', 'オレンジのチップ', 'オレンジ'], ['chip-k', '黒のチップ', '黒']]],
-    // 卓まわり: 全自動卓は斜め横（記事の図）と上から
-    ['卓まわり', [['taku', '全自動卓（横から）', '自動卓 横'], ['taku-top', '全自動卓（上から）', '自動卓 上'], ['sidetable', 'サイドテーブル', 'サイド台'], ['oshibori', 'おしぼり', 'おしぼり'], ['oolong', 'ウーロン茶', 'ウーロン'], ['haiyose', '牌寄せ', '牌寄せ']]],
+    ['', [1, 2, 3, 4, 5, 6].map(n => [n === 5 ? 'dice' : 'd' + n, 'サイコロ' + n, 'サイコロ' + n])],
+    ['', [['chip-r', '赤のチップ', '赤のチップ'], ['chip-b', '青のチップ', '青のチップ'], ['chip-g', '緑のチップ', '緑のチップ'], ['chip-o', 'オレンジのチップ', '橙のチップ'], ['chip-k', '黒のチップ', '黒のチップ']]],
+    ['', [['taku', '全自動卓（横から）', '自動卓 横'], ['taku-top', '全自動卓（上から）', '自動卓 上'], ['sidetable', 'サイドテーブル', 'サイド台'], ['oshibori', 'おしぼり', 'おしぼり'], ['oolong', 'ウーロン茶', 'ウーロン茶'], ['haiyose', '牌寄せ', '牌寄せ']]],
   ]],
   ['hai', '牌', [
-    // 牌の下には漢字の名前（「二萬」「九筒」など）
-    ['数牌', [], [
-      ['萬子', AV_KAN.map((k, i) => ['m' + (i + 1), k + '萬', k + '萬']).concat([['m5r', '赤五萬', '赤五萬']])],
-      ['筒子', AV_KAN.map((k, i) => ['p' + (i + 1), k + '筒', k + '筒']).concat([['p5r', '赤五筒', '赤五筒']])],
-      ['索子', AV_KAN.map((k, i) => ['s' + (i + 1), k + '索', k + '索']).concat([['s5r', '赤五索', '赤五索']])]]],
-    ['字牌', [], [
-      ['風牌', [['z1', '東', '東'], ['z2', '南', '南'], ['z3', '西', '西'], ['z4', '北', '北']]],
-      ['三元牌', [['z5', '白', '白'], ['z6', '發', '發'], ['z7', '中', '中']]]]],
-    ['花牌', [], [
-      ['季節牌', [['f1', '春', '春'], ['f2', '夏', '夏'], ['f3', '秋', '秋'], ['f4', '冬', '冬']]],
-      ['草木牌', [['f5', '梅', '梅'], ['f6', '蘭', '蘭'], ['f7', '菊', '菊'], ['f8', '竹', '竹']]]]],
-    ['その他', [['z5p', '白ポッチ', '白ポッチ'], ['back', '牌の裏', '牌の裏']]],
+    ['萬子', avSuit('m', '萬')], ['筒子', avSuit('p', '筒')], ['索子', avSuit('s', '索')],
+    ['字牌・そのほか', ['東', '南', '西', '北', '白', '發', '中'].map((n, i) => ['z' + (i + 1), n, n]).concat([['z5p', '白ポッチ', '白ポッチ'], ['back', '牌の裏', '牌の裏']])],
   ]],
 ];
-const avSecItems = sec => sec[1].concat(...(sec[2] || []).map(sub => sub[1]));
-const AV_ICONS = AV_TABS.flatMap(t => t[2].flatMap(avSecItems)).filter(x => x[0]); // 「なし」は保存する絵ではない
+const AV_OLD = ['春', '夏', '秋', '冬', '梅', '蘭', '菊', '竹'].map((n, i) => ['f' + (i + 1), n, n]); // 花牌は3Dの牌が無いので、選ぶ一覧から外した（2026-12-24）。前に選んだ人には、そのまま出す
+const AV_ICONS = AV_TABS.flatMap(t => t[2].flatMap(row => row[1])).filter(x => x[0]).concat(AV_OLD); // 「なし」は保存する絵ではない
 const AV_WIDE = { chicha: 1, 'chicha-ura': 1, yakitori: 1, 'yakitori-ura': 1, tb100x5: 1, haiyose: 1, taku: 1, oshibori: 1 }; // 横長の絵（幅で合わせる）。点棒は斜めの正方形の絵
 let myAv = null;
 try { myAv = JSON.parse(localStorage.getItem(MY_AV_KEY)) || null; } catch (e) { myAv = null; }
 const avatarCache = {}; // uid → { k, c }（仲間ページの本人確認済みの人。読めなかった人は null）
 function validAv(a) { return !!a && typeof a === 'object' && AV_ICONS.some(x => x[0] === a.k) && /^#[0-9A-Fa-f]{6}$/.test(a.c || ''); }
-function avIllHtml(k) { return `<img class="av-ill${AV_WIDE[k] ? ' w' : ''}" src="/assets/tiles/${k}.svg" alt="" draggable="false">`; }
+// 絵の置き場所（2026-12-24 から3D）: 牌＝assets/tiles3d、小物＝assets/av。花牌だけは前の絵（今は選べない。前に選んだ人の分。assets/blog-site.js の avSrc も同じ決まり）
+const avIsHai = k => /^([mps][1-9]|[mps]5r|z[1-7]|z5p|back)$/.test(k);
+function avSrc(k) { return avIsHai(k) ? `/assets/tiles3d/${k}.webp` : /^f[1-8]$/.test(k) ? `/assets/tiles/${k}.svg` : `/assets/av/${k}.webp`; }
+function avIllHtml(k) { return `<img class="av-ill${avIsHai(k) ? ' h' : AV_WIDE[k] ? ' w' : ''}" src="${avSrc(k)}" alt="" loading="lazy" draggable="false">`; }
 // 丸いアイコン1つ（a＝{k,c}・name＝頭文字のもと・size＝px）
 function avFaceHtml(a, name, size) {
-  if (!validAv(a)) return `<span class="uav" style="--s:${size}px;background:var(--pc)" aria-hidden="true">${ico('person', Math.round(size * 0.62))}</span>`;
-  return `<span class="uav" style="--s:${size}px;background:${a.c}" aria-hidden="true">${a.k === 'ini' ? esc(avInitial(name)) : avIllHtml(a.k)}</span>`;
+  if (!validAv(a)) return `<span class="uav" style="--s:${size}px;background-color:var(--pc)" aria-hidden="true">${ico('person', Math.round(size * 0.62))}</span>`;
+  return `<span class="uav" style="--s:${size}px;background-color:${a.c}" aria-hidden="true">${a.k === 'ini' ? esc(avInitial(name)) : avIllHtml(a.k)}</span>`;
 }
 function myAvatarHtml(size) { return avFaceHtml(myAv, myLabel(), size); }
 // 自分のアイコンは「ほかの人に見えている形（avatars/{uid}）」と同じにする（2026-12-11 ユーザーの指摘: マイページと人から見た形が違った）。
@@ -15828,12 +15822,12 @@ function rerenderMyAvatar() {
   else if (document.getElementById('view-mystats').classList.contains('active')) renderMyStats();
   else if (document.getElementById('view-circle').classList.contains('active')) renderCircle();
 }
-// アイコンと名前のシート（2026-10-27 作り直し）: 上に見本と名前の欄、下に「アイテム」「牌」「地の色」のタブ。
-// シートの高さは決まっていて（タブを切り替えても変わらない）、中だけが動く。絵を押しても、そのタブの位置のまま（描き直しても戻る）
-// avTab＝'pic'（絵柄）か 'color'（背景色）。avPicTab＝絵柄の中の 'item'（アイテム）か 'hai'（牌）。絵柄と背景色は別々に1つずつ選ぶ
+// アイコンと名前のシート（2026-10-27・2026-12-24 に詰めた形へ作り直し）: 上に見本と名前の欄、下に「アイテム｜牌｜背景色」の切り替えと、選ぶ物。
+// 3つとも中身の高さが同じ（6行分）なので、切り替えてもシートの高さは変わらない。小さい画面では中（.av-body）だけが動き、押しても元の位置のまま（描き直しても戻る）
+// avTab＝'pic'（絵柄）か 'color'（背景色）。avPicTab＝絵柄の中の 'item'（アイテム）か 'hai'（牌）
 let avDraft = null, avTab = 'pic', avPicTab = 'item';
 const avScroll = {}; // タブごとのスクロール位置
-function avTabOf(k) { return (AV_TABS.find(t => t[2].some(sec => avSecItems(sec).some(x => x[0] === k))) || AV_TABS[0])[0]; }
+function avTabOf(k) { return (AV_TABS.find(t => t[2].some(row => row[1].some(x => x[0] === k))) || AV_TABS[0])[0]; }
 function openMyAvatarEdit() {
   avDraft = validAv(myAv) ? { ...myAv } : { k: '', c: AV_HUES[6][1] }; // k が空＝人のマーク（決めていない）
   avDraft.name = myNameSet();
@@ -15848,36 +15842,32 @@ function openMyAvatarEdit() {
 function avPickArt(k) { avDraft.k = k; renderMyAvatarEdit(); }
 function avPickColor(c) { avDraft.c = c; renderMyAvatarEdit(); }
 function avSetTab(t) { if (t === 'item' || t === 'hai') { avTab = 'pic'; avPicTab = t; } else avTab = t; renderMyAvatarEdit(); }
-function avPersonFace(size, c) { return `<span class="uav" style="--s:${size}px;background:${c}" aria-hidden="true">${ico('person', Math.round(size * 0.62))}</span>`; }
+function avPersonFace(size, c) { return `<span class="uav" style="--s:${size}px;background-color:${c}" aria-hidden="true">${ico('person', Math.round(size * 0.62))}</span>`; }
 function avDraftFace(size) { return avDraft.k ? avFaceHtml({ k: avDraft.k, c: avDraft.c }, avDraft.name || myAutoName() || '個人', size) : avPersonFace(size, avDraft.c); }
 function renderMyAvatarEdit() {
   const box0 = document.querySelector('.av-body');
   if (box0 && box0.dataset.tab) avScroll[box0.dataset.tab] = box0.scrollTop;
   const okc = c => whiteContrast(c) >= 3;
   const nm = avDraft.name || myAutoName() || '個人';
-  const pick = ([k, label, short]) => `<button type="button" class="av-pick${avDraft.k === k ? ' on' : ''}${short ? '' : ' nolab'}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="${avDraft.k === k}" onclick="avPickArt('${k}')">${k ? avFaceHtml({ k, c: avDraft.c }, nm, 38) : avPersonFace(38, avDraft.c)}${short ? `<small>${esc(short)}</small>` : ''}</button>`;
+  const pick = ([k, label]) => `<button type="button" class="av-pick${avDraft.k === k ? ' on' : ''}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="${avDraft.k === k}" onclick="avPickArt('${k}')">${k === 'ini' ? avFaceHtml({ k, c: avDraft.c }, nm, 38) : k ? avIllHtml(k) : avPersonFace(38, avDraft.c)}</button>`;
   const key = avTab === 'color' ? 'color' : avPicTab;
   let inner;
   if (avTab === 'color') {
-    // 色の丸の中に、選んでいる絵柄を入れて見せる（どの色が合うか、並べて見比べられるように。2026-11-06）
-    const swArt = avDraft.k === 'ini' ? `<b>${esc(avInitial(nm))}</b>` : avDraft.k ? avIllHtml(avDraft.k) : '';
-    const sw = c => okc(c) ? `<button type="button" class="av-sw${avDraft.c === c ? ' on' : ''}" style="background:${c}" aria-label="${c}" aria-pressed="${avDraft.c === c}" onclick="avPickColor('${c}')">${swArt}</button>` : '<span class="av-sw none" aria-hidden="true"></span>';
-    const rows = [0, 1, 2].filter(k => AV_HUES.some(h => okc(h[k])));
-    inner = `<div class="av-pal">${rows.map(k => AV_HUES.map(h => sw(h[k])).join('')).join('')}</div><div class="av-mono">${AV_MONO.filter(okc).map(sw).join('')}</div>`;
+    // 色の丸の中に、選んでいる絵柄を入れて見せる（どの色が合うか、並べて見比べられるように。2026-11-06）。1行＝2つの色の3段階ずつ
+    const swArt = avDraft.k === 'ini' ? `<b>${esc(avInitial(nm))}</b>` : avDraft.k ? avIllHtml(avDraft.k) : ico('person', 30);
+    const sw = c => okc(c) ? `<button type="button" class="av-sw${avDraft.c === c ? ' on' : ''}" style="background-color:${c}" aria-label="${c}" aria-pressed="${avDraft.c === c}" onclick="avPickColor('${c}')">${swArt}</button>` : '<span class="av-sw none" aria-hidden="true"></span>';
+    inner = `<div class="av-cols">${AV_HUES.flat().map(sw).join('')}</div><div class="av-cols mono">${AV_MONO.filter(okc).map(sw).join('')}</div>`;
   } else {
-    const secs = AV_TABS.find(t => t[0] === avPicTab)[2];
-    inner = secs.map(([title, items, subs]) => `<div class="av-sec"><h4>${title}</h4>${items.length ? `<div class="av-picks">${items.map(pick).join('')}</div>` : ''}${(subs || []).map(([st, its]) => `<h5>${st}</h5><div class="av-picks">${its.map(pick).join('')}</div>`).join('')}</div>`).join('');
+    inner = AV_TABS.find(t => t[0] === avPicTab)[2].map(([title, items]) => `${title ? `<p class="av-hd">${title}</p>` : ''}<div class="av-row ${avPicTab}">${items.map(pick).join('')}</div>`).join('');
   }
-  const top = [['pic', '絵柄'], ['color', '背景色']];
-  const sub = avTab === 'pic' ? `<div class="av-sub" role="tablist" aria-label="絵柄の種類">${AV_TABS.map(([t, label]) => `<button type="button" role="tab" class="${t === avPicTab ? 'on' : ''}" aria-selected="${t === avPicTab}" onclick="avSetTab('${t}')">${label}</button>`).join('')}</div>` : '<div class="av-sub av-sub-ph" aria-hidden="true"></div>';
+  const tabs = AV_TABS.map(([t, label]) => [t, label]).concat([['color', '背景色']]);
+  const now = avDraft.k ? AV_ICONS.find(x => x[0] === avDraft.k) : AV_TABS[0][2][0][1][0];
   document.getElementById('form-modal-title').textContent = 'アイコンと名前';
   document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body av-sheet">
-    <div class="av-prev">${avDraftFace(60)}<div class="av-name"><label for="my-name">名前</label><input type="text" id="my-name" maxlength="${MAX_NAME_LEN}" value="${esc(avDraft.name)}" placeholder="${esc(myAutoName() || '例: むにぃ')}" oninput="avDraft.name=this.value"><small>アイコンは仲間ページの本人確認済みの席にも出ます</small></div></div>
-    <div class="av-seg" role="tablist" aria-label="選ぶもの">${top.map(([t, label]) => `<button type="button" role="tab" class="${t === avTab ? 'on' : ''}" aria-selected="${t === avTab}" onclick="avSetTab('${t}')">${label}${t === 'color' ? `<i class="av-dot" style="background:${avDraft.c}"></i>` : ''}</button>`).join('')}</div>
-    ${sub}
+    <div class="av-prev"><div class="av-me">${avDraftFace(68)}<small>${esc(now ? now[2] : '')}</small></div><div class="av-name"><label for="my-name">名前</label><input type="text" id="my-name" maxlength="${MAX_NAME_LEN}" value="${esc(avDraft.name)}" placeholder="${esc(myAutoName() || '例: むにぃ')}" oninput="avDraft.name=this.value"><small>仲間ページの本人確認済みの席にも出ます</small></div></div>
+    <div class="av-seg" role="tablist" aria-label="選ぶもの">${tabs.map(([t, label]) => `<button type="button" role="tab" class="${t === key ? 'on' : ''}" aria-selected="${t === key}" onclick="avSetTab('${t}')">${label}${t === 'color' ? `<i class="av-dot" style="background:${avDraft.c}"></i>` : ''}</button>`).join('')}</div>
     <div class="av-body" data-tab="${key}">${inner}</div>
-    <button class="confirm-btn" onclick="saveMyAvatar()">保存する</button>
-    <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
+    <div class="av-btns"><button class="sheet-close" onclick="closeFormModal()">閉じる</button><button class="confirm-btn" onclick="saveMyAvatar()">保存する</button></div></div>`;
   const box = document.querySelector('.av-body');
   if (box) box.scrollTop = avScroll[key] || 0;
 }
@@ -18235,7 +18225,9 @@ function collectLabel(id) {
   return id === 'p1' ? '初トップ' : `${c.name} ${t}${c.unit}`;
 }
 // 取れた牌 → 取れた日（ms）
-function collectEarned() {
+function collectEarned() { return collectState().got; }
+// got＝取れた牌 → 取れた日／cur＝今の進み（m 試合数・p トップ・s 遊んだ日・z1〜z7 は条件ごと。続けて数える物は、今続いている数）
+function collectState() {
   const rs = [], games = [];
   (appState.games || []).forEach(g => {
     if (histState(g) !== 'me') return;
@@ -18268,26 +18260,46 @@ function collectEarned() {
     if (x.pt != null && x.pt >= 70000) hit('z7', x.ms);
   });
   let gp = 0; games.forEach(x => { gp = x.v > 0 ? gp + 1 : 0; if (gp >= 5) hit('z4', x.ms); });
-  return got;
+  return { got, cur: { m: n, p: top, s: days.size, z1: st, z2: nl, z3: yr[new Date().getFullYear()] || 0, z4: gp, z5: n3, z6: rs.some(x => x.team) ? 1 : 0, z7: rs.reduce((a, x) => Math.max(a, x.pt || 0), 0) } };
 }
+const COLLECT_ZGOAL = { z1: 2, z2: 10, z3: 100, z4: 5, z5: 10, z6: 1, z7: 70000 };
+function collectProg(id, cur) {
+  const c = COLLECT.find(x => x.suit === id[0]), goal = c ? c.tiers[Number(id.slice(1)) - 1] : COLLECT_ZGOAL[id], v = Math.max(0, Math.min(goal, (c ? cur[c.suit] : cur[id]) || 0)), left = goal - v;
+  const text = c ? `あと${left}${c.unit}` : { z1: v ? '次もトップなら' : '2試合続けてトップ', z2: `あと${left}試合ラスなし`, z3: `今年あと${left}試合`, z4: `あと${left}ゲーム続けてプラス`, z5: `三麻をあと${left}試合`, z6: 'チーム戦を1回', z7: v ? `最高 ${v.toLocaleString()}点` : '70,000点以上' }[id];
+  return { r: v / goal, text };
+}
+const collectName = id => (AV_ICONS.find(x => x[0] === id) || ['', ''])[1];
 function collectAllIds() { return COLLECT.flatMap(c => c.tiers.map((_, j) => c.suit + (j + 1))).concat(COLLECT_Z.map(z => z[0])); }
+const collectSuit = id => id[0] === 'z' ? '字牌' : COLLECT.find(x => x.suit === id[0]).name;
 function collectTileImg(id, on, extra = '') { return `<img class="clx-t${on ? '' : ' no'}" src="/assets/tiles3d/${on ? id : 'back'}.webp" alt="${on ? esc(collectLabel(id)) : 'まだ'}"${extra} loading="lazy" draggable="false">`; }
 // マイページの「コレクション」タブ（成績表・対戦成績・過去の試合と並ぶ。2026-12-11 ユーザーの指定）。取れた牌を押すと3Dで回せる
-function collectPaneHtml() {
-  const got = collectEarned(), all = collectAllIds(), nGot = all.filter(id => got[id] != null).length;
-  const cell = id => { const on = got[id] != null; return `<button type="button" class="clx-c${on ? ' on' : ''}"${on ? ` onclick="open3dTile('${id}')"` : ' disabled'} aria-label="${esc(collectLabel(id))}${on ? '（3Dで見る）' : '（まだ）'}">${collectTileImg(id, on)}<span>${esc(collectCap(id))}</span>${on ? `<small>${(d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`)(new Date(got[id]))}</small>` : '<small>まだ</small>'}</button>`; };
-  const sec = (title, sub, ids, n) => `<div class="clx-sec"><div class="clx-sh"><b>${title}</b><span>${sub}</span><em>${ids.filter(id => got[id] != null).length} / ${ids.length}</em></div><div class="clx-g${n === 7 ? ' z' : ''}">${ids.map(cell).join('')}</div></div>`;
-  return `<div class="card clx-card"><div class="clx-head"><div class="card-title">牌のコレクション</div><span class="clx-cnt"><b>${nGot}</b> / ${all.length}枚</span></div>
-    <div class="clx-bar"><i style="width:${Math.round(nGot / all.length * 100)}%"></i></div>
-    ${COLLECT.map(c => sec(c.suit === 'm' ? '萬子' : c.suit === 'p' ? '筒子' : '索子', c.name, c.tiers.map((_, j) => c.suit + (j + 1)), 9)).join('')}
-    ${sec('字牌', '条件をそろえる', COLLECT_Z.map(z => z[0]), 7)}
-    <p class="mp-sec-note" style="margin-top:10px">取れた牌を押すと、3Dで回せます。数えるのは「この試合での自分」を選んだゲームの、自分が打った試合です</p></div>`;
+let clxSel = null; // 台に置いている牌（null＝いちばん新しい牌）
+function collectNewest(got) { return collectAllIds().filter(id => got[id] != null).sort((a, b) => got[a] - got[b]).pop() || 's1'; }
+function collectHeroHtml(id, st) {
+  const on = st.got[id] != null, d = on ? new Date(st.got[id]) : null, p = on ? null : collectProg(id, st.cur), newest = on && id === collectNewest(st.got);
+  return `<div class="clx-big"><img src="/assets/tiles3d/big/${on ? id : 'back'}.webp" alt="${on ? esc(collectName(id)) : '裏向きの牌'}" draggable="false"></div>
+    <div class="clx-inf"><span class="clx-k">${newest ? 'いちばん新しい牌' : on ? collectSuit(id) : 'まだの牌'}</span><b class="clx-n">${esc(collectName(id))}</b><span class="clx-w">${esc(collectLabel(id))}</span>${on
+    ? `<span class="clx-d">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日にそろった</span><button type="button" class="clx-3d" onclick="open3dTile('${id}')">3Dで回す</button>`
+    : `<span class="clx-pg"><i style="width:${Math.round(p.r * 100)}%"></i></span><span class="clx-d">${esc(p.text)}</span>`}</div>`;
 }
-// 牌の下の短い名前
-function collectCap(id) {
-  const z = { z1: '2連続トップ', z2: '10連続ラスなし', z3: '1年100試合', z4: '5ゲーム連続プラス', z5: '三麻10試合', z6: 'チーム戦', z7: '7万点' }[id]; if (z) return z;
-  const c = COLLECT.find(x => x.suit === id[0]), t = c.tiers[Number(id.slice(1)) - 1];
-  return id === 'p1' ? '初トップ' : `${t}${c.unit}`;
+function clxPick(id) {
+  clxSel = id; const h = document.getElementById('clx-hero'); if (!h) return;
+  h.innerHTML = collectHeroHtml(id, collectState()); document.querySelectorAll('.clx-c').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  const r = h.getBoundingClientRect(); if (r.top < 70) window.scrollTo({ top: window.scrollY + r.top - 90, behavior: 'smooth' }); // 台が画面の上に隠れていたら、見える所まで戻す
+}
+// まだの牌の「くぼみ」: 数牌は取れる数（300 など）、字牌は牌の字
+function collectHoleHtml(id) { const c = COLLECT.find(x => x.suit === id[0]); return `<span class="clx-hole"><i${c ? '' : ' class="z"'}>${c ? c.tiers[Number(id[1]) - 1] : collectName(id)}</i></span>`; }
+function collectPaneHtml() {
+  const st = collectState(), got = st.got, all = collectAllIds(), nGot = all.filter(id => got[id] != null).length, sel = clxSel || collectNewest(got);
+  const cell = id => { const on = got[id] != null; return `<button type="button" class="clx-c${on ? ' on' : ''}" data-id="${id}" aria-pressed="${id === sel}" onclick="clxPick('${id}')" aria-label="${esc(`${collectName(id)} ${collectLabel(id)}${on ? '' : '（まだ）'}`)}">${on ? collectTileImg(id, true) : collectHoleHtml(id)}</button>`; };
+  const sec = (title, sub, ids, rest = '') => { const n = ids.filter(id => got[id] != null).length; return `<div class="clx-sh"><b>${title}</b><span>${sub}</span><em${n === ids.length ? ' class="all"' : ''}>${n} / ${ids.length}</em></div><div class="clx-g">${ids.map(cell).join('')}${rest}</div>`; };
+  const next = all.filter(id => got[id] == null && (id[0] === 'z' || id[1] === '1' || got[id[0] + (Number(id[1]) - 1)] != null)).map(id => [id, collectProg(id, st.cur)]).sort((a, b) => b[1].r - a[1].r).slice(0, 3);
+  return `<div class="card clx-card"><div class="clx-head"><div class="card-title">牌のコレクション</div><span class="clx-cnt"><b>${nGot}</b>/ ${all.length}枚</span></div>
+    <div class="clx-mat"><div class="clx-hero" id="clx-hero">${collectHeroHtml(sel, st)}</div><div class="clx-rows">
+    ${COLLECT.map(c => sec(c.suit === 'm' ? '萬子' : c.suit === 'p' ? '筒子' : '索子', c.name, c.tiers.map((_, j) => c.suit + (j + 1)))).join('')}
+    ${sec('字牌', '条件をそろえる', COLLECT_Z.map(z => z[0]), `<div class="clx-rest">${nGot < all.length ? `あと<br><b>${all.length - nGot}</b>枚` : '全部<br>そろった'}</div>`)}</div></div>
+    ${next.length ? `<div class="clx-next"><h4>次にねらう牌</h4>${next.map(([id, p]) => `<button type="button" class="clx-nx" onclick="clxPick('${id}')">${collectTileImg(id, true)}<span class="nt"><span class="nl"><span>${esc(collectLabel(id))}</span><small>${esc(collectName(id))}</small></span><span class="nb"><i style="width:${Math.round(p.r * 100)}%"></i></span></span><em>${esc(p.text)}</em></button>`).join('')}</div>` : ''}
+    <p class="mp-sec-note" style="margin-top:10px">数えるのは「この試合での自分」を選んだゲームの、自分が打った試合です</p></div>`;
 }
 // 新しく取れた牌を知らせる（いくつ取れても1枚にまとめて、いっせいに出す）
 function checkCollectNew() {
