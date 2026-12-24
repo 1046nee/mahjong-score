@@ -432,12 +432,15 @@ FIT.plan([(s["key"], *s["t"]) for s in TLN], pose_t, OUT, FITO, at=(.34, .50, .6
 if arg("--fit_only", ""): sys.exit(0)
 def write(fp, t):
     t0 = time.time(); nm = pose_t(t); FIT.apply(t); bodies_check(PEOPLE); json.dump({**heads(), "_cut": FIT.cut()}, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", os.path.basename(fp)[:-4], nm, round(time.time() - t0), flush=True)
-sel = arg("--frames", ""); T = lambda k, u=.5: next(int((s["t"][0] + (s["t"][1] - s["t"][0]) * u) * FPS) for s in TLN if s["key"] == k)
+sel = arg("--frames", ""); TNEW, OLDT = TLN, lambda t: t
+if arg("--timeline", ""):      # コマの番号は、テンポを詰めたあとの時刻（daihon.retime）。動きは、前の時刻のものを描く
+    import daihon; WPT, TA_ = daihon.retime("shokuba", json.load(open(arg("--timeline", ""), encoding="utf-8"))); TNEW = [s for s in TA_ if s["key"] in SCN]; OLDT = lambda t: WPT.old(t) + 1e-6
+T = lambda k, u=.5: next(int((s["t"][0] + (s["t"][1] - s["t"][0]) * u) * FPS) for s in TNEW if s["key"] == k)
 if arg("--timeline", ""):
-    F_ = [f for f in range(int(json.load(open(arg("--timeline", ""), encoding="utf-8"))[-1]["t"][1] * FPS)) if any(s["t"][0] <= f / FPS < s["t"][1] for s in TLN)]; todo = eval(sel, {"range": range, "NF": F_[-1] + 1, "T": T, "F": F_}) if sel else F_
+    F_ = [f for f in range(int(TA_[-1]["t"][1] * FPS)) if any(s["t"][0] <= f / FPS < s["t"][1] for s in TNEW)]; todo = eval(sel, {"range": range, "NF": F_[-1] + 1, "T": T, "F": F_}) if sel else F_
     for f in todo:
         fp = os.path.join(OUT, f"f{f:04d}.png")
-        if any(s["t"][0] <= f / FPS < s["t"][1] for s in TLN) and not os.path.exists(fp): write(fp, f / FPS)
+        if any(s["t"][0] <= f / FPS < s["t"][1] for s in TNEW) and not os.path.exists(fp): write(fp, OLDT(f / FPS))
 else:
     for nm in (sel or ",".join(SCN)).split(","): a, b = next(s["t"] for s in TLN if s["key"] == nm); write(os.path.join(OUT, nm + ".png"), a + (b - a) * .72)
 print("DONE", flush=True)

@@ -9,7 +9,9 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, sfx, soundkit as SK, foley as FO
 from make_clip import W, H
-from ending import end_times
+from ending import end_times, CLICK
+from daihon import retime
+from tempo import tempo_check, LEAD
 from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, cut_check
 from kasane import quad, phones
 SRC, VD, APP, OUTMP4 = sys.argv[1:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 15
@@ -21,7 +23,7 @@ def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
 borrow("hachinin_clip.py", {"bubble", "head", "endcard"}); LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
-TL = json.load(open(os.path.join(VD, "tl.json"), encoding="utf-8")); K = {s["key"]: s for s in TL}; END = TL[-1]["t"][1]; FPS = 30; END_T = end_times([[c, d] for _, d, c, _, _ in K["ap_end"]["say"]])
+WP, TL = retime("shokuba", json.load(open(os.path.join(VD, "tl.json"), encoding="utf-8"))); K = {s["key"]: s for s in TL}; END = TL[-1]["t"][1]; FPS = 30; END_T = end_times([[c, d] for _, d, c, _, _ in K["ap_end"]["say"]], LEAD)      # 声のない間を詰めた時刻（tempo.py）
 FR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(SRC, "f*.png"))); FN = np.array([a for a, _ in FR]); _im = {}
 def load(p):
     if p not in _im: _im.clear(); _im[p] = Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS).convert("RGBA")
@@ -91,20 +93,21 @@ def audio(path):
     SR = SK.SR; N = int(END * SR); v = np.zeros(N)
     for s in TL:
         for a, du, c, q, j in s["say"]: x = SK.decode(os.path.join(VD, "voice", f"s{q:02d}_{j}.wav"), SR); i = int(a * SR); x = x[:N - i]; v[i:i + len(x)] += x
-    v *= .9 / (np.abs(v).max() + 1e-9); at = lambda k, r=0.0: K[k]["t"][0] + (K[k]["t"][1] - K[k]["t"][0]) * r
+    v *= .9 / (np.abs(v).max() + 1e-9); at = lambda k, r=0.0: K[k]["t"][0] + (K[k]["t"][1] - K[k]["t"][0]) * r; old = lambda k, x: WP.new(K[k]["old"][0] + x)      # old＝3Dの動きに合わせる音（動きを作った時の、場面の頭からの秒）
     cues = [FO.cue(at("nyu", .06 + .055 * i), "タップ", -8) for i in range(9)] + [FO.cue(at("keisan", .04 + .10 * i), "タップ", -3) for i in range(5)]
-    cues += [FO.cue(at(k) + x, "めくる", -2) for k, x in (("tanomu", .95), ("tanomu", .68 * 3.75), ("ap_calc", 0), ("ap_tie", 1.30), ("qr", .65), ("ap_team", .85))] + [FO.cue(at("ap_same") + x, "タップ", 2) for x in (.42, 1.30)] + [FO.cue(at("uteru") + .96, "牌", 5), FO.cue(at("uteru") + 1.10, "拍手", -7), FO.cue(at("ap_end") + .05, "拍手", -2)]
+    cues += [FO.cue(at(k) + x, "めくる", -2) for k, x in (("ap_calc", 0), ("ap_tie", 1.30), ("ap_team", .85))] + [FO.cue(old(k, x), "めくる", -2) for k, x in (("tanomu", .95), ("tanomu", .68 * 3.75), ("qr", .65))] + [FO.cue(at("ap_same") + x, "タップ", 2) for x in (.42, 1.30)] + [FO.cue(old("uteru", .96), "牌", 5), FO.cue(old("uteru", 1.10), "拍手", -7), FO.cue(at("ap_end") + .05, "拍手", -2), FO.cue(at("ap_end") + END_T["まじゃすこ"] + CLICK, "クリック")]
     q = np.arange(int(.38 * SR)) / SR; buzz = (np.sign(np.sin(math.tau * 185 * q)) * .5 + np.sin(math.tau * 185 * q) * .5) * np.exp(-5 * q) * np.minimum(1, q / .005)      # 「ブッ」（自分で作った音）: 表計算がこわれた瞬間
-    cues += [(at(k) + x, buzz, g, "onset") for k, x, g in (("ss_tie", .30 * 2.73, -17), ("awateru", .34 * 2.66, -19), ("ss_same", .43 * 3.88, -17), ("ap_same", 1.42, -22))]; bed = None
+    cues += [(old(k, x), buzz, g, "onset") for k, x, g in (("ss_tie", .30 * 2.73, -17), ("awateru", .34 * 2.66, -19), ("ss_same", .43 * 3.88, -17))] + [(at("ap_same") + 1.42, buzz, -22, "onset")]; bed = None
     try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
     except Exception as e: print("曲なし", e)
     y = SK.mix(END, v, bed, cues, [], bed_db=-17)[:N]; y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
+def tempo_(): return tempo_check({k: s["t"] for k, s in K.items()}, [(a, d, c, s["key"]) for s in TL for a, d, c, _, _ in s["say"]], ("kiku", "nyu", "ss_tie", "awateru", "ss_same", "ap_tie", "qr", "ap_team", "ap_same", "uteru", "zen", "tanomu"))
 if __name__ == "__main__":
     only = os.environ.get("SC_AT", "")
     if only:
         for x in only.split(","): k, u = (x.split(":") + [".6"])[:2]; a, b = K[k]["t"]; comp(a + (b - a) * float(u)).resize((432, 768)).save(os.path.join(os.path.dirname(OUTMP4), f"sc_{k}_{u}.png"))
-        G.report(); print(round(END, 1)); sys.exit(0)
+        G.report(); tempo_(); print(round(END, 1)); sys.exit(0)
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(dict(FR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); tempo_(); dark_check(dict(FR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")
