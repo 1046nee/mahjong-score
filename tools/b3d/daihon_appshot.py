@@ -46,13 +46,19 @@ def setup(g, names, title, teams=None):
     if teams: g.evaluate("t => { setMatchType(true); setupTeams = t; initSetupTeamEditor(); }", teams); g.wait_for_timeout(200)
 def start(g, me=0):
     g.evaluate("startGame()"); g.wait_for_function("() => document.querySelector('#view-share').classList.contains('active')", timeout=10000); g.evaluate("m => setTag(sessionId, 'play', m)", me); g.evaluate("showView('game')"); g.wait_for_timeout(300)
+MT = {"vw": VW}      # 押す所・行の場所（アプリの画面の px）。meta.json に残し、クリップの側で指の丸と枠を置く
+RC = "s => { const e = typeof s === 'string' ? document.querySelector(s) : s, r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }"
+ROWS_ = "s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).slice(0, 8).map(e => { const r = e.getBoundingClientRect(); return [r.top, r.height]; })"
 def typed(g, table, pts, name="in"):
     """点数を入れる画面を、選ぶ前・4人を選んだ所・3人分を入れた所・計算ずみの4枚に"""
     cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png")); g.evaluate("openSheet(-1)"); g.wait_for_timeout(300); [g.evaluate("i => toggleSheetMember(i)", i) for i in g.evaluate("() => [...sheetSelected]")]; g.wait_for_timeout(200); cap(name + "_pick0")
-    for i in table: g.evaluate("i => toggleSheetMember(i)", i); g.wait_for_timeout(60)
+    MT[name + "_chip"] = g.evaluate("a => a.map(n => { const e = [...document.querySelectorAll('#sheet-members *, .sheet *')].filter(x => x.offsetParent && x.children.length < 3 && x.textContent.trim() === n)[0]; if (!e) return null; const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })", [NAMES[i] for i in table])
+    for n_, i in enumerate(table): g.evaluate("i => toggleSheetMember(i)", i); g.wait_for_timeout(120); (cap(f"{name}_pick{n_ + 1}") if n_ < 3 else None)
     g.wait_for_timeout(150); cap(name + "_pick4"); ids = g.evaluate("() => [...document.querySelectorAll('[id^=\"si-\"]')].filter(e => e.offsetParent).map(e => e.id)"); s = sorted(table); p = [pts[table.index(i)] for i in s]; assert len(ids) == 4, ids
-    for k in range(3): g.evaluate("([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [ids[k], str(p[k])])
-    g.wait_for_timeout(250); cap(name + "_typed"); g.evaluate("autoFill()"); g.wait_for_timeout(300); g.evaluate("() => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === '入力完了').pop(); if (b) b.scrollIntoView({block: 'end'}); }"); g.wait_for_timeout(250); cap(name + "_filled"); g.evaluate("submitRound()"); g.wait_for_timeout(700)
+    MT[name + "_field"] = [g.evaluate(RC, "#" + i) for i in ids]; n_ = 0
+    for k in range(3):      # 1字ずつ（クリップの側で、打っているように見せる）
+        for q in range(len(str(p[k]))): g.evaluate("([id, v]) => { const e = document.getElementById(id); e.focus({preventScroll: true}); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", [ids[k], str(p[k])[:q + 1]]); g.wait_for_timeout(50); cap(f"{name}_t{n_:02d}"); n_ += 1
+    MT[name + "_n"] = n_; g.wait_for_timeout(250); cap(name + "_typed"); g.evaluate("autoFill()"); g.wait_for_timeout(300); g.evaluate("() => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === '入力完了').pop(); if (b) b.scrollIntoView({block: 'end'}); }"); g.wait_for_timeout(250); MT[name + "_ok"] = g.evaluate("() => { const e = [...document.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() === '入力完了').pop().getBoundingClientRect(); return [e.x + e.width / 2, e.y + e.height / 2]; }"); cap(name + "_filled"); g.evaluate("submitRound()"); g.wait_for_timeout(700)
 HIDE = "#toast, .toast, .fab, .fnav, .gnav, .ft { display: none !important; }"      # .ft＝サイト共通の足もと（外のアイコンが読めず、壊れた画像の印が出る）
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP", timezone_id="Asia/Tokyo"); c.add_init_script(SHOT_JS)
@@ -83,7 +89,7 @@ with sync_playwright() as p:
         def ok(L): x, y = total(L[:-1]), total(L); z = sorted(y.values()); return max(y, key=y.get) == 4 and z[-1] - z[-2] < 25 and z[-1] < 75 and z[0] > -75
         L = search(lambda: [([i for i in range(5) if i != (r + 1) % 5], four_pts([18 if i == 4 else 0 for i in range(5) if i != (r + 1) % 5])) for r in range(10)], ok)      # 1人ずつ交代で見る（10試合＝全員が8回打つ）。最後の1試合を、画面に打ちこむ
         for T, p_ in L[:-1]: play(g, T, p_)
-        typed(g, *L[-1]); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); print(log("#view-game")); at(g, "#rank-card", "seiseki"); print(log("#rank-card"))
+        typed(g, *L[-1]); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); MT["rank"] = g.evaluate(ROWS_, "#view-game .score-card"); print(log("#view-game")); at(g, "#rank-card", "seiseki"); print(log("#rank-card"))
     if KIND in ("sasou", "line"):
         made = []; n = len(NAMES); DAYS = [f"{y}-{m:02d}-{d:02d}T18:00" for y, m, d in ((2025, 1, 11), (2025, 2, 22), (2025, 4, 5), (2025, 5, 17), (2025, 6, 28), (2025, 8, 9), (2025, 9, 20), (2025, 11, 1), (2025, 12, 13), (2026, 1, 24), (2026, 3, 7), (2026, 4, 18), (2026, 5, 30), (2026, 7, 11), (2026, 8, 22), (2026, 10, 3), (2026, 11, 14), (2026, 12, 20))]
         if KIND == "line": DAYS = [f"{datetime.date(2025, 4, 13) + datetime.timedelta(days=14 * k)}T18:00" for k in range(45)]      # 写真の枚数（talk_shot.py の many）と同じ45ゲーム
@@ -119,7 +125,8 @@ with sync_playwright() as p:
             g.evaluate("localStorage.setItem('__nologin', '1'); localStorage.removeItem('__smoke_user');"); q = c.new_page(); q.goto(f"http://127.0.0.1:{PORT}/#c={cid}", wait_until="load"); q.wait_for_function("() => document.querySelector('#view-circle').classList.contains('active') && circleData && Object.keys(circleSess).length", timeout=20000); q.wait_for_timeout(900); q.add_style_tag(content=HIDE); g = q
             print("ログイン:", g.evaluate("!!currentUser")); g.evaluate("setMpPeriod('all'); window.scrollTo(0, 0)"); g.wait_for_timeout(500); g.screenshot(path=os.path.join(OUT, "open.png"))
             g.evaluate("circleTab = 'rank'; circleMetric = 'avg'; renderCircle()"); print("平均着順", log("#circle-body .rank-card")); at(g, "#circle-body .rank-card", "avg"); g.evaluate("circleTab = 'h2h'; renderCircle()"); g.wait_for_timeout(300); print("対戦", g.evaluate("() => [...document.querySelectorAll('#circle-body .card')].map(e => e.innerText.replace(/\\n+/g, '/').slice(0, 120))"))
-            g.evaluate("() => { const e = [...document.querySelectorAll('#circle-body .card')].filter(x => x.innerText.includes('対戦成績')).pop(); e.id = 'h2hcard'; }"); at(g, "#h2hcard", "vs"); g.evaluate("() => { const e = [...document.querySelectorAll('#circle-body .card')].filter(x => x.innerText.includes('総当たり表'))[0]; e.id = 'mxcard'; }"); at(g, "#mxcard", "mx")
-            g.evaluate("circleTab = 'rank'; circleMetric = 'avg'; setMpPeriod('r1y')"); g.wait_for_timeout(400); print("直近1年", log("#circle-body .rank-card")); at(g, "#circle-body .low-filt", "year")
+            g.evaluate("() => { const e = [...document.querySelectorAll('#circle-body .card')].filter(x => x.innerText.includes('総当たり表'))[0]; e.id = 'mxcard'; }"); at(g, "#mxcard", "mx")
+            g.evaluate("circleTab = 'rank'; circleMetric = 'avg'; setMpPeriod('r1y')"); g.wait_for_timeout(400); print("直近1年", log("#circle-body .rank-card")); at(g, "#circle-body .rank-card", "year")      # 期間は、上の帯の「直近1年」に出る
+    if KIND != "shokuba": json.dump(MT, open(os.path.join(OUT, "meta.json"), "w")); print(MT)
     b.close()
 print("ok", sorted(os.listdir(OUT)))

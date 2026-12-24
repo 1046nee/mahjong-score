@@ -5,7 +5,7 @@
 雀荘の場面（sasou.jansou）は白い店なので hataraku3d.py、トーク画面は talk_shot.py、スコア表は score_sheet_tex.py＋sheet3d.py で作る
 """
 _s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hachinin3d.py"), encoding="utf-8").read(); OSHO = []; assert _s.count("    oshogatsu(); tray(") == 1; _s = _s.replace("    oshogatsu(); tray(", "    _b0 = set(bpy.data.objects); oshogatsu(); OSHO.extend(o for o in bpy.data.objects if o not in _b0); tray(")      # お正月の飾りは、ふだんの集まりの動画では隠す
-exec(compile(_s[:_s.index("NF2 = int(TS[-1] * FPS)")], "hachinin3d.py", "exec"))
+exec(compile(_s[:_s.index("from framefit import Fit")], "hachinin3d.py", "exec"))      # 8人の動画の、画角の計算より前まで（人・部屋・動きの関数だけ）
 from bpy_extras.object_utils import world_to_camera_view as _wc
 borrow("shinseki3d.py", ["lathe"])
 nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}; FR = math.pi; R0, L0 = STAND; UPR, UPL = V3((.25, -.74, 1.45)), V3((-.25, -.74, 1.45)); RT = lambda i: PEOPLE[NM[i]]["root"]; HAND = lambda i, s="R": V3(PEOPLE[NM[i]]["body"][s]["hand"].location)
@@ -167,21 +167,34 @@ STILL = {"sasou.hitori": (s_hitori, ((.52, -4.05, 2.35), (.0, -1.20, .98), 66, 5
 STILL.update({"rekishi.te": (r_te, ((.30, -3.35, 3.45), (0, -1.34, .82), 60, 6.3), (0,), 1), "rekishi.ikasama": (r_ikasama, ((-.16, -2.75, 2.06), (.02, -.80, .98), 50, 5.6), (0,), 1)})
 OSHO += [o for o in bpy.data.objects if o.name.startswith(("kj", "sanbo", "mochi", "dai")) and o.name != "mochi_t"]; OUT0 = [o for o in bpy.data.objects if o.name.startswith(("ko", "yo")) and o.type == "LIGHT"]
 LIG = [(o, o.data.energy) for o in bpy.data.objects if o.type == "LIGHT" and o not in OUT0 and o.name not in ("spot5", "plit", "keyl")]
-def still(nm):
-    pose2(TS[nm2i["watch"]] + .3); f, (loc, tgt, lens, fs), tl, dim = STILL[nm]; away_ = nm in ("sasou.yoru", "sasou.konai"); row = nm.endswith("ap_end"); SPOT.energy = PLIT.energy = 0
+def before(nm):
+    """場面 nm の部屋（飾り・明かり・小物）にして、全員を片づける。このあと、人を置く"""
+    pose2(TS[nm2i["watch"]] + .3); _, (loc, tgt, lens, fs), tl, dim = STILL[nm]; away_ = nm in ("sasou.yoru", "sasou.konai"); row = nm.endswith("ap_end"); SPOT.energy = PLIT.energy = 0
     for k, L in PROPS.items(): vis(L, False)
     [(setattr(o, "location", p), setattr(o, "rotation_quaternion", q)) for o, (p, q) in zip(ST0, ST00)]; vis(PROPS.get(nm, ()), True); vis(KOT[0], not row); vis(list(LAPS.values()), False); vis(YOBI, False); vis(TANA, nm.startswith("sasou")); vis([o for e in NUO for o in e], nm.startswith("sasou")); [nu(j, (0, 0, -60)) for j in range(3)]
     for i in range(8):
         PEOPLE[NM[i]]["root"].scale = (1, 1, 1); legs(i, True); put_person(i, V3((0, 0, 0)), 0, 0, 0); RT(i).location = (0, 0, -60); vis(PHONE[i], False); vis(CARRY[i], False); vis(WOW[i], False); ZB[i].location = (0, 0, -50)
         PHONE[i][0].location, PHONE[i][0].rotation_euler = PH0[i]; PHONE[i][0].children[0].rotation_euler[2] = 0
-    vis(OSHO, False); hi = loc[2] >= 3; vis([o for o in CEIL if o.type != "LIGHT"], not hi); vis([o for o in bpy.data.objects if o.name.startswith(("ks0", "ks1", "ksp", "ksb", "ksc"))], not hi); vis([o for o in bpy.data.objects if o.name.startswith("ksb")], not hi and dim > .4); f(); [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], nm == "sasou.f8")
+    vis(OSHO, False); hi = loc[2] >= 3; vis([o for o in CEIL if o.type != "LIGHT"], not hi); vis([o for o in bpy.data.objects if o.name.startswith(("ks0", "ks1", "ksp", "ksb", "ksc"))], not hi); vis([o for o in bpy.data.objects if o.name.startswith("ksb")], not hi and dim > .4)
+def after(nm, dim=None):
+    """人を置いたあとの、卓の牌と明かり。dim＝部屋の明るさ（動かす時だけ渡す）"""
+    _, _, tl, d_ = STILL[nm]; dim = d_ if dim is None else dim; away_ = nm in ("sasou.yoru", "sasou.konai"); [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], nm == "sasou.f8")
     if nm != "sasou.f8": vis([LAPS[1, s] for s in range(4)], False)
     for o, e in LIG: o.data.energy = e * dim if e else o.data.energy
-    KEYL.energy = 0 if away_ else 60 * dim; loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
+    KEYL.energy = 0 if away_ else 60 * dim
+def heads_():
+    """人（A〜H）の頭の場所。コマの .json に残す（ふきだしの置き場）"""
+    o = {}
     for i in range(8):
         v = _wc(sc, cam, PEOPLE[NM[i]]["body"]["head"].matrix_world.translation + V3((0, 0, .26)))
         if v.z > 0 and 0 < v.x < 1 and 0 < v.y < 1: o["ABCDEFGH"[i]] = [round(v.x, 3), round(1 - v.y, 3)]
     return o
+def still(nm):
+    f, (loc, tgt, lens, fs), _, _ = STILL[nm]; before(nm); f(); after(nm); loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); return heads_()
+if arg("--timeline", ""):      # 動画（--video sasou|gonin|line と、daihon.py --timeline の出力）。動きは sasou_v.py
+    from ugoki import *
+    for f_ in ("daihon3d.py", "sasou_v.py"): exec(compile(open(os.path.join(HERE, f_), encoding="utf-8").read(), f_, "exec"))
+    sys.exit(0)
 ask = (arg("--frames", "") or ",".join(STILL)).split(",")
 for nm in [n for n in STILL if n in ask or n.split(".")[0] in ask]:
     v_, k_ = nm.split("."); os.makedirs(os.path.join(OUT, v_), exist_ok=True); o = still(nm); fp = os.path.join(OUT, v_, k_ + ".png"); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", nm, flush=True)

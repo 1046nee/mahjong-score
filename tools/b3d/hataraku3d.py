@@ -128,12 +128,24 @@ STILL = {
     "honso": (None, ((-1.60, -5.20, 2.40), (-2.18, -2.15, 1.0), 50, 4)), "daiso": (_daiso, ((-3.72, -3.62, 2.12), (-1.52, -2.72, 1.02), 40, 4.5)), "tomaru": (_tomaru, ((.35, -3.25, 1.95), (-.06, -.25, .93), 42, 5.6)),
     "sanma": (_sanma, ((H_.x - .22, H_.y - 2.45, 1.80), (H_.x + .32, H_.y + .10, .90), 56, 5.6)), "mome": (_mome, ((S_.x, -5.75, 1.45), (S_.x, -3.3, .98), 44, 4)), "ap_calc": (_calc, ((S_.x - .05, -5.80, 1.50), (S_.x, -3.4, 1.05), 44, 4)), "zen": (_zen, ((.0, -6.55, 1.85), (0, -3.3, 1.02), 46, 8)), "ap_end": (_end, ((0, -6.50, 2.45), (0, -3.00, .96), 46, 6))}
 ALLP = [f"c{i}" for i in range(19)]
-def still(nm):
+def before(nm, u=None, d=1.0):
+    """場面 nm の店（まわりの人・小物・明かり）にする。このあと、主役を置く。u＝動画の時の、場面の頭からの秒（まわりの人が打ち続ける。1つの場面の中を、ゆっくり行き来する）"""
     for q in PEOPLE.values(): q["root"].scale = (SC1,) * 3; q["root"].rotation_euler = (0, 0, q["th"])      # 前の場面で立たせた人（1.4倍）を、もとの大きさへ戻す
-    b0, k0 = ("fill", .97) if nm == "honso" else ("auto", .80) if nm == "jansou" else ("choose", .93); pose2(TS[nm2i[b0]] + SHOTS[nm2i[b0]][1] * k0)      # 店のふだんの様子（場面の名前で選ぶ。番号だと、#0 に場面を足した時にずれる）
-    f, (loc, tgt, lens, fs) = STILL[nm]; vis(FRONT, nm != "ap_end"); vis(CEIL, True); [setattr(o, "visible_camera", True) for o in OVER]; vis(GONE, False)      # 借りた場面（店を上から見る）で消した物を戻す
+    b0, k0 = ("fill", .97) if nm == "honso" else ("auto", .80) if nm == "jansou" else ("choose", .93)
+    if u is not None: k0 = min(.985, .05 + .93 * u / d) if b0 == "fill" else .55 + .40 * (.5 - .5 * math.cos(u * 1.5))
+    pose2(TS[nm2i[b0]] + SHOTS[nm2i[b0]][1] * k0)      # 店のふだんの様子（場面の名前で選ぶ。番号だと、#0 に場面を足した時にずれる）
+    vis(FRONT, nm != "ap_end"); vis(CEIL, True); [setattr(o, "visible_camera", True) for o in OVER]; vis(GONE, False)      # 借りた場面（店を上から見る）で消した物を戻す
     for k, L in PROPS.items(): vis(L, k == nm)
     vis(HIDE_H, nm not in ('fuku', 'sanma')); vis(HIDE_S, nm not in ('fuku', 'sanma')); vis(HIDE_M, nm not in ('tomaru', 'jansou'))
+def heads_():
+    """人（c0〜c18）の頭の場所。コマの .json に残す"""
+    o = {}
+    for k in ALLP:
+        v = _wc(sc, cam, PEOPLE[k]["body"]["head"].matrix_world.translation + V3((0, 0, .30)))
+        if v.z > 0 and 0 < v.x < 1 and 0 < v.y < 1: o[k] = [round(v.x, 3), round(1 - v.y, 3)]
+    return o
+def still(nm):
+    before(nm); f, (loc, tgt, lens, fs) = STILL[nm]
     if f: f()
     loc, tgt = V3(loc), V3(tgt); cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = lens * WIDE; cam_data.dof.focus_distance = (tgt - loc).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); bodies_check(PEOPLE); o = {}
     for k in ALLP:
@@ -143,5 +155,9 @@ def still(nm):
     return o
 pre_ = lambda *a: [o for o in bpy.data.objects if o.name.startswith(a)]; HIDE_H = pre_('stH', 'utH', 'unH'); HIDE_S = pre_('chH3', 'sdH3', 'chH0', 'sdH0', 'chH1', 'sdH1'); HIDE_M = pre_('chM0', 'sdM0')
 nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}
+if arg("--timeline", ""):      # 動画（daihon.py --timeline の出力）。動きは hataraku_v.py
+    from ugoki import *
+    for f_ in ("daihon3d.py", "hataraku_v.py"): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f_), encoding="utf-8").read(), f_, "exec"))
+    sys.exit(0)
 for nm in (arg("--frames", "") or ",".join(STILL)).split(","):
     o = still(nm); fp = os.path.join(OUT, nm + ".png"); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", nm, flush=True)

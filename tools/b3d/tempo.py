@@ -10,11 +10,11 @@
 LEAD, TAIL, GAP, ACT, END, LONG = .10, .16, .06, .70, .75, 4.0
 def scene(durs, extra=0.0, gaps=None): return LEAD + sum(durs) + (sum(gaps) if gaps else GAP * (len(durs) - 1)) + max(TAIL, extra)
 class Warp:
-    """[(前の始まり, 前の終わり, 新しい長さ), …]（すき間なく並ぶ）。new(前の秒)・old(新しい秒)。最後の場面のあとは、そのままの速さ"""
-    def __init__(s, L):
+    """[(前の始まり, 前の終わり, 新しい長さ), …]（すき間なく並ぶ）。new(前の秒)・old(新しい秒)。最後の場面のあとは、そのままの速さ。free＝3Dで描かない場面の番号（アプリの画面など。速さの上限を見ない）"""
+    def __init__(s, L, free=()):
         s.R = []; t = 0.0
         for a, b, d in L: s.R.append((a, b, t, t + d)); t += d
-        s.end = t; f = [(b - a) / (d1 - d0) for a, b, d0, d1 in s.R]; print("速さ（3Dのコマ）:", " ".join(f"{x:.2f}" for x in f)); assert max(f) < 1.62, "速くしすぎ（動きがカクカクする）"
+        s.end = t; f = [(b - a) / (d1 - d0) for q, (a, b, d0, d1) in enumerate(s.R) if q not in free]; print("速さ（3Dのコマ）:", " ".join(f"{x:.2f}" for x in f)); assert max(f) < 1.62, "速くしすぎ（動きがカクカクする）"
     def _m(s, t, i, j):
         for r in s.R:
             if t < r[i + 1]: return r[j] + (t - r[i]) / (r[i + 1] - r[i]) * (r[j + 1] - r[j])
