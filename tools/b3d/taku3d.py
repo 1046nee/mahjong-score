@@ -61,7 +61,7 @@ SCANL = bpy.data.objects.new("scanl", None); add(SCANL)      # はじめは普�
 for k_ in range(4): bbox(f"scanl{k_}", (1.00, .010, .010), Rz(k_) @ V3((0, -.50, 0)), glow("scanl", "#BFF6FF", 9), (0, 0, k_ * math.pi / 2), parent=SCANL, r=.3)
 def scan(t):
     """高さ z より上だけを透かす（材料の透け具合＝XA の Fac に、高さで切り替わる値をつなぐ）。終わったら、つなぎを外して前のとおりに戻す"""
-    on = t < SCAN[1]; k = ease(sg(t, *SCAN)); z = SCANZ[0] + (SCANZ[1] - SCANZ[0]) * k; SCANL.location = (0, 0, z if on and t > SCAN[0] else -60); h_ = np.interp(z, *zip(*SCANW)) / .50; SCANL.scale = (h_, h_, 1)
+    on = t < SCAN[1]; k = ease(sg(t, *SCAN)); z = SCANZ[0] + (SCANZ[1] - SCANZ[0]) * k; SCANL.location = (0, 0, z); vis(SCANL.children, on and t > SCAN[0]); h_ = np.interp(z, *zip(*SCANW)) / .50; SCANL.scale = (h_, h_, 1)
     for m in (BODYM, BODYK, BODYD, FELTM, DRUMM):
         nt = m.node_tree; x = nt.nodes["XA"].inputs["Fac"]; r = nt.nodes.get("WZ")
         if not on:
@@ -72,6 +72,18 @@ def scan(t):
         if not x.links: nt.links.new(r.outputs["Result"], x)
     if on:
         for o in MLS: o.data.energy = o["e"] + (o.data.energy - o["e"]) * k
+_people0, _drum0, TKM = people, drum_ang, [False]
+def people(o):
+    """題字の間に、店の時刻を「牌を集める所」へつなぐので、そのままだと、4人の手が1コマで切り替わる。前の形 → あとの形へ、手をゆっくり動かしてつなぐ"""
+    if not TKM[0] or NOW[0] >= T_HAND: return _people0(o)
+    L_ = [nm for nm in SEAT if nm not in ("c4", "c5")]; g = lambda nm: (lambda B: (V3(B["R"]["hand"].location), V3(B["L"]["hand"].location), B["head"].rotation_euler[2]))(PEOPLE[nm]["body"])
+    _people0(min(o, T_TITLE + 1.0) if NOW[0] < T_TITLE + 1.0 else NOW[0]); A_ = {nm: g(nm) for nm in L_}; _people0(TI["hand"]); k = ease(sg(NOW[0], T_TITLE + .2, T_HAND - .2))      # 店員（c5）は、はじめから席にいる
+    for nm in L_: a, b = A_[nm], g(nm); B = PEOPLE[nm]["body"]; pose_body(B, a[0].lerp(b[0], k), a[1].lerp(b[1], k)); B["head"].rotation_euler[2] = a[2] + (b[2] - a[2]) * k
+def drum_ang(o):
+    """1組目の計算 → 2組目の計算へ移る時、皿と羽根の向きのちがいを、牌が落ちてくるまでにゆっくり合わせる（そのままだと、1コマで向きが変わる）"""
+    a = _drum0(o)
+    if o <= TSB: return a
+    p, q = _drum0(TSB - 1e-4), _drum0(TSB + 1e-4); k = 1 - ease(sg(o, TSB, TSB + JS.T_OPEN - .2)); return tuple(x + ((y - z + math.pi) % math.tau - math.pi) * k for x, y, z in zip(a, p, q))
 def pose_raw(t):
     """人・店の片づけは、白い店の動画の、4人が打っている場面（choose）から借りる"""
     while NEAR_H: NEAR_H.pop().hide_render = False
@@ -79,7 +91,7 @@ def pose_raw(t):
     for o in [INW] + INC:
         if o.name in GLASS: o.data.materials[0] = GLASS[o.name][0]
     NOW[0] = 0.0; pose2(TS[nm2i["choose"]] + .5); [pull_chair(f"chM{k}", (0, 0, 0), k, 0) for k in range(4)]; NOW[0] = t; LEAN = 3.0
-    pose(old(t)); vis(GONE, False); vis(FRONT, t > T_TITLE and old(t) < TI["outro"]); vis(CHF3, True)
+    TKM[0] = True; pose(old(t)); TKM[0] = False; vis(GONE, False); vis(FRONT, t > T_TITLE and old(t) < TI["outro"]); vis(CHF3, True)
     for i in (4, 5, 17, 18): PEOPLE[f"c{i}"]["root"].location = (0, 0, -60) if i in (4, 17, 18) else PEOPLE[f"c{i}"]["root"].location
     for i in range(4):      # 足: いすにすわった短い足にする。箱が透けて見える間は、すね・くつを出さない（箱の中に足が入って見える）
         q = PEOPLE[f"c{i}"]; h_ = q["body"].get("lean_max"); legs_pose(q, 1)
