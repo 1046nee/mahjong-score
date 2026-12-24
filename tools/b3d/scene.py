@@ -272,7 +272,7 @@ def pose_arm(A, sh, w):
     sh, w = Vector(sh), Vector(w)
     if SHORT and w.z > sh.z + .04: k_ = ramp(w.z, sh.z + .04, sh.z + .24); x_ = abs(w.x); w = w.lerp(Vector((A["sx"] * (x_ + (max(.30, .42 + (min(x_, .32) - .25) * 2.4) - x_) * (1 - ramp(x_, .32, .40))), max(w.y, sh.y + .13), min(w.z, sh.z + .30))), k_)      # 上げた手は、大きな頭のうしろにかくれないよう、外と前へ
     if SHORT and (w - sh).length > (UA_LEN + FA_LEN) * .985: w = sh + (w - sh).normalized() * (UA_LEN + FA_LEN) * .985      # 届かない所へは伸ばさない（手は届く所まで）
-    m_ = (UA_LEN + FA_LEN) * .86 * ramp(w.z, sh.z - .02, sh.z - .08) if SHORT else 0
+    m_ = (UA_LEN + FA_LEN) * .86 * ramp(w.z, sh.z + .03, sh.z - .08) if SHORT else 0
     if (w - sh).length < m_: w = sh + (w - sh).normalized() * m_      # 短い腕はほとんどまっすぐ（ひじを大きく折ると、枝のように見える）
     el = ik_elbow(sh, w, Vector((.35 * A["sx"], -.45, -.7) if SHORT else (.55 * A["sx"], -.45, -.7)))
     if el.y > -.56: el.z += (max(el.z, TOP + .07) - el.z) * ramp(el.y, -.56, -.50)          # 卓の上では、ひじを卓にめりこませない
