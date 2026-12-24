@@ -41,6 +41,9 @@ _h, _l, _u = hako_(2); _w = (_u[0] - _l[0]) / 2; _st = X.hoshi5((0, (_l[1] + _u[
 _rd = random.Random(4); _c = [(a + b) / 2 for a, b in zip(_l, _u)]
 for _k in range(15): _t, _p = _rd.uniform(0, math.tau), _rd.uniform(.25, 1.2); KAZARI[2].append(X.tama((_c[0] + math.cos(_t) * math.sin(_p) * _w * 1.03, _c[1] + math.sin(_t) * math.sin(_p) * (_u[1] - _l[1]) / 2 * 1.03, _c[2] + math.cos(_p) * (_u[2] - _l[2]) / 2 * 1.03), _w * .085, X.mat("kzb" + str(_k % 3), ("#D8322B", "#FFCF5A", "#F4F4F0")[_k % 3], .25, .1), (1, 1, 1), _h))
 # ---- 狭い部屋 ----
+for n_ in bpy.data.materials["rs_tatami"].node_tree.nodes:      # 畳の細い目は、カメラが動くとちらつく（docs/video-3d.md「落とし穴」）→ この部屋では、目をごく薄くする
+    if n_.type == "MIX": n_.inputs["Factor"].default_value = .035
+    if n_.type == "BUMP": n_.inputs["Strength"].default_value = 0
 RX, YB = 1.50, .30; KY = TC[0].y; HEYA = []; WABI = []; KANSEI = []; MINNA = []
 def heya():
     wl = pmat("xh_wall", "#CFC6B4", .9, .06, 3, .08); H = 2.35; bbox("xh_b", (2 * RX, .1, H), V3((0, YB + .05, FL + H / 2)), wl, r=.001); [bbox(f"xh_s{s}", (.1, 5.2, H), V3((s * (RX + .05), YB - 2.6, FL + H / 2)), wl, r=.001) for s in (-1, 1)]; [bbox(f"xh_h{s}", (.03, 5.2, .10), V3((s * (RX - .01), YB - 2.6, FL + .05)), WDD, r=.05) for s in (-1, 1)]; bbox("xh_hb", (2 * RX, .03, .10), V3((0, YB - .01, FL + .05)), WDD, r=.05)

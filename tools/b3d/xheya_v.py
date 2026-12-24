@@ -44,13 +44,27 @@ def danshou(u):      # 新しい卓を囲んで、笑い合う
 def v_warai(u, d): danshou(u); fubuki(u + 1.9, 0)
 def v_mado(u, d): danshou(u + TX["warai"]["t"][1] - TX["warai"]["t"][0])
 CX = {"wabi": (((.12, -2.75, 1.72), (.02, -.80, 1.00), 62), ((.18, -3.75, 1.98), (.05, -.80, 1.08), 58), 6), "kansei": (((.55, -2.70, 1.62), (.0, -.95, .92), 58), ((-.10, -3.95, 2.05), (.10, -.80, 1.20), 56), 6),
-      "narabu": (((0, -5.75, 1.75), (0, -1.6, 1.10), 57), ((0, -5.45, 1.62), (0, -1.6, 1.10), 57), 7), "minna": (((1.45, -3.75, 2.50), (-.02, -1.05, 1.06), 56), ((.45, -4.15, 2.30), (.02, -1.05, 1.10), 56), 6), "ichii": (((-.05, -5.3, 1.75), (-.05, -1.5, 1.10), 56), ((-.05, -4.7, 1.62), (-.05, -1.5, 1.14), 58), 7), "okuri": (((.35, -5.4, 1.9), (-.24, -1.2, .98), 58), ((-.24, -5.0, 2.25), (-.24, -1.15, 1.0), 60), 7), "warai": (((-.75, -4.9, 2.05), (-.24, -1.1, 1.04), 60), ((-.10, -5.0, 2.2), (-.24, -1.1, 1.04), 60), 7), "mado": (((-.24, -4.6, 1.85), (-.24, -1.0, 1.10), 64),) * 2 + (8,)}
+      "narabu": (((0, -5.75, 1.75), (0, -1.6, 1.10), 46), ((0, -5.45, 1.62), (0, -1.6, 1.10), 46), 7), "minna": (((1.45, -3.75, 2.50), (-.06, -1.05, 1.06), 46), ((.45, -4.15, 2.30), (-.04, -1.05, 1.10), 46), 6), "ichii": (((-.05, -5.3, 1.75), (-.05, -1.5, 1.10), 47), ((-.05, -4.7, 1.62), (-.05, -1.5, 1.14), 47), 7), "okuri": (((.35, -5.4, 1.9), (-.24, -1.2, .98), 58), ((-.24, -5.0, 2.25), (-.24, -1.15, 1.0), 60), 7), "warai": (((-.75, -4.9, 2.05), (-.28, -1.1, 1.04), 56), ((-.10, -5.0, 2.2), (-.26, -1.1, 1.04), 57), 7), "mado": (((-.24, -4.6, 1.85), (-.24, -1.0, 1.10), 64),) * 2 + (8,)}
 def posex(t):
     k = "mado" if MADO_ else next((s["key"] for s in TLX if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TLX[-1]["key"]); s = TX["shiro" if k == "mado" else k]; u, d = t - s["t"][0], s["t"][1] - s["t"][0]; before("xheya." + k); globals()["v_" + k](u, d); after("xheya." + k); (p0, t0, l0), (p1, t1, l1), fs = CX[k]; q = ease(sg(u, 0, d * 1.02)) if k != "kansei" else ease(sg(u, 0, d * .72)); L, T = V3(mix(p0, p1, q)), V3(mix(t0, t1, q)); cam.location = L; cam.rotation_euler = (T - L).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = mix(l0, l1, q) * WIDE; cam_data.dof.focus_distance = (T - L).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); return k
 posex = Modosu(PEOPLE, (), globals()).wrap(posex); FX_ = int(arg("--fps", "30")); a_, b_ = TX["shiro"]["t"]
 if MADO_: KX = [(a_ + k / FX_, f"f{k:04d}.png") for k in range(round((b_ - a_) * FX_))]
 else: KX = [(k / FX_, f"t{round(k / FX_ * 10000):07d}.png") for k in range(round(TLX[-1]["t"][1] * FX_)) if next(s for s in TLX if k / FX_ < s["t"][1] - 1e-6)["key"] in ("wabi", "kansei", "narabu", "minna", "ichii", "okuri", "warai")]
+if arg("--dake_ba", ""): KX = [q for q in KX if next(s for s in TLX if q[0] < s["t"][1] - 1e-6)["key"] in arg("--dake_ba", "").split(",")]      # この場面だけ
 if arg("--at", ""): KX = [(float(x), f"t{round(float(x) * 10000):07d}.png") for x in arg("--at", "").split(",")]
+HB_ = {i: hako_(i) for i in range(5)}
+def kao():
+    """人の顔の場所（A〜E）と、端で切れる人（_cut: 顔の箱が、切れても残る範囲 safe.CROP の外に出た割合）"""
+    o, c = {}, {}
+    for i, (hd, lo, hi) in HB_.items():
+        if PEOPLE[NM[i]]["root"].location.z < -20: continue
+        q = [_wc(sc, cam, hd.matrix_world @ V3((x, y, z))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]; x0, x1 = min(p.x for p in q), max(p.x for p in q); m = (x0 + x1) / 2; o["ABCDE"[i]] = [round(m, 3), round(1 - sum(p.y for p in q) / 8, 3)]; r = (x1 - x0) * .86 / 2      # 箱の角の分を引く
+        if m - r < .1 or m + r > .9: c["ABCDE"[i]] = round(max(.1 - m + r, m + r - .9) / (2 * r), 2)
+    return o, c
+if arg("--json", ""):      # 絵は描かずに、顔の場所だけを、コマごとの .json に残す（字と音をのせる時の検査に使う）
+    W_ = {}
+    for t, n in KX: k = posex(t); o, c = kao(); json.dump({**o, "_cut": c}, open(os.path.join(OUT, n[:-4] + ".json"), "w")); [W_.setdefault((k, a), []).append(v) for a, v in c.items()]
+    print("端で切れる:", {f"{k}の{a}": (len(v), max(v)) for (k, a), v in W_.items()} or "なし", flush=True); sys.exit(0)
 if arg("--yure", ""):      # 頭・手・足もとの場所（幅1080で何px）が、行ったり来たり（A→B→A→B）していないか・組む順番で変わらないか
     def P_():
         o = {}

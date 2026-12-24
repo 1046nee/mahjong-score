@@ -6,13 +6,14 @@ import glob, io, json, math, os, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import music as MU, sfx as FX, soundkit as SK
-from safe import SAFE, BTN, PHONE_W as PW, PHONE_CY as PY
+from safe import SAFE, BTN, Guard, cut_check, heads_check, dark_check, PHONE_W as PW, PHONE_CY as PY
+from tempo import tempo_check
 import ast
 D, VD, OUTP = sys.argv[1:4]; FPS = int(sys.argv[4]) if len(sys.argv) > 4 else 30; W, H = 1080, 1920; TL = json.load(open(os.path.join(VD, "timeline.json"), encoding="utf-8")); T = {s["key"]: s for s in TL}; END = TL[-1]["t"][1]; N = round(END * FPS); SR = MU.SR
 FP = glob.glob(os.path.join(os.environ["NOTO_JP_STATIC"], "**", "*.ttf"), recursive=True); F9, F7 = (next(f for f in FP if k in f) for k in ("900", "700")); _f = {}
 font = lambda z, b=True: _f.setdefault((z, b), ImageFont.truetype(F9 if b else F7, z)); GR, INK, RED, KIN = (14, 91, 105), (18, 40, 60), (190, 36, 46), (255, 214, 120)
 APP = sys.argv[5] if len(sys.argv) > 5 else ""; SC = {}; PC = {}; META = json.load(open(os.path.join(APP, "meta.json"), encoding="utf-8")) if APP else {}; _j = ast.parse(open(os.path.join(HERE, "jansoucut_clip.py"), encoding="utf-8").read()); _j.body = [x for x in _j.body if isinstance(x, ast.FunctionDef) and x.name in ("screen", "phone", "put_phone")]; exec(compile(_j, "jansoucut_clip.py", "exec"))      # スマホの枠は、全動画に共通の形
-say = lambda k, j: T[k]["say"][j][0]; ease = lambda k: 1 - (1 - max(0, min(1, k))) ** 3; BOX = {}
+say = lambda k, j: T[k]["say"][j][0]; ease = lambda k: 1 - (1 - max(0, min(1, k))) ** 3; BOX = {}; G = Guard()
 def ita(im, cx, cy, tx, z, bg, fg=(255, 255, 255), k=1.0, px=40, py=30, r=22, mark=None):
     """板と字（真ん中そろえ）。はみ出しは、いちばん始めに止める"""
     while font(z).getlength(tx) + px * 2 > (BTN[0] - W / 2) * 2: z -= 2
@@ -20,7 +21,7 @@ def ita(im, cx, cy, tx, z, bg, fg=(255, 255, 255), k=1.0, px=40, py=30, r=22, ma
     if bg: d.rounded_rectangle((x0, 30, cx + w / 2 + px, 30 + h), r, fill=(*bg, 238))
     else: d.text((cx - w / 2, 30 + h / 2 - (t + b) / 2), tx, font=f, fill=(0, 0, 0, 150)); L = L.filter(ImageFilter.GaussianBlur(9)); d = ImageDraw.Draw(L)
     d.text((cx - w / 2, 30 + h / 2 - (t + b) / 2), tx, font=f, fill=(*fg, 255)); q = (x0, y - h / 2, cx + w / 2 + px, y + h / 2)
-    if k >= 1: assert q[0] >= SAFE[0] - 1 and q[2] <= SAFE[2] + 1 and q[1] >= SAFE[1] - 1 and q[3] <= SAFE[3] + 1, ("字が安全な範囲の外", tx, q); BOX.setdefault(mark or tx, q)
+    if k >= 1: assert q[0] >= SAFE[0] - 1 and q[2] <= SAFE[2] + 1 and q[1] >= SAFE[1] - 1 and q[3] <= SAFE[3] + 1, ("字が安全な範囲の外", tx, q); BOX.setdefault(mark or tx, q); G(tx, *q); G._add(im, "板" if bg else "字", tx, *q)
     if k < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * k)))
     im.alpha_composite(L, (0, max(0, int(y - h / 2 - 30))))
 LOGO = Image.open(os.path.join(HERE, "..", "..", "assets", "favicon.png")).convert("RGBA")
@@ -95,5 +96,6 @@ def main():
     if os.environ.get("XC_AT"): [comp(float(x)).resize((360, 640), Image.LANCZOS).save(f"{OUTP[:-4]}_{float(x):05.2f}.png") for x in os.environ["XC_AT"].split(",")]; return      # 字の置き場所の確かめ
     wv = OUTP[:-4] + ".wav"; SK.write_wav(wv, oto(), SR); p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wv, "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUTP], stdin=subprocess.PIPE)
     for k in range(N): p.stdin.write(comp(k / FPS).tobytes())
-    p.stdin.close(); assert p.wait() == 0; print("ちょうどの秒のコマ:", "全部そろっている" if not MISS else f"たりない {len(MISS)}コマ {MISS[:6]}"); print("文字の位置: 全部が安全な範囲の中"); print("ok", OUTP, round(END, 2), "秒")
+    p.stdin.close(); assert p.wait() == 0; G.report(); FL = sorted(glob.glob(os.path.join(D, "t???????.png"))); JS_ = [f for f in FL if os.path.exists(f[:-4] + ".json")]; assert JS_, "人の顔の場所の .json が無い（xheya_v.py の --json 1）"
+    tempo_check({s["key"]: s["t"] for s in TL}, [(a, d, c_, s["key"]) for s in TL for a, d, c_, _, _ in s["say"]], ("sora", "hako", "wabi", "ki", "lease", "illumi", "kurosu", "cake", "shichi", "kansei", "okuri", "warai", "shiro"), end="shiro"); SK.voice_check(OUTP, [(a, d, c_, os.path.join(VD, "voice", f"s{k:02d}_{j}.wav")) for s in TL for a, d, c_, k, j in s["say"]]); dark_check(dict(enumerate(FL))); cut_check(JS_); heads_check([f[:-4] + ".json" for f in JS_[::15]], "人の場面"); print("ちょうどの秒のコマ:", "全部そろっている" if not MISS else f"たりない {len(MISS)}コマ {MISS[:6]}"); print("文字の位置: 全部が安全な範囲の中"); print("ok", OUTP, round(END, 2), "秒")
 if __name__ == "__main__": main()
