@@ -25,16 +25,17 @@ borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"}); LOGO = Image
 TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; K["outro"] = [K["outro"][0], T3]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]; EV_BELT = .76      # ローラーについてから、角に着くまで
 KO, EVO, PICKO, T3O = K, EV, PICKS, T3      # コマを描いた時の時間
 V1 = json.load(open(os.path.join(VD, "voice.json"), encoding="utf-8")); V2 = dict(json.load(open(os.path.join(VD2, "voice.json"), encoding="utf-8"))); KEYS = "hook title free member set hand drop drum magnet suck flip reject stack wait two rise outro".split()
-MORE = {"title": .55, "rise": .60}; LD = {"rise": .36}      # 声のあと・声の前に、動きを見せる秒（題字・山が上がってくる所）。ほかは tempo.TAIL・LEAD
-WP = Warp([(a, b, scene([x[1] for x in (V2["title"] if k == "title" else V1[KEYS.index(k)])], MORE.get(k, 0)) + LD.get(k, 0)) for k, (a, b) in KO.items()]); K = {k: [WP.new(a), WP.new(b)] for k, (a, b) in KO.items()}; T3 = WP.end; EV = {k: WP.new(v) for k, v in EVO.items()}; PICKS = [WP.new(p) for p in PICKO]
+VOI = lambda k: V2[k] if k in V2 else V1[KEYS.index(k)]; WAVF = lambda k, j: os.path.join(VD2, "voice", f"{k}_{j}.wav") if k in V2 else os.path.join(VD, "voice", f"s{KEYS.index(k):02d}_{j}.wav")      # 足した声（taku_voice.py）に同じ場面があれば、そちらを使う
+MORE = {"title": .55, "rise": .60, "drop": .30}; LD = {"rise": .36}      # 声のあと・声の前に、動きを見せる秒（題字・山が上がってくる所）。ほかは tempo.TAIL・LEAD
+WP = Warp([(a, b, scene([x[1] for x in VOI(k)], MORE.get(k, 0)) + LD.get(k, 0)) for k, (a, b) in KO.items()]); K = {k: [WP.new(a), WP.new(b)] for k, (a, b) in KO.items()}; T3 = WP.end; EV = {k: WP.new(v) for k, v in EVO.items()}; PICKS = [WP.new(p) for p in PICKO]
 XJ = json.load(open(os.path.join(KAMI, "x.json"))); XAT = {"jibun": -XJ["cut"], "kaku": XJ["dur"]["ana"], "toki": XJ["dur"]["ana"] + XJ["dur"]["kaku"]}; KAMI_S = ("jibun", "kaku", "toki")      # 紙とペンの場面の、コマ番号 2000 からの秒
 SAYS = []; PAUSE = dict(jibun=.30, kaku=.26, toki=.30, ap_calc=.28, ap_in=.50, ap_done=.36, ap_look=.34, ap_end=.80); t_ = T3      # 場面の頭 .10〜.12 ＋ 声のあと（tempo.py のめやす）
 def put(k, L, a, f, gp):
     for j, (c, d) in enumerate(L): SAYS.append((a, d, c, k, j, f(j))); a += d + (gp(c) if callable(gp) else gp)
-for k in K: put(k, V2["title"] if k == "title" else V1[KEYS.index(k)], K[k][0] + LEAD + LD.get(k, 0), (lambda j: os.path.join(VD2, "voice", f"title_{j}.wav")) if k == "title" else (lambda j, k=k: os.path.join(VD, "voice", f"s{KEYS.index(k):02d}_{j}.wav")), GAP)
+for k in K: put(k, VOI(k), K[k][0] + LEAD + LD.get(k, 0), lambda j, k=k: WAVF(k, j), GAP)
 for k, p in PAUSE.items(): d = sum(x[1] + gap(k, x[0]) for x in V2[k]) - .06 + p; K[k] = [t_, t_ + d]; put(k, V2[k], t_ + LEAD, lambda j, k=k: os.path.join(VD2, "voice", f"{k}_{j}.wav"), lambda c, k=k: gap(k, c)); t_ += d
 END = t_; say_t = lambda k, j=0: next(s[0] for s in SAYS if s[3] == k and s[4] == j); END_T = end_times(V2["ap_end"], LEAD); FLIP_T = say_t("ap_calc", 1) + V2["ap_calc"][1][1] * .42      # 「スコア計算も｜デジタル化して」の、｜で裏返る
-FR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(SRC, "f*.png"))); FN = np.array([a for a, _ in FR]); FE = sorted(glob.glob(os.path.join(ENDF, "f*.png")))[1:]; _im = {}
+FR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(SRC, "f*.png"))); FN = np.array([a for a, _ in FR]); FE = sorted(glob.glob(os.path.join(ENDF, "f*.png")))[1:]; FET = [(int(os.path.basename(f)[1:-4]) - int(os.path.basename(FE[0])[1:-4])) / 30 for f in FE]; _im = {}      # FET＝締めのコマの秒（声が短くなっても、拍手や手をふる速さは変えない）
 def load(p):
     if p not in _im: _im.clear(); _im[p] = Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS).convert("RGBA")
     return _im[p].copy()
@@ -105,7 +106,7 @@ def comp(t):
     if k == "ap_in": n = min(4, int(max(0, u - .35) / (d - .8) * 5)); return phone_scene(f"in{n}", "点数を入れるだけ", "卓に出ている、最後の点数", u + 1).convert("RGB")
     if k == "ap_done": return phone_scene("done", "スコアも順位も、全自動", "合計も、すぐ出る", u).convert("RGB")
     if k == "ap_look": return look_scene(u, d, say_t("ap_look", 1) - a).convert("RGB")
-    im = load(FE[min(len(FE) - 1, int(u / d * len(FE)))]); endcard(im, u, "麻雀のスコア記録は", T=END_T); return im.convert("RGB")
+    im = load(FE[int(np.abs(np.array(FET) - min(u, FET[-1])).argmin())]); endcard(im, u, "麻雀のスコア記録は", T=END_T); return im.convert("RGB")
 def audio(path):
     SR = SK.SR; N = int(END * SR); v = np.zeros(N)
     for a, du, c, k, j, f in SAYS: x = SK.decode(f, SR); i = int(a * SR); x = x[:N - i]; v[i:i + len(x)] += x
@@ -134,8 +135,8 @@ if __name__ == "__main__":
     only = os.environ.get("TC_AT", "")
     if only:
         for x in only.split(","): k, u = (x.split(":") + [".6"])[:2]; a, b = K[k]; comp(a + (b - a) * float(u)).resize((432, 768)).save(os.path.join(os.path.dirname(OUTMP4), f"tc_{k}_{u}.png"))
-        G.report(); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun")); print(round(END, 1)); sys.exit(0)
+        G.report(); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun", "drop")); print(round(END, 1)); sys.exit(0)
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, f) for a, d, c, k, j, f in SAYS]); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun")); dark_check(dict(FR)); dark_check(dict(XR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, f) for a, d, c, k, j, f in SAYS]); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun", "drop")); dark_check(dict(FR)); dark_check(dict(XR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")
