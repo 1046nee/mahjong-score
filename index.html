@@ -604,7 +604,7 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 #form-modal:has(.av-sheet) .form-modal-box { max-height: 94vh; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--cg0) 0, var(--cg1) 100%); }
 #form-modal:has(.sheet-body.av-sheet) .form-modal-box > div:first-child { margin-bottom: 14px !important; } /* 見出しの帯は、ほかのシートと同じ白（ユーザーの指定）。色はその下から */
 #form-modal:has(.av-sheet) .form-modal-box > #form-modal-body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.av-sheet { --rh: 54px; --av: 98px; flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: var(--av) minmax(0, 1fr); grid-template-rows: 48px 40px minmax(0, calc(var(--rh) * 6 + 42px)) auto; grid-template-areas: "me name" "me seg" "body body" "btns btns"; gap: 10px 16px; }
+.av-sheet { --bh: 436px; --av: 98px; flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: var(--av) minmax(0, 1fr); grid-template-rows: 48px 40px minmax(0, var(--bh)) auto; grid-template-areas: "me name" "me seg" "body body" "btns btns"; gap: 10px 16px; }
 .av-me { grid-area: me; position: relative; } .av-me .uav { --s: var(--av) !important; box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(20,60,54,.26); }
 .av-me small { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); padding: 3px 9px; border-radius: 99px; background: #fff; font-size: 11px; font-weight: 800; line-height: 1.25; color: var(--pc); white-space: nowrap; box-shadow: 0 1px 4px rgba(20,60,54,.28); }
 .av-name { grid-area: name; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 13px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px var(--cgs); cursor: text; } .av-name:focus-within { box-shadow: 0 0 0 2px var(--pc); }
@@ -613,25 +613,27 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 .av-seg button { min-width: 0; padding: 0; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 13px; font-weight: 800; color: var(--cgt); white-space: nowrap; cursor: pointer; }
 .av-seg button.on { background: #fff; color: var(--pc); box-shadow: 0 1px 3px var(--cgs); }
 .av-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-left: 5px; vertical-align: -1px; box-shadow: 0 0 0 1.5px #fff; }
-.av-body { grid-area: body; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 4px -8px 0; padding: 3px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.av-body { grid-area: body; height: var(--bh); max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 4px -8px 0; padding: 0 0 6px; }
+.av-body.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), transparent); mask-image: linear-gradient(#000 calc(100% - 30px), transparent); } /* 下に続きがある間だけ、下のふちを薄くする */
+.av-pane[hidden] { display: none; }
 /* 溝1本＝1つの種類。中の数だけ列を作って、端から端まで均等に並べる */
-.av-row { flex: 0 0 var(--rh); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 6px; border-radius: 12px; background: var(--cgv); box-shadow: inset 0 2px 4px var(--cgs), 0 1px 0 rgba(255,255,255,.8); }
-.av-pick { position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+/* 溝の高さは決めない: 中の絵＋上下の余白で決まる（高さを決めて中を伸ばす作りは、iPhoneのSafariで伸びず、絵が上に寄って枠から出た） */
+.av-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; padding: 0 6px; border-radius: 14px; background: var(--cgv); box-shadow: inset 0 2px 4px var(--cgs), 0 1px 0 rgba(255,255,255,.8); } .av-row + .av-row { margin-top: 9px; }
+.av-pick { position: relative; display: grid; place-items: center; min-width: 0; height: 64px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 .av-pick .av-ill { width: auto; height: 42px; max-width: 94%; aspect-ratio: auto; filter: drop-shadow(0 2px 2px rgba(20,60,54,.3)); transform: none; transition: transform .15s; } .av-pick .av-ill.w { height: 30px; }
-.av-pick.on::before { content: ""; position: absolute; inset: 3px 1px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 2px var(--pc); } .av-pick.on > * { position: relative; } .av-pick.on .av-ill { transform: scale(1.06); }
-.av-row.hai .av-pick .av-ill { height: auto; width: 96%; max-width: none; } .av-row.hai { padding: 0 4px; } .av-row.hai .av-pick.on::before { inset: 3px -1px; border-radius: 8px; }
-.av-row.color { place-items: center; } .av-row.color .av-sw { width: 44px; background-image: radial-gradient(circle at 34% 22%, rgba(255,255,255,.4), rgba(255,255,255,0) 75%); box-shadow: 0 1px 3px var(--cgs); } .av-row.color .av-sw.on { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--pc); }
+.av-pick.on::before { content: ""; position: absolute; inset: 6px 1px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 2px var(--pc); } .av-pick.on > * { position: relative; } .av-pick.on .av-ill { transform: scale(1.06); }
+.av-row.hai .av-pick .av-ill { height: auto; width: 96%; max-width: none; } .av-row.hai { padding: 0 4px; } .av-row.hai .av-pick { height: auto; padding: 12px 0; } .av-row.hai .av-pick.on::before { inset: 6px -1px; border-radius: 9px; }
+.av-row.color { justify-items: center; padding: 11px 6px; } .av-row.color .av-sw { width: 44px; background-image: radial-gradient(circle at 34% 22%, rgba(255,255,255,.4), rgba(255,255,255,0) 75%); box-shadow: 0 1px 3px var(--cgs); } .av-row.color .av-sw.on { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--pc); }
 .av-row.color .av-sw .ico { --i1: #fff; --i2: rgba(255,255,255,.6); } .av-row.color .av-sw b { font-size: 20px; }
-.av-hd { flex: none; margin: 0 0 -3px 10px; font-size: 12.5px; font-weight: 900; color: #1F2A28; line-height: 1.2; }
+.av-hd { margin: 14px 0 6px 10px; font-size: 12.5px; font-weight: 900; color: #1F2A28; line-height: 1.2; } .av-hd:first-child { margin-top: 0; }
 .av-btns { grid-area: btns; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-top: 2px; } .av-btns > .sheet-close { margin: 0; background: rgba(255,255,255,.8); }
-@media (max-width: 359px) { .av-sheet { --av: 92px; column-gap: 12px; grid-template-rows: 46px 36px minmax(0, calc(var(--rh) * 6 + 42px)) auto; } .av-seg button { font-size: 12px; } .av-dot { width: 9px; height: 9px; margin-left: 3px; } .av-row.color .av-sw { width: 40px; } }
-@media (max-width: 759px) and (max-height: 700px) { .av-sheet { --rh: 51px; } } /* 背の低いスマホ（iPhone SE など）でも、動かさずに全部見える */
+@media (max-width: 359px) { .av-sheet { --av: 92px; column-gap: 12px; grid-template-rows: 46px 36px minmax(0, var(--bh)) auto; } .av-seg button { font-size: 12px; } .av-dot { width: 9px; height: 9px; margin-left: 3px; } .av-row.color .av-sw { width: 40px; } }
 /* PC（760px以上）は左にアイコン・名前・ボタン、右に切り替えと選ぶ一覧の2列 */
 @media (min-width: 760px) {
   #form-modal:has(.av-sheet) .form-modal-box { max-width: min(820px, 94vw); padding: 0 24px 22px; } #form-modal:has(.sheet-body.av-sheet) .form-modal-box > div:first-child { margin: 0 -24px 16px !important; padding-left: 24px; padding-right: 24px; }
-  .av-sheet { --rh: 62px; --av: 132px; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 42px auto minmax(0, 1fr) auto; grid-template-areas: "me seg" "me body" "name body" "btns body"; gap: 12px 26px; }
+  .av-sheet { --bh: 500px; --av: 132px; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 42px auto minmax(0, 1fr) auto; grid-template-areas: "me seg" "me body" "name body" "btns body"; gap: 12px 26px; }
   .av-me { justify-self: center; align-self: start; margin-top: 6px; } .av-me small { font-size: 12px; } .av-name { align-self: start; height: 48px; margin-top: 22px; }
-  .av-body { min-height: calc(var(--rh) * 6 + 38px); margin: 0; } .av-btns { grid-template-columns: 1fr; } .av-btns > .confirm-btn { order: -1; }
+  .av-body { margin: 0; } .av-btns { grid-template-columns: 1fr; } .av-btns > .confirm-btn { order: -1; }
   .av-row.color .av-sw { width: 50px; }
 }
 
@@ -1586,6 +1588,9 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .mo-h b { font-size: 13.5px; font-weight: 900; color: #1F2A28; }
 .mo-h span { font-size: 11.5px; font-weight: 700; color: #6B7A77; }
 .mo-sec .ht-grid { gap: 7px; }
+/* タイルにも、一覧と同じ区切りの線（2026-12-24 ユーザーの指定）: 月の見出しの下と、月と月の間。年と年の間は少し濃く */
+.mo-sec > .mo-h:has(+ .ht-grid) { margin: 0 0 11px; padding: 0 2px 8px; border-bottom: 1px solid #D9E3E0; } .mo-sec:has(> .ht-grid) + .mo-sec { margin-top: 14px; padding-top: 13px; border-top: 1px solid #D9E3E0; }
+.yr-sec:has(.ht-grid) + .yr-sec { border-top: 2px solid #B9C9C5; }
 .yr-h .yr-chev { margin-left: auto; flex: none; display: inline-flex; align-self: center; color: #5F6E6B; transition: transform .15s; transform: rotate(90deg); }
 .yr-sec.closed .yr-chev { transform: rotate(0deg); }
 .yr-sec.closed .yr-body { display: none; }
@@ -15760,20 +15765,20 @@ async function loadMyName() {
 const MY_AV_KEY = 'mahjong-my-avatar';
 // 選べる絵は3Dの牌（萬子・筒子・索子の一〜九と赤五・字牌・白ポッチ・牌の裏）と麻雀グッズ（2026-10-27 ユーザーの依頼で広げた。2026-12-24 から全部3D）。
 // シートの切り替えは「アイテム｜牌｜背景色」の3つ。絵柄（アイテムか牌）と背景色は、別々に1つずつ選ぶ
-// AV_TABS＝[id, 名前, 行…]。行＝[見出し（無ければ空）, 絵…]。**1行が溝1本**で、中の数だけ端から端まで均等に並ぶ（右に空きを作らない。アイテムは6行・1行5〜6個、牌は4行・1行9〜10枚）
+// AV_TABS＝[id, 名前, 行…]。行＝[見出し, 絵…]。**1行が溝1本**で、中の数だけ端から端まで均等に並ぶ（右に空きを作らない。アイテムは6行・1行5〜6個、牌は4行・1行9〜10枚）
 // 絵＝[名前（保存する値）, 読み上げの名前, 見本の下に出す短い名前]。名前が空（''）の絵は「なし」＝人のマーク（保存しない）
 const AV_KAN = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
 const avSuit = (s, name) => AV_KAN.map((k, i) => [s + (i + 1), k + name, k + name]).concat([[s + '5r', '赤五' + name, '赤五' + name]]);
 const AV_TABS = [
   ['item', 'アイテム', [
-    ['', [['', 'なし（人のマーク）', '人のマーク'], ['ini', '頭文字', '頭文字'], ['chicha', '起家札（表）', '起家 表'], ['chicha-ura', '起家札（裏）', '起家 裏'], ['yakitori', '焼鳥（表）', '焼鳥 表'], ['yakitori-ura', '焼鳥（裏）', '焼鳥 裏']]],
+    ['人のマーク・札', [['', 'なし（人のマーク）', '人のマーク'], ['ini', '頭文字', '頭文字'], ['chicha', '起家札（表）', '起家 表'], ['chicha-ura', '起家札（裏）', '起家 裏'], ['yakitori', '焼鳥（表）', '焼鳥 表'], ['yakitori-ura', '焼鳥（裏）', '焼鳥 裏']]],
     // 点棒: 白（tenbo＝1,000点・最初からある名前）と100点棒5本の束、カラー
-    ['', [['tb100', '100点棒', '100点棒'], ['tenbo', '1,000点棒', '1,000点棒'], ['tb5000', '5,000点棒', '5,000点棒'], ['tb10000', '10,000点棒', '10,000点棒'], ['tb100x5', '100点棒5本の束', '100点棒×5']]],
-    ['', [['ct100', 'カラーの100点棒', 'カラー100'], ['ct500', 'カラーの500点棒', 'カラー500'], ['ct1000', 'カラーの1,000点棒', 'カラー1,000'], ['ct5000', 'カラーの5,000点棒', 'カラー5,000'], ['ct10000', 'カラーの10,000点棒', 'カラー10,000'], ['cttobi', 'トビ点棒', 'トビ点棒']]],
+    ['点棒', [['tb100', '100点棒', '100点棒'], ['tenbo', '1,000点棒', '1,000点棒'], ['tb5000', '5,000点棒', '5,000点棒'], ['tb10000', '10,000点棒', '10,000点棒'], ['tb100x5', '100点棒5本の束', '100点棒×5']]],
+    ['カラー点棒', [['ct100', 'カラーの100点棒', 'カラー100'], ['ct500', 'カラーの500点棒', 'カラー500'], ['ct1000', 'カラーの1,000点棒', 'カラー1,000'], ['ct5000', 'カラーの5,000点棒', 'カラー5,000'], ['ct10000', 'カラーの10,000点棒', 'カラー10,000'], ['cttobi', 'トビ点棒', 'トビ点棒']]],
     // サイコロ（dice＝5の目・最初からある名前）
-    ['', [1, 2, 3, 4, 5, 6].map(n => [n === 5 ? 'dice' : 'd' + n, 'サイコロ' + n, 'サイコロ' + n])],
-    ['', [['chip-r', '赤のチップ', '赤のチップ'], ['chip-b', '青のチップ', '青のチップ'], ['chip-g', '緑のチップ', '緑のチップ'], ['chip-o', 'オレンジのチップ', '橙のチップ'], ['chip-k', '黒のチップ', '黒のチップ']]],
-    ['', [['taku', '全自動卓（横から）', '自動卓 横'], ['taku-top', '全自動卓（上から）', '自動卓 上'], ['sidetable', 'サイドテーブル', 'サイド台'], ['oshibori', 'おしぼり', 'おしぼり'], ['oolong', 'ウーロン茶', 'ウーロン茶'], ['haiyose', '牌寄せ', '牌寄せ']]],
+    ['サイコロ', [1, 2, 3, 4, 5, 6].map(n => [n === 5 ? 'dice' : 'd' + n, 'サイコロ' + n, 'サイコロ' + n])],
+    ['チップ', [['chip-r', '赤のチップ', '赤のチップ'], ['chip-b', '青のチップ', '青のチップ'], ['chip-g', '緑のチップ', '緑のチップ'], ['chip-o', 'オレンジのチップ', '橙のチップ'], ['chip-k', '黒のチップ', '黒のチップ']]],
+    ['卓まわり', [['taku', '全自動卓（横から）', '自動卓 横'], ['taku-top', '全自動卓（上から）', '自動卓 上'], ['sidetable', 'サイドテーブル', 'サイド台'], ['oshibori', 'おしぼり', 'おしぼり'], ['oolong', 'ウーロン茶', 'ウーロン茶'], ['haiyose', '牌寄せ', '牌寄せ']]],
   ]],
   ['hai', '牌', [
     ['萬子', avSuit('m', '萬')], ['筒子', avSuit('p', '筒')], ['索子', avSuit('s', '索')],
@@ -15831,7 +15836,8 @@ function rerenderMyAvatar() {
   else if (document.getElementById('view-circle').classList.contains('active')) renderCircle();
 }
 // アイコンと名前のシート（2026-10-27・2026-12-24 に詰めた形へ作り直し）: 上に見本と名前の欄、下に「アイテム｜牌｜背景色」の切り替えと、選ぶ物。
-// 3つとも中身の高さが同じ（6行分）なので、切り替えてもシートの高さは変わらない。小さい画面では中（.av-body）だけが動き、押しても元の位置のまま（描き直しても戻る）
+// 選ぶ所（.av-body）は高さを決めて、中だけをスクロールする（3つとも同じ高さなので、切り替えてもシートの高さは変わらない）。
+// **組み立てるのは開いた時の1回だけ**。選んだ時・切り替えた時は、変わる所だけを直す（avSync）。全部を描き直すと、絵が読みこみ直しになって一瞬消える
 // avTab＝'pic'（絵柄）か 'color'（背景色）。avPicTab＝絵柄の中の 'item'（アイテム）か 'hai'（牌）
 let avDraft = null, avTab = 'pic', avPicTab = 'item';
 const avScroll = {}; // タブごとのスクロール位置
@@ -15841,45 +15847,62 @@ function openMyAvatarEdit() {
   avDraft.name = myNameSet();
   avTab = 'pic'; avPicTab = avDraft.k ? avTabOf(avDraft.k) : 'item';
   Object.keys(avScroll).forEach(t => delete avScroll[t]);
-  renderMyAvatarEdit();
+  buildMyAvatarEdit();
   document.getElementById('form-modal').classList.add('open');
   // 選んでいる絵が見えるところまで動かす（はじめて開いたとき）
-  requestAnimationFrame(() => { const on = document.querySelector('.av-body .av-pick.on'), box = document.querySelector('.av-body'); if (on && box) box.scrollTop = Math.max(0, on.offsetTop - box.offsetTop - 40); });
+  requestAnimationFrame(() => { const on = document.querySelector('.av-pane:not([hidden]) .av-pick.on'), box = document.querySelector('.av-body'); if (on && box) box.scrollTop = Math.max(0, on.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 40); avMore(); });
 }
 // 名前に注意: avColor は仲間ページの人の色を返す別の関数（同じ名前にすると上書きされて背景色が選べなくなった）
-function avPickArt(k) { avDraft.k = k; renderMyAvatarEdit(); }
-function avPickColor(c) { avDraft.c = c; renderMyAvatarEdit(); }
-function avSetTab(t) { if (t === 'item' || t === 'hai') { avTab = 'pic'; avPicTab = t; } else avTab = t; renderMyAvatarEdit(); }
+function avPickArt(k) { avDraft.k = k; avSync(); }
+function avPickColor(c) { avDraft.c = c; avSync(); }
+function avKey() { return avTab === 'color' ? 'color' : avPicTab; }
+function avSetTab(t) {
+  const box = document.querySelector('.av-body');
+  if (box) avScroll[avKey()] = box.scrollTop;
+  if (t === 'item' || t === 'hai') { avTab = 'pic'; avPicTab = t; } else avTab = t;
+  avSync();
+  if (box) box.scrollTop = avScroll[avKey()] || 0;
+  avMore();
+}
+function avMore() { const b = document.querySelector('.av-body'); if (b) b.classList.toggle('more', b.scrollTop + b.clientHeight < b.scrollHeight - 4); }
 function avPersonFace(size, c) { return `<span class="uav" style="--s:${size}px;background-color:${c}" aria-hidden="true">${ico('person', Math.round(size * 0.62))}</span>`; }
-function avDraftFace(size) { return avDraft.k ? avFaceHtml({ k: avDraft.k, c: avDraft.c }, avDraft.name || myAutoName() || '個人', size) : avPersonFace(size, avDraft.c); }
-function renderMyAvatarEdit() {
-  const box0 = document.querySelector('.av-body');
-  if (box0 && box0.dataset.tab) avScroll[box0.dataset.tab] = box0.scrollTop;
+function avNow(html) { return html.replace('loading="lazy"', 'decoding="sync"'); } // この画面の絵は、出すのと同時に描く（あとから出ると、ちらつく）
+function buildMyAvatarEdit() {
   const okc = c => whiteContrast(c) >= 3;
-  const nm = avDraft.name || myAutoName() || '個人';
-  const pick = ([k, label]) => `<button type="button" class="av-pick${avDraft.k === k ? ' on' : ''}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="${avDraft.k === k}" onclick="avPickArt('${k}')">${k === 'ini' ? avFaceHtml({ k, c: avDraft.c }, nm, 38) : k ? avIllHtml(k) : avPersonFace(38, avDraft.c)}</button>`;
-  const key = avTab === 'color' ? 'color' : avPicTab;
-  let inner;
-  if (avTab === 'color') {
-    // 色の丸の中に、選んでいる絵柄を入れて見せる（どの色が合うか、並べて見比べられるように。2026-11-06）。1行＝2つの色の3段階ずつ
-    const swArt = avDraft.k === 'ini' ? `<b>${esc(avInitial(nm))}</b>` : avDraft.k ? avIllHtml(avDraft.k) : ico('person', 27);
-    const sw = c => okc(c) ? `<button type="button" class="av-sw${avDraft.c === c ? ' on' : ''}" style="background-color:${c}" aria-label="${c}" aria-pressed="${avDraft.c === c}" onclick="avPickColor('${c}')">${swArt}</button>` : '<span class="av-sw none" aria-hidden="true"></span>';
-    const rows = [0, 2, 4, 6, 8].map(k => AV_HUES[k].concat(AV_HUES[k + 1])).concat([AV_MONO.filter(okc)]);
-    inner = rows.map(cs => `<div class="av-row color">${cs.map(sw).join('')}</div>`).join('');
-  } else {
-    inner = AV_TABS.find(t => t[0] === avPicTab)[2].map(([title, items]) => `${title ? `<p class="av-hd">${title}</p>` : ''}<div class="av-row ${avPicTab}">${items.map(pick).join('')}</div>`).join('');
-  }
+  const pick = ([k, label]) => `<button type="button" class="av-pick" data-k="${k}" aria-label="${esc(label)}" title="${esc(label)}" onclick="avPickArt('${k}')">${k === 'ini' || !k ? '' : avNow(avIllHtml(k))}</button>`;
+  // 色の丸の中に、選んでいる絵柄を入れて見せる（どの色が合うか、並べて見比べられるように。2026-11-06）。1行＝2つの色の3段階ずつ
+  const sw = c => okc(c) ? `<button type="button" class="av-sw" data-c="${c}" style="background-color:${c}" aria-label="${c}" onclick="avPickColor('${c}')"></button>` : '<span class="av-sw none" aria-hidden="true"></span>';
+  const rows = [0, 2, 4, 6, 8].map(k => AV_HUES[k].concat(AV_HUES[k + 1])).concat([AV_MONO.filter(okc)]);
+  const panes = AV_TABS.map(([t, , rs]) => [t, rs.map(([title, items]) => `<p class="av-hd">${title}</p><div class="av-row ${t}">${items.map(pick).join('')}</div>`).join('')])
+    .concat([['color', rows.map(cs => `<div class="av-row color">${cs.map(sw).join('')}</div>`).join('')]]);
   const tabs = AV_TABS.map(([t, label]) => [t, label]).concat([['color', '背景色']]);
-  const now = avDraft.k ? AV_ICONS.find(x => x[0] === avDraft.k) : AV_TABS[0][2][0][1][0];
   document.getElementById('form-modal-title').textContent = 'アイコンと名前';
   document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body av-sheet">
-    <div class="av-me">${avDraftFace(98)}<small>${esc(now ? now[2] : '')}</small></div>
-    <label class="av-name"><span>名前</span><input type="text" id="my-name" maxlength="${MAX_NAME_LEN}" value="${esc(avDraft.name)}" placeholder="${esc(myAutoName() || '例: むにぃ')}" oninput="avDraft.name=this.value">${ico('pencil', 14)}</label>
-    <div class="av-seg" role="tablist" aria-label="選ぶもの">${tabs.map(([t, label]) => `<button type="button" role="tab" class="${t === key ? 'on' : ''}" aria-selected="${t === key}" onclick="avSetTab('${t}')">${label}${t === 'color' ? `<i class="av-dot" style="background:${avDraft.c}"></i>` : ''}</button>`).join('')}</div>
-    <div class="av-body" data-tab="${key}">${inner}</div>
+    <div class="av-me"><div id="av-face"></div><small id="av-label"></small></div>
+    <label class="av-name"><span>名前</span><input type="text" id="my-name" maxlength="${MAX_NAME_LEN}" value="${esc(avDraft.name)}" placeholder="${esc(myAutoName() || '例: むにぃ')}" oninput="avDraft.name=this.value;avSync()">${ico('pencil', 14)}</label>
+    <div class="av-seg" role="tablist" aria-label="選ぶもの">${tabs.map(([t, label]) => `<button type="button" role="tab" data-t="${t}" onclick="avSetTab('${t}')">${label}${t === 'color' ? '<i class="av-dot"></i>' : ''}</button>`).join('')}</div>
+    <div class="av-body" onscroll="avMore()">${panes.map(([t, h]) => `<div class="av-pane" data-tab="${t}" hidden>${h}</div>`).join('')}</div>
     <div class="av-btns"><button class="sheet-close" onclick="closeFormModal()">閉じる</button><button class="confirm-btn" onclick="saveMyAvatar()">保存する</button></div></div>`;
-  const box = document.querySelector('.av-body');
-  if (box) box.scrollTop = avScroll[key] || 0;
+  avSync();
+}
+// 今の選び方（avDraft・avTab）に画面を合わせる。中身が変わった所だけを書きかえる
+function avSync() {
+  const root = document.querySelector('.av-sheet'); if (!root) return;
+  const { k, c } = avDraft, nm = avDraft.name || myAutoName() || '個人', key = avKey();
+  const put = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = h; } };
+  const mark = (el, on, at) => { el.classList.toggle('on', on); el.setAttribute(at, on); };
+  const color = (el, v) => { const u = el && el.querySelector('.uav'); if (u) u.style.backgroundColor = v; };
+  // 丸の中身は色ぬきで比べ、色だけの変更では絵にさわらない
+  const face = document.getElementById('av-face'); put(face, avNow(k ? avFaceHtml({ k, c: '#177083' }, nm, 98) : avPersonFace(98, '#177083'))); color(face, c);
+  const now = k ? AV_ICONS.find(x => x[0] === k) : AV_TABS[0][2][0][1][0]; document.getElementById('av-label').textContent = now ? now[2] : '';
+  root.querySelectorAll('.av-seg button').forEach(b => mark(b, b.dataset.t === key, 'aria-selected')); root.querySelector('.av-dot').style.background = c;
+  root.querySelectorAll('.av-pane').forEach(p => { p.hidden = p.dataset.tab !== key; });
+  root.querySelectorAll('.av-pick').forEach(b => {
+    mark(b, b.dataset.k === k, 'aria-pressed');
+    if (!b.dataset.k || b.dataset.k === 'ini') { put(b, b.dataset.k ? avFaceHtml({ k: 'ini', c: '#177083' }, nm, 38) : avPersonFace(38, '#177083')); color(b, c); }
+  });
+  const art = k === 'ini' ? `<b>${esc(avInitial(nm))}</b>` : k ? avNow(avIllHtml(k)) : ico('person', 27);
+  root.querySelectorAll('.av-sw[data-c]').forEach(b => { mark(b, b.dataset.c === c, 'aria-pressed'); put(b, art); });
 }
 async function saveMyAvatar() {
   const nameNew = clampName(avDraft.name || '', MAX_NAME_LEN), nameChanged = nameNew !== myNameSet();
