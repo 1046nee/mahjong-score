@@ -87,7 +87,9 @@ FIT.track([(0.0, T_IN), (T_OUT, T_ALL - .05)], pose_raw, OUT, part=arg("--fit_on
 if arg("--fit_only", ""): sys.exit(0)
 def pose_t(t):
     if t >= X0F / FPS: pose_x(t - X0F / FPS)
-    else: pose_raw(t); FIT.apply_track(t)
+    else:
+        if XD: clock_(7.2)      # 待つ場面で進めた針を戻す（コマをどの順で描いても同じ絵にする）
+        pose_raw(t); FIT.apply_track(t)
 _f = arg("--frames", ""); todo = eval(_f, {"range": range, "NF": NF_, "XF": range(X0F, X0F + int(sum(XD.values()) * FPS) + 1), "XS": lambda k, u=.5: X0F + int((sum(v for q, v in list(XD.items())[:list(XD).index(k)]) + XD[k] * u) * FPS), "T": lambda k, u=.5: next(int((s["t"][0] + (s["t"][1] - s["t"][0]) * u) * FPS) for s in SEG if s["key"] == k), "X": lambda t: int(t * FPS)}) if _f else range(NF_); print("NF", NF_, round(T_ALL, 2), flush=True)
 for f in todo:
     fp = os.path.join(OUT, f"f{f:04d}.png")

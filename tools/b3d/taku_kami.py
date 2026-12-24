@@ -16,13 +16,14 @@ XPEN = bpy.data.objects.new("xpen", None); add(XPEN); XPEN.rotation_mode = "QUAT
 XC = bpy.data.objects.new("xcal", None); add(XC); XC.location = Rz(2) @ V3((-.215, -.300, TOP + .0075)); XC.rotation_euler = (0, 0, math.pi + math.radians(-10)); bbox("xc1", (.092, .140, .014), V3((0, 0, 0)), DARKS, parent=XC, r=.08); bbox("xc2", (.076, .030, .003), V3((0, .046, .0075)), pmat("lcd", "#B9CDA8", .3, .02), parent=XC, r=.05)
 for q in range(20): bbox(f"xk{q}", (.0135, .0125, .005), V3((-.029 + (q % 4) * .0193, .018 - (q // 4) * .0180, .0085)), ORNG if q % 4 == 3 else M_WHITE, parent=XC, r=.2)
 seg7("xcn", "-225", V3((.032, .038, .0095)), .016, DARKS, XC, 1)
-XHD = []      # 壁の時計の針（待つ場面で、40分くらい進む）
-for nm_, L_, wd_ in (("xh", .12, .020), ("xm", .175, .013)): e_ = bpy.data.objects.new(nm_, None); add(e_); e_.location = (0, RY1 - .148, 2.15); bbox("x" + nm_, (wd_, .010, L_), V3((0, 0, L_ / 2 - .01)), M_WIRE, parent=e_, r=.1); XHD.append(e_)
+XHD = [bpy.data.objects[n_2] for n_2 in ("j2hh", "j2hm") if n_2 in bpy.data.objects]      # 壁の時計の針（待つ場面で、40分くらい進む）。店の針（jansoucut3d.py の HANDS）を、そのまま動かす。足すと、針が4本に見える
+for nm_, L_, wd_ in () if XHD else (("xh", .12, .020), ("xm", .175, .013)): e_ = bpy.data.objects.new(nm_, None); add(e_); e_.location = (0, RY1 - .148, 2.15); bbox("x" + nm_, (wd_, .010, L_), V3((0, 0, L_ / 2 - .01)), M_WIRE, parent=e_, r=.1); XHD.append(e_)
 STK = [o for o in set(bpy.data.objects) - n0_ if o.type != "EMPTY"]; vis(STK, False)
 json.dump(dict(first=X0F, fps=FPS, cut=XCUT, dur=XD), open(os.path.join(OUT, "x.json"), "w"), indent=1); __import__("shutil").copy(os.path.join(SD_, f"t{PENJ['n']:02d}.png"), os.path.join(OUT, "sheet.png"))      # 書き終わりかけの紙（taku_clip.py が、アプリの画面へ裏返す）
 XCAM = {"ana": (((.26, -.66, 1.50), (-.03, .48, 1.14), 36), ((.25, -.57, 1.48), (-.02, .48, 1.13), 38)), "kaku": ((.40, 44), (.36, 46)), "toki": (((.66, -1.16, 1.36), (-.24, .40, 1.13), 36), ((.54, -1.06, 1.34), (-.24, .40, 1.13), 37))}
 XB = dict(sh=.10, c=(-.06, .315, .955), tilt=38, turn=-4)      # 書く人を寄せる量・バインダーの真ん中・手前へ傾ける角度・ねじり
 
+def clock_(h): XHD[0].rotation_euler = (0, math.tau * h / 12, 0); XHD[1].rotation_euler = (0, math.tau * h, 0)      # 壁の時計を h 時にする
 def pose_x(x):
     """x＝2000番からの秒"""
     keys = list(XD); a_ = 0.0
@@ -61,6 +62,6 @@ def pose_x(x):
     for o in [o for n_2 in out_ for o in PEOPLE[f"c{n_2}"]["root"].children_recursive] + [o for o in bpy.data.objects if o.name.startswith(tuple(f"chM{n_2}" for n_2 in out_))]:
         if o.type != "EMPTY" and not o.hide_render: o.hide_render = True; NEAR_H.append(o)
     for o in (bpy.data.objects["ch"], bpy.data.objects["cm"]): o.hide_render = True; NEAR_H.append(o)
-    h_c = 7.2 + (.15 + .70 * u / d if key == "toki" else 0); XHD[0].rotation_euler = (0, math.tau * h_c / 12, 0); XHD[1].rotation_euler = (0, math.tau * h_c, 0)
+    clock_(7.2 + (.15 + .70 * u / d if key == "toki" else 0))
     for o in CASE: o.hide_render = False
     INW.hide_render = True; [setattr(o_, "hide_render", True) for o_ in INC]; vis(CEIL, True); sc.view_settings.exposure = .10; bpy.context.view_layer.update()
