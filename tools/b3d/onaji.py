@@ -76,20 +76,21 @@ def onaji(pose, frames, out=None, step=12, seed=5, orders=1, name=lambda f: "", 
     if out: json.dump([[n, w, c, e, fs] for (n, w), (c, e, fs) in bad.items()], open(os.path.join(out, "onaji.json"), "w"), ensure_ascii=False)
     sys.stdout.flush(); return bad
 # ---------------- 手・足・顔の向きの切り替わりを、なめらかに ----------------
-def nameraka(pose, people, seg, set_limb, pose_body, w=.10, n=7, skip=lambda nm, u: ()):
-    """「何秒になったら手を上げる」と**パッと切り替える作りの場面**を、そのまま、なめらかな動きにする。前後 w 秒の n 個の瞬間の形を作って、手・足・顔の向きを平均する（真ん中ほど重い）。場面の切れ目（seg(t)＝(始め, 終わり)）はまたがない。時刻だけで決まるので、描く順には左右されない。
+def nameraka(pose, people, seg, set_limb, pose_body, k30=3, skip=lambda nm, u: ()):
+    """「何秒になったら手を上げる」と**パッと切り替える作りの場面**を、そのまま、なめらかな動きにする。前後 k30 コマ（30コマ/秒。3＝前後0.1秒）の瞬間の形を**1コマおきに**作って、体の場所と向き・手・足・顔の向きを平均する（真ん中ほど重い）。場面の切れ目（seg(t)＝(始め, 終わり)）はまたがない。時刻だけで決まるので、描く順には左右されない。
+    間は必ず1コマ（1/30秒）にする: ほかの細かさにすると、切り替わりが何コマかに1回だけ2段ぶん進んで、かえって刻みになる（2026-12-24、0.0233秒おきにしたら1か所→8か所に増えた）。k30 は数か、場面の始めの秒から決める関数（拍手や手をふる速い動きは3のまま・大きく切り替わる場面だけ6）
     skip(場面, 頭からの秒)＝平均しない人（牌などを持っている手は、物とずれる）"""
     P_ = {k: p for k, p in people.items() if "body" in p and "R" in p["body"]}
-    def get(p): B = p["body"]; h = B["head"].rotation_euler; return [B["R"]["hand"].location[:], B["L"]["hand"].location[:], h[:]] + [v for th_, sh_, so_, _, _ in p.get("legs", ()) for v in ((th_.matrix_basis @ Vector((0, 0, .5)))[:], (so_.location - Vector((0, .04, 0)))[:], so_.rotation_euler[:])]
+    def get(p): B = p["body"]; h = B["head"].rotation_euler; ro = p["root"]; c = ro.rotation_euler[2]; return [ro.location[:], (__import__("math").cos(c), __import__("math").sin(c), 0), B["R"]["hand"].location[:], B["L"]["hand"].location[:], h[:]] + [v for th_, sh_, so_, _, _ in p.get("legs", ()) for v in ((th_.matrix_basis @ Vector((0, 0, .5)))[:], (so_.location - Vector((0, .04, 0)))[:], so_.rotation_euler[:])]
     def g(t):
-        a, b = seg(t); A = None; W = 0
-        for q in [q for q in range(-(n // 2), n // 2 + 1) if q] + [0]:
-            nm = pose(min(max(t + w * q / (n // 2), a), b - 1e-4)); k = 1 - abs(q) / (n // 2 + 1); W += k; bpy.context.view_layer.update(); X = {i: np.array(get(p), float) for i, p in P_.items() if p["root"].location.z > -40}
+        a, b = seg(t); A = None; W = 0; h = k30(a) if callable(k30) else k30
+        for q in [q for q in range(-h, h + 1) if q] + [0]:
+            nm = pose(min(max(t + q / 30, a), b - 1e-4)); k = 1 - abs(q) / (h + 1); W += k; bpy.context.view_layer.update(); X = {i: np.array(get(p), float) for i, p in P_.items() if p["root"].location.z > -40}
             A = {i: k * x for i, x in X.items()} if A is None else {i: A[i] + k * x for i, x in X.items() if i in A}
         no = skip(nm, t - a)
         for i, v in A.items():
-            if i in no: continue
-            v = v / W; p = P_[i]; B = p["body"]; pose_body(B, Vector(v[0]), Vector(v[1])); B["head"].rotation_euler = tuple(v[2])
+            v = X[i] if i in no else v / W; ro = people[i]["root"]; ro.location = v[0]; ro.rotation_euler[2] = __import__("math").atan2(v[1][1], v[1][0]); v = v[2:]      # 立つ・座る・向きを変えるも、つなぐ。平均しない人も、同じ作り方で形を作り直す（作り方が途中で変わると、そこで体が飛ぶ）
+            p = P_[i]; B = p["body"]; pose_body(B, Vector(v[0]), Vector(v[1])); B["head"].rotation_euler = tuple(v[2])
             for j, (th_, sh_, so_, _, hp) in enumerate(p.get("legs", ())): kn, an, r = Vector(v[3 + 3 * j]), Vector(v[4 + 3 * j]), v[5 + 3 * j]; set_limb(th_, hp, kn); set_limb(sh_, kn, an); so_.location = an + Vector((0, .04, 0)); so_.rotation_euler = tuple(r)
         bpy.context.view_layer.update(); return nm
     return g
