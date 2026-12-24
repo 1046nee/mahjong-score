@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+"""「牌ができるまで」（hai3d.py）と「点棒は、なぜ読める？」（tenbo3d.py）で共通の部品: 背景・手・粒・分子・すける牌・波。土台は xmas3d.py（1＝10cm・牌は TW×TL×TT）
+場面の関数は s_xxx(u)。u＝その場面の始まりからの進み（0〜1）。**同じ u なら、いつ描いても同じ形**（乱数は種を決める）"""
+import os; os.environ["XMAS_LIB"] = "1"
+import numpy as np
+from xmas3d import *
+import xmas3d as X3
+from xmas3d import _mesh
+bpy.ops.wm.read_factory_settings(use_empty=True); sc = X3.sc = bpy.context.scene; X3._T.clear(); X3._MC.clear()
+cl = lambda x, a=0.0, b=1.0: max(a, min(b, x)); lerp = lambda a, b, k: a + (b - a) * k; smooth = lambda k: (lambda k: k * k * (3 - 2 * k))(cl(k))
+def room(c="#0E5B69", c2="#0A2F3A", k=.55, floor=None, z=0.0, rough=.45):
+    """背景: 奥へ丸く立ち上がる1色の床と、上へ暗くなる空"""
+    sora(c2, c, k, False)
+    if floor:
+        P = [(-14, z)] + [(6 + 5 * math.sin(a), z + 5 - 5 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 14)] + [(11, z + 16)]; V = [(x, y, h) for y, h in P for x in (-22, 22)]; me = bpy.data.meshes.new("f"); me.from_pydata(V, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(P) - 1)]); me.materials.append(mat("yuka" + floor, floor, rough)); [setattr(p, "use_smooth", True) for p in me.polygons]; add(bpy.data.objects.new("f", me))
+def lights(k=1.0, warm="#FFE2B8", cool="#BFE6FF"): light((-4, -5, 6), (0, 0, .8), 520 * k, warm, 2.6); light((4.6, -4, 3), (0, 0, .8), 260 * k, cool, 2.2); light((1, 5, 5), (0, 0, 1), 300 * k, "#FFFFFF", 2)
+def tsubu(P, r, m, seg=8):
+    """たくさんの粒（1つの網の頂点に、玉を並べる。何万粒でも軽い）"""
+    me = bpy.data.meshes.new("pts"); me.from_pydata([tuple(p) for p in P], [], []); o = add(bpy.data.objects.new("pts", me)); b = ball((0, 0, 0), r, m, seg); b.parent = o; o.instance_type = "VERTS"; return o
+def glass(name="gl", col="#EAF6F4", a=.86, rough=.05):
+    m = mat(name, col, rough); b = m.node_tree.nodes["Principled BSDF"].inputs; b["Transmission Weight"].default_value = a; b["IOR"].default_value = 1.12; return m
+def nuri(c, m, key):
+    """牌の形のまま、全部を1つの材質にする（色を入れる前の牌・すける牌）"""
+    k = c + key
+    if k not in X3._T: q = X3.tile_mesh(c).copy(); [q.materials.__setitem__(i, m) for i in range(len(q.materials))]; X3._T[k] = q
+    return k
+def cut(c, co, no, key):
+    """牌の一部だけ（co を通り no の向きの側を捨てる）。切り口はふさぐ"""
+    import bmesh; k = c + "cut" + key
+    if k not in X3._T:
+        q = X3.tile_mesh(c).copy(); bm = bmesh.new(); bm.from_mesh(q); g = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no, clear_outer=True); bm.to_mesh(q); bm.free(); X3._T[k] = q
+    return k
+def omote(c, n=(330, 440)):
+    """牌の表の絵（正面から見た濃さ。0＝白い地・1＝絵）。assets/tiles3d の glb の表の絵から読む"""
+    me = X3.tile_mesh(c); uv = me.uv_layers.active.data; k = next(i for i, m in enumerate(me.materials) if m.name.startswith("face_")); im = next(q.image for q in me.materials[k].node_tree.nodes if q.type == "TEX_IMAGE" and any(l.to_socket.name == "Base Color" for l in q.outputs[0].links)); w, h = im.size; px = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
+    A = np.array([(*me.vertices[me.loops[l].vertex_index].co[:2], 1) for p in me.polygons if p.material_index == k and p.normal.z > .98 for l in p.loop_indices]); B = np.array([uv[l].uv[:] for p in me.polygons if p.material_index == k and p.normal.z > .98 for l in p.loop_indices]); T = np.linalg.lstsq(A, B, rcond=None)[0]
+    X, Y = np.meshgrid(np.linspace(-TW / 2, TW / 2, n[0]), np.linspace(-TL / 2, TL / 2, n[1])); U = np.stack([X, Y, np.ones_like(X)], -1) @ T; c_ = px[np.clip((U[..., 1] % 1 * h).astype(int), 0, h - 1), np.clip((U[..., 0] % 1 * w).astype(int), 0, w - 1), :3]; d = np.clip((np.median(c_.reshape(-1, 3), 0).mean() - c_.min(-1)) / .25, 0, 1); e = (np.abs(X) > TW * .42) | (np.abs(Y) > TL * .43); d[e] = 0; return X, Y, d, c_
+def mizo(c, k, m, fuka=.010, nuru=0.0):
+    """表に、絵の形の本物のみぞがある牌（寝かせた形。底は z=0）。nuru＝左から何割まで色が入ったか"""
+    X, Y, d, col = omote(c)
+    for _ in range(2): d = (d + np.roll(d, 1, 0) + np.roll(d, -1, 0) + np.roll(d, 1, 1) + np.roll(d, -1, 1)) / 5
+    iro = nuru > 0 and (X / TW + .5) < nuru; h, w = d.shape; r = .035; ex = np.clip(np.abs(X) - (TW / 2 - r), 0, None); ey = np.clip(np.abs(Y) - (TL / 2 - r), 0, None); q = np.minimum(np.hypot(ex, ey), r); Z = TT - (r - np.sqrt(np.maximum(r * r - q * q, 0))) - fuka * d * (1 - .55 * iro if nuru > 0 else 1); V = np.stack([X, Y, Z], -1).reshape(-1, 3) * k; I = np.arange(h * w).reshape(h, w); F = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4)
+    me = bpy.data.meshes.new("mizo"); me.from_pydata(V.tolist(), [], F.tolist()); me.materials.append(m); me.shade_smooth(); o = add(bpy.data.objects.new("mizo", me)); b = box((0, 0, TT * k * .40), (TW * k, TL * k, TT * k * .80), m, bev=0); bv = b.modifiers.new("b", "BEVEL"); bv.width = .034 * k; bv.segments = 6; bv.affect = "EDGES"; bv.limit_method = "ANGLE"; b.scale = (.9995, .9995, 1); b.location.z = TT * k * .5 - .002 * k; b.scale.z = 1.18; o.location.z = .001 * k
+    if nuru > 0:
+        ca = me.color_attributes.new("iro", "FLOAT_COLOR", "POINT"); base = np.array(hx("#F3EFE4")[:3]); C = np.where((iro & (d > .3))[..., None], col ** 1.0, base); ca.data.foreach_set("color", np.concatenate([C, np.ones((h, w, 1))], -1).astype(np.float32).ravel()); mm = mat("mizoiro", "#F3EFE4", .25, coat=.4); nt = mm.node_tree; q = nt.nodes.new("ShaderNodeVertexColor"); q.layer_name = "iro"; nt.links.new(q.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"]); me.materials[0] = mm
+    return o
+SKIN = "#F2C39B"
+def te(p, k=1.0, yaw=0.0, pinch=False):
+    """手（丸い手のひら・短い指）。手のひらが上。pinch＝つまむ形"""
+    e = add(bpy.data.objects.new("te", None)); m = mat("hada", SKIN, .55, sss=.15); s = mat("sode", "#177083", .8)
+    if pinch: tama((0, 0, 0), .20, m, (1, .85, 1.0), e); bou((-.03, -.08, -.10), (-.05, -.20, -.34), .062, m, None, e); tama((-.05, -.20, -.34), .062, m, (1, 1, 1), e); [(bou((x, .05, -.10), (x * .9, .06, -.36), .058, m, None, e), tama((x * .9, .06, -.36), .058, m, (1, 1, 1), e)) for x in (-.09, .02, .13)]; bou((0, .02, .12), (.25, .25, .95), .15, s, .20, e)
+    else: tama((0, 0, -.09), .34, m, (1.0, .86, .34), e); [(bou((x, -.20, -.07), (x * 1.18, -.46, .03), .066, m, None, e), tama((x * 1.18, -.46, .03), .066, m, (1, 1, 1), e)) for x in (-.21, -.07, .07, .21)]; bou((-.27, .02, -.06), (-.44, -.16, .08), .068, m, None, e); tama((-.44, -.16, .08), .068, m, (1, 1, 1), e); bou((0, .22, -.10), (.0, 1.3, -.25), .19, s, .24, e)
+    e.location = p; e.scale = (k,) * 3; e.rotation_euler = (0, 0, yaw); return e
+# ---- 分子（球と棒）: C＝こい灰・O＝赤・N＝青・H＝白
+ATOM = dict(C=("#39434D", .15), O=("#E0402F", .145), N=("#2F78E0", .145), H=("#F4F4EE", .095))
+UREA = ([("C", (0, 0, 0)), ("O", (0, 0, .34)), ("N", (-.31, 0, -.17)), ("N", (.31, 0, -.17)), ("H", (-.53, 0, -.03)), ("H", (-.33, 0, -.42)), ("H", (.53, 0, -.03)), ("H", (.33, 0, -.42))], [(0, 1), (0, 2), (0, 3), (2, 4), (2, 5), (3, 6), (3, 7)])
+FORM = ([("C", (0, 0, 0)), ("O", (0, 0, .34)), ("H", (-.24, 0, -.15)), ("H", (.24, 0, -.15))], [(0, 1), (0, 2), (0, 3)])
+def bunshi(M, p, rot=(0, 0, 0), k=1.0):
+    e = add(bpy.data.objects.new("mol", None)); r = mat("ude", "#C9D2D6", .3); [tama(q, ATOM[a][1], mat("at" + a, ATOM[a][0], .22, coat=.5), (1, 1, 1), e) for a, q in M[0]]; [bou(M[0][a][1], M[0][b][1], .045, r, None, e) for a, b in M[1]]; e.location = p; e.rotation_euler = rot; e.scale = (k,) * 3; return e
+def sen(P, r, m, closed=False):
+    """なめらかな線（管）"""
+    c = bpy.data.curves.new("sen", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; c.bevel_resolution = 3; s = c.splines.new("POLY"); s.points.add(len(P) - 1); [setattr(q, "co", (*p, 1)) for q, p in zip(s.points, P)]; s.use_cyclic_u = closed; c.materials.append(m); return add(bpy.data.objects.new("sen", c))
+def jiba(p, k=1.0, col="#7FE3FF", n=3, up=(0, 0, 1), axis=(0, 0, 0)):
+    """磁石のまわりの、力の線（左右に輪が広がる。極の名前は出さない）"""
+    m = mat("jiba" + col, col, .5, 3.0)
+    for i in range(n):
+        R = .20 * (i + 1) * k
+        for s in (-1, 1): q = sen([(s * R * .95 * math.sin(a) ** 2 * math.sin(a), 0, R * 1.1 * math.sin(a) ** 2 * math.cos(a) * 1.25) for a in np.linspace(.12, math.pi - .12, 40)], .0045 * k, m); q.location = p; q.rotation_euler = axis
+def fuchi(p, r, m, tube=.02, n=60, rot=(0, 0, 0)): o = sen([(r * math.cos(TAU * i / n), r * math.sin(TAU * i / n), 0) for i in range(n)], tube, m, True); o.location = p; o.rotation_euler = rot; return o
+def kemuri(n, box_, seed=2, r=(.12, .3), col="#FFFFFF"):
+    rd = random.Random(seed); m = glass("kemu", col, .0); m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .10; [tama([rd.uniform(*b) for b in box_], rd.uniform(*r), m) for _ in range(n)]
+def main(SH, EXPO):
+    sc.render.engine = "CYCLES"; sc.cycles.samples = int(arg("--samples", "24")); sc.cycles.use_denoising = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.render.resolution_x, sc.render.resolution_y = map(int, arg("--size", "360x640").split("x"))
+    for nm in arg("--shots", ",".join(SH)).split(","):
+        t0 = time.time(); [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; X3._MC.clear(); n_, u = (nm.split("@") + [None])[:2]; SH[n_](float(u) if u else SH[n_].__defaults__[0]); sc.view_settings.exposure = EXPO.get(n_, 0); sc.render.filepath = os.path.join(OUT, n_ + ".png"); bpy.ops.render.render(write_still=True); print("SHOT", n_, round(time.time() - t0), flush=True)
