@@ -493,6 +493,7 @@ FIT = Fit(sc, cam, PEOPLE); SEGF = []
 for i, s_ in enumerate(SHOTS): e_ = [TS[i]] + [TS[i] + (TS[i + 1] - TS[i]) * c_[0] for c_ in CUT2.get(s_[0], ())] + [TS[i + 1]]; SEGF += [(s_[0] + (str(j) if j else ""), e_[j], e_[j + 1]) for j in range(len(e_) - 1)]
 F4, B4, ALL8 = tuple(NM[:4]), tuple(NM[4:]), tuple(NM); FITO = {"home": dict(must=F4), "play": dict(must=F4), "arrive": dict(must=B4, free=F4), "arrive1": dict(must=F4, free=B4), "swap": dict(free=ALL8), "three": dict(free=ALL8), "cheer": dict(must=F4), "ap_end": dict(must=ALL8, top=.432), **{k: dict(must=ALL8) for k in ("watch", "want", "two", "team", "pain", "clap")}}
 from onaji import Modosu; MD = Modosu(PEOPLE, (), globals()); pose2 = MD.wrap(pose2)      # どの順に描いても、同じ秒は同じ絵にする（毎コマ、始めの形に戻してから作る。onaji.py）
+from onaji import nameraka; pose2 = nameraka(pose2, PEOPLE, lambda t: next(((a, b) for _, a, b in SEGF if a <= t < b), SEGF[-1][1:]), set_limb, pose_body, skip=lambda nm, u: ("c0",) if nm == "play" and u < CL[0] + CL[1] + .3 else ())      # 手・足・顔の向きの切り替わりを、前後0.1秒でつなぐ（牌を持つ手だけは、そのまま）
 PL_ = [q for q in SEGF if q[0] == "play"]
 if arg("--fit_only", "0/")[:2] == "0/": FIT.plan(PL_, pose2, OUT, FITO, at=(.58, .70, .84, .97))      # play は、引き終わった絵だけで決める（どアップを混ぜると、人が小さくなりすぎる）
 FIT.plan([q for q in SEGF if q not in PL_] if arg("--fit_only", "") else SEGF, pose2, OUT, FITO, part=arg("--fit_only", ""))

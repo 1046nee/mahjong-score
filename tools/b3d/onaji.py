@@ -75,6 +75,24 @@ def onaji(pose, frames, out=None, step=12, seed=5, orders=1, name=lambda f: "", 
     for (n, w), (c, e, fs) in sorted(bad.items(), key=lambda x: -x[1][0])[:80]: print(f"  × {n}（{w}）{c}コマ・最大 {e}  コマ {fs[:6]} {name(fs[0])}")
     if out: json.dump([[n, w, c, e, fs] for (n, w), (c, e, fs) in bad.items()], open(os.path.join(out, "onaji.json"), "w"), ensure_ascii=False)
     sys.stdout.flush(); return bad
+# ---------------- 手・足・顔の向きの切り替わりを、なめらかに ----------------
+def nameraka(pose, people, seg, set_limb, pose_body, w=.10, n=7, skip=lambda nm, u: ()):
+    """「何秒になったら手を上げる」と**パッと切り替える作りの場面**を、そのまま、なめらかな動きにする。前後 w 秒の n 個の瞬間の形を作って、手・足・顔の向きを平均する（真ん中ほど重い）。場面の切れ目（seg(t)＝(始め, 終わり)）はまたがない。時刻だけで決まるので、描く順には左右されない。
+    skip(場面, 頭からの秒)＝平均しない人（牌などを持っている手は、物とずれる）"""
+    P_ = {k: p for k, p in people.items() if "body" in p and "R" in p["body"]}
+    def get(p): B = p["body"]; h = B["head"].rotation_euler; return [B["R"]["hand"].location[:], B["L"]["hand"].location[:], h[:]] + [v for th_, sh_, so_, _, _ in p.get("legs", ()) for v in ((th_.matrix_basis @ Vector((0, 0, .5)))[:], (so_.location - Vector((0, .04, 0)))[:], so_.rotation_euler[:])]
+    def g(t):
+        a, b = seg(t); A = None; W = 0
+        for q in [q for q in range(-(n // 2), n // 2 + 1) if q] + [0]:
+            nm = pose(min(max(t + w * q / (n // 2), a), b - 1e-4)); k = 1 - abs(q) / (n // 2 + 1); W += k; bpy.context.view_layer.update(); X = {i: np.array(get(p), float) for i, p in P_.items() if p["root"].location.z > -40}
+            A = {i: k * x for i, x in X.items()} if A is None else {i: A[i] + k * x for i, x in X.items() if i in A}
+        no = skip(nm, t - a)
+        for i, v in A.items():
+            if i in no: continue
+            v = v / W; p = P_[i]; B = p["body"]; pose_body(B, Vector(v[0]), Vector(v[1])); B["head"].rotation_euler = tuple(v[2])
+            for j, (th_, sh_, so_, _, hp) in enumerate(p.get("legs", ())): kn, an, r = Vector(v[3 + 3 * j]), Vector(v[4 + 3 * j]), v[5 + 3 * j]; set_limb(th_, hp, kn); set_limb(sh_, kn, an); so_.location = an + Vector((0, .04, 0)); so_.rotation_euler = tuple(r)
+        bpy.context.view_layer.update(); return nm
+    return g
 # ---------------- 毎コマ、始めの形に戻す ----------------
 def _dicts(d, n=0):
     """辞書の中の辞書を、全部たどる"""
