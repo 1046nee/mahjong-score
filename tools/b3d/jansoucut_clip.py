@@ -45,7 +45,7 @@ for D in DIRS:
     for f in os.listdir(D):
         if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
 _C = {}
-def frame_old(t, key, a, b):      # 元の秒で
+def frame3d(t, key, a, b):      # コマを描いた時の秒で（shinseki_clip・hachinin_clip も借りる）
     f = t * FPS; c = [k for k in FR if a * FPS <= k < b * FPS]
     if not c: return Image.new("RGB", (W, H), (20, 24, 28))
     k = min(c, key=lambda q: abs(q - f)); im = _C.get(k)
@@ -56,7 +56,7 @@ def frame_old(t, key, a, b):      # 元の秒で
         for q in [q for q in _C if abs(q - k) > 40]: del _C[q]
     still = len(c) < 4; z = 1.02 + .10 * ease((t - a) / (b - a)) if still else 1.0; w, h = im.width / 1.12 * (1.12 / z if still else 1.12), im.height / 1.12 * (1.12 / z if still else 1.12); x, y = (im.width - w) / 2, (im.height - h) / 2
     return im.resize((W, H), Image.BILINEAR, box=(max(0, x), max(0, y), min(im.width, x + w), min(im.height, y + h)))
-def frame3d(t, key, a, b): return frame_old(WP.old(t), key, WP.old(a), WP.old(b - 1e-6))
+def frame_t(t, key, a, b): return frame3d(WP.old(t), key, WP.old(a), WP.old(b - 1e-6))      # 詰めたあとの秒で
 # ---- まじゃすこの紹介 ----
 SC = {}
 def screen(n):
@@ -78,7 +78,7 @@ BG = None
 def app_bg():
     global BG
     if BG is None:      # 最後の店の絵をぼかして暗くした上に
-        k, a, b = SHOTS[[s[0] for s in SHOTS].index("sheet")]; g = frame3d(b - .05, k, a, b).filter(ImageFilter.GaussianBlur(34)); BG = Image.blend(g, Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
+        k, a, b = SHOTS[[s[0] for s in SHOTS].index("sheet")]; g = frame_t(b - .05, k, a, b).filter(ImageFilter.GaussianBlur(34)); BG = Image.blend(g, Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
     return BG.copy()
 def head(im, big, small, u, col=WHITE):
     from safe import HEAD_BIG, HEAD_SMALL, HEAD_ONE
@@ -229,7 +229,7 @@ def audio(path):
                 if acc[f][i] < .28: break
                 q = int(WP.new(a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
-    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("ap_end", END_T["まじゃすこ"] + CLICK, "クリック", 0), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", at_old("fill", 1.5) - ST["fill"][0], "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), ("ap_disp", .35, "めくる", -2), ("ap_disp", .60, "めくる", -2), ("ap_disp", .85, "めくる", -2), ("ap_disp", 1.10, "めくる", -2), ("auto", at_old("auto", .95) - ST["auto"][0], "倒牌", 5), ("dora", at_old("dora", .8) - ST["dora"][0], "牌", 0), ("dora", at_old("dora", 1.25) - ST["dora"][0], "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
+    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("ap_end", END_T["まじゃすこ"] + CLICK, "クリック", 0), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", at_old("fill", 1.5) - ST["fill"][0], "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), *(("ap_disp", .30 + .22 * q_, "めくる", -2) for q_ in range(4)), ("auto", at_old("auto", .95) - ST["auto"][0], "倒牌", 5), ("dora", at_old("dora", .8) - ST["dora"][0], "牌", 0), ("dora", at_old("dora", 1.25) - ST["dora"][0], "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
     cues += sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("choose", .1, "ざわめき"), ("auto", .1, "全自動卓"), ("clock", .05, "時計"))), [])
     q = np.arange(int(.7 * SR)) / SR; cues.append((ST["kowai"][0] + .40 * (ST["kowai"][1] - ST["kowai"][0]), np.sin(math.tau * (54 * q + 1.5 * (1 - np.exp(-26 * q)))) * np.exp(-6.5 * q), -9, "onset"))      # 「ドン」（自分で作った低い音）
     try: cues.append((ST["auto"][0] + .05, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))
@@ -240,13 +240,13 @@ def audio(path):
     y = SK.mix(END, v, bed, cues, [], bed_db=-16); y = y[:N] + hits[:len(y[:N])] / max(1, np.abs(hits).max() / .8); y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
 def disp(t, a):
     """卓の4か所に出ている点数を、1つずつ札で示す"""
-    t3 = t - a + DISP[0]; im = frame_old(t3, "ap_disp", *DISP).convert("RGBA"); u = t - a; title_ = ease(u / .25); plate(im, W / 2, 360, 760, 130, GR, int(245 * title_)); ctext(im, W / 2, 357, "卓に出ている点数を", 74, (255, 255, 255, int(255 * title_)))
+    t3 = t - a + DISP[0]; im = frame3d(t3, "ap_disp", *DISP).convert("RGBA"); u = t - a; title_ = ease(u / .25); plate(im, W / 2, 360, 760, 130, GR, int(245 * title_)); ctext(im, W / 2, 357, "卓に出ている点数を", 74, (255, 255, 255, int(255 * title_)))
     for n_, (x, y, ey) in enumerate(((W / 2, 1330, 52), (790, 690, -34), (W / 2, 560, -34), (290, 690, -34))):      # 札の場所は動かさない。線の先だけが、寄っていく数字を追う（数字の上には重ねない）
         p = spot_old(t3, f"d{n_}", *DISP); q = ease((u - .25 - .22 * n_) / .20)
         if p and q > 0: x0, y0 = p[0] * W, p[1] * H + ey; ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); d.line((x, y, x0, y0), fill=(*OR, int(255 * q)), width=7); d.ellipse((x0 - 11, y0 - 11, x0 + 11, y0 + 11), fill=(*OR, int(255 * q)), outline=(255, 255, 255, int(255 * q)), width=3); im.alpha_composite(ov); plate(im, x, y, 296, 84, WHITE, int(248 * q)); ctext(im, x, y - 2, ("ゆう 40,200", "さと 17,500", "けん 25,100", "みさ 17,200")[n_], 46, (*INK, int(255 * q)))
     return im
 def comp(t):
-    k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1]); im = frame_old(t - a + FIN[0], k, *FIN).convert("RGBA") if k == "ap_end" else disp(t, a) if k == "ap_disp" else app(t, k, a, b) if k.startswith("ap_") else frame3d(t, k, a, b).convert("RGBA")
+    k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1]); im = frame3d(t - a + FIN[0], k, *FIN).convert("RGBA") if k == "ap_end" else disp(t, a) if k == "ap_disp" else app(t, k, a, b) if k.startswith("ap_") else frame_t(t, k, a, b).convert("RGBA")
     if k == "ap_end": endcard(im, t - a, "麻雀のスコア記録は", T=END_T); return im.convert("RGB")
     if k == "messy": im = sheet_(t, a, b, "messy"); subtitle(im, t); return im.convert("RGB")      # 手書きのスコアが読めない・合わない（全動画に共通の場面）
     if not k.startswith("ap_"): over(im, t, k, a, b)
