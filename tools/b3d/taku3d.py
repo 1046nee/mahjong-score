@@ -116,7 +116,19 @@ from framefit import Fit
 FIT = Fit(sc, cam, {k_: PEOPLE[k_] for k_ in PEOPLE}); T_IN = T_HAND + TT_("drop", .10) - TI["hand"]; T_OUT = T_HAND + TT_("wait", .30) - TI["hand"]      # 4人が映る間（卓の中へ入るまでと、出てから）
 FIT.track([(0.0, T_IN), (T_OUT, T_ALL - .05)], pose_raw, OUT, part=arg("--fit_only", ""), step=.25, must=lambda t: ["c2", "c3"] + (["c0", "c1"] if NEARD(t) < .02 else []), free=[k_ for k_ in PEOPLE if k_ not in ("c0", "c1", "c2", "c3")])
 if arg("--fit_only", ""): sys.exit(0)
+X1F = 4000      # 締め（ここから先の番号）: この店で、卓に座っていた4人が立って、卓の前に並ぶ（2026-12-25 ユーザーの指定。前は雀荘の動画の締めを使い回していて、別の5人だった）
+OW = ((3, -.93, -1.62), (1, -.31, -1.84), (2, .31, -1.84), (0, .93, -1.62))
+def pose_o(u):
+    pose_raw(T_ALL - .10); clock_(7.2) if XD else None; pull_chair("chM0", (0, 0, 0), 0, -30); vis([o for o in bpy.data.objects if o.name.startswith("lp") and False], True)
+    for n_, (i, x_, y_) in enumerate(OW):
+        q_ = PEOPLE[f"c{i}"]; k4 = 1.4; r0 = q_["root"]; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, math.pi); w_ = .035 * math.sin(u * 9 + i); c_ = .020 + .06 * abs(math.sin(u * 9 + i)); hop = max((lambda x: 4 * .10 * x * (1 - x) if 0 < x < 1 else 0)((u - .25 - .10 * n_ - q * 1.05) / .286) for q in range(3))
+        r0.location = V3((x_, y_ - .8 * k4, 0)) + V3((0, 0, hop - LEG_DROP * k4)); legs_pose(q_, 0)
+        for l_ in q_["legs"]: vis([l_[1]] + list(l_[1].children_recursive) + [l_[2]] + list(l_[2].children_recursive), True)
+        up = (V3((.25 + w_, -.74, 1.45)), V3((-.25 - w_, -.74, 1.45))); clp = (V3((c_, -.545, 1.06)), V3((-c_, -.545, 1.06))); pose_body(q_["body"], *(clp if n_ in (0, 3) else (V3(STAND_[0]), up[1]) if n_ == 1 else (up[0], V3(STAND_[1])))); q_["body"]["head"].rotation_euler = (q_["body"]["head"].rotation_euler[0], 0, .05 * math.sin(u * 1.3 + i)); face_set(FACES, 200 + i, "joy" if (i + int(u * 1.2)) % 2 else "smile")
+    k = ease(min(1, u / 5.7)); L = V3((-.16, -4.98, 1.60)).lerp(V3((.12, -4.84, 1.57)), k); T = V3((0, -1.7, 1.40)); cam.location = L; cam.rotation_euler = (T - L).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = (30.5 + k) * WIDE; cam_data.shift_x, cam_data.shift_y = 0, OWS; cam_data.dof.focus_distance = (T - L).length; bpy.context.view_layer.update(); return "ap_end"
+OWS = float(arg("--ows", ".10"))
 def pose_t(t):
+    if t >= X1F / FPS: return pose_o(t - X1F / FPS)
     if t >= X0F / FPS: pose_x(t - X0F / FPS); return "kami"
     pose_raw(t); clock_(7.2) if XD else None; FIT.apply_track(t); return next((s["key"] for s in SEG if s["t"][0] <= t < s["t"][1]), SEG[-1]["key"])
 _f = arg("--frames", ""); todo = eval(_f, {"range": range, "NF": NF_, "XF": range(X0F, X0F + int(sum(XD.values()) * FPS) + 1), "XS": lambda k, u=.5: X0F + int((sum(v for q, v in list(XD.items())[:list(XD).index(k)]) + XD[k] * u) * FPS), "T": lambda k, u=.5: next(int((s["t"][0] + (s["t"][1] - s["t"][0]) * u) * FPS) for s in SEG if s["key"] == k), "X": lambda t: int(t * FPS)}) if _f else range(NF_); print("NF", NF_, round(T_ALL, 2), flush=True)

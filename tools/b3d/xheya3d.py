@@ -68,6 +68,31 @@ def gochi(y, z, k=.30, dx=0.0):      # 九索の布・ケーキ・七面鳥
     def sh(): o = X.cyl((0, 0, .07), 1.32, .09, X.mat("gin", "#D9DDE2", .16, 0, .9), 64, .03); o.scale = (1, .74, 1); X.face("s1", (0, -.02, .86), (0, -1, .42), (0, 0, 1), 4.0); [X.tama((math.cos(a) * .92, math.sin(a) * .64, .20), .12, X.mat("ha2", "#1E8A4B", .5), (1.4, .8, .5)) for a in [math.tau * i / 18 for i in range(18)]]; [X.tama((math.cos(a) * .92, math.sin(a) * .64, .28), .06, X.mat("mi", "#D8322B", .25, coat=.6)) for a in [math.tau * i / 9 for i in range(9)]]
     return L + okeru(sh, (dx + .27, y - .02, z + h), .155, 0, "xsh")
 KANSEI = gochi(KY, TOP + .004); DAI2 = []; rec(lambda: bbox("dai2", (1.0, .62, .34), V3((0, 0, 0)), WD, r=.03), DAI2)
+# ---- 1位への贈り物（新しい全自動卓）と、紙ふぶき ----
+def zentaku():
+    """全自動卓（遠目で分かる形）: 白い枠・緑の布・まん中のサイコロ・手元の点数と点棒・牌の山"""
+    old = set(bpy.data.objects); w, d, g, k = X.mat("ztW", "#F3EBDD", .35, coat=.4), X.mat("ztD", "#22303A", .4), X.mat("ztG", "#177A55", .95), X.mat("ztK", "#10181E", .3); X.box((0, 0, .03), (.52, .52, .06), d, bev=.02); X.box((0, 0, .24), (.22, .22, .40), d, bev=.02); X.box((0, 0, .50), (.86, .86, .15), w, bev=.045); X.box((0, 0, .582), (.92, .92, .035), w, bev=.016); X.box((0, 0, .5985), (.76, .76, .010), g, bev=.002); X.box((0, 0, .606), (.17, .17, .016), k, bev=.006); X.box((0, 0, .614), (.085, .085, .006), X.mat("ztC", "#BFE9F2", .1, .4), bev=.002)
+    for x, y, r in ((-.017, -.008, .3), (.018, .012, -.5)): X.box((x, y, .626), (.022, .022, .022), X.mat("sai", "#FBF8F0", .3, coat=.4), (0, 0, r), .003); X.tama((x, y, .637), .004, X.mat("mi", "#D8322B", .25, coat=.6), (1, 1, .3))
+    kt = .50 / (17 * X.TW); h = .604 + X.TT * kt / 2
+    for s_ in range(4):
+        a = s_ * math.pi / 2; R = Matrix.Rotation(a, 3, "Z"); q = lambda x, y, z: R @ V3((x, y, z)); X.box(q(0, -.436, .505), (.30, .012, .065), k, (0, 0, a), .004); X.box(q(-.07, -.4435, .508), (.10, .004, .032), X.mat("ztR", "#FF5A3A", .4, 5), (0, 0, a), .001); [X.box(q(.035 + .026 * j, -.4435, .505), (.017, .004, .040), X.mat("tb" + c, c, .35), (0, 0, a), .001) for j, c in enumerate(("#D8322B", "#F5C400", "#1F6FD1", "#16A05A"))]; X.box(q(0, -.092, .614), (.05, .008, .004), X.mat("ztO", "#FFB03A", .4, 4), (0, 0, a), .001)
+        for i in range(17):
+            for j in range(2): X.tile("z5", q((i - 8) * X.TW * kt - .02, -.275, h + j * X.TT * kt), (math.pi, 0, a), kt)
+    return [o for o in bpy.data.objects if o not in old]
+def oya(L, name):
+    e = bpy.data.objects.new(name, None); add(e); [setattr(o, "parent", e) for o in L if o.parent is None and o is not e]; return e
+ZT = zentaku(); ZTE = oya(ZT, "zentaku"); ZT = ZT + [ZTE]
+def okuribako():      # 大きなプレゼントの箱: 本体と、ふた（リボン）
+    a, r = X.mat("okA", "#C8281E", .5), X.mat("okrA", "#FFCF5A", .35, coat=.4); X.box((0, 0, .38), (1.04, 1.04, .76), a, bev=.02); X.box((0, 0, .38), (.18, 1.06, .77), r, bev=.006); X.box((0, 0, .38), (1.06, .18, .77), r, bev=.006)
+def okurifuta(): a, r = X.mat("okA", "#C8281E", .5), X.mat("okrA", "#FFCF5A", .35, coat=.4); X.box((0, 0, 0), (1.12, 1.12, .12), a, bev=.02); X.box((0, 0, .005), (.19, 1.14, .125), r, bev=.006); X.box((0, 0, .005), (1.14, .19, .125), r, bev=.006); X.ribon((0, -.02, .12), 1.5, r)
+def tsukuru(f): old = set(bpy.data.objects); f(); return [o for o in bpy.data.objects if o not in old]
+OB = tsukuru(okuribako); OBE = oya(OB, "okuribako"); OF = tsukuru(okurifuta); OFE = oya(OF, "okurifuta"); OK_B = OB + OF
+_rk = random.Random(21); KAMI = [(X.box((0, 0, -60), (.030, .044, .003), X.mat("km" + c, c, .6), bev=0), _rk.uniform(-1.3, 1.3), _rk.uniform(-2.3, -.1), _rk.uniform(0, 2.4), _rk.uniform(.55, .95), _rk.uniform(0, 6.3), _rk.uniform(3, 7)) for c in [("#D8322B", "#FFCF5A", "#3FA86A", "#3F8FD8", "#FFFFFF")[i % 5] for i in range(90)]]
+def tsurusu():      # 天井から、牌のかざり
+    rd = random.Random(8)
+    for i in range(16):
+        x, y, z = rd.uniform(-1.35, 1.35), rd.uniform(-1.9, .1), rd.uniform(1.86, 2.18); X.bou((x, y, FL + z), (x, y, FL + 2.36), .0025, X.mat("srg", "#FFCF5A", .25, .3, .8)); X.tile(("z7", "p1", "z6", "s1", "p5", "s9", "z5")[i % 7], (x, y, FL + z - .06), (math.pi / 2, 0, rd.uniform(-.4, .4)), .36)
+KZ += tsukuru(tsurusu)
 def raku(i, on): vis(KAZARI[i], on)
 BAN = (V3((.27, -.66, 1.46)), V3((-.27, -.66, 1.46))); HIZA = (V3((.10, -.60, 1.05)), V3((-.10, -.60, 1.05)))
 def k_wabi(): sit_(0, 0, 2, "worry", HIZA, 0, .16)
@@ -76,13 +101,16 @@ def k_minna(): sit_(4, 0, 2, "joy", BAN); sit_(1, 0, 1, "smile", None, .35); sit
 def k_narabu():      # 4人が並んで、手をふる（着ているものが、全員見える）
     for j, i in enumerate((1, 4, 3, 2)): stand_(i, (j - 1.5) * .56, -2.45 + .05 * abs(j - 1.5), FR - (j - 1.5) * .06, ("smile", "joy", "smile", "joy")[j], ((UPR, L0), (UPR, UPL), (R0, UPL), (UPR, UPL))[j])
 STILL.clear(); STILL.update({"xheya.wabi": (k_wabi, ((.18, -3.55, 1.92), (.05, -.80, 1.06), 62, 6), (), .34), "xheya.kansei": (k_kansei, ((-.10, -3.85, 2.05), (.10, -.80, 1.20), 58, 6), (), .85), "xheya.minna": (k_minna, ((1.15, -3.95, 2.35), (-.02, -1.05, 1.08), 60, 6), (0,), .85), "xheya.narabu": (k_narabu, ((0, -5.45, 1.62), (0, -1.6, 1.24), 66, 7), (), .85)})
+def k_ichii(): stand_(4, -.05, -1.75, FR, "joy", (UPR, UPL)); [stand_(i, x, -1.30, FR + a, f, (V3((.05, -.545, 1.06)), V3((-.05, -.545, 1.06))), turn=t) for i, x, a, f, t in ((1, -.80, 0, "smile", .35), (3, .62, 0, "joy", -.35), (2, -.42, 0, "joy", .2))]
+def k_okuri(): [stand_(i, x, -.62, FR, f, h) for i, x, f, h in ((1, -1.10, "smile", (R0, UPL)), (4, .02, "joy", (UPR, UPL)), (3, -.54, "joy", (UPR, UPL)), (2, .58, "joy", (UPR, L0)))]
+STILL.update({"xheya.ichii": (k_ichii, ((0, -5.0, 1.7), (-.05, -1.5, 1.2), 56, 7), (), .85), "xheya.okuri": (k_okuri, ((.1, -5.4, 2.1), (-.2, -1.2, 1.0), 56, 7), (), .85), "xheya.warai": (k_okuri, ((.1, -5.4, 2.1), (-.2, -1.2, 1.0), 56, 7), (), .85)})
 _bf = before
 def before(nm):
-    _bf(nm); k = nm.split(".")[1]; vis(INN, False); vis([bpy.data.objects["h_floor"]], True); vis(CEIL, False); vis(BIG + EXT, False); vis(TANA, False); vis([o for e in NUO for o in e], False); vis(HEYA, True); vis(WABI, k == "wabi"); vis(SETK, k == "wabi"); vis(KZ, k != "wabi"); vis(KANSEI, k in ("kansei", "narabu")); vis(DAI2, False); [vis(KAZARI[i], k != "wabi") for i in range(5)]
+    _bf(nm); k = nm.split(".")[1]; vis(INN, False); vis([bpy.data.objects["h_floor"]], True); vis(CEIL, False); vis(BIG + EXT, False); vis(TANA, False); vis([o for e in NUO for o in e], False); vis(HEYA, True); vis(WABI, k == "wabi"); vis(SETK, k == "wabi"); vis(KZ, k != "wabi"); vis(KANSEI, k in ("kansei", "narabu")); vis(DAI2, False); vis(ZT, k in ("okuri", "warai", "mado")); vis(OK_B, k == "okuri"); ZTE.location = (-.24, -1.62, FL); [setattr(e_, "scale", (1, 1, 1)) for e_ in (ZTE, OBE, OFE)]; OBE.location = (-.24, -1.62, FL); OFE.location = (-.24, -1.62, FL + .80); OFE.rotation_euler = OBE.rotation_euler = (0, 0, 0); [setattr(q[0], "location", (0, 0, -60)) for q in KAMI]; [vis(KAZARI[i], k != "wabi") for i in range(5)]
     vis([o for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith(("hl", "kl0"))], True)
 _af = after
 def after(nm, dim=None):
-    _af(nm, dim); vis(KOT[0], True); [vis(KTM[0], nm.endswith("minna"))]; k = nm.split(".")[1]; [setattr(o.data, "color", hexc("#9FB6D8" if k == "wabi" else "#FFDCB4")[:3]) for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith(("hl", "kl"))]
+    _af(nm, dim); vis(KOT[0], nm.split(".")[1] not in ("okuri", "warai", "mado", "ichii")); [vis(KTM[0], nm.endswith("minna"))]; k = nm.split(".")[1]; [setattr(o.data, "color", hexc("#9FB6D8" if k == "wabi" else "#FFDCB4")[:3]) for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith(("hl", "kl"))]
 if arg("--timeline", ""): exec(compile(open(os.path.join(HERE, "xheya_v.py"), encoding="utf-8").read(), "xheya_v.py", "exec")); sys.exit(0)
 ask = (arg("--frames", "") or ",".join(STILL)).split(",")
 for nm in [n for n in STILL if n in ask or n.split(".")[1] in ask]:

@@ -46,18 +46,16 @@ def koma_at(L, N, t, need, a, b):
     if NEEDF: return None
     i = int(np.round(np.abs(np.asarray(N) / FPS - t), 5).argmin()); need.got(t, N[i], FPS); return L[i]
 NEEDF = sys.argv[sys.argv.index("--need") + 1] if "--need" in sys.argv else ""      # --need <times.json>＝描く秒の一覧だけを書き出す（絵は作らない）
-def obi(im, t, a=25.55, b=27.05):
-    """**ベルトのしま模様のチラつきを消す**: 赤と青のしまが、1コマに半分ずつずれて流れると、色が1コマおきに入れかわって見える（2026-12-25 本番の26秒。video_check.py の「震え」が見つけた）。
-    速く流れる間だけ、光るベルトの中を、流れる向き（縦）にぼかす（速い物が流れて見えるのと同じ）。ほかの所は、さわらない"""
-    z = max(0., min(1., (t - a) / .15, (b - t) / .15))
+def obi(im, t, a=25.45, b=27.15):
+    """**ベルトのしま模様のチラつきを消す**: 赤と青のしまが、1コマに半分ずつずれて流れると、色が1コマおきに入れかわって見える（2026-12-25 本番の26秒。video_check.py の「震え」が見つけた）。皿への映りこみ・奥の細いしまも同じ。
+    1つ前と1つ後のコマは似ているのに、今のコマだけちがう所（＝1コマおきに入れかわる所）だけを、前後のコマと半分ずつ混ぜる。ほかの所は、さわらない"""
+    z = max(0., min(1., (t - a) / .1, (b - t) / .1))
     if z <= 0: return im
     from PIL import ImageFilter
-    A = np.asarray(im.convert("RGB")).astype(np.float32); R, G_, B = A[..., 0], A[..., 1], A[..., 2]; m = ((R > 150) & (R - G_ > 55) & (R - G_ < 190) & (B > 60)) | ((B > 190) & (B - R > 45) & (R > 70)); m[:560] = False      # 光る赤と青だけ
-    M = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(9)); w = np.asarray(M.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255; q = gau(w) + 1e-3
-    O = np.stack([gau(A[..., c] * w) / q for c in range(3)], 2); k = (w * z)[..., None]; return Image.fromarray(np.clip(A * (1 - k) + O * k + .5, 0, 255).astype(np.uint8)).convert("RGBA")
-def gau(X, s=11, d=4):
-    """縦だけのぼかし（1/4 の大きさで計算する）"""
-    Y = X.reshape(H // d, d, W // d, d).mean((1, 3)); r = s * 2; g = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); g /= g.sum(); P = np.pad(Y, ((r, r), (0, 0)), "edge"); Z = sum(g[i] * P[i:i + Y.shape[0]] for i in range(2 * r + 1)); return np.asarray(Image.fromarray(Z.astype(np.float32)).resize((W, H), Image.BILINEAR))
+    q = lambda x: np.asarray(x.convert("RGB")).astype(np.float32); X, Y, Z = q(load(near(t - 1 / 30))), q(im), q(load(near(t + 1 / 30)))
+    def bl(D): return np.asarray(Image.fromarray(np.clip(D.max(2) * 2, 0, 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BOX).filter(ImageFilter.GaussianBlur(4))).astype(np.float32) / 2
+    n_, f_ = np.minimum(bl(abs(Y - X)), bl(abs(Y - Z))), bl(abs(Z - X)); w = np.clip((n_ - 1.2) / 2.0, 0, 1) * np.clip((1.05 - f_ / (n_ + 1e-3)) / .35, 0, 1); w = np.asarray(Image.fromarray((w * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BILINEAR)).astype(np.float32)[..., None] / 255 * z
+    return Image.fromarray(np.clip(Y * (1 - w) + (Y * .5 + (X + Z) * .25) * w + .5, 0, 255).astype(np.uint8)).convert("RGBA")
 def near(t): return koma_at([f for _, f in FR], FN, WP.old(t), NEED, 0, T3O)
 XR = sorted((a, f) for a, f in koma.load(KAMI, FPS).items() if a >= 2000); XN = np.array([a for a, _ in XR]); X0 = XJ["first"] / XJ["fps"]; XE = X0 + sum(XJ["dur"].values())
 def kami(k, u): return koma_at([f for _, f in XR], XN, X0 + XAT[k] + u, NEED, X0, XE)
