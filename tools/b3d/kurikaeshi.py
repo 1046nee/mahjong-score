@@ -27,6 +27,13 @@ def kuri(G, me, d, draw):
             if q.get("frames"): r["heads"] = G[draw](q["frames"], q["out"])
         except Exception: r = {"ok": False, "err": traceback.format_exc()[-1800:]}
         r["sec"] = round(time.time() - t0, 1); json.dump(r, open(done + "_", "w"), ensure_ascii=False); os.replace(done + "_", done); print("KURI", r["ok"], r["sec"], flush=True)
+def wasureru(G):
+    """名前で覚えている材質・形（_PM・_BC・_TM など、G の中の辞書）から、消えた物を外す（残すと、消えた物を指して止まる）"""
+    def dead(v):
+        try: v.name; return False
+        except ReferenceError: return True
+        except Exception: return False
+    for d in [v for v in list(G.values()) if isinstance(v, dict) and v is not G]: [d.pop(k) for k, v in list(d.items()) if hasattr(type(v), "bl_rna") and dead(v)]
 def kiroku():
     """A を組み終わった時の、物の名前（B で作った物だけを消すため）"""
     import bpy

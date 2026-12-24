@@ -10,6 +10,8 @@ _q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hataraku3d.p
 from kurikaeshi import kuri, kiroku, MARK
 _KURI0 = kiroku(); _BF0 = before; _KURI_ON = False
 # ===== B（ここから下は、何度も読み直せる） =====
+from kurikaeshi import wasureru
+wasureru(globals())      # 読み直した時: 消した材質・形を、名前の控えから外す
 CR, CH = .0205, .0056      # チップの半径・厚み（本物の麻雀用のチップに近い 41mm）。人が写る場面では KC 倍に大きくする（頭が大きい人形なので、本物の大きさだと点にしか見えない）
 KC = [1.0]; CHIPS = []; CI = [0]; S_ON = {}; CRED = "#F7F5EC"
 def chip_mesh(name, c1, c2="#F7F5EC"):
