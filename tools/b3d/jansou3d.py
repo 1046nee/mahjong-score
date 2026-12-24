@@ -16,6 +16,7 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "town
 FONT = os.environ.get("CZ_FONT", "")
 def text3d(name, txt, loc, size, m, rot=(math.radians(90), 0, 0), ext=.02, align="CENTER"):
     cu = bpy.data.curves.new(name, "FONT"); cu.body = txt; cu.size = size * 1.0; cu.extrude = ext; cu.align_x = align; cu.align_y = "CENTER"
+    if "雀" in txt: cu.offset = -.0008 * size      # 「雀」は、右上の線の面が張られず、箱のように穴があく。ほんの少しだけ細らせると、「麻」も「雀」も全部張られる（太らせると「麻」が欠ける。2026-12-24）
     if FONT: cu.font = bpy.data.fonts.load(FONT, check_existing=True)
     o = bpy.data.objects.new(name, cu); add(o); o.location = loc; o.rotation_euler = rot; cu.materials.append(m); return o
 def ease(k): k = max(0., min(1., k)); return k * k * (3 - 2 * k)
