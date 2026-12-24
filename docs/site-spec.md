@@ -284,6 +284,7 @@ Firebase は Blaze（使った分だけ払う。2026-11-14〜）。Hosting は�
 - **ユーザーがコンソールでやること**: Hosting の「リリースの保存数」を10前後にする（古い版がストレージにたまる。10GB をこえると費用）／Google Cloud の「予算とアラート」で月の予算と通知メールを設定する
 
 ## 落とし穴
+- **サイトの中のリンクには `.html` を必ず付ける**（`/blog-xxx` では本番で「ページが見つかりません」。2026-12-24 お助けの記事へのリンク5つ）。テストが `.html` を補って確かめていて気づけなかった → 書いてある形のまま調べる `python tools/link_test.py`（CIがpushごとに実行し、切れているとデプロイが止まる）
 - 2026-10-22 自動デプロイが「Permission denied to get service [firebasehosting.googleapis.com]」(403) で失敗。firebase-tools 15.34.1 から、サービスアカウントに serviceusage.services.get（ロール「Service Usage ユーザー」）が要るようになったため。デプロイに使うサービスアカウント firebase-adminsdk-fbsvc@mahjong-score-2e8aa.iam.gserviceaccount.com に、Google Cloud の IAM で「Service Usage ユーザー」のロールを足して解決（同日。github-action-… という名前のアカウントは無い）。デプロイ失敗の原因はジョブのログ（GitHub Actions）で確かめる
 - **firebase.json の ignore は `**/.*` だけでは隠しフォルダの中身（.git/config 等）が公開された**。`**/.*/**` も必須。CIの checkout は `persist-credentials: false`（トークンを .git/config に残さない）。セキュリティのヘッダー（nosniff・frame-ancestors・Permissions-Policy 等）は firebase.json の headers（2026-10-15）
 - 続けてpushすると、前のデプロイ（スモークテストが長い）が後から終わり、新しい版を古い版で上書きした（2026-10-08、「回」の変更が本番に出ていなかった）。デプロイのワークフローに `concurrency`（`cancel-in-progress: true`）を入れて、新しいpushが来たら古い方を止める

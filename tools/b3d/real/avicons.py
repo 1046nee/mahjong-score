@@ -12,7 +12,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; rad = 
 def hexc(h):
     h = h.lstrip("#"); return tuple(((x / 12.92) if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for x in (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))) + (1,)
 _m = {}
-def mat(col, rough=.35, coat=.4, metal=0.0, sss=0.0, trans=0.0, ior=1.45):
+def mat(col, rough=.38, coat=.25, metal=0.0, sss=0.0, trans=0.0, ior=1.45):
     k = (col, rough, coat, metal, sss, trans)
     if k not in _m:
         m = bpy.data.materials.new(str(k)); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; I = b.inputs
@@ -53,7 +53,7 @@ def stick(col="#F8F4E6", dots="", ink=INK, loc=(0, 0, 0), L=1.16, W=.215, T=.085
          "5000": [(0, 0, big, 1)] + [(x, y, sm, 1) for x in (-.082, .082) for y in (-.042, .042)], "10000": [(0, 0, big, 1)] + [(x, y, sm, 1) for x in (-.082, .082) for y in (-.042, .042)] + [(-.145, 0, sm, 1), (.145, 0, sm, 1), (-.27, 0, big * .94, 0), (.27, 0, big * .94, 0)]}[dots]
     for x, y, r, red in D: ball(r, (loc[0] + x, loc[1] + y, z), mat(RED if red and ink == INK else ink, .3, .5), (1, 1, .28))
 def plate(face=None): slab(1.16, .60, .13, .075, -.065, mat("#F07C26", .32, .55), .026); slab(1.04, .48, .006, .05, .0655, mat("#FFE9CF", .4, .3), .002); slab(1.018, .458, .008, .042, .066, mat("#F28A35", .34, .5), .002)
-def chicha(ch): plate(); text(ch, .40, (0, 0, .077), mat(INK, .35, .5))
+def chicha(ch): plate(); text(ch, .40, (0, 0, .077), mat("#0B0D0E", .62, 0))
 def yakitori(front=True):
     plate()
     if not front: return
@@ -77,8 +77,11 @@ def die(n):
     if len(cut) > 1: bpy.ops.object.join()
     pip = bpy.context.active_object; bo = o.modifiers.new("p", "BOOLEAN"); bo.object = pip; bo.operation = "DIFFERENCE"; bo.solver = "EXACT"; bo.material_mode = "TRANSFER"; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="p"); bpy.data.objects.remove(pip); bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.ops.object.shade_auto_smooth(angle=rad(32)); o.parent = PV
 def chip(col):
-    w = mat("#FBFAF5", .35, .5); c = mat(col, .32, .55); cyl(.53, .15, (0, 0, 0), c, .03, v=160)
-    for k in range(6): a = 60 * k + 30; q = box((.135, .15, .156), (.468 * math.cos(rad(a)), .468 * math.sin(rad(a)), 0), w, .012, (0, 0, a))
+    w = mat("#FBFAF5", .35, .5); c = mat(col, .32, .55); cyl(.53, .15, (0, 0, 0), c, .022, v=160)
+    for k in range(6):      # 白い所: 外の円に沿った扇形
+        import bmesh
+        bm = bmesh.new(); a0 = 60 * k + 30; N = 10; P = [(rr * math.cos(rad(a0 + d)), rr * math.sin(rad(a0 + d))) for rr, ds in ((.532, [-8.5 + 17 * j / N for j in range(N + 1)]), (.405, [11 - 22 * j / N for j in range(N + 1)])) for d in ds]
+        f = bm.faces.new([bm.verts.new((x, y, -.0765)) for x, y in P]); e = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, 0, .153), verts=[v for v in e["geom"] if isinstance(v, bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new("ins"); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new("ins", me); sc.collection.objects.link(o); fin(o, w, .006, 2)
     cyl(.375, .012, (0, 0, .078), c, .004, v=128); torus(.335, .012, (0, 0, .083), w); cyl(.27, .012, (0, 0, .084), w, .004, v=128); cyl(.245, .012, (0, 0, .087), c, .004, v=128)
 YB = "#F6B400"
 def wall(n, x, y, vert=False, s=1.0, z=.0):
@@ -130,12 +133,12 @@ ITEMS = {"chicha": (lambda: chicha("東"), 0), "chicha-ura": (lambda: chicha("�
     "taku": (taku, 3), "taku-top": (taku_top, 0), "sidetable": (sidetable, 3), "oshibori": (oshibori, 4), "oolong": (oolong, 5), "haiyose": (haiyose, 6)}
 ROT = {0: (-16, -14, 0), 1: (-16, -14, 40), 2: (-24, -22, 0), 3: (-58, 0, 38), 4: (-52, 0, 28), 5: (-72, 0, 0), 6: (-52, 0, 22)}      # 0 札など・1 点棒（ななめ）・2 サイコロ・3 卓・4 おしぼり・5 コップ・6 牌寄せ
 # ---- 光とカメラ（牌の小さな絵と同じ向き） ----
-w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.86, .90, .95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.86, .90, .95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .42
 def area(loc, size, e, col=(1, 1, 1)):
     l = bpy.data.lights.new("a", "AREA"); l.size = size; l.energy = e; l.color = col; o = bpy.data.objects.new("a", l); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-area((-1.5, 1.9, 2.6), 1.6, 95, (1, .97, .92)); area((2.2, -.6, 1.8), 2.0, 24, (.9, .95, 1)); area((.2, -2.4, 1.0), 1.2, 16)
+area((-2.6, 2.4, 2.3), 1.3, 120, (1, .97, .92)); area((2.8, .4, 1.2), 1.6, 22, (.9, .95, 1)); area((.2, -2.8, .8), 1.2, 18)
 c = bpy.data.cameras.new("c"); cam = bpy.data.objects.new("c", c); sc.collection.objects.link(cam); sc.camera = cam; c.type = "ORTHO"; cam.location = (0, 0, 4)
-R_ = sc.render; R_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SMP; sc.cycles.use_denoising = True; sc.cycles.film_transparent_glass = True; R_.film_transparent = True; R_.image_settings.file_format = "PNG"; R_.image_settings.color_mode = "RGBA"; sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = float(arg("--exposure", "-.35"))
+R_ = sc.render; R_.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SMP; sc.cycles.use_denoising = True; sc.cycles.film_transparent_glass = True; R_.film_transparent = True; R_.image_settings.file_format = "PNG"; R_.image_settings.color_mode = "RGBA"; sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = float(arg("--exposure", ".30" if T3 else "-.28"))
 def fit(pad=1.03):
     """物がちょうど入る大きさと真ん中に合わせる"""
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); X, Y = [], []
@@ -151,14 +154,20 @@ def clear():
     PV = bpy.data.objects.new("pv", None); sc.collection.objects.link(PV)
 import time
 if T3:
-    IDS = [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)] + ["back", "z5p"]
+    IDS = [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)] + ["back", "z5p", "m5r", "p5r", "s5r"]
+    q_ = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scene.py"), encoding="utf-8").read(); exec(q_[q_.index("def _red_mat(m0):"):q_.index("def tile_mesh_glb(code):")])      # 赤5の塗り方は、動画と同じ
     for k in ONLY or IDS:
-        clear(); t0 = time.time(); bpy.ops.import_scene.gltf(filepath=os.path.join(T3, ("m1" if k == "back" else "z5" if k == "z5p" else k) + ".glb")); L = [o for o in bpy.context.selected_objects]
+        clear(); t0 = time.time(); bpy.ops.import_scene.gltf(filepath=os.path.join(T3, ("m1" if k == "back" else k[:2]) + ".glb")); L = [o for o in bpy.context.selected_objects]
         tops = [o for o in L if o.parent is None or o.parent not in L]; [setattr(o, "parent", PV) for o in tops]; bpy.context.view_layer.update()
         _, _, W_, H_ = fit(); print("SIZE", k, round(W_, 4), round(H_, 4), [tuple(round(math.degrees(a)) for a in o.rotation_euler) for o in tops], flush=True)
+        if k.endswith("5r"):
+            for o in L:
+                if o.type == "MESH":
+                    for sl in o.material_slots:
+                        if sl.material and sl.material.name.startswith("face"): sl.material = _red_mat(sl.material)
         S_ = 1 / max(W_, H_); PV.scale = (S_,) * 3
         if k == "z5p": z = max((o.matrix_world @ Vector(c_)).z for o in L if o.type == "MESH" for c_ in o.bound_box); cyl(.062 / S_, .004 / S_, (0, 0, z / 1), mat("#D3301C", .25, .7), 0)
-        PV.rotation_euler = [rad(a) for a in ((-14, -12 + 180, 0) if k == "back" else (-14, -12, 0))]; x, y, W_, H_ = fit(); cam.location = (x, y, 4); c.ortho_scale = max(W_, H_) * 1.01; R_.resolution_x, R_.resolution_y = round(SIZE * W_ / H_ * 1.0), SIZE
+        PV.rotation_euler = (Euler((rad(-14), rad(-12), 0)).to_matrix() @ Euler((0, rad(180 if k == "back" else 0), 0)).to_matrix()).to_euler(); x, y, W_, H_ = fit(); cam.location = (x, y, 4); c.ortho_scale = max(W_, H_) * 1.01; R_.resolution_x, R_.resolution_y = round(SIZE * W_ / H_ * 1.0), SIZE
         R_.filepath = os.path.join(OUT, k + ".png"); bpy.ops.render.render(write_still=True); print("TILE", k, round(time.time() - t0, 1), flush=True)
 else:
     for k in ONLY or list(ITEMS):

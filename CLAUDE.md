@@ -60,6 +60,7 @@
 3k. **結果をまとめた画像（assets/share-img.js）・選ぶ画面・成績表の項目を触ったら `python tools/share_img_test.py`**（スタブ。15通りの人数と試合数で、1枚・3:4・はみ出し）
 3l. **点数入力の画面を触ったら `python tools/sheet_test.py`**（スタブ・約35秒。チップ・焼き鳥・チョンボ・トビ賞・チーム戦・三麻・修正・320px・キーボード）
 3m. **サイコロの画面（assets/dice.js・assets/dice/・openDice）を触ったら `python tools/dice_test.py`**（スタブ・約1分。出た目と3Dの面・席の数え方・記録・320〜430px）
+3o. **リンクを足したり変えたりしたら `python tools/link_test.py`**（1秒。書いてある形のまま本番にあるページか。CIでも実行）
 3n. **「お助け」（assets/help.js・openHelp）や、役・点数の記事の表を触ったら `python tools/help_test.py`**（スタブ。アプリの役と点数が、記事の表と同じか）
 3e. **画面の組み方・文字の大きさを変えたら `python tools/fit_test.py`**（スタブ。320〜390px・大きな数字で、数字の欠け・はみ出し・重なりがないか）
 3i. **ページ・画像・動画を足したり変えたりしたら `python tools/weight_test.py`**（1ページで送る量の上限。CIがpushごとに実行し、超えるとデプロイが止まる）。
