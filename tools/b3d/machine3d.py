@@ -81,7 +81,7 @@ def spot(name, kind, loc, e, col, size=2.0, tgt=(0, 0, 0)):
 # ================= 1 夜の卓: 国士無双の14枚が、ドミノになって倒れる =================
 @world("taku")
 def _():
-    a, b = lin("#A8693A"), lin("#6E3F22"); disc("felt", 8.70, .5, (0, 5.2, -.5), FELT); g = Geo(); g.lathe([(8.58, -.05, b), (8.62, .20, a), (8.72, .30, a), (9.38, .30, a), (9.48, .22, a), (9.55, -.10, b), (9.50, -.85, b), (9.0, -1.05, b), (2.2, -1.15, b), (1.6, -1.6, b), (1.4, -9, b)], 96); obj("rim", g.mesh("rim", WOODV), (0, 5.2, 0)); z = np.load(os.path.join(MTEX, "domino.npz")); P, Q = z["pos"], z["rot"]; S = MT.SCALE; D = [obj("dm", deck_mesh(c, BKG), (0, 0, 0), S) for c in MT.YAKU]; Rx = Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Translation((0, 0, -TT * S / 2)); w, th, h = MT.STICK[1:]
+    a, b = lin("#A8693A"), lin("#6E3F22"); disc("felt", 8.70, .5, (0, 5.2, -.5), FELT); g = Geo(); g.lathe([(8.58, -.05, b), (8.62, .20, a), (8.72, .30, a), (9.38, .30, a), (9.48, .22, a), (9.55, -.10, b), (9.50, -.85, b), (9.0, -1.05, b), (2.2, -1.15, b), (1.6, -1.6, b), (1.4, -9, b)], 96); obj("rim", g.mesh("rim", WOODV), (0, 5.2, 0)); z = np.load(os.path.join(MTEX, "domino.npz")); P, Q = z["pos"].copy(), z["rot"].copy(); P[0], Q[0] = P[1], Q[1]; S = MT.SCALE; D = [obj("dm", deck_mesh(c, BKG), (0, 0, 0), S) for c in MT.YAKU]; Rx = Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Translation((0, 0, -TT * S / 2)); w, th, h = MT.STICK[1:]
     st = empty("st"); bbox("sw", (w, th, h), (0, 0, 0), IV, (0, 0, 0), st, r=.14); [tama("sd", .20, (0, y, 0), RED_, (1, .28, 1), st) for y in (-th / 2, th / 2)]; st.rotation_mode = "QUATERNION"; [setattr(o, "rotation_mode", "QUATERNION") for o in D]
     K = [Hk(c, p, 21, th_, sp=6 + i % 3, ph=i * 1.3) for i, (c, p, th_) in enumerate((("p5", (-3.0, .8, 0), -.7), ("s5", (-3.4, 2.9, 0), -.8), ("m5", (3.0, 2.3, 0), .7), ("z7", (3.3, 5.9, 0), .6), ("z5", (-3.5, 6.3, 0), -.5), ("s1", (-3.0, 9.6, 0), -.5), ("p1", (3.1, 9.3, 0), .5), ("m1", (4.6, 7.6, 0), .6)))]; [stick(*q) for q in (((-4.6, 4.4, .12), (-3.4, 5.6, .12), 1), ((3.5, .2, .12), (4.3, 1.9, .12), 5), ((4.9, 4.2, .12), (5.6, 5.8, .12), 10))]
     for x, y, a_ in ((4.5, 3.4, .3), (5.2, 2.6, .9), (-4.7, 8.4, .5)): bbox("die", (.62,) * 3, (x, y, .31), IV, (0, 0, a_), r=.14); tama("dp", .12, (x, y, .62), RED_, (1, 1, .25))
@@ -372,7 +372,7 @@ def _birdp(t):
     """一索の鳥の道（場所, 出す大きさ）"""
     if t < 14.2: f = MT.focus(t); a, b = ease(sg(t, 4.6, 6.0)), ease(sg(t, 12.2, 14.2)); return V3((f[0] + 1.35 * math.sin(.9 * t), f[1] + 2.5 + .8 * math.sin(.6 * t) - 8 * (1 - a) + 7 * b, max(f[2], ROAD - .5) + 1.75 + .22 * math.sin(2.1 * t) + 6 * (1 - a) + 11 * b)), sg(t, 4.4, 4.9) * (1 - sg(t, 13.8, 14.2))
     if t < 34.6: a, b = ease(sg(t, 26.4, 28.2)), ease(sg(t, 32.8, 34.6)); y = MT.yh(1, t); return V3((-.4 + 1.6 * math.sin(.8 * t), y - 1.2 + 1.0 * math.sin(.55 * t) + 6 * (1 - a), FIELD + 3.6 + .3 * math.sin(2 * t) + 7 * (1 - a) + 8 * b)), sg(t, 26.3, 26.9) * (1 - sg(t, 34.2, 34.6))
-    hx, hy, hz = MT.HILL; c = V3((hx + 3.3 * math.cos(1.15 * t), hy + 2.4 * math.sin(1.15 * t), hz + 2.0 + .3 * math.sin(2 * t)))
+    hx, hy, hz = MT.HILL; c = V3((hx + 3.3 * math.cos(1.15 * t + 3.0), hy + 2.4 * math.sin(1.15 * t + 3.0), hz + 2.0 + .3 * math.sin(2 * t)))      # +20 の光が降る間（36.4〜37.6秒）は、玉のうしろを飛ぶ
     if t < 38.6: return c, sg(t, 34.8, 35.3)
     seat = V3((MT.PIV[0], MT.PIV[1], MT.PIV[2] + .50 + .0 * MT.tilt(t))); k = ease(sg(t, 38.6, 43.25)); p = c.lerp(seat, k) + V3((2.2 * math.sin(math.pi * k) * math.sin(1.7 * t), 0, 3.0 * math.sin(math.pi * k)))
     if t < 44.3: return p, 1.0

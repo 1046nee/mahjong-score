@@ -113,6 +113,7 @@ def horse(i, t):
         return (*b, 1.7 * t, .10, .10)
     y = yh(i, t); v = (yh(i, t + .02) - yh(i, t - .02)) / .04; k = sg(v, 0, 5); f = lambda q: lane_z(i, q) + hop_h(q); z = f(y); p = math.atan2(f(y + .3) - f(y - .3), .6) * k; ph = (y - Y_ST) / 2.35 * math.tau; return XL[i], y, z + .09 * k * abs(math.sin(ph / 2)), ph, p, k
 T_GATE = tuple(_find(lambda t: yh(i, t) - Y_GATE, 27, 34) for i in range(4))
+T_UMA = tuple(30.60 + .16 * i for i in range(4))      # 玉の数字に、ウマの点が足される時（門の所は、カメラが真横で4頭が重なる。前へ回って、段の高さのちがいが見えてから）
 def _ride(i, t):
     x, y, z, ph, p, k = horse(i, t); return x, y - .02 - .5 * math.sin(p) * .4, z + BACK + .05 * k * abs(math.sin(ph / 2 + .6))
 # ---- オカ ----
@@ -156,7 +157,7 @@ def num(i, t):
     def cnt(a, b, u): v = a + (b - a) * ease(u / .55); return f"{v:+.1f}" if abs(round(v, 1)) > .04 else "0.0"
     if t < T_HIT: return "", 9
     if t < T_DIV[i]: return f"{PT[i]:,}", t - T_HIT
-    g = [(T_DIV[i], None, S1[i]), (T_GATE[i], S1[i], S2[i])] + ([(T_LIGHT + .35, S2[0], S3[0])] if i == 0 else []); j = max(k for k, x in enumerate(g) if t >= x[0]); u = t - g[j][0]
+    g = [(T_DIV[i], None, S1[i]), (T_UMA[i], S1[i], S2[i])] + ([(T_LIGHT + .35, S2[0], S3[0])] if i == 0 else []); j = max(k for k, x in enumerate(g) if t >= x[0]); u = t - g[j][0]
     if j == 0: v = PT[i] - 30000 * ease(u / .55); return (f"{v:,.0f}" if u < .55 else cnt(S1[i], S1[i], 9)), u
     return cnt(g[j][1], g[j][2], u), u
 Y_DIV = 76.5; T_DIV = tuple(T_IN[i] + (Y_DIV - P_IN[i][1]) / VK for i in range(4))      # 川の門（30,000点を引く）

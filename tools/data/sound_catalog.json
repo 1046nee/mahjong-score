@@ -1841,6 +1841,32 @@
    "tags": [
     "foley"
    ]
+  },
+  {
+   "id": "mixkit-1180",
+   "title": "Jump into the water",
+   "role": "water",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/1180/1180.wav",
+   "page": "https://mixkit.co/free-sound-effects/splash/",
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 2.28,
+   "tags": [
+    "foley"
+   ]
+  },
+  {
+   "id": "mixkit-77",
+   "title": "Horse fast gallop in the dirt",
+   "role": "hoof",
+   "file_url": "https://assets.mixkit.co/active_storage/sfx/77/77.wav",
+   "page": "https://mixkit.co/free-sound-effects/horse/",
+   "licence": "mixkit-sfx",
+   "align": "onset",
+   "dur_s": 13.17,
+   "tags": [
+    "foley"
+   ]
   }
  ],
  "music": [
