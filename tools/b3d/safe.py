@@ -33,11 +33,12 @@ CUT_SEC = .5      # 端で切れてよい長さ（秒）。歩いて入ってく
 def cut_check(files, fps=30):
     """framefit.py が各コマの .json に残した _cut（端を切られた時に、頭や字が途中で切れる物）を集めて、**何秒続けて切れているか**を出す。CUT_SEC より長いものが「直す」。返すのは、直す物の {名前: 秒}"""
     import json, os
-    F = sorted((int(os.path.basename(f)[1:-4]), f) for f in files if os.path.basename(f)[1:-4].isdigit()); run, best = {}, {}; step = min([b - a for (a, _), (b, _) in zip(F, F[1:]) if b > a] or [1])
+    from koma import num
+    F = sorted((num(f, fps), f) for f in files if os.path.basename(f)[1:-4].isdigit()); run, best = {}, {}; step = max(1, min([b - a for (a, _), (b, _) in zip(F, F[1:]) if b > a] or [1]))
     for n, f in F:
         try: c = json.load(open(f[:-4] + ".json")).get("_cut") or {}
         except Exception: c = {}
-        for k in c: a, b = run.get(k, (n, n - step)); run[k] = (a if n - b <= step + 1 else n, n); best[k] = max(best.get(k, 0), (run[k][1] - run[k][0] + step) / fps)
+        for k in c: a, b = run.get(k, (n, n - step)); run[k] = (a if n - b <= step + 1.01 else n, n); best[k] = max(best.get(k, 0), (run[k][1] - run[k][0] + step) / fps)
     bad = {k: round(v, 1) for k, v in best.items() if v >= CUT_SEC}; q = "・".join(f"{k} {v}秒" for k, v in sorted(bad.items(), key=lambda q: -q[1])); r = "・".join(f"{k} {v:.1f}" for k, v in sorted(best.items(), key=lambda q: -q[1]) if k not in bad)
     print("端で切れる人・字:", (q + " ← 直す" if q else "なし") + (f"（{CUT_SEC}秒より短い: {r}）" if r else ""), f"（{len(F)}コマ中）"); return bad
 def dark_check(fr):

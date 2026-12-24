@@ -36,13 +36,20 @@ def put(k, L, a, f, gp):
 for k in K: put(k, VOI(k), K[k][0] + LEAD + LD.get(k, 0), lambda j, k=k: WAVF(k, j), GAP)
 for k, p in PAUSE.items(): d = sum(x[1] + gap(k, x[0]) for x in V2[k]) - .06 + p; K[k] = [t_, t_ + d]; put(k, V2[k], t_ + LEAD, lambda j, k=k: os.path.join(VD2, "voice", f"{k}_{j}.wav"), lambda c, k=k: gap(k, c)); t_ += d
 END = t_; say_t = lambda k, j=0: next(s[0] for s in SAYS if s[3] == k and s[4] == j); END_T = end_times(V2["ap_end"], LEAD); FLIP_T = say_t("ap_calc", 1) + V2["ap_calc"][1][1] * .42      # 「スコア計算も｜デジタル化して」の、｜で裏返る
-FR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(SRC, "f*.png"))); FN = np.array([a for a, _ in FR]); FE = sorted(glob.glob(os.path.join(ENDF, "f*.png")))[1:]; FET = [(int(os.path.basename(f)[1:-4]) - int(os.path.basename(FE[0])[1:-4])) / 30 for f in FE]; _im = {}      # FET＝締めのコマの秒（声が短くなっても、拍手や手をふる速さは変えない）
+import koma; ALLF = koma.load(SRC, FPS); FR = sorted((a, f) for a, f in ALLF.items() if a < 2000); FN = np.array([a for a, _ in FR]); FE = [f for _, f in sorted(koma.load(ENDF, FPS).items())]; _im = {}; NEED = koma.Need()      # FE＝締めのコマ（雀荘の動画の、締めの場面の続いたコマ）
 def load(p):
     if p not in _im: _im.clear(); _im[p] = Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS).convert("RGBA")
     return _im[p].copy()
-def near(t): return FR[int(np.abs(FN - WP.old(t) * FPS).argmin())][1]
-XR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(KAMI, "f2*.png"))); XN = np.array([a for a, _ in XR])
-def kami(k, u): return XR[int(np.abs(XN - XJ["first"] - (XAT[k] + u) * XJ["fps"]).argmin())][1]
+def koma_at(L, N, t, need, a, b):
+    """元の秒 t の、ちょうどのコマ（koma.py）。--need の時は、秒を集めるだけ"""
+    t = need.ask(t, a, b)
+    if NEEDF: return None
+    i = int(np.round(np.abs(np.asarray(N) / FPS - t), 5).argmin()); need.got(t, N[i], FPS); return L[i]
+NEEDF = sys.argv[sys.argv.index("--need") + 1] if "--need" in sys.argv else ""      # --need <times.json>＝描く秒の一覧だけを書き出す（絵は作らない）
+def near(t): return koma_at([f for _, f in FR], FN, WP.old(t), NEED, 0, T3O)
+XR = sorted((a, f) for a, f in koma.load(KAMI, FPS).items() if a >= 2000); XN = np.array([a for a, _ in XR]); X0 = XJ["first"] / XJ["fps"]; XE = X0 + sum(XJ["dur"].values())
+def kami(k, u): return koma_at([f for _, f in XR], XN, X0 + XAT[k] + u, NEED, X0, XE)
+def owari(u): return FE[min(len(FE) - 1, int(u * 30 + .5 + 1e-4))]      # 締めのコマ＝雀荘の動画（jansoucut3d.py の ap_end）の、続いたコマ（1/30秒おき）。1コマずつ順に使う
 def fade(t, a, b, r=.22): return max(0., min(1., (t - a) / r, (b - t) / r))
 def label(im, A, t, key, tx, a, b, dx, dy, col=GR, size=54):
     """部品の名前: 白い板から、指す場所へ細い線"""
@@ -107,7 +114,7 @@ def comp(t):
     if k == "ap_in": n = min(4, int(max(0, u - .35) / (d - .8) * 5)); return phone_scene(f"in{n}", "点数を入れるだけ", "卓に出ている、最後の点数", u + 1).convert("RGB")
     if k == "ap_done": return phone_scene("done", "スコアも順位も、全自動", "合計も、すぐ出る", u).convert("RGB")
     if k == "ap_look": return look_scene(u, d, say_t("ap_look", 1) - a).convert("RGB")
-    im = load(FE[int(np.abs(np.array(FET) - min(u, FET[-1])).argmin())]); endcard(im, u, "麻雀のスコア記録は", T=END_T); return im.convert("RGB")
+    im = load(owari(u)); endcard(im, u, "麻雀のスコア記録は", T=END_T); return im.convert("RGB")
 def fuwa(SR):
     """光の線が通って、卓が透ける音（自分で作った、やわらかい風の音。低い → 高い）"""
     n = int(.66 * SR); r = np.random.default_rng(3).normal(size=n); f = np.fft.rfftfreq(n, 1 / SR); F = np.fft.rfft(r); band = lambda a, b: np.fft.irfft(F * np.exp(-((np.log2(np.maximum(f, 1)) - math.log2(math.sqrt(a * b))) / (math.log2(b / a) / 2)) ** 2), n); k = np.linspace(0, 1, n); lo, hi = band(260, 800), band(800, 2400); y = lo / np.abs(lo).max() * (1 - k) + hi / np.abs(hi).max() * k * .8; q = np.arange(n) / SR; return y * np.sin(math.pi * k) ** 1.4 + .10 * np.sin(math.tau * (420 * q + 330 * q * q)) * np.sin(math.pi * k) ** 2
@@ -141,7 +148,13 @@ if __name__ == "__main__":
     if only:
         for x in only.split(","): k, u = (x.split(":") + [".6"])[:2]; a, b = K[k]; comp(a + (b - a) * float(u)).resize((432, 768)).save(os.path.join(os.path.dirname(OUTMP4), f"tc_{k}_{u}.png"))
         G.report(); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun", "drop")); print(round(END, 1)); sys.exit(0)
+    if NEEDF:
+        for f in range(int(END * RATE)):
+            t = f / RATE; k = next((k for k, (a, b) in K.items() if a <= t < b), "ap_end"); u = t - K[k][0]
+            if k in KAMI_S and (k != "jibun" or u >= XJ["cut"]): kami(k, u)
+            elif t < T3 or k == "jibun": near(t)
+        NEED.save(NEEDF); sys.exit(0)
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, f) for a, d, c, k, j, f in SAYS]); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun", "drop")); dark_check(dict(FR)); dark_check(dict(XR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, f) for a, d, c, k, j, f in SAYS]); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun", "drop")); dark_check(dict(FR)); dark_check(dict(XR)); cut_check([f for _, f in FR]); NEED.report(); print("ok", round(END, 1), "秒")

@@ -426,6 +426,7 @@ if not TLN:
     t_ = 0.0
     for k, v in SCN.items(): TLN.append(dict(key=k, t=[t_, t_ + v[3]])); t_ += v[3]
 def pose_t(t): s = next((s for s in TLN if s["t"][0] <= t < s["t"][1]), TLN[-1]); return pose(s["key"], t - s["t"][0], s["t"][1] - s["t"][0])
+from onaji import Modosu; MD = Modosu(PEOPLE, (), globals()); pose_t = MD.wrap(pose_t)      # どの順に描いても、同じ秒は同じ絵にする（毎コマ、始めの形に戻してから作る。onaji.py）
 FIT = Fit(sc, cam, {**PEOPLE, **clone_people()}, texts={"スクリーン": rect_of(SCREEN, on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end")), "横断幕": rect_of(bpy.data.objects["bnt"], on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end", "zen")), "パソコン": rect_of(PCS, on=lambda: NOW[0] in ("keisan", "ss_same")), "賞品の札": rect_of(bpy.data.objects["kf1"], on=lambda: NOW[0] == "ap_end"), "新人のスマホ": rect_of(bpy.data.objects[f"hp0{(0, -.530, 1.135)}b"], on=lambda: NOW[0] == "mina")})
 FITO = {"ap_end": dict(must=("c0", "c1", "c2", "c3", "c5", "c6", "c7", "c8"), top=.432), "keisan": dict(must=("c0",)), "ss_same": dict(must=()), "mina": dict(must=("c0", "c1", "c3", "c5", "c8")), "kiku": dict(must=("c0", "c1", "c3"))}
 FIT.plan([(s["key"], *s["t"]) for s in TLN], pose_t, OUT, FITO, at=(.34, .50, .66, .82, .97), part=arg("--fit_only", ""))
@@ -438,6 +439,7 @@ if arg("--timeline", ""):      # コマの番号は、テンポを詰めたあ�
 T = lambda k, u=.5: next(int((s["t"][0] + (s["t"][1] - s["t"][0]) * u) * FPS) for s in TNEW if s["key"] == k)
 if arg("--timeline", ""):
     F_ = [f for f in range(int(TA_[-1]["t"][1] * FPS)) if any(s["t"][0] <= f / FPS < s["t"][1] for s in TNEW)]; todo = eval(sel, {"range": range, "NF": F_[-1] + 1, "T": T, "F": F_}) if sel else F_
+    import koma; koma.hon(arg, OUT, FPS, todo, lambda t: (pose_t(t), FIT.apply(t))[0], lambda: {**heads(), "_cut": FIT.cut()}, lambda: bodies_check(PEOPLE), T=[OLDT(f / FPS) for f in todo])      # --onaji・--yure（描く前の確かめ）は、ここで終わる
     for f in todo:
         fp = os.path.join(OUT, f"f{f:04d}.png")
         if any(s["t"][0] <= f / FPS < s["t"][1] for s in TNEW) and not os.path.exists(fp): write(fp, OLDT(f / FPS))

@@ -9,6 +9,7 @@
 書き出し: --timeline <daihon.py --timeline の出力>（コマの番号は、テンポを詰めたあとの秒×FPS。動きは作った時の長さのまま Warp.old で描く）
   --dry N  … **絵を描かずに**、Nコマおきに 体のつなぎ目・なめらかさ・端で切れる人 を確かめ、線画（dry/f0000.png）を残す（1コマ0.2秒ほど。動きの下書きの確かめ）
   --fit_only 0/4 … 画角だけを、4つに分けて先に計算する
+  --onaji 60 ／ --yure 0/4 … 描く順で絵が変わらないか・震えと刻みがないか（koma.py。**本番の大きさは、この2つを通していないと描かない**）
 """
 import time
 from framefit import Fit, rect_of
@@ -28,6 +29,7 @@ def daihon_run(name, SCN, heads, setup=lambda k: None, done=lambda k: None, text
     def pose(t):
         k = next((k for k in K3 if OLD[k][0] <= t < OLD[k][1]), K3[-1]); a, b = OLD[k]; u, d = t - a, b - a; NOW[0] = k; setup(k); SCN[k]["go"](u, d); done(k); S = shots(k); j = max(i for i, s in enumerate(S) if u >= s[0] * d - 1e-9); q0, (loc, tgt, lens, fs), mv, o = S[j]; q1 = S[j + 1][0] if j + 1 < len(S) else 1.0
         L, T, z = camera(mv[0], tuple(loc), tuple(tgt), lens, (u / d - q0) / (q1 - q0), mv[1]); L, T = V3(L), V3(T); cam.location = L; cam.rotation_euler = (T - L).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = z * WIDE; cam_data.shift_x = cam_data.shift_y = 0; cam_data.dof.focus_distance = o.get("focus", (T - L).length); cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); return k
+    from onaji import Modosu; pose = Modosu(P, (), globals()).wrap(pose)      # どの順に描いても、同じ秒は同じ絵にする（毎コマ、始めの形に戻してから作る）
     cam_check([(k + (str(j) if j else ""), s[2][0]) for k in K3 for j, s in enumerate(shots(k))])
     FIT = Fit(sc, cam, P, texts=texts or {}); FIT.plan(SEG, pose, os.path.join(OUT, "fit_" + name), FO, at=at, part=arg("--fit_only", ""))
     if arg("--fit_only", ""): return
@@ -42,6 +44,7 @@ def daihon_run(name, SCN, heads, setup=lambda k: None, done=lambda k: None, text
             NR.add(f, k, {**{("頭", n): W_(p["body"]["head"]) for n, p in P.items()}, **{("手", n + x): W_(p["body"][x]["hand"]) for n, p in P.items() for x in "RL"}, **{("物", n): W_(o) if not o.hide_render else (0, 0, -60) for n, o in (things or {}).items()}})
             c = FIT.cut(); [cut.setdefault((k, n), []).append(f) for n in c]; json.dump({**heads(), "_cut": c}, open(os.path.join(D, f"f{f:04d}.json"), "w")); sketch(os.path.join(D, f"f{f:04d}.png"), k, f, FIT, floor)
         NR.report(); print("体のつなぎ目:", "全部よい" if not err else err); print("端で切れる:", "・".join(f"{k}の{n} {len(v) * dry / FPS:.1f}秒" for (k, n), v in cut.items() if len(v) * dry / FPS >= .5) or "なし", flush=True); return
+    import koma; koma.hon(arg, OUT, FPS, todo, lambda t: (pose(t), FIT.apply(t))[0], lambda: {**heads(), "_cut": FIT.cut()}, lambda: bodies_check(P), T=[old(f) for f in todo if f in F_])      # --onaji・--yure（描く前の確かめ）は、ここで終わる
     for f in todo:
         fp = os.path.join(OUT, f"f{f:04d}.png")
         if os.path.exists(fp) or f not in F_: continue

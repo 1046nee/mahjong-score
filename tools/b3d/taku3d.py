@@ -97,16 +97,17 @@ SEG = [dict(key="hook", t=[0, T_TITLE], old=0), dict(key="title", t=[T_TITLE, T_
 json.dump(dict(fps=FPS, end=T_ALL - TAIL, cuts=SEG, hand=T_HAND, o_hand=TI["hand"], ev=dict(b0=B0, tsb=TSB, mix0=MIX0, drop=T6, lid=RB1, btn=TBTN, up=TUP, rb=RB, reject=TI["reject"] + 1.75, picks=sorted(round(v[2], 3) for v in PICK.values()))), open(os.path.join(OUT, "timeline.json"), "w"), ensure_ascii=False, indent=1)
 X0F = 2000; XD = {}; STK = []      # 機能の説明のあとの「スコア計算は、まだ紙とペン」の場面（--voice3 がある時だけ。taku_kami.py）
 if arg("--voice3", ""): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "taku_kami.py"), encoding="utf-8").read(), "taku_kami.py", "exec"))
+from onaji import Modosu; MD = Modosu(PEOPLE, (NEAR_H,), globals(), ("NEAR_O",)); pose_raw = MD.wrap(pose_raw)      # どの順に描いても、同じ秒は同じ絵にする（毎コマ、始めの形に戻してから作る。onaji.py）
+pose_raw(T_OUT_); assert NEAR_O, "near_hide の相手が決まっていない"      # カメラの前で消す部品の場所は、いつも同じ時刻の形で決める（はじめに描いたコマの形で決めると、手分けした時に、消える部品が変わる）
 from framefit import Fit
 FIT = Fit(sc, cam, {k_: PEOPLE[k_] for k_ in PEOPLE}); T_IN = T_HAND + TT_("drop", .10) - TI["hand"]; T_OUT = T_HAND + TT_("wait", .30) - TI["hand"]      # 4人が映る間（卓の中へ入るまでと、出てから）
 FIT.track([(0.0, T_IN), (T_OUT, T_ALL - .05)], pose_raw, OUT, part=arg("--fit_only", ""), step=.25, must=lambda t: ["c2", "c3"] + (["c0", "c1"] if NEARD(t) < .02 else []), free=[k_ for k_ in PEOPLE if k_ not in ("c0", "c1", "c2", "c3")])
 if arg("--fit_only", ""): sys.exit(0)
 def pose_t(t):
-    if t >= X0F / FPS: pose_x(t - X0F / FPS)
-    else:
-        if XD: clock_(7.2)      # 待つ場面で進めた針を戻す（コマをどの順で描いても同じ絵にする）
-        pose_raw(t); FIT.apply_track(t)
+    if t >= X0F / FPS: pose_x(t - X0F / FPS); return "kami"
+    pose_raw(t); clock_(7.2) if XD else None; FIT.apply_track(t); return next((s["key"] for s in SEG if s["t"][0] <= t < s["t"][1]), SEG[-1]["key"])
 _f = arg("--frames", ""); todo = eval(_f, {"range": range, "NF": NF_, "XF": range(X0F, X0F + int(sum(XD.values()) * FPS) + 1), "XS": lambda k, u=.5: X0F + int((sum(v for q, v in list(XD.items())[:list(XD).index(k)]) + XD[k] * u) * FPS), "T": lambda k, u=.5: next(int((s["t"][0] + (s["t"][1] - s["t"][0]) * u) * FPS) for s in SEG if s["key"] == k), "X": lambda t: int(t * FPS)}) if _f else range(NF_); print("NF", NF_, round(T_ALL, 2), flush=True)
+import koma; koma.hon(arg, OUT, FPS, todo, pose_t, lambda: {**anchors(), "_cut": FIT.cut()})      # --onaji・--yure（描く前の確かめ）と、--times（本番）は、ここで終わる
 for f in todo:
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue

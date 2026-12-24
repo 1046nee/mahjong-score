@@ -452,11 +452,13 @@ from framefit import Fit, rect_of      # 端が切れても、人が途中で切
 FIT = Fit(sc, cam, PEOPLE, texts={**{f"たこ{j}": rect_of(ASOE[f"tako{j}"], on=lambda: KITE[0]) for j in range(4)}, **{f"孫{i}のスマホ": rect_of(bpy.data.objects[f"sma{i}b"], on=lambda: NOWS[0] == "shiranai") for i in (12, 8)}}); SEGF = []
 for i, s_ in enumerate(SHOTS): e_ = [TS[i]] + [TS[i] + x for x in {"asobi": ASOC}.get(s_[0], ())] + [TS[i + 1]]; SEGF += [(s_[0] + (str(j) if j else ""), e_[j], e_[j + 1]) for j in range(len(e_) - 1)]
 ALL16 = tuple(NM); FITO = {"new": dict(must=ALL16), "line": dict(must=ALL16), "tables": dict(must=ALL16), "ap_end": dict(must=ALL16, top=.432), "cook": dict(must=("c2", "c4", "c6", "c7"), hide=("c1", "c5", "c8", "c12", "c14", "c15")), "asobi2": dict(must=("c10",)), "talk": dict(hide=("c0", "c3", "c10", "c11")), "game": dict(hide=("c6",))}      # 16人いることを見せる絵は、全員を入れる
+from onaji import onaji, Modosu; MD = Modosu(PEOPLE, (), globals()); pose2 = MD.wrap(pose2)      # どの順に描いても、同じ秒は同じ絵にする（毎コマ、始めの形に戻してから作る。onaji.py）
 FIT.plan(SEGF, pose2, OUT, FITO, part=arg("--fit_only", ""))
 if arg("--fit_only", ""): sys.exit(0)
 NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}; only = arg("--frames", "")
 todo = eval(only, {"range": range, "NF": NF2, "S": lambda k, u=.6: int((TS[nm2i[k]] + (TS[nm2i[k] + 1] - TS[nm2i[k]]) * u) * FPS)}) if only else range(NF2)
 json.dump(dict(fps=FPS, shots=[dict(key=s_[0], t=[TS[i], TS[i + 1]]) for i, s_ in enumerate(SHOTS)]), open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
+import koma; koma.hon(arg, OUT, FPS, todo, lambda t: (pose2(t), FIT.apply(t))[0], lambda: {**heads(), "_cut": FIT.cut()}, lambda: bodies_check(PEOPLE))      # --onaji・--yure（描く前の確かめ）と、--times（本番）は、ここで終わる
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue

@@ -11,7 +11,7 @@ import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
 from ending import end_times, gap, CLICK
 from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check, cut_check
-DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 30
+DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5].isdigit() else 30
 GR, OR, INK, WHITE = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255); TC = [(208, 52, 44), (47, 98, 192), (46, 154, 88), (226, 124, 14)]
 _t = ast.parse(open(os.path.join(HERE, "jansoucut_clip.py"), encoding="utf-8").read()); _n = {"font", "tw", "ease", "ctext", "plate", "frame3d", "screen", "phone", "put_phone"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "jansoucut_clip.py", "exec"))
 G = Guard(); _ct = ctext; PW, PY = PHONE_W, PHONE_CY; META = json.load(open(os.path.join(sys.argv[3], "meta.json"))); ROWS = META["rows"]; VW_ = META["vw"]; KS = 780 / VW_      # ROWS＝チーム順位の行（画面の座標）
@@ -25,9 +25,7 @@ for k, a, b in SHOTS:
     u = a + .12
     for j, (c, d) in enumerate(VK[k][1]): SAYS.append((u, d, c, VK[k][0], j, k)); u += d + gap(k, c)
 SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
-for D in DIRS:
-    for f in os.listdir(D):
-        if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
+import koma; FR = koma.load(DIRS, FPS); NEED = koma.Need(); NEEDF = sys.argv[sys.argv.index("--need") + 1] if "--need" in sys.argv else ""      # --need <times.json>＝描く秒の一覧だけを書き出す（絵は作らない）
 LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 def app_bg():
     global BG
@@ -83,9 +81,9 @@ def tag(im, x, y, c, col, r=38):
 GF4 = ((0, 0, 0, 0), (0, 1, 2, 3), (0, 2, 3, 1), (0, 3, 1, 2))
 def seat_near(i, r): return (i % 4) ^ GF4[i // 4][r] == {1: 0, 2: 1, 3: 0}[r]      # 映している卓の4人か（shinseki3d.py の seat_r と同じ組み方）
 def heads_at(t, a, b):
-    c = [k for k in FR if a * FPS <= k < b * FPS]
-    if not c: return {}
-    k = min(c, key=lambda q: abs(q - t * FPS)); return {n: v for n, v in json.load(open(FR[k][:-4] + ".json")).items() if n[0] != "_"}      # _ で始まる物（切れた人・スマホの場所）は、人の頭ではない
+    k = koma.chikai(FR, t, a, b, FPS)
+    if k is None: return {}
+    return {n: v for n, v in json.load(open(FR[k][:-4] + ".json")).items() if n[0] != "_"}      # _ で始まる物（切れた人・スマホの場所）は、人の頭ではない
 def over(im, t, k, a, b):
     u = t - a; d = b - a; q = ease((u - .15) / .3)
     if k == "kazoku": title(im, "お正月は、家族麻雀", u + 1, OR, 104, 350)
@@ -151,7 +149,13 @@ if __name__ == "__main__":
     if os.environ.get("HN_AT"):
         for x in os.environ["HN_AT"].split(","): x, _, u = x.partition(":"); a, b = ST[x]; comp(a + (b - a) * float(u or .7)).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x}_{u or 7}.png"))
         G.report(); sys.exit(0)
+    if NEEDF:
+        for f in range(int(END * RATE)):
+            t = f / RATE; k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1]); q = dict(ap_end=FIN, ochi=OCHI, raku=RAKU).get(k)
+            if q: frame3d(t - a + q[0], k, *q)
+            elif not k.startswith("ap_"): frame3d(t, k, a, b)
+        app_bg(); NEED.save(NEEDF); sys.exit(0)
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); cut_check(list(FR.values())); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); cut_check(list(FR.values())); NEED.report(); print("ok", round(END, 1), "秒")

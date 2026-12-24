@@ -5,7 +5,7 @@
   - 動きを見せる場面だけ、声のない間を ACT 0.70秒まで（どの場面かを action に書く）。締めは END 0.75秒
   - 1つの場面（同じ絵）は 4.0秒まで。声が長い時は、途中でカメラか絵を変える
 使い方: 場面の長さは scene(声の長さの並び, 動きを見せる秒) で決める → 最後に tempo_check(K, SAYS, action) で、間のびしている所を出し、「なし」になるまで詰める。
-もう描いた3Dのコマの速さを変える時は Warp（場面ごとに、前の長さ → 新しい長さ。コマを飛ばして速く見せる。1.6倍まで）
+もう描いた3Dのコマの速さを変える時は Warp（場面ごとに、前の長さ → 新しい長さ。1.6倍まで）。**コマを飛ばして速くしない**: 速さを変えたら、1コマごとの秒（clip の --need）を描き直す（koma.py。飛ばすと、何コマかに1回カクッとなる）
 """
 LEAD, TAIL, GAP, ACT, END, LONG = .10, .16, .06, .70, .75, 4.0
 def scene(durs, extra=0.0, gaps=None): return LEAD + sum(durs) + (sum(gaps) if gaps else GAP * (len(durs) - 1)) + max(TAIL, extra)
@@ -14,7 +14,7 @@ class Warp:
     def __init__(s, L, free=()):
         s.R = []; t = 0.0
         for a, b, d in L: s.R.append((a, b, t, t + d)); t += d
-        s.end = t; f = [(b - a) / (d1 - d0) for q, (a, b, d0, d1) in enumerate(s.R) if q not in free]; print("速さ（3Dのコマ）:", " ".join(f"{x:.2f}" for x in f)); assert max(f) < 1.62, "速くしすぎ（動きがカクカクする）"
+        s.end = t; f = [(b - a) / (d1 - d0) for q, (a, b, d0, d1) in enumerate(s.R) if q not in free]; print("速さ（3Dのコマ）:", " ".join(f"{x:.2f}" for x in f)); assert max(f) < 1.62, "速くしすぎ（動きがせわしない）"
     def _m(s, t, i, j):
         for r in s.R:
             if t < r[i + 1]: return r[j] + (t - r[i]) / (r[i + 1] - r[i]) * (r[j + 1] - r[j])

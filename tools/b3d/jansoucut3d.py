@@ -262,11 +262,10 @@ def chat(t):
     for j, k_ in enumerate((8, 9, 10, 11)):
         B_ = PEOPLE[f"c{k_}"]["body"]; f = t * .95 + j * 1.9; g = max(0, math.sin(f)) ** 2; tk = math.sin(t * 5.2 + j) * g; R, L = V3(B_["R"]["rest"]), V3(B_["L"]["rest"])
         R, L = (R.lerp(V3((.20 + .03 * tk, -.62, 1.08 + .04 * tk)), g * .9), L) if j % 2 == 0 else (R, L.lerp(V3((-.20 - .03 * tk, -.62, 1.08 + .04 * tk)), g * .9)); pose_body(B_, R, L); B_["head"].rotation_euler[2] = .42 * math.sin(t * .9 + j * 2.1 + .6); B_["head"].rotation_euler[0] += .05 * math.sin(t * 2.2 + j); face_set(FACES, 200 + k_, "joy" if math.sin(f - .9) > .55 else "smile")
-FPLAY, FWALL = (PLAY, walls(TOP)) if not FAST else (None, None); FST = [None]
+FPLAY, FWALL = (PLAY, walls(TOP)) if not FAST else (None, None)
 def f_tiles(play):
     """フリーの卓の牌: 人がそろうまでは、山だけ"""
-    if FST[0] == play: return
-    FST[0] = play; P_t, Q_t = FPLAY if play else FWALL
+    P_t, Q_t = FPLAY if play else FWALL      # 毎コマ置き直す（「前と同じなら何もしない」にすると、描く順で絵が変わる）
     for i in range(136): o = bpy.data.objects[f"stF{i}"]; q = Quaternion(Q_t[i]); o.rotation_quaternion = q; o.location = FC + V3(P_t[i]) - q @ V3((0, 0, TT / 2))
 def pay(u):
     """受付で、主人公が店員へ500円玉を手わたす（1試合ごと）"""
@@ -350,12 +349,14 @@ CUT_ = {}      # 途中でカメラを切り替える場面
 OVER = [o for o in bpy.data.objects if o.name.startswith(("lpM", "si0", "si1", "si2", "si3"))]      # 真上から望遠で撮る時に、じゃまになる灯り（光は残す）
 DORA = {}; FREE2 = ("fill", "oshieru", "pay", "lasthan", "moshi", "record"); STAND_ = ((.178, -.775, .91), (-.178, -.775, .91))
 HERO = [V3((-3.4, -8.9, 0)), V3((-.6, -8.4, 0)), V3((0, -7.2, 0)), V3((0, -4.6, 0))]; HEROD = sum((b - a).length for a, b in zip(HERO, HERO[1:])); HERO2 = [V3((-.45, -4.42, 0)), V3((-1.05, -3.70, 0)), V3((FC.x + .80, -3.40, 0)), V3((FC.x + .80, FC.y, 0))]; FILLP = [FC + V3((1.55, 1.05, 0)), FC + V3((.85, .82, 0)), FC + V3((0, .80, 0))]
+from koma import sim_koma
+LEAN = 3.0      # 座る人の胴のかたむき（度）。場面の途中で変えるので、始めの値をここに書く（書かないと、前に描いたコマの値が残る）
 HSIM = np.load(arg("--homesim", "")) if arg("--homesim", "") else None; HOMEH, HOMEZ = [], TOP + TT + .030      # HOMEH＝この場面だけ隠した物（次のコマの頭で戻す）・手の高さ（牌の上）
 def home_mix(u):
     """家の手積み: 伏せた136枚を、4人の8つの手でガシャガシャかき混ぜる（牌の動きは home_sim.py の物理計算。手も同じ道を動く。2026-12-24 ユーザーの指摘「山や手牌が並んだまま回っている」）。
     手前の人の目で、こたつを見下ろす絵。手前と左右の人は、画面に入る腕だけを出す（短い腕は、画面の外の肩まで長くのばす）。店の物は全部かくす"""
     global LEAN
-    import home_sim as HS; f = min(len(HSIM["pos"]) - 1, int(round(u * 30))); put(SETA, (HSIM["pos"][f], HSIM["rot"][f])); LEAN = 0.0; keep = set(IE) | set(SETA)
+    import home_sim as HS; put(SETA, sim_koma(HSIM["pos"], HSIM["rot"], u * 30)); LEAN = 0.0; keep = set(IE) | set(SETA)
     for k_ in range(4): keep |= {o for o in PEOPLE[f"c{k_}"]["root"].children_recursive if k_ == 2 or o.name.startswith(("uarm", "farm", "elb", "hand", "fing", "thumb", "slv"))}
     for o in bpy.data.objects:
         if o.type in ("MESH", "CURVE", "FONT", "SURFACE") and o not in keep and not o.hide_render: o.hide_render = True; HOMEH.append(o)
@@ -466,6 +467,8 @@ def heads():
     if DORA: v = wc(sc, cam, DORA["p"]); o["dora"] = [round(v.x, 3), round(1 - v.y, 3)]
     return o
 if "--list" in sys.argv: print([(s_[0], round(TS[i], 2)) for i, s_ in enumerate(SHOTS)], TS[-1])
+from onaji import onaji, Modosu      # どの順に描いても、同じ秒は同じ絵にする（毎コマ、始めの形に戻してから作る。onaji.py）
+if not arg("--nomd", ""): MD = Modosu(PEOPLE, (HOMEH, DORA), globals()); pose2 = MD.wrap(pose2)
 if not FAST:      # 端が切れても、人と字が途中で切れない画角（framefit.py。場面ごとに1回だけ計算して、fit*.json に残す）
     from framefit import Fit, rect_of
     NOWN = [""]; on_ = lambda *k: lambda: NOWN[0] in k
@@ -478,8 +481,9 @@ only = arg("--frames", ""); NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ 
 todo = eval(only, {"range": range, "NF": NF2, "S": lambda k, u=.6: int((TS[nm2i[k]] + SHOTS[nm2i[k]][1] * u) * FPS)}) if only else range(NF2)
 json.dump(dict(fps=FPS, shots=[dict(key=s_[0], t=[TS[i], TS[i + 1]], old=s_[2], speed=s_[3]) for i, s_ in enumerate(SHOTS)], drop=T6, rb=RB, up=TUP, btn=TBTN), open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
 import time
+import koma; koma.hon(arg, OUT, FPS, todo, lambda t: pose2(t) if FAST else (_posen(t), FIT.apply(t))[0], lambda: {**heads(), "_cut": FIT.cut()} if not FAST else {}, None if FAST else lambda: bodies_check(PEOPLE))      # --onaji・--yure（描く前の確かめ）と、--times（本番）は、ここで終わる
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue
-    t0 = time.time(); nm = pose2(f / FPS); (None if FAST else FIT.apply(f / FPS)); json.dump({**heads(), "_cut": FIT.cut()} if not FAST else {}, open(fp[:-4] + ".json", "w")); (None if FAST else bodies_check(PEOPLE)); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
+    t0 = time.time(); nm = pose2(f / FPS) if FAST else _posen(f / FPS); (None if FAST else FIT.apply(f / FPS)); json.dump({**heads(), "_cut": FIT.cut()} if not FAST else {}, open(fp[:-4] + ".json", "w")); (None if FAST else bodies_check(PEOPLE)); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
 print("DONE", flush=True)

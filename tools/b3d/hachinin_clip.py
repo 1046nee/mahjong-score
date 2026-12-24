@@ -17,7 +17,7 @@ from sheet_hook import Hook
 from hachinin_voice import ROUNDS, TEAMS
 NAMES = {c: c for c in "ABCDEFGH"}      # 8人は A〜H。3Dの印・表・アプリの画面で同じ（2026-12-22 ユーザーの指定）
 TNAME = ("赤牌", "青天井", "緑一色", "大蜜柑")
-DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 else 30
+DIRS, VDIR, APP, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:5]; RATE = int(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5].isdigit() else 30
 GR, OR, INK, WHITE, GOLD = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255, 255), (212, 160, 23); TC = [(208, 52, 44), (47, 98, 192), (46, 154, 88), (226, 124, 14)]
 _t = ast.parse(open(os.path.join(HERE, "jansoucut_clip.py"), encoding="utf-8").read()); _n = {"font", "tw", "ease", "ctext", "plate", "frame3d", "screen", "phone", "put_phone"}; _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in _n]; assert len(_t.body) == len(_n); exec(compile(_t, "jansoucut_clip.py", "exec"))
 G = Guard(); _ct = ctext
@@ -33,15 +33,11 @@ for n, (k, L) in enumerate(VO):
     for j, (c, q) in enumerate(L): SAYS.append((u, q, c, n, j, k)); u += q + gap(k, c)
     t_ += d
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}
-for D in DIRS:
-    for f in os.listdir(D):
-        if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
+import koma; FR = koma.load(DIRS, FPS); NEED = koma.Need(); NEEDF = sys.argv[sys.argv.index("--need") + 1] if "--need" in sys.argv else ""      # --need <times.json>＝描く秒の一覧だけを書き出す（絵は作らない）
 LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 # ---- 場面3D ----
 def heads_at(t, a, b):
-    c = [k for k in FR if a * FPS <= k < b * FPS]
-    if not c: return {}
-    k = min(c, key=lambda q: abs(q - t * FPS)); return json.load(open(FR[k][:-4] + ".json"))
+    k = koma.chikai(FR, t, a, b, FPS); return json.load(open(FR[k][:-4] + ".json")) if k is not None else {}
 def bubble(im, p, tx, u, z=70, dy=-165, col=WHITE, ink=INK, till=9):
     """ふきだし。板は必ず安全な範囲の中（端の人の声でも、板だけ内側へ寄せて、三角で本人を指す）"""
     k = ease(u / .18) * (1 - ease((u - till) / .15))
@@ -210,8 +206,13 @@ def main():
     if os.environ.get("HN_AT"):
         for x in os.environ["HN_AT"].split(","): x, _, u = x.partition(":"); a, b = ST[x]; comp(a + (b - a) * float(u or .7)).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x}_{u or 7}.png"))
         G.report(); tempo_(); return
+    if NEEDF:
+        for f in range(int(END * RATE)):
+            t = f / RATE; k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1])
+            if k in T3: frame3d(t + T3[k][0] - a, k, *T3[k])
+        app_bg(); NEED.save(NEEDF); sys.exit(0)
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav")) for a, d, c, n, j, k in SAYS]); tempo_(); dark_check(FR); cut_check(list(FR.values())); [heads_check([x for x in [FR[max(q for q in FR if a3 * FPS <= q < b3 * FPS)][:-4] + ".json"] if os.path.exists(x)], k) for k, (a3, b3) in T3.items()]; print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav")) for a, d, c, n, j, k in SAYS]); tempo_(); dark_check(FR); cut_check(list(FR.values())); NEED.report(); [heads_check([x for x in [FR[max(q for q in FR if a3 * FPS <= q < b3 * FPS)][:-4] + ".json"] if os.path.exists(x)], k) for k, (a3, b3) in T3.items()]; print("ok", round(END, 1), "秒")
 if __name__ == "__main__": main()

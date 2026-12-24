@@ -14,7 +14,7 @@ from ending import end_times, gap, CLICK
 from tempo import Warp, scene, tempo_check, LEAD
 from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, cut_check
 from sheet_hook import Hook
-DIRS, VDIR, APP, SIM, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:6]; RATE = int(sys.argv[6]) if len(sys.argv) > 6 else 30
+DIRS, VDIR, APP, SIM, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:6]; RATE = int(sys.argv[6]) if len(sys.argv) > 6 and sys.argv[6].isdigit() else 30
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
 SHOTS_ = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS_.pop()[1:]; DISP = SHOTS_.pop()[1:]      # コマを描いた時の時間（元の秒）
 # 声のあとに、動きを見せる秒（ない場面は tempo.TAIL だけ）。前の長さより長くはしない（tempo.py・2026-12-24 ユーザーの指定「テンポよく」）
@@ -40,15 +40,12 @@ def ctext(im, x, y, s, z, col, w=900):
 def plate(im, x, y, w, h, col, a=255, r=16):
     ov = Image.new("RGBA", (int(w) + 2, int(h) + 2), (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((0, 0, w, h), r, fill=(*col, a)); im.alpha_composite(ov, (max(0, int(x - w / 2)), max(0, int(y - h / 2))))
 # ---- 3Dのコマ ----
-FR = {}
-for D in DIRS:
-    for f in os.listdir(D):
-        if f[0] == "f" and f.endswith(".png"): FR[int(f[1:5])] = os.path.join(D, f)
+import koma; FR = koma.load(DIRS, FPS); NEED = koma.Need(); NEEDF = sys.argv[sys.argv.index("--need") + 1] if "--need" in sys.argv else ""      # --need <times.json>＝描く秒の一覧だけを書き出す（絵は作らない）
 _C = {}
 def frame3d(t, key, a, b):      # コマを描いた時の秒で（shinseki_clip・hachinin_clip も借りる）
-    f = t * FPS; c = [k for k in FR if a * FPS <= k < b * FPS]
-    if not c: return Image.new("RGB", (W, H), (20, 24, 28))
-    k = min(c, key=lambda q: abs(q - f)); im = _C.get(k)
+    t = NEED.ask(t, a, b); c = [k for k in FR if a * FPS - .01 <= k < b * FPS]
+    if not c or NEEDF: return Image.new("RGB", (W, H), (20, 24, 28))
+    k = koma.chikai(FR, t, a, b, FPS); NEED.got(t, k, FPS); im = _C.get(k)
     if im is None:
         im = Image.open(FR[k]).convert("RGB").resize((int(W * 1.12), int(H * 1.12)), Image.LANCZOS); jp = FR[k][:-4] + ".json"; A = json.load(open(jp)) if os.path.exists(jp) else {}
         if A.get("_ph"): from kasane import phones; im = im.convert("RGBA"); phones(im, A); im = im.convert("RGB")      # 手に持つスマホの画面と枠を、くっきり重ねる
@@ -173,9 +170,9 @@ def chips(im, y, items, u, step, col):
         k = ease((u - i * step) / .25)
         if k > 0: x = x0 + i * (w_ + 16); plate(im, x, y + 20 * (1 - k), w_, 170, WHITE, int(245 * k)); ctext(im, x, y - 32 + 20 * (1 - k), a, 50, (*INK, int(255 * k))); ctext(im, x, y + 36 + 20 * (1 - k), b, 44, (*col, int(255 * k)))
 def spot_old(t, who, a, b):
-    c = [k for k in FR if a * FPS <= k < b * FPS]
-    if not c: return None
-    k = min(c, key=lambda q: abs(q - t * FPS)); j = FR[k][:-4] + ".json"; p = json.load(open(j)).get(who) if os.path.exists(j) else None
+    c = [k for k in FR if a * FPS - .01 <= k < b * FPS]
+    if not c or NEEDF: return None
+    k = koma.chikai(FR, t, a, b, FPS); j = FR[k][:-4] + ".json"; p = json.load(open(j)).get(who) if os.path.exists(j) else None
     if p and len(c) < 4: z = 1.02 + .10 * ease((t - a) / (b - a)); p = [.5 + (p[0] - .5) * z, .5 + (p[1] - .5) * z]
     return p
 def spot(t, who, a, b): return spot_old(WP.old(t), who, WP.old(a), WP.old(b - 1e-6))
@@ -278,7 +275,11 @@ if __name__ == "__main__":
     if only:
         for x in only.split(","): k, _, q = x.partition(":"); a, b = ST[k]; comp(a + (b - a) * float(q or .6)).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x.replace(':', '_')}.png"))
         G.report(); tempo_check(ST, SAYS_, ACT_); sys.exit(0)
+    if NEEDF:
+        for f in range(int(END * RATE)):
+            t = f / RATE; k, a, b = next((s for s in SHOTS if s[1] <= t < s[2]), SHOTS[-1]); frame3d(t - a + FIN[0], k, *FIN) if k == "ap_end" else frame3d(t - a + DISP[0], k, *DISP) if k == "ap_disp" else None if k.startswith("ap_") else frame_t(t, k, a, b)
+        app_bg(); NEED.save(NEEDF); sys.exit(0)
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav")) for a, d, c, n, j, k in SAYS]); tempo_check(ST, SAYS_, ACT_); dark_check(FR); cut_check(list(FR.values())); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav")) for a, d, c, n, j, k in SAYS]); tempo_check(ST, SAYS_, ACT_); dark_check(FR); cut_check(list(FR.values())); NEED.report(); print("ok", round(END, 1), "秒")

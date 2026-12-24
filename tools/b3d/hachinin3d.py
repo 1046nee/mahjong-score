@@ -382,7 +382,9 @@ VO2 = {k: sum(d for _, d in L) + sum(gap(k, c) for c, _ in L[:-1]) for k, L in j
 assert set(PAUSE) == {s_[0] for s_ in SHOTS}; TS = [0.0]
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
 def vis(L, on):
-    for o in L: o.hide_render = not on
+    h = not on
+    for o in L:
+        if o.hide_render != h: o.hide_render = h      # 同じ値でも、入れるだけで場面の計算がやり直しになって遅い（1コマ0.5秒）
 def playhand(i, t):
     B = PEOPLE[NM[i]]["body"]; R = V3(B["R"]["rest"]); ph = i * 1.7; u = (t * .55 + ph * .37) % 4; return (R.lerp(TB(.10, -.30, TOP + .10), math.sin(math.pi * u)) if u < 1 else R), None
 CUTP = V3((-.070 + 3 * .0275, -.206, TOP + TT / 2 + .001)); CUTT = bpy.data.objects.new("cutt", deck_mesh("z7", BK_A)); add(CUTT); CUTT.rotation_mode = "XYZ"      # 切る牌＝中。Aさんの河の、次の場所
@@ -490,6 +492,7 @@ from framefit import Fit      # 端が切れても、人と字が途中で切れ
 FIT = Fit(sc, cam, PEOPLE); SEGF = []
 for i, s_ in enumerate(SHOTS): e_ = [TS[i]] + [TS[i] + (TS[i + 1] - TS[i]) * c_[0] for c_ in CUT2.get(s_[0], ())] + [TS[i + 1]]; SEGF += [(s_[0] + (str(j) if j else ""), e_[j], e_[j + 1]) for j in range(len(e_) - 1)]
 F4, B4, ALL8 = tuple(NM[:4]), tuple(NM[4:]), tuple(NM); FITO = {"home": dict(must=F4), "play": dict(must=F4), "arrive": dict(must=B4, free=F4), "arrive1": dict(must=F4, free=B4), "swap": dict(free=ALL8), "three": dict(free=ALL8), "cheer": dict(must=F4), "ap_end": dict(must=ALL8, top=.432), **{k: dict(must=ALL8) for k in ("watch", "want", "two", "team", "pain", "clap")}}
+from onaji import Modosu; MD = Modosu(PEOPLE, (), globals()); pose2 = MD.wrap(pose2)      # どの順に描いても、同じ秒は同じ絵にする（毎コマ、始めの形に戻してから作る。onaji.py）
 PL_ = [q for q in SEGF if q[0] == "play"]
 if arg("--fit_only", "0/")[:2] == "0/": FIT.plan(PL_, pose2, OUT, FITO, at=(.58, .70, .84, .97))      # play は、引き終わった絵だけで決める（どアップを混ぜると、人が小さくなりすぎる）
 FIT.plan([q for q in SEGF if q not in PL_] if arg("--fit_only", "") else SEGF, pose2, OUT, FITO, part=arg("--fit_only", ""))
@@ -502,6 +505,7 @@ def shot(t): nm = pose2(t); fit_apply(t); return nm
 NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}; only = arg("--frames", "")
 todo = eval(only, {"range": range, "NF": NF2, "S": lambda k, u=.6: int((TS[nm2i[k]] + (TS[nm2i[k] + 1] - TS[nm2i[k]]) * u) * FPS)}) if only else range(NF2)
 json.dump(dict(fps=FPS, shots=[dict(key=s_[0], t=[TS[i], TS[i + 1]]) for i, s_ in enumerate(SHOTS)], three=T3A), open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
+import koma; koma.hon(arg, OUT, FPS, todo, shot, lambda: {**heads(), "_cut": FIT.cut()}, lambda: bodies_check(PEOPLE))      # --onaji・--yure（描く前の確かめ）と、--times（本番）は、ここで終わる
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue
