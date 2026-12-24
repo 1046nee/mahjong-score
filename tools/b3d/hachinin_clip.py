@@ -55,11 +55,11 @@ def title(im, s, u, col=GR, z=88, y=368, ink=WHITE):
 def tag(im, x, y, c, col, r=36): ImageDraw.Draw(im).ellipse((x - r, y - r, x + r, y + r), fill=col, outline=WHITE, width=5); ctext(im, x, y - 1, c, int(r * 1.15), WHITE)
 def matrix(im, k, u, d):
     """8×8 の表: だれと何回、同じ卓になったか（まだ＝0）。1回終わるごとに増えて、増えたマスが光る"""
-    done = [(-9 if k == "three" else .35)] + [(x + .30 if k == "three" else 99) for x in TL["three"][1:]]; q = ease((u - .05) / .25) if k == "swap" else 1.0; X0, C, Y0, R, HD = 148, 87, 338, 56, 88; N = "ABCDEFGH"
+    done = [(-9 if k == "three" else .35)] + [(x + .30 if k == "three" else 99) for x in TL["three"][1:]]; q = ease((u - .05) / .25) if k == "swap" else 1.0; X0, C, Y0, R, HD = 148, 87, 380, 53, 88; N = "ABCDEFGH"
     n = sum(u >= x for x in done); fl = max([0] + [1 - (u - x) / .7 for x in done if 0 <= u - x < .7])
-    plate(im, W / 2, 545, 836, 590, WHITE, int(250 * q), 22)
+    plate(im, W / 2, 563, 836, 564, WHITE, int(250 * q), 22)
     if q < .6: return
-    ctext(im, W / 2, 286, f"{n}回目まで　だれと何回あたった？" if n else "だれと何回あたった？", 42, INK)
+    ctext(im, W / 2, 316, f"{n}回目まで　だれと何回あたった？" if n else "だれと何回あたった？", 42, INK)
     for i, c in enumerate(N): tag(im, X0 + HD + C * i + C / 2, Y0 + 2, NAMES[c][0], GR if i < 4 else OR, 23); tag(im, X0 + HD / 2, Y0 + R * (i + 1), NAMES[c][0], GR if i < 4 else OR, 23)
     for i, a in enumerate(N):
         for j, b in enumerate(N):
@@ -97,7 +97,7 @@ def subtitle(im, t):
     if not s or s[1].startswith("ap_"): return
     tx = s[0].rstrip("、。"); z = 74; top = s[1] in ("swap", "three")
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 920 if top else 362 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + 60, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 935 if top else 362 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + 60, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 # ---- アプリの画面（動く） ----
 PW, PY = PHONE_W, PHONE_CY; VW_ = META["vw"]; KS = 780 / VW_; ROW = META["rows"]; RX = (VW_ - 32) / 2      # KS＝画面の1px → 絵のpx
 def app_bg():
