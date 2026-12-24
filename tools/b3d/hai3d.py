@@ -7,8 +7,8 @@ def s_op(u=.55):
     room("#16606E", "#0B3440", .6); lights(1.0); C = V3((0, 0, 1.0)); k = 3.0; te((0, .10, .12), 1.75); q = lerp(.5, -.5, u) * TL; o = tile(cut("z5", (0, q, 0), (0, -1, 0), f"{u:.3f}"), C); M = (V3((0, -1, 0)), V3((0, 0, 1))); z = M[0]; y = M[1]; o.rotation_euler = Matrix((y.cross(z), y, z)).transposed().to_euler(); o.scale = (k,) * 3
     rd = random.Random(5); A, B = [], []
     for i in range(15000):
-        x, w, h = rd.uniform(-.5, .5), rd.uniform(-.5, .5), rd.random(); zz = C.z + q * k - (h ** 1.7) * 1.1; s = 1 + (C.z + q * k - zz) * .35; p = V3((x * TW * k * s, w * TT * k * s, zz))
-        if (p.x / .60) ** 2 + (p.y / .5) ** 2 < 1 and p.z < .12: p.z = .10 + .02 * rd.random()
+        x, w, h, dz = rd.uniform(-.5, .5), rd.uniform(-.5, .5), rd.random(), rd.random(); zz = C.z + q * k - (h ** 1.7) * 1.1; s = 1 + (C.z + q * k - zz) * .35; p = V3((x * TW * k * s, w * TT * k * s, zz))
+        if (p.x / .60) ** 2 + (p.y / .5) ** 2 < 1 and p.z < .12: p.z = .10 + .02 * dz
         (B if w > .12 else A).append(p)
     for i in range(7000):      # 手のひらの山と、指の間からこぼれる粉
         r, a = rd.random() ** .5, rd.uniform(0, TAU); p = V3((r * .50 * math.cos(a), r * .40 * math.sin(a), .06 + .30 * (1 - r) ** 1.3 * rd.uniform(.6, 1))); (B if rd.random() < .3 else A).append(p)
@@ -34,7 +34,7 @@ def s_press(u=.45):
     for x in (-.95, 0, .95): box((x, -.25, .035), (.70, .94, .02), hot); o = tile(nuri("z6", mat("koiro", "#F3E3C8", .8, .25), "ko"), (x, -.25, .06), (0, 0, 0), 2.7); o.scale = (2.7, 2.7, .9)
     box((0, 0, z + 1.15), (3.4, 2.4, 1.5), dk, bev=.05); box((0, 0, z + .36), (3.0, 2.0, .14), st, bev=.02)
     for x, c in ((-.95, "z7"), (0, "z6"), (.95, "p1")): o = tile(nuri(c, mat("kata", "#C9A06A", .25, metal=.85), "kt"), (x, -.25, z + .26), (0, 0, 0), 2.7); o.scale = (2.7, 2.7, -1.5)
-    [cyl((x, .7, 1.2), .13, 5, st, 32) for x in (-1.45, 1.45)]; point((0, -.6, .30), 60, "#FF6A20", .3); point((0, .8, .3), 60, "#FF4A10", .3); light((-3, -5, 3.5), (0, 0, .6), 420, "#FFD9B0", 2); light((3.5, -4, 1), (0, 0, .8), 220, "#9CC8FF", 2); kemuri(14, ((-2.2, 2.2), (1.2, 2.2), (.2, 2.4)), 6, (.3, .6)); cam((.9, -5.4, .22), (0, 0, .50), 60, 6)
+    [cyl((x, .7, 1.2), .13, 5, st, 32) for x in (-1.45, 1.45)]; point((0, -.6, .30), 60, "#FF6A20", .3); point((0, .8, .3), 60, "#FF4A10", .3); light((-3, -5, 3.5), (0, 0, .6), 420, "#FFD9B0", 2); light((3.5, -4, 1), (0, 0, .8), 220, "#9CC8FF", 2); [sen([(x + .05 * math.sin(i * .7 + j + u * 9), .75, .25 + i * .10) for i in range(12)], .018 + .008 * j, glass("yuge2", "#FFD9B0", .6, .4)) for j, x in enumerate((-.62, .05, .66))]; cam((.9, -5.3, 1.35), (0, 0, .52), 62, 6)
 def ami(n=(5, 4, 7), g=.52, seed=3):
     rd = random.Random(seed); return {(i, j, k): V3(((i - (n[0] - 1) / 2) * g + rd.uniform(-.09, .09), (j - (n[1] - 1) / 2) * g + rd.uniform(-.09, .09), k * g + rd.uniform(-.09, .09))) for i in range(n[0]) for j in range(n[1]) for k in range(n[2])}
 def s_ami(u=.72):
@@ -93,8 +93,8 @@ def s_migaku(u=.5):
     """たるの中（物理の計算の、ある瞬間）"""
     room("#6B3F22", "#1E1009", .55); R, W_ = 1.55, 1.7; f = arg("--sim", ""); wd = mat("taru", "#9A6432", .55); wd2 = mat("taru2", "#7E4E24", .6); ir = mat("tetsu", "#58636A", .35, metal=.9); C = V3((0, 0, 1.55))
     if f:
-        Z = np.load(f); k = int(u * (len(Z["pos"]) - 1)); cs = ("p1", "p5", "s1", "s5", "m1", "m5", "z1", "z5", "z6", "z7", "p9", "s9", "m9", "z2"); rd = random.Random(2); q0 = 6 * u * .5
-        for i, (p, q) in enumerate(zip(Z["pos"][k], Z["rot"][k])): o = tile(nuri(rd.choice(cs), SHIRO(), "sj"), V3(p) + C, (0, 0, 0), float(Z["k"])); o.rotation_euler = Matrix.Identity(3).to_euler(); from mathutils import Quaternion; o.rotation_euler = Quaternion(q).to_euler()
+        Z = np.load(f); P_, Q_ = koma_(Z["pos"], Z["rot"], u * (len(Z["pos"]) - 1)); cs = ("p1", "p5", "s1", "s5", "m1", "m5", "z1", "z5", "z6", "z7", "p9", "s9", "m9", "z2"); rd = random.Random(2); q0 = 6 * u * .5
+        for i, (p, q) in enumerate(zip(P_, Q_)): o = tile(nuri(rd.choice(cs), SHIRO(), "sj"), V3([float(v) for v in p]) + C, (0, 0, 0), float(Z["k"])); o.rotation_euler = q.to_euler()
     a0 = u * 5
     for i in range(24): a = TAU * i / 24 + a0; box(C + V3((math.cos(a) * (R + .09), .05, math.sin(a) * (R + .09))), (.14, W_ + .1, .415), (wd, wd2)[i % 2], (0, -a, 0), .02)
     [setattr(cyl(C + V3((0, y, 0)), R + .1, .10, wd2, 96), "rotation_euler", (math.pi / 2, 0, 0)) for y in (W_ / 2 + .05,)]; [setattr(fuchi(C + V3((0, y, 0)), R + .19, ir, .055, 120), "rotation_euler", (math.pi / 2, 0, 0)) for y in (-W_ / 2, 0, W_ / 2)]

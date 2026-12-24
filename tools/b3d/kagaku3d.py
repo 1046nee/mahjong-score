@@ -9,6 +9,10 @@ from xmas3d import _mesh
 if os.environ.get("KAGAKU_LIB"): sc = X3.sc = bpy.context.scene      # 人の出る場面（hitob3d.py）から部品として読む時は、場面を消さない
 else: bpy.ops.wm.read_factory_settings(use_empty=True); sc = X3.sc = bpy.context.scene; X3._T.clear(); X3._MC.clear()
 cl = lambda x, a=0.0, b=1.0: max(a, min(b, x)); lerp = lambda a, b, k: a + (b - a) * k; smooth = lambda k: (lambda k: k * k * (3 - 2 * k))(cl(k))
+def koma_(P, Q, q):
+    """物理の計算の q コマ目（小数でよい）の、場所と向き。コマの間をつなぐ（整数のコマだけを使うと、動きが刻む）"""
+    from mathutils import Quaternion
+    a = min(len(P) - 2, int(max(0, q))); w = max(0.0, min(1.0, q - a)); return P[a] * (1 - w) + P[a + 1] * w, [Quaternion([float(v) for v in x]).slerp(Quaternion([float(v) for v in y]), w) for x, y in zip(Q[a], Q[a + 1])]
 def room(c="#0E5B69", c2="#0A2F3A", k=.55, floor=None, z=0.0, rough=.45):
     """背景: 奥へ丸く立ち上がる1色の床と、上へ暗くなる空"""
     sora(c2, c, k, False)
@@ -70,7 +74,43 @@ def jiba(p, k=1.0, col="#7FE3FF", n=3, up=(0, 0, 1), axis=(0, 0, 0)):
 def fuchi(p, r, m, tube=.02, n=60, rot=(0, 0, 0)): o = sen([(r * math.cos(TAU * i / n), r * math.sin(TAU * i / n), 0) for i in range(n)], tube, m, True); o.location = p; o.rotation_euler = rot; return o
 def kemuri(n, box_, seed=2, r=(.12, .3), col="#FFFFFF"):
     rd = random.Random(seed); m = glass("kemu", col, .0); m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .10; [tama([rd.uniform(*b) for b in box_], rd.uniform(*r), m) for _ in range(n)]
+def kesu():
+    """前のコマの物を全部消す。使わなくなった形・線も捨てる（牌の形 X3._T は残す）"""
+    [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; X3._MC.clear(); sutesu()
+def sutesu():
+    [bpy.data.worlds.remove(w) for w in [w for w in bpy.data.worlds if w != sc.world and w.name.startswith("W")]]; no = {m.name for m in X3._T.values()}
+    [bpy.data.meshes.remove(m) for m in [m for m in bpy.data.meshes if m.users == 0 and m.name not in no and not m.name.startswith("wa0")]]; [bpy.data.curves.remove(c) for c in [c for c in bpy.data.curves if c.users == 0]]; [bpy.data.lights.remove(l) for l in [l for l in bpy.data.lights if l.users == 0]]
+# ---- 動き（毎秒30コマ。場面 k の進み u＝0〜1 の形を作る関数 F(k, u) があれば、どの動画でも同じ道具で描ける）----
+def komawari(TL, keys, part="0/1", only=""):
+    """[(コマ, 場面, u)]。続いた12コマのかたまりで分ける。only＝描く場面（カンマ）"""
+    i, m = map(int, part.split("/")); R = []
+    for f in range(int(TL[-1]["t"][1] * 30)):
+        s = next((s for s in TL if f / 30 < s["t"][1] - 1e-6), TL[-1])
+        if s["key"] in keys and (not only or s["key"] in only.split(",")): R.append((f, s["key"], cl((f / 30 - s["t"][0]) / (s["t"][1] - s["t"][0]))))
+    return [q for n, q in enumerate(R) if (n // 12) % m == i]
+def ugokasu(F, keys, name=lambda k: k):
+    """--tl <daihon.retime の表> のとおりに、コマ f0000.png を描く（--part 0/4・--only 場面）。--yure <npz> … 絵は描かずに、全部の物の画面の中の場所を記録する（kg_yure.py が見る）"""
+    import json; TL = json.load(open(arg("--tl", ""), encoding="utf-8")); L = komawari(TL, keys, arg("--part", "0/1"), arg("--only", "")); yu = arg("--yure", ""); K = []
+    for f, k, u in L:
+        fp = os.path.join(OUT, f"f{f:04d}.png")
+        if not yu and os.path.exists(fp): continue
+        t0 = time.time(); F(k, u)
+        if yu: K.append((f, k, atena())); continue
+        sc.render.filepath = fp[:-4] + "_.png"; bpy.ops.render.render(write_still=True); os.replace(fp[:-4] + "_.png", fp); print("KOMA", f, k, round(time.time() - t0, 1), flush=True)
+    if yu: import pickle; pickle.dump(K, open(yu, "wb")); print("KIROKU", len(K))
+def atena():
+    """全部の物の、画面の中の場所（幅1080の px）。粒の集まりは、20個だけ見る"""
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    bpy.context.view_layer.update(); o_ = {}; c = sc.camera
+    for o in sc.objects:
+        if o.type not in ("MESH", "CURVE", "FONT") or o.hide_render: continue
+        P = [o.matrix_world @ V3(o.data.vertices[int(j * (len(o.data.vertices) - 1) / 19)].co) for j in range(20)] if o.instance_type == "VERTS" and len(o.data.vertices) > 20 else [sum((o.matrix_world @ V3(b) for b in o.bound_box), V3()) / 8]
+        for j, p in enumerate(P):
+            v = wc(sc, c, p)
+            if v.z > 0 and -.2 < v.x < 1.2 and -.2 < v.y < 1.2: o_[o.name, j] = (v.x * 1080, (1 - v.y) * 1920)
+    return o_
 def main(SH, EXPO):
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(arg("--samples", "24")); sc.cycles.use_denoising = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.render.resolution_x, sc.render.resolution_y = map(int, arg("--size", "360x640").split("x"))
+    if arg("--tl", ""): return ugokasu(lambda k, u: (kesu(), SH[k](u), setattr(sc.view_settings, "exposure", EXPO.get(k, 0))), SH)
     for nm in arg("--shots", ",".join(SH)).split(","):
         t0 = time.time(); [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; X3._MC.clear(); n_, u = (nm.split("@") + [None])[:2]; SH[n_](float(u) if u else SH[n_].__defaults__[0]); sc.view_settings.exposure = EXPO.get(n_, 0); sc.render.filepath = os.path.join(OUT, (nm.replace("@", "_") if "--tag" in sys.argv else n_) + ".png"); bpy.ops.render.render(write_still=True); print("SHOT", n_, round(time.time() - t0), flush=True)

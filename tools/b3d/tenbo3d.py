@@ -26,7 +26,7 @@ def hako(p, k=1.0, col="#22454D"):
     p = V3(p); m = mat("hako" + col, col, .4, coat=.3); g = glass("hakog", "#DCEFF0", .95, .02); box(p + V3((0, 0, -.04 * k)), (1.44 * k, .94 * k, .08 * k), m, bev=.02); [box(p + V3((s * .69 * k, 0, .20 * k)), (.06 * k, .94 * k, .48 * k), m, bev=.015) for s in (-1, 1)]; box(p + V3((0, .44 * k, .20 * k)), (1.44 * k, .06 * k, .48 * k), m, bev=.015); box(p + V3((0, -.44 * k, .14 * k)), (1.32 * k, .04 * k, .34 * k), g, bev=.01)
 def yama_(n, sec, p, k, kind="iro"):
     """物理の計算の、sec 秒の点棒を置く。返すのは、箱に入った分の点数"""
-    Z = np.load(arg("--sim", "")); f = min(len(Z["pos" + n]) - 1, int(sec * 30)); P, Q, v = Z["pos" + n][f], Z["rot" + n][f], Z["v" + n]; [bo(int(a), V3(p) + V3(x) * k, k, kind=kind, q=q) for a, x, q in zip(v, P, Q) if x[2] * k < 6]; return int(sum(int(a) for a, x in zip(v, P) if x[2] < .9))
+    Z = np.load(arg("--sim", "")); P, Q = koma_(Z["pos" + n], Z["rot" + n], sec * 30); v = Z["v" + n]; [bo(int(a), V3(p) + V3([float(w) for w in x]) * k, k, kind=kind, q=q) for a, x, q in zip(v, P, Q)]; return int(sum(int(a) for a, x in zip(v, P) if x[2] < .9))
 def chip(p, k=1.0, on=False):
     """棒の中: 細い線のうず（アンテナ）と、小さなチップ"""
     p = V3(p); cu = mat("dou" + str(on), "#FF9A3C", .25, 2.2 if on else .15, metal=.0 if on else .9); [sen([(p.x + sx * (.42 - .022 * i) * k, p.y - .004 * k * i, p.z + sz * (.058 - .008 * i) * k) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .0022 * k, cu, True) for i in range(5)]; box(p, (.075 * k, .03 * k, .052 * k), mat("chip" + str(on), "#FFE08A" if on else "#20282C", .3, 9 if on else 0), bev=.004 * k)

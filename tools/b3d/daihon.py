@@ -268,6 +268,7 @@ def timeline(n, vdir):
     return o
 # テンポ（tempo.py・2026-12-24 ユーザーの指定）で詰める時の、声のあとに動きを見せる秒。無い場面は tempo.TAIL だけ
 MOVE = {"shokuba": dict(kiku=.60, zen=.35, tanomu=.35, nyu=.45, ss_tie=.50, keisan=.30, awateru=.45, ss_same=.45, ap_calc=.22, ap_tie=.55, qr=.50, mina=.30, ap_team=.50, ap_same=.50, uteru=.55, ap_end=.72)}
+MOVE.update({k: v for k, v in daihon_an.MV.items() if v})
 def retime(n, TL, k3=None):
     """timeline() の場面を、声のない間を詰めた長さにする。返すのは (Warp, 新しい TL。場面に old＝前の [始め, 終わり])。
     3D は Warp.old(秒) の動きを描く（動きの作りは前の長さのまま・全体が少し速くなる）。のせる字と音は、新しい TL の秒を使う。k3＝3Dで描く場面（ほかの場面は、速さの上限を見ない）"""

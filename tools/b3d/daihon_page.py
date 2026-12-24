@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""台本（daihon_an.py の11本）を、ユーザーが読む1枚のページにする。**台本を直したら、作り直して同じリンクに出し直す**（リンクは docs/video-ideas.md）。
+"""台本（daihon_an.py の13本）を、ユーザーが読む1枚のページにする。**台本を直したら、作り直して同じリンクに出し直す**（リンクは docs/video-ideas.md）。
   python3 tools/b3d/daihon.py --naga suwaru hai sekai tabi shukei yoru sanma yusho jouken --json 長さ.json      … 場面ごとの秒（VOICEVOX がいる。tenbo も入れる）
   python3 tools/b3d/daihon_page.py 長さ.json 出力.html
 """
@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import daihon as d
 import jansou_voice as JV
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "tiles3d"); e = html.escape
-LIST = [("hai", "z5"), ("tenbo", "s2"), ("shinka", "z6"), ("sekai", "p1"), ("tabi", "s1"), ("shukei", "p8"), ("suwaru", "z1"), ("yoru", "z4"), ("sanma", "p3"), ("yusho", "z7"), ("jouken", "m4")]      # 並び＝作る順。牌は中身に合わせた目印
-WHY = dict(suwaru="流れは、いただいたとおり。1本にまとめています", hai="粉の中身と、固まるわけ、磁石の2つの仕事を足しました", tenbo="重さ、電気、電波の順に、困りごとが次の方法を生みます", shinka="不便、変えたこと、しくみ、の順にくり返します。年は、食い違う所を「ごろ」にしています", sekai="1つの国に、ちがいは1つか2つだけです", tabi="一索の鳥が、最後に手牌へ戻ります", shukei="あるある8つを、1つ3秒ほどで見せます", yoru="後回し。コメントで答えたくなる終わり方です", sanma="後回し。困りごとは、三麻の点数計算です", yusho="後回し。数字は、計算して確かめた物です", jouken="後回し。今のアプリの画面だけで作れます")
+LIST = [("yurai", "m1"), ("densetsu", "s8"), ("hai", "z5"), ("tenbo", "s2"), ("shinka", "z6"), ("sekai", "p1"), ("tabi", "s1"), ("shukei", "p8"), ("suwaru", "z1"), ("yoru", "z4"), ("sanma", "p3"), ("yusho", "z7"), ("jouken", "m4")]      # 並び＝作る順。牌は中身に合わせた目印
+WHY = dict(yurai="調べて分かったことだけで組み、説が分かれる所は「〜の牌も、あった」と言っています", densetsu="23番の続きの案です。中国で広まっている伝説で、証拠はないと最後に言います", suwaru="流れは、いただいたとおり。1本にまとめています", hai="粉の中身と、固まるわけ、磁石の2つの仕事を足しました", tenbo="重さ、電気、電波の順に、困りごとが次の方法を生みます", shinka="不便、変えたこと、しくみ、の順にくり返します。年は、食い違う所を「ごろ」にしています", sekai="1つの国に、ちがいは1つか2つだけです", tabi="一索の鳥が、最後に手牌へ戻ります", shukei="あるある8つを、1つ3秒ほどで見せます", yoru="後回し。コメントで答えたくなる終わり方です", sanma="後回し。困りごとは、三麻の点数計算です", yusho="後回し。数字は、計算して確かめた物です", jouken="後回し。今のアプリの画面だけで作れます")
 KIND = lambda k, s: ("end", "締め") if k == "ap_end" else ("app", "アプリの画面") if k.startswith("ap_") else ("ng", "困りごと") if s["ng"] else ("", "")
 R = json.load(open(sys.argv[1])); img = lambda t: "data:image/webp;base64," + base64.b64encode(open(os.path.join(ROOT, t + ".webp"), "rb").read()).decode()
 nav, body = [], []
@@ -33,7 +33,7 @@ h1,h2,p,ol{margin:0;padding:0}a{color:inherit}a:focus-visible{outline:3px solid 
 .top{background:var(--taku);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,5vw,64px));padding-bottom:clamp(24px,4vw,48px)}
 .top,.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1180px;margin-inline:auto}h1{font-size:clamp(32px,6vw,52px);font-weight:900;line-height:1.15}.lead{max-width:38em;margin-top:12px;color:#d6ecee}
-nav{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:12px;margin-top:clamp(24px,4vw,44px);align-items:start}
+nav{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:12px;margin-top:clamp(24px,4vw,44px);align-items:start}
 nav a{text-decoration:none;display:grid;justify-items:center;text-align:center;gap:4px}nav img{width:min(100%,84px);height:auto;filter:drop-shadow(0 6px 0 #0004)}nav b{font-size:13px;line-height:1.45;margin-top:8px;word-break:auto-phrase}nav span,.sec b{font-family:"Barlow Condensed","Noto Sans JP",sans-serif}nav span{color:#ffd76a;font-size:18px;font-weight:700}
 section{padding-block:clamp(36px,5vw,72px);border-bottom:1px solid var(--line)}
 header{display:flex;gap:18px;align-items:center}header img{width:64px;height:auto;flex:none}header div{flex:1}h2{font-size:clamp(22px,3.4vw,32px);font-weight:900;line-height:1.3;word-break:auto-phrase}.core{color:var(--main);font-weight:700}
@@ -47,10 +47,10 @@ footer{padding-block:32px 56px;color:var(--sub);font-size:14px}
 @media(max-width:820px){nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}nav img{width:62px}.head{display:none}ol{margin-top:20px}li{grid-template-columns:30px minmax(0,1fr)}.pic,.fun{grid-column:2}.fun::before{content:"遊び　";font-weight:700}.strip i{font-size:0}header img{width:48px}header{gap:12px}}
 """
 out = f'''<title>動画の台本</title>
-<meta name="claude:search" content="まだ動きを作っていないショート動画の台本を、11本ならべたページ。1本ごとに、場面の番号・声・絵・遊びが並び、場面の長さが帯で分かる。上の麻雀牌を押すと、その台本へ飛ぶ。台本、絵コンテ、構成案。">
+<meta name="claude:search" content="まだ動きを作っていないショート動画の台本を、13本ならべたページ。1本ごとに、場面の番号・声・絵・遊びが並び、場面の長さが帯で分かる。上の麻雀牌を押すと、その台本へ飛ぶ。台本、絵コンテ、構成案。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-<div class="top"><div class="in"><h1>動画の台本、11本</h1><p class="lead">直したい所は「牌ができるまでの7番」のように、題と番号で教えてください。OKが出た物から、声と静止画を作ります。</p><nav>{"".join(nav)}</nav></div></div>
+<div class="top"><div class="in"><h1>動画の台本、13本</h1><p class="lead">直したい所は「牌ができるまでの7番」のように、題と番号で教えてください。OKが出た物から、声と静止画を作ります。</p><nav>{"".join(nav)}</nav></div></div>
 <main class="wrap"><div class="in">{"".join(body)}<footer>秒数は、声の道具で測った見こみ。声は 青山龍星。どの動画も、最後は共通の締めで終わります。</footer></div></main>'''
 open(sys.argv[2], "w", encoding="utf-8").write(out); print(len(out) // 1024, "KB")

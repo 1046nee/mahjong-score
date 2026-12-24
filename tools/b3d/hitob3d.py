@@ -12,6 +12,7 @@ import importlib; os.environ["XMAS_LIB"] = os.environ["KAGAKU_LIB"] = "1"; X = i
 for m_ in (KG, TB_, SK): m_.sc = sc
 def _kids(o): return [o] + list(o.children_recursive)
 bpy.context.view_layer.update(); HITO_O = {o.name for i in range(8) for o in _kids(RT(i))}; MOTO = {o.name for o in bpy.data.objects}; IE_O = [o for o in bpy.data.objects if o.name not in HITO_O]
+MESH0, CURVE0 = {m.name for m in bpy.data.meshes}, {c.name for c in bpy.data.curves}
 SM = .0264 / X.TW      # 1つの場面の大きさ → m（牌の幅 26.4mm）
 def oku_(f, p=(0, 0, 0), k=1.0, rz=0.0, par=None, e=1.0):
     """X・KG・TM の部品を、k 倍で p に置く。返すのは、親（empty）と、f が返した物"""
@@ -61,7 +62,7 @@ def k_te_ng(u):
             p = V3(((i - 8) * w * 1.01, .262, TOPM + h * (j + .5))); o = X.tile("z7", p, (math.pi, 0, 0), K)
             if (i, j) in AK: X.box(p, (w * 1.04, X.TL * K * 1.03, h * 1.05), KG.glass("akag", "#FF5A40", .85, .1), bev=.002); [hibi([(p.x + sx * w * .5, p.y - X.TL * K * .52, p.z + sz * h * .5) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], red, .0014)]
     for i in range(46): a, r = rd.uniform(0, math.tau), .20 * rd.random() ** .5; X.tile("z5", (r * math.cos(a), -.06 + r * .75 * math.sin(a), TOPM + h * .5 + (h if rd.random() < .3 else 0)), (math.pi, 0, rd.uniform(0, 6)), K)
-    q = ease(min(1, u * 1.3)); hx = (12 - 8) * w; H = V3((-hx, -.8 + .8 + (-.262 + .0) , 0)); tp = V3((hx, .262, TOPM + .020 + h * 1.5 + .10 * (1 - q))); B0 = suwaru(2, 2, "smile", (TB(-hx - .010, -.262 - .02, TOPM + h * 2 + .055 + .10 * (1 - q)), TB(-.16, -.30, TOPM + .05)), turn=-.18, nod=.02, stool=False, yuka=0.0, ashi=False)
+    q = ease(min(1, u * 1.3)); hx = (12 - 8) * w; H = V3((-hx, -.8 + .8 + (-.262 + .0) , 0)); tp = V3((hx, .262, TOPM + .020 + h * 1.5 + .10 * (1 - q))); B0 = suwaru(2, 2, "smile", (TB(.16, -.30, TOPM + .05), TB(-hx - .004, -.262 - .035, TOPM + h * 2 + .050 + .10 * (1 - q))), turn=.20, nod=.02, stool=False, yuka=0.0, ashi=False)
     o = X.tile("z7", tp, (math.radians(62), 0, 0), K * 1.5); X.point(tp + V3((0, -.06, .03)), 1.2, "#FF4A30", .02); [hibi([tp + V3((math.cos(a) * r, -.02, math.sin(a) * r)) for r in (.055, .075)], red, .0018) for a in [math.tau * t / 10 for t in range(10)]]
     for s, c, x0 in ((1, 1, .30), (3, 3, -.30)):      # 何も知らずに積んでいる、左右の人の手
         for j in (-1, 1): e = SK.te2((0, 0, 0), (math.pi / 2 if s == 1 else -math.pi / 2) + math.pi, .175, SK.SODE[c], j, .08, 5, 1.2); e.location = V3((x0 + (.02 if s == 1 else -.02) + .01 * math.sin(u * 9 + j), -.02 + j * .085, TOPM + .055 + .008 * math.sin(u * 11 + j)))
@@ -89,7 +90,7 @@ def k_zen(u):
         R = Rz(s); [X.box(R @ V3((0, -.262 + y, TOPM + .004)), (.45, .0045, .003), X.mat("fuchiH", "#FFE27A", .4, 5), (0, 0, s * math.pi / 2), 0) for y in (-.026, .026)]; [X.box(R @ V3((0, -.262 + y, TOPM + .06 * (1 + e_))), (.45, .003, .12 * (1 + e_)), c, (0, 0, s * math.pi / 2), 0) for y in (-.024, .024) if s != 2]; X.point(R @ V3((0, -.262, TOPM + .10)), .75 * e_, "#FFD98A", .08)
     rd = random.Random(3); m = X.mat("kira", "#FFF3C8", .4, 8); [X.tama((rd.uniform(-.34, .34), rd.uniform(-.34, .34), TOPM + .04 + ((rd.random() + u * .8) % 1) * .34), rd.uniform(.0025, .006), m) for _ in range(70)]
     n = ease(sg(u, .25, .48)); up = lambda a: (V3((.30 + .02 * math.sin(u * 20 + a), -.70, 1.42)), V3((-.30 - .02 * math.sin(u * 20 + a), -.70, 1.42)))
-    for i, s in ((1, 1), (2, 2), (3, 3)): B_ = PEOPLE[NM[i]]["body"]; h0 = (V3(B_["R"]["rest"]), V3(B_["L"]["rest"])); h1 = up(i); suwaru(i, s, "wow" if u > .22 else "n", tuple(a.lerp(b_, n) for a, b_ in zip(h0, h1)), back=.10 * n, tilt=-.24 * n, nod=-.05 * n)
+    for i, s in ((1, 1), (2, 2), (3, 3)): B_ = PEOPLE[NM[i]]["body"]; h0 = (V3(B_["R"]["rest"]), V3(B_["L"]["rest"])); h1 = up(i); suwaru(i, s, "wow" if u > .22 else "n", tuple(a.lerp(b_, n) for a, b_ in zip(h0, h1)), back=.12 * n, tilt=.26 * n, nod=-.06 * n)
     cam_((.16, -3.2, 2.25), (0, .10, .92), 52, 7)
 def k_ten(u):
     """点数が、数字で出る卓。「今、何点？」と聞こうとした口が、開いたまま止まる"""
@@ -140,12 +141,14 @@ U0 = {"shinka.zen": .5, "shinka.han_ng": .7, "shinka.te_ng": .6, "shinka.nokoru"
 def kesu():
     """前のコマの物を、全部消す"""
     [bpy.data.objects.remove(o, do_unlink=True) for o in [o for o in bpy.data.objects if o.name not in MOTO]]
+    no = {m.name for m in X._T.values()} | MESH0; X._MC.clear(); [bpy.data.meshes.remove(m) for m in [m for m in bpy.data.meshes if m.users == 0 and m.name not in no and not m.name.startswith("wa0")]]; [bpy.data.curves.remove(c) for c in [c for c in bpy.data.curves if c.users == 0 and c.name not in CURVE0]]
 def haichi(nm, u):
     """場面 nm の u（0〜1）の形にする"""
     kesu(); [bpy.data.worlds.remove(w_) for w_ in [w_ for w_ in bpy.data.worlds if w_.name.startswith("W") and w_ is not W0 and w_ is not sc.world]]; vis(IE_O, False)
     for i in range(8): r = RT(i); r.scale = (1, 1, 1); legs(i, True); put_person(i, V3((0, 0, 0)), 0, 0, 0); r.location = (0, 0, -60); fc(i, "n"); vis(PHONE[i], False); vis(CARRY[i], False); vis(HACHI[i], False)
     [vis(L, False) for L in HOMEB]
     BA[nm](u); sc.view_settings.exposure = 0; bpy.context.view_layer.update(); bodies_check(PEOPLE)
-if arg("--timeline", ""): exec(compile(open(os.path.join(HERE, "hitob_v.py"), encoding="utf-8").read(), "hitob_v.py", "exec")); sys.exit(0)
+if arg("--tl", ""):      # 動き: --video <hai|tenbo|shinka> --tl <表>。機械の場面と同じ道具（kagaku3d.py の ugokasu）で、人の場面のコマだけを描く
+    vd = arg("--video", ""); KG.OUT = OUT; KG.ugokasu(lambda k, u: haichi(f"{vd}.{'owari' if k == 'ap_end' else k}", u), {q.split(".")[1].replace("owari", "ap_end") for q in BA if q.startswith(vd + ".")}); sys.exit(0)
 for q_ in (arg("--frames", "") or ",".join(BA)).split(","):
     nm, u_ = (q_.split("@") + [None])[:2]; t0 = time.time(); haichi(nm, float(u_) if u_ else U0.get(nm, .5)); fp = os.path.join(OUT, q_.replace(".", "_", 1).replace("@", "_") + ".png"); json.dump(heads_(), open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", q_, round(time.time() - t0), flush=True)
