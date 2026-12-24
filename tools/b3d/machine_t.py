@@ -28,7 +28,7 @@ def _domino(n=14, y0=-2.9, y1=11.95):
     for k, p in enumerate(P): a, b = P[max(0, k - 1)], P[min(n - 1, k + 1)]; o.append((*p, math.atan2(-(b[0] - a[0]), b[1] - a[1]) * (.55 if k == n - 1 else 1)))
     return o
 DOMINO = _domino(); YAKU = ("m1", "m9", "p1", "p9", "s1", "s9", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z7")      # 倒れる順＝国士無双
-DOM_SPEED = 1.75; T_HIT = 3.30      # 計算した動きを、1.75倍の速さで見せる → 3.30秒で玉に当たる
+DOM_SPEED = 1.80; T_HIT = 3.30      # 計算した動きを、1.8倍の速さで見せる → 3.30秒で玉に当たる
 # ---------------- 場面の時刻 ----------------
 TM = dict(taku=(0.0, 4.35), machi=(4.35, 9.55), taki=(9.55, 14.1), kawa=(14.1, 19.0), umi=(19.0, 25.4), hana=(25.4, 34.1), oka=(34.1, 38.6), goukei=(38.6, 43.6), ginga=(43.6, 51.6)); ORDER = list(TM); T_END = 51.6
 def scene(t): return next((k for k in ORDER if TM[k][0] <= t < TM[k][1]), ORDER[-1])
@@ -86,7 +86,9 @@ def moon(t):
     """海の底の月（一筒）の (場所, 大きさ)。底から上がって水面を破り、そのまま空へ昇って、本物の月になる"""
     s = sg(t, T_RISE, T_SURF); z = Z_BED + (SEA + .2 - Z_BED) * s ** 1.75
     if t <= T_SURF: return (MOONX, MOONY, z), 1.0
-    k = ease(sg(t, T_SURF, 29.0)); v = (SEA + .2 - Z_BED) * 1.75 / (T_SURF - T_RISE); u = t - T_SURF; p = (MOONX, MOONY, SEA + .2 + v * u - 1.2 * u * u) if u < 1.2 else (MOONX, MOONY, SEA + .2 + v * 1.2 - 1.2 * 1.44 + (v - 2.88) * (u - 1.2)); return mix(p, (-4.0, 48.0, 13.0), k), 1 + 4.2 * k
+    v = (SEA + .2 - Z_BED) * 1.75 / (T_SURF - T_RISE); u = t - T_SURF; p = (MOONX, MOONY, SEA + .2 + v * u - .5 * v * u * u * .55)      # 水面から飛び出した勢いのまま上がり、左の空へよけて（カメラにぶつからない）、うしろの空の月になる
+    q = _key(max(t, 25.9), MOONK); k = ease(sg(t, 25.75, 26.7)); return mix(p, q[:3], k), 1 + 4.2 * ease(sg(t, 26.6, 29.2))
+MOONK = [(25.9, (-1.0, 104.2, -17.0)), (26.7, (-7.5, 105.5, -10.5)), (27.6, (-17.0, 101.0, -2.5)), (28.8, (-20.0, 78.0, 6.5)), (30.4, (-8.0, 52.0, 12.0)), (32.0, (-4.0, 48.0, 13.0)), (40.0, (-4.0, 48.0, 13.0))]
 SLOT = tuple(math.radians(a) for a in (207, 246, 294, 333))
 def slot(i, t): (x, y, z), s = moon(t); a = SLOT[i]; r = MR * 1.06; cx, cz = r * math.cos(a), r * math.sin(a); return (x + cx, y + cz * math.cos(TILT) - .34 * math.sin(TILT), z + cz * math.sin(TILT) + .34 * math.cos(TILT))      # 月のふちの、下がわ（すくう形）
 def _hover(i, t): h = HOV[i]; return (h[0] + .10 * math.sin(1.1 * t + i), h[1], h[2] + .10 * math.sin(1.6 * t + i * 1.3))
@@ -100,16 +102,21 @@ def yh(i, t): return Y_ST + HLAG[i] + (_YH(t) if t > 26.9 else 0)      # ウマ�
 Y_UMA0, Y_UMA1 = 125.0, 137.0; Y_GATE = 124.0; HURD = (119.4, 139.5)      # 坂の始まりと終わり・ウマの門・ハードル（花牌）
 def lane_z(i, y): return FIELD + UMA[i] / 10 * ease(sg(y, Y_UMA0, Y_UMA1))      # +30 → 3.0上・-30 → 3.0下（本当の比で）
 def hop_h(y, h=1.15, w=1.45): return sum(max(0.0, h * (1 - ((y - c) / w) ** 2)) for c in HURD)
+HILL = (0.0, 164.2, -11.6); HR = 6.2
+def hillz(x, y): return HILL[2] - HR * .92 + HR * .92 * math.sqrt(max(0.0, 1 - ((x - HILL[0]) / (HR * 1.05)) ** 2 - ((y - HILL[1]) / HR) ** 2))      # オカの丘の高さ
+STAND = (None, (-1.60, 160.9), (1.60, 160.7), (.0, 159.9)); CTH = (0, -.30, .30, 0.0); T_LEAP = (99, 34.78, 34.92, 35.06); T_LP = 1.12      # 1位の玉を追って、2〜4位のウマが丘の中ほどへ跳び、見上げる
 def horse(i, t):
     """(x, y, z, 駆け足の位相, 前後のかたむき, 走る強さ)"""
+    if i and t >= T_LEAP[i]:
+        a = horse(i, T_LEAP[i] - 1e-4); sx, sy = STAND[i]; b = (sx, sy, hillz(sx, sy) - .03); u = t - T_LEAP[i]
+        if u < T_LP: q = ball(a[:3], b, T_LP, u); v = (b[2] - a[2] + G * T_LP * T_LP / 2) / T_LP - G * u; s = math.sin(math.pi * u / T_LP); return (*q, a[3] + 5.5 * u, .055 * v * s, .30 + .70 * s)
+        return (*b, 1.7 * t, .10, .10)
     y = yh(i, t); v = (yh(i, t + .02) - yh(i, t - .02)) / .04; k = sg(v, 0, 5); f = lambda q: lane_z(i, q) + hop_h(q); z = f(y); p = math.atan2(f(y + .3) - f(y - .3), .6) * k; ph = (y - Y_ST) / 2.35 * math.tau; return XL[i], y, z + .09 * k * abs(math.sin(ph / 2)), ph, p, k
 T_GATE = tuple(_find(lambda t: yh(i, t) - Y_GATE, 27, 34) for i in range(4))
 def _ride(i, t):
-    if i and t >= T_CLOUD: x, y, z = CLOUD[i]; return x, y, z + BACK + .03 * math.sin(2 * t + i)
     x, y, z, ph, p, k = horse(i, t); return x, y - .02 - .5 * math.sin(p) * .4, z + BACK + .05 * k * abs(math.sin(ph / 2 + .6))
 # ---- オカ ----
-CLOUD = (None, (-2.15, 157.6, -16.9), (2.15, 157.4, -17.1), (.05, 155.9, -17.6)); CTH = (0, -.55, .55, 0.0); T_CLOUD = 35.25      # 2〜4位のウマは、丘の前の雲から見上げる（カメラに映らない間に、雲の上へ移る）
-T_OKA = 34.35; HILL = (0.0, 164.2, -11.6); T_UP = 1.45; T_TOP = T_OKA + T_UP; T_LIGHT = 36.35      # 赤い玉が、ウマの背から丘の上へ・光が降る
+T_OKA = 34.35; T_UP = 1.45; T_TOP = T_OKA + T_UP; T_LIGHT = 36.35      # 赤い玉が、ウマの背から丘の上へ・光が降る
 # ---- てんびん ----
 PIV = (0.0, 193.0, -8.9); ARM = 2.05; DROP = 3.05; T_WIND = (38.55, 38.75, 38.95, 39.15); T_PAN = (40.15, 40.65, 41.15, 41.65); WGT = (65, 10, 23, 52); SIDE = (-1, -1, 1, 1); IN = (-.50, .50, -.50, .50)
 def _balance():
@@ -181,9 +188,14 @@ CAMK = [(0.0, (1.0, -3.9, 2.1, -.15, .5, .0, 33)), (1.3, (.3, -4.9, 3.6, 0, 1.0,
         (6.2, (.9, -6.3, 1.7, 0, 3.4, .9, 30)), (7.6, (-.8, -5.9, 1.25, 0, 4.0, 1.7, 29)), (9.2, (0, -7.0, 3.0, 0, 2.6, .2, 31)), (10.4, (.5, -7.6, 4.3, 0, 1.6, -.1, 32)), (12.2, (-.7, -7.2, 3.6, 0, 1.4, 0, 32)), (13.3, (0, -4.4, 6.4, 0, 1.2, -3.0, 28)), (14.4, (0, -5.4, 2.9, 0, 2.0, -.5, 28)),
         (15.6, (1.4, -6.8, 1.55, 0, 2.2, .15, 31)), (17.4, (-1.7, -6.6, 1.1, 0, 2.4, .5, 31)), (18.9, (0, -7.6, 2.4, 0, 2.2, -.6, 30)), (20.6, (1.2, -9.2, 3.2, 0, 1.4, -1.6, 30)), (22.2, (0, -9.8, 1.2, 0, 1.0, -.9, 30)), (23.8, (-.5, -9.0, -2.2, 0, .6, 1.4, 30)), (25.2, (0, -8.4, -2.6, 0, .6, 1.8, 29)),
         (26.2, (.6, -9.6, 3.6, 0, 2.6, .2, 30)), (27.4, (1.2, -8.6, 4.4, 0, 2.4, .2, 30)), (28.8, (5.9, -6.2, 3.7, .2, .9, .4, 31)), (29.9, (7.4, .6, 3.2, 0, .2, .6, 31)), (31.0, (4.9, 7.4, 3.1, 0, -.3, .6, 32)), (32.2, (3.4, 9.0, 3.0, 0, -.5, .5, 32)), (33.6, (6.2, .6, 3.4, 0, .5, .8, 31)), (34.6, (2.4, -7.4, 2.6, 0, 1.5, 1.6, 31)),
-        (35.9, (.4, -9.2, 1.0, 0, .4, 1.5, 33)), (37.6, (-.6, -8.8, .4, 0, .2, 1.7, 34)), (39.2, (0, -9.4, 3.0, 0, 2.6, .2, 30)), (40.6, (.7, -9.8, 2.0, 0, .4, 1.5, 31)), (42.6, (-.4, -9.9, 1.6, 0, .2, 1.9, 31)), (43.8, (0, -9.6, .6, 0, .6, 3.0, 30)), (45.4, (0, -9.8, .9, 0, .2, .2, 31)), (51.6, (0, -9.0, .5, 0, 0, .1, 31))]
+        (35.9, (.5, -11.2, 1.5, 0, 0, .35, 33)), (37.6, (-.7, -10.8, 1.2, 0, 0, .5, 34)), (39.2, (0, -9.4, 3.0, 0, 2.6, .2, 30)), (40.6, (.7, -9.8, 2.0, 0, .4, 1.5, 31)), (42.6, (-.4, -9.9, 1.6, 0, .2, 1.9, 31)), (43.8, (0, -9.6, .6, 0, .6, 3.0, 30)), (45.4, (0, -9.8, .9, 0, .2, .2, 31)), (51.6, (0, -9.0, .5, 0, 0, .1, 31))]
 CAMK = [(t, v) for t, v in CAMK]
-def _cam0(t, k=1.0): f = focus(t); v = _key(t, CAMK); return tuple(f[c] + v[c] * k for c in range(3)), tuple(f[c] + v[c + 3] * k for c in range(3)), v[6]
+def bed(x, y): c = -25.72 + .10 * max(0, abs(x) - 3.1) ** 2 + .10 * math.sin(x * 1.3 + y * .7) * math.sin(y * .9); c = min(c, SEA + .9); return mix(c, -38.0 + .012 * x * x + .25 * math.sin(x * .5) * math.sin(y * .45), ease(sg(y + .8 * math.sin(x * .4), 89.6, 97.5)))      # 川の底・海の底の高さ
+def gz(x, y): d = max(0.0, abs(x) - 2.70); z = lane_z(0 if x < 0 else 3, y) + .10 * d + .35 * math.sin(d * .9) * math.sin(y * .45 + (x > 0)) * min(1, d); return mix(SEA - 1.6, z, ease(sg(y, 109.4, 111.7)))      # 花の道の、両がわの野原の高さ
+def _floor(p, t):
+    """カメラが、地面にもぐらない高さ"""
+    x, y, z = p; g = max(bed(x, y), bed(x, y + 1.2)) + 1.45 if 14.6 < t < 25.0 else gz(x, y) + 1.1 if 26.2 < t < 34.6 else -99; d = z - g; return (x, y, z if d > 1.2 else g + 1.2 * math.exp((d - 1.2) / 1.2))      # 近づくほど、なめらかに止まる
+def _cam0(t, k=1.0): f = focus(t); v = _key(t, CAMK); return _floor(tuple(f[c] + v[c] * k for c in range(3)), t), tuple(f[c] + v[c + 3] * k for c in range(3)), v[6]
 FREE = ((0, 3.3), (13.0, 14.6), (33.9, 40.0), (43.7, 99))      # 玉がそろって映らなくてよい時間
 def _fit():
     """玉4つと数字が、端の内がわ（x .16〜.84・y .17〜.80）に入るまで、カメラを下げる量。ゆっくり変わるように、ならす"""
@@ -205,7 +217,9 @@ def camera(t):
 def project(p, t, cam=None):
     """画面の場所（0〜1。x 右・y 下）と、おくゆき。縦長 9:16・センサー36mm が高さ"""
     L, A, lens = cam or camera(t); f = [a - b for a, b in zip(A, L)]; n = math.sqrt(sum(c * c for c in f)); f = [c / n for c in f]; r = (f[1], -f[0], 0.0); m = math.hypot(*r[:2]); r = (r[0] / m, r[1] / m, 0.0); u = (r[1] * f[2] - 0, -r[0] * f[2], r[0] * f[1] - r[1] * f[0]); u = (r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]); d = [a - b for a, b in zip(p, L)]; z = sum(a * b for a, b in zip(d, f)); X = sum(a * b for a, b in zip(d, r)); Y = sum(a * b for a, b in zip(d, u)); k = lens / 36 / max(z, .01); return .5 + X * k * 16 / 9, .5 - Y * k, z
+T_DIVE = _find(lambda t: SEA - camera(t)[0][2], 13.4, 15.2); T_OUT = _find(lambda t: camera(t)[0][2] - SEA, 24.6, 26.8)      # カメラが水に入る・水から出る瞬間（空の色と、出す世界を、ここで切りかえる）
 if __name__ == "__main__":
+    print("カメラが水に入る", round(T_DIVE, 3), "出る", round(T_OUT, 3))
     print("牌の間", round(math.dist(DOMINO[0][:2], DOMINO[1][:2]), 2)); f = lambda L: [round(x, 2) for x in L]; print("落ちる", f(T_EDGE), "着く", f(T_LAND), "橋の終わり", f(T_OFF), "水に入る", f(T_IN), "引く門", f(T_DIV), "川の口", f(T_MOUTH)); print("月が拾う", f(T_PICK), "背に乗る", f(T_RIDE), "ウマの門", f(T_GATE), "丘", round(T_TOP, 2)); print("てんびんの最大", round(max(_BAL), 2), round(min(_BAL), 2))
     bad = []; V = []
     for i in range(4):
@@ -221,6 +235,5 @@ if __name__ == "__main__":
                 x, y, z = project(orb(i, t), t, c)
                 if (not (.13 < x < .87 and .16 < y < .84) or z < 2) and not any(a <= t < b for a, b in FREE): out.append((i, round(t, 1), round(x, 2), round(y, 2), round(z, 1)))
     print("カメラの速さ 最大", max(mv), "・下げた量 最大", round(max(_K), 2), [(k / 10, round(v, 2)) for k, v in enumerate(_K) if k % 20 == 0 and v > 1.02]); g = {}
-    for i in (1, 2, 3): c = camera(T_CLOUD); print("雲へ移る時の画面", i, [tuple(round(v, 2) for v in project(orb(i, T_CLOUD + d), T_CLOUD, c)) for d in (-.01, .01)])
     for i, t, x, y, z in out: g.setdefault(i, []).append((t, x, y, z))
     for i, L in g.items(): print("玉", i, "が端に出る", len(L), "回", L[::max(1, len(L) // 9)])

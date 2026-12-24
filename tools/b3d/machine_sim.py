@@ -9,7 +9,7 @@ import math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from machine_t import DOMINO, HT, WT, DT, STICK, RIM_Y, RIM_W, RIM_H, ORB_R, G
-FPS, SEC, dt = 30, 6.0, .0005
+FPS, SEC, dt = 30, 9.0, .0005
 def run(mu=.08, up=.12, W=3.0):
     """mu＝牌と牌のまさつ（床は .95。床まですべると、次の牌が倒れずに押されて動く）・up＝牌の重心を上げる量（本物の牌は厚くて、押されても倒れきらない。少しだけ頭を重くすると、きれいに続けて倒れる）"""
     import mujoco
