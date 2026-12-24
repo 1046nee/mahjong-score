@@ -595,38 +595,40 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 /* 絵は丸の幅の76%の正方形の枠に収める（縦長の牌・正方形・横長の札のどれでも）。高さの割合は入れ物の高さが決まっていないと効かず、はみ出した（2026-10-28） */
 .av-ill { width: 76%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; pointer-events: none; flex: none; filter: drop-shadow(0 calc(var(--s, 26px) * .025) calc(var(--s, 26px) * .03) rgba(10,30,34,.38)); }
 .av-ill.w { width: 86%; } .av-ill.h { transform: rotate(-7deg); } /* 牌は少し傾けて、置いた感じに */
-/* アイコンと名前のシート（2026-12-24 詰めた形に作り直し）。上＝見本と名前、その下に「アイテム｜牌｜背景色」の3つの切り替え、下に選ぶ物、いちばん下にボタン2つを横に並べる。
-   選ぶ物は、薄い色の溝（コレクションと同じ）に種類ごとに1行ずつ、端から端まで並べる＝見出しも、右の空きも無い。3つとも同じ高さ（.av-body）なので、切り替えてもシートの高さは変わらない */
-#form-modal:has(.av-sheet) .form-modal-box { max-height: 94vh; display: flex; flex-direction: column; }
+/* アイコンと名前のシート（2026-12-24 作り直し）。画面全体がコレクションの「牌のケース」と同じ薄い緑（三麻のときは薄い青）。
+   上＝左に大きなアイコン（下のふちに、選んでいる絵の名札）、その右に名前の欄と「アイテム｜牌｜背景色」の切り替え。アイコンの上と下の線に、欄と切り替えの上と下がそろう。
+   下＝溝1本に1つの種類を、端から端まで均等に並べる（右に空きを作らない）。3つとも同じ高さ（6行分）なので、切り替えてもシートの高さは変わらない */
+#form-modal:has(.av-sheet) .form-modal-box { max-height: 94vh; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--cg0) 0, var(--cg1) 100%); }
+#form-modal:has(.sheet-body.av-sheet) .form-modal-box > div:first-child { background: none; padding-bottom: 6px; } #form-modal:has(.sheet-body.av-sheet) .fm-x { border: 0; background: rgba(255,255,255,.85); box-shadow: 0 1px 3px var(--cgs); }
 #form-modal:has(.av-sheet) .form-modal-box > #form-modal-body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.av-sheet { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.av-prev { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 14px; margin: 0 0 12px; }
-.av-me { display: flex; flex-direction: column; align-items: center; gap: 7px; } .av-me .uav { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--pc-line2), 0 6px 12px rgba(20,50,56,.18); } .av-me small { font-size: 11.5px; font-weight: 800; line-height: 1.2; color: var(--pc); white-space: nowrap; }
-.av-name { min-width: 0; } .av-name label { display: block; font-size: 12px; font-weight: 800; color: #4F5C5A; margin: 0 0 3px; } .av-name input { width: 100%; box-sizing: border-box; } .av-name small { display: block; font-size: 11px; color: #6B7A77; line-height: 1.45; margin-top: 4px; text-wrap: balance; }
-.av-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: #EEF2F1; border-radius: 10px; padding: 3px; margin: 0 0 10px; flex: none; }
-.av-seg button { border: 0; background: none; border-radius: 8px; padding: 7px 0; font: inherit; font-size: 13px; font-weight: 800; color: #4F5C5A; cursor: pointer; }
-.av-seg button.on { background: #fff; color: var(--pc); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-.av-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-left: 6px; vertical-align: -1px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(0,0,0,.12); }
-.av-body { --rh: 54px; flex: 0 1 calc(var(--rh) * 6 + 38px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 3px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.av-sheet { --rh: 54px; --av: 98px; flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: var(--av) minmax(0, 1fr); grid-template-rows: 48px 40px minmax(0, calc(var(--rh) * 6 + 38px)) auto; grid-template-areas: "me name" "me seg" "body body" "btns btns"; gap: 10px 16px; }
+.av-me { grid-area: me; position: relative; } .av-me .uav { --s: var(--av) !important; box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(20,60,54,.26); }
+.av-me small { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); padding: 3px 9px; border-radius: 99px; background: #fff; font-size: 11px; font-weight: 800; line-height: 1.25; color: var(--pc); white-space: nowrap; box-shadow: 0 1px 4px rgba(20,60,54,.28); }
+.av-name { grid-area: name; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 13px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px var(--cgs); cursor: text; } .av-name:focus-within { box-shadow: 0 0 0 2px var(--pc); }
+.av-name span { flex: none; font-size: 11.5px; font-weight: 800; color: var(--pc); } .av-name input[type=text] { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font-size: 18px; font-weight: 800; color: #1F2A28; } .av-name input::placeholder { color: #8FA09B; } .av-name .ico { flex: none; --i1: #8A9AA5; --i2: #8A9AA5; }
+.av-seg { grid-area: seg; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background: var(--cgv); box-shadow: inset 0 1px 3px var(--cgs); }
+.av-seg button { min-width: 0; padding: 0; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 13px; font-weight: 800; color: var(--cgt); white-space: nowrap; cursor: pointer; }
+.av-seg button.on { background: #fff; color: var(--pc); box-shadow: 0 1px 3px var(--cgs); }
+.av-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-left: 5px; vertical-align: -1px; box-shadow: 0 0 0 1.5px #fff; }
+.av-body { grid-area: body; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 4px -8px 0; padding: 3px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
 /* 溝1本＝1つの種類。中の数だけ列を作って、端から端まで均等に並べる */
-.av-row { flex: 0 0 var(--rh); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 6px; border-radius: 12px; background: var(--pc-tint); box-shadow: inset 0 1px 3px rgba(20,70,62,.14); }
+.av-row { flex: 0 0 var(--rh); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 6px; border-radius: 12px; background: var(--cgv); box-shadow: inset 0 2px 4px var(--cgs), 0 1px 0 rgba(255,255,255,.8); }
 .av-pick { position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.av-pick .av-ill { width: auto; height: 42px; max-width: 94%; aspect-ratio: auto; filter: drop-shadow(0 2px 2px rgba(20,60,54,.28)); transform: none; transition: transform .15s; } .av-pick .av-ill.w { height: 30px; }
+.av-pick .av-ill { width: auto; height: 42px; max-width: 94%; aspect-ratio: auto; filter: drop-shadow(0 2px 2px rgba(20,60,54,.3)); transform: none; transition: transform .15s; } .av-pick .av-ill.w { height: 30px; }
 .av-pick.on::before { content: ""; position: absolute; inset: 3px 1px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 2px var(--pc); } .av-pick.on > * { position: relative; } .av-pick.on .av-ill { transform: scale(1.06); }
 .av-row.hai .av-pick .av-ill { height: auto; width: 96%; max-width: none; } .av-row.hai { padding: 0 4px; } .av-row.hai .av-pick.on::before { inset: 3px -1px; border-radius: 8px; }
-.av-hd { flex: none; margin: 0 0 -3px 8px; font-size: 11.5px; font-weight: 800; color: #6B7A77; line-height: 1.2; }
-.av-cols { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px 0; margin: 2px 4px 0; } .av-cols .av-sw { width: min(50px, 92%); justify-self: center; background-image: radial-gradient(circle at 34% 22%, rgba(255,255,255,.4), rgba(255,255,255,0) 75%); } .av-cols.mono { grid-template-columns: repeat(3, calc(100% / 6)); justify-content: center; margin-bottom: 4px; }
-.av-cols .av-sw .ico { --i1: #fff; --i2: rgba(255,255,255,.6); } .av-cols .av-sw b { font-size: 22px; }
-.av-btns { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-top: 12px; } .av-btns > .sheet-close { margin: 0; }
-/* PC（760px以上）は左に顔と名前・右に選ぶ一覧の2列。一覧を広く見せる */
+.av-row.color { place-items: center; } .av-row.color .av-sw { width: 44px; background-image: radial-gradient(circle at 34% 22%, rgba(255,255,255,.4), rgba(255,255,255,0) 75%); box-shadow: 0 1px 3px var(--cgs); } .av-row.color .av-sw.on { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--pc); }
+.av-row.color .av-sw .ico { --i1: #fff; --i2: rgba(255,255,255,.6); } .av-row.color .av-sw b { font-size: 20px; }
+.av-hd { flex: none; margin: 0 0 -3px 10px; font-size: 12.5px; font-weight: 900; color: #1F2A28; line-height: 1.2; }
+.av-btns { grid-area: btns; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-top: 2px; } .av-btns > .sheet-close { margin: 0; background: rgba(255,255,255,.8); }
+@media (max-width: 359px) { .av-sheet { --av: 92px; column-gap: 12px; grid-template-rows: 46px 36px minmax(0, calc(var(--rh) * 6 + 38px)) auto; } .av-seg button { font-size: 12px; } .av-dot { width: 9px; height: 9px; margin-left: 3px; } .av-row.color .av-sw { width: 40px; } }
+/* PC（760px以上）は左にアイコン・名前・ボタン、右に切り替えと選ぶ一覧の2列 */
 @media (min-width: 760px) {
   #form-modal:has(.av-sheet) .form-modal-box { max-width: min(820px, 94vw); padding: 22px 24px; }
-  .av-sheet { display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 26px; }
-  .av-sheet > .av-prev { grid-column: 1; grid-row: 1 / 3; grid-template-columns: 1fr; justify-items: center; gap: 16px; margin: 8px 0 0; } .av-me .uav { --s: 116px !important; } .av-me { gap: 10px; }
-  .av-sheet .av-name { width: 100%; }
-  .av-sheet > .av-seg { grid-column: 2; grid-row: 1; } .av-sheet > .av-body { grid-column: 2; grid-row: 2 / 4; --rh: 62px; min-height: calc(var(--rh) * 6 + 38px); margin: 0; }
-  .av-sheet > .av-btns { grid-column: 1; grid-row: 3; align-self: end; grid-template-columns: 1fr; } .av-btns > .confirm-btn { order: -1; }
-  .av-sheet .av-sw b { font-size: 20px; }
+  .av-sheet { --rh: 62px; --av: 132px; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 42px auto minmax(0, 1fr) auto; grid-template-areas: "me seg" "me body" "name body" "btns body"; gap: 12px 26px; }
+  .av-me { justify-self: center; align-self: start; margin-top: 6px; } .av-me small { font-size: 12px; } .av-name { align-self: start; height: 48px; margin-top: 22px; }
+  .av-body { min-height: calc(var(--rh) * 6 + 38px); margin: 0; } .av-btns { grid-template-columns: 1fr; } .av-btns > .confirm-btn { order: -1; }
+  .av-row.color .av-sw { width: 50px; }
 }
 
 
@@ -1656,8 +1658,9 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 .clx-card { margin-top: 0; }
 .clx-head { display: flex; align-items: baseline; gap: 8px; } .clx-head .card-title { margin: 0; } .clx-head .clx-cnt { margin-left: auto; } .clx-cnt { font-size: 13px; font-weight: 800; color: #4F5C5A; } .clx-cnt b { margin-right: 2px; font-size: 24px; font-weight: 900; color: var(--pc); font-variant-numeric: tabular-nums; }
 /* 牌のケース（2026-12-24 作り直し）。地は普段の薄い緑（三麻のときは薄い青。濃い色は使わない＝ユーザーの指定）。上＝選んだ牌を大きく置く所、下＝萬子・筒子・索子・字牌の4つの溝。取れた牌は溝に入り、まだの所は「くぼみ」に、取れる数が書いてある */
-.clx-mat { --cg0: #EDF8F3; --cg1: #DCEFE6; --cgv: #C5E2D7; --cgs: rgba(20,78,66,.2); --cgh: #B4D8CB; --cgt: #2A6152; position: relative; margin: 10px calc(var(--fw) * -1) 0; padding: 14px var(--fw) 18px; color: #1F2A28; background: linear-gradient(180deg, var(--cg0) 0, var(--cg1) 100%); }
-.sanma .clx-mat, .sanma-mode .clx-mat { --cg0: #F1F5FD; --cg1: #E1E9F9; --cgv: #CBD8F1; --cgs: rgba(38,58,110,.2); --cgh: #BACAEA; --cgt: #34508F; }
+.clx-mat, #form-modal:has(.av-sheet) .form-modal-box { --cg0: #EDF8F3; --cg1: #DCEFE6; --cgv: #C5E2D7; --cgs: rgba(20,78,66,.2); --cgh: #B4D8CB; --cgt: #2A6152; }
+.clx-mat { position: relative; margin: 10px calc(var(--fw) * -1) 0; padding: 14px var(--fw) 18px; color: #1F2A28; background: linear-gradient(180deg, var(--cg0) 0, var(--cg1) 100%); }
+.sanma .clx-mat, .sanma-mode .clx-mat, .sanma-mode #form-modal:has(.av-sheet) .form-modal-box { --cg0: #F1F5FD; --cg1: #E1E9F9; --cgv: #CBD8F1; --cgs: rgba(38,58,110,.2); --cgh: #BACAEA; --cgt: #34508F; }
 .clx-hero { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 18px; min-height: 156px; }
 .clx-big { position: relative; display: grid; place-items: center; height: 156px; } .clx-big::before { content: ""; position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(255,255,255,.75) 38%, rgba(255,255,255,0) 70%); }
 .clx-big::after { content: ""; position: absolute; left: 16px; right: 8px; bottom: 5px; height: 15px; border-radius: 50%; background: rgba(20,60,54,.32); filter: blur(7px); }
@@ -15854,9 +15857,10 @@ function renderMyAvatarEdit() {
   let inner;
   if (avTab === 'color') {
     // 色の丸の中に、選んでいる絵柄を入れて見せる（どの色が合うか、並べて見比べられるように。2026-11-06）。1行＝2つの色の3段階ずつ
-    const swArt = avDraft.k === 'ini' ? `<b>${esc(avInitial(nm))}</b>` : avDraft.k ? avIllHtml(avDraft.k) : ico('person', 30);
+    const swArt = avDraft.k === 'ini' ? `<b>${esc(avInitial(nm))}</b>` : avDraft.k ? avIllHtml(avDraft.k) : ico('person', 27);
     const sw = c => okc(c) ? `<button type="button" class="av-sw${avDraft.c === c ? ' on' : ''}" style="background-color:${c}" aria-label="${c}" aria-pressed="${avDraft.c === c}" onclick="avPickColor('${c}')">${swArt}</button>` : '<span class="av-sw none" aria-hidden="true"></span>';
-    inner = `<div class="av-cols">${AV_HUES.flat().map(sw).join('')}</div><div class="av-cols mono">${AV_MONO.filter(okc).map(sw).join('')}</div>`;
+    const rows = [0, 2, 4, 6, 8].map(k => AV_HUES[k].concat(AV_HUES[k + 1])).concat([AV_MONO.filter(okc)]);
+    inner = rows.map(cs => `<div class="av-row color">${cs.map(sw).join('')}</div>`).join('');
   } else {
     inner = AV_TABS.find(t => t[0] === avPicTab)[2].map(([title, items]) => `${title ? `<p class="av-hd">${title}</p>` : ''}<div class="av-row ${avPicTab}">${items.map(pick).join('')}</div>`).join('');
   }
@@ -15864,7 +15868,8 @@ function renderMyAvatarEdit() {
   const now = avDraft.k ? AV_ICONS.find(x => x[0] === avDraft.k) : AV_TABS[0][2][0][1][0];
   document.getElementById('form-modal-title').textContent = 'アイコンと名前';
   document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body av-sheet">
-    <div class="av-prev"><div class="av-me">${avDraftFace(68)}<small>${esc(now ? now[2] : '')}</small></div><div class="av-name"><label for="my-name">名前</label><input type="text" id="my-name" maxlength="${MAX_NAME_LEN}" value="${esc(avDraft.name)}" placeholder="${esc(myAutoName() || '例: むにぃ')}" oninput="avDraft.name=this.value"><small>仲間ページの本人確認済みの席にも出ます</small></div></div>
+    <div class="av-me">${avDraftFace(98)}<small>${esc(now ? now[2] : '')}</small></div>
+    <label class="av-name"><span>名前</span><input type="text" id="my-name" maxlength="${MAX_NAME_LEN}" value="${esc(avDraft.name)}" placeholder="${esc(myAutoName() || '例: むにぃ')}" oninput="avDraft.name=this.value">${ico('pencil', 14)}</label>
     <div class="av-seg" role="tablist" aria-label="選ぶもの">${tabs.map(([t, label]) => `<button type="button" role="tab" class="${t === key ? 'on' : ''}" aria-selected="${t === key}" onclick="avSetTab('${t}')">${label}${t === 'color' ? `<i class="av-dot" style="background:${avDraft.c}"></i>` : ''}</button>`).join('')}</div>
     <div class="av-body" data-tab="${key}">${inner}</div>
     <div class="av-btns"><button class="sheet-close" onclick="closeFormModal()">閉じる</button><button class="confirm-btn" onclick="saveMyAvatar()">保存する</button></div></div>`;
@@ -15887,7 +15892,7 @@ async function saveMyAvatar() {
     if (avChanged) { try { await pushMyAvatar(); } catch (e) { ok = false; } }
     if (nameChanged) { try { await db.ref(`users/${myUid()}/myName`).set(nameNew || null); } catch (e) { ok = false; } }
   }
-  showToast(ok ? (avChanged && nameChanged ? 'アイコンと名前を変えました' : avChanged ? 'アイコンを変えました' : '名前を変えました') : 'この端末では変えました（ほかの人への反映は、通信できるときに送り直します）', ok ? 2500 : 5000);
+  showToast(ok ? (avChanged && nameChanged ? 'アイコンと名前を変えました' : avChanged ? 'アイコンを変えました' + (currentUser && avNew ? '。仲間ページの本人確認済みの席にも出ます' : '') : '名前を変えました') : 'この端末では変えました（ほかの人への反映は、通信できるときに送り直します）', ok ? 2500 : 5000);
   if (avChanged) track('avatar_set', { k: myAv ? myAv.k : 'none' });
   if (nameChanged) track('my_name_set', { custom: !!nameNew });
 }
