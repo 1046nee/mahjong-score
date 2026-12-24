@@ -192,7 +192,9 @@ def tonakai(e, hana=False, f=0.0):
     c, c2, k = mat("tk", "#9A6238", .7), mat("tk2", "#D9B48A", .7), mat("tk3", "#3A2618", .6); tama((0, 0, 0), .30, c, (1.45, .78, .86), e); tama((-.40, 0, .12), .09, c2, (1, 1, 1), e); bou((.30, 0, .06), (.55, 0, .44), .13, c, .10, e); tama((.64, 0, .54), .15, c, (1.30, .92, .90), e); tama((.79, 0, .49), .10, c2, (1.1, .9, .8), e); tama((.89, 0, .52), .048, mat("hanaR", "#FF3B2E", .3, 7) if hana else k, (1, 1, 1), e); bou((.42, 0, .20), (.46, 0, .30), .165, mat("kubi", "#D8322B", .5), None, e)
     for s in (-1, 1):
         tama((.70, s * .118, .60), .024, k, (1, 1, 1), e); tama((.52, s * .17, .64), .055, c, (.6, 1.6, .8), e); P = [(.56, s * .07, .66), (.48, s * .17, .86), (.56, s * .24, 1.04)]; [bou(P[q], P[q + 1], .020, c2, .016, e) for q in (0, 1)]; bou(P[1], (.66, s * .20, .98), .016, c2, .010, e)
-        for q, x in enumerate((.28, -.26)): a = .75 * math.sin(f + q * 2.6 + s * .5); m_ = (x + .26 * math.sin(a), s * .13, -.20 - .24 * math.cos(a)); bou((x, s * .13, -.12), m_, .055, c, .042, e); bou(m_, (m_[0] - .20 * abs(math.cos(a)) + .05, s * .13, m_[2] - .18), .040, c, .030, e); tama((m_[0] - .20 * abs(math.cos(a)) + .05, s * .13, m_[2] - .20), .042, k, (1, 1, .8), e)
+        for q, x in enumerate((.28, -.26)):
+            h = add(bpy.data.objects.new("hip", None)); h.parent = e; h.location = (x, s * .13, -.12); h.rotation_euler = (0, ashi(f, q, s), 0); HIP.append((h, f, q, s)); bou((0, 0, 0), (.06, 0, -.27), .055, c, .042, h); bou((.06, 0, -.27), (-.06, 0, -.46), .040, c, .030, h); tama((-.06, 0, -.48), .042, k, (1, 1, .8), h)
+HIP = []; ashi = lambda f, q, s: .85 * math.sin(f + q * 2.6 + s * .5) - .15      # 走る足の角度（f＝位相）
 def sori(e):
     """赤いそりと、サンタ・袋（+X 向き）"""
     r, g = mat("sr", "#C8281E", .3, coat=.6), mat("srg", "#FFCF5A", .25, .3, .8); box((0, 0, 0), (1.35, .72, .16), r, bev=.07, par=e); box((-.62, 0, .34), (.14, .72, .62), r, (0, -.22, 0), .06, e); box((.60, 0, .20), (.12, .72, .40), r, (0, .35, 0), .05, e)
@@ -205,7 +207,7 @@ def santa(C, k=1.0, tilt=.20, f=0.0, n=3):
     """そりの一行。C＝先頭のトナカイの場所（後ろへ -X にのびる）"""
     R_ = add(bpy.data.objects.new("santa", None)); R_.location = C; R_.scale = (k,) * 3; R_.rotation_euler = (0, -tilt, 0); g = mat("tazuna", "#FFCF5A", .4, .5)
     for q in range(n):
-        for s in (-1, 1): e = add(bpy.data.objects.new("t", None)); e.parent = R_; e.location = (-q * 1.75 - (.14 if s > 0 else 0), s * .42, .05 * math.sin(f + q)); tonakai(e, q == 0 and s < 0, f + q * 1.3 + s)
+        for s in (-1, 1): e = add(bpy.data.objects.new("tonakai", None)); e.parent = R_; e.location = (-q * 1.75 - (.14 if s > 0 else 0), s * .42, .05 * math.sin(f + q)); tonakai(e, q == 0 and s < 0, f + q * 1.3 + s)
     e = add(bpy.data.objects.new("so", None)); e.parent = R_; e.location = (-n * 1.75 - .75, 0, -.05); sori(e); [bou((.35, s * .42, .20), (-n * 1.75 - .25, s * .16, .42), .010, g, None, R_) for s in (-1, 1)]; return R_
 def tsuki(p, r): ball(p, r, mat("tsuki", "#FFF2C8", .8, 1.7), 48)
 def kagayaki(C, k, tilt, n=70):
@@ -244,12 +246,13 @@ def denshoku(P, cs=("#FF4A36", "#FFD35A", "#3FE07C", "#4AA8FF"), r=.030, n=9, sa
     for a, b in zip(P, P[1:]):
         L = [V3(a).lerp(V3(b), i / n) - V3((0, 0, sag * 4 * (i / n) * (1 - i / n))) for i in range(n + 1)]; [bou(x, y, .006, w) for x, y in zip(L, L[1:])]
         for x in L[:-1]: c = cs[q % len(cs)]; q += 1; tama(x - V3((0, .02, .035)), r, mat("dq" + c, c, .4, 9), (1, 1, 1.35))
+MADO = []
 def ie(tobira=0.0, naka=True):
     """雪の家の正面（1＝1m。戸は z 0〜2.1・幅 1.05）。tobira＝戸の開き（度）"""
     kabe, waku, ki_, yane = mat("kabe", "#E9D8BE", .85), mat("waku", "#FBF6EA", .6), mat("kiA", "#6B4128", .6), mat("yane", "#8A3B2E", .8); yk = mat("tsumori", "#F6FAFF", .7, sss=.3)
     for x, w_ in ((-1.56, 2.0), (1.56, 2.0)): box((x, .12, 1.45), (w_, .24, 2.9), kabe)
     box((0, .12, 2.52), (1.14, .24, .78), kabe); V = [(-2.56, 0, 2.9), (2.56, 0, 2.9), (0, 0, 4.7), (-2.56, .24, 2.9), (2.56, .24, 2.9), (0, .24, 4.7)]; me = bpy.data.meshes.new("t"); me.from_pydata(V, [], [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]); me.materials.append(kabe); add(bpy.data.objects.new("t", me))
-    for s in (-1, 1): a = math.atan2(1.8, 2.56); box((s * 1.36, 1.2, 3.86), (3.45, 3.4, .12), yane, (0, s * a, 0)); box((s * 1.36, 1.18, 3.99), (3.50, 3.44, .16), yk, (0, s * a, 0), .08); box((s * 1.56, -.03, 1.62), (.96, .06, 1.06), waku); box((s * 1.56, -.05, 1.62), (.82, .05, .92), mat("mado", "#FFC978", .4, 3.2)); [box((s * 1.56 + dx, -.08, 1.62 + dz), d, waku) for dx, dz, d in ((0, 0, (.045, .04, .92)), (0, 0, (.82, .04, .045)))]; box((s * 1.56, -.12, 1.07), (1.08, .22, .07), waku); o = tama((s * 1.56, -.13, 1.12), .5, yk, (1.0, .20, .11)); denshoku([(s * 1.06, -.13, 2.24), (s * 2.06, -.13, 2.24)], n=7, sag=.10)
+    for s in (-1, 1): a = math.atan2(1.8, 2.56); box((s * 1.36, 1.2, 3.86), (3.45, 3.4, .12), yane, (0, s * a, 0)); box((s * 1.36, 1.18, 3.99), (3.50, 3.44, .16), yk, (0, s * a, 0), .08); box((s * 1.56, -.03, 1.62), (.96, .06, 1.06), waku); box((s * 1.56, -.05, 1.62), (.82, .05, .92), mat("mado", "#FFC978", .4, 3.2)); MADO.append((s, len(MADO))); [box((s * 1.56 + dx, -.08, 1.62 + dz), d, waku) for dx, dz, d in ((0, 0, (.045, .04, .92)), (0, 0, (.82, .04, .045)))]; box((s * 1.56, -.12, 1.07), (1.08, .22, .07), waku); o = tama((s * 1.56, -.13, 1.12), .5, yk, (1.0, .20, .11)); denshoku([(s * 1.06, -.13, 2.24), (s * 2.06, -.13, 2.24)], n=7, sag=.10)
     tama((0, -.01, 3.55), .30, waku, (1, .2, 1)); tama((0, -.05, 3.55), .24, mat("mado", "#FFC978", .4, 3.2), (1, .2, 1)); [box(p, d, waku) for p, d in (((-.60, -.03, 1.08), (.11, .10, 2.20)), ((.60, -.03, 1.08), (.11, .10, 2.20)), ((0, -.03, 2.20), (1.31, .10, .12)))]
     e = add(bpy.data.objects.new("tobira", None)); e.location = (-.54, .02, 0); old = set(bpy.data.objects); d = mat("tobira", "#1E6B45", .45, coat=.3); box((.54, .03, 1.06), (1.06, .07, 2.10), d, par=e); [box((.54 + x, -.012, z), (.38, .03, h), mat("tobira2", "#2A8157", .45, coat=.3), par=e) for x in (-.24, .24) for z, h in ((.50, .72), (1.52, .88))]; tama((.97, -.06, 1.02), .045, mat("srg", "#FFCF5A", .25, .3, .8), (1, 1, 1), e); lease((.54, -.05, 1.52), .27, n=1100)
     for o in set(bpy.data.objects) - old:
@@ -304,13 +307,14 @@ def masetto(C, k=1.0):
     for i, (x, y) in enumerate(((-.12, -.75), (.12, -.95))): box((x, y, .16), (.16, .16, .16), mat("sai", "#FBF8F0", .3), (0, 0, .3 * i), .03); tama((x, y, .24), .034, mat("mi", "#D8322B", .25, coat=.6), (1, 1, .3))
     e = add(bpy.data.objects.new("se", None)); [setattr(o, "parent", e) for o in set(bpy.data.objects) - old if o.parent is None and o != e]; e.location = C; e.scale = (k,) * 3; return e
 def s_hako():
+    """プレゼントの箱。戻り値＝（ふた, 麻雀セット）"""
     sora("#1A0B12", "#3A1A1C", .4, False); cyl((0, 0, -.02), 9, .02, mat("tsukue", "#5B2E1C", .5), 64); W_, D_, H = 4.7, 3.5, .95; a, r, u = mat("okA", "#C8281E", .5), mat("okrA", "#FFCF5A", .35, coat=.4), mat("ura", "#F7F2E8", .9); box((0, 0, .03), (W_, D_, .06), a)
     for s in (-1, 1): box((s * W_ / 2, 0, H / 2), (.10, D_ + .1, H), a, bev=.02); box((0, s * D_ / 2, H / 2), (W_, .10, H), a, bev=.02); box((0, s * (D_ / 2 + .008), H / 2), (.55, .11, H * 1.01), r, bev=.01); box((s * (W_ / 2 + .008), 0, H / 2), (.11, .55, H * 1.01), r, bev=.01)
     rd = random.Random(3)
     for i in range(130): t = rd.uniform(0, TAU); x, y = math.cos(t) * 2.15 * rd.uniform(.9, 1.02), math.sin(t) * 1.55 * rd.uniform(.9, 1.02); o = box((max(-2.2, min(2.2, x * 1.25)), max(-1.6, min(1.6, y * 1.25)), rd.uniform(.25, .55)), (.34, .05, .012), u, (rd.uniform(-1, 1), rd.uniform(-1, 1), rd.uniform(0, 3)), 0)
-    masetto((0, 0, .36)); e = add(bpy.data.objects.new("futa", None)); old = set(bpy.data.objects); box((0, 0, 0), (W_ + .22, D_ + .22, .14), a, bev=.03); box((0, 0, .01), (.55, D_ + .25, .15), r, bev=.01); box((0, 0, .01), (W_ + .25, .55, .15), r, bev=.01); ribon((0, 0, .32), 3.4, r); [setattr(o, "parent", e) for o in set(bpy.data.objects) - old]; e.location = (0, 2.75, 1.85); e.rotation_euler = (math.radians(72), 0, 0)
+    se_ = masetto((0, 0, .36)); e = add(bpy.data.objects.new("futa", None)); old = set(bpy.data.objects); box((0, 0, 0), (W_ + .22, D_ + .22, .14), a, bev=.03); box((0, 0, .01), (.55, D_ + .25, .15), r, bev=.01); box((0, 0, .01), (W_ + .25, .55, .15), r, bev=.01); ribon((0, 0, .32), 3.4, r); [setattr(o, "parent", e) for o in set(bpy.data.objects) - old]; e.location = (0, 2.75, 1.85); e.rotation_euler = (math.radians(72), 0, 0)
     for k in range(30): ball((rd.uniform(-5, 5), rd.uniform(6, 9), rd.uniform(1.6, 8)), rd.uniform(.05, .10), mat("bk" + str(k % 3), ("#FFC870", "#FF6A4A", "#7BE08E")[k % 3], .5, 16), 12)
-    light((-3.6, -4.4, 6.4), (0, 0, .4), 900, "#FFE9CC", 2.2); light((4, 1, 5), (0, 0, .4), 300, "#FFB08A", 1.6); point((0, 0, 1.6), 50, "#FFD98A", .4); cam((0, -6.6, 7.4), (0, .35, .55), 50, 5)
+    light((-3.6, -4.4, 6.4), (0, 0, .4), 900, "#FFE9CC", 2.2); light((4, 1, 5), (0, 0, .4), 300, "#FFB08A", 1.6); point((0, 0, 1.6), 50, "#FFD98A", .4); cam((0, -6.6, 7.4), (0, .35, .55), 50, 5); return e, se_
 def s_ki(): sora(); yukihara(); g = globals(); r0 = g["RYU"]; g["RYU"] = BENI; ki(); g["RYU"] = r0; yoru_light(); yuki(280, ((-4, 4), (-5, 9), (0, 7)), 5, keep=(0, 2, 1.5, 0)); cam((0, -9.4, 1.6), (0, 0, 2.30), 56, 5)
 def s_lease():
     """牌のリース: 緑だけの牌（二三四六八索と發）を輪に。葉の輪に、赤いリボン"""

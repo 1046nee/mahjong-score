@@ -46,6 +46,18 @@ def koma_at(L, N, t, need, a, b):
     if NEEDF: return None
     i = int(np.round(np.abs(np.asarray(N) / FPS - t), 5).argmin()); need.got(t, N[i], FPS); return L[i]
 NEEDF = sys.argv[sys.argv.index("--need") + 1] if "--need" in sys.argv else ""      # --need <times.json>＝描く秒の一覧だけを書き出す（絵は作らない）
+def obi(im, t, a=25.55, b=27.05):
+    """**ベルトのしま模様のチラつきを消す**: 赤と青のしまが、1コマに半分ずつずれて流れると、色が1コマおきに入れかわって見える（2026-12-25 本番の26秒。video_check.py の「震え」が見つけた）。
+    速く流れる間だけ、光るベルトの中を、流れる向き（縦）にぼかす（速い物が流れて見えるのと同じ）。ほかの所は、さわらない"""
+    z = max(0., min(1., (t - a) / .15, (b - t) / .15))
+    if z <= 0: return im
+    from PIL import ImageFilter
+    A = np.asarray(im.convert("RGB")).astype(np.float32); R, G_, B = A[..., 0], A[..., 1], A[..., 2]; m = ((R > 150) & (R - G_ > 55) & (R - G_ < 190) & (B > 60)) | ((B > 190) & (B - R > 45) & (R > 70)); m[:560] = False      # 光る赤と青だけ
+    M = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(9)); w = np.asarray(M.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255; q = gau(w) + 1e-3
+    O = np.stack([gau(A[..., c] * w) / q for c in range(3)], 2); k = (w * z)[..., None]; return Image.fromarray(np.clip(A * (1 - k) + O * k + .5, 0, 255).astype(np.uint8)).convert("RGBA")
+def gau(X, s=11, d=4):
+    """縦だけのぼかし（1/4 の大きさで計算する）"""
+    Y = X.reshape(H // d, d, W // d, d).mean((1, 3)); r = s * 2; g = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2); g /= g.sum(); P = np.pad(Y, ((r, r), (0, 0)), "edge"); Z = sum(g[i] * P[i:i + Y.shape[0]] for i in range(2 * r + 1)); return np.asarray(Image.fromarray(Z.astype(np.float32)).resize((W, H), Image.BILINEAR))
 def near(t): return koma_at([f for _, f in FR], FN, WP.old(t), NEED, 0, T3O)
 XR = sorted((a, f) for a, f in koma.load(KAMI, FPS).items() if a >= 2000); XN = np.array([a for a, _ in XR]); X0 = XJ["first"] / XJ["fps"]; XE = X0 + sum(XJ["dur"].values())
 def kami(k, u): return koma_at([f for _, f in XR], XN, X0 + XAT[k] + u, NEED, X0, XE)
@@ -96,7 +108,7 @@ def comp(t):
     k = next((k for k, (a, b) in K.items() if a <= t < b), "ap_end"); a, b = K[k]; u, d = t - a, b - a; K_ = k
     if k in KAMI_S and (k != "jibun" or u >= XJ["cut"]): im = load(kami(k, u)); subtitle(im, t); return im.convert("RGB")
     if t < T3 or k == "jibun":
-        p = near(t); im = load(p); A = json.load(open(p[:-4] + ".json"))
+        p = near(t); im = obi(load(p), t); A = json.load(open(p[:-4] + ".json"))
         label(im, A, t, "under", "次に使う牌", WP.new(SCAN[1]) + .02, K["hook"][1] - .5, 230, 330, OR)
         q = fade(t, K["title"][0] + .15, K["title"][1] + 1.5, .3)
         if q > 0: plate(im, W / 2, 384, 800, 178, WHITE, int(248 * q)); ctext(im, W / 2, 380, "全自動卓の中", 112, (*INK, int(255 * q)))

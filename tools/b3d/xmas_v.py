@@ -6,6 +6,7 @@
 import json
 from xmas3d import *
 from xmas3d import _T
+import xmas3d as X3
 TL_ = json.load(open(arg("--timeline", ""), encoding="utf-8")); TIME = {s["key"]: s for s in TL_}; AN = []; CAMF = [None]; T0G = [0.0]
 cl = lambda x, a=0.0, b=1.0: max(a, min(b, x)); lerp = lambda a, b, k: a + (b - a) * k
 smooth = lambda k: (lambda k: k * k * (3 - 2 * k))(cl(k)); eout = lambda k: 1 - (1 - cl(k)) ** 3
@@ -82,8 +83,12 @@ def tobu(o, a, d=.62, seed=0, far=3.4):
     def f(u):
         e = eout((u - a) / d); q = 1 - e; an = s_ * 1.5 * q; r = 1 + q * far / max(.5, math.hypot(p.x, p.y)); x, y = p.x * r, p.y * r; return ((x * math.cos(an) - y * math.sin(an) - p.x, x * math.sin(an) + y * math.cos(an) - p.y, -1.5 * q), (0, q * 7 * s_, 0), cl((u - a) / .10), u >= a)
     pose(o, f)
-def v_tree():
-    sora(); yukihara(); L = news(ki); M = [o for o in L if o.data.name.startswith("t_")]; A_ = say("tree", 0) - .05; B_ = say("tree", 1)
+def v_ki():
+    r0 = X3.RYU; X3.RYU = X3.BENI
+    try: v_tree("ki")
+    finally: X3.RYU = r0
+def v_tree(K="tree"):
+    sora(); yukihara(); L = news(ki); M = [o for o in L if o.data.name.startswith("t_")]; A_ = -.55 if K == "ki" else say("tree", 0) - .05; B_ = say("ki", 0) + .62 if K == "ki" else say("tree", 1)
     for i, o in enumerate(sorted(M, key=lambda o: (round(o.location.z, 2), math.atan2(o.location.y, o.location.x)))): tobu(o, A_ + (B_ - A_ - .15) * i / len(M), seed=i)
     for o in L:
         if o in M: continue
@@ -91,9 +96,9 @@ def v_tree():
         if o.name.startswith("s"): pose(o, lambda u: ((0, 0, .9 * (1 - back((u - B_ + .22) / .45))), (0, 0, 0), back((u - B_ + .22) / .45), u > B_ - .22)); continue
         if o.data.materials and o.data.materials[0].name.startswith("dk"): z = o.location.z; pose(o, lambda u, z=z: ((0, 0, 0), (0, 0, 0), smooth((u - B_ - .10 - z * .10) / .12), True)); continue
         z0 = o.location.z; h = o.name.startswith("momi"); base = 0 if h else z0
-        def g(u, o=o, z0=z0, s0=o.scale.copy()): k = lerp(.02, 1, back((u + .25) / .75, .7)); o.scale = s0 * k; o.location.z = z0 * k
+        def g(u, o=o, z0=z0, s0=o.scale.copy()): k = 1 if K == "ki" else lerp(.02, 1, back((u + .25) / .75, .7)); o.scale = s0 * k; o.location.z = z0 * k
         AN.append(g)
-    yoru_light(); yuki(280, ((-4, 4), (-5, 9), (-.1, 6.5)), 21, keep=(0, 2, 1.5, 0)); camera((1.6, -9.0, .8), (0, 0, 2.05), 47, (-.9, -9.3, 1.7), (0, 0, 2.42), 51, 5, nm="tree")
+    yoru_light(); yuki(280, ((-4, 4), (-5, 9), (-.1, 6.5)), 21, keep=(0, 2, 1.5, 0)); camera((1.6, -9.0, .8), (0, 0, 2.05), 47, (-.9, -9.3, 1.7), (0, 0, 2.42), 51, 5, nm=K)
 # ---- 5 残りの5種類 ----
 def v_te():
     sora(); yukihara(); k = 2.35; z = 4.05; a0 = say("te", 0) - .06; e = say("te", 1) + .12
@@ -122,13 +127,13 @@ def v_kujaku():
     AN.append(g)
 # ---- 7 七面鳥 ----
 def v_shichi():
-    L = news(s_shichi); a = say("shichi", 0) + .10; T_ = next(o for o in L if o.data and o.data.name.startswith("t_")); pose(T_, lambda u: ((0, 0, 2.3 * otosu((u - a) / .60)), (0, (1 - eout((u - a) / .52)) * -9.42, 0), 1, u >= a)); land = a + .30
+    L = nc(s_shichi); a = say("shichi", 0) + .10; T_ = next(o for o in L if o.data and o.data.name.startswith("t_")); pose(T_, lambda u: ((0, 0, 2.3 * otosu((u - a) / .60)), (0, (1 - eout((u - a) / .52)) * -9.42, 0), 1, u >= a)); land = a + .30
     for o in L:
         if o.type == "MESH" and o.data.materials and o.data.materials[0].name in ("ha2", "mi"): x = math.hypot(o.location.x, o.location.y); pose(o, lambda u, x=x: ((0, 0, .10 * math.sin(math.pi * cl((u - land - .03 * x) / .24))), (0, 0, 0), 1, True))
-    bpy.data.objects.remove(sc.camera); camera((-.9, -5.6, 2.3), (0, 0, .80), 52, (.3, -5.4, 2.1), (0, 0, .72), 59, 2.8, nm="shichi")
+    camera((-.9, -5.6, 2.3), (0, 0, .80), 52, (.3, -5.4, 2.1), (0, 0, .72), 59, 2.8, nm="shichi")
 # ---- 8 ケーキ ----
 def v_cake():
-    L = news(s_cake); b1 = say("cake", 1); D = b1 - .10; sou = {}
+    L = nc(s_cake); b1 = say("cake", 1); D = b1 - .10; sou = {}
     for o in L:
         if o.type == "CAMERA": continue
         nm, z = (o.data.name if o.data else ""), o.location.z
@@ -137,7 +142,7 @@ def v_cake():
         elif o.type == "MESH" and o.data.materials and o.data.materials[0].name == "cream": a = b1 - .34 + .02 * ((math.atan2(o.location.y, o.location.x) / TAU) % 1) * 16; pose(o, lambda u, a=a: ((0, 0, 0), (0, 0, 0), back((u - a) / .22), u >= a))
         elif o.type == "MESH" and o.data.materials and (o.data.materials[0].name.startswith("ro#") or o.data.materials[0].name == "hi"): a = b1 + .10; pose(o, lambda u, a=a: ((0, 0, 1.1 * otosu((u - a) / .52)), (0, 0, 0), cl((u - a) / .06), u >= a))
         elif o.type == "LIGHT" and o.data.type == "POINT": denki(o, lambda u: smooth((u - b1 - .62) / .15))
-    tomoru(mat("hi", "#FFC46A", .5, 26), lambda u: 26 * smooth((u - b1 - .62) / .15)); bpy.data.objects.remove(sc.camera); camera((1.3, -4.3, 1.5), (0, 0, .50), 48, (-.2, -4.3, 3.0), (0, 0, .70), 49, 2.4, nm="cake")
+    tomoru(mat("hi", "#FFC46A", .5, 26), lambda u: 26 * smooth((u - b1 - .62) / .15)); camera((1.3, -4.3, 1.5), (0, 0, .50), 48, (-.2, -4.3, 3.0), (0, 0, .70), 49, 2.4, nm="cake")
 # ---- 9 締め ----
 def v_owari():
     sora(); yukihara(); L = news(lambda: ki(kazari=BENI)); a0 = .05
@@ -149,14 +154,73 @@ def v_owari():
     for o in H_:
         if o.type == "LIGHT": denki(o, lambda u: smooth((u - b + .05) / .15) * (1 + .08 * math.sin(u * 13)))
     tomoru(mat("hi", "#FFC46A", .5, 26), lambda u: 26 * smooth((u - b + .05) / .15)); camera((0, -8.4, 1.9), (0, -3.0, .98), 60, (0, -11.6, 2.7), (0, -1.6, 2.02), 58, 5, dur=2.2, nm="owari")
+# ==== 新しい構成（2026-12-25）====
+X3.yuki = yuki      # s_○○ の中の雪も、降るようにする
+def nc(f):
+    """場面を組んで、カメラだけ外す（カメラは動きの方で作る）"""
+    L = news(f); c = [o for o in L if o.type == "CAMERA"]; L = [o for o in L if o.type != "CAMERA"]; [bpy.data.objects.remove(o) for o in c]; return L
+DUR = lambda k: TIME[k]["t"][1] - TIME[k]["t"][0]
+def v_sora():
+    X3.HIP.clear(); L = nc(s_sora); R_ = next(o for o in L if o.name.startswith("santa")); D = DUR("sora"); T_ = [o for o in L if o.name.startswith("tonakai")]; K_ = [o for o in L if o.type == "MESH" and o.data.materials and o.data.materials[0].name == "kona"]; P0 = R_.location.copy(); Z = [(o, o.location.copy()) for o in T_]; Q = [(o, o.location - P0, i) for i, o in enumerate(K_)]; H_ = list(X3.HIP)
+    def g(u):
+        k = u / D; x = lerp(-3.4, 3.6, k); R_.location = P0 + V3((x, 0, x * .245 + .10 * math.sin(u * 2.1))); R_.rotation_euler = (0, -.24 - .04 * math.cos(u * 2.1), 0)
+        for i, (o, p) in enumerate(Z): o.location = p + V3((0, 0, .07 * math.sin(u * 11 + i * 1.1))); o.rotation_euler = (0, .07 * math.sin(u * 11 + i * 1.1 + .9), 0)
+        for h, f, q, s_ in H_: h.rotation_euler = (0, X3.ashi(f + u * 11, q, s_), 0)
+        for o, d, i in Q: o.location = R_.location + d + V3((0, .05 * math.sin(i + u * 3), -.10 * ((u * .9 + i * .37) % 1))); o.scale = (.35 + .65 * abs(math.sin(u * 5 + i * 1.7)),) * 3
+    AN.append(g); camera((-.6, -14.4, 2.2), (0, 0, 2.9), 46, (.3, -13.2, 1.2), (0, 0, 2.0), 50, 8, nm="sora")
+def v_ie(): nc(s_ie); camera((-2.6, -12.5, 6.6), (0, 0, 2.6), 42, (-.1, -7.9, 1.75), (.02, 0, 1.72), 47, 5, nm="ie")
+def v_tobira():
+    L = nc(s_tobira); e = next(o for o in L if o.name.startswith("tobira") and o.type == "EMPTY"); AN.append(lambda u: setattr(e, "rotation_euler", (0, 0, math.radians(-116 * back((u - .02) / .85, .35))))); P_ = [o for o in L if o.type == "LIGHT" and o.data.type == "POINT" and o.location.y > .5]; [denki(o, lambda u: .1 + .9 * smooth(u / .5)) for o in P_]
+    camera((-.05, -6.6, 1.62), (.02, .4, 1.52), 45, (.03, -1.05, 1.50), (.0, 2.4, 1.12), 40, 5, ease=lambda k: smooth(max(0, k - .12) / .88) ** 1.25, nm="tobira")
+def v_heya1():
+    L = nc(s_heya1); tomoru(bpy.data.materials["hi"], lambda u: 26 + 5 * math.sin(u * 13) + 3 * math.sin(u * 21)); camera((-.75, -1.55, 1.62), (-.05, 1.7, 1.06), 40, (.55, -1.25, 1.92), (.04, 1.7, .98), 45, 4, nm="heya1")
+def v_hako():
+    L = nc(lambda: X3.__dict__.__setitem__("_hk", s_hako())); f_, se = X3._hk; a = say("hako", 0) + .62; L1, R1, Z0 = f_.location.copy(), f_.rotation_euler.copy(), se.location.copy(); b = say("hako", 1) - .12; rd = random.Random(8); m = mat("kona", "#FFD98A", .4, 14)
+    def g(u):
+        k = smooth((u - a) / .62); f_.location = V3((0, 0, 1.02)).lerp(L1, k) + V3((0, 0, 1.25 * math.sin(math.pi * k))); f_.rotation_euler = (R1.x * k, 0, 0); q = back((u - b + .30) / .55, 1.2); se.location = Z0 + V3((0, 0, .75 * (q if u > b - .30 else 0) - .02)); se.rotation_euler = (.34 * smooth((u - b + .30) / .55), 0, 0)
+    AN.append(g)
+    for i in range(60): d = V3((rd.uniform(-1, 1), rd.uniform(-.8, .8), rd.uniform(.5, 1.6))); o = ball((d.x * 1.6, d.y * 1.2, .7), .035 * rd.uniform(.6, 1.6), m, 10); pose(o, lambda u, d=d: (d * 2.2 * eout((u - a - .25) / 1.4) - V3((0, 0, .5 * max(0, u - a - .25) ** 2)), (0, 0, 0), smooth((u - a - .22) / .1) * (1 - smooth((u - a - .9) / .7)), u > a + .2))
+    camera((-1.6, -7.2, 5.4), (0, .2, .7), 46, (.2, -6.4, 7.6), (0, .45, .85), 53, 5, nm="hako")
+def v_lease():
+    L = nc(s_lease); C = V3((0, 0, 2.35)); M = [o for o in L if o.type == "MESH" and o.data.name.startswith("t_")]; e = say("lease", 0) + 1.0
+    for i, o in enumerate(M):
+        a = -.12 + (e - .1) * i / len(M); d = (o.location - C).normalized(); pose(o, lambda u, a=a, d=d: (d * 1.8 * (1 - eout((u - a) / .42)) + V3((0, -1.6 * (1 - eout((u - a) / .42)), 0)), (0, 0, (1 - eout((u - a) / .5)) * 4), cl((u - a) / .08), u >= a))
+    for o in L:
+        if o.type == "MESH" and o.data.materials and o.data.materials[0].name in ("mi", "dk"): an = (math.atan2(o.location.x, o.location.z - C.z) / TAU) % 1; pose(o, lambda u, an=an: ((0, 0, 0), (0, 0, 0), back((u - e + .35 - an * .3) / .25), u > e - .35 + an * .3))
+    camera((1.3, -8.2, 3.0), (0, 0, 2.30), 52, (-.3, -9, 2.5), (0, 0, 2.22), 60, 5, nm="lease")
+def v_illumi():
+    L = nc(s_illumi); M = [o for o in L if o.type == "MESH" and o.data.name.startswith("t_")]; P_ = [o for o in L if o.type == "LIGHT" and o.data.type == "POINT"]; n = len(M); D = DUR("illumi") - .55
+    for i, (o, p) in enumerate(zip(M, P_)): a = -.15 + D * i / n; pose(o, lambda u, a=a, i=i: ((0, 0, .55 * otosu((u - a) / .5)), (0, 0, .10 * math.sin((u - a) * 7) * math.exp(-max(0, u - a) * 1.8)), cl((u - a) / .08), u >= a)); denki(p, lambda u, a=a: smooth((u - a - .25) / .10) * 1.4)
+    Mt = [m for m in bpy.data.materials if m.name.startswith("dq")]; [tomoru(m, lambda u, i=i: 2 + 9 * (.5 + .5 * math.sin(u * 6 + i * 1.57))) for i, m in enumerate(Mt)]; camera((-1.0, -9.0, 1.7), (0, 0, 2.55), 60, (.5, -9.3, 2.3), (0, 0, 2.52), 65, 5, nm="illumi")
+def v_kurosu():
+    L = nc(s_kurosu); M = [o for o in L if o.type == "MESH" and o.data.name.startswith("t_")]; D = DUR("kurosu") - .75
+    for o in M: a = -.20 + D * ((o.location.x + 2.2) / 4.4 * .5 + (o.location.y + 2.2) / 4.4 * .5); pose(o, lambda u, a=a: ((0, 0, .75 * otosu((u - a) / .44)), ((1 - eout((u - a) / .30)) * math.pi, 0, 0), cl((u - a) / .06), u >= a))
+    camera((.9, -4.3, 3.9), (0, -.2, 0), 46, (-.3, -3.2, 5.8), (0, .0, 0), 55, 5, nm="kurosu")
+def v_shiro():
+    """締め: 窓の中の4人から、だんだん引く。空から「白」が、雪のように降る"""
+    X3.MADO.clear(); L = nc(s_shiro); H_ = [o for o in L if o.type == "MESH" and o.data.name.startswith("t_z5")]; D = DUR("shiro"); rd = random.Random(31); P_ = [(o, o.location.copy(), o.rotation_euler.copy(), rd.uniform(.75, 1.25), rd.uniform(0, TAU), rd.uniform(.6, 1.5), rd.choice((-1, 1))) for o in H_]; z0, z1 = -.3, 14.0; Y = os.path.join(OUT, "mado")
+    def g(u):
+        for o, p, r, v, a, w, s_ in P_: o.location = (p.x + .35 * math.sin(a + u * w), p.y, z0 + (p.z - z0 - v * u) % (z1 - z0)); o.rotation_euler = (r.x + .35 * math.sin(a + u * w * 1.3), r.y + s_ * .5 * u * w, r.z + .3 * math.cos(a + u * w)); o.hide_render = o.location.y < -2 and u < .9
+    AN.append(g); F = sorted(f for f in os.listdir(Y) if f.endswith(".png")) if os.path.isdir(Y) else []
+    if F:
+        m = bpy.data.materials.new("madoE"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; t = nt.nodes.new("ShaderNodeTexImage"); nt.links.new(t.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 1.35; b.inputs["Base Color"].default_value = (0, 0, 0, 1); b.inputs["Roughness"].default_value = .25; x, w_, h_ = -1.56, .41, .46; me = bpy.data.meshes.new("t"); me.from_pydata([(x - w_, -.079, 1.62 - h_), (x + w_, -.079, 1.62 - h_), (x + w_, -.079, 1.62 + h_), (x - w_, -.079, 1.62 + h_)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); [setattr(uv.data[i], "uv", c) for i, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(m); add(bpy.data.objects.new("madoE", me))
+        def gm(u):
+            i = min(len(F) - 1, max(0, round(u * 30))); nm = "MD" + F[i]; im = bpy.data.images.get(nm)
+            if not im: [bpy.data.images.remove(q) for q in list(bpy.data.images) if q.name.startswith("MD")]; im = bpy.data.images.load(os.path.join(Y, F[i])); im.name = nm
+            t.image = im
+        AN.append(gm)
+    W = V3((-1.56, 0, 1.62)); cam((0, -5, 2), (0, 0, 2), 50, 8); c = sc.camera
+    def gc(u):
+        k = smooth((u - .55) / (D - 1.2)); d = 1.55 * (21.5 / 1.55) ** k; q = (math.log(d / 1.55) / math.log(21.5 / 1.55)); t = W.lerp(V3((0, 0, 4.4)), smooth(q)); p = V3((lerp(-1.56, .6, smooth(q)), -d, lerp(1.62, 6.2, smooth(q)))); c.location = p; c.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler(); c.data.lens = lerp(50, 44, k); c.data.dof.focus_distance = (V3((t.x, 0, t.z)) - p).length
+    AN.append(gc)
 V_ = {k[2:]: v for k, v in list(globals().items()) if k.startswith("v_")}; NOW = [None]
 def kumu(nm):
     if NOW[0] == nm: return
-    NOW[0] = nm; AN.clear(); [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; [bpy.data.materials.remove(m) for m in list(bpy.data.materials) if not any(m in list(me.materials) for me in _T.values())]; [bpy.data.lights.remove(x) for x in list(bpy.data.lights)]; [bpy.data.worlds.remove(x) for x in list(bpy.data.worlds)]; V_[nm](); sc.view_settings.exposure = {"cake": .15, "shichi": .1}.get(nm, -.45)
+    NOW[0] = nm; AN.clear(); X3._MC.clear(); [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; [bpy.data.materials.remove(m) for m in list(bpy.data.materials) if not any(m in list(me.materials) for me in _T.values())]; [bpy.data.lights.remove(x) for x in list(bpy.data.lights)]; [bpy.data.worlds.remove(x) for x in list(bpy.data.worlds)]; V_[nm](); sc.view_settings.exposure = {"cake": .15, "shichi": .1, "heya1": 0, "tobira": -.1, "hako": 0, "lease": 0, "kurosu": .1}.get(nm, -.45)
 def koma_(t):
     s = next((s for s in TL_ if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TL_[-1]); kumu(s["key"]); T0G[0] = s["t"][0]; [f(t - s["t"][0]) for f in AN]; bpy.context.view_layer.update(); return s["key"]
 if __name__ == "__main__":
-    fps = float(arg("--fps", "30")); N = round(TL_[-1]["t"][1] * fps); i_, m_ = map(int, arg("--part", arg("--yure", "0/1")).split("/")); s_ = 12; T = [k / fps for k in range(N) if (k // s_) % m_ == i_]
+    fps = float(arg("--fps", "30")); N = round(TL_[-1]["t"][1] * fps); i_, m_ = map(int, arg("--part", arg("--yure", "0/1")).split("/")); s_ = 12; T = [k / fps for k in range(N) if (k // s_) % m_ == i_ and next(s for s in TL_ if k / fps < s["t"][1] - 1e-6)["key"] in V_]      # 人の出る場面（wabi など）は xheya3d.py が描く
     if "--at" in sys.argv: T = [float(x) for x in arg("--at", "").split(",")]
     if "--yure" in sys.argv:      # 震え・刻みの検査: 全部のコマで、全部の物の画面の場所（幅1080で何px）を出し、行ったり来たり（A→B→A→B）を探す。順番を変えて組み直しても同じ場所かも見る
         from bpy_extras.object_utils import world_to_camera_view as wv
