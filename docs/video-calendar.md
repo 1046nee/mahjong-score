@@ -145,7 +145,7 @@
 | 2026-12-31 21:00 | s-12 | 点数 | 【麻雀の数字】王牌はなぜ14枚？ | 山の最後の14枚、王牌。なぜ14枚なのか、説明します。 | https://majasco.jp/blog-mahjong-suuji.html |
 | 2027-01-01 12:00 | w-13 | 待ち | 【待ち当て 13/14】この手の待ちは？ | この手の待ち、全部わかる？第13問です。 | https://majasco.jp/blog-machi-dojo.html |
 | 2027-01-01 18:00 | y-27 | 役 | 【役シリーズ 27/29】この手、何の役？ | この手、何の役かわかる？ | https://majasco.jp/blog-yaku-ichiran.html |
-| 2027-01-01 21:00 | o-07 | 運営 | 【集計係の話】集計係の失敗4つ | 集計係を8年やって分かった、失敗の4つの型です。 | https://majasco.jp/blog-shukei-gakari.html |
+| 2027-01-01 21:00 | o-07 | 運営 | 【集計係の話】集計係の失敗4つ | 集計係を10年やって分かった、失敗の4つの型です。 | https://majasco.jp/blog-shukei-gakari.html |
 | 2027-01-02 12:00 | t-mlcount | Tips | 【Mリーグ】いちばん優勝したチームは？ | Mリーグで、いちばん優勝しているチームは？ | https://majasco.jp/blog-mleague-history.html |
 | 2027-01-02 18:00 | m-08 | Mリーグ | 【プロ麻雀】麻雀プロになるには | 麻雀のプロって、どうやってなるか知ってる？ | https://majasco.jp/blog-mahjong-pro.html |
 | 2027-01-02 21:00 | y-28 | 役 | 【役シリーズ 28/29】この手、何の役？ | この手、何の役かわかる？ | https://majasco.jp/blog-yaku-ichiran.html |

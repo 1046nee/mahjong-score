@@ -165,7 +165,7 @@
 - **blog-naki-tejun.html（2026-11-11）**: ポン・チーの手順。**手順は番号つきの5つの言葉＝①発声→②開示→③回収→④副露→⑤打牌で書く**（2026-11-12 ユーザーの依頼。言葉の意味は docs/video-3d.md「手順の見せ方」。動画も同じ言葉）。上から見た卓の図5枚（`tools/make_naki_article.py` の `board(step)` が SVG を作る。記事を直すときはこのスクリプトを直して実行）。団体の決まりは Mリーグ（m-league.jp/about/）・協会の競技規定・最高位戦の競技規定PDF・RMUのルールで確認。連盟（競技ルールのページに本文が出ない）と麻将連合は未確認＝確かめられたら表に足す
 - **お知らせ（検索に載せる・2026-10-13）**: news/nakama-page.html（仲間ページ）／news/mypage-stats.html（マイページと成績）／news/kiroku-kakutei.html（記録の確定）。実画面は `/assets/screens/*.jpg`（見本のデータ・スタブで撮影。キャプションに「名前と数字は見本のデータです」）
 - **更新履歴のページは置かない**（2026-10-22 ユーザーの判断で非公開。/changelog.html は /news/ へ301。アプリの変更はお知らせ（/news/）で伝える）
-0a. blog-shukei-gakari.html — 集計係8年の実話（体験談・雑記。開発者の一次情報）
+0a. blog-shukei-gakari.html — 集計係10年の実話（体験談・雑記。開発者の一次情報）
 0b. blog-team-tournament.html — 10人以上のチーム対抗戦・トーナメントの開き方（遊び方ガイド）
 0c. blog-season-ranking.html — 日をまたいだ通算成績と相性（直接対決・スコア差）の読み方（2026-09-25。実例はアプリの関数で検算済み）
 0e. **麻雀情報のページ（2026-10-21〜・ユーザーの依頼）**: blog-mleague-2026.html（今季の全チーム・選手・ルール）／blog-mleague-history.html（歴代優勝・MVP・順位・仕組みの変化）／blog-pro-dantai-rules.html（5団体とルールの比較・まじゃすこでの設定）。blog-mahjong-titles.html（タイトル戦と保持者）／blog-mahjong-pro.html（プロになるには・例題は記事オリジナルで検算済み。受験料など実費の金額は書いてよい＝賭けの連想がないため。賞金は書かない）／blog-meet-mleaguer.html（PV・イベント・雀荘のゲスト。チケット代は書かずリンク）。blog-mahjong-books.html（19冊。書誌は国立国会図書館サーチで確認・楽天ブックスのアフィリエイト（ISBN検索）。表紙は楽天ウェブサービスの書籍APIで取得予定＝アプリIDが要る）／blog-mahjong-youtube.html（未経験・初心者・中級者・上級者のレベル別に勉強動画を埋め込み＋公式・チーム・本人チャンネルの一覧。再生数・登録者数は確認した日付を書く。解説専門のチャンネルは可・無断の切り抜きは載せない）／blog-mahjong-game-apps.html（アイコン・評価はAppleのSearch API＝itunes.apple.com/lookup。画像は mzstatic の公開URL）。

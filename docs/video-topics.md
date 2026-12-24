@@ -168,7 +168,7 @@ NAGAを扱う動画には、NAGAの公式キャラクター（assets/naga/face-*
 | 101 | 決勝の条件戦とは | 語 | blog-league-taikai |
 | 102 | 規定試合数を決める理由 | 語 | blog-season-ranking |
 | 103 | 相性は「直接対決」で見る | 比 | blog-season-ranking |
-| 104 | 集計係を8年やった失敗4つ | 一 | blog-shukei-gakari |
+| 104 | 集計係を10年やった失敗4つ | 一 | blog-shukei-gakari |
 | 105 | 開発者が作らないと決めた機能 | 一 | blog-why-majasco |
 
 ## 本数の見積もり

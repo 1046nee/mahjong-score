@@ -167,7 +167,7 @@
   全ページのフッター12リンク統一（運営者について含む）／faq 13問化・score-basics増補（計算実例・チップ収支・よくあるミス）／
   news記事2本をnoindex+sitemap除外／ads.jsの可視ビュー限定初期化。
   **Phase 2（記事の独自性注入）2026-07-13完了 → 再申請可能な状態**:
-  (a)体験記2本を公開（blog-shukei-gakari=集計係8年の実話・blog-team-tournament=大人数チーム戦の開き方。開発者の一次情報）
+  (a)体験記2本を公開（blog-shukei-gakari=集計係10年の実話・blog-team-tournament=大人数チーム戦の開き方。開発者の一次情報）
   (b)blog-why-majascoに開発タイムライン実数（Manus2日→Claude Code1週間×10h/日・セッション100・目標1日1,000アクセス）
   (c)実写真4枚を5記事に掲載（名前は黒塗り。→ docs/image-tools.md）
   (d)ワースト3記事に牌姿図を注入（リーチ=テンパイ例／役一覧=タンヤオ・役牌／ドラ=表示牌→ドラ対応図。tools/make_tile_svg.py）
