@@ -1686,6 +1686,7 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 /* まだの牌＝くぼみ（牌の表の形）。数＝取れる数、字牌は牌の字 */
 .clx-hole { display: grid; place-items: center; width: 100%; aspect-ratio: 159 / 200; } .clx-hole i { display: grid; place-items: center; width: 88%; height: 88%; border-radius: 6px; background: var(--cgh); box-shadow: inset 0 2px 3px var(--cgs); font-style: normal; font-size: 12px; font-weight: 800; color: var(--cgt); font-variant-numeric: tabular-nums; letter-spacing: -.02em; } .clx-hole i.z { font-size: 17px; } .clx-hole i.z.s { font-size: 11px; letter-spacing: -.06em; } .clx-big img.no { opacity: .55; }
 .clx-c[aria-pressed="true"] .clx-hole i { background: #fff; color: var(--pc); box-shadow: 0 0 0 2px var(--pc); }
+.clx-how { list-style: none; margin: 7px 0 0; padding: 0; } .clx-how li + li { border-top: 1px solid var(--cgs); } .clx-how button { display: grid; grid-template-columns: 6.2em minmax(0, 1fr) auto; align-items: baseline; gap: 6px; width: 100%; min-height: 34px; padding: 7px 2px; border: 0; background: none; font: inherit; font-size: 12.5px; text-align: left; color: inherit; cursor: pointer; } .clx-how b { font-weight: 800; } .clx-how span { font-weight: 700; color: #4F6B64; } .clx-how em { font-style: normal; font-size: 11.5px; font-weight: 800; color: var(--pc); }
 .clx-rest { grid-column: span 4; align-self: center; text-align: center; font-size: 11px; font-weight: 800; line-height: 1.3; color: var(--cgt); } .clx-rest b { font-size: 17px; font-weight: 900; color: var(--pc); }
 .clx-next { margin-top: 16px; } .clx-next h4 { margin: 0 0 2px; font-size: 14px; font-weight: 900; color: #1F2A28; }
 .clx-nx { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid #E6ECEA; background: none; font: inherit; color: #1F2A28; text-align: left; cursor: pointer; } .clx-nx:first-of-type { border-top: 0; }
@@ -17834,12 +17835,12 @@ function listByYearHtml(items, msOf, rowOf, roundsOf) {
 // 萬子＝試合数・筒子＝トップ回数・索子＝遊んだ日、字牌は条件つき。数えるのは「この試合での自分」を選んだゲームの、自分が打った試合だけ。
 // 保存はしない（そのつど数える）。知らせた牌だけを端末に控える（COLLECT_SEEN）
 const COLLECT = [
-  { suit: 'm', name: '試合数', unit: '試合', tiers: [5, 10, 20, 30, 50, 100, 200, 300, 500] },
+  { suit: 'm', name: '試合数', unit: '試合', tiers: [1, 5, 10, 20, 30, 50, 100, 200, 300] },
   { suit: 'p', name: 'トップ', unit: '回', tiers: [1, 2, 3, 5, 10, 20, 30, 50, 100] },
   { suit: 's', name: '遊んだ日', unit: '日', tiers: [1, 2, 3, 5, 10, 20, 30, 50, 100] }];
 const COLLECT_Z = [['z1', '2試合続けてトップ'], ['z2', '10試合続けてラスなし'], ['z3', '1年で100試合'], ['z4', '5ゲーム続けて合計プラス'], ['z5', '三麻で10試合'], ['z6', 'チーム戦を行った'], ['z7', '1試合で70,000点以上']];
 // 特別な牌（2026-12-24 ユーザーの依頼）: 赤五3種・白ポッチ・牌の裏
-const COLLECT_X = [['m5r', '1日で10試合'], ['p5r', '3試合続けてトップ'], ['s5r', '3か月続けて遊んだ'], ['z5p', 'ラスの次の試合でトップ'], ['back', '四麻で1着〜4着を全部']];
+const COLLECT_X = [['m5r', '1日で10試合'], ['p5r', '20,000点以上でラス'], ['s5r', '3か月続けて遊んだ'], ['z5p', 'チップありで遊んだ'], ['back', '四麻で1着〜4着を全部']];
 const collectSpec = COLLECT_Z.concat(COLLECT_X); // 条件つきの牌（字牌と特別な牌）
 const collectSuitOf = id => /^[mps][1-9]$/.test(id) ? COLLECT.find(x => x.suit === id[0]) : null; // 数で決まる牌だけ（赤五は入らない）
 const COLLECT_SEEN = 'mahjong-collect-seen';
@@ -17847,7 +17848,7 @@ function collectLabel(id) {
   const z = collectSpec.find(x => x[0] === id); if (z) return z[1];
   const c = collectSuitOf(id), t = c && c.tiers[Number(id.slice(1)) - 1];
   if (!c) return '';
-  return id === 'p1' ? '初トップ' : `${c.name} ${t}${c.unit}`;
+  return id === 'm1' ? '初めての試合' : id === 'p1' ? '初トップ' : `${c.name} ${t}${c.unit}`;
 }
 // 取れた牌 → 取れた日（ms）
 function collectEarned() { return collectState().got; }
@@ -17863,7 +17864,7 @@ function collectState() {
       if (raw.length !== mem.length || raw.some(v => v == null || v === '')) return;
       const gi = rankGroups(raw.map(Number))[k];
       rs.push({ ms: roundMs(g, r), c: Date.parse(g.createdAt || '') || 0, i, top: gi.isTop, last: gi.isLast, rank: gi.start + 1, np: s.numPlayers === 3 ? 3 : 4,
-        pt: r.points && r.points[k] != null ? Number(r.points[k]) : null, team: isTeamGame(g) });
+        pt: r.points && r.points[k] != null ? Number(r.points[k]) : null, team: isTeamGame(g), chip: !!s.bonusEnabled });
       any = true;
     });
     if (any) games.push({ ms: gameDayMs(g), v: gameTotals(g)[me] || 0 });
@@ -17871,7 +17872,7 @@ function collectState() {
   rs.sort((a, b) => a.ms - b.ms || a.c - b.c || a.i - b.i);
   games.sort((a, b) => a.ms - b.ms);
   const got = {}, hit = (id, ms) => { if (got[id] == null) got[id] = ms; };
-  let n = 0, top = 0, st = 0, nl = 0, n3 = 0, mPrev = null, mRun = 0, prevLast = false; const days = new Set(), yr = {}, perDay = {}, ranks = new Set();
+  let n = 0, top = 0, st = 0, nl = 0, n3 = 0, mPrev = null, mRun = 0; const days = new Set(), yr = {}, perDay = {}, ranks = new Set();
   rs.forEach(x => {
     n++; COLLECT[0].tiers.forEach((t, j) => { if (n === t) hit('m' + (j + 1), x.ms); });
     if (x.top) { top++; COLLECT[1].tiers.forEach((t, j) => { if (top === t) hit('p' + (j + 1), x.ms); }); }
@@ -17884,21 +17885,21 @@ function collectState() {
     if (x.team) hit('z6', x.ms);
     if (x.pt != null && x.pt >= 70000) hit('z7', x.ms);
     perDay[day] = (perDay[day] || 0) + 1; if (perDay[day] >= 10) hit('m5r', x.ms);
-    if (st >= 3) hit('p5r', x.ms);
+    if (x.last && x.pt != null && x.pt >= 20000) hit('p5r', x.ms);
     const mo = y * 12 + new Date(x.ms).getMonth(); if (mo !== mPrev) { mRun = mPrev != null && mo === mPrev + 1 ? mRun + 1 : 1; mPrev = mo; } if (mRun >= 3) hit('s5r', x.ms);
-    if (prevLast && x.top) hit('z5p', x.ms); prevLast = x.last;
+    if (x.chip) hit('z5p', x.ms);
     if (x.np === 4) { ranks.add(x.rank); if ([1, 2, 3, 4].every(r => ranks.has(r))) hit('back', x.ms); }
   });
   const nowMo = new Date().getFullYear() * 12 + new Date().getMonth();
   let gp = 0; games.forEach(x => { gp = x.v > 0 ? gp + 1 : 0; if (gp >= 5) hit('z4', x.ms); });
   return { got, cur: { m: n, p: top, s: days.size, z1: st, z2: nl, z3: yr[new Date().getFullYear()] || 0, z4: gp, z5: n3, z6: rs.some(x => x.team) ? 1 : 0, z7: rs.reduce((a, x) => Math.max(a, x.pt || 0), 0),
-    m5r: Math.max(0, ...Object.values(perDay)), p5r: st, s5r: mPrev != null && nowMo - mPrev <= 1 ? mRun : 0, z5p: prevLast ? 1 : 0, back: ranks.size, noRank: [1, 2, 3, 4].filter(r => !ranks.has(r)) } };
+    m5r: Math.max(0, ...Object.values(perDay)), p5r: rs.reduce((a, x) => x.last ? Math.max(a, x.pt || 0) : a, 0), s5r: mPrev != null && nowMo - mPrev <= 1 ? mRun : 0, z5p: rs.some(x => x.chip) ? 1 : 0, back: ranks.size, noRank: [1, 2, 3, 4].filter(r => !ranks.has(r)) } };
 }
-const COLLECT_ZGOAL = { z1: 2, z2: 10, z3: 100, z4: 5, z5: 10, z6: 1, z7: 70000, m5r: 10, p5r: 3, s5r: 3, z5p: 2, back: 4 };
+const COLLECT_ZGOAL = { z1: 2, z2: 10, z3: 100, z4: 5, z5: 10, z6: 1, z7: 70000, m5r: 10, p5r: 20000, s5r: 3, z5p: 1, back: 4 };
 function collectProg(id, cur) {
   const c = collectSuitOf(id), goal = c ? c.tiers[Number(id.slice(1)) - 1] : COLLECT_ZGOAL[id], v = Math.max(0, Math.min(goal, (c ? cur[c.suit] : cur[id]) || 0)), left = goal - v;
   const text = c ? `あと${left}${c.unit}` : { z1: v ? '次もトップなら' : '2試合続けてトップ', z2: `あと${left}試合ラスなし`, z3: `今年あと${left}試合`, z4: `あと${left}ゲーム続けてプラス`, z5: `三麻をあと${left}試合`, z6: 'チーム戦を1回', z7: v ? `最高 ${v.toLocaleString()}点` : '70,000点以上',
-    m5r: v ? `最高 1日${v}試合` : '1日で10試合', p5r: `あと${left}試合続けてトップ`, s5r: `あと${left}か月続けて`, z5p: v ? '次がトップなら' : 'ラスの次にトップ', back: `あと ${(cur.noRank || []).join('・')}着` }[id];
+    m5r: v ? `最高 1日${v}試合` : '1日で10試合', p5r: v ? `ラスの最高 ${v.toLocaleString()}点` : '20,000点以上でラス', s5r: `あと${left}か月続けて`, z5p: 'チップありで1試合', back: `あと ${(cur.noRank || []).join('・')}着` }[id];
   return { r: v / goal, text };
 }
 const collectName = id => (AV_ICONS.find(x => x[0] === id) || ['', ''])[1];
@@ -17920,7 +17921,7 @@ function clxPick(id) {
   h.innerHTML = collectHeroHtml(id, collectState()); document.querySelectorAll('.clx-c').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   const r = h.getBoundingClientRect(); if (r.top < 70) window.scrollTo({ top: window.scrollY + r.top - 90, behavior: 'smooth' }); // 台が画面の上に隠れていたら、見える所まで戻す
 }
-// まだの牌の「くぼみ」: 数牌は取れる数（300 など）、字牌と特別な牌は字
+// まだの牌の「くぼみ」: 数牌は取れる数（300 など）、字牌と特別な牌は字（特別な牌は、下に条件の一覧も出す。2026-12-24 ユーザーの指定）
 const COLLECT_HOLE = { m5r: '赤五', p5r: '赤五', s5r: '赤五', z5p: 'ポッチ', back: '裏' };
 function collectHoleHtml(id) { const c = collectSuitOf(id), t = c ? c.tiers[Number(id[1]) - 1] : COLLECT_HOLE[id] || collectName(id); return `<span class="clx-hole"><i${c ? '' : ` class="z${String(t).length > 1 ? ' s' : ''}"`}>${t}</i></span>`; }
 function collectPaneHtml() {
@@ -17932,7 +17933,8 @@ function collectPaneHtml() {
     <div class="clx-mat"><div class="clx-hero" id="clx-hero">${collectHeroHtml(sel, st)}</div><div class="clx-rows">
     ${COLLECT.map(c => sec(c.suit === 'm' ? '萬子' : c.suit === 'p' ? '筒子' : '索子', c.name, c.tiers.map((_, j) => c.suit + (j + 1)))).join('')}
     ${sec('字牌', '条件をそろえる', COLLECT_Z.map(z => z[0]))}
-    ${sec('特別な牌', '赤五・白ポッチ・裏', COLLECT_X.map(z => z[0]), `<div class="clx-rest">${nGot < all.length ? `あと<br><b>${all.length - nGot}</b>枚` : '全部<br>そろった'}</div>`)}</div></div>
+    ${sec('特別な牌', '赤五・白ポッチ・裏', COLLECT_X.map(z => z[0]), `<div class="clx-rest">${nGot < all.length ? `あと<br><b>${all.length - nGot}</b>枚` : '全部<br>そろった'}</div>`)}
+    <ul class="clx-how">${COLLECT_X.map(([id, w]) => `<li${got[id] != null ? ' class="on"' : ''}><button type="button" onclick="clxPick('${id}')"><b>${esc(collectName(id))}</b><span>${esc(w)}</span><em>${got[id] != null ? 'そろった' : ''}</em></button></li>`).join('')}</ul></div></div>
     ${next.length ? `<div class="clx-next"><h4>次にねらう牌</h4>${next.map(([id, p]) => `<button type="button" class="clx-nx" onclick="clxPick('${id}')">${collectTileImg(id, true)}<span class="nt"><span class="nl"><span>${esc(collectLabel(id))}</span><small>${esc(collectName(id))}</small></span><span class="nb"><i style="width:${Math.round(p.r * 100)}%"></i></span></span><em>${esc(p.text)}</em></button>`).join('')}</div>` : ''}
     <p class="mp-sec-note" style="margin-top:10px">数えるのは「この試合での自分」を選んだゲームの、自分が打った試合です</p></div>`;
 }

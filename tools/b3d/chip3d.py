@@ -61,21 +61,22 @@ def bou(key, C, k=1.0, a=0.0, c="#F2F2EE", dots=((0, .0032, "#D0342C"),)):
     e = bpy.data.objects.new("rb_" + key, None); add(e); e.location = V3(C) + V3((0, 0, .0044 * k)); e.rotation_euler = (0, 0, a); e.scale = (k,) * 3; L = [e, bbox("rb1" + key, (.112, .0125, .0088), V3((0, 0, 0)), pmat("ch_b" + c, c, .34, .02), (0, 0, 0), e, r=.3)]
     for x, r, q in dots: L.append(cyl_p("rb2" + key, r, .0092, V3((x, 0, 0)), pmat("ch_d" + q, q, .5, .02), e))
     return L
-def hako(key, p, n4, k=1.0):
-    """点棒の箱。n4＝5,000・1,000・500・100点棒の数"""
+def hako(key, p, n5, k=1.0):
+    """点棒の箱。n5＝10,000・5,000・1,000・500・100点棒の数（赤と黄は同じしきり）"""
     e = bpy.data.objects.new("hk_" + key, None); add(e); e.location = V3(p); e.scale = (k,) * 3; d = pmat("hk_d", "#EFE8DA", .45, .03); i_ = pmat("hk_i", "#23282D", .5, .03); bbox("hk0" + key, (.172, .128, .006), V3((0, 0, .003)), i_, (0, 0, 0), e, r=.2)
     for sx in (-1, 1): bbox(f"hka{key}{sx}", (.006, .128, .022), V3((sx * .083, 0, .011)), d, (0, 0, 0), e, r=.2); bbox(f"hkb{key}{sx}", (.172, .006, .022), V3((0, sx * .061, .011)), d, (0, 0, 0), e, r=.2)
     for q in (-1, 0, 1): bbox(f"hkc{key}{q}", (.003, .120, .016), V3((q * .041, 0, .009)), d, (0, 0, 0), e, r=.2)
-    for q, ((v, _, c), n) in enumerate(zip(TENBO, n4)):
-        for j in range(n): bbox(f"hkd{key}{q}{j}", (.0085, .108, .0070), V3((-.0615 + q * .041 + (j % 3 - 1) * .0105, 0, .0098 + .0074 * (j // 3))), pmat("ch_b" + c, c, .34, .02), (0, 0, 0), e, r=.3); cyl_p(f"hke{key}{q}{j}", .0022, .0074, V3((-.0615 + q * .041 + (j % 3 - 1) * .0105, 0, .0100 + .0074 * (j // 3))), pmat("ch_dw", "#FFFFFF" if v != 100 else "#3A3F42", .4, .02), e)
+    for i5, ((v, _, c), n) in enumerate(zip(TENBO, n5)):
+        q, j0 = TSLOT[i5]
+        for j in range(j0, j0 + n): bbox(f"hkd{key}{q}{j}", (.0085, .108, .0070), V3((-.0615 + q * .041 + (j % 3 - 1) * .0105, 0, .0098 + .0074 * (j // 3))), pmat("ch_b" + c, c, .34, .02), (0, 0, 0), e, r=.3); cyl_p(f"hke{key}{q}{j}", .0022, .0074, V3((-.0615 + q * .041 + (j % 3 - 1) * .0105, 0, .0100 + .0074 * (j // 3))), pmat("ch_dw", "#FFFFFF" if v != 100 else "#3A3F42", .4, .02), e)
 def batsu(key, C, k=1.0): return [bbox(f"bt{key}{a}", (.090 * k, .016 * k, .006 * k), V3(C) + V3((0, 0, .004 * k)), pmat("ch_red", "#E0453A", .4, .03), (0, 0, math.radians(a)), r=.3) for a in (-45, 45)]
 def maru(key, C, k=1.0): o = ring_mesh("mr" + key, .030 * k, .043 * k, .006 * k, pmat("ch_ok", "#23C39A", .4, .03)); o.location = V3(C) + V3((0, 0, .002)); return [o]
 KOKU = ["m2", "m3", "m4", "p5r", "p6", "p7", "s8", "s8", "s8", "s3", "s4", "s5", "z6", "z6"]
-sprop("nage", lambda: neru("n", KOKU, at2(.02, .250), 1.0, 2)); sprop("nani", lambda: hako("a", at2(.130, .160), (2, 4, 1, 5), 1.1))
+sprop("nage", lambda: neru("n", KOKU, at2(.02, .250), 1.0, 2)); sprop("nani", lambda: hako("a", at2(.130, .160), (1, 2, 4, 1, 5), 1.1))
 I_Y = (.215, .055, -.125); sprop("itsu", lambda: (bou("i", at2(-.085, I_Y[0]), 1.55), hai("i1", "s7", at2(-.122, I_Y[1], TT), 2.6), hai("i2", "s8", at2(-.046, I_Y[1], TT), 2.6), hai("i3", "p5r", at2(-.085, I_Y[2], TT * 1.1), 3.1)))
 sprop("ura", lambda: (tatsu("u", ["s8"] * 3, at2(0, .02), 2.7), hai("u9", "s7", at2(.135, .06, .200), 2.3, (math.radians(62), .16, .10))))
 sprop("aka", lambda: [neru(f"a{q}", ["m5", "m5r", "m5"], at2(q * .112, .085), 1.95, 0, (0,)) for q in (-1, 1)]); sprop("aka", lambda: (batsu("a", at2(.112, -.030), 1.0), bbox("ak_s", (.004, .26, .010), at2(0, .045, .004), pmat("ch_w2", "#EDE8DC", .5, .02), r=.3)))
-sprop("yakuman", lambda: tatsu("y", ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 3, at2(0, .02), 1.45, lean=10)); sprop("betsu", lambda: hako("b", at2(.135, .140), (0, 0, 0, 2), 1.1))
+sprop("yakuman", lambda: tatsu("y", ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 3, at2(0, .02), 1.45, lean=10)); sprop("betsu", lambda: hako("b", at2(.135, .140), (0, 0, 0, 0, 2), 1.1))
 def dodai():      # 表彰台（店の通路）。スコア・？・チップ
     for x, h, c, tx in ((-.80, .30, "#2F62C0", "スコア"), (0, .68, "#D9A62E", ""), (.80, .30, "#149AA3", "チップ")):
         y = -3.30; bbox("dd0" + c, (.76, .62, h), V3((x, y, h / 2)), pmat("dd" + c, c, .5, .03), r=.05); bbox("dd1" + c, (.79, .66, .035), V3((x, y, h + .012)), pmat("dd_w", "#F6F4EE", .5, .03), r=.2)

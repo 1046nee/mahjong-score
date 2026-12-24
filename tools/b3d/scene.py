@@ -356,7 +356,7 @@ def _red_mat(m0):
             im = nd.image.copy(); im.name = nd.image.name + "_red"
             import numpy as _np
             px = _np.array(im.pixels[:], dtype=_np.float32).reshape(-1, 4); c_ = px[:, :3]; lum = c_ @ _np.array([.299, .587, .114], _np.float32); paper = _np.median(c_[lum > .8], axis=0) if (lum > .8).any() else _np.array([.93, .93, .90], _np.float32); pl = float(paper @ _np.array([.299, .587, .114]))
-            sat = c_.max(1) - c_.min(1); t_ = _np.clip((pl - lum) / (pl - .30), 0, 1); t_ = _np.maximum(t_, _np.clip((sat - .06) / .45, 0, 1))[:, None]; red = _np.array([.83, .153, .137], _np.float32); px[:, :3] = paper * (1 - t_) + red * t_
+            sat = c_.max(1) - c_.min(1); t_ = _np.clip((pl - lum) / (pl - .30), 0, 1); t_ = _np.clip((_np.maximum(t_, _np.clip((sat - .06) / .45, 0, 1)) - .32) / .5, 0, 1)[:, None]; red = _np.array([.83, .153, .137], _np.float32); px[:, :3] = paper * (1 - t_) + red * t_
             im.pixels[:] = px.ravel().tolist(); im.pack(); nd.image = im
     return m
 def tile_mesh_glb(code):

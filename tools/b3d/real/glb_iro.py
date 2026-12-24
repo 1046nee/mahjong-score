@@ -9,7 +9,8 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "
 def aka(im):
     """scene.py の _red_mat と同じ: 地の色からの濃さだけを残して、赤に置きかえる"""
     a = np.asarray(im.convert("RGB")).astype(float) / 255; lum = a @ np.array([.299, .587, .114]); paper = np.median(a[lum > .8], axis=0); pl = paper @ np.array([.299, .587, .114]); sat = a.max(2) - a.min(2)
-    t = np.maximum(np.clip((pl - lum) / (pl - .30), 0, 1), np.clip((sat - .06) / .45, 0, 1))[..., None]; return Image.fromarray(((paper * (1 - t) + np.array([.83, .153, .137]) * t) * 255 + .5).astype(np.uint8))
+    t = np.maximum(np.clip((pl - lum) / (pl - .30), 0, 1), np.clip((sat - .06) / .45, 0, 1)); t = np.clip((t - .32) / .5, 0, 1)[..., None]      # 薄い所（まん中の1つの、白ぬきのピンク）は、地の白にする
+    return Image.fromarray(((paper * (1 - t) + np.array([.83, .153, .137]) * t) * 255 + .5).astype(np.uint8))
 for src, dst, f in (("m5", "m5r", aka), ("p5", "p5r", aka), ("s5", "s5r", aka)):
     b = open(f"{D}/{src}.glb", "rb").read(); n = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + n]); bin_ = b[28 + n:]; new = b""; face = next(i["bufferView"] for i in j["images"] if i["name"].endswith("_c"))
     for i, v in enumerate(j["bufferViews"]):

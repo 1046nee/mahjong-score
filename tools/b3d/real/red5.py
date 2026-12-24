@@ -25,7 +25,12 @@ def red5(im, flat):
         if len(v) > 60: H, E = np.histogram(v, 30, (0, 150)); H = np.convolve(H, [1, 2, 1], "same"); mid[m_] = max(24.0, (E[H.argmax()] + E[H.argmax() + 1]) / 2)
     soft = np.asarray(Image.fromarray(np.where(core, mid, 0).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))).astype(float); mid = np.where(core, mid, np.maximum(soft, 24.0))      # ふちのぼけた所も、となりのインクの明るさでそろえる
     lo = np.clip(L / mid, 0, 1)[..., None]; up = np.clip((L - mid) / (lum(W) - mid), 0, 1)[..., None]
-    ink = DARK * (1 - lo) + RED * lo; ramp = np.where(up < .45, ink + (LIGHT - ink) * (up / .45) ** 1.4, LIGHT + (W - LIGHT) * ((up - .45) / .55)); k = near[..., None]; A[..., :3] = np.clip(a * (1 - k) + ramp * k, 0, 255); return Image.fromarray(A.astype(np.uint8), "RGBA")
+    ink = DARK * (1 - lo) + RED * lo; ramp = np.where(up < .45, ink + (LIGHT - ink) * (up / .45) ** 1.4, LIGHT + (W - LIGHT) * ((up - .45) / .55)); k = near[..., None]; A[..., :3] = np.clip(a * (1 - k) + ramp * k, 0, 255); return shiro(Image.fromarray(A.astype(np.uint8), "RGBA"), flat)
+def shiro(im, flat=False):
+    """まん中の1つだけ、白ぬきの所がピンク（もとの五筒・五索の絵の色）なので、ほかの4つと同じ白にする（2026-12-24 ユーザーの指定）。赤いインクとつやは、さわらない"""
+    A = np.asarray(im.convert("RGBA")).astype(float); a = A[..., :3]; h, w = a.shape[:2]; mx = a.max(-1); s = (a[..., 0] - a[..., 1:].max(-1)) / np.maximum(mx, 1); L = lum(a); k = np.clip((.36 - s) / .09, 0, 1) * np.clip((s - .03) / .03, 0, 1) * (L > 160) * (A[..., 3] > 200)
+    if not flat: k[int(h * .80):] = 0; k[:, int(w * .85):] = 0
+    W = np.minimum(253, mx * 1.02)[..., None] * np.array([1, .996, .97]); A[..., :3] = a * (1 - k[..., None]) + W * k[..., None]; return Image.fromarray(A.round().astype(np.uint8), "RGBA")
 def nokori(im):
     """赤くない濃い色（黒・紺・緑）が表の絵の中に残っている割合（%）"""
     A = np.asarray(im.convert("RGBA")).astype(float); r, g, b = A[..., 0], A[..., 1], A[..., 2]; h, w = r.shape; m = np.zeros_like(r, bool); m[int(h * .09):int(h * .78), int(w * .09):int(w * .82)] = True; L = lum(A[..., :3]); return float((m & (L < 110) & (r < 1.9 * np.maximum(g, b))).sum() / m.sum() * 100)
@@ -37,4 +42,7 @@ if __name__ == "__main__":
             if not os.path.exists(p) or not os.path.exists(q): continue
             if "--check" not in sys.argv: ll = b"VP8L" in open(p, "rb").read(40); red5(Image.open(q), "front" in d).save(p, "WEBP", lossless=ll, quality=92, method=6)
             v = nokori(Image.open(p)); bad += v > .05; print(f"{d}/{c}5r  黒・紺・緑の残り {v:.2f}%", "○" if v <= .05 else "×")
+    if "--check" not in sys.argv:      # 大きい絵（Blender で描いた物）と png は、ピンクを白にするだけ
+        for d, e, o in (("assets/tiles3d/big", "webp", dict(quality=92, method=6)), ("tools/b3d/tiles3d", "png", {})):
+            for c in "ps": p = os.path.join(ROOT, d, f"{c}5r.{e}"); shiro(Image.open(p)).save(p, e.upper(), **o)
     sys.exit(1 if bad else 0)
