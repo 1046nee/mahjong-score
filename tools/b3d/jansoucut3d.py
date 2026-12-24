@@ -184,10 +184,10 @@ def kowai(u, d, t):
     k3 = 1 - math.exp(-8 * max(0, u - hit)); KUCHI.location = q["root"].matrix_basis @ (V3(f.location) + V3((0, .040, .020))) if dn < 1 else KO + V3((-.03 + .02 * k3, .235 - .245 * k3, TOP + TT * 1.05)); KUCHI.rotation_euler = (math.radians(70) * (1 - dn), 0, math.pi * (1 + dn) + (.25 * (1 - k3) if dn >= 1 else 0))      # こちらへ、すべってくる
     q = PEOPLE["c21"]; q["root"].location = q["base"] + V3((.06, .40, 0)); q["root"].rotation_euler[2] = q["th"] + .30; legs_pose(q, 1); pose_body(q["body"], TB(.12, -.46, TOP + .045), TB(-.12, -.46, TOP + .045)); q["body"]["head"].rotation_euler[2] = .62; q["body"]["head"].rotation_euler[0] -= .10 + .03 * br(1)      # ひょう柄: 横の席から身を乗り出して、こちらをにらむ
     for i, x, th, j in ((20, -.72, .16, 0), (22, .46, -.13, 2)): upright(f"c{i}", (KO.x + x, KO.y + 1.40), math.pi + th, ((-.062, -.668, 1.035), (.062, -.655, .985)), 2 + 1.2 * br(j), "n"); k_ = 1.62 if i == 22 else 1.4; th_ = math.pi + th; r_ = PEOPLE[f"c{i}"]["root"]; r_.scale = (k_,) * 3; r_.location = V3((KO.x + x, KO.y + 1.40, 0)) - V3((.8 * k_ * math.sin(th_), -.8 * k_ * math.cos(th_), 0)) + V3((0, 0, (.50 if i == 22 else .36) - LEG_DROP * k_)); vis(FACES[200 + i]["base"], False); vis(FACES[200 + i]["frown"], True); PEOPLE[f"c{i}"]["body"]["head"].rotation_euler[0] -= .10
-    fl = 1.0 - .55 * (.12 < u % 1.1 < .17) - .75 * sh * (math.sin(u * 60) > 0)
+    fl = 1.0 - .55 * (.12 < u % 1.1 < .17) - .45 * sh
     for o, e in zip(KTL, (60, 24, 24, 16, 5)): o.data.energy = e * (fl if o in (KTL[0], KTL[4]) else 1)
     k2 = ease(sg(u, hit - .02, hit + .12)); tg = V3((0, -33.45, 1.27)).lerp(V3((0, -33.26, 1.20)), k2); cam.rotation_euler = (tg - cam.location).to_track_quat("-Z", "Y").to_euler(); cam_data.lens *= 1 + .50 * k2      # たたきつけた瞬間に、親分へぐっと寄る
-    return V3((0, 0, .012 * sh * math.sin(u * 70)))
+    return V3((0, 0, -.014 * sh * math.sin(max(0, u - hit) * 20)))      # たたきつけた衝撃は、ひと沈みだけ（細かくゆらすと、映像の震えに見える）
 if KOWA: KUCHI = bpy.data.objects.new("kuchi", deck_mesh("z7", BK_B)); add(KUCHI); KUCHI.scale = (1.6,) * 3; KSET.append(KUCHI)
 def clerk(on):
     """フリーの卓のわきに立つ店員"""

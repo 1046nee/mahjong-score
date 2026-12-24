@@ -6,7 +6,7 @@
 - 席: 0=手前（南）・1=右・2=奥・3=左。各席の中身は「手前の席の座標」で作って、Z軸で90度ずつ回す
 """
 import bpy, math, os, sys, random, json
-from mathutils import Vector, Euler, Matrix
+from mathutils import Vector, Euler, Matrix, Quaternion
 
 def arg(name, default):
     a = sys.argv
@@ -266,21 +266,22 @@ def ik_elbow(sh, w, pole):
 
 SLV = .70 if SHORT else .58      # 半袖の長さ（肩→ひじの何割まで袖か）
 
+def ramp(x, a, b): k = max(0.0, min(1.0, (x - a) / (b - a))); return k * k * (3 - 2 * k)      # a で0・b で1。境目で急に切り替えない（手や腕が、1コマで飛ぶ）
 def pose_arm(A, sh, w):
     """腕1本を、肩 sh・手首 w の位置に合わせる。ひじは外・後ろ・下へ曲がる。手は前腕の向きに向ける"""
     sh, w = Vector(sh), Vector(w)
-    if SHORT and w.z > sh.z + .15: w.x = A["sx"] * (abs(w.x) if abs(w.x) >= .38 else max(.30, .42 + (abs(w.x) - .25) * 2.4)); w.y = max(w.y, sh.y + .13); w.z = min(w.z, sh.z + .30)      # 上げた手は、大きな頭のうしろにかくれないよう、外と前へ
+    if SHORT and w.z > sh.z + .06: k_ = ramp(w.z, sh.z + .06, sh.z + .15); w = w.lerp(Vector((A["sx"] * (abs(w.x) if abs(w.x) >= .38 else max(.30, .42 + (abs(w.x) - .25) * 2.4)), max(w.y, sh.y + .13), min(w.z, sh.z + .30))), k_)      # 上げた手は、大きな頭のうしろにかくれないよう、外と前へ
     if SHORT and (w - sh).length > (UA_LEN + FA_LEN) * .985: w = sh + (w - sh).normalized() * (UA_LEN + FA_LEN) * .985      # 届かない所へは伸ばさない（手は届く所まで）
-    if SHORT and (w - sh).length < (UA_LEN + FA_LEN) * .86 and w.z < sh.z - .08: w = sh + (w - sh).normalized() * (UA_LEN + FA_LEN) * .86      # 短い腕はほとんどまっすぐ（ひじを大きく折ると、枝のように見える）
+    m_ = (UA_LEN + FA_LEN) * .86 * ramp(w.z, sh.z - .02, sh.z - .08) if SHORT else 0
+    if (w - sh).length < m_: w = sh + (w - sh).normalized() * m_      # 短い腕はほとんどまっすぐ（ひじを大きく折ると、枝のように見える）
     el = ik_elbow(sh, w, Vector((.35 * A["sx"], -.45, -.7) if SHORT else (.55 * A["sx"], -.45, -.7)))
-    if el.y > -.50: el.z = max(el.z, TOP + .07)          # 卓の上では、ひじを卓にめりこませない
+    if el.y > -.56: el.z += (max(el.z, TOP + .07) - el.z) * ramp(el.y, -.56, -.50)          # 卓の上では、ひじを卓にめりこませない
     set_limb(A["ua"], sh, el); set_limb(A["fa"], el, w)
     if A.get("slv"): set_limb(A["slv"], sh, sh.lerp(el, SLV))
     A["eb"].location = el; A["shd"].location = sh; A["hand"].location = w
     A["hand"].rotation_euler = (w - el).to_track_quat("Y", "Z").to_euler()
     if SHORT:
-        d_ = (w - el).normalized(); A["hand"].scale = (.92, .92, .92)
-        if d_.z < -.75: A["hand"].rotation_euler = ((w - el).to_track_quat("Y", "Z") @ Matrix.Rotation(math.radians(78 * A["sx"]), 3, "Y").to_quaternion()).to_euler()      # 下ろした手は、手のひらを体に向ける
+        d_ = (w - el).normalized(); A["hand"].scale = (.92, .92, .92); A["hand"].rotation_euler = (Vector((0, 1, 0)).rotation_difference(d_) @ Quaternion((0, 1, 0), math.radians(78 * A["sx"]) * ramp(d_.z, -.60, -.75))).to_euler()      # 下ろした手は、手のひらを体に向ける。向きは「前」からいちばん近い回し方で決める（上を基準にすると、真下を向く所で、手が1コマで裏返る）
 
 def pose_body(B, w_right, w_left=None):
     """右手の行き先に合わせて、腕が届かない分だけ上体を前に倒す（腕を棒のように伸ばさない）。左腕は休みの位置のまま肩だけ付いていく"""
