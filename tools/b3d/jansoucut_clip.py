@@ -253,7 +253,10 @@ def audio(path):
     bed = None
     try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
     except Exception as e: print("曲なし", e)
-    y = SK.mix(END, v, bed, cues, [], bed_db=-16); y = y[:N] + hits[:len(y[:N])] / max(1, np.abs(hits).max() / .8); y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
+    fx = hits / max(1, np.abs(hits).max() / .8); dk = np.ones(N); m = int(.06 * SR)      # 声が出ている間は、牌の音を下げる（家の手積みの音で、声が聞きとりにくかった）
+    for a, du, *_ in SAYS: dk[int(a * SR):int((a + du) * SR)] = .45
+    fx *= np.convolve(np.pad(dk, m // 2, mode="edge"), np.ones(m) / m, "valid")[:N]
+    y = SK.mix(END, v, bed, cues, [], bed_db=-16)[:N]; y = y + fx[:len(y)]; y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
 def disp(t, a):
     """卓の4か所に出ている点数を、1つずつ札で示す"""
     t3 = t - a + DISP[0]; im = frame3d(t3, "ap_disp", *DISP).convert("RGBA"); u = t - a; title_ = ease(u / .25); plate(im, W / 2, 360, 760, 130, GR, int(245 * title_)); ctext(im, W / 2, 357, "卓に出ている点数を", 74, (255, 255, 255, int(255 * title_)))

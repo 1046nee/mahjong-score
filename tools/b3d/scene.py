@@ -324,7 +324,7 @@ def body_check(nm, p):
 def bodies_check(P):
     bpy.context.view_layer.update()
     for nm, p in P.items():
-        if p["root"].location.z > -40: body_check(nm, p)
+        if p["root"].location.z > -40 and not p["body"]["torso"].hide_render: body_check(nm, p)      # 胴を映さない人（手前の人の目で見る絵で、画面の外の肩まで腕をのばす人）は見ない
 def empty(name, parent=None):
     e = bpy.data.objects.new(name, None); add(e)
     if parent: e.parent = parent

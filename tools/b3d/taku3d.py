@@ -56,11 +56,12 @@ def near_hide(t):
             o.data.materials[0] = GLASS[o.name][1]; set_x(GLASS[o.name][1], 1 - k); o.hide_render = k > .98
         for o in CASE: o.hide_render = False
         set_x(FELTM, 1 - .90 * k * (1 - ease(sg(r, .50, .80))))
-SCAN = (.43, 1.18); SCANZ = (.86, .10); SCANL = bpy.data.objects.new("scanl", None); add(SCANL)      # はじめは普通の全自動卓。この間に光の線が上から下へ通り、通った所から透ける（2026-12-24 ユーザーの指定「最初は普通の見た目で、そこからすぐに透明に変わる演出」）。「全自動卓の内部では」の「内部」で透け終わる
+SCAN = (.43, 1.18); SCANZ = (.80, .44); SCANW = [(.44, .425), (.56, .425), (.61, .60), (.65, .60), (.76, .475), (.80, .475)]      # 光の線の高さ（天板の上 → 箱の底）と、その高さでの卓の幅の半分（線が卓の形に沿う。真四角のまま床まで下ろすと、線だけが床に残って見えた）
+SCANL = bpy.data.objects.new("scanl", None); add(SCANL)      # はじめは普通の全自動卓。この間に光の線が上から下へ通り、通った所から透ける（2026-12-24 ユーザーの指定「最初は普通の見た目で、そこからすぐに透明に変わる演出」）。「全自動卓の内部では」の「内部」で透け終わる
 for k_ in range(4): bbox(f"scanl{k_}", (1.00, .010, .010), Rz(k_) @ V3((0, -.50, 0)), glow("scanl", "#BFF6FF", 9), (0, 0, k_ * math.pi / 2), parent=SCANL, r=.3)
 def scan(t):
     """高さ z より上だけを透かす（材料の透け具合＝XA の Fac に、高さで切り替わる値をつなぐ）。終わったら、つなぎを外して前のとおりに戻す"""
-    on = t < SCAN[1]; k = ease(sg(t, *SCAN)); z = SCANZ[0] + (SCANZ[1] - SCANZ[0]) * k; SCANL.location = (0, 0, z if on and t > SCAN[0] else -60)
+    on = t < SCAN[1]; k = ease(sg(t, *SCAN)); z = SCANZ[0] + (SCANZ[1] - SCANZ[0]) * k; SCANL.location = (0, 0, z if on and t > SCAN[0] else -60); h_ = np.interp(z, *zip(*SCANW)) / .50; SCANL.scale = (h_, h_, 1)
     for m in (BODYM, BODYK, BODYD, FELTM, DRUMM):
         nt = m.node_tree; x = nt.nodes["XA"].inputs["Fac"]; r = nt.nodes.get("WZ")
         if not on:
