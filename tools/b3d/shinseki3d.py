@@ -405,7 +405,7 @@ def pose2(t):
             if i == 14: hands = (V3((.13, -.60, 1.00)), V3((-.13, -.60, 1.00))); z = 0; ge.location = p + V3((0, -.31, FL + .53)); ge.rotation_euler = (0, 0, .10 * math.sin(u * 2))
             if i == 15: hands = (V3((.15, -.58, 1.00)), V3((-.15, -.58, 1.00))); z = 0
             B = put_person(i, p, math.pi, FL + z, 0, None, hands)
-        elif nm == "line": t0_ = d * .42 + .05 * tm + .02 * m - .17; z = jump(u, t0_, .14); up_ = ease(sg(u, t0_ - .14, t0_ + .14)) * (1 - ease(sg(u, t0_ + .30, t0_ + .62))); B = put_person(i, LINEUP(i), math.pi, FL + LINEUP(i).z + z, 0, None, mix(STAND, (cheer(i, t)[0], STAND[1]), up_))
+        elif nm == "line": t0_ = d * .42 + .05 * tm + .02 * m - .17; z = jump(u, t0_, .14); up_ = ease(sg(u, t0_ - .26, t0_ + .18)) * (1 - ease(sg(u, t0_ + .30, t0_ + .62))); B = put_person(i, LINEUP(i), math.pi, FL + LINEUP(i).z + z, 0, None, mix(STAND, (cheer(i, t)[0], STAND[1]), up_))
         elif nm == "pro":      # 祖父母が前、中学生が両わき。サングラスが落ちてきたら、孫が両手を上げて喜ぶ
             away = tm != 3; p = V3(({12: -1.08, 13: 1.08, 14: -.33, 15: .33}[i], -2.35 if i < 14 else -2.72, 0)) if not away else V3((0, 0, -60)); k_ = ease(sg(u, PROT + .10, PROT + .40)); hop = jump(u, PROT + .16 + .08 * (i == 13), .13) if i in (12, 13) else 0
             B = put_person(i, p, math.pi, FL + hop, 0, None, mix(STAND, cheer(i, t), k_) if i in (12, 13) else mix(STAND, ((.075, -.565, 1.10), STAND[1]) if i == 14 else (STAND[0], (-.075, -.565, 1.10)), k_)); fc_ = ("joy" if u > PROT else "smile") if i < 14 else "smile"
