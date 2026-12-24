@@ -2,7 +2,7 @@
 """「いちばん強いのは、だれ？」（2026-12-24 ユーザーの案。docs/video-ideas.md の1・台本は daihon.py の saikyo）。scene.py --scene saikyo
 場所は上司の家の居間。部屋・こたつ・人・座り方は sasou3d.py（＝hachinin3d.py の家）を読んで、4人の見た目と、床の間・押し入れ・小物だけを替える。
 人: 0＝上司（会社の動画の部長と同じ顔。家なので、はんてん）・1＝若手・2＝総務・3＝課長／4・5＝若いころの上司（髪だけちがう。カレンダーの場面）
-  … scene.py --scene saikyo --frames "ore,hibi" … で静止画（出力は <出力先>/saikyo/<場面>.png）
+  … scene.py --scene saikyo --gaku <saikyo_sim.py の npz> --frames "ore,hibi" … で静止画（出力は <出力先>/saikyo/<場面>.png）。--timeline を付けると動画（動きは saikyo_v.py・枠は daihon3d.py）
 新しく作った物: 金の像（上司と同じ形を写して金にする）・ひび・ばんそうこう・大きなカレンダー・数字の札・小さなロボット・牌譜・押し入れ・額縁
 """
 JOSHI = '''[dict(P_(["#6E2A34"] * 2, ("side_part", "#4A4643"), "pachi"), uniform=("suit", ["#6E2A34", "#1C1E22", "#E9E4D8", "#E9E4D8"]), collar="#1C1E22", sleeve="#6E2A34"),
@@ -71,6 +71,7 @@ def gaku(name, big, small, gold, w=.40, h=.30):
     for tx, z, k, m in ((big, .030, .60, pmat("sk_g1", "#B8860B", .5, .02) if gold else pmat("sk_g4", "#3E6FB8", .6, .02)), (small, -.085, .52, SUMI)): o = fitg(text3d(name + "t", tx, V3((0, -.006, z)), .12, m, ext=.0015), (w - .08) * k); o.parent = e
     return e
 KIN = [gaku(f"gk{k}", "1着！", d, True) for k, d in enumerate(("3月2日", "7月19日", "11月8日"))]; LAS = [gaku(f"gl{k}", "ラス", f"{1 + k * 5 % 12}月{3 + k * 7 % 26}日", False, .38, .28) for k in range(14)]
+import koma; GAKU = {k: v for k, v in np.load(arg("--gaku", "")).items()}
 # ---- 大きなカレンダー（年の数字） ----
 CAL = koro("cal", (0, 0, -60), 0); PAGE = []
 def cal_():
@@ -124,8 +125,8 @@ SUKUME = (V3((.250, -.640, 1.13)), V3((-.250, -.640, 1.13)))      # 首をすく
 def k_damaru(): three(("n", "worry", "n"), hands=(SUKUME,) * 3); boss(.66, .75, (.2, -5.0), "joy", nod=-.10); [PEOPLE[NM[i]]["body"]["head"].rotation_euler.__setitem__(2, a) for i, a in ((1, -.62), (3, .62))]; put(ROB, (-.50, -2.80, FL), .10, 0, 0, 1.15); [setattr(ROBA[n], "rotation_euler", (math.radians(-52), s * 1.0, 0)) for n, s in (("r", 1), ("l", -1))]
 def k_wasure():
     boss(-1.18, Y1 - .42, (-.7, -2.0), "worry", (V3((.31, -.80, 1.22)), V3((-.31, -.80, 1.22))), nod=.03); FUSU[1].location.x = OX + OW / 4 - .52; kin()
-    P_l = [(-.30, 2.45, 1.32, .5, .3), (-.52, 2.25, .98, 1.0, -.5), (-.06, 2.15, .80, .7, .8), (-.36, 1.90, .52, 1.2, .2), (.14, 1.80, .36, 1.40, -.9), (-.76, 1.72, .12, 1.57, .5), (-.28, 1.52, .06, 1.57, -.2), (.26, 1.42, .05, 1.57, 1.1), (-1.02, 1.30, .05, 1.57, -.7), (-.60, 1.14, .05, 1.57, .3), (-.02, 1.05, .09, 1.50, -.5), (.44, .98, .05, 1.57, .1), (-.34, .74, .05, 1.57, .9), (.14, .62, .05, 1.57, -.3)]
-    for e, (x, y, z, rx, rz) in zip(LAS, P_l): put(e, (x, y, FL + z), rz, -rx, 0)
+    t_ = 1.02; P_, Q_ = koma.sim_koma(GAKU["pos"], GAKU["rot"], t_ * 30)      # 額縁のなだれは、物理の計算（saikyo_sim.py）。静止画は、落ちている途中
+    for k, e in enumerate(LAS): on = t_ > float(GAKU["t0"][k]) + .034; e.rotation_mode = "QUATERNION"; e.location = V3(P_[k]) + V3((0, 0, FL)) if on else V3((0, 0, -60)); e.rotation_quaternion = Quaternion(Q_[k])
 def k_hibi(): boss(.66, 1.12, (.62, -2.0), "wow", KUMU, nod=.02); vis(HIBI, True); put(ZFU, (-.02, -.40, .02), .25, math.radians(-50), 0); kin()
 PACHI = (V3((.030, -.55, 1.08)), V3((-.030, -.55, 1.08)))
 def k_top(): three(("joy", "joy", "joy"), hands=(PHN, PACHI, PACHI)); boss(BX + .24, BY, (0, -5.8), "smile", STAND, nod=-.04); hold(1, (0, .006, .072), 62, True); vis(HIBI, True); put(ROB, (.52, -2.72, FL), -.12, 0, 0, 1.12); [setattr(ROBA[n], "rotation_euler", (math.radians(-80), s * .75, 0)) for n, s in (("r", -1), ("l", 1))]; miru(BX + .3, BY)
@@ -134,12 +135,12 @@ def k_ap_end():
     for j, i in enumerate((2, 0, 1, 3)): stand_(i, (j - 1.5) * .42 + .20, -2.05 + .08 * abs(j - 1.5), FR - (j - 1.5) * .07, "joy" if j % 2 else "smile", ((UPR, L0), KUMU, (UPR, UPL), (R0, UPL))[j])
     vis(HIBI + BAN, True); put(ZOU, (.20, -.62, FL)); put(ROB, (-.78, -2.25, FL), -.14, 0, 0, 1.10); ROBA["r"].rotation_euler = (math.radians(-150), .5, 0)
 OREC = ((-.42, -6.00, 1.62), (.10, -1.2, 1.24), 94, 6.3)      # この場面のファイルのレンズは、36mm が画面の幅にあたる（sensor_fit が横）ので、縦の動画では長めにする
-STILL.clear(); STILL.update({"saikyo.ore": (k_ore, OREC, (0,), 1), "saikyo.reki": (k_reki, ((.12, -4.60, 1.98), (-.02, -.40, 1.38), 80, 6.3), (0,), 1), "saikyo.app": (k_app, ((.10, -6.00, 1.74), (.02, -1.4, 1.36), 90, 6.3), (0,), .9), "saikyo.ai": (k_ai, ((-.50, -5.05, 1.74), (.02, -2.35, .86), 72, 5.6), (0,), 1),
+STILL.clear(); STILL.update({"saikyo.ore": (k_ore, OREC, (0,), 1), "saikyo.reki": (k_reki, ((.06, -4.70, 1.98), (-.02, -.40, 1.38), 72, 6.3), (0,), 1), "saikyo.app": (k_app, ((.10, -6.00, 1.74), (.02, -1.4, 1.36), 90, 6.3), (0,), .9), "saikyo.ai": (k_ai, ((-.50, -5.05, 1.74), (.02, -2.35, .86), 72, 5.6), (0,), 1),
     "saikyo.yara": (k_yara, ((.05, -6.00, 1.75), (-.08, -1.6, 1.24), 92, 6.3), (0,), 1), "saikyo.damaru": (k_damaru, ((-.15, -5.35, 1.98), (.10, -1.35, 1.06), 82, 6.3), (0,), 1), "saikyo.wasure": (k_wasure, ((.10, -1.75, 1.72), (-.44, 2.0, 1.10), 74, 6.3), (), 1), "saikyo.hibi": (k_hibi, ((.70, -1.05, 1.60), (1.00, 1.9, 1.56), 70, 10), (), 1),
     "saikyo.top": (k_top, ((.10, -6.00, 1.72), (.10, -1.4, 1.22), 92, 6.3), (0,), 1), "saikyo.yappari": (k_yappari, OREC, (0,), 1), "saikyo.ap_end": (k_ap_end, ((0, -6.3, 1.75), (.06, -1.9, 1.18), 80, 7), (), 1)})
 HAKO = [o for o in OSHO if o.name.startswith("kj")]; _bf = before
 def before(nm):
-    _bf(nm); vis(SKP, False); vis([ZOU, *ZOU.children_recursive, *OSHI], True); vis(HIBI + BAN, False); vis(TVS + KAZ, False); vis(HAKO, True); put(ZOU, (1.36, Y1 - .52, FL + .12)); put(ZFU, (0, -.232, .195), 0, 0, math.radians(-5)); FUSU[1].location.x = OX + OW / 4; [setattr(a, "rotation_euler", (0, 0, 0)) for a in ROBA.values()]; [put(e, (0, 0, -60)) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([e, *e.children_recursive], True) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([o], False) for o in YEARS.values()]
+    _bf(nm); vis(SKP, False); vis([ZOU, *ZOU.children_recursive, *OSHI], True); vis(HIBI + BAN, False); vis(TVS + KAZ, False); vis(HAKO, True); put(ZOU, (1.36, Y1 - .52, FL + .12)); put(ZFU, (0, -.232, .195), 0, 0, math.radians(-5)); FUSU[1].location.x = OX + OW / 4; [setattr(a, "rotation_euler", (0, 0, 0)) for a in ROBA.values()]; [setattr(e, "rotation_mode", "XYZ") for e in LAS]; [put(e, (0, 0, -60)) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([e, *e.children_recursive], True) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([o], False) for o in YEARS.values()]
     vis([o for e in NUO for o in e], False); vis(TANA, False)
 def after(nm, dim=None):
     _, _, tl, d_ = STILL[nm]; dim = d_ if dim is None else dim; [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], False); vis([LAPS[1, s] for s in range(4)], False); vis(KOT[0], bool(tl))
@@ -148,6 +149,10 @@ def after(nm, dim=None):
 if arg("--dbg", ""):      # 像だけを寄って見る
     before("saikyo.hibi"); after("saikyo.hibi"); vis(HIBI + (BAN if arg("--dbg", "") == "2" else []), True); cam.location = (1.36, 1.1, 1.95); cam.rotation_euler = (V3((1.36, Y1 - .5, 1.72)) - V3((1.36, 1.1, 1.95))).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = 40; cam_data.dof.use_dof = False; r_.filepath = os.path.join(OUT, f"zou{arg('--dbg', '')}.png"); bpy.ops.render.render(write_still=True); sys.exit(0)
 ZLT = light("zlt", V3((1.0, 1.1, FL + 2.2)), 26, "#FFE6B8", .25)      # 像に当てる明かり
+if arg("--timeline", ""):      # 動画（daihon.py saikyo --timeline の出力）。動きは saikyo_v.py
+    from ugoki import *
+    for f_ in ("daihon3d.py", "saikyo_v.py"): exec(compile(open(os.path.join(HERE, f_), encoding="utf-8").read(), f_, "exec"))
+    sys.exit(0)
 ask = (arg("--frames", "") or ",".join(STILL)).split(",")
 for nm in [n for n in STILL if n in ask or n.split(".")[1] in ask]:
     k_ = nm.split(".")[1]; os.makedirs(os.path.join(OUT, "saikyo"), exist_ok=True); fp = os.path.join(OUT, "saikyo", k_ + ".png"); t0 = time.time(); o = still(nm); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", nm, round(time.time() - t0), flush=True)

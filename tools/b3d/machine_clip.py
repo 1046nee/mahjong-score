@@ -222,7 +222,7 @@ def comp(t):
     return im.convert("RGB")
 # ---- 音 ----
 def cues():
-    z = np.load(DOM); F = z["fall"]; c = [FO.cue(float(F[k]) / M.DOM_SPEED, "牌", -7 + 7 * k / 14) for k in range(1, 15)]      # 牌が次の牌に当たる音が、だんだん大きく（録音した本物の牌の音）
+    z = np.load(DOM); F = z["fall"]; c = [FO.cue(float(F[k]) / M.DOM_SPEED, "牌", -3 + 7 * k / 14) for k in range(1, 15)]      # 牌が次の牌に当たる音が、だんだん大きく（録音した本物の牌の音）
     c += [FO.cue(M.T_LAND[0], "置く", 4), FO.cue(M.T_LAND[2], "牌", -4)] + [FO.cue(10.35 + .55 * k, "牌", -13) for k in range(4)] + [FO.cue(M.T_IN[0], "飛びこむ"), FO.cue(M.T_IN[3], "飛びこむ", -7)]
     c += [FO.cue(M.T_RIDE[3], "布", -4), FO.cue(27.55, "ひづめ"), FO.cue(M.T_TOP, "置く", 2)] + [FO.cue(x, "置く", 1 - i) for i, x in enumerate(M.T_PAN)]
     c += [FO.cue(x, "タップ", 3) for x in M.T_GO] + [FO.cue(T_OK, "タップ", 5), FO.cue(T_RES, "めくる", 4), FO.cue(T3 + .05, "拍手", -3), FO.cue(T3 + END_T["まじゃすこ"] + CLICK, "クリック")]; return c
@@ -230,7 +230,7 @@ TRACK = os.environ.get("MC_BGM", "mixkit-a-new-life-543"); HIT = float(os.enviro
 def music(SR):
     """曲: 頭出し・水の中のこもり・静かな前半を聞こえる大きさに（ゆっくりしか変えない）"""
     x = SK.decode(SK.fetch(TRACK), SR); off = M.T_OUT - HIT; n = int(END * SR); y = np.zeros(n); a = int(max(0, off) * SR); s = x[int(max(0, -off) * SR):][:n - a]; y[a:a + len(s)] = s; y /= np.abs(y).max() + 1e-9
-    b = SR // 10; m = len(y) // b; r = np.sqrt((y[:m * b].reshape(m, b) ** 2).mean(1) + 1e-12); w = np.exp(-(np.arange(-40, 41) / 14.0) ** 2 / 2); w /= w.sum(); rs = np.convolve(np.pad(r, 40, mode="edge"), w, "valid"); tt = np.arange(m) / 10; aim = 10 ** (np.interp(tt, (0, 1, 14, 24, 25.2), (-34, -30, -26.5, -24, -21)) / 20); g = np.where(tt < M.T_OUT - .45, np.clip(aim / np.maximum(rs, 1e-5), .3, 22), 1.0); y = y * np.interp(np.arange(n) / b, np.arange(m), g)      # 前半だけ、目標の大きさへ寄せる
+    b = SR // 10; m = len(y) // b; r = np.sqrt((y[:m * b].reshape(m, b) ** 2).mean(1) + 1e-12); w = np.exp(-(np.arange(-40, 41) / 14.0) ** 2 / 2); w /= w.sum(); rs = np.convolve(np.pad(r, 40, mode="edge"), w, "valid"); tt = np.arange(m) / 10; aim = 10 ** (np.interp(tt, (0, 1, 14, 24, 25.2), (-29, -25, -22.5, -21, -19)) / 20); g = np.where(tt < M.T_OUT - .45, np.clip(aim / np.maximum(rs, 1e-5), .3, 22), 1.0); y = y * np.interp(np.arange(n) / b, np.arange(m), g)      # 前半だけ、目標の大きさへ寄せる
     F = np.fft.rfft(y); f = np.fft.rfftfreq(n, 1 / SR); lo = np.fft.irfft(F / np.sqrt(1 + (f / 620) ** 6), n); t = np.arange(n) / SR; uw = np.clip((t - M.T_DIVE + .05) / .25, 0, 1) * (1 - np.clip((t - M.T_OUT + .55) / .5, 0, 1)); return y * (1 - uw) + lo * uw * 1.25
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))

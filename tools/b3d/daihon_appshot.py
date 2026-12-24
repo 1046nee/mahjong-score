@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """「そこで、まじゃすこ」シリーズ（daihon.py の台本）に出すアプリの画面。本物をスタブで動かして撮る（本番には触らない・名前は架空）。
-  python3 tools/b3d/daihon_appshot.py <shokuba|gonin|sasou|line|machine|saikyo> <出力フォルダ>
+  python3 tools/b3d/daihon_appshot.py <shokuba|gonin|sasou|line|machine|saikyo|chip> <出力フォルダ>
 shokuba=10チーム×4人（10卓×2試合）／gonin=5人／sasou=8人＋仲間ページ／line=仲間ページ（ログインなしで開く人の目線）。名前と点数は、動画の手書きの表（sheet_hook）と同じ物を使う
 """
 import datetime, functools, http.server, json, os, random, sys, threading
@@ -9,9 +9,9 @@ from smoke_test import FIREBASE_STUB
 from account_test import AUTH_STUB
 from playwright.sync_api import sync_playwright
 from safe import VW, VH, SHOT_JS
-KIND, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); PORT = 8820 + ["shokuba", "gonin", "sasou", "line", "machine", "saikyo"].index(KIND)
+KIND, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); PORT = 8820 + ["shokuba", "gonin", "sasou", "line", "machine", "saikyo", "chip"].index(KIND)
 TEAMS = [("若手チーム", "小林 中村 山本 加藤"), ("課長チーム", "吉田課長 山田課長 松本課長 井上課長"), ("部長チーム", "木村部長 林部長 斎藤部長 清水部長"), ("社長・副社長チーム", "社長 専務 副社長 常務"), ("総務チーム", "山崎 森 阿部 池田"), ("営業チーム", "橋本 山下 石川 中島"), ("開発チーム", "前田 藤田 小川 岡田"), ("経理チーム", "後藤 長谷川 村上 近藤"), ("広報チーム", "石井 坂本 遠藤 青木"), ("人事チーム", "藤井 西村 福田 太田")]
-NAMES = {"shokuba": [n for _, m in TEAMS for n in m.split()], "gonin": "はると みさき けんた あおい りく".split(), "sasou": "そうた れん ひまり ゆうま さくら だいき ほのか いつき".split(), "line": "ゆうすけ まなみ こうへい りさ".split(), "machine": "はるか ゆうと みなみ そうた".split(), "saikyo": "小林 森 吉田課長 木村部長".split()}[KIND]
+NAMES = {"shokuba": [n for _, m in TEAMS for n in m.split()], "gonin": "はると みさき けんた あおい りく".split(), "sasou": "そうた れん ひまり ゆうま さくら だいき ほのか いつき".split(), "line": "ゆうすけ まなみ こうへい りさ".split(), "machine": "はるか ゆうと みなみ そうた".split(), "saikyo": "小林 森 吉田課長 木村部長".split(), "chip": "もも たくみ れん ひなた".split()}[KIND]
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=MJ)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -68,6 +68,23 @@ with sync_playwright() as p:
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); g.add_style_tag(content=HIDE); log = lambda s: g.evaluate("s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\n+/g, '/').slice(0, 230) : null; }", s)
     if KIND == "machine":      # 点数計算マシン: 4人・1試合。45,000・30,000・17,000・8,000 → +65.0・+10.0・-23.0・-52.0
         setup(g, NAMES, "いつもの麻雀"); start(g, 0); g.add_style_tag(content=HIDE); typed(g, [0, 1, 2, 3], [450, 300, 170, 80]); MT["rows"] = g.evaluate(ROWS_, "#view-game .score-card"); json.dump(MT, open(os.path.join(OUT, "meta.json"), "w"), ensure_ascii=False); g.wait_for_timeout(500); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); print(g.evaluate("() => document.querySelector('.view.active, #view-game').innerText.slice(0, 600)")); b.close(); sys.exit(0)
+    if KIND == "chip":      # チップありの麻雀: スコア1位＝たくみ・チップ1位＝れん（スコアはラス）・合わせた1位＝もも（どちらも2位）。スコア1pt＝50G・チップ1枚＝100G（アプリのはじめの値）
+        AT = lambda sel, n, dy=-150: at(g, sel, n, dy); g.evaluate("showView('setup')"); g.evaluate("applyMode(4)"); g.evaluate("a => { setupMembers = a; renderMembers(); document.getElementById('s-name').value = 'いつもの4人'; }", NAMES); g.wait_for_timeout(200)
+        g.evaluate("() => { let e = document.getElementById('s-bonus'); while (e && e !== document.body) { if (e.tagName === 'DETAILS') e.open = true; if (getComputedStyle(e).display === 'none') e.style.display = 'block'; e = e.parentElement; } }"); AT("#s-bonus", "new0") if g.evaluate("!!document.getElementById('s-bonus').offsetParent") else None
+        for i in ("s-bonus", "s-g"): g.evaluate("i => { const e = document.getElementById(i); if (!e.checked) e.click(); }", i); g.wait_for_timeout(250)
+        print("設定", g.evaluate("() => ['s-g-rate', 's-g-chip'].map(i => document.getElementById(i).value)")); g.evaluate("() => { document.getElementById('s-g').closest('.opt-item').id = 'optg'; }"); AT("#s-bonus", "new"); AT("#optg", "omosa", -170); MT["seg"] = g.evaluate("() => ['s-g-rate-seg', 's-g-chip-seg'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })")
+        start(g, 0); g.add_style_tag(content=HIDE); L = search(lambda: [([0, 1, 2, 3], four_pts([20, 45, -55, -10])) for _ in range(6)], lambda L: (lambda t: 26 < t[0] < 44 and 12 < t[1] - t[0] < 25 and -34 < t[3] < -14 and t[2] < -44)(total(L)), 200000)
+        G_ = [9, -7, 14, -16]; C = []      # 6試合の、チップの増減（合計 もも+9・たくみ-7・れん+14・ひなた-16。1試合ごとに合計0）
+        for r in range(6): q = [round(v * (r + 1) / 6) - round(v * r / 6) + (R.randrange(-2, 3) if r < 5 else 0) for v in G_]; C.append(q)
+        for q in C[:5]: q[3] -= sum(q)
+        C[5] = [G_[k] - sum(q[k] for q in C[:5]) for k in range(4)]; assert sum(C[5]) == 0 and all(sum(q) == 0 for q in C); print("チップの増減", C)
+        CH = "async a => { openSheet(-1); await new Promise(r => setTimeout(r, 30)); a.p.forEach((v, i) => { const e = document.getElementById('si-' + i); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }); autoFill(); setSheetTab('chips'); a.c.forEach((d, k) => { const e = document.getElementById('ce-' + k); e.value = chipBaseline(sheetOrder[k]) + d; onChipEndInput(k); }); if (a.go) { submitRound(); await new Promise(r => setTimeout(r, 60)); } }"
+        for n_, ((T, p_), q) in enumerate(zip(L, C)):
+            if n_ == 5: g.evaluate(CH, {"p": [str(v) for v in p_[:3]], "c": q, "go": False}); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "in_chip.png")); g.evaluate("submitRound()"); g.wait_for_timeout(600)
+            else: g.evaluate(CH, {"p": [str(v) for v in p_[:3]], "c": q, "go": True})
+        g.evaluate("window.scrollTo(0, 0)")
+        for m_, n_ in (("score", "g_score"), ("chips", "g_chip"), ("g", "g_all")): g.evaluate("m => { const b = [...document.querySelectorAll('#view-game .seg button, #view-game [role=tab]')].filter(e => e.offsetParent && e.textContent.trim() === ({score: 'スコア', chips: 'チップ', g: 'G'})[m])[0]; b.click(); }", m_); g.wait_for_timeout(450); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(150); g.screenshot(path=os.path.join(OUT, n_ + ".png")); MT[n_] = g.evaluate(ROWS_, "#view-game .score-card"); print(m_, g.evaluate("() => [...document.querySelectorAll('#view-game .score-card')].filter(e => e.offsetParent).map(e => e.innerText.replace(/\\n+/g, '/')).join(' | ').slice(0, 400)"))
+        json.dump(MT, open(os.path.join(OUT, "meta.json"), "w"), ensure_ascii=False); b.close(); sys.exit(0)
     if KIND == "shokuba":
         g.evaluate("() => { const st = document.createElement('style'); st.textContent = '#team-card *{word-break:auto-phrase}'; document.head.appendChild(st); }")
         setup(g, NAMES, "社内麻雀大会", [{"name": n, "members": [k * 4 + m for m in range(4)]} for k, (n, _) in enumerate(TEAMS)]); at(g, "#vs-team", "calc"); start(g)

@@ -25,6 +25,7 @@ for k, a, b in SHOTS:
     u = a + .12
     for j, (c, d) in enumerate(VK[k][1]): SAYS.append((u, d, c, VK[k][0], j, k)); u += d + gap(k, c)
 SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
+from tempo import tempo_check
 import koma; FR = koma.load(DIRS, FPS); NEED = koma.Need(); NEEDF = sys.argv[sys.argv.index("--need") + 1] if "--need" in sys.argv else ""      # --need <times.json>＝描く秒の一覧だけを書き出す（絵は作らない）
 LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 def app_bg():
@@ -143,7 +144,13 @@ def comp(t):
     if k == "raku":
         t3 = t - a + RAKU[0]; im = frame3d(t3, k, *RAKU).convert("RGBA"); h = heads_at(t3, *RAKU); bubble(im, h.get("12"), "それでね、じいじ！", t - a - .20, 60, -190, till=1.25); bubble(im, h.get("8"), "見て見て！", t - a - 1.50, 62, -190, till=1.10); bubble(im, h.get("14"), "幸せじゃのう！", t - a - 2.80, 70, -200, OR, WHITE); subtitle(im, t); return im.convert("RGB")
     if k.startswith("ap_"): return app(t, k, a, b).convert("RGB")
-    im = frame3d(t, k, a, b).convert("RGBA"); over(im, t, k, a, b); subtitle(im, t); return im.convert("RGB")
+    im = frame3d(t, k, a, b); im = (tatami(im) if k == "line" else im).convert("RGBA"); over(im, t, k, a, b); subtitle(im, t); return im.convert("RGB")
+def tatami(im, y0=1345, sg=5.0):
+    """**畳の目のチラつきを消す**: 目の細いしま（約12px おき）が、カメラの横への動きで1コマに半分ずつずれると、明るい・暗いが1コマおきに入れかわって見える（2026-12-24 本番の23.7〜24.5秒。video_check.py の「震え」が見つけた）。
+    y0 より下（床だけの所）で、目を横にならす。ふち（濃い線）はそのまま残す"""
+    A = np.asarray(im.convert("RGB")).astype(np.float32); F = A[y0:]; L = F.mean(2); r = int(sg * 2.6); w = np.exp(-.5 * (np.arange(-r, r + 1) / sg) ** 2); w /= w.sum()
+    g = lambda X: sum(w[i] * np.pad(X, ((0, 0), (r, r)), "edge")[:, i:i + X.shape[1]] for i in range(2 * r + 1)); m = (L > g(L) - 14).astype(np.float32); q = g(m) + 1e-6
+    B = np.stack([g(F[..., c] * m) / q for c in range(3)], 2); k = np.clip((np.arange(len(F)) - 0) / 55., 0, 1)[:, None, None] * m[..., None]; A[y0:] = F * (1 - k) + B * k; return Image.fromarray(np.clip(A + .5, 0, 255).astype(np.uint8))
 END_T = end_times(dict(VO)["ap_end"])      # 締めの「検索」「あえて」「ダウンロード」と言い始める時刻
 if __name__ == "__main__":
     if os.environ.get("HN_AT"):
@@ -158,4 +165,4 @@ if __name__ == "__main__":
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); cut_check(list(FR.values())); NEED.report(); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav")) for a, d, c, n, j, k in SAYS]); tempo_check(ST, [(a, d, c, k, j) for a, d, c, n, j, k in SAYS]); dark_check(FR); cut_check(list(FR.values())); NEED.report(); print("ok", round(END, 1), "秒")

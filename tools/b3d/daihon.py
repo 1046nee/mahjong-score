@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """「そこで、まじゃすこ」シリーズの台本（2026-12-23 ユーザーの依頼「台本がないものは、ルールに則って作って」）。
-**この7本の台本の正はここ**: saikyo（いちばん強いのは、だれ？）・gonin（5人いたら）・shokuba（職場で麻雀大会）・line（LINEに埋もれたスコア表）・rekishi（全自動卓）・hataraku（雀荘で働くなら）・sasou（さそう方法）。
+**この8本の台本の正はここ**: chip（チップありの麻雀）・saikyo（いちばん強いのは、だれ？）・gonin（5人いたら）・shokuba（職場で麻雀大会）・line（LINEに埋もれたスコア表）・rekishi（全自動卓）・hataraku（雀荘で働くなら）・sasou（さそう方法）。
 作成ずみの3本は jansoucut_voice.py・hachinin_voice.py・shinseki_voice.py が正。事実の元と言い方の注意は docs/video-sokode.md。
   python3 tools/b3d/daihon.py --check               … ルールを全部確かめる（下の check）
   python3 tools/b3d/daihon.py <名前> <フォルダ>      … 声を作る（VOICEVOX:青山龍星。エンジンを 127.0.0.1:50021 で動かしておく）。voice.json は 3D の --voice2 にそのまま使える
@@ -10,7 +10,7 @@
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ending import END_LINE, FIX as END_FIX
+from ending import END_LINE, END_CHIP, CHIP_HEAD, FIX as END_FIX
 def S(key, name, say, pic, aim, fun, bub=(), ng=False): return dict(key=key, name=name, say=say, pic=pic, aim=aim, fun=fun, bub=[list(b) for b in bub], ng=ng)
 YOMENAI = "字は、汚くて読めない。点数も、合わない。"
 def sheet(fun, pre="", bub=()): return S("sheet", "読めない・合わない", pre + YOMENAI, "手書きのスコア表の寄り → 合計の行に赤い丸", "困りごとを、まじゃすこの直前に置く（全動画の決まり）", fun, bub, True)
@@ -124,6 +124,26 @@ D["gonin"] = dict(no=2, title="5人いたら、これがいい", to="5人で集�
     S("ap_end", "締め: 5人の笑顔", END_LINE, "5人が横に並んで笑う", "笑顔で終わる（全動画の決まり）", "まん中は、はじめに余っていた5人目")],
     fix={"5人集まった": "ゴニンアツマッタ", "5人目": "ゴニンメ", "5人で": "ゴニンデ", "4人": "ヨニン", "余った": "アマッタ", "1人は": "ヒトリワ", "上達する": "ジョータツスル", "実は": "ジツワ", "ちがう牌": "チガウパイ", "切ったら": "キッタラ", "理由を": "リユーオ", "考える": "カンガエル", "差がつく": "サガツク", "見えてくる": "ミエテクル", "見えた手牌": "ミエタテハイ", "対局中": "タイキョクチュー", "1試合ごと": "イチシアイゴト", "5試合": "ゴシアイ", "4回": "ヨンカイ", "交代": "コータイ", "取り合い": "トリアイ", "席が": "セキガ", "打った": "ウッタ", "打てる": "ウテル"})
 
+D["chip"] = dict(no=11, title="チップありの麻雀", to="いつもの麻雀に慣れてきて、ちがうルールでも打ってみたい人（中級者以上）", core="チップは、点棒とは別に動く、もう1つの勝負。合わせた強さは、まじゃすこなら分かる", hook="1回のツモで、3人の手元から3枚ずつ、チップが飛んで集まってくる", last="チップの山を前に、4人がもう1回始める",
+    own_ng="dare", end=END_CHIP,      # 困りごとは「合わせた1位は、計算しないと分からない」（2026-12-24 ユーザーの指定の筋書き）。締めの1行目も、この動画だけ「チップありの麻雀も」
+    scenes=[
+    S("nage", "1回で、9枚", "たった1回のアガリで、チップが、9枚。", "全自動卓。ももがツモると、3人の手元からチップが3枚ずつ、弧をえがいて飛んで、手元で9枚の柱になる", "「何が起きた？」と思わせる。答えは、あとの「3人全員から」", "飛んできた最後の1枚が、柱のてっぺんでくるくる回って止まる", [["c8", "ツモ！"]]),
+    S("nani", "点棒とは別", "チップは、点棒とは別に、もらえる、ごほうび。", "手元の寄り。左に点棒の箱、右にチップの柱。点棒は動かず、チップだけが増える", "いちばん大事なことを、先に1つだけ言う", "点棒の箱の横に、チップ用の小さな皿"),
+    S("itsu", "出る条件は3つ", "一発、裏ドラ、赤牌が、もらえる合図。1つにつき、1枚。", "アガった手牌。リーチ棒・裏ドラ・赤五筒が順に光って、1つごとにチップが1枚ずつ落ちてくる", "条件を、指さすように3つ見せる", "3枚目だけ、縁にはじかれてから皿に入る"),
+    S("ura", "裏ドラは、枚数分", "裏ドラは、乗った枚数だけ、増える。", "裏ドラの表示牌がめくれる → 手の中の同じ牌が、1枚、2枚、3枚と光って、チップが3枚", "「枚数で足される」を、目で数えられるように", "3枚目が光った時、となりの人が手で目をおおう", [["c4", "裏3！？"]]),
+    S("ron", "ロンとツモ", "ロンなら、振った人から。ツモなら、3人全員から。", "真上から見た卓。左の図＝1人から3枚／右の図＝3人から3枚ずつ。数字が「3枚」「3枚×3人＝9枚」", "始めの「9枚」の答え合わせ", "ツモの時だけ、3人が同時に肩を落とす"),
+    S("aka", "赤牌は、場所しだい", "赤牌のルールは、場所で変わる。鳴いても、もらえる所と、もらえない所がある。", "2つの卓。どちらも赤五萬入りでポンした手。左の卓はチップが動き、右の卓は店員が首をふる", "打つ前に確かめることが1つ、と分かる", "右の卓の人が、出しかけたチップをそっと戻す", [["c10", "鳴いたらナシ！？"]]),
+    S("yakuman", "役満は、ご祝儀", "役満は、ご祝儀。ロンで10枚、ツモなら、5枚ずつ。", "大三元のツモ。3人から5枚ずつ、15枚のチップが雨のように降ってくる", "この動画でいちばん派手な場面。よくある例だと、小さく添える", "積み切れなくて、柱がかたむく", [["c8", "大三元！"]]),
+    S("betsu", "順位とは別に動く", "しかも、チップは、順位と、関係なく動く。だから、ラスでも、チップは1位。", "卓の点数の表示は4位。でも、その人の前だけ、チップの柱が3本", "点棒とチップは、べつべつの勝負だと分かる", "4位なのに、いちばんうれしそう", [["c10", "ラスだけど、最高！"]]),
+    S("dare", "合わせた1位は？", "スコアの1位も、チップの1位も、見れば分かる。でも、合わせた1位は、計算しないと、分からない。", "表彰台が2つ。スコアの台に、たくみ。チップの台に、れん。まん中の台だけ、だれもいなくて「？」", "困りごとを、まじゃすこの直前に置く（全動画の決まり）", "ももが、自分のことだと気づかずに、「？」を見上げている", [["c4", "スコアは、ぼく！"], ["c10", "チップは、ぼく！"]], True),
+    S("ap_calc", "そこで、まじゃすこ", CALC, "ゲームを作る画面。「チップ」と「レート（G）」にチェックが入る", "ここから明るくする", "4人の名前が、もう入っている"),
+    S("ap_omosa", "重さを、先に決める", "スコアと、チップの重さを、先に決めるだけ。", "設定の画面。スコア1ptあたり50G・チップ1枚あたり100G（アプリの始めの値）", "比べ方を、打つ前に全員で決められる", "てんびんの左にスコア1pt、右にチップ1枚がのる"),
+    S("ap_g", "同じ単位、G", "どちらも、Gという、同じ単位になる。", "総合順位。スコアの順位 → チップの順位 → G の順位と、つまみが動く", "2つの勝負が、1つにまとまる", "つまみを動かすたびに、1位の名前が変わる"),
+    S("ap_rank", "合わせた1位は", "合わせて、いちばん強いのは、この人。", "G の順位。1位は、もも（スコアもチップも2位だった人）", "この動画の山場。2つとも2位の人が、1位になる", "「？」の台に、ももがのる"),
+    S("yaru", "打ってみては？", "いつもの麻雀に、慣れてきたら。チップありで、打ってみては？", "4人が、チップを20枚ずつ配って、もう1回始める", "やってみたくさせる（見る人へのすすめ）", "ラスだった人が、いちばん先に席に着く", [["c8", "もう1回！"]]),
+    S("ap_end", "締め: チップの山と4人", END_CHIP, "4人が、チップの柱を前に笑う。まん中の台に、もも", "笑顔で終わる（全動画の決まり）", "柱のてっぺんで、まだ1枚だけ回っている")],
+    fix={"1回の": "イッカイノ", "アガリで": "アガリデ", "9枚": "キューマイ", "点棒とは": "テンボートワ", "別に": "ベツニ", "一発": "イッパツ", "裏ドラは": "ウラドラワ", "裏ドラ": "ウラドラ", "赤牌の": "アカハイノ", "赤牌が": "アカハイガ", "赤牌": "アカハイ", "合図": "アイズ", "場所で": "バショデ", "変わる": "カワル", "1つにつき": "ヒトツニツキ", "1枚。": "イチマイ。", "乗った枚数だけ": "ノッタマイスーダケ", "増える": "フエル", "振った人から": "フッタヒトカラ", "3人全員から": "サンニンゼンインカラ", "場所によって": "バショニヨッテ", "鳴いても": "ナイテモ", "もらえる所と": "モラエルトコロト", "もらえない所が": "モラエナイトコロガ", "役満は": "ヤクマンワ", "ご祝儀": "ゴシューギ", "10枚": "ジューマイ", "5枚ずつ": "ゴマイズツ", "順位と": "ジュンイト", "関係なく": "カンケーナク", "動く": "ウゴク", "1位": "イチイ", "計算しないと": "ケーサンシナイト", "重さを": "オモサオ", "先に": "サキニ", "Gという": "ジートイウ", "同じ単位": "オナジタンイ", "この人": "コノヒト", "慣れてきたら": "ナレテキタラ", "打ってみては": "ウッテミテワ"})
+
 D["saikyo"] = dict(no=10, title="いちばん強いのは、だれ？", to="職場や昔からの仲間と、リアルで打つ人", core="「自分が最強」の上司も、記録を見れば分かる。でも、ほめる所はある", hook="上司が立ち上がって「俺だ」と言い切る。うしろに、自分で作った金の像", last="上司は、やっぱり「俺が最強だ」。全員が、そっとスマホを見る",
     own_ng="wasure",      # 困りごとは「負けた試合を忘れる」（2026-12-24 ユーザーの指定の筋書き）。手書きのスコア表の寄りは出さない
     scenes=[
@@ -150,9 +170,10 @@ WAIT = {"shokuba": dict(kiku=1.1, zen=.7, tanomu=.7, nyu=.8, ss_tie=.8, keisan=.
         "sasou": dict(hitori=1.2, app=0.7, sawaru=0.9, yoru=1, jansou=1, f2=1, f8=1.3, talk=0.8, sheet=0.4, ap_calc=0.4, ap_in=0.6, konai=0.9, ap_circle=0.7, ap_end=1.5),
         "line": dict(game=0.9, tomo=1, talk=0.8, many=2.4, hiraku=1, sheet=0.4, ap_calc=1, ap_sel=0.7, ap_avg=0.9, ap_vs=0.9, ap_year=0.8, yatta=1.2, ap_end=1.5),
         "rekishi": dict(op=0.9, te=0.5, ikasama=0.8, han=1.2, naka=0.5, zen=0.9, dice=0.9, sticks=0.6, yogore=0.6, hai=1, nokori=0.8, sheet=0.4, ap_calc=0.4, ap_in=0.6, ap_done=0.8, ap_end=1.5),
+        "chip": dict(nage=1.0, nani=.5, itsu=.7, ura=.7, ron=.8, aka=.6, yakuman=1.0, betsu=.6, dare=.7, ap_calc=.4, ap_omosa=.6, ap_g=.8, ap_rank=.9, yaru=.7, ap_end=1.5),
         "saikyo": dict(ore=.7, reki=.7, app=.7, ai=.5, yara=.6, damaru=.6, wasure=.7, ap_calc=.4, ap_in=.6, ap_mina=.4, ap_rank=.8, hibi=.8, top=.7, yappari=.8, ap_end=1.5),
         "gonin": dict(go=0.8, hima=0.9, miru=1, chigau=0.9, kotae=0.8, naisho=0.8, koutai=2, sheet=0.4, ap_calc=0.4, ap_pick=0.8, ap_rank=0.8, toriai=1.4, ap_end=1.5)}
-ORDER = ["shokuba", "hataraku", "sasou", "line", "rekishi", "gonin", "saikyo"]      # 静止画を作る順
+ORDER = ["shokuba", "hataraku", "sasou", "line", "rekishi", "gonin", "saikyo", "chip"]      # 静止画を作る順
 OK_LEN = 14      # 1つの字の長さ（「、」「。」を除く）
 NG = {"いま": "「今」か「現在」", "ぜんぶ": "全部", "めんどう": "面倒", "あがり": "アガリ", "どうし": "同士", "賭け": "賭けの話はしない", "清算": "お金のやり取りに見せない", "見逃すな": "中身のない命令"}
 def chunks(line):
@@ -165,7 +186,7 @@ def check(names=None):
         d = D[n]; K = [s["key"] for s in d["scenes"]]; e = lambda m: bad.append(f"{n}: {m}")
         if len(set(K)) != len(K): e("場面の名前が重なっている")
         if set(WAIT[n]) != set(K): e(f"間（WAIT）と場面の名前が合わない {set(WAIT[n]) ^ set(K)}")
-        if K[-1] != "ap_end" or d["scenes"][-1]["say"] != END_LINE: e("最後が共通の締めではない")
+        if K[-1] != "ap_end" or d["scenes"][-1]["say"] != d.get("end", END_LINE): e("最後が共通の締めではない")
         if "own_ng" in d:
             if K[K.index("ap_calc") - 1] != d["own_ng"]: e("まじゃすこの直前が、困りごとの場面ではない")
         elif "ap_calc" not in K or K[K.index("ap_calc") - 1] != "sheet": e("まじゃすこの直前が、手書きのスコア表の寄りではない")
@@ -204,14 +225,14 @@ def length(n, res):
 # 静止画の一覧（story_sheet.py）で、3Dの絵のほかに使う物: 画面の絵の名前は daihon_appshot.py・talk_shot.py・jansoucut_appshot.py の出力
 IMG = {"shokuba": dict(ap_calc="app:calc", ap_tie="app:tie", ap_team="app:team", ap_same="app:same"), "hataraku": dict(ap_in="app:in3", ap_done="app:done", ap_look="app:stats2"),
        "sasou": dict(talk="app:talk", ap_calc="app:rank", ap_in="app:in_filled", ap_circle="app:circle"), "line": dict(talk="app:talk", many="full:many", ap_sel="app:open", ap_avg="app:avg", ap_vs="app:vs", ap_year="app:year"),
-       "rekishi": dict(ap_calc="app:in0", ap_in="app:in4", ap_done="app:done", dice="3d:dice0+dice1"), "gonin": dict(ap_calc="app:calc", ap_pick="app:in_filled", ap_rank="app:rank"), "saikyo": dict(ap_calc="app:in_pick4", ap_in="app:in_filled", ap_mina="app:rank", ap_rank="app:c_score")}
-OVER = {("rekishi", "op"): ["x"], ("gonin", "koutai"): ["5x5"], ("sasou", "jansou"): ["note:雀荘は、18歳から"], ("hataraku", "sanma"): ["note:抜き方は、一例"]}
+       "rekishi": dict(ap_calc="app:in0", ap_in="app:in4", ap_done="app:done", dice="3d:dice0+dice1"), "gonin": dict(ap_calc="app:calc", ap_pick="app:in_filled", ap_rank="app:rank"), "chip": dict(ap_calc="app:new", ap_omosa="app:omosa", ap_g="app:g_chip", ap_rank="app:g_all"), "saikyo": dict(ap_calc="app:in_pick4", ap_in="app:in_filled", ap_mina="app:rank", ap_rank="app:c_score")}
+OVER = {("rekishi", "op"): ["x"], ("gonin", "koutai"): ["5x5"], ("sasou", "jansou"): ["note:雀荘は、18歳から"], ("hataraku", "sanma"): ["note:抜き方は、一例"], ("chip", "yakuman"): ["note:よくある例。場所で変わります"]}
 def story(n):
     d = D[n]; o = []
     for s in d["scenes"]:
         k = s["key"]; L = chunks(s["say"]); c = "" if k == "ap_end" else next(x for x in L if "読めない" in x) if k == "sheet" else L[0] if k in ("fuku",) else L[-1] if k in ("naisho",) else L[-1] if len(L[-1].rstrip("、。")) > 4 or len(L) < 2 else L[-2]; first = k == "ap_calc"
         o.append(dict(key=k, name=s["name"], line="（全部の動画に共通の、締めの言葉）" if k == "ap_end" else s["say"], chunk=c, bub=s["bub"], ng=s["ng"] or k == "sheet", img="sheet" if k == "sheet" else IMG[n].get(k, "3d:" + k), over=OVER.get((n, k), []), head="そこで、まじゃすこ" if first else s["name"], small="ダウンロードなしで、すぐ使える" if first else ""))
-    return {"title": f"{d['title']}　静止画（構成の確認用）", "to": f"見せる相手: {d['to']}　／　芯: {d['core']}", "scenes": o}
+    return {"title": f"{d['title']}　静止画（構成の確認用）", "to": f"見せる相手: {d['to']}　／　芯: {d['core']}", "scenes": o, **({"end_top": CHIP_HEAD} if d.get("end") == END_CHIP else {})}
 def md(n):
     d = D[n]; o = [f"## {d['no']}　{d['title']}", f"- 見せる相手: {d['to']}", f"- 芯: **{d['core']}**", f"- つかみ（最初の2秒）: {d['hook']}", f"- 終わり方: {d['last']}", "", "| # | 場面 | 声 | 絵 | 意図 | 遊び |", "|---|---|---|---|---|---|"]
     for k, s in enumerate(d["scenes"], 1): b = "　".join(f"「{x}」" for _, x in s["bub"]); o.append(f"| {k} | {s['name']} | {s['say']} | {s['pic']}{('。ふきだし' + b) if b else ''} | {s['aim']} | {s['fun']} |")

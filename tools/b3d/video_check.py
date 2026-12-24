@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """**動画の決まり（docs/video-rules.md）を、できあがった mp4 で確かめる**（2026-12-24 ユーザーの指定「決まりを整理して、今後の動画でも適用できるように」）。全部「○」になるまで送らない。
-  python3.13 tools/b3d/video_check.py <動画.mp4> [--log クリップの記録] [--voice voice.json] [--kind soko|naru] [--end jii] [--ok "見出し=わけ"]…
+  python3.13 tools/b3d/video_check.py <動画.mp4> [--log クリップの記録] [--voice voice.json] [--kind soko|naru] [--end jii|chip] [--ok "見出し=わけ"]…
 ・--log   … *_clip.py の書き出しの記録（safe.py・tempo.py・soundkit.py が出した行）を読む。場所・行の間・端・テンポ・声・黒いコマ
 ・--voice … 台本の字（1つの字の長さ・使わない言葉・共通の締め・まじゃすこの前の困りごと）
 ・動画だけで分かること（大きさ・コマ数・音の大きさ・2秒以上止まった絵・1コマだけのちらつき・**震え**・始まりの動き）は、いつも見る
@@ -49,8 +49,8 @@ def log(fp, ok):
         L = [x for x in t if re.match(head, x)]; add(name, bool(L) and all(good in x for x in L), "" if L and all(good in x for x in L) else (L[-1].split(":", 1)[-1].strip()[:150] if L else "記録に行が無い（クリップが、この検査を呼んでいない）"))
     add("人の顔が、余白にかからない", not any("顔が余白にかかる" in x for x in t), "・".join(x.split(":", 1)[-1].strip()[:80] for x in t if "顔が余白にかかる" in x)[:160])
 def script(fp, kind, end):
-    from ending import END_LINE, END_JII
-    V = json.load(open(fp, encoding="utf-8")); V = [(k, L) for k, L in V] if isinstance(V[0][0], str) else V; J = {k: "".join(c for c, _ in L) for k, L in V}; K = [k for k, _ in V]; want = END_JII if end == "jii" else END_LINE
+    from ending import END_LINE, END_JII, END_CHIP
+    V = json.load(open(fp, encoding="utf-8")); V = [(k, L) for k, L in V] if isinstance(V[0][0], str) else V; J = {k: "".join(c for c, _ in L) for k, L in V}; K = [k for k, _ in V]; want = dict(jii=END_JII, chip=END_CHIP).get(end, END_LINE)
     add("共通の締め（言葉）", J[K[-1]] == want, "" if J[K[-1]] == want else J[K[-1]][:60]); long_ = [f"「{c.strip('、。')}」{len(re.sub('[、。？！]', '', c))}字" for k, L in V[:-1] for c, _ in L if len(re.sub("[、。？！]", "", c)) > KATA]; add(f"1つの字が {KATA}字まで", not long_, "・".join(long_[:5]))
     bad = [f"「{w}」→ {r}" for w, r in NG.items() if any(w in x for x in J.values())]; add("使わない言葉がない", not bad, "・".join(bad))
     q = [c for k, L in V for c, d in L if d > 0 and len(re.sub("[、。？！]", "", c)) / d > 13]; add("早口になっていない（1秒13字まで）", not q, "・".join(q[:4]))

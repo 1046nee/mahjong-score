@@ -164,13 +164,13 @@ CIR = json.load(open(os.path.join(APP, "circle.json"))) if os.path.exists(os.pat
 def sheet_(t, a, b, key="sheet"):
     """困りごと: 手書きのスコアが読めない・合わない（どの動画でも、まじゃすこの説明の直前。sheet_hook.py）"""
     u = t - a; d = b - a; cut = SAYS_AT[key, 1] - a if (key, 1) in SAYS_AT else d * .5; im = HK(u, d, cut); m_ = HK.to(HK.p["mess"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .035), "これ、なんて読む？", u - .25, 66, -150, till=cut - .45); q = u - cut - .55; m_ = HK.to(HK.p["total"], u, d, cut); bubble(im, (m_[0] / W, m_[1] / H - .045), "合計が +3？　0になるはず", q, 58, -160); return im
-def endcard(im, u, lead=None, up=0, T=None):
+def endcard(im, u, lead=None, up=0, T=None, top="麻雀のスコア記録アプリは"):
     """締め（全動画に共通。ending.py）: みんなの笑顔の絵の上に緑のぼかしを敷き、**上から ロゴのマーク →「麻雀のスコア記録アプリは」→［検索窓: まじゃすこ］**（ロゴは 2026-12-23 ユーザーの指定で戻した。**「で。」は声だけで、字は出さない**＝同じ日の指定）。
-    窓には、声に合わせて1字ずつ打たれ、打ち終わると虫めがねが押される。ほかの字は出さない（2026-12-23 ユーザーの指定）。up＝字の組を上へ詰める量（その分ロゴを小さくする）。lead は使わない。顔は y 830 より下に置く（framefit の top）"""
+    窓には、声に合わせて1字ずつ打たれ、打ち終わると虫めがねが押される。ほかの字は出さない（2026-12-23 ユーザーの指定）。up＝字の組を上へ詰める量（その分ロゴを小さくする）。lead は使わない。top＝窓の上の字（チップの動画だけ「チップありの麻雀も」。ending.py の CHIP_HEAD）。顔は y 830 より下に置く（framefit の top）"""
     from ending import CLICK, rows
     z, yt, y0, yb = rows(up); q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - yb + 20) / 150, 0, 1)) * 235, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q); t0 = T["まじゃすこ"] if T else .9
     pop = 1 + .10 * max(0., 1 - abs(u - .30) / .12); z2 = int(z * (.8 + .2 * q) * pop); lg = LOGO.resize((z2, z2), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * q))); plate(im, W / 2, 294 + z / 2, z2 + 12, z2 + 12, WHITE, int(255 * q), int(z2 * .17)); im.alpha_composite(lg, (int(W / 2 - z2 / 2), int(294 + z / 2 - z2 / 2)))      # ロゴのマーク（SAFE の上の端から。緑の地に溶けないように白いふち）
-    ctext(im, W / 2, yt, "麻雀のスコア記録アプリは", 66, (255, 255, 255, al)); WD_, HT_ = 800, 150; plate(im, W / 2, y0, WD_, HT_, WHITE, al, 75); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - t0) / .11) + 1)) if u >= t0 else 0; tx = "まじゃすこ"[:n]; x0 = W / 2 - WD_ / 2 + 62
+    ctext(im, W / 2, yt, top, 66, (255, 255, 255, al)); WD_, HT_ = 800, 150; plate(im, W / 2, y0, WD_, HT_, WHITE, al, 75); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - t0) / .11) + 1)) if u >= t0 else 0; tx = "まじゃすこ"[:n]; x0 = W / 2 - WD_ / 2 + 62
     if n: ctext(im, x0 + tw(tx, 100) / 2, y0 - 4, tx, 100, (*INK, al))
     if int(u * 3) % 2 == 0: x_ = x0 + (tw(tx, 100) + 8 if n else 0); d.rectangle((x_, y0 - 48, x_ + 6, y0 + 46), fill=(*GR, al))      # 点滅するカーソル
     k = max(0., 1 - abs(u - t0 - CLICK) / .16); r = 55 + 5 * k; cx = W / 2 + WD_ / 2 - 75; d.ellipse((cx - r, y0 - r, cx + r, y0 + r), fill=(*OR, al)); d.ellipse((cx - 27, y0 - 30, cx + 15, y0 + 12), outline=(255, 255, 255, al), width=10); d.line((cx + 10, y0 + 8, cx + 30, y0 + 28), fill=(255, 255, 255, al), width=12)      # 虫めがねのボタン
