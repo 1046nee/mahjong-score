@@ -28,6 +28,7 @@ def ji(im, t):
         q, nm = (1, "緑一色") if k_ == "tree" else (1, "紅孔雀"); u = t - say(k_, q)
         if u > -.06: k = ease((u + .06) / .22); ita(im, W / 2, 384, nm, 118 if k_ == "tree" else 132, GR if k_ == "tree" else RED, KIN, k, 54, 22, 26); ita(im, W / 2, 508, YOMI[nm], 40, None, (255, 255, 255), k, 10, 8)
         if tx == nm: tx = ""
+    if k_ == "kyuso": ita(im, W / 2, 356, "麻雀牌のクリスマス", 88, None, KIN, 1.0, 10, 14)      # 題は1コマ目から
     if k_ == "owari":
         u = t - say(k_, 1)
         if u > -.06: ita(im, W / 2, 452, "メリークリスマス", 100, None, KIN, ease((u + .06) / .3), 10, 14); tx = ""
@@ -52,9 +53,9 @@ def oto():
             with wave.open(os.path.join(VD, "voice", f"s{k:02d}_{j}.wav")) as f: r = f.getframerate(); x = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(float) / 32768
             x = np.interp(np.arange(int(len(x) * SR / r)) / SR, np.arange(len(x)) / r, x); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
     v *= .75 / np.abs(v).max(); C = []; st = lambda k: T[k]["t"][0]; put = lambda t, g=-14: C.append((t, X_(FX.SOUNDS["clack"]()), g, "onset"))
-    [put(-.20 + .20 * i + .385) for i in range(3) if -.20 + .20 * i + .385 > 0]; [put(st("atsume") + .04 + .075 * i + .40, -21) for i in (0, 4, 8)]; [put(say("atsume", 1) + .42 + .16 * i + .40, -18) for i in range(3)]; [put(say("wakeru", 1) + .25 + .16 * i, -20) for i in range(3)]
+    [put(-.20 + .20 * i + .31) for i in range(3)]; [put(st("atsume") + .04 + .075 * i + .40, -21) for i in (0, 4, 8)]; [put(say("atsume", 1) + .42 + .16 * i + .40, -18) for i in range(3)]; [put(say("wakeru", 1) + .25 + .16 * i, -20) for i in range(3)]
     A, B = say("tree", 0), say("tree", 1); [put(A + (B - A) * i / 5 + .35, -22) for i in range(5)]; A, B = say("te", 0), say("te", 1); [put(A + (B - A) * i / 4.6 + .30, -19) for i in range(5)]
-    put(say("kujaku", 1) + .12, -13); put(say("kujaku", 1) + .30, -15); put(say("shichi", 0) + .10 + .37, -12); b = say("cake", 1) - st("cake"); [put(st("cake") - .10 + (b - .40) * (i + .5) / 5 + .25, -19) for i in range(5)]; put(say("cake", 1) + .22 + .285, -11)
+    put(say("kujaku", 1) + .12, -13); put(say("kujaku", 1) + .30, -15); put(say("shichi", 0) + .10 + .30, -12); b = say("cake", 1) - st("cake"); [put(st("cake") - .10 + (b - .40) * (i + .5) / 5 + .26, -19) for i in range(5)]; put(say("cake", 1) + .22 + .28, -11)
     return SK.mix(END, v, (jingle(), 0, 0), C, fade_in=.05, fade_out=1.4, bed_db=-13.0, duck_db=-8.0, sr=SR)
 def main():
     wv = OUTP[:-4] + ".wav"; SK.write_wav(wv, oto(), SR); miss = []; p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wv, "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUTP], stdin=subprocess.PIPE)
