@@ -23,7 +23,7 @@ def ctext(im, x, y, s, z, col, w=900, chk=True):
     _ct(im, x, y, s, z, col, w)
 borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"}); LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 TL = json.load(open(os.path.join(SRC, "timeline.json"))); FPS = TL["fps"]; K = {c["key"]: c["t"] for c in TL["cuts"]}; T3 = TL["end"]; K["outro"] = [K["outro"][0], T3]; O = lambda o: o - TL["o_hand"] + TL["hand"]; EV = {k: O(v) for k, v in TL["ev"].items() if k != "picks"}; PICKS = [O(p) for p in TL["ev"]["picks"]]; EV_BELT = .76      # ローラーについてから、角に着くまで
-KO, EVO, PICKO, T3O = K, EV, PICKS, T3      # コマを描いた時の時間
+KO, EVO, PICKO, T3O = K, EV, PICKS, T3; SCAN = (.43, 1.18)      # コマを描いた時の時間。SCAN＝普通の卓が透ける間（taku3d.py と同じ）
 V1 = json.load(open(os.path.join(VD, "voice.json"), encoding="utf-8")); V2 = dict(json.load(open(os.path.join(VD2, "voice.json"), encoding="utf-8"))); KEYS = "hook title free member set hand drop drum magnet suck flip reject stack wait two rise outro".split()
 VOI = lambda k: V2[k] if k in V2 else V1[KEYS.index(k)]; WAVF = lambda k, j: os.path.join(VD2, "voice", f"{k}_{j}.wav") if k in V2 else os.path.join(VD, "voice", f"s{KEYS.index(k):02d}_{j}.wav")      # 足した声（taku_voice.py）に同じ場面があれば、そちらを使う
 MORE = {"title": .55, "rise": .60, "drop": .30}; LD = {"rise": .36}      # 声のあと・声の前に、動きを見せる秒（題字・山が上がってくる所）。ほかは tempo.TAIL・LEAD
@@ -89,7 +89,7 @@ def comp(t):
     if k in KAMI_S and (k != "jibun" or u >= XJ["cut"]): im = load(kami(k, u)); subtitle(im, t); return im.convert("RGB")
     if t < T3 or k == "jibun":
         p = near(t); im = load(p); A = json.load(open(p[:-4] + ".json"))
-        label(im, A, t, "under", "次に使う牌", .9, K["hook"][1] - .5, 230, 330, OR)
+        label(im, A, t, "under", "次に使う牌", WP.new(SCAN[1]) + .02, K["hook"][1] - .5, 230, 330, OR)
         q = fade(t, K["title"][0] + .15, K["title"][1] + 1.5, .3)
         if q > 0: plate(im, W / 2, 384, 800, 178, WHITE, int(248 * q)); ctext(im, W / 2, 380, "全自動卓の中", 112, (*INK, int(255 * q)))
         label(im, A, t, "drumA", "ドラム", say_t("drum") + .3, K["drum"][1] - .1, 210, -520); label(im, A, t, "mag1", "磁石", say_t("magnet", 1), K["magnet"][1] - .05, 230, 330, OR); label(im, A, t, "wheel", "吸い込み口", say_t("suck") + .25, K["suck"][1] - .2, 200, -480)
@@ -107,6 +107,9 @@ def comp(t):
     if k == "ap_done": return phone_scene("done", "スコアも順位も、全自動", "合計も、すぐ出る", u).convert("RGB")
     if k == "ap_look": return look_scene(u, d, say_t("ap_look", 1) - a).convert("RGB")
     im = load(FE[int(np.abs(np.array(FET) - min(u, FET[-1])).argmin())]); endcard(im, u, "麻雀のスコア記録は", T=END_T); return im.convert("RGB")
+def fuwa(SR):
+    """光の線が通って、卓が透ける音（自分で作った、やわらかい風の音。低い → 高い）"""
+    n = int(.66 * SR); r = np.random.default_rng(3).normal(size=n); f = np.fft.rfftfreq(n, 1 / SR); F = np.fft.rfft(r); band = lambda a, b: np.fft.irfft(F * np.exp(-((np.log2(np.maximum(f, 1)) - math.log2(math.sqrt(a * b))) / (math.log2(b / a) / 2)) ** 2), n); k = np.linspace(0, 1, n); lo, hi = band(260, 800), band(800, 2400); y = lo / np.abs(lo).max() * (1 - k) + hi / np.abs(hi).max() * k * .8; q = np.arange(n) / SR; return y * np.sin(math.pi * k) ** 1.4 + .10 * np.sin(math.tau * (420 * q + 330 * q * q)) * np.sin(math.pi * k) ** 2
 def audio(path):
     SR = SK.SR; N = int(END * SR); v = np.zeros(N)
     for a, du, c, k, j, f in SAYS: x = SK.decode(f, SR); i = int(a * SR); x = x[:N - i]; v[i:i + len(x)] += x
@@ -127,6 +130,7 @@ def audio(path):
     cues = [(p + EV_BELT, BANK[n % 4], -24 if K["suck"][0] < p < K["wait"][0] else -30, "onset") for n, p in enumerate(PICKS) if n % 3 == 0] + [(EV["up"] + .78, BANK[0], -8, "onset"), FO.cue(K["jibun"][0] + XJ["cut"], "めくる"), FO.cue(K["jibun"][0] + XJ["cut"] + .4, "鉛筆", -5), FO.cue(K["kaku"][0] + .1, "鉛筆", 2), FO.cue(K["toki"][0] + .2, "鉛筆", -6), FO.cue(K["ap_end"][0] + .05, "拍手", -3), FO.cue(K["ap_end"][0] + END_T["まじゃすこ"] + CLICK, "クリック")] + [FO.cue(K["ap_in"][0] + .35 + i * (K["ap_in"][1] - K["ap_in"][0] - .8) / 5, "タップ") for i in range(1, 5)] + [FO.cue(x, "めくる") for x in (FLIP_T, K["ap_done"][0], K["ap_look"][0])] + [FO.cue(say_t("ap_look", 1) + .20 * i, "タップ", -6) for i in range(4)]
     try: cues.append((EV["btn"], SK.decode(SK.fetch("mixkit-2579"), SR), -10, "onset"))
     except Exception as e: print("ボタンの音なし", e)
+    cues.append((WP.new(sum(SCAN) / 2), fuwa(SR), -15, "peak"))
     bed = None
     try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
     except Exception as e: print("曲なし", e)

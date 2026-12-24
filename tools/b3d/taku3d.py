@@ -56,6 +56,21 @@ def near_hide(t):
             o.data.materials[0] = GLASS[o.name][1]; set_x(GLASS[o.name][1], 1 - k); o.hide_render = k > .98
         for o in CASE: o.hide_render = False
         set_x(FELTM, 1 - .90 * k * (1 - ease(sg(r, .50, .80))))
+SCAN = (.43, 1.18); SCANZ = (.86, .10); SCANL = bpy.data.objects.new("scanl", None); add(SCANL)      # はじめは普通の全自動卓。この間に光の線が上から下へ通り、通った所から透ける（2026-12-24 ユーザーの指定「最初は普通の見た目で、そこからすぐに透明に変わる演出」）。「全自動卓の内部では」の「内部」で透け終わる
+for k_ in range(4): bbox(f"scanl{k_}", (1.00, .010, .010), Rz(k_) @ V3((0, -.50, 0)), glow("scanl", "#BFF6FF", 9), (0, 0, k_ * math.pi / 2), parent=SCANL, r=.3)
+def scan(t):
+    """高さ z より上だけを透かす（材料の透け具合＝XA の Fac に、高さで切り替わる値をつなぐ）。終わったら、つなぎを外して前のとおりに戻す"""
+    on = t < SCAN[1]; k = ease(sg(t, *SCAN)); z = SCANZ[0] + (SCANZ[1] - SCANZ[0]) * k; SCANL.location = (0, 0, z if on and t > SCAN[0] else -60)
+    for m in (BODYM, BODYK, BODYD, FELTM, DRUMM):
+        nt = m.node_tree; x = nt.nodes["XA"].inputs["Fac"]; r = nt.nodes.get("WZ")
+        if not on:
+            for l in list(x.links): nt.links.remove(l)
+            continue
+        if r is None: g = nt.nodes.new("ShaderNodeNewGeometry"); s_ = nt.nodes.new("ShaderNodeSeparateXYZ"); r = nt.nodes.new("ShaderNodeMapRange"); r.name = "WZ"; nt.links.new(g.outputs["Position"], s_.inputs[0]); nt.links.new(s_.outputs["Z"], r.inputs["Value"])
+        r.inputs["From Min"].default_value, r.inputs["From Max"].default_value, r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = z - .012, z + .012, 1.0, x.default_value
+        if not x.links: nt.links.new(r.outputs["Result"], x)
+    if on:
+        for o in MLS: o.data.energy = o["e"] + (o.data.energy - o["e"]) * k
 def pose_raw(t):
     """人・店の片づけは、白い店の動画の、4人が打っている場面（choose）から借りる"""
     while NEAR_H: NEAR_H.pop().hide_render = False
@@ -75,7 +90,7 @@ def pose_raw(t):
         for o in MLS: o.data.energy = o["e"] * (6 + 3 * k)
     if old(t) > TI["outro"]: vis(CEIL, True)
     if T_HAND <= t < T_OUT_: set_x(DRUMM, 1)      # 穴から見下ろす時は、皿を透かさない（透けると、もやのように写った）
-    near_hide(t); sc.view_settings.exposure = .10; w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+    scan(t); near_hide(t); sc.view_settings.exposure = .10; w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
     cam_data.lens *= WIDE; bpy.context.view_layer.update()
 SEG = [dict(key="hook", t=[0, T_TITLE], old=0), dict(key="title", t=[T_TITLE, T_HAND], old=TI["title"])] + [dict(key=k, t=[T_HAND + TI[k] - TI["hand"], T_HAND + min(O_END, TE[k]) - TI["hand"]], old=TI[k]) for k in KEYS[KEYS.index("hand"):]]
 json.dump(dict(fps=FPS, end=T_ALL - TAIL, cuts=SEG, hand=T_HAND, o_hand=TI["hand"], ev=dict(b0=B0, tsb=TSB, mix0=MIX0, drop=T6, lid=RB1, btn=TBTN, up=TUP, rb=RB, reject=TI["reject"] + 1.75, picks=sorted(round(v[2], 3) for v in PICK.values()))), open(os.path.join(OUT, "timeline.json"), "w"), ensure_ascii=False, indent=1)
