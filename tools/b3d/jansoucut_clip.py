@@ -189,7 +189,7 @@ def over(im, t, k, a, b):
         for i, (x, s_, c, at) in enumerate(((W * .305, "フリー", GR, SAYS_AT["choose", 1] - a + .40), (W * .695, "セット", OR, SAYS_AT["choose", 1] - a + .90))): q = ease((u - at) / .25); (plate(im, x, 640, 380, 150, c, int(245 * q)), ctext(im, x, 636, s_, 84, (255, 255, 255, int(255 * q)))) if q > 0 else None
     if k in ("free", "free2", "fill", "oshieru", "pay", "lasthan", "moshi"): plate(im, 240, 342, 230, 96, GR, 245); ctext(im, 240, 340, "フリー", 54, WHITE)
     if k in ("set", "time", "talk"): plate(im, 240, 342, 230, 96, OR, 245); ctext(im, 240, 340, "セット", 54, WHITE)
-    if k == "pay": bubble(im, spot(t, "c18", a, b), "ありがとうございます", u - 1.25, 54, -150); chips(im, 470, [("1試合", "500円"), ("2試合", "1,000円"), ("3試合", "1,500円")], u - .35, .45, GR); note(im, "例: 1試合500円の店（300〜600円が目安）", u - .4)
+    if k == "pay": bubble(im, spot(t, "c18", a, b), "ありがとうございます", u - 1.25, 54, -150); chips(im, 496, [("1試合", "500円"), ("2試合", "1,000円"), ("3試合", "1,500円")], u - .35, .45, GR); note(im, "例: 1試合500円の店（300〜600円が目安）", u - .4)
     if k == "fill":
         if u < d * .42: bubble(im, (.30, .40), "あと1人、足りない…", u - .1, 58, -60, till=d * .30)
         else: bubble(im, spot(t, "c17", a, b), "店員の、私が入ります！", u - d * .50, 60, -60)
@@ -198,7 +198,7 @@ def over(im, t, k, a, b):
         at_ = lambda j: SAYS_AT["time", j] - a; q = [u - at_(1), u - at_(2), u - at_(3)]
         for (x, s1, s2, c), v in zip(((W / 2 - 284, "1時間", "1,600円", INK), (W / 2, "3時間", "4,800円", INK), (W / 2 + 284, "1人分", "1,200円", OR)), q):
             z = ease(v / .25)
-            if z > 0: plate(im, x, 480 + 20 * (1 - z), 268, 176, WHITE, int(247 * z)); ctext(im, x, 440 + 20 * (1 - z), s1, 46, (*INK, int(255 * z))); ctext(im, x, 514 + 20 * (1 - z), s2, 60, (*c, int(255 * z)))
+            if z > 0: plate(im, x, 504 + 20 * (1 - z), 268, 176, WHITE, int(247 * z)); ctext(im, x, 464 + 20 * (1 - z), s1, 46, (*INK, int(255 * z))); ctext(im, x, 538 + 20 * (1 - z), s2, 60, (*c, int(255 * z)))
         note(im, "例: 1卓1時間1,600円を、4人で割る", q[0])
     if k == "lasthan": bubble(im, spot(t, "c4", a, b), "ラス半で！", u - .55); note(im, "ラス半＝次の試合でやめる、の合図", u - .95)
     if k == "moshi": bubble(im, spot(t, "c4", a, b), "もしラスで", u - .40); note(im, "もしラス＝次でやめるかもしれない", u - .50)
@@ -262,4 +262,4 @@ if __name__ == "__main__":
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); tempo_check(ST, SAYS_, ACT_); dark_check(FR); cut_check(list(FR.values())); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav")) for a, d, c, n, j, k in SAYS]); tempo_check(ST, SAYS_, ACT_); dark_check(FR); cut_check(list(FR.values())); print("ok", round(END, 1), "秒")

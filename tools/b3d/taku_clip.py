@@ -120,7 +120,9 @@ def audio(path):
                 if 0 <= q < N: x = x[:N - q]; hits[q:q + len(x)] += x
     rattle(0, KO["hook"][1], EVO["mix0"] * 30, .10, 3); far = np.convolve(hits, np.ones(9) / 9, "same"); hits[:] = 0      # 外から聞くと、こもった音
     rattle(EVO["b0"], EVO["drop"], 0, .20, 3, "A"); rattle(EVO["drop"], KO["drum"][1], (EVO["drop"] - EVO["b0"]) * 30, .34, 5, "A"); rattle(KO["drum"][1], KO["stack"][1], (KO["drum"][1] - EVO["b0"]) * 30, .10, 2, "A")
-    rattle(EVO["tsb"], EVO["tsb"] + 6.6, 0, .24, 4); rattle(EVO["tsb"] + 6.6, T3O, 198, .06, 2); fx = far + hits; fx /= max(1, np.abs(fx).max() / .8)
+    rattle(EVO["tsb"], EVO["tsb"] + 6.6, 0, .24, 4); rattle(EVO["tsb"] + 6.6, T3O, 198, .06, 2); fx = far + hits; fx /= max(1, np.abs(fx).max() / .8); dk = np.ones(N)      # 声が出ている間は、牌の音を下げる（落ちる音で、声が聞きとりにくかった）
+    for a, du, *_ in SAYS: dk[int(a * SR):int((a + du) * SR)] = .42
+    m = int(.06 * SR); fx *= np.convolve(np.pad(dk, m // 2, mode="edge"), np.ones(m) / m, "valid")[:N]
     cues = [(p + EV_BELT, BANK[n % 4], -24 if K["suck"][0] < p < K["wait"][0] else -30, "onset") for n, p in enumerate(PICKS) if n % 3 == 0] + [(EV["up"] + .78, BANK[0], -8, "onset"), FO.cue(K["jibun"][0] + XJ["cut"], "めくる"), FO.cue(K["jibun"][0] + XJ["cut"] + .4, "鉛筆", -5), FO.cue(K["kaku"][0] + .1, "鉛筆", 2), FO.cue(K["toki"][0] + .2, "鉛筆", -6), FO.cue(K["ap_end"][0] + .05, "拍手", -3), FO.cue(K["ap_end"][0] + END_T["まじゃすこ"] + CLICK, "クリック")] + [FO.cue(K["ap_in"][0] + .35 + i * (K["ap_in"][1] - K["ap_in"][0] - .8) / 5, "タップ") for i in range(1, 5)] + [FO.cue(x, "めくる") for x in (FLIP_T, K["ap_done"][0], K["ap_look"][0])] + [FO.cue(say_t("ap_look", 1) + .20 * i, "タップ", -6) for i in range(4)]
     try: cues.append((EV["btn"], SK.decode(SK.fetch("mixkit-2579"), SR), -10, "onset"))
     except Exception as e: print("ボタンの音なし", e)
@@ -136,4 +138,4 @@ if __name__ == "__main__":
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun")); dark_check(dict(FR)); dark_check(dict(XR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, f) for a, d, c, k, j, f in SAYS]); tempo_check(K, SAYS, ("title", "rise", "ap_in", "jibun")); dark_check(dict(FR)); dark_check(dict(XR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")

@@ -70,6 +70,18 @@ def decode(path, sr=SR):
     return np.frombuffer(out, dtype=np.float32).astype(float)
 
 
+def voice_check(mp4, L, low=.85, sr=24000):
+    """できた動画の中で、声がはっきり聞こえるか。L＝[(始まり, 長さ, 字, 声のファイル), …]。元の声の波と、その時刻の音を重ねて似ている度合い（1＝声だけ）を測る。
+    low より低い＝曲や効果音が、声と同じくらい大きい（下げる）。時刻が 0.06秒 をこえてずれている・声が途中で切れている時も出す。返すのは、直す所の一覧"""
+    y = decode(mp4, sr); m = int(.12 * sr); bad = []
+    for a, d, c, f in L:
+        x = decode(f, sr); w = y[max(0, int(a * sr) - m):int(a * sr) + len(x) + m]
+        if len(w) < len(x): bad.append(f"{a:.1f}秒「{c}」途中で切れる"); continue
+        n = len(w) + len(x); r = np.fft.irfft(np.fft.rfft(w, n) * np.conj(np.fft.rfft(x, n)), n)[:len(w) - len(x) + 1]; k = int(np.argmax(r)); s = w[k:k + len(x)]; q = float((s * x).sum() / math.sqrt((s * s).sum() * (x * x).sum() + 1e-12)); off = (k - min(m, int(a * sr))) / sr
+        if q < low or abs(off) > .06: bad.append(f"{a:.1f}秒「{c}」声{q:.2f}・ずれ{off * 1000:+.0f}ms")
+    pk = float(np.abs(y).max()); print("声: ", "・".join(bad) if bad else f"全部はっきり聞こえる（{len(L)}個）", "／ 最大の音", round(pk, 2), "（音割れ）" if pk >= .999 else ""); return bad
+
+
 def onset_s(x, sr=SR, frac=.1):
     """音の立ち上がり＝ピークの1割を初めて超える所（秒）。これを絵の出来事のコマに合わせる"""
     a = np.abs(x); return float(np.argmax(a >= a.max() * frac)) / sr
