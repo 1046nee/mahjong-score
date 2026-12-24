@@ -16,7 +16,8 @@ def v_wabi(u, d):      # 牌のセットを見て、うなだれる → 何も�
     q = ease(sg(u, .30, .75)); r = ease(sg(u, 1.15, 1.55)); e = ease(sg(u, 2.25, 2.60)); h = tuple(mix((.12, -.62, 1.02), (.10, -.60, 1.05), q)); up = .04 * math.sin(math.pi * sg(u, .30, .95)); b = lambda x: V3((x[0], x[1], x[2] + up))
     sit_(0, 0, 2, "n" if u < .34 else "worry", (b(h), b((-h[0], h[1], h[2]))), mix(0, .42, r) - .74 * e, mix(-.02, -.20, q) + .16 * r - .10 * e + iki(u))
 def v_kansei(u, d):      # 「完成」で、両手を上げて、1回はねる
-    a = SAYX("kansei", 1) - .06; q = ease(sg(u, a, a + .20)); w = .035 * math.sin((u - a) * 9) * q; R_, L_ = mix((.14, -.62, 1.10), (.27 + w, -.66, 1.46), q), mix((-.14, -.62, 1.10), (-.27 - w, -.66, 1.46), q); sit_(4, 0, 2, "smile" if q < .5 else "joy", (V3(R_), V3(L_)), kyoro(u, 4, .10) * (1 - q), .03 * q + iki(u)); RT(4).location.z += hop(u, a + .06, .09)
+    a = SAYX("kansei", 1) - .06; q = ease(sg(u, a - .04, a + .26)); w = .035 * math.sin((u - a) * 9) * q; bl = .10 * math.sin(math.pi * q); R_, L_ = mix((.14, -.62, 1.10), (.27 + w, -.66, 1.46), q), mix((-.14, -.62, 1.10), (-.27 - w, -.66, 1.46), q); R_, L_ = (R_[0] + bl, *R_[1:]), (L_[0] - bl, *L_[1:])      # 手は外側を通って上がる（まっすぐ上げると、体に当たって1コマはじかれる）
+    sit_(4, 0, 2, "smile" if q < .5 else "joy", (V3(R_), V3(L_)), kyoro(u, 4, .10) * (1 - q), .03 * q + iki(u)); RT(4).location.z += hop(u, a + .20, .09)
 def v_narabu(u, d):      # 1人ずつ、横から1歩入って、はねて、手をふる
     for j, i in enumerate((1, 4, 3, 2)):
         x0 = (j - 1.5) * .56; t0 = -.10 + .09 * abs(j - 1.5) * 2; e = ease(sg(u, t0, t0 + .34)); x = x0 + (1 - e) * .5 * (1 if x0 > 0 else -1); a = V3(wave(u * 1.0, i)); stand_(i, x, -2.45 + .05 * abs(j - 1.5), FR - (j - 1.5) * .06, ("smile", "joy", "smile", "joy")[j], ((a, L0), (a, V3(hidari(a))), (R0, V3(hidari(a))), (a, V3(hidari(a))))[j], turn=kyoro(u, i, .08), nod=iki(u, i, .02)); RT(i).location.z += hop(u, t0 + .30, .11)
@@ -27,8 +28,8 @@ def fubuki(u, t0):      # 紙ふぶき: ひらひら落ちる（t0 から）
         if t < 0: continue
         zz = 2.5 + z * .5 - v * t * 1.25; o.location = (x + .07 * math.sin(a + t * w * .8), y, FL + zz) if zz > .02 else (0, 0, -60); o.rotation_euler = (a + t * w, .5 * math.sin(a + t * w), a)
 def v_ichii(u, d):      # 1位の人が、はねて喜ぶ。3人が拍手
-    a = SAYX("ichii", 0) + .62; q = ease(sg(u, a - .10, a + .14)); w = .04 * math.sin(u * 9) * q; fubuki(u, a - .75)
-    stand_(4, -.05, -1.75, FR, "smile" if q < .5 else "joy", (V3(mix(tuple(R0), (.25 + w, -.74, 1.45), q)), V3(mix(tuple(L0), (-.25 - w, -.74, 1.45), q))), nod=iki(u)); RT(4).location.z += hop(u, a, .15) + hop(u, a + .42, .11)
+    a = SAYX("ichii", 0) + .62; q = ease(sg(u, a - .16, a + .18)); w = .04 * math.sin(u * 9) * q; bl = .14 * math.sin(math.pi * q); fubuki(u, a - .75)
+    stand_(4, -.05, -1.75, FR, "smile" if q < .5 else "joy", (V3(mix(tuple(R0), (.25 + w, -.74, 1.45), q)) + V3((bl, 0, 0)), V3(mix(tuple(L0), (-.25 - w, -.74, 1.45), q)) - V3((bl, 0, 0))), nod=iki(u)); RT(4).location.z += hop(u, a + .12, .15) + hop(u, a + .52, .11)
     for i, x, y, f, t in ((1, -.98, -1.30, "smile", .42), (3, .86, -1.30, "joy", -.42), (2, -.50, -1.02, "joy", .30)): R_, L_ = clap(u, i); stand_(i, x, y, FR, f, (V3(R_), V3(L_)), turn=t, nod=iki(u, i, .03))
 GX, GY = -.24, -1.62; NARABI = ((1, -1.14, -.70, "smile"), (3, -.56, -.62, "joy"), (4, .06, -.62, "joy"), (2, .62, -.70, "joy"))
 def v_okuri(u, d):      # 3人が大きな箱を押してくる → ふたが飛んで、箱がひらき、新しい全自動卓
@@ -57,10 +58,11 @@ if arg("--yure", ""):      # 頭・手・足もとの場所（幅1080で何px）
             if p["root"].location.z < -20: continue
             for k, m in (("頭", p["body"]["head"]), ("右手", p["body"]["R"]["hand"]), ("左手", p["body"]["L"]["hand"])): v = _wc(sc, cam, m.matrix_world.translation); o[n, k] = (v.x * 1080, (1 - v.y) * 1920)
         return o
-    H, bad, big, keep, k0 = [], [], [], {}, None
+    H, bad, big, keep, k0 = [], [], [], {}, None; SR_ = {}; KX = [q for q in KX if not arg("--dake", "") or any(abs(q[0] - float(x)) < .3 for x in arg("--dake", "").split(","))]      # --dake 32.7 ＝その前後だけ
     for q, (t, _) in enumerate(KX):
         k = posex(t); bodies_check(PEOPLE); P = P_(); H = (H if k == k0 else []) + [P]; k0 = k
         if q % 17 == 3: keep[q] = P
+        if arg("--dake", ""): print(round(t, 3), {o: (round(p[0], 1), round(p[1], 1)) for o, p in P.items() if o[0] == "c4" or "4" in o[0]})
         if len(H) > 1: big += [(k, round(t, 2), o, round(math.dist(P[o], H[-2][o]))) for o in P if o in H[-2] and math.dist(P[o], H[-2][o]) > 130]
         if len(H) > 3:
             for o in P:

@@ -92,9 +92,10 @@ SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}; END_T = end_times(dict(VO)["
 def subtitle(im, t):
     s = next(((c, k, a) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
     if not s or s[1].startswith("ap_"): return
-    tx = s[0].rstrip("、。"); top = s[1] in ("swap", "three"); z = 56 if top else 74      # 組み替えの場面は、表と卓の間に小さめの字でそろえて置く（席を移る印が、字幕に触れないように）
+    if s[1] == "three" and t - ST["three"][0] > TL["three"][2] + 1.0: return      # 「全員と1回以上！」が出る所
+    tx = s[0].rstrip("、。"); top = s[1] in ("swap", "three"); z = 62 if top else 74      # 組み替えの場面は、卓の下に小さめの字で置く（表と卓の間だと、席を移る印にかぶる）
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 887 if top else 362 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + (36 if top else 60), OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 1444 if top else 362 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + (48 if top else 60), OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 # ---- アプリの画面（動く） ----
 PW, PY = PHONE_W, PHONE_CY; VW_ = META["vw"]; KS = 780 / VW_; ROW = META["rows"]; RX = (VW_ - 32) / 2      # KS＝画面の1px → 絵のpx
 def app_bg():

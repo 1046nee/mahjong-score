@@ -85,7 +85,7 @@ def sorano():
         P_ = [(o, d, o.scale.copy(), o.location.copy() - C - d * R) for o, d, _ in L]
         def g(u, C=C, R=R, P_=P_, t0=t0):
             t = (u + T0G[0] + 2.0 - t0) % 2.3; k = eout(t / .8); q = smooth(t / .12) * (1 - smooth((t - 1.35) / .8))
-            for o, d, s0, e in P_: o.location = C + (d * R + e) * k + V3((0, 0, -.25 * t * t)); o.scale = s0 * max(.001, q)
+            for o, d, s0, e in P_: o.location = C + (d * R + e) * k + V3((0, 0, -.25 * t * t)); o.scale = s0 * max(.001, q); o.hide_render = q < .01      # 見えない間に、真ん中へもどす
         AN.append(g)
 def kiri(nm): return say(nm, 1) - .12      # 変わる瞬間（2つめの言葉の、少し前）
 def kieru(L, C, T, d=.26):
@@ -254,7 +254,8 @@ if __name__ == "__main__":
         from bpy_extras.object_utils import world_to_camera_view as wv
         sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; W_ = lambda: {o.name: wv(sc, sc.camera, o.matrix_world.translation) for o in bpy.data.objects if o.type == "MESH" and not o.hide_render}
         px = lambda v: (v.x * 1080, (1 - v.y) * 1920); bad, H3, key0, n_ = [], [], None, 0; keep = {}
-        for k in range(N):
+        KE = [q for q in TL_ if q["key"] in V_][i_::m_]      # 場面ごとに手分けできる（--yure 0/4）
+        for k in [k for k in range(N) if any(q["t"][0] - 1e-6 <= k / fps < q["t"][1] - 1e-6 for q in KE)]:
             nm = koma_(k / fps); P = {a_: px(v) for a_, v in W_().items() if v.z > 0 and -.05 < v.x < 1.05 and -.05 < v.y < 1.05}
             if nm != key0: H3 = []; key0 = nm
             H3.append(P); n_ += len(P)
@@ -262,13 +263,15 @@ if __name__ == "__main__":
             if len(H3) >= 4:
                 a_, b_, c_, d_ = H3[-4:]
                 for o in set(a_) & set(b_) & set(c_) & set(d_):
+                    if max(math.dist(p_[o], q_[o]) for p_, q_ in ((a_, b_), (b_, c_), (c_, d_))) > 260: continue      # 雪が下に着いて、上にもどる所
                     for i in (0, 1):
                         x, y, z = b_[o][i] - a_[o][i], c_[o][i] - b_[o][i], d_[o][i] - c_[o][i]
                         if x * y < 0 and y * z < 0 and min(abs(x), abs(y), abs(z)) > 1.6: bad.append((nm, round(k / fps, 2), o, round(x, 1), round(y, 1), round(z, 1)))
         dz = 0.0; bad = [b for b in bad if max(map(abs, b[3:])) < 400]      # 雪が下に着いて、上にもどる所は除く
         for k in sorted(keep, key=lambda k: (k * 7919) % 1009):
-            NOW[0] = None if k % 2 else NOW[0]; koma_(k / fps); Q = W_(); dz = max([dz] + [max(abs(px(Q[o])[0] - p[0]), abs(px(Q[o])[1] - p[1])) for o, p in keep[k].items() if o in Q])
-        print(f"震え・刻み: {'なし ○' if not bad else '× ' + str(len(bad)) + 'か所'}（{N}コマ・のべ{n_}個）", bad[:12]); print(f"どの順でも同じ絵: いちばん大きいずれ {dz:.3f}px", "○" if dz < .05 else "×"); sys.exit(0)
+            NOW[0] = None if k % 2 else NOW[0]; nm = koma_(k / fps); Q = W_(); QP = {o: px(q) for o, q in Q.items()}; E_ = [(round(max(abs(QP[o][0] - p[0]), abs(QP[o][1] - p[1])), 2), o, nm, round(k / fps, 2)) for o, p in keep[k].items() if o in QP]; E_ = [e if e[0] < .05 else (round(min(math.dist(q, keep[k][e[1]]) for q in QP.values()), 2), *e[1:]) for e in E_]      # 組み直すと、物の名前の番号だけが入れかわることがある → 同じ場所に物があれば、同じ絵
+            dz = max([dz] + [e[0] for e in E_]); print('ずれ', sorted(E_)[-3:]) if E_ and max(E_)[0] > .05 else None
+        print(f"震え・刻み: {'なし ○' if not bad else '× ' + str(len(bad)) + 'か所'}（{len(KE)}場面 のべ{n_}個）", bad[:12]); print(f"どの順でも同じ絵: いちばん大きいずれ {dz:.3f}px", "○" if dz < .05 else "×"); sys.exit(0)
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(arg("--samples", "8")); sc.cycles.use_denoising = True; sc.render.use_persistent_data = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.render.resolution_x, sc.render.resolution_y = map(int, arg("--size", "270x480").split("x")); sc.render.threads_mode = "FIXED" if "--threads" in sys.argv else "AUTO"
     if "--threads" in sys.argv: sc.render.threads = int(arg("--threads", "2"))
     for t in T:
