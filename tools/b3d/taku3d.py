@@ -120,12 +120,12 @@ X1F = 4000      # 締め（ここから先の番号）: この店で、卓に座
 TH0, SN0 = TH_LEN, SN_LEN
 OW = ((3, -1.02, -1.66), (1, -.36, -1.84), (2, .36, -1.84), (0, 1.02, -1.66))
 OCH = [e for e in bpy.data.objects if e.type == "EMPTY" and e.parent is None and e.name[:2] == "ch" and e.name[:3] != "chM"]
-OV = [(.50, .20, -.50, 1.52, -4.42)]      # 足の長さの割合・上げる手の場所（真ん中の2人がハイタッチになる）・カメラの遠さ。10秒ごとに次の組（試し描き用）
+OV = [(1.0, .25, -.74, 1.45, -4.10)]      # 足の長さの割合（1＝決まりのまま）・上げる手の場所・カメラの遠さ。10秒ごとに次の組（試し描き用）
 def pose_o(u):
     global TH_LEN, SN_LEN
     v_ = OV[min(len(OV) - 1, int(u // 10))]; u = u % 10; TH_LEN, SN_LEN = TH0 * v_[0], SN0 * v_[0]
     pose_raw(T_ALL - .10); clock_(7.2) if XD else None; pull_chair("chM0", (0, 0, 0), 0, -30); vis([o for q in range(4) for o in [bpy.data.objects[f"chM{q}"]] + list(bpy.data.objects[f"chM{q}"].children_recursive)], False)
-    [vis([o for o in e.children_recursive], False) for e in OCH if abs(e.matrix_world.translation.x) < 2.7 and e.matrix_world.translation.y < -1.0]; [setattr(p["root"], "location", (0, 0, -60)) for n, p in PEOPLE.items() if n not in ("c0", "c1", "c2", "c3") and abs(p["root"].matrix_world.translation.x) < 2.7 and p["root"].matrix_world.translation.y < -.6]      # 手前のいすは、人の前をふさぐ
+    [vis([o for o in e.children_recursive], False) for e in OCH if abs(e.matrix_world.translation.x) < 2.7 and e.matrix_world.translation.y < -1.0]; [setattr(p["root"], "location", (0, 0, -60)) for n, p in PEOPLE.items() if n not in ("c0", "c1", "c2", "c3") and abs(p["root"].matrix_world.translation.x) < 2.7 and p["root"].matrix_world.translation.y < -.6]; vis([o for o in bpy.data.objects if o.name.startswith("sd") and o.type == "MESH" and abs(o.matrix_world.translation.x) < 2.7 and o.matrix_world.translation.y < -.6], False)      # 手前のいすは、人の前をふさぐ
     for n_, (i, x_, y_) in enumerate(OW):
         q_ = PEOPLE[f"c{i}"]; k4 = 1.4; r0 = q_["root"]; r0.scale = (k4,) * 3; r0.rotation_euler = (0, 0, math.pi); w_ = .035 * math.sin(u * 9 + i); c_ = .020 + .06 * abs(math.sin(u * 9 + i)); hop = max((lambda x: 4 * .10 * x * (1 - x) if 0 < x < 1 else 0)((u - .25 - .10 * n_ - q * 1.05) / .286) for q in range(3))
         r0.location = V3((x_, y_ - .8 * k4, 0)) + V3((0, 0, hop - (LEG_DROP + (TH0 + SN0) * (1 - v_[0])) * k4)); legs_pose(q_, 0)

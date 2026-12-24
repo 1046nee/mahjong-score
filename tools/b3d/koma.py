@@ -70,6 +70,8 @@ def hon(arg, OUT, fps, todo, pose, info, check=None, T=None):
         import cProfile, pstats; pr = cProfile.Profile(); L = T[::max(1, len(T) // int(arg("--prof", "")))]; pr.enable(); [pose(t) for t in L]; pr.disable(); print("1コマ", round(pstats.Stats(pr).total_tt / len(L), 2), "秒"); pstats.Stats(pr).sort_stats("tottime").print_stats(18); sys.exit(0)
     if arg("--onaji", ""): from onaji import onaji; bad = onaji(pose, T, OUT, int(arg("--onaji", "")), ref=arg("--onaji_ref", "")); mark(D, "onaji", not bad, n=len(bad), every=int(arg("--onaji", ""))); sys.exit(1 if bad else 0)
     if arg("--yure", ""): import yure; yure.kiroku(pose, T, OUT, arg("--yure", "")); sys.exit(0)
+    import __main__ as M_
+    if getattr(M_, "PEOPLE", None) and not getattr(M_, "SHORT", True): print("× 人の体が、今の決まり（短い体。scene.py の HITO）になっていない。描かない", flush=True); sys.exit(2)
     ng = ready(D) if int(arg("--size", "0x0").split("x")[0]) >= 540 and not arg("--nocheck", "") else []
     if ng: print("× 本番の大きさ（540×960）は、まだ描かない: " + "・".join(ng) + "（静止画を数枚だけ見る時は --nocheck 静止画）", flush=True); sys.exit(2)
     if arg("--times", ""):
