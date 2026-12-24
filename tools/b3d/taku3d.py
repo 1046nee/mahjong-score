@@ -89,7 +89,7 @@ def pose_raw(t):
     while NEAR_H: NEAR_H.pop().hide_render = False
     vis(STK, False)
     for o in [INW] + INC:
-        if o.name in GLASS: o.data.materials[0] = GLASS[o.name][0]
+        if o.name in GLASS: o.data.materials[0] = GLASS[o.name][0]; set_x(GLASS[o.name][1], 1)
     NOW[0] = 0.0; pose2(TS[nm2i["choose"]] + .5); [pull_chair(f"chM{k}", (0, 0, 0), k, 0) for k in range(4)]; NOW[0] = t; LEAN = 3.0
     TKM[0] = True; pose(old(t)); TKM[0] = False; GEAR2.rotation_euler = (0, 0, -DRUM_E.rotation_euler.z * 7); vis([o for e in (DRUM_E, FIN_E) for o in e.children_recursive], not T_TITLE + .92 < t < T_HAND);      # 小さい歯車は、皿の7倍で回す（整数倍なら、皿が1回りしても向きが合う）・題字の途中、箱が透けていない間は、中の皿を出さない（この間に、店の時刻がつながる）
     vis(GONE, False); vis(FRONT, t > T_TITLE and old(t) < TI["outro"]); vis(CHF3, True)
