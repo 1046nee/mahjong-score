@@ -60,6 +60,15 @@ def repaint(name, c, rough=.7, metal=0.0, emit=None):
             n.inputs["Base Color"].default_value = hexc(c); n.inputs["Roughness"].default_value = rough; n.inputs["Metallic"].default_value = metal
             if emit is not None: n.inputs["Emission Color"].default_value = hexc(c); n.inputs["Emission Strength"].default_value = emit
         elif n.type == "EMISSION": n.inputs["Color"].default_value = hexc(c); n.inputs["Strength"].default_value = emit if emit is not None else n.inputs["Strength"].default_value
+def kanban():
+    """店の看板（2026-12-24 ユーザーの指定「麻雀の字はそんなに光らせなくていい。緑とオレンジのまじゃすこの色を基調とした店舗看板に」）: 塗りの看板。緑の板・オレンジの枠と帯・生成りの字・牌1枚。ひさしは緑と生成りのしま。"""
+    CR = pmat("kb_cream", "#FFF6E2", .6, .02); GN_ = pmat("kb_green", "#177083", .5, .03); OG = pmat("kb_orange", "#E75620", .5, .03); s = bpy.data.objects["sign1"]; s.data = s.data.copy(); s.data.materials.clear(); s.data.materials.append(CR); s.location = (.34, RY0 - .335, 3.99); Y = RY0 - .335
+    for n_, w_, h_, x_, z_ in (("t", 5.36, .09, 0, 4.545), ("b", 5.36, .09, 0, 3.155), ("l", .09, 1.48, -2.635, 3.85), ("r", .09, 1.48, 2.635, 3.85)): bbox("kb_f" + n_, (w_, .10, h_), V3((x_, Y, z_)), OG, r=.02)      # 枠
+    bbox("kb_band", (5.2, .035, .27), V3((0, Y + .012, 3.335)), OG, r=.006)
+    bbox("kb_tile", (.62, .16, .84), V3((-1.78, Y - .05, 3.99)), CR, r=.10); bbox("kb_tileb", (.62, .07, .84), V3((-1.78, Y + .035, 3.99)), pmat("kb_leaf", "#3FA45E", .5, .03), r=.06); text3d("kb_tilet", "中", V3((-1.78, Y - .135, 3.99)), 1.02, OG, ext=.006)      # 牌（背は緑・字はオレンジ）
+    n_ = 9; w_ = 3.3 / n_; A0, A1 = V3((0, RY0 - .10, 3.10)), V3((0, RY0 - 1.06, 2.90)); L_ = (A1 - A0).length; tl = math.atan2(A0.z - A1.z, A0.y - A1.y)
+    for k in range(n_): m_ = GN_ if k % 2 == 0 else CR; x_ = -1.65 + w_ * (k + .5); bbox(f"kb_aw{k}", (w_ + .002, L_, .022), (A0 + A1) / 2 + V3((x_, 0, 0)), m_, (tl, 0, 0), r=.002); bbox(f"kb_av{k}", (w_ + .002, .020, .15), V3((x_, RY0 - 1.06, 2.835)), m_, r=.002); cyl_p(f"kb_ac{k}", w_ / 2, .020, V3((x_, RY0 - 1.06, 2.762)), m_, None, (math.radians(90), 0, 0))      # しまのひさし（前のたれは、丸い波）
+    bpy.data.objects["hisashi"].hide_render = True; GONE.append(bpy.data.objects["hisashi"]); repaint("cl_teal", "#E75620", .5); [setattr(bpy.data.objects[k], "location", bpy.data.objects[k].location + V3((0, -.02, -.17))) for k in ("hfuda", "hfudat")]
 def clean():
     """白い壁・明るい木・昼の光。れんが・ネオン・ちょうちん・豆電球・のれんは使わない（怖そうな店に見せない）"""
     OAK, WHT2 = "#DCC199", "#F8F8F5"; wm = pmat("cl_white", WHT2, .75, .02); ln = pmat("cl_line", "#D5DADB", .8, .02)
@@ -76,7 +85,7 @@ def clean():
     # 入口の上: 白いひさしと「はじめての方も どうぞ」の札。わきに木の鉢植え
     a0 = set(bpy.data.objects); bbox("hisashi", (3.2, 1.0, .10), V3((0, RY0 - .55, 2.92)), wm, r=.05); bbox("hfuda", (2.1, .04, .36), V3((0, RY0 - 1.03, 2.70)), pmat("cl_teal", "#177083", .5, .03), r=.06); text3d("hfudat", "はじめての方も、どうぞ", V3((0, RY0 - 1.056, 2.70)), .30, pmat("cl_w", "#FFFFFF", .5, .02), ext=.002)
     for sx in (-1, 1): bbox(f"hachi{sx}", (.42, .42, .40), V3((sx * 1.95, RY0 - .55, .22)), wm, r=.05); [fsphere(f"ha{sx}{j}", .20 - .02 * (j % 3), V3((sx * 1.95 + .12 * math.cos(j * 2.4), RY0 - .55 + .12 * math.sin(j * 2.4), .52 + .10 * j)), pmat("cl_leaf", "#6DA45C", .8, .2, 12, .2), (1, 1, .95)) for j in range(6)]
-    FRONT.extend(o for o in bpy.data.objects if o not in a0)
+    kanban(); FRONT.extend(o for o in bpy.data.objects if o not in a0)
     w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#A9D8F2"); w.node_tree.nodes["Background"].inputs[1].default_value = 1.0; moon.energy = 2.6; moon.color = hexc("#FFF4E2")[:3]
 GONE = []
 if not FAST: clean()
@@ -224,7 +233,12 @@ if not FAST:
     for x, y in ((.43, -.12), (-.02, -.14)): bbox(f"cal{x}", (.075, .115, .014), ND + V3((x, y, .524)), DARKS, (0, 0, .2), r=.1); bbox(f"cals{x}", (.060, .026, .003), ND + V3((x - .008, y + .036, .533)), pmat("lcd", "#B9CDA8", .3, .02), (0, 0, .2), r=.05); [bbox(f"calk{x}{q}", (.012, .012, .004), ND + V3((x - .020 + (q % 4) * .016 + .004 * (q // 4), y + .010 - (q // 4) * .018, .533)), M_WHITE if q % 4 < 3 else ORNG, (0, 0, .2), r=.2) for q in range(12)]
     NAY = [o for o in bpy.data.objects if o not in n2]
     COIN = cyl_p("coin", .046, .009, V3((0, 0, -60)), pmat("coin_g", "#E3B23C", .25, .03, metal=1.0))      # 500円玉（見やすいように少し大きい）
-    n1 = set(bpy.data.objects); borrow("nenrei_rooms.py", ["tatami"]); bbox("tatami", (6.5, 6.5, .012), V3((0, 0, .008)), tatami("j2tatami"), r=.001); bbox("oldfelt", (.745, .745, .004), V3((0, 0, TOP - .0005)), FELTM, r=.002); IE = [o for o in bpy.data.objects if o not in n1 or o.name.startswith(("tcvwM", "tcvbM", "tcvkM"))]      # 「家」の絵: 畳と、機械の無い卓（側面の穴は、ふたでふさぐ）
+    n1 = set(bpy.data.objects); borrow("nenrei_rooms.py", ["tatami"]); borrow("hachinin3d.py", ["futon"]); FL = .40      # 「家」の絵（2026-12-24 作り直し）: 畳・こたつ・緑のマット・ふすま。床を上げて、卓をこたつの高さに見せる
+    bbox("tatami", (6.5, 6.5, .012), V3((0, 0, FL - .004)), tatami("j2tatami"), r=.001); futon("h_fut", V3((0, 0, 0)), "#C4553F", "#E3B27A"); bpy.data.objects["h_fut"].scale = (.80, .80, 1); bbox("h_top", (.82, .82, .035), V3((0, 0, TOP - .026)), WOODT, r=.03); bbox("h_mat", (.70, .70, .006), V3((0, 0, TOP - .003)), FELTM, r=.01); h_e = pmat("h_ed", "#2E6B4A", .8, .02)
+    for k_ in range(4): bbox(f"h_mr{k_}", (.72, .016, .016), Rz(k_) @ V3((0, -.352, TOP + .003)), h_e, (0, 0, k_ * math.pi / 2), r=.2)
+    h_f, h_k, h_z = pmat("h_fsm", "#F6EEDC", .9, .02), pmat("h_kami", "#7A5638", .6, .03), pmat("h_zab", "#177083", .95, .04)
+    for k_ in range(4): x_ = -1.38 + .92 * k_; bbox(f"h_fs{k_}", (.90, .03, 1.75), V3((x_, 1.62 + .02 * (k_ % 2), FL + .88)), h_f, r=.004); [bbox(f"h_fr{k_}{q_}", (.028, .04, 1.75), V3((x_ + q_ * .44, 1.61 + .02 * (k_ % 2), FL + .88)), h_k, r=.1) for q_ in (-1, 1)]; bbox(f"h_fb{k_}", (.90, .04, .05), V3((x_, 1.61 + .02 * (k_ % 2), FL + .03)), h_k, r=.1); cyl_p(f"h_ft{k_}", .035, .012, V3((x_ + (.34 if k_ % 2 else -.34), 1.60 + .02 * (k_ % 2), FL + .80)), h_k, None, (math.radians(90), 0, 0))
+    bbox("h_za2", (.62, .62, .09), V3((0, .86, FL + .045)), h_z, r=.35); IE = [o for o in bpy.data.objects if o not in n1]
     IEX = [o for o in bpy.data.objects if o.name.startswith(("tdspM", "tledM", "tkipM", "tkicM", "tboxM", "lid", "dice", "plate", "chM", "sdM")) and not (o.parent and o.parent.name.startswith("headroot"))]; [IEX.append(o) for e in TRAYS for o in e.children_recursive]
     PAPER2 = PAPER_.copy(); add(PAPER2); PAPER2.scale = (.55,) * 3; PAPER2.rotation_mode = "XYZ"
     CHF = {o.name: o.location.copy() for o in bpy.data.objects if o.name == "chF1"}
@@ -316,7 +330,7 @@ SHOTS = [
     ("set",     0, OT("set", .02), .8, ((1.35, -5.00, 2.15), (2.32, -2.15, .92), 44), ((1.45, -4.85, 2.08), (2.32, -2.15, .92), 45), 2.8, None),
     ("time",    0, OT("set", .55), .5, ((3.80, -4.36, 1.98), (2.35, -2.20, .94), 41), ((3.45, -4.20, 1.86), (2.35, -2.20, .94), 43), 4.5, None),
     ("talk",    0, OT("set", .30), .6, ((3.05, -4.85, 2.05), (2.30, -2.10, .98), 46), ((2.95, -4.75, 2.00), (2.30, -2.10, .98), 47), 2.8, None),
-    ("home",    0, OT("hand", .30), 1.0, ((.02, -.12, 3.45), (0, 0, .76), 78), ((.02, -.12, 3.38), (0, 0, .76), 78), 6.0, None),
+    ("home",    0, OT("hand", .30), 1.0, ((0, -.66, 1.72), (0, .05, .80), 52), ((0, -.63, 1.66), (0, .05, .80), 53), 6.0, None),
     ("auto",    0, TUP - .15, 1.0, ((.02, -.12, 3.38), (0, 0, .76), 78), ((.02, -.12, 3.34), (0, 0, .76), 79), 6.0, (.9, (0, 0, TOP + .05), .25)),
     ("dora",    0, TUP - .35, .02, ((.10, -1.00, 2.35), (0, -.02, .78), 46), ((.0, -.74, 1.86), (.020, -WY + .01, .79), 92), 8.0, (1.6, (-HALF + TW * 10.5, -WY, TOP + .05), .06)),
     ("sheet",   0, OT("set", .40), .5, ((1.62, -4.95, 1.62), (1.50, -2.85, .74), 50), ((1.58, -4.80, 1.56), (1.50, -2.85, .74), 52), 4.0, None),
@@ -336,8 +350,22 @@ CUT_ = {}      # 途中でカメラを切り替える場面
 OVER = [o for o in bpy.data.objects if o.name.startswith(("lpM", "si0", "si1", "si2", "si3"))]      # 真上から望遠で撮る時に、じゃまになる灯り（光は残す）
 DORA = {}; FREE2 = ("fill", "oshieru", "pay", "lasthan", "moshi", "record"); STAND_ = ((.178, -.775, .91), (-.178, -.775, .91))
 HERO = [V3((-3.4, -8.9, 0)), V3((-.6, -8.4, 0)), V3((0, -7.2, 0)), V3((0, -4.6, 0))]; HEROD = sum((b - a).length for a, b in zip(HERO, HERO[1:])); HERO2 = [V3((-.45, -4.42, 0)), V3((-1.05, -3.70, 0)), V3((FC.x + .80, -3.40, 0)), V3((FC.x + .80, FC.y, 0))]; FILLP = [FC + V3((1.55, 1.05, 0)), FC + V3((.85, .82, 0)), FC + V3((0, .80, 0))]
+HSIM = np.load(arg("--homesim", "")) if arg("--homesim", "") else None; HOMEH, HOMEZ = [], TOP + TT + .030      # HOMEH＝この場面だけ隠した物（次のコマの頭で戻す）・手の高さ（牌の上）
+def home_mix(u):
+    """家の手積み: 伏せた136枚を、4人の8つの手でガシャガシャかき混ぜる（牌の動きは home_sim.py の物理計算。手も同じ道を動く。2026-12-24 ユーザーの指摘「山や手牌が並んだまま回っている」）。
+    手前の人の目で、こたつを見下ろす絵。手前と左右の人は、画面に入る腕だけを出す（短い腕は、画面の外の肩まで長くのばす）。店の物は全部かくす"""
+    global LEAN
+    import home_sim as HS; f = min(len(HSIM["pos"]) - 1, int(round(u * 30))); put(SETA, (HSIM["pos"][f], HSIM["rot"][f])); LEAN = 0.0; keep = set(IE) | set(SETA)
+    for k_ in range(4): keep |= {o for o in PEOPLE[f"c{k_}"]["root"].children_recursive if k_ == 2 or o.name.startswith(("uarm", "farm", "elb", "hand", "fing", "thumb", "slv"))}
+    for o in bpy.data.objects:
+        if o.type in ("MESH", "CURVE", "FONT", "SURFACE") and o not in keep and not o.hide_render: o.hide_render = True; HOMEH.append(o)
+    for k_ in range(4):
+        p4 = PEOPLE[f"c{k_}"]; B = p4["body"]; dy = HS.DY[k_]; p4["root"].location = p4["base"] + Rz(k_) @ V3((0, dy, 0)); legs_pose(p4, 1); B["lean_max"] = .16; w_ = [TB(x_, y_, HOMEZ + .006 * math.sin(u * 19 + k_ * 2 + q_)) - V3((0, dy, 0)) for q_, (x_, y_) in enumerate((HS.hand(k_, 1, u), HS.hand(k_, -1, u)))]; pose_body(B, *w_)
+        for A, w in zip((B["R"], B["L"]), w_) if k_ != 2 else ():
+            sx = A["sx"]; el = w + V3((.05 * sx, -.25, .10)); sh = el + V3((.03 * sx, -.26, .13)); set_limb(A["ua"], sh, el); set_limb(A["fa"], el, w); set_limb(A["slv"], sh, sh.lerp(el, .55)) if A.get("slv") else None; A["eb"].location = el; A["hand"].location = w; A["hand"].rotation_euler = (w - el).to_track_quat("Y", "Z").to_euler()
 def pose2(t):
     DORA.clear()
+    while HOMEH: HOMEH.pop().hide_render = False
     i = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, d, o0, sp, A, B_, fs, spk = SHOTS[i]; u = t - TS[i]; k = u / d; k = 1 - (1 - k) ** 2.2
     if nm in CUT_ and u > CUT_[nm][0]: c0_, A, B_ = CUT_[nm]; k = 1 - (1 - (u - c0_) / (d - c0_)) ** 2.2
     if nm == 'dora': k = ease(sg(u, 0, d * .72))
@@ -367,7 +395,7 @@ def pose2(t):
                 if (q_["root"].location - q_["base"]).length > 1e-4: q_["root"].location = q_["base"]; q_["root"].rotation_euler = (0, 0, q_["th"]); legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
         if nm == "greet": greet(u); face_set(FACES, 217, "smile"); face_set(FACES, 218, "joy" if .75 < u < 1.85 else "smile")
         global LEAN
-        top_ = nm in ("home", "auto", "dora"); LEAN = 0.0 if top_ else 3.0; [pull_chair(f"chM{k_}", (0, 0, 0), k_, .20 if top_ else 0) for k_ in range(4) if f"chM{k_}" in bpy.data.objects]      # 真上の絵では、人といすを一緒に下げる（人だけ下げると、ひざが座面にめり込む）
+        top_ = nm in ("auto", "dora"); LEAN = 0.0 if top_ else 3.0; [pull_chair(f"chM{k_}", (0, 0, 0), k_, .20 if top_ else 0) for k_ in range(4) if f"chM{k_}" in bpy.data.objects]      # 真上の絵では、人といすを一緒に下げる（人だけ下げると、ひざが座面にめり込む）
         for k_ in range(4):      # 真上の絵では、4人を卓から少し離して背すじを伸ばす（頭が卓にかぶさって、牌が見えなくなるため）
             q_ = PEOPLE[f"c{k_}"]; q_["root"].location = q_["base"] + (Rz(k_) @ V3((0, -.20, 0)) if top_ else V3((0, 0, 0)))
             if top_: legs_pose(q_, 1); pose_body(q_["body"], V3(q_["body"]["R"]["rest"]))
@@ -417,10 +445,7 @@ def pose2(t):
             if o.name.startswith(("chS3", "sdS3")): o.hide_render = nm == "sheet"
         if nm in ("auto", "dora"): LID.location.z = TOP; bpy.data.objects["lidp"].hide_render = True      # 山がせり上がる絵では、ふたはもう閉まっている
         vis(IE, nm == "home"); vis([o for o in IEX if not o.name.startswith(("plate", "lidp"))], nm != "home"); vis([o for o in IEX if o.name.startswith(("plate", "lidp"))], False) if nm == "home" else kicha("M", "南" if nm == "ap_disp" else "東")      # 出口の板とふたの柱は、pose() が毎コマ決める
-        if nm == "home":      # 家の手積み: 4人が両手で、牌をぐるぐるかき混ぜる（手と牌が同じ速さで回る）
-            th_ = -(.95 * u + .10 * math.sin(u * 7)); c_, s_ = math.cos(th_), math.sin(th_); P, Q = sim_at(0)[:2]; P = np.array(P); Q = np.array(Q); x_, y_ = P[:, 0].copy(), P[:, 1].copy(); P[:, 0] = x_ * c_ - y_ * s_; P[:, 1] = x_ * s_ + y_ * c_; q_ = Quaternion((0, 0, 1), th_); Q = np.array([tuple(q_ @ Quaternion(v)) for v in Q]); put(SETA, (P, Q)); LEAN = 0.0
-            for k_ in range(4):
-                p4 = PEOPLE[f"c{k_}"]; B = p4["body"]; p4["root"].location = p4["base"] + Rz(k_) @ V3((0, -.03, 0)); legs_pose(p4, 1); lm_ = B.get("lean_max"); B["lean_max"] = .22; a_ = u * 6.2 + k_ * 1.3; pose_body(B, TB(.12 + .045 * math.cos(a_), -.24 + .045 * math.sin(a_), TOP + .055) + V3((0, .03, 0)), TB(-.12 + .045 * math.cos(a_ + 2.4), -.24 + .045 * math.sin(a_ + 2.4), TOP + .055) + V3((0, .03, 0)))
+        if nm == "home": home_mix(u)
         h = 7.2 + (u * 14 / 60 if nm == "clock" else 0); HANDS[0].rotation_euler = (0, math.tau * h / 12, 0); HANDS[1].rotation_euler = (0, math.tau * h, 0)
         if nm == "sheet": write(u, t)
         else:
@@ -446,7 +471,7 @@ if not FAST:      # 端が切れても、人と字が途中で切れない画角
     NOWN = [""]; on_ = lambda *k: lambda: NOWN[0] in k
     def _posen(t): NOWN[0] = pose2(t); return NOWN[0]
     FIT = Fit(sc, cam, PEOPLE, texts={"看板": rect_of(bpy.data.objects["sign1"], on=on_("night")), "はじめての方も": rect_of(bpy.data.objects["hfudat"], on=on_("night")), "喧嘩上等": rect_of(bpy.data.objects["kwg2"], on=on_("kowai")), "卓に出ている点数": rect_of(*[bpy.data.objects[f"tledM0{s_}"] for s_ in range(4)], on=on_("ap_disp"))})
-    UE = ("c0", "c1", "c2", "c3"); FITO = {"ap_end": dict(must=("c8", "c9", "c10", "c11", "c17"), top=.432), "suki": dict(must=("c8", "c9", "c10", "c11")), "sheet": dict(must=("c11",)), "auto": dict(must=(), hide=UE), "dora": dict(must=(), hide=UE), "ap_disp": dict(must=(), hide=("c0",))}      # 真上から卓だけを見せる絵では、4人を出さない（頭が端で切れて、卓も小さくなる）
+    UE = ("c0", "c1", "c2", "c3"); FITO = {"ap_end": dict(must=("c8", "c9", "c10", "c11", "c17"), top=.432), "suki": dict(must=("c8", "c9", "c10", "c11")), "sheet": dict(must=("c11",)), "auto": dict(must=(), hide=UE), "home": dict(must=(), free=tuple(PEOPLE)), "dora": dict(must=(), hide=UE), "ap_disp": dict(must=(), hide=("c0",))}      # 真上から卓だけを見せる絵では、4人を出さない（頭が端で切れて、卓も小さくなる）
     FIT.plan([(s_[0], TS[i], TS[i + 1]) for i, s_ in enumerate(SHOTS)], _posen, OUT, FITO, part=arg("--fit_only", ""))
     if arg("--fit_only", ""): sys.exit(0)
 only = arg("--frames", ""); NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}

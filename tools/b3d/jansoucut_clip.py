@@ -18,8 +18,8 @@ DIRS, VDIR, APP, SIM, OUTMP4 = sys.argv[1].split(","), *sys.argv[2:6]; RATE = in
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); VK = {k: (n, L) for n, (k, L) in enumerate(VO)}
 SHOTS_ = [(s["key"], *s["t"]) for s in TL["shots"]]; FIN = SHOTS_.pop()[1:]; DISP = SHOTS_.pop()[1:]      # コマを描いた時の時間（元の秒）
 # 声のあとに、動きを見せる秒（ない場面は tempo.TAIL だけ）。前の長さより長くはしない（tempo.py・2026-12-24 ユーザーの指定「テンポよく」）
-EXTRA = dict(kowai=.45, greet=.35, free2=.60, fill=.50, oshieru=.24, pay=.40, lasthan=.26, moshi=.45, time=.35, talk=.24, auto=.45, dora=.60, nayami=.60, staff=.60, clock=.20)
-APAUSE = dict(ap_calc=.22, ap_link=.50, ap_disp=.35, ap_input=.55, ap_sync=.26, ap_auto=.26, ap_edit=.60, ap_look=.40, ap_end=.72)
+EXTRA = dict(kowai=.45, greet=.35, free2=.60, fill=.50, oshieru=.24, pay=.40, lasthan=.26, moshi=.45, time=.35, talk=.24, home=.50, auto=.45, dora=.60, nayami=.60, staff=.60, clock=.20)
+APAUSE = dict(ap_calc=.22, ap_link=.50, ap_sugu=.40, ap_disp=.35, ap_input=.55, ap_sync=.26, ap_auto=.26, ap_edit=.60, ap_end=.72)
 dur_ = lambda k, x=0.0: scene([c[1] for c in VK[k][1]], x, [gap(k, c[0]) for c in VK[k][1][:-1]])
 WP = Warp([(a, b, min(b - a, dur_(k, EXTRA.get(k, 0)))) for k, a, b in SHOTS_]); SHOTS = [(k, WP.new(a), WP.new(b - 1e-6)) for k, a, b in SHOTS_]; T3 = t_ = WP.end; SHOTS[-1] = (*SHOTS[-1][:2], T3); OLD0 = {k: a for k, a, b in SHOTS_}
 at_old = lambda k, d: WP.new(OLD0[k] + d)      # 場面 k の頭から、元の d 秒 → 今の秒（3Dの動きに合わせる音・印に使う）
@@ -90,7 +90,7 @@ def head(im, big, small, u, col=WHITE):
     ctext(im, W / 2, HEAD_BIG if small else HEAD_ONE, big, z, (*col, int(255 * a)))
     if small: ctext(im, W / 2, HEAD_SMALL, small, y_, (205, 233, 234, int(255 * a)), 700)
 # ---- 4人のスマホ（リアルタイムの同期を見せる）: 大きい1台（入力する人）＋小さい3台。どれも「スマホの枠」の形のまま、まるごと映す（2026-12-23 ユーザーの指定。上半分だけの四角い札にしない） ----
-MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; VH_ = 1585; WHO = ("ゆう", "さと", "けん", "みさ"); BIG = (355, 1006, 466); SML = [(698, 619 + 351 * q, 158) for q in range(3)]; OFF = Image.new("RGB", (780, VH_), (24, 34, 37)); X_ = int(62 * KP_)
+MT = json.load(open(os.path.join(APP, "meta.json"))); KP_ = 780 / 340; VH_ = 1585; WHO = ("ゆう", "さと", "けん", "みさ"); BIG = (355, 1006, 466); SML = [(698, 619 + 351 * q, 158) for q in range(3)]; OFF = Image.new("RGB", (780, VH_), (24, 34, 37)); X_ = int(62 * KP_); SUII = 1536      # SUII＝長い画面（rk0）の中の「スコア推移」の高さ
 def smooth(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
 def top(n, y=0): return screen(n).crop((0, int(y * KP_), 780, int(y * KP_) + VH_))
 def rank_screen(a, b, z):
@@ -114,7 +114,6 @@ def finger(im, x, y, k):
 def app(t, key, a, b):
     im = app_bg(); u = t - a; d = b - a; PW = PHONE_W; CY = PHONE_CY; at_ = lambda j: SAYS_AT[key, j] - a
     if key == "ap_calc": put_phone(im, "rank", PW, W / 2, CY + 1100 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
-    elif key == "ap_look": n = min(2, int(u / d * 3)); put_phone(im, ("done3", "stats3", "ichart3")[n], PW, W / 2, CY); head(im, "全員のスマホが スコア表", ("順位", "1人ずつの成績", "スコアの推移")[n], u)
     elif key == "ap_link":      # 1台から、URLが3台へ飛んで、届いた順に同じ画面が開く
         T0, T1 = .35, 1.05; arr = [T1 + .16 * i for i in range(3)]; q = ease(u / .35); x, y, w = BIG; device(im, 0, top("rk0"), (W / 2 + (x - W / 2) * q, PHONE_CY + (y - PHONE_CY) * q, PW + (w - PW) * q), 0, max(0, q * 5 - 4))      # 前の場面の1台が、左へよって、小さい3台が並ぶ
         for j, (x, y, w) in enumerate(SML): k_ = ease((u - .10 - .07 * j) / .30); v = ease((u - arr[j]) / .3); device(im, j + 1, Image.blend(OFF, top("rk0"), v), (x, y + 70 * (1 - k_), w), max(0, 1 - (u - arr[j]) / .6) if u >= arr[j] else 0, k_) if k_ > .02 else None
@@ -122,6 +121,18 @@ def app(t, key, a, b):
             z = (u - T0 - .16 * j) / (T1 - T0)
             if 0 < z < 1: z = smooth(z); x = BIG[0] + (x1 - BIG[0]) * z; y = BIG[1] - 200 + (y1 - BIG[1] + 200) * z - 60 * 4 * z * (1 - z); plate(im, x, y, 170, 78, OR, 250, 39); ctext(im, x, y - 2, "URL", 48, WHITE)
         head(im, "URLを送るだけ" if u < T1 + .4 else "4人が つながった", "ログインいらず", u)
+    elif key == "ap_sugu":      # 友達3人のスマホを横に並べる: いらない手順に線 → そのまま、順位・成績・推移の画面が開く（2026-12-24 ユーザーの要望「アプリをダウンロードする手間も省けて、すぐにスコアや成績を確認できる」）
+        tb = at_(1) - .06; q = ease(u / .40); mix = lambda p, r: tuple(m + (n - m) * q for m, n in zip(p, r)); base = top("rk0")
+        if q < .98: x, y, w = BIG; p = phone(base, w); lay = Image.new("RGBA", im.size, (0, 0, 0, 0)); lay.paste(p, (int(x - p.width / 2 - 620 * q), int(y - p.height / 2)), p); im.alpha_composite(lay)      # ゆうのスマホは、左へ出ていく
+        for j in range(3):
+            x, y, w = mix(SML[j], (250 + 272 * j, 872, 250)); v = ease((u - tb - .16 * j) / .22); w = int(round(w)); pop = 1 + .06 * max(0, 1 - abs(u - tb - .16 * j - .16) / .16); view = Image.blend(base, (base, screen("stats"), top("rk0", SUII))[j], v) if v > 0 else base; p = phone(view, int(w * pop)); im.alpha_composite(p, (int(x - p.width / 2), int(y - p.height / 2)))
+            ctext(im, x, y - w * 1.03 - 34, WHO[j + 1], 46, (*WHITE, int(255 * ease((u - .25) / .2)))) if u > .27 else None
+            k_ = ease((u - .30 - .08 * j) / .22) * (1 - ease((u - tb + .12) / .16)); yc = 1246
+            if k_ > .02:      # いらない手順の札。1つずつ、オレンジの線で消える
+                s_ = ("ストアで探す", "ダウンロード", "会員登録")[j]; c_ = max(0., min(1., (u - .72 - .36 * j) / .18)); al = int(255 * k_ * (1 - .45 * ease((c_ - .9) / .1))); plate(im, x, yc + 24 * (1 - k_), 250, 104, WHITE, al, 20); ctext(im, x, yc - 2 + 24 * (1 - k_), s_, 38, (*INK, al))
+                if c_ > 0: ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).line((x - 112, yc + 26, x - 112 + 224 * c_, yc + 26 - 52 * c_), fill=(*OR, int(255 * k_)), width=13); im.alpha_composite(ov)
+            if v > .02: plate(im, x, 1216 + 20 * (1 - v), 200, 88, GR, int(250 * v), 44); ctext(im, x, 1213 + 20 * (1 - v), ("順位", "成績", "推移")[j], 50, (*WHITE, int(255 * v)))
+        head(im, *(("ダウンロード いらず", "URLを開くだけ。会員登録も、いらない") if u < tb else ("スコアも成績も すぐ見られる", "みんなのスマホで、いつでも確認")), u if u < tb else u - tb)
     elif key in ("ap_input", "ap_sync", "ap_auto", "ap_edit"):
         ed = key == "ap_edit"; seq_ = ("edit", "edit1", "edit2") if ed else ("in0", "in1", "in2", "in3", "in4"); A, B = ("rk1", "rk2") if ed else ("rk0", "rk1"); tp = at_(1) if ed else d if key == "ap_input" else 0.0; z = -1 if key == "ap_input" else (u - tp - .12) / .75 if key != "ap_auto" else 2; g = max(0, 1 - (u - tp) / .7) if key in ("ap_sync", "ap_edit") and u >= tp else 0; v = rank_screen(A, B, z)      # tp＝「入力完了」を押す時刻
         c = ease((u - .05) / .40) if ed else 0; mix = lambda p, q: tuple(m + (n - m) * c for m, n in zip(p, q)); pos = [mix(BIG, SML[2]), SML[0], SML[1], mix(SML[2], BIG)]; me_ = 3 if ed else 0      # 直す人が変わる時は、みさのスマホが大きくなって、ゆうのスマホと場所を入れかわる
@@ -235,7 +246,7 @@ def audio(path):
                 if acc[f][i] < .28: break
                 q = int(WP.new(a + (f - f1 + rng.random()) / 30) * SR); x = BANK[int(rng.integers(4))] * min(1, acc[f][i] / 1.6) * gain
                 if 0 <= q < N: hits[q:q + len(x)] += x[:N - q]
-    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("ap_end", END_T["まじゃすこ"] + CLICK, "クリック", 0), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", at_old("fill", 1.5) - ST["fill"][0], "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), *(("ap_disp", .30 + .22 * q_, "めくる", -2) for q_ in range(4)), ("auto", at_old("auto", .95) - ST["auto"][0], "倒牌", 5), ("dora", at_old("dora", .8) - ST["dora"][0], "牌", 0), ("dora", at_old("dora", 1.25) - ST["dora"][0], "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), *(("ap_sync", SAYS_AT["ap_sync", 2] - ST["ap_sync"][0] - .02 + .13 * q_, "タップ", -5) for q_ in range(4)), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
+    rattle("home", .24, 4, 330); cues = [FO.cue(ST[k][0] + d, n, g) for k, d, n, g in (("ap_end", .05, "拍手", -3), ("ap_end", END_T["まじゃすこ"] + CLICK, "クリック", 0), ("pay", .35, "めくる", -1), ("pay", .8, "めくる", -1), ("pay", 1.25, "めくる", -1), ("time", SAYS_AT["time", 1] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 2] - ST["time"][0], "めくる", -1), ("time", SAYS_AT["time", 3] - ST["time"][0], "めくる", 1), ("fill", at_old("fill", 1.5) - ST["fill"][0], "置く", -2), ("sheet", .3, "鉛筆", 0), ("kowai", .40 * (ST["kowai"][1] - ST["kowai"][0]), "牌", 9), ("suki", .30, "拍手", -6), ("nayami", .3, "タップ", -4), ("nayami", .8, "タップ", -4), ("nayami", 1.3, "紙", -2), ("staff", .2, "紙", -2), *(("ap_disp", .30 + .22 * q_, "めくる", -2) for q_ in range(4)), ("auto", at_old("auto", .95) - ST["auto"][0], "倒牌", 5), ("dora", at_old("dora", .8) - ST["dora"][0], "牌", 0), ("dora", at_old("dora", 1.25) - ST["dora"][0], "牌", 4), ("ap_link", 1.05, "置く", -2), ("ap_link", 1.21, "置く", -2), ("ap_link", 1.37, "置く", -2), *(("ap_sugu", .72 + .36 * q_, "鉛筆", -2) for q_ in range(3)), *(("ap_sugu", SAYS_AT["ap_sugu", 1] - ST["ap_sugu"][0] - .06 + .16 * q_, "めくる", 0) for q_ in range(3)), ("ap_input", .4, "タップ", 0), ("ap_input", .7, "タップ", 0), ("ap_input", 1.0, "タップ", 0), ("ap_sync", .0, "タップ", 3), ("ap_sync", .15, "めくる", 3), *(("ap_sync", SAYS_AT["ap_sync", 2] - ST["ap_sync"][0] - .02 + .13 * q_, "タップ", -5) for q_ in range(4)), ("ap_edit", .5, "タップ", 0), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0], "タップ", 3), ("ap_edit", SAYS_AT["ap_edit", 1] - ST["ap_edit"][0] + .15, "めくる", 3))]
     cues += sum((FO.opt(ST[k][0] + d, n) for k, d, n in (("choose", .1, "ざわめき"), ("auto", .1, "全自動卓"), ("clock", .05, "時計"))), [])
     q = np.arange(int(.7 * SR)) / SR; cues.append((ST["kowai"][0] + .40 * (ST["kowai"][1] - ST["kowai"][0]), np.sin(math.tau * (54 * q + 1.5 * (1 - np.exp(-26 * q)))) * np.exp(-6.5 * q), -9, "onset"))      # 「ドン」（自分で作った低い音）
     try: cues.append((ST["auto"][0] + .05, SK.decode(SK.fetch("mixkit-2579"), SR), -8, "onset"))
@@ -259,7 +270,7 @@ def comp(t):
     if k == "night": q = ease((t + .3) / .3); (plate(im, W / 2, 1010, 836, 160, WHITE, int(245 * q)), ctext(im, W / 2, 1007, "雀荘ってどんな所？", 84, (*INK, int(255 * q)))) if q > 0 else None
     subtitle(im, t); return im.convert("RGB")
 END_T = end_times(dict(VO)["ap_end"], LEAD)      # 締めの「検索」「あえて」「ダウンロード」と言い始める時刻
-SAYS_ = [(a, d, c, k, j) for a, d, c, n, j, k in SAYS]; ACT_ = ("kowai", "free2", "fill", "moshi", "time", "auto", "dora", "nayami", "staff", "ap_link", "ap_input", "ap_edit", "pay", "greet", "ap_look")
+SAYS_ = [(a, d, c, k, j) for a, d, c, n, j, k in SAYS]; ACT_ = ("kowai", "free2", "fill", "moshi", "time", "auto", "dora", "nayami", "staff", "ap_link", "ap_sugu", "ap_input", "ap_edit", "pay", "greet", "home")
 if __name__ == "__main__":
     only = os.environ.get("JC_AT", "")
     if only:
