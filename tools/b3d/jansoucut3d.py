@@ -238,7 +238,7 @@ if not FAST:
     for k_ in range(4): bbox(f"h_mr{k_}", (.72, .016, .016), Rz(k_) @ V3((0, -.352, TOP + .003)), h_e, (0, 0, k_ * math.pi / 2), r=.2)
     h_f, h_k, h_z = pmat("h_fsm", "#F6EEDC", .9, .02), pmat("h_kami", "#7A5638", .6, .03), pmat("h_zab", "#177083", .95, .04)
     for k_ in range(4): x_ = -1.38 + .92 * k_; bbox(f"h_fs{k_}", (.90, .03, 1.75), V3((x_, 1.62 + .02 * (k_ % 2), FL + .88)), h_f, r=.004); [bbox(f"h_fr{k_}{q_}", (.028, .04, 1.75), V3((x_ + q_ * .44, 1.61 + .02 * (k_ % 2), FL + .88)), h_k, r=.1) for q_ in (-1, 1)]; bbox(f"h_fb{k_}", (.90, .04, .05), V3((x_, 1.61 + .02 * (k_ % 2), FL + .03)), h_k, r=.1); cyl_p(f"h_ft{k_}", .035, .012, V3((x_ + (.34 if k_ % 2 else -.34), 1.60 + .02 * (k_ % 2), FL + .80)), h_k, None, (math.radians(90), 0, 0))
-    bbox("h_za2", (.62, .62, .09), V3((0, .86, FL + .045)), h_z, r=.35); IE = [o for o in bpy.data.objects if o not in n1]
+    bbox("h_fsb", (4.2, .02, 1.75), V3((0, 1.66, FL + .88)), h_k, r=.001); bbox("h_za2", (.62, .62, .09), V3((0, .86, FL + .045)), h_z, r=.35); IE = [o for o in bpy.data.objects if o not in n1]
     IEX = [o for o in bpy.data.objects if o.name.startswith(("tdspM", "tledM", "tkipM", "tkicM", "tboxM", "lid", "dice", "plate", "chM", "sdM")) and not (o.parent and o.parent.name.startswith("headroot"))]; [IEX.append(o) for e in TRAYS for o in e.children_recursive]
     PAPER2 = PAPER_.copy(); add(PAPER2); PAPER2.scale = (.55,) * 3; PAPER2.rotation_mode = "XYZ"
     CHF = {o.name: o.location.copy() for o in bpy.data.objects if o.name == "chF1"}
@@ -330,7 +330,7 @@ SHOTS = [
     ("set",     0, OT("set", .02), .8, ((1.35, -5.00, 2.15), (2.32, -2.15, .92), 44), ((1.45, -4.85, 2.08), (2.32, -2.15, .92), 45), 2.8, None),
     ("time",    0, OT("set", .55), .5, ((3.80, -4.36, 1.98), (2.35, -2.20, .94), 41), ((3.45, -4.20, 1.86), (2.35, -2.20, .94), 43), 4.5, None),
     ("talk",    0, OT("set", .30), .6, ((3.05, -4.85, 2.05), (2.30, -2.10, .98), 46), ((2.95, -4.75, 2.00), (2.30, -2.10, .98), 47), 2.8, None),
-    ("home",    0, OT("hand", .30), 1.0, ((0, -.66, 1.72), (0, .05, .80), 52), ((0, -.63, 1.66), (0, .05, .80), 53), 6.0, None),
+    ("home",    0, OT("hand", .30), 1.0, ((0, -.66, 1.72), (0, .20, .90), 50), ((0, -.63, 1.66), (0, .20, .90), 51), 6.0, None),
     ("auto",    0, TUP - .15, 1.0, ((.02, -.12, 3.38), (0, 0, .76), 78), ((.02, -.12, 3.34), (0, 0, .76), 79), 6.0, (.9, (0, 0, TOP + .05), .25)),
     ("dora",    0, TUP - .35, .02, ((.10, -1.00, 2.35), (0, -.02, .78), 46), ((.0, -.74, 1.86), (.020, -WY + .01, .79), 92), 8.0, (1.6, (-HALF + TW * 10.5, -WY, TOP + .05), .06)),
     ("sheet",   0, OT("set", .40), .5, ((1.62, -4.95, 1.62), (1.50, -2.85, .74), 50), ((1.58, -4.80, 1.56), (1.50, -2.85, .74), 52), 4.0, None),
@@ -342,7 +342,7 @@ SHOTS = [
 ]
 VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}      # 長さは声に合わせる（声＋間）
 from safe import WIDE      # 端が切れてもよいように、少し広めに撮る
-PAUSE = {"night": .5, "kowai": .8, "suki": .5, "oshieru": .6, "greet": .7, "choose": .4, "free": .15, "free2": 1.1, "fill": .75, "pay": .6, "lasthan": .5, "moshi": .7, "record": .4, "time": .8, "talk": .4, "home": .1, "auto": .6, "dora": 1.0, "sheet": .3, "nayami": 1.2, "staff": 1.1, "ap_disp": .7, "clock": .4, "ap_end": 1.5}
+PAUSE = {"night": .5, "kowai": .8, "suki": .5, "oshieru": .6, "greet": .7, "choose": .4, "free": .15, "free2": 1.1, "fill": .75, "pay": .6, "lasthan": .5, "moshi": .7, "record": .4, "time": .8, "talk": .4, "home": .5, "auto": .6, "dora": 1.0, "sheet": .3, "nayami": 1.2, "staff": 1.1, "ap_disp": .7, "clock": .4, "ap_end": 1.5}
 SHOTS = [(s_[0], round(VO2.get(s_[0], 0) + PAUSE.get(s_[0], .42), 3)) + s_[2:] for s_ in SHOTS]; TS = [0.0]
 for s_ in SHOTS: TS.append(TS[-1] + s_[1])
 TIMEC = .12 + sum(d + .06 for _, d in dict(json.load(open(arg('--voice2', ''), encoding='utf-8')))['time'][:2])      # 「3時間で」と言い始める時刻
@@ -430,7 +430,7 @@ def pose2(t):
         for o, e0 in LE0:      # 想像の場面だけ、店の明かりを落として、赤と紫の光にする
             if nm == "kowai": o.data.energy = o["e"] if o in KWL else o.data.energy * .06 if any(o.data == L for L, _ in LAMPS) else e0 * .06
             elif not any(o.data == L for L, _ in LAMPS): o.data.energy = 0 if o in KWL else e0
-        sc.view_settings.exposure = -.35 if nm in ("night", "free") else 0 if nm == "kowai" else .28      # 白い店の中は明るく、昼の外は白くとばさない
+        sc.view_settings.exposure = -.35 if nm in ("night", "free") else -.42 if nm == "home" else 0 if nm == "kowai" else .28      # 白い店の中は明るく、昼の外は白くとばさない
         w.node_tree.nodes["Background"].inputs[1].default_value = .03 if nm == "kowai" else 1.0; moon.energy = 0 if nm == "kowai" else 2.6
         if nm == "suki": four(u, d, t, False)
         if nm == "kowai": cam.location = cam.location + kowai(u, d, t)
@@ -471,7 +471,7 @@ if not FAST:      # 端が切れても、人と字が途中で切れない画角
     NOWN = [""]; on_ = lambda *k: lambda: NOWN[0] in k
     def _posen(t): NOWN[0] = pose2(t); return NOWN[0]
     FIT = Fit(sc, cam, PEOPLE, texts={"看板": rect_of(bpy.data.objects["sign1"], on=on_("night")), "はじめての方も": rect_of(bpy.data.objects["hfudat"], on=on_("night")), "喧嘩上等": rect_of(bpy.data.objects["kwg2"], on=on_("kowai")), "卓に出ている点数": rect_of(*[bpy.data.objects[f"tledM0{s_}"] for s_ in range(4)], on=on_("ap_disp"))})
-    UE = ("c0", "c1", "c2", "c3"); FITO = {"ap_end": dict(must=("c8", "c9", "c10", "c11", "c17"), top=.432), "suki": dict(must=("c8", "c9", "c10", "c11")), "sheet": dict(must=("c11",)), "auto": dict(must=(), hide=UE), "home": dict(must=(), free=tuple(PEOPLE)), "dora": dict(must=(), hide=UE), "ap_disp": dict(must=(), hide=("c0",))}      # 真上から卓だけを見せる絵では、4人を出さない（頭が端で切れて、卓も小さくなる）
+    UE = ("c0", "c1", "c2", "c3"); FITO = {"ap_end": dict(must=("c8", "c9", "c10", "c11", "c17"), top=.432), "suki": dict(must=("c8", "c9", "c10", "c11")), "sheet": dict(must=("c11",)), "auto": dict(must=(), hide=UE), "home": dict(must=("c2",), free=tuple(k_ for k_ in PEOPLE if k_ != "c2")), "dora": dict(must=(), hide=UE), "ap_disp": dict(must=(), hide=("c0",))}      # 真上から卓だけを見せる絵では、4人を出さない（頭が端で切れて、卓も小さくなる）
     FIT.plan([(s_[0], TS[i], TS[i + 1]) for i, s_ in enumerate(SHOTS)], _posen, OUT, FITO, part=arg("--fit_only", ""))
     if arg("--fit_only", ""): sys.exit(0)
 only = arg("--frames", ""); NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}
