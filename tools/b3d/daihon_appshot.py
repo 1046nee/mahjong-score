@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """「そこで、まじゃすこ」シリーズ（daihon.py の台本）に出すアプリの画面。本物をスタブで動かして撮る（本番には触らない・名前は架空）。
-  python3 tools/b3d/daihon_appshot.py <shokuba|gonin|sasou|line> <出力フォルダ>
+  python3 tools/b3d/daihon_appshot.py <shokuba|gonin|sasou|line|machine|saikyo> <出力フォルダ>
 shokuba=10チーム×4人（10卓×2試合）／gonin=5人／sasou=8人＋仲間ページ／line=仲間ページ（ログインなしで開く人の目線）。名前と点数は、動画の手書きの表（sheet_hook）と同じ物を使う
 """
 import datetime, functools, http.server, json, os, random, sys, threading
@@ -9,9 +9,9 @@ from smoke_test import FIREBASE_STUB
 from account_test import AUTH_STUB
 from playwright.sync_api import sync_playwright
 from safe import VW, VH, SHOT_JS
-KIND, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); PORT = 8820 + ["shokuba", "gonin", "sasou", "line", "machine"].index(KIND)
+KIND, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); PORT = 8820 + ["shokuba", "gonin", "sasou", "line", "machine", "saikyo"].index(KIND)
 TEAMS = [("若手チーム", "小林 中村 山本 加藤"), ("課長チーム", "吉田課長 山田課長 松本課長 井上課長"), ("部長チーム", "木村部長 林部長 斎藤部長 清水部長"), ("社長・副社長チーム", "社長 専務 副社長 常務"), ("総務チーム", "山崎 森 阿部 池田"), ("営業チーム", "橋本 山下 石川 中島"), ("開発チーム", "前田 藤田 小川 岡田"), ("経理チーム", "後藤 長谷川 村上 近藤"), ("広報チーム", "石井 坂本 遠藤 青木"), ("人事チーム", "藤井 西村 福田 太田")]
-NAMES = {"shokuba": [n for _, m in TEAMS for n in m.split()], "gonin": "はると みさき けんた あおい りく".split(), "sasou": "そうた れん ひまり ゆうま さくら だいき ほのか いつき".split(), "line": "ゆうすけ まなみ こうへい りさ".split(), "machine": "はるか ゆうと みなみ そうた".split()}[KIND]
+NAMES = {"shokuba": [n for _, m in TEAMS for n in m.split()], "gonin": "はると みさき けんた あおい りく".split(), "sasou": "そうた れん ひまり ゆうま さくら だいき ほのか いつき".split(), "line": "ゆうすけ まなみ こうへい りさ".split(), "machine": "はるか ゆうと みなみ そうた".split(), "saikyo": "小林 森 吉田課長 木村部長".split()}[KIND]
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=MJ)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -92,24 +92,43 @@ with sync_playwright() as p:
         L = search(lambda: [([i for i in range(5) if i != (r + 1) % 5], four_pts([18 if i == 4 else 0 for i in range(5) if i != (r + 1) % 5])) for r in range(10)], ok)      # 1人ずつ交代で見る（10試合＝全員が8回打つ）。最後の1試合を、画面に打ちこむ
         for T, p_ in L[:-1]: play(g, T, p_)
         typed(g, *L[-1]); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); MT["rank"] = g.evaluate(ROWS_, "#view-game .score-card"); print(log("#view-game")); at(g, "#rank-card", "seiseki"); print(log("#rank-card"))
-    if KIND in ("sasou", "line"):
+    if KIND in ("sasou", "line", "saikyo"):
         made = []; n = len(NAMES); DAYS = [f"{y}-{m:02d}-{d:02d}T18:00" for y, m, d in ((2025, 1, 11), (2025, 2, 22), (2025, 4, 5), (2025, 5, 17), (2025, 6, 28), (2025, 8, 9), (2025, 9, 20), (2025, 11, 1), (2025, 12, 13), (2026, 1, 24), (2026, 3, 7), (2026, 4, 18), (2026, 5, 30), (2026, 7, 11), (2026, 8, 22), (2026, 10, 3), (2026, 11, 14), (2026, 12, 20))]
         if KIND == "line": DAYS = [f"{datetime.date(2025, 4, 13) + datetime.timedelta(days=14 * k)}T18:00" for k in range(45)]      # 写真の枚数（talk_shot.py の many）と同じ45ゲーム
+        if KIND == "saikyo": DAYS = [f"2026-{m:02d}-{d:02d}T19:00" for m, d in ((1, 17), (2, 28), (4, 11), (5, 30), (7, 18), (9, 5), (10, 24), (12, 12))]
+        def hajime():      # いちばん強いのは、だれ？: 部長は 1着12・3着2・ラス16（30試合）で、ちょうど -128.0。小林はラスが少なくて通算1位。トップ率は部長が1番
+            K = [k for k in range(8) for _ in range(4 if k < 7 else 2)]; me = [0] * 12 + [2] * 2 + [3] * 16; R.shuffle(me); o = []
+            for k, r_ in zip(K, me):
+                q = [r for r in range(4) if r != r_]; w = [0, 1, 2]; R.shuffle(w)
+                if r_ != 3 and w[2] == 0 and R.random() < .8: w[2], w[1] = w[1], w[2]      # 小林は、ラスになりにくい
+                rk = [q[w.index(i)] for i in range(3)] + [r_]
+                while True:
+                    v = sorted((max(20, R.gauss(m_, 45)) for m_ in (410, 290, 200, 100)), reverse=True); t = sum(v); v = [round(x * 1000 / t) for x in v]; v[1] += 1000 - sum(v)
+                    if v[0] > v[1] > v[2] > v[3] > 0: break
+                o.append([k, [0, 1, 2, 3], [v[r] for r in rk]])
+            d = round((-128.0 - sum(sc(p)[3] for _, _, p in o)) * 10)      # ずれを、部長の点を100点ずつ動かして合わせる（順位は変えない）
+            for _ in range(4000):
+                if d == 0: break
+                p = R.choice(o)[2]; e = 1 if d > 0 else -1; j = R.randrange(3); n_ = p[:]; n_[3] += e; n_[j] -= e; same = sorted(range(4), key=lambda i: -p[i]) == sorted(range(4), key=lambda i: -n_[i])
+                if same and len({*n_}) == 4 and min(n_) > 0 and max(n_) < 620: p[:] = n_; d -= e
+            return o
         def plan():
+            if KIND == "saikyo": return hajime()
             o = []
             for k in range(len(DAYS)):
                 L = 4 if KIND == "line" or k < 4 else min(n, 4 + (k - 3)); T8 = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 2, 5, 7], [1, 3, 4, 6]]
                 for r in range(6 if L == 8 else 4): T = T8[r] if L == 8 else [i for i in range(L) if i not in [(r + q) % L for q in range(L - 4)]]; w = 75 if k > 18 else 30; o.append((k, T, four_pts(((w - 10, 0, 85, 0) if R.random() < .8 else (w + 10, 0, -110, 0)) if KIND == "line" else (0,) * 4)))      # LINE: 主役は平均着順が1位で、こうへいにだけ少し負け越す
             return o
         def ok(L):      # LINE の話: 主役（ゆうすけ）は平均着順が1位で2.3着より良い・ここ1年はもっと良い・こうへいにだけ負け越し
+            if KIND == "saikyo": t = total([(T, p) for _, T, p in L]); top = [sum(p[i] == max(p) for _, _, p in L) for i in range(4)]; las = [sum(p[i] == min(p) for _, _, p in L) for i in range(4)]; return abs(t[3] + 128) < .05 and sorted(t, key=t.get)[::-1] == [0, 1, 2, 3] and 60 < t[0] < 190 and t[2] < t[1] - 8 and t[2] > -70 and top[3] == 12 and max(top[:3]) <= 8 and las[0] == min(las)
             if KIND != "line": return True
             rk = lambda p, j: 1 + sum(v > p[j] for v in p); av = lambda i, X: sum(rk(p, T.index(i)) for _, T, p in X) / len(X); Y = [x for x in L if DAYS[x[0]] > "2025-12-23"]; w = [sum(p[0] > p[j] for _, T, p in L) for j in (1, 2, 3)]; N = len(L); A = [av(i, L) for i in range(4)]
             return A[0] == min(A) and 2.10 < A[0] < 2.28 and av(0, Y) < A[0] - .08 and w[1] < N * .48 and w[0] > N * .54 and w[2] > N * .54 and max(A) < 2.95
         PL = search(plan, ok)
         for k, day in enumerate(DAYS):
-            mem = list(range(4)) if KIND == "line" or k < 4 else list(range(min(n, 4 + (k - 3)))); T8 = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 2, 5, 7], [1, 3, 4, 6]]; L = len(mem)      # さそう方法は、4人から始まって、少しずつ8人に増える
+            mem = list(range(4)) if KIND in ("line", "saikyo") or k < 4 else list(range(min(n, 4 + (k - 3)))); T8 = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7], [0, 2, 5, 7], [1, 3, 4, 6]]; L = len(mem)      # さそう方法は、4人から始まって、少しずつ8人に増える
             setup(g, [NAMES[i] for i in mem], "いつもの麻雀"); start(g, 0); g.add_style_tag(content=HIDE)
-            for r in range(6 if L == 8 else 4):
+            for r in range(6 if L == 8 else len([x for x in PL if x[0] == k]) if KIND == "saikyo" else 4):
                 _, T, p_ = [x for x in PL if x[0] == k][r]; play(g, T, p_)
             made.append(g.evaluate("sessionId")); g.evaluate("leaveGame()"); g.evaluate(f"setTag('{made[-1]}', 'play', 0)")
             g.evaluate("""async ([gid, at]) => { const g = appState.games.find(x => x.id === gid), D = firebase.database();
@@ -118,7 +137,10 @@ with sync_playwright() as p:
         g.reload(wait_until="load"); g.wait_for_function("() => typeof currentUser !== 'undefined' && currentUser && !accountBusy", timeout=15000); g.wait_for_timeout(400); g.add_style_tag(content=HIDE)
         g.evaluate("a => { openCreateCircle(); document.getElementById('cc-name').value = a[0]; document.getElementById('cc-me').value = a[1]; }", ["いつもの麻雀", NAMES[0]]); g.evaluate("runCreateCircle()"); g.wait_for_function("() => document.querySelector('#view-circle').classList.contains('active') && circleData", timeout=10000)
         g.evaluate("t => { openCircleAddGames(); document.querySelectorAll('.cadd-pick').forEach(e => { e.checked = false; }); document.getElementById('cadd-text').value = t; }", "\n".join("https://majasco.jp/#" + x for x in made)); g.evaluate("runCircleAddGames()"); g.wait_for_function(f"() => circleData && circleData.games && Object.keys(circleData.games).length >= {len(made)}", timeout=25000); g.wait_for_timeout(700); g.evaluate("closeFormModal()"); cid = g.evaluate("circleId")
-        if KIND == "sasou":
+        if KIND == "saikyo":      # 今日の試合を入れる画面（8,000点の部長）→ 仲間ページの、通算スコアとトップ率の順位。長い画面（_long）は、下から送って見せる
+            setup(g, NAMES, "いつもの麻雀"); start(g, 0); g.add_style_tag(content=HIDE); typed(g, [0, 1, 2, 3], [410, 288, 222, 80]); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); MT["rank"] = g.evaluate(ROWS_, "#view-game .score-card"); g.evaluate("leaveGame()"); g.evaluate("c => openCircle(c)", cid); g.wait_for_function("() => document.querySelector('#view-circle').classList.contains('active') && circleData", timeout=10000); g.wait_for_timeout(500)
+            for m_ in ("score", "top", "las"): g.evaluate("m => { setMpPeriod('all'); circleTab = 'rank'; circleMetric = m; renderCircle(); }", m_); g.wait_for_timeout(500); at(g, "#circle-body .rank-card", f"c_{m_}", -64); print(m_, log("#circle-body .rank-card")); MT["c_" + m_] = g.evaluate("() => [...document.querySelectorAll('#circle-body .rank-card *')].filter(e => ['小林', '森', '吉田課長', '木村部長'].includes(e.textContent.trim()) && !e.children.length).map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.top, r.height, r.left]; })")
+        elif KIND == "sasou":
             setup(g, NAMES, "いつもの麻雀"); start(g, 0); g.add_style_tag(content=HIDE)
             for T in ([0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 4, 5], [2, 3, 6, 7]): play(g, T, four_pts([30 if i == 1 else 0 for i in T]))
             typed(g, [0, 1, 6, 7], four_pts((10, 40, 0, 0))); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); g.evaluate("leaveGame()"); g.evaluate("c => openCircle(c)", cid); g.wait_for_function("() => document.querySelector('#view-circle').classList.contains('active') && circleData", timeout=10000); g.wait_for_timeout(500)
