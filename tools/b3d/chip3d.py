@@ -77,7 +77,7 @@ sprop("ura", lambda: (tatsu("u", ["s8"] * 3, at2(0, .02), 2.7), hai("u9", "s7", 
 sprop("aka", lambda: [neru(f"a{q}", ["m5", "m5r", "m5"], at2(q * .112, .085), 1.95, 0, (0,)) for q in (-1, 1)]); sprop("aka", lambda: (batsu("a", at2(.112, -.030), 1.0), bbox("ak_s", (.004, .26, .010), at2(0, .045, .004), pmat("ch_w2", "#EDE8DC", .5, .02), r=.3)))
 sprop("yakuman", lambda: tatsu("y", ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 3, at2(0, .02), 1.45, lean=10)); sprop("betsu", lambda: hako("b", at2(.135, .140), (0, 0, 0, 2), 1.1))
 def dodai():      # 表彰台（店の通路）。スコア・？・チップ
-    for x, h, c, tx in ((-.80, .30, "#2F62C0", "スコア"), (0, .50, "#D9A62E", ""), (.80, .30, "#149AA3", "チップ")):
+    for x, h, c, tx in ((-.80, .30, "#2F62C0", "スコア"), (0, .68, "#D9A62E", ""), (.80, .30, "#149AA3", "チップ")):
         y = -3.30; bbox("dd0" + c, (.76, .62, h), V3((x, y, h / 2)), pmat("dd" + c, c, .5, .03), r=.05); bbox("dd1" + c, (.79, .66, .035), V3((x, y, h + .012)), pmat("dd_w", "#F6F4EE", .5, .03), r=.2)
         if tx: o = text3d("ddt" + tx, tx, V3((x, y - .325, h / 2 - .005)), .19, pmat("dd_w", "#F6F4EE", .5, .03), ext=.004)
 sprop("dare,ap_end", dodai); sprop("dare", lambda: text3d("hatena", "？", V3((0, -3.30, 1.66)), 1.7, pmat("ch_gold", "#FFC93A", .35, .03), ext=.045)); sprop("ap_end", lambda: text3d("no1", "1", V3((0, -3.625, .245)), .80, pmat("dd_w", "#F6F4EE", .5, .03), ext=.004))
@@ -117,7 +117,7 @@ def c_betsu(): KC[0] = 2.1; hitori(REN); [tower(at2(x, y), n, 0, j) for j, (x, y
 def c_dare(end=False):
     KC[0] = 2.0; [away(f"c{i}") for i in range(19)]
     def on(nm, x, h, f, hd, y=-3.30, turn=0.0): stand(nm, (x, y), FRONT_, hd, f, turn=turn); PEOPLE[nm]["root"].location.z += h
-    if end: on(TAKU, -.80, .33, "smile", (UPR, LH0)); on(REN, .80, .33, "joy", (RH0, UPL)); on(MOMO, 0, .53, "joy", (UPR, UPL))
+    if end: on(TAKU, -.80, .33, "smile", (UPR, LH0)); on(REN, .80, .33, "joy", (RH0, UPL)); on(MOMO, 0, .71, "joy", (UPR, UPL)); on(HINA, 0, 0, "smile", (RH0, LH0), -4.10)
     else: on(TAKU, -.80, .33, "joy", (UPR, LH0)); on(REN, .80, .33, "joy", (RH0, UPL)); stand(MOMO, (0, -4.45), FRONT_, ((.050, -.60, 1.16), LH0), "n", turn=.32); PEOPLE[MOMO]["body"]["head"].rotation_euler[0] += .12
     [tower((x, -3.54, .332), n, 0, j) for j, (x, n) in enumerate(((1.10, 15), (1.01, 11), (-1.10, 4)))]
 def c_yaru(): KC[0] = 2.6; yonin(("n", "smile", "joy", "smile"), back=.04, ups=(2,)); [tower(V3(Rz(s) @ V3((.255, -.255, 0))) + V3((0, 0, T0_)), 10, 0, s) for s in range(4)]
@@ -144,7 +144,7 @@ def before(nm, u=None, d=1.0):
 STILL = {"nage": (c_nage, ((.02, -.62, 1.40), (-.01, .40, 1.03), 47, 11)), "nani": (c_nani, ((0, -.40, 1.24), (0, .34, .92), 41, 9)), "itsu": (c_itsu, ((0, -.10, 1.66), (0, .012, .76), 78, 16)), "ura": (c_ura, ((0, -.56, 1.14), (0, .30, .97), 46, 9)),
     "ron": (c_ron, ((0, -.10, 3.75), (0, -.02, .76), 66, 16)), "ron1": (lambda: c_ron(True), ((0, -.10, 3.75), (0, -.02, .76), 66, 16)), "aka": (c_aka, ((0, -.52, 1.56), (0, .22, .93), 41, 9)), "yakuman": (c_yakuman, ((0, -.66, 1.12), (0, .30, 1.06), 44, 9)), "betsu": (c_betsu, ((0, -.52, 1.28), (0, .36, 1.00), 43, 9)),
     "dare": (c_dare, ((0, -8.2, 1.35), (0, -3.3, .92), 78, 8)), "yaru": (c_yaru, ((.0, -1.75, 2.95), (.0, .05, .82), 58, 11)), "ap_end": (lambda: c_dare(True), ((0, -8.2, 1.35), (0, -3.3, .92), 78, 8))}
-AGE = dict(nage=.10, nani=.075, itsu=.06, ura=.115, aka=.08, yakuman=.13, betsu=.115, dare=.09, ap_end=.09)      # 見せる物を、字幕（高さ .70〜.76）より上に上げる分（画面の高さに対して）
+AGE = dict(nage=.10, nani=.075, itsu=.06, ura=.115, aka=.08, yakuman=.13, betsu=.115, dare=.03, ap_end=-.115)      # 見せる物を、字幕（高さ .70〜.76）より上に上げる分（画面の高さに対して）
 def egaku(names, out):
     """静止画を描く。返すのは {場面: 頭の場所}"""
     H_o = {}; os.makedirs(out, exist_ok=True)
