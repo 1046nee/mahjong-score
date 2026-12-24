@@ -12,9 +12,25 @@ STILL["xheya.mado"] = (k_okuri, ((0, -4.75, 2.15), (0, -.95, 1.13), 50, 8), (), 
 KAO = ("joy", "smile", "joy", "smile")
 def asobu(u):      # いつもの麻雀: 順番に山へ手をのばして切る。ときどき、みんなで笑う
     for i, s in ((4, 2), (1, 1), (2, 3), (3, 0)): w = ease(sg(math.sin(u * 1.3 + s * 1.1), .2, .5)); uchi(u + .5, i, s, KAO[s] if w < .5 else KAO[(s + 1) % 4], nod=.035 * abs(math.sin(u * 6.5 + s)) * w, T=2.4)
-def v_wabi(u, d):      # 牌のセットを見て、うなだれる → 何もない部屋を見回す
-    q = ease(sg(u, .30, .75)); r = ease(sg(u, 1.15, 1.55)); e = ease(sg(u, 2.25, 2.60)); h = tuple(mix((.12, -.62, 1.02), (.10, -.60, 1.05), q)); up = .04 * math.sin(math.pi * sg(u, .30, .95)); b = lambda x: V3((x[0], x[1], x[2] + up))
-    sit_(0, 0, 2, "n" if u < .34 else "worry", (b(h), b((-h[0], h[1], h[2]))), mix(0, .42, r) - .74 * e, mix(-.02, -.20, q) + .16 * r - .10 * e + iki(u))
+WT = [2.9, 4.0, 5.3]      # 一人暮らしの場面: 牌に目をおとす・ひらめいて寄る（カットが変わる）・「大丈夫」の秒。--nobi の plan.json の wabi で上書きする
+# ひらめきの部品: 箱から浮かぶ九索3枚・頭の上の電球と「！」・明かり
+HK = [X.tile("s9", (0, 0, -60), (0, 0, 0), .155) for _ in range(3)]; DK = empty("denkyu"); _dm = X.mat("denkyu", "#FFD23C", .25, 2.6, coat=.5); X.tama((0, 0, .062), .062, _dm, (1, 1, 1.06), DK); X.bou((0, 0, -.012), (0, 0, .020), .034, _dm, .046, DK); _km = X.mat("kuchigane", "#8C969C", .3, metal=.9); [X.bou((0, 0, -.022 - .014 * i), (0, 0, -.012 - .014 * i), .030 - .003 * i, _km, None, DK) for i in range(3)]
+_hm = X.mat("hikari_", "#FFE27A", .4, 4); [X.bou((.092 * math.sin(a), 0, .062 + .092 * math.cos(a)), (.122 * math.sin(a), 0, .062 + .122 * math.cos(a)), .0065, _hm, None, DK) for a in [math.radians(q) for q in (-100, -62, -24, 24, 62, 100)]]
+BK = empty("bikkuri"); _bm = X.mat("bikkuri", "#D81400", .35, .25); X.bou((0, 0, .040), (0, 0, .150), .013, _bm, .029, BK); X.tama((0, 0, .008), .020, _bm, (1, 1, 1), BK); HL = X.point((0, -.9, 1.75), 0, "#FFD890", .12); bpy.context.view_layer.update()
+MITE = lambda: WT[1] + .62      # ひらめく瞬間（寄ってから、九索が浮かんで、目が行ったあと）
+def hirame(u):
+    b = WT[1]; f = MITE()
+    for i, o in enumerate(HK):
+        e = ease(sg(u, b + .02 + .07 * i, b + .50 + .07 * i))
+        if u < b: o.location = (0, 0, -60); continue
+        k = mix(.155, .56, e); x = (i - 1) * X.TW * k * 1.06; o.scale = (k,) * 3; o.location = (x, mix(KY, KY - .10, e), mix(TOP + .03, TOP + .135, e) + .10 * math.sin(math.pi * e) + .006 * math.sin((u - b) * 3 + i) * e); o.rotation_euler = (math.radians(74) * e, 0, 0)
+    for o, a in ((DK, f), (BK, f + .10)):
+        g = sg(u, a, a + .26) - 1; k = 1 + 2.7 * g ** 3 + 1.7 * g ** 2; o.scale = (max(.001, k * 1.25),) * 3; o.location = (-.02 if o is DK else .175, -.62, 1.605 if o is DK else 1.60) if u >= a else (0, 0, -60); o.rotation_euler = (0, .06 * math.sin((u - a) * 7) * math.exp(-(u - a) * 1.5) + (.16 if o is BK else 0), 0)
+    HL.data.energy = 26 * ease(sg(u, f, f + .10)) * (1 + .5 * math.exp(-max(0, u - f) * 5))
+def v_wabi(u, d):      # 部屋を見回す（ツリーもリースもない）→ 牌に目をおとす → ひらめく → 両手をにぎって、うなずく
+    a, b, c = WT; q = ease(sg(u, a - .25, a + .15)); r = ease(sg(u, .25, .75)) - ease(sg(u, 1.35, 1.95)) * 2 + ease(sg(u, a - .45, a)); f = MITE(); hirame(u); e = ease(sg(u, f - .02, f + .24)); y = ease(sg(u, b + .05, b + .35)) * (1 - e); g = ease(sg(u, c - .10, c + .16)); w = .012 * math.sin((u - c) * 8) * g
+    lo, mi, hi = (.16, -.62, 1.02), (.15, -.66, 1.12), (.20, -.68, 1.30); h = mix(mix(lo, mi, e), hi, g); bl = .06 * math.sin(math.pi * e) + .05 * math.sin(math.pi * g); R_, L_ = (h[0] + bl, h[1], h[2] + w), (-h[0] - bl, h[1], h[2] + w)
+    sit_(0, 0, 2, "n" if u < a else "worry" if u < b + .12 else "n" if u < f else "wow" if u < f + .50 else "smile" if u < c - .04 else "joy", (V3(R_), V3(L_)), .50 * r * (1 - e), -.17 * q * (1 - e) * (1 + .45 * y) + .05 * e - .07 * math.sin(math.pi * sg(u, c, c + .42)) + .06 * r * r * (1 - q) + iki(u)); RT(0).location.z += hop(u, f + .02, .06)
 def v_kansei(u, d):      # 「完成」で、両手を上げて、1回はねる
     a = SAYX("kansei", 1) - .06; q = ease(sg(u, a - .04, a + .26)); w = .035 * math.sin((u - a) * 9) * q; bl = .10 * math.sin(math.pi * q); R_, L_ = mix((.14, -.62, 1.10), (.27 + w, -.66, 1.46), q), mix((-.14, -.62, 1.10), (-.27 - w, -.66, 1.46), q); R_, L_ = (R_[0] + bl, *R_[1:]), (L_[0] - bl, *L_[1:])      # 手は外側を通って上がる（まっすぐ上げると、体に当たって1コマはじかれる）
     sit_(4, 0, 2, "smile" if q < .5 else "joy", (V3(R_), V3(L_)), kyoro(u, 4, .10) * (1 - q), .03 * q + iki(u)); RT(4).location.z += hop(u, a + .20, .09)
@@ -45,17 +61,22 @@ def v_warai(u, d): danshou(u); fubuki(u + 1.9, 0)
 def v_mado(u, d): danshou(u + TX["warai"]["t"][1] - TX["warai"]["t"][0])
 CX = {"wabi": (((.12, -2.75, 1.72), (.02, -.80, 1.00), 62), ((.18, -3.75, 1.98), (.05, -.80, 1.08), 58), 6), "kansei": (((.55, -2.70, 1.62), (.0, -.95, .92), 58), ((-.10, -3.95, 2.05), (.10, -.80, 1.20), 56), 6),
       "narabu": (((0, -5.75, 1.75), (0, -1.6, 1.10), 39), ((0, -5.45, 1.62), (0, -1.6, 1.10), 39), 7), "minna": (((1.45, -3.75, 2.50), (-.06, -1.05, 1.06), 46), ((.45, -4.15, 2.30), (-.04, -1.05, 1.10), 46), 6), "ichii": (((-.05, -5.3, 1.75), (-.05, -1.5, 1.10), 47), ((-.05, -4.7, 1.62), (-.05, -1.5, 1.14), 47), 7), "okuri": (((.35, -5.4, 1.9), (-.24, -1.2, .98), 58), ((-.24, -5.0, 2.25), (-.24, -1.15, 1.0), 60), 7), "warai": (((-.75, -4.9, 2.05), (-.28, -1.1, 1.04), 56), ((-.10, -5.0, 2.2), (-.26, -1.1, 1.04), 57), 7), "mado": (((-.24, -4.6, 1.85), (-.24, -1.0, 1.10), 64),) * 2 + (8,)}
-NOBU = ("kansei", "ichii", "okuri", "warai")      # のばした場面。t＝1000×(番号＋1)＋始まりからの秒（場面の終わりをこえても、その場面のまま）
+NOBU = ("wabi", "narabu", "kansei", "ichii", "okuri", "warai")      # のばした場面。t＝1000×(番号＋1)＋始まりからの秒（場面の終わりをこえても、その場面のまま）
+WCAM = (((.12, -2.95, 1.80), (.02, -.80, 1.02), 54), ((.26, -3.35, 1.92), (.04, -.80, 1.06), 54)), (((-.08, -2.55, 1.50), (.02, -.86, 1.20), 58), ((.05, -2.35, 1.52), (.02, -.86, 1.22), 59))      # 部屋が見える引き ／ ひらめく顔と牌の寄り
+BEXP = sc.view_settings.exposure      # もとの明るさ（足した分が、次のコマに残らないように、毎コマここから作る）
 def posex(t):
     if t >= 1000: k_ = NOBU[int(t // 1000) - 1]; t = TX[k_]["t"][0] + t % 1000
     else: k_ = None
-    k = "mado" if MADO_ else k_ if k_ else next((s["key"] for s in TLX if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TLX[-1]["key"]); s = TX["shiro" if k == "mado" else k]; u, d = t - s["t"][0], s["t"][1] - s["t"][0]; before("xheya." + k); globals()["v_" + k](u, d); after("xheya." + k); (p0, t0, l0), (p1, t1, l1), fs = CX[k]; q = ease(sg(u, 0, d * 1.02)) if k != "kansei" else ease(sg(u, 0, d * .72)); L, T = V3(mix(p0, p1, q)), V3(mix(t0, t1, q)); cam.location = L; cam.rotation_euler = (T - L).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = mix(l0, l1, q) * WIDE; cam_data.dof.focus_distance = (T - L).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); return k
+    k = "mado" if MADO_ else k_ if k_ else next((s["key"] for s in TLX if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TLX[-1]["key"]); s = TX["shiro" if k == "mado" else k]; u, d = t - s["t"][0], s["t"][1] - s["t"][0]; before("xheya." + k); globals()["v_" + k](u, d); after("xheya." + k); (p0, t0, l0), (p1, t1, l1), fs = CX[k]
+    sc.view_settings.exposure = BEXP
+    if k == "wabi": cut = u >= WT[1]; (p0, t0, l0), (p1, t1, l1) = WCAM[cut]; fs = 6 - 1.5 * cut; u, d = (u - WT[1], WT[2] + 1.0 - WT[1]) if cut else (u, WT[1]); sc.view_settings.exposure = BEXP + .45 + (.40 * ease(sg(u, .60, .75)) if cut else 0)      # ひらめくと、部屋が明るくなる
+    q = ease(sg(u, 0, d * 1.02)) if k != "kansei" else ease(sg(u, 0, d * .72)); L, T = V3(mix(p0, p1, q)), V3(mix(t0, t1, q)); cam.location = L; cam.rotation_euler = (T - L).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = mix(l0, l1, q) * WIDE; cam_data.dof.focus_distance = (T - L).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); return k
 posex = Modosu(PEOPLE, (), globals()).wrap(posex); FX_ = int(arg("--fps", "30")); a_, b_ = TX["shiro"]["t"]
 if MADO_: KX = [(a_ + k / FX_, f"f{k:04d}.png") for k in range(round((b_ - a_) * FX_))]
 else: KX = [(k / FX_, f"t{round(k / FX_ * 10000):07d}.png") for k in range(round(TLX[-1]["t"][1] * FX_)) if next(s for s in TLX if k / FX_ < s["t"][1] - 1e-6)["key"] in ("wabi", "kansei", "narabu", "minna", "ichii", "okuri", "warai")]
 if arg("--dake_ba", ""): KX = [q for q in KX if next(s for s in TLX if q[0] < s["t"][1] - 1e-6)["key"] in arg("--dake_ba", "").split(",")]      # この場面だけ
 if arg("--at", ""): KX = [(float(x), f"t{round(float(x) * 10000):07d}.png") for x in arg("--at", "").split(",")]
-if arg("--nobi", ""): KX = [(1000 * (NOBU.index(k_) + 1) + n_ / 30, f"n_{k_}_{n_:04d}.png") for k_, n_ in json.load(open(arg("--nobi", "")))["nobi"] if k_ in NOBU]
+if arg("--nobi", ""): WT[:] = json.load(open(arg("--nobi", ""))).get("wabi", WT); KX = [(1000 * (NOBU.index(k_) + 1) + n_ / 30, f"n_{k_}_{n_:04d}.png") for k_, n_ in json.load(open(arg("--nobi", "")))["nobi"] if k_ in NOBU]
 HB_ = {i: hako_(i) for i in range(5)}
 def kao():
     """人の顔の場所（A〜E）と、端で切れる人（_cut: 顔の箱が、切れても残る範囲 safe.CROP の外に出た割合）"""

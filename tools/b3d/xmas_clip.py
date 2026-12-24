@@ -41,10 +41,11 @@ def ji(im, t):
     if k_ == "ichii": ita(im, W / 2, 400, "今年の1位", 116, RED, KIN, ease((u0 - .62) / .22), 54, 24, 26) if .62 < u0 else None
     if k_ == "shiro" and t >= T_END - .02: endcard(im, t - T_END, T=END_T); return
     for a_, b_, tx_, c_ in LABEL:      # 上の見出し: 一般的な ↔ 麻雀好きの
-        if a_ <= t < b_: ita(im, W / 2, 352, tx_, 54, c_, k=ease((t - a_) / .2), px=34, py=16, r=18, mark="見出し " + tx_)
-    if tx: ita(im, W / 2, 1410, tx, 78, RED if (s["key"] in ("ki", "lease", "illumi", "kurosu", "cake", "shichi") and j) or s["key"] == "hako" else GR, k=ap, mark="字幕 " + tx)      # 牌に変わる言葉は、赤い板
+        if a_ <= t < b_ and not YORI <= t < T["wabi"]["t"][1]: ita(im, W / 2, 352, tx_, 54, c_, k=ease((t - a_) / .2), px=34, py=16, r=18, mark="見出し " + tx_)
+    if tx: ita(im, W / 2, 372 if YORI <= t < T["wabi"]["t"][1] else 1410, tx, 78, RED if (s["key"] in ("ki", "lease", "illumi", "kurosu", "cake", "shichi") and j) else GR, k=ap, mark="字幕 " + tx)      # 牌に変わる言葉は、赤い板
     if s["note"] and j: ita(im, W / 2, 1280, s["note"], 33, INK, k=ap, px=20, py=12, r=14)
-LABEL = [(T["ie"]["t"][0], T["heya1"]["t"][1], "一般的なクリスマス", GR), (T["hako"]["t"][0], T["kansei"]["t"][1], "麻雀好きのクリスマス", RED)]
+YORI = say("wabi", 4) - .06      # ひらめく寄りの場面: 九索にかからないように、字幕を上に出す（見出しは休む）
+LABEL = [(T["ie"]["t"][0], T["heya1"]["t"][1], "一般的な家庭のクリスマス", GR), (T["wabi"]["t"][0], T["kansei"]["t"][1], "麻雀好きの一人暮らし", RED)]
 # ---- 締め（全動画に共通。ending.py・hachinin_clip.py の endcard）----
 import foley as FO
 from ending import CLICK, FIX as _EF
@@ -88,13 +89,13 @@ def oto():
             with wave.open(os.path.join(VD, "voice", f"s{k:02d}_{j}.wav")) as f: r = f.getframerate(); x = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(float) / 32768
             x = np.interp(np.arange(int(len(x) * SR / r)) / SR, np.arange(len(x)) / r, x); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
     v *= .75 / np.abs(v).max(); C = []; st = lambda k: T[k]["t"][0]; put = lambda t, g=-14: C.append((t, X_(FX.SOUNDS["clack"]()), g, "onset"))
-    ZR = say("okuri", 1) - st("okuri") - 1.43; KR = json.load(open(os.path.join(VD, "moto.json"), encoding="utf-8")); kir = lambda k: st(k) + KR[k] - .12; bl = lambda n, g=.5, l=1.2: MU.bell(MU.hz(n), l, g)
+     KR = json.load(open(os.path.join(VD, "moto.json"), encoding="utf-8")); kir = lambda k: st(k) + KR[k] - .12; bl = lambda n, g=.5, l=1.2: MU.bell(MU.hz(n), l, g)
     for k in ("ki", "lease", "illumi", "kurosu", "cake", "shichi"):      # 変わる瞬間: きらきら（低い音から高い音へ）→ 牌の音
         for i, n in enumerate(("C6", "E6", "G6", "C7", "E7")): C.append((kir(k) - .04 + .045 * i, bl(n), -27, "onset"))
     for k, n, a, d in (("ki", 5, .25, .10), ("lease", 5, .22, .10), ("illumi", 4, .30, .10), ("kurosu", 9, .30, .115), ("cake", 5, .16, .11)): [put(kir(k) + a + d * i, -27) for i in range(n)]
-    put(kir("shichi") + .36, -21); put(kir("cake") + .87 + KR["naka"], -16); [put(st("kyuso") - .20 + .20 * i + .31, -14) for i in range(3)]; put(st("hako") + KR["hako"] - .10, -13); put(st("hako") + KR["hako"] + .02, -16)
-    for q in (say("kansei", 1), say("ichii", 0) + .62, say("okuri", 1) - .10 - ZR): [C.append((q + .05 * i, bl(n, .5, 1.5), -25, "onset")) for i, n in enumerate(("G5", "C6", "E6", "G6"))]
-    C.append((st("okuri") + 1.43 - .16, X_(FX.SOUNDS["pop"]()), -18, "onset")); [C.append((st("kiroku") + UT(i), X_(FX.SOUNDS["tap"]()), -24, "onset")) for i in range(1, META.get("n", 1))]; [C.append((x, X_(FX.SOUNDS["tap"]()), -17, "onset")) for x in (st("kiroku") + UT(META.get("n", 2) - 1) + .40, st("nen") + .62)]; [put(st("minna") + x, -19) for x in (.25, .85, 1.40)]
+    put(kir("shichi") + .36, -21); put(kir("cake") + .87 + KR["naka"], -16); [put(st("kyuso") - .20 + .20 * i + .31, -14) for i in range(3)]; [C.append((YORI + .62 + .05 * i, bl(n, .5, 1.5), -25, "onset")) for i, n in enumerate(("G5", "C6", "E6", "G6"))]
+    for q in (say("kansei", 1), say("ichii", 0) + .62, st("okuri") + 1.33): [C.append((q + .05 * i, bl(n, .5, 1.5), -25, "onset")) for i, n in enumerate(("G5", "C6", "E6", "G6"))]
+    C.append((YORI + .62, X_(FX.SOUNDS["pop"]()), -16, "onset")); [put(YORI + .10 + .07 * i, -18) for i in range(3)]; C.append((st("okuri") + 1.43 - .16, X_(FX.SOUNDS["pop"]()), -18, "onset")); [C.append((st("kiroku") + UT(i), X_(FX.SOUNDS["tap"]()), -24, "onset")) for i in range(1, META.get("n", 1))]; [C.append((x, X_(FX.SOUNDS["tap"]()), -17, "onset")) for x in (st("kiroku") + UT(META.get("n", 2) - 1) + .40, st("nen") + .62)]; [put(st("minna") + x, -19) for x in (.25, .85, 1.40)]
     m = jingle(); C += [(t_, np.interp(np.arange(int(len(x) * SR / SK.SR)) * SK.SR / SR, np.arange(len(x)), x), g, w) for t_, x, g, w in (FO.cue(T_END + .05, "拍手", -6), FO.cue(T_END + END_T["まじゃすこ"] + CLICK, "クリック"))]
     return SK.mix(END, v, (m, 0, 0), C, fade_in=.05, fade_out=1.4, bed_db=-13.0, duck_db=-8.0, sr=SR)
 def comp(t):
@@ -111,5 +112,5 @@ def main():
     wv = OUTP[:-4] + ".wav"; SK.write_wav(wv, oto(), SR); p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wv, "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUTP], stdin=subprocess.PIPE)
     for k in range(N): p.stdin.write(comp(k / FPS).tobytes())
     p.stdin.close(); assert p.wait() == 0; G.report(); FL = sorted({moto(k / FPS) for k in range(N) if SRC[k][0] not in ("kiroku", "nen")}); JS_ = [f for f in FL if os.path.exists(f[:-4] + ".json")]; assert JS_, "人の顔の場所の .json が無い（xheya_v.py の --json 1）"
-    tempo_check({s["key"]: s["t"] for s in TL}, [(a, d, c_, s["key"]) for s in TL for a, d, c_, _, _ in s["say"]], ("sora", "ie", "tobira", "minna", "kiroku", "nen", "hako", "ichii", "kyuso", "ki", "lease", "illumi", "kurosu", "cake", "shichi", "kansei", "okuri", "warai"), end="shiro"); SK.voice_check(OUTP, [(a, d, c_, os.path.join(VD, "voice", f"s{k:02d}_{j}.wav")) for s in TL for a, d, c_, k, j in s["say"]]); dark_check(dict(enumerate(FL))); cut_check(JS_); heads_check([f[:-4] + ".json" for f in JS_[::15]], "人の場面"); print("ちょうどの秒のコマ:", "全部そろっている" if not MISS else f"たりない {len(MISS)}コマ {MISS[:6]}"); print("文字の位置: 全部が安全な範囲の中"); print("ok", OUTP, round(END, 2), "秒")
+    tempo_check({s["key"]: s["t"] for s in TL}, [(a, d, c_, s["key"]) for s in TL for a, d, c_, _, _ in s["say"]], ("sora", "ie", "tobira", "minna", "kiroku", "nen", "ichii", "kyuso", "ki", "lease", "illumi", "kurosu", "cake", "shichi", "kansei", "okuri", "warai"), end="shiro"); SK.voice_check(OUTP, [(a, d, c_, os.path.join(VD, "voice", f"s{k:02d}_{j}.wav")) for s in TL for a, d, c_, k, j in s["say"]]); dark_check(dict(enumerate(FL))); cut_check(JS_); heads_check([f[:-4] + ".json" for f in JS_[::15]], "人の場面"); print("ちょうどの秒のコマ:", "全部そろっている" if not MISS else f"たりない {len(MISS)}コマ {MISS[:6]}"); print("文字の位置: 全部が安全な範囲の中"); print("ok", OUTP, round(END, 2), "秒")
 if __name__ == "__main__": main()
