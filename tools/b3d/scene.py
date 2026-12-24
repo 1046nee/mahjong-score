@@ -270,7 +270,7 @@ def ramp(x, a, b): k = max(0.0, min(1.0, (x - a) / (b - a))); return k * k * (3 
 def pose_arm(A, sh, w):
     """腕1本を、肩 sh・手首 w の位置に合わせる。ひじは外・後ろ・下へ曲がる。手は前腕の向きに向ける"""
     sh, w = Vector(sh), Vector(w)
-    if SHORT and w.z > sh.z + .06: k_ = ramp(w.z, sh.z + .06, sh.z + .15); w = w.lerp(Vector((A["sx"] * (abs(w.x) if abs(w.x) >= .38 else max(.30, .42 + (abs(w.x) - .25) * 2.4)), max(w.y, sh.y + .13), min(w.z, sh.z + .30))), k_)      # 上げた手は、大きな頭のうしろにかくれないよう、外と前へ
+    if SHORT and w.z > sh.z + .04: k_ = ramp(w.z, sh.z + .04, sh.z + .24); x_ = abs(w.x); w = w.lerp(Vector((A["sx"] * (x_ + (max(.30, .42 + (min(x_, .32) - .25) * 2.4) - x_) * (1 - ramp(x_, .32, .40))), max(w.y, sh.y + .13), min(w.z, sh.z + .30))), k_)      # 上げた手は、大きな頭のうしろにかくれないよう、外と前へ
     if SHORT and (w - sh).length > (UA_LEN + FA_LEN) * .985: w = sh + (w - sh).normalized() * (UA_LEN + FA_LEN) * .985      # 届かない所へは伸ばさない（手は届く所まで）
     m_ = (UA_LEN + FA_LEN) * .86 * ramp(w.z, sh.z - .02, sh.z - .08) if SHORT else 0
     if (w - sh).length < m_: w = sh + (w - sh).normalized() * m_      # 短い腕はほとんどまっすぐ（ひじを大きく折ると、枝のように見える）

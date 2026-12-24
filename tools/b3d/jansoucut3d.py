@@ -414,7 +414,7 @@ def pose2(t):
         vis(CHF3, nm not in ("oshieru", "lasthan", "moshi"))
         if nm in ("lasthan", "moshi"):      # カメラの側の手（左手）を上げる。もしラス＝あごに手を当てて、迷う
             B = PEOPLE["c4"]["body"]; R0_, L0_ = V3(B["R"]["rest"]), V3(B["L"]["rest"]); k_ = ease(sg(u, .30, .70))
-            if nm == "lasthan": pose_body(B, R0_.lerp(V3((.42 + .05 * math.sin(t * 8) * k_, -.56, 1.42)), k_), L0_); face_set(FACES, 204, "joy" if k_ > .5 else "smile")
+            if nm == "lasthan": pose_body(B, R0_.lerp(V3((.46 + .05 * math.sin(t * 8) * k_, -.56, 1.42)), k_), L0_); face_set(FACES, 204, "joy" if k_ > .5 else "smile")
             else: pose_body(B, R0_.lerp(V3((.020, -.600, 1.185)), k_), L0_); B["head"].rotation_euler[2] = .20 * math.sin(u * 2.6); B["head"].rotation_euler[1] = .14 * k_; face_set(FACES, 204, "worry" if k_ > .4 else "n")
         COIN.location = (0, 0, -60); PAPER_.rotation_euler = (0, 0, math.radians(-7)); PEOPLE["c4"]["root"].scale = (SC1,) * 3 if nm not in ("greet", "free", "free2") else PEOPLE["c4"]["root"].scale
         if nm not in ("sheet", "ap_end", "nayami", "staff", "kowai", "suki") and abs(PEOPLE["c11"]["root"].scale[0] - SC1) > 1e-6: PEOPLE["c11"]["root"].scale = (SC1,) * 3
@@ -441,7 +441,7 @@ def pose2(t):
         if nm == "pay": pay(u)
         if nm == "night":      # 主人公が、店の前へ歩いてきて、看板を見上げる
             q_ = PEOPLE["c4"]; a0, a1 = V3((-.95, -8.70, 0)), V3((.30, -7.95, 0)); x_ = min(1, (.15 + .85 * u / (d * .78))); s_ = 1 - (1 - x_) ** 2; v_ = 2 * (1 - x_) * .85 / (d * .78) * (a1 - a0).length; p = a0.lerp(a1, s_); th = to_dir(a0, a1) * (1 - ease(sg(x_, .6, 1))) + to_dir(p, (-.1, -6)) * ease(sg(x_, .6, 1)); B = q_["body"]
-            upright("c4", p, th, STAND_, 0, "n"); D_ = (a1 - a0).length; tn_ = sg(x_, .6, 1); legs_pose(q_, 0, feet(s_ * D_, D_) if tn_ <= .02 or v_ > .55 else t * 15, .30 * math.sin(math.pi * tn_)); q_["root"].location.z -= .03; pose_body(B, *swing(s_ * D_, D_, v_)); B["head"].rotation_euler[0] += .30 * ease(sg(u, d * .62, d * .92))
+            upright("c4", p, th, STAND_, 0, "n"); D_ = (a1 - a0).length; tn_ = sg(x_, .6, 1); legs_pose(q_, 0, feet(s_ * D_, D_)); q_["root"].location.z -= .03; pose_body(B, *swing(s_ * D_, D_, v_)); B["head"].rotation_euler[0] += .30 * ease(sg(u, d * .62, d * .92))
         for o in bpy.data.objects:
             if o.name.startswith(("chS3", "sdS3")): o.hide_render = nm == "sheet"
         if nm in ("auto", "dora"): LID.location.z = TOP; bpy.data.objects["lidp"].hide_render = True      # 山がせり上がる絵では、ふたはもう閉まっている

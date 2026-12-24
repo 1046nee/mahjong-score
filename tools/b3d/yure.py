@@ -10,7 +10,7 @@ import glob, json, os, sys
 import numpy as np
 W, H = 1080, 1920
 PX = 1.6                         # これより小さいゆれは、見えない
-JUMP = 15.0                      # 1回だけでも、これより大きい飛びは「飛び」として出す（手がくるっと裏返る・物が瞬間移動する）。小さい1回だけの急な動き（足が床に着く・たたく）は、本当の動き
+JUMP = 15.0                      # 1回だけでも、これより大きい飛びは「飛び」として出す（手がくるっと裏返る・物が瞬間移動する）。小さい1回だけの急な動き（足が床に着く・たたく）は、本当の動き。速い動きの山（前後のコマも大きく動いている）も数えない
 BUTSURI = ("set", "rib")         # 物理計算でぶつかり合う牌・ローラーの上を回るベルトのすじ（くり返しの模様）は数えない
 def kiroku(pose, T, out, part="0/1", cam=None, name=""):
     """3Dの側（Blender）: 秒の一覧 T の、part（続いたかたまり）の分を記録する。pose(t)＝形を作って、場面の名前を返す"""
@@ -40,7 +40,7 @@ def kick(P, cut, px=PX):
 def shiraberu(out, fps=30, px=PX, show=40):
     import koma; bad = {}; tot = 0; L = sorted(glob.glob(os.path.join(out, "yure_[0-9]*.npz"))); assert L, "記録が無い（--yure 0/4 など を先に）"
     for fp in L:
-        z = np.load(fp, allow_pickle=False); P, C, T, N, R, S = (z[k] for k in "PCTNRS"); assert str(z["G"]) == koma.SIG, "記録したあとで、プログラムが変わった（--yure をやり直す）"; m = kick(P[:, :, :1], cuts(C, S), px); tot += len(T); on = m > px; w = np.lib.stride_tricks.sliding_window_view(np.pad(on, ((0, 7), (0, 0))), 8, 0).sum(-1); near = np.zeros_like(on); [near.__setitem__(slice(q, None), near[q:] | (w >= 3)[:len(w) - q]) for q in range(8)]; m = np.where(on & near | (m > JUMP), m, 0); m[:, [str(n).startswith(BUTSURI) for n in N]] = 0
+        z = np.load(fp, allow_pickle=False); P, C, T, N, R, S = (z[k] for k in "PCTNRS"); assert str(z["G"]) == koma.SIG, "記録したあとで、プログラムが変わった（--yure をやり直す）"; m = kick(P[:, :, :1], cuts(C, S), px); tot += len(T); st = np.nan_to_num(np.linalg.norm(np.diff(P[:, :, 0], axis=0), axis=-1)); n_ = len(m); side = np.maximum(st[:n_], st[2:2 + n_]); on = (m > px) & (m > .5 * side); w = np.lib.stride_tricks.sliding_window_view(np.pad(on, ((0, 7), (0, 0))), 8, 0).sum(-1); near = np.zeros_like(on); [near.__setitem__(slice(q, None), near[q:] | (w >= 3)[:len(w) - q]) for q in range(8)]; m = np.where(on & near | ((m > JUMP) & (st[1:1 + n_] > 2.5 * side + 6)), m, 0); m[:, [str(n).startswith(BUTSURI) for n in N]] = 0
         for f, o in zip(*np.nonzero(m > px)): b = bad.setdefault((str(S[f + 2]), str(R[o])), {}); t = round(float(T[f + 2]), 3); b[t] = max(b.get(t, (0, ""))[0], float(m[f, o])), str(N[o])
     print(f"震え・刻み: {tot}コマを調べた", "→ なし ○" if not bad else f"→ {len(bad)}か所 ×")
     for (s, r), b in sorted(bad.items(), key=lambda x: -len(x[1]) * max(v[0] for v in x[1].values()))[:show]:
