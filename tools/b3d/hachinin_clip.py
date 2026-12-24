@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import make_clip as MC, soundkit as SK, foley as FO
 from make_clip import W, H
-from ending import end_times
+from ending import end_times, gap, CLICK
+from tempo import tempo_check, LEAD, TAIL
 from safe import SAFE, BTN, Guard, PHONE_W, PHONE_CY, dark_check, heads_check, cut_check
 from sheet_hook import Hook
 from hachinin_voice import ROUNDS, TEAMS
@@ -25,10 +26,11 @@ def ctext(im, x, y, s, z, col, w=900, chk=True):
     _ct(im, x, y, s, z, col, w)
 ctext, plate = G.watch(ctext, plate, tw)
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); T3 = {s["key"]: s["t"] for s in TL["shots"]}; META = json.load(open(os.path.join(APP, "meta.json")))
-AP = {"ap_calc": .4, "ap_pick": 1.1, "ap_rank": .9, "ap_graph": .9, "ap_keep": .9, "ap_end": 1.2}; SHOTS = []; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None; t_ = 0.0
+AP = {"sheet": .36, "ap_calc": .36, "ap_two": .45, "ap_pick": .70, "ap_rank": .60, "ap_graph": .36, "ap_keep": .36}      # 声が終わってから、次の声が出るまで（tempo.py の上限の中）
+SHOTS = []; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None; t_ = 0.0
 for n, (k, L) in enumerate(VO):
-    d = T3[k][1] - T3[k][0] if k in T3 else sum(x[1] for x in L) + .06 * (len(L) - 1) + .75 if k == "sheet" else sum(x[1] for x in L) + .06 * (len(L) - 1) + AP[k]; SHOTS.append((k, t_, t_ + d)); u = t_ + .12
-    for j, (c, q) in enumerate(L): SAYS.append((u, q, c, n, j, k)); u += q + .06
+    d = T3[k][1] - T3[k][0] if k in T3 else sum(x[1] for x in L) + .06 * (len(L) - 1) + AP[k]; SHOTS.append((k, t_, t_ + d)); u = t_ + .12
+    for j, (c, q) in enumerate(L): SAYS.append((u, q, c, n, j, k)); u += q + gap(k, c)
     t_ += d
 END = t_; ST = {k: (a, b) for k, a, b in SHOTS}
 for D in DIRS:
@@ -71,8 +73,7 @@ def over(im, t, k, a, b):
     u = t - a; d = b - a; h = heads_at(t, a, b)
     if k == "home": title(im, "8人集まったら", u, WHITE, 100, 350, INK); bubble(im, h.get("B"), "ただいまー！", u - .35, 64, -150)
     if k == "play":      # わいわい打っている感じ
-        if u < d * .70: bubble(im, h.get("B"), "ロン！", u - 1.55, 74, -170, OR, WHITE)
-        else: bubble(im, h.get("D"), "うわー！", u - d * .70 - .12, 66)
+        bubble(im, h.get("D"), "うわー！", u - 1.62, 66); bubble(im, h.get("B"), "ロン！", u - 1.12, 74, -170, OR, WHITE)
     if k == "arrive":
         if u < d * .66: bubble(im, h.get("G"), "ただいま！", u - 1.15)
         else: bubble(im, h.get("A"), "おかえり！", u - d * .66 - .12)
@@ -90,7 +91,7 @@ def over(im, t, k, a, b):
     if k == "cheer": m = SAYS_AT3["cheer", 1] - a - .1; bubble(im, h.get("A"), "赤牌、1位だ！", u - .1, col=TC[0], ink=WHITE, till=m - .25); bubble(im, h.get("C"), "次トップなら逆転！", u - m, col=TC[2], ink=WHITE)
     if k == "clap": title(im, "優勝　赤牌", u, TC[0], 104)
 def bubble_ok(im, u): q = ease(u / .2); plate(im, W / 2, 1420, 640, 116, OR, int(245 * q)); ctext(im, W / 2, 1418, "全員と1回以上！", 66, (255, 255, 255, int(255 * q)))
-SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
+SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}; END_T = end_times(dict(VO)["ap_end"])      # 締めの「まじゃすこ」と言い始める時刻
 def subtitle(im, t):
     s = next(((c, k, a) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
     if not s or s[1].startswith("ap_"): return
@@ -121,15 +122,16 @@ def head(im, big, small, u):
     ctext(im, W / 2, HEAD_BIG if small else HEAD_ONE, big, z, (255, 255, 255, int(255 * a))); ctext(im, W / 2, HEAD_SMALL, small, 36, (205, 233, 234, int(255 * a)), 700) if small else None
 CHIP, OKB = META["chip"], META["ok"]      # 押す所・チーム順位の行（ROW: 上端・高さ）は、撮る時に測った座標
 def seq(d):      # 選ぶ → 打つ の時刻 [(秒, 絵, 押す所)]
-    o = [(.0, "pick0", None)]; t = .30
-    for i in range(4): o.append((t, f"pick{i + 1}", CHIP[i])); t += .19
+    o = [(.0, "pick0", None)]; t = .25
+    for i in range(4): o.append((t, f"pick{i + 1}", CHIP[i])); t += .15
     t += .06
-    for n in range(9): o.append((t, f"type{n:02d}", META["field"][n // 3] if n % 3 == 0 else None)); t += .10 + (.09 if n % 3 == 2 else 0)
+    for n in range(9): o.append((t, f"type{n:02d}", META["field"][n // 3] if n % 3 == 0 else None)); t += .075 + (.07 if n % 3 == 2 else 0)
     o.append((t + .05, "filled", None)); return o
 def app(t, k, a, b):
     im = app_bg(); u = t - a; d = b - a
     if k == "ap_calc": scr(im, at("before", 0), 1150 * (1 - ease(u / .5))); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
-    elif k == "ap_pick": q = [x for x in seq(d) if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "4人を選んで、点数を入れる" if q[1] != "filled" else "残り1人は、自動で入る", "卓ごとに1回。2卓なら2回", u)
+    elif k == "ap_two": two_(im, u, d)
+    elif k == "ap_pick": q = [x for x in seq(d) if u >= x[0]][-1]; scr(im, screen(q[1]), 0, (*q[2], (u - q[0]) / .18) if q[2] else None); head(im, "4人を選んで、点数を入れる" if q[1] != "filled" else "残り1人は、自動で入る", "卓ごとに、打った4人だけ", u)
     elif k == "ap_rank":
         if u < .36: scr(im, screen("filled"), 0, (*OKB, (u - .12) / .24))
         else:
@@ -144,6 +146,23 @@ def app(t, k, a, b):
     elif k == "ap_keep":
         c_ = CIR["chart"] - 60; i = int(u > .75); f = c_ + (0 if u < 1.65 else (CIR["rank"] - 60 - c_) * (lambda z: z * z * (3 - 2 * z))(min(1, (u - 1.65) / .5))); scr(im, at(f"circle{i}", f)); head(im, "仲間ページに、たまっていく", "3年分の集まりも、推移と順位で", u)
     return im
+def two_(im, u, d):
+    """2つの卓のスマホ: 1卓のスマホから、URLが2卓へ飛ぶ → 同じ画面が開く → それぞれの卓の4人の点数を入れる → 両方に ✓（2026-12-24。人数が多い動画の良さ「だれのスマホからでも記録できる」）"""
+    t1, t2 = SAYS_AT["ap_two", 1] - ST["ap_two"][0] - .06, SAYS_AT["ap_two", 2] - ST["ap_two"][0]; q = ease(u / .32); w = 396; cy = 942; XS = (W / 2 - 214, W / 2 + 214); arr = .86; base = screen("two"); OFF_ = Image.new("RGB", base.size, (24, 34, 37)); w0 = PW + (w - PW) * q; x0 = W / 2 + (XS[0] - W / 2) * q; y0 = PY + (cy - PY) * q
+    for i in (1, 0):
+        k_ = 1.0 if i == 0 else ease((u - .06) / .28)
+        if k_ <= .02: continue
+        v = 0 if i == 0 else ease((u - arr) / .22); x, y, ww = (x0, y0, w0) if i == 0 else (XS[1], cy + 70 * (1 - k_), w); s = base if i == 0 or v >= 1 else Image.blend(OFF_, base, v); z = ease((u - t1 - .10 * i) / .24)
+        if z > 0:      # 点数入力の画面が、下から出てくる
+            a, b = screen("two_" + "ab"[i]), int(1585 * (1 - z)); s = Image.blend(base, a, z) if z < .35 else a if z >= 1 else (lambda o: (o.paste(a.crop((0, 0, 780, 1585 - b)), (0, b)), o)[1])(Image.blend(base, Image.new("RGB", base.size, (0, 0, 0)), .45 * z))
+        g = max(0, 1 - (u - arr) / .5) if i == 1 and u >= arr else 0
+        if g > 0: m = 8 + 22 * (1 - g); ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((x - ww / 2 - m, y - ww * 1.03 - m, x + ww / 2 + m, y + ww * 1.03 + m), ww * .15 + m, outline=(255, 214, 120, int(255 * g)), width=9); im.alpha_composite(ov)
+        p = phone(s, int(round(ww))); im.alpha_composite(p, (int(round(x - p.width / 2)), int(round(y - p.height / 2)))); al = int(255 * (q if i == 0 else k_)); plate(im, x, cy - w * 1.03 - 52, 250, 70, WHITE, al, 35); ctext(im, x, cy - w * 1.03 - 54, f"{i + 1}卓のスマホ", 40, (*INK, al))
+        c_ = (u - t2 - .14 * i) / .20
+        if c_ > 0: r_ = 58 * ease(c_) * (1 + .25 * max(0, 1 - abs(c_ - .9) / .5)); x_, y_ = x + ww / 2 - 52, y + ww * 1.03 - 74; ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); g_ = ImageDraw.Draw(ov); g_.ellipse((x_ - r_, y_ - r_, x_ + r_, y_ + r_), fill=(28, 135, 84, 255), outline=WHITE, width=6); g_.line([(x_ - r_ * .42, y_ + r_ * .02), (x_ - r_ * .10, y_ + r_ * .34), (x_ + r_ * .46, y_ - r_ * .32)], fill=WHITE, width=11, joint="curve"); im.alpha_composite(ov)
+    z = (u - .34) / (arr - .34)
+    if 0 < z < 1: z = z * z * (3 - 2 * z); x = XS[0] + (XS[1] - XS[0]) * z; y = cy - 150 - 90 * 4 * z * (1 - z); plate(im, x, y, 180, 82, OR, 250, 41); ctext(im, x, y - 2, "URL", 50, WHITE)
+    head(im, "URLを送るだけ" if u < t1 else "どちらの卓からでも、記録", "みんなのスマホで、同じゲームが開く" if u < t1 else "それぞれの卓で、打った4人の点数を入れる", u if u < t1 else u - t1)
 CIR = json.load(open(os.path.join(APP, "circle.json"))) if os.path.exists(os.path.join(APP, "circle.json")) else None; HK = Hook(os.environ["SHEET_HOOK"])
 def sheet_(t, a, b, key="sheet"):
     """困りごと: 手書きのスコアが読めない・合わない（どの動画でも、まじゃすこの説明の直前。sheet_hook.py）"""
@@ -163,13 +182,14 @@ def endcard(im, u, lead=None, up=0, T=None):
     if a_ > 0: s_ = 4.3 * (1 - .14 * k); x_, y_ = cx + 46 * (1 - v), y0 + 4 + 250 * (1 - v); L_ = Image.new("RGBA", (W, H), (0, 0, 0, 0)); P_ = [(x_ + p * s_, y_ + r_ * s_) for p, r_ in ((0, 0), (0, 17), (3.9, 13.3), (6.6, 19.4), (9.4, 18.2), (6.7, 12.2), (12, 12.2))]; g_ = ImageDraw.Draw(L_); g_.polygon([(p + 4, r_ + 6) for p, r_ in P_], fill=(0, 0, 0, a_ // 4)); g_.polygon(P_, fill=(255, 255, 255, a_)); g_.line(P_ + P_[:2], fill=(*INK, a_), width=6, joint="curve"); im.alpha_composite(L_)
 # ---- 音 ----
 def cues():
-    s = lambda k: ST[k][0]; d = lambda k: ST[k][1] - ST[k][0]; c = [FO.cue(s("home") + x, "置く", g) for x, g in ((.35, -9), (.95, -9))] + [FO.cue(s("play") + x, "牌", g) for x, g in ((.29, 3), (1.75, -3), (2.7, -2))]
+    s = lambda k: ST[k][0]; d = lambda k: ST[k][1] - ST[k][0]; c = [FO.cue(s("home") + x, "置く", g) for x, g in ((.35, -9), (.95, -9))] + [FO.cue(s("play") + x, "牌", g) for x, g in ((.29, 3), (1.30, -3))]
     c += FO.opt(s("home") + .05, "キャリー") + FO.opt(s("home") + .05, "雪の足音")
     c += [FO.cue(s("arrive") + .05, "ふすま"), FO.cue(s("arrive") + 1.35, "置く", -2), FO.cue(s("watch") + .7, "牌", -2), FO.cue(s("two") + .15, "置く", 2), FO.cue(s("two") + .60, "置く", -3)]
     c += [FO.cue(s("swap") + .35, "めくる"), FO.cue(s("swap") + d("swap") - .15, "置く"), FO.cue(s("three") + TL["three"][1] + .05, "置く"), FO.cue(s("three") + TL["three"][1] + .30, "めくる"), FO.cue(s("three") + TL["three"][2] + .05, "置く"), FO.cue(s("three") + TL["three"][2] + .30, "めくる")]
     c += [FO.cue(s("team") + d("team") * .34 + .07 * i, "布", -1 - i) for i in (0, 2)] + [FO.cue(s("pain") + .35, "鉛筆"), FO.cue(s("sheet") + .02, "紙"), FO.cue(SAYS_AT["sheet", 1] + .25, "鉛筆", 2)]
     q = seq(d("ap_pick")); c += [FO.cue(s("ap_pick") + x[0], "タップ", 0 if x[1][:4] == "pick" else -4) for x in q[1:-1]] + [FO.cue(s("ap_rank") + .12, "タップ", 2), FO.cue(s("ap_rank") + .78, "めくる", 2)]
-    c += [FO.cue(s("ap_end") + .05, "拍手", -3)] + [FO.cue(s("cheer") + .15, "牌", -2), FO.cue(s("clap") + .1, "拍手")] + [FO.cue(s("ap_keep") + x, "めくる", -2) for x in (.75,)]
+    c += [FO.cue(s("ap_two") + x, n_, g) for x, n_, g in ((.36, "めくる", 0), (.86, "置く", -1), (SAYS_AT["ap_two", 1] - s("ap_two") - .04, "めくる", 0), (SAYS_AT["ap_two", 2] - s("ap_two") + .04, "タップ", 2), (SAYS_AT["ap_two", 2] - s("ap_two") + .18, "タップ", 2))]
+    c += [FO.cue(s("ap_end") + .05, "拍手", -3), FO.cue(s("ap_end") + END_T["まじゃすこ"] + CLICK, "クリック")] + [FO.cue(s("cheer") + .15, "牌", -2), FO.cue(s("clap") + .1, "拍手")] + [FO.cue(s("ap_keep") + x, "めくる", -2) for x in (.75,)]
     return c
 def audio(path):
     SR = SK.SR; v = np.zeros(int(END * SR))
@@ -184,13 +204,13 @@ def comp(t):
     if k == "sheet": im = sheet_(t, a, b); subtitle(im, t); return im.convert("RGB")
     a3, b3 = T3[k]; o = a3 - a; im = frame3d(t + o, k, a3, b3).convert("RGBA"); (endcard(im, t - a, T=END_T) if k == "ap_end" else over(im, t + o, k, a3, b3)); subtitle(im, t); return im.convert("RGB")
 _s = {k: ST[k][0] - T3[k][0] for k in T3}; SAYS_AT3 = {(k, j): v - _s.get(k, 0) for (k, j), v in SAYS_AT.items()}
+def tempo_(): return tempo_check(ST, [(a, d, c, k, j) for a, d, c, n, j, k in SAYS], ("play", "arrive", "want", "two", "swap", "three", "team", "cheer", "clap", "ap_two", "ap_pick", "ap_rank"))
 def main():
     if os.environ.get("HN_AT"):
         for x in os.environ["HN_AT"].split(","): x, _, u = x.partition(":"); a, b = ST[x]; comp(a + (b - a) * float(u or .7)).save(os.path.join(os.path.dirname(OUTMP4), f"at_{x}_{u or 7}.png"))
-        G.report(); return
+        G.report(); tempo_(); return
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); dark_check(FR); cut_check(list(FR.values())); [heads_check([x for x in [FR[max(q for q in FR if a3 * FPS <= q < b3 * FPS)][:-4] + ".json"] if os.path.exists(x)], k) for k, (a3, b3) in T3.items()]; print("ok", round(END, 1), "秒")
-END_T = end_times(dict(VO)["ap_end"])      # 締めの「検索」「あえて」「ダウンロード」と言い始める時刻
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VDIR, "voice", f"s{n:02d}_{j}.wav")) for a, d, c, n, j, k in SAYS]); tempo_(); dark_check(FR); cut_check(list(FR.values())); [heads_check([x for x in [FR[max(q for q in FR if a3 * FPS <= q < b3 * FPS)][:-4] + ".json"] if os.path.exists(x)], k) for k, (a3, b3) in T3.items()]; print("ok", round(END, 1), "秒")
 if __name__ == "__main__": main()

@@ -16,6 +16,8 @@ CROP = (108, 285, 972, 1635); SAFE = (120, 290, 960, 1500); BTN = (930, 1000); W
 # HEAD_BIG・HEAD_SMALL＝大きい字（72px）・小さい字（36px）の真ん中の高さ・HEAD_ONE＝1行だけの時。スマホは、その下から安全な範囲の下端までに、まるごと入れる。小さくても読めるように、アプリの画面は幅340で撮る
 HEAD_BIG, HEAD_SMALL, HEAD_ONE = 326, 400, 360
 PHONE_W, PHONE_CY = 506, 977; VW, VH = 340, 691
+# アプリの画面を撮る時に、どのページにも入れる: 数字の欄の上下の矢印（パソコンのブラウザだけに出る）を消して、スマホと同じ見た目にする。context.add_init_script(SHOT_JS)
+SHOT_JS = "document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none !important; margin: 0 !important; }'; document.head.appendChild(s); });"
 def heads_check(files, name=""):
     """3Dのコマの横の .json（顔の中心 0〜1）を見て、人の顔が安全な範囲に入っているか。場面の終わり（1枚）ごとに呼ぶ。返すのは、はみ出した人"""
     import json

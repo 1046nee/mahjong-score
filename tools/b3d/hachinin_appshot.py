@@ -5,7 +5,7 @@ MJ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from smoke_test import FIREBASE_STUB
 from account_test import AUTH_STUB
 from playwright.sync_api import sync_playwright
-OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); PORT = 8814 if "--circle" in sys.argv else 8813; META = {}; from safe import VW, VH; META["vw"] = VW      # 画面は幅340で撮る（スマホの絵が小さくても字が読める。safe.py）
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); PORT = 8814 if "--circle" in sys.argv else 8813; META = {}; from safe import VW, VH, SHOT_JS; META["vw"] = VW      # 画面は幅340で撮る（スマホの絵が小さくても字が読める。safe.py）
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=MJ)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -17,7 +17,7 @@ LAST = ("452", "158", "231")      # 最後の1試合（赤のゆうがトップ 
 PTS2 = []      # 仲間ページの最後の集まりは、この試合とまったく同じ結果（席は名前の順に並べ直す）
 for t, p_ in zip(TABLES + [[0, 1, 2, 3]], PTS + [[int(x) * 100 for x in LAST] + [100000 - sum(int(x) * 100 for x in LAST)]]): PTS2.append([p_[t.index(i)] // 100 for i in sorted(t)])
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP"); c.add_init_script("localStorage.setItem('__smoke_user', JSON.stringify({ uid: 'uidSHOT01', displayName: 'Aさん' }))")      # ログインしている人も「A」
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP"); c.add_init_script(SHOT_JS); c.add_init_script("localStorage.setItem('__smoke_user', JSON.stringify({ uid: 'uidSHOT01', displayName: 'Aさん' }))")      # ログインしている人も「A」
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     def circle():      # 仲間ページ: 集まりを1つずつ足すたびに撮る（記録がたまっていく絵）
@@ -58,7 +58,11 @@ with sync_playwright() as p:
         if shots: g.wait_for_timeout(200); cap("pick0")
         for n, i in enumerate(t): g.evaluate("i => toggleSheetMember(i)", i); g.wait_for_timeout(60); (cap(f"pick{n + 1}") if shots else None)
         g.wait_for_timeout(120); return g.evaluate(IDS)
-    for t, pt in zip(TABLES, PTS):
+    for n_, (t, pt) in enumerate(zip(TABLES, PTS)):
+        if n_ == 4:      # 2卓のスマホ: 同じ画面 → それぞれの卓の4人の点数を入れ終わった所（「どちらの卓からでも」）
+            g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(200); g.add_style_tag(content=".gnav, .fnav { visibility: hidden !important; }"); g.wait_for_timeout(100); cap("two")
+            for q_, tb, pv in (("a", [0, 1, 2, 3], [int(x) * 100 for x in LAST] + [100000 - sum(int(x) * 100 for x in LAST)]), ("b", t, pt)):
+                ids = pick(tb); g.evaluate("([ids, p]) => { ids.forEach((d, k) => { const e = document.getElementById(d); e.value = String(p[k] / 100); e.dispatchEvent(new Event('input', {bubbles: true})); }); document.activeElement && document.activeElement.blur(); }", [ids, pv]); g.wait_for_timeout(150); cap("two_" + q_); g.evaluate("closeSheet()"); g.wait_for_timeout(350)
         ids = pick(t); assert len(ids) == 4, ids
         g.evaluate("([ids, p]) => { ids.forEach((d, k) => { document.getElementById(d).value = String(p[k] / 100); }); autoFill(); }", [ids, pt]); g.wait_for_timeout(60); g.evaluate("submitRound()"); g.wait_for_timeout(180)
     order = "() => teamOrder()"; ROWS_JS = """() => { const c = document.querySelector('#team-card'), w = c.getBoundingClientRect().width; let L = [...c.querySelectorAll('*')].filter(e => e.offsetParent && /^(1|2|3|4)/.test(e.innerText.trim()) && /(赤牌|青天井|緑一色|大蜜柑|お父さん|お母さん|高校生|祖父母)/.test(e.innerText) && e.getBoundingClientRect().height < 90 && e.getBoundingClientRect().width > w * .8); L = L.filter(e => !L.some(q => q !== e && q.contains(e))); return L.map(e => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.height]; }); }"""

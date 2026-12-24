@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jansou_sim as JS
 from hachinin_voice import ROUNDS, TEAMS
 from safe import WIDE
+from ending import gap
 HERE = os.path.dirname(os.path.abspath(__file__))
 for o_ in list(bpy.data.objects): bpy.data.objects.remove(o_, do_unlink=True)
 def borrow(fn, names):
@@ -310,7 +311,7 @@ def props():
     rs = random.Random(9)
     for q in range(130): c = ("#D0342C", "#2F62C0", "#2E9A58", "#F0B81E", "#F4F2EA")[q % 5]; CONF.append((bbox(f"cf{q}", (.052, .004, .036), V3((0, 0, -50)), pmat("cf" + c, c, .6, 0), r=.05), rs.uniform(-1.5, 1.5), rs.uniform(-3.2, -.6), rs.uniform(0, 2.6), rs.uniform(.5, .9), rs.uniform(0, 6)))
 KEYL = bpy.data.lights.new("keyl", "AREA"); KEYL.size = 1.5; KEYL.energy = 0; KEYL.color = hexc("#FFF0DC")[:3]; ko_ = bpy.data.objects.new("keyl", KEYL); add(ko_); ko_.location = (-.9, -4.3, FL + 2.3); ko_.rotation_euler = (math.radians(55), 0, math.radians(-16)); ko_.visible_camera = False      # 顔に当てる正面の光
-TOPL = bpy.data.lights.new("topl", "AREA"); TOPL.size = 5; TOPL.energy = 0; TOPL.color = hexc("#FFEFD8")[:3]; to_ = bpy.data.objects.new("topl", TOPL); add(to_); to_.location = (-.6, 0, 5.5); to_.visible_camera = False      # 真上の絵の、全体を照らす光
+TOPL = bpy.data.lights.new("topl", "AREA"); TOPL.size = 14; TOPL.energy = 0; TOPL.color = hexc("#FFEFD8")[:3]; to_ = bpy.data.objects.new("topl", TOPL); add(to_); to_.location = (-.2, 0, 8.0); to_.visible_camera = False      # 真上の絵の、全体を照らす光
 WHT_ = pmat("wht_", "#F6F4EE", .5, .02); STEEL = pmat("mc_steel", "#AEB6BD"); props()
 FEAST = []
 def feast():
@@ -375,10 +376,10 @@ SHOTS = [      # (名前, カメラの始め, 終わり, しぼり)  カメラ�
 ]
 WF = [fit(text3d(f"wfk{j}", c, V3((-.75, Y0 + .022, FL + 1.68 - j * .30)), .25, pmat("sumi", "#1C1A18", .7), rot=(math.radians(90), 0, math.pi), ext=.002), .27) for j, c in enumerate("初日の出")] + [bbox("wfp", (.42, .012, 1.42), V3((-.75, Y0 + .010, FL + 1.23)), pmat("kjp", "#F4EFE0", .9), r=.005), bbox("h_wf", (2 * RXH, .1, CH - FL), V3((0, Y0 - .05, (CH + FL) / 2)), pmat("h_wall", "#D9C9A8"), r=.001)]      # 手前の壁（ふだんはカメラの後ろなので出さない）
 CLOSE = ((.27, -1.72, .955), (.022, -1.530, .780), 62)      # 牌を切る手元のどアップ。ここから引いて、4人で打っている絵になる（2026-12-22 ユーザーの指定）
-CL = (.85, .70)      # どアップの秒・引く動きの秒
-CUT2 = {"play": [(.70, ((.62, 1.30, 2.62), (0, -1.48, .94), 54), ((.45, 1.15, 2.52), (0, -1.48, .96), 55))],
-        "arrive": [(.66, ((1.95, -.35, 1.72), (-.02, -1.27, .84), 38), ((1.85, -.42, 1.66), (-.02, -1.27, .86), 39))]}      # 途中でカメラを切り替える場面。play: 手前から（向かいと左右の3人の顔） → 向こう側から（残りの1人と左右の顔）（どちらも普通の距離のレンズ。寄りすぎない＝2026-12-22 ユーザーの指定）／arrive: 入ってくる4人 → ふり向いて笑う4人
-VO2 = {k: sum(d for _, d in L) + .06 * (len(L) - 1) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"home": .15, "play": 2.0, "arrive": 1.2333, "watch": .25, "want": .5, "two": .4, "swap": .3, "three": .7, "team": .6, "pain": .4, "cheer": .5, "clap": .9, "ap_end": 1.5}; TS = [0.0]
+CL = (.50, .60)      # どアップの秒・引く動きの秒（2026-12-24 テンポを詰めた。前は .85・.70）
+CUT2 = {"arrive": [(.66, ((1.95, -.35, 1.72), (-.02, -1.27, .84), 38), ((1.85, -.42, 1.66), (-.02, -1.27, .86), 39))]}      # 途中でカメラを切り替える場面。arrive: 入ってくる4人 → ふり向いて笑う4人
+VO2 = {k: sum(d for _, d in L) + sum(gap(k, c) for c, _ in L[:-1]) for k, L in json.load(open(arg("--voice2", ""), encoding="utf-8"))}; PAUSE = {"home": .36, "play": .70, "arrive": .70, "watch": .26, "want": .55, "two": .45, "swap": .35, "three": .70, "team": .55, "pain": .36, "cheer": .45, "clap": .70, "ap_end": .87}      # 声が終わってから、次の声が出るまで（声の前の .12 をふくむ）。動きを見せる場面でも .70 まで（tempo.py）
+assert set(PAUSE) == {s_[0] for s_ in SHOTS}; TS = [0.0]
 for s_ in SHOTS: TS.append(round(TS[-1] + VO2[s_[0]] + PAUSE[s_[0]], 3))
 def vis(L, on):
     for o in L: o.hide_render = not on
@@ -397,13 +398,14 @@ STAND = (V3((.178, -.775, .91)), V3((-.178, -.775, .91))); BOTH = (V3((.15, -.58
 ARR = [V3((1.15, 1.20, 0)), V3((1.15, -.30, 0)), V3((1.15, .70, 0)), V3((1.15, .20, 0))]      # 入ってきて止まる場所（E〜H）。カメラに向かって横一列＝全員の顔が見える（2026-12-22 ユーザーの指定）
 BACK = [V3((-1.05, -.42, 0)), V3((-.40, .10, 0)), V3((.40, .10, 0)), V3((1.05, -.42, 0))]      # 後ろで見る場所
 TABLE0 = TC[0]; GREET = V3((-9.0, .45, 0))      # 帰ってきた4人が体を向ける所（カメラのずっと向こう＝4人とも正面を向く）
+PULL = [1.0]      # play の、引く動きの進み（0＝どアップ・1＝引いた絵）。画角の直し（FIT）も、この割合でかける
 def pose2(t):
-    n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
+    PULL[0] = 1.0; n = max(0, min(len(SHOTS) - 1, next((k for k in range(len(SHOTS)) if t < TS[k + 1]), len(SHOTS) - 1))); nm, A, B_, fs = SHOTS[n]; d = TS[n + 1] - TS[n]; u = t - TS[n]; k = 1 - (1 - u / d) ** 2.0
     cut = 0
     for c_, (q_, a_, b_) in enumerate(CUT2.get(nm, ())):
         if u > d * q_: cut, A, B_ = c_ + 1, a_, b_; e_ = CUT2[nm][c_ + 1][0] if c_ + 1 < len(CUT2[nm]) else 1; k = 1 - (1 - (u - d * q_) / (d * (e_ - q_))) ** 2.0
     top = nm in ("swap", "three"); hi = top or nm in ("two", "team"); early = nm in ("home", "play", "arrive", "watch", "want"); home = nm == "home"; nokot = nm in ("pain", "clap", "ap_end")
-    vis(INN, not home and not top) if home else (vis([o for o in INN if o.type == "LIGHT"], True), vis([o for o in INN if o.type != "LIGHT"], not top)); vis(BIG, top); KEYL.energy = {"arrive": 70, "pain": 60, "clap": 90, "ap_end": 95, "want": 45, "watch": 35, "home": 90}.get(nm, 0); TOPL.energy = 150 if top else 0; second = nm == "arrive" and cut == 1; ko_.location, ko_.rotation_euler = (OUT_ + V3((-.9, -5.6, 2.7)), (math.radians(55), 0, math.radians(-14))) if home else ((-1.2, .7, FL + 2.1), (math.radians(58), 0, math.radians(-98))) if nm == "arrive" and not second else ((1.8, -.3, FL + 2.1), (math.radians(58), 0, math.radians(105))) if second else ((-.9, -4.3, FL + 2.3), (math.radians(55), 0, math.radians(-16))); vis(EXT, home); vis(WF, second or (nm == "play" and cut == 1)); vis(KOT[0], not nokot and not home); vis(KOT[1], not nokot and not early); vis(CEIL, not hi); vis(SHP, nm == "pain"); vis(BAGS, not early and not top)
+    vis(INN, not home and not top) if home else (vis([o for o in INN if o.type == "LIGHT"], True), vis([o for o in INN if o.type != "LIGHT"], not top)); vis(BIG, top); KEYL.energy = {"arrive": 70, "pain": 60, "clap": 90, "ap_end": 95, "want": 45, "watch": 35, "home": 90}.get(nm, 0); TOPL.energy = 1000 if top else 0; second = nm == "arrive" and cut == 1; ko_.location, ko_.rotation_euler = (OUT_ + V3((-.9, -5.6, 2.7)), (math.radians(55), 0, math.radians(-14))) if home else ((-1.2, .7, FL + 2.1), (math.radians(58), 0, math.radians(-98))) if nm == "arrive" and not second else ((1.8, -.3, FL + 2.1), (math.radians(58), 0, math.radians(105))) if second else ((-.9, -4.3, FL + 2.3), (math.radians(55), 0, math.radians(-16))); vis(EXT, home); vis(WF, second or (nm == "play" and cut == 1)); vis(KOT[0], not nokot and not home); vis(KOT[1], not nokot and not early); vis(CEIL, not hi); vis(SHP, nm == "pain"); vis(BAGS, not early and not top)
     sw = lambda i: u > d * .34 + .07 * (i % 4) + .03 * (i // 4)      # 「チーム戦」の声に合わせて、1人ずつ着替わる
     team(sw if nm == "team" else (lambda i: nm in ("pain", "cheer", "clap", "ap_end")))
     z1 = 1.0 if nm != "two" else ease(sg(u, .12, .38)) * (1 + .12 * math.sin(math.pi * sg(u, .30, .55))); K1.scale = (z1, z1, z1) if z1 > .01 else (.01, .01, .01)
@@ -428,7 +430,7 @@ def pose2(t):
         elif early and i < 4:
             fc = ("joy" if (int(t * 1.6) + i) % 3 == 0 else "smile") if nm == "play" else "smile"
             if nm == "play" and i % 2: tgt = V3((0, -9.0 if cut == 0 else 7.0, 0)); w_ = (facing(p, tgt) - th + math.pi) % math.tau - math.pi; th += max(-.42, min(.42, w_))      # 左右の2人は、体と顔を少しカメラの方へ開く
-            if nm == "play": dz = .06 * math.sin(t * 7 + i) if fc == "joy" else 0; p = p + V3((-.05, .20, 0)) * (1 - ease(sg(u, .62, 1.25))) if i == 0 else p; hands = cut_tile(u) if i == 0 else playhand(i, t) if i != 2 or u < 1.2 else (V3((.25 + .03 * math.sin(t * 8), -.74, 1.42)), None)
+            if nm == "play": dz = .06 * math.sin(t * 7 + i) if fc == "joy" else 0; p = p + V3((-.05, .20, 0)) * (1 - ease(sg(u, CL[0] - .12, CL[0] + CL[1] - .10))) if i == 0 else p; hands = cut_tile(u) if i == 0 else playhand(i, t) if i != 2 or u < 1.2 else (V3((.25 + .03 * math.sin(t * 8), -.74, 1.42)), None)
             if nm == "arrive":
                 if u > .55 + .08 * i: tgt = V3((1.9, -.35, 0)); w_ = (facing(p, tgt) - th + math.pi) % math.tau - math.pi; th += max(-.55, min(.55, w_)) * ease(sg(u, .55 + .08 * i, .95 + .08 * i)); hands = (V3((.25 + .05 * math.sin(t * 10 + i), -.74, 1.45)), None) if i in (0, 1, 3) else None      # ふり向いて、手をふる
             if nm == "want" and u > .3: tgt = BACK[(i + 1) % 4]
@@ -468,10 +470,10 @@ def pose2(t):
         B = put_person(i, p, th, z, sit_ if not hop else .5, ph, cheer(i, t) if hop and nm != "team" else hands or None); face_(i, fc); B["head"].rotation_euler[2] = math.radians(wob)
         if tgt is not None: look(i, p, th, tgt, dz, .62 if nm == "play" else 1.15)
         elif dz: B["head"].rotation_euler[0] += dz
-        if zab and not hop and p.z > -50: ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, th)
+        if zab and not hop and p.z > -50 and nokot: ZB[i].location = V3((p.x, p.y, FL + .035)); ZB[i].rotation_euler = (0, 0, th)
     if nm == "pain": wr = V3((.05 * math.sin(t * 7), .10 + .012 * math.sin(t * 21), 0)); PEN.location = PD + V3((.19, -.03, .268)) + wr; PEN.rotation_euler = (math.radians(-28), math.radians(30), 0)
     if nm == "play" and not cut:      # どアップ → 引き
-        q_ = ease(sg(u, CL[0], CL[0] + CL[1])); a_wide = V3(A[0]); a_ = tuple(tuple(x + (y - x) * q_ for x, y in zip(CLOSE[j], A[j])) for j in (0, 1)); A = B_ = (*a_, CLOSE[2] + (A[2] - CLOSE[2]) * q_); fs = 2.8 + 2.8 * q_
+        q_ = ease(sg(u, CL[0], CL[0] + CL[1])); PULL[0] = q_; a_wide = V3(A[0]); a_ = tuple(tuple(x + (y - x) * q_ for x, y in zip(CLOSE[j], A[j])) for j in (0, 1)); A = B_ = (*a_, CLOSE[2] + (A[2] - CLOSE[2]) * q_); fs = 2.8 + 2.8 * q_
     a, b = V3(A[0]).lerp(V3(B_[0]), k), V3(A[1]).lerp(V3(B_[1]), k);
     if nm == "play" and not cut: a = V3(CLOSE[0]) * (1 - q_) ** 2 + V3((.62, -1.95, 2.15)) * 2 * q_ * (1 - q_) + a_wide * q_ ** 2      # 引く時は、手前の人の頭の上を回る（まっすぐ引くと、頭の中を通って真っ黒になる）
     cam.location = a; cam.rotation_euler = ((0, 0, math.pi / 2) if top else (b - a).to_track_quat("-Z", "Y").to_euler()); cam_data.lens = (A[2] + (B_[2] - A[2]) * k) * (WIDE / .90 if top else WIDE); cam_data.dof.focus_distance = (b - a).length; cam_data.dof.aperture_fstop = fs
@@ -484,11 +486,24 @@ def heads():
         v = wc(sc, cam, PEOPLE[NM[i]]["body"]["head"].matrix_world.translation)
         if v.z > 0: o["ABCDEFGH"[i]] = [round(v.x, 3), round(1 - v.y, 3)]
     return o
+from framefit import Fit      # 端が切れても、人と字が途中で切れない画角（全動画に共通）
+FIT = Fit(sc, cam, PEOPLE); SEGF = []
+for i, s_ in enumerate(SHOTS): e_ = [TS[i]] + [TS[i] + (TS[i + 1] - TS[i]) * c_[0] for c_ in CUT2.get(s_[0], ())] + [TS[i + 1]]; SEGF += [(s_[0] + (str(j) if j else ""), e_[j], e_[j + 1]) for j in range(len(e_) - 1)]
+F4, B4, ALL8 = tuple(NM[:4]), tuple(NM[4:]), tuple(NM); FITO = {"home": dict(must=F4), "play": dict(must=F4), "arrive": dict(must=B4, free=F4), "arrive1": dict(must=F4, free=B4), "swap": dict(free=ALL8), "three": dict(free=ALL8), "cheer": dict(must=F4), "ap_end": dict(must=ALL8, top=.432), **{k: dict(must=ALL8) for k in ("watch", "want", "two", "team", "pain", "clap")}}
+PL_ = [q for q in SEGF if q[0] == "play"]
+if arg("--fit_only", "0/")[:2] == "0/": FIT.plan(PL_, pose2, OUT, FITO, at=(.58, .70, .84, .97))      # play は、引き終わった絵だけで決める（どアップを混ぜると、人が小さくなりすぎる）
+FIT.plan([q for q in SEGF if q not in PL_] if arg("--fit_only", "") else SEGF, pose2, OUT, FITO, part=arg("--fit_only", ""))
+if arg("--fit_only", ""): sys.exit(0)
+def fit_apply(t):
+    """画角の直しをかける。play のどアップの間は直さず、引くのに合わせて少しずつかける"""
+    L_ = cam_data.lens; key = FIT.apply(t)
+    if key == "play" and PULL[0] < 1: q = PULL[0]; cam_data.lens = L_ + (cam_data.lens - L_) * q; cam_data.shift_x *= q; cam_data.shift_y *= q; bpy.context.view_layer.update()
+def shot(t): nm = pose2(t); fit_apply(t); return nm
 NF2 = int(TS[-1] * FPS); nm2i = {s_[0]: i for i, s_ in enumerate(SHOTS)}; only = arg("--frames", "")
 todo = eval(only, {"range": range, "NF": NF2, "S": lambda k, u=.6: int((TS[nm2i[k]] + (TS[nm2i[k] + 1] - TS[nm2i[k]]) * u) * FPS)}) if only else range(NF2)
 json.dump(dict(fps=FPS, shots=[dict(key=s_[0], t=[TS[i], TS[i + 1]]) for i, s_ in enumerate(SHOTS)], three=T3A), open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
 for f in ([todo] if isinstance(todo, int) else todo):
     fp = os.path.join(OUT, f"f{f:04d}.png")
     if os.path.exists(fp): continue
-    t0 = time.time(); nm = pose2(f / FPS); json.dump(heads(), open(fp[:-4] + ".json", "w")); bodies_check(PEOPLE); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
+    t0 = time.time(); nm = shot(f / FPS); json.dump({**heads(), "_cut": FIT.cut()}, open(fp[:-4] + ".json", "w")); bodies_check(PEOPLE); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("FRAME", f, nm, round(time.time() - t0, 1), flush=True)
 print("DONE", flush=True)

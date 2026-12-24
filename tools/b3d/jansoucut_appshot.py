@@ -5,7 +5,7 @@ MJ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from smoke_test import FIREBASE_STUB
 from account_test import AUTH_STUB
 from playwright.sync_api import sync_playwright
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from safe import VW, VH
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from safe import VW, VH, SHOT_JS
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); PORT = 8812
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -13,7 +13,7 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, 
 ADD = """async ([who, pts, go]) => { openSheet(-1); await new Promise(r => setTimeout(r, 90)); const on = [...document.querySelectorAll('[id^="si-"]')].filter(e => e.offsetParent).length; if (!on) { who.forEach(i => toggleSheetMember(i)); await new Promise(r => setTimeout(r, 90)); }
   const ids = [...document.querySelectorAll('[id^="si-"]')].filter(e => e.offsetParent).map(e => e.id); if (!go) return ids; ids.forEach((id, k) => { document.getElementById(id).value = String(pts[k] / 100); }); autoFill(); await new Promise(r => setTimeout(r, 70)); submitRound(); await new Promise(r => setTimeout(r, 170)); return ids; }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP")
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP"); c.add_init_script(SHOT_JS)
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(600); cap = lambda n: g.screenshot(path=os.path.join(OUT, n + ".png"))

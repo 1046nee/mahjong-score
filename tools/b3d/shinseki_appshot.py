@@ -6,7 +6,7 @@ from smoke_test import FIREBASE_STUB
 from account_test import AUTH_STUB
 from playwright.sync_api import sync_playwright
 ROWJS = """() => { const c = document.querySelector('#team-card'), w = c.getBoundingClientRect().width; let L = [...c.querySelectorAll('*')].filter(e => e.offsetParent && /^(1|2|3|4)/.test(e.innerText.trim()) && /(赤牌|青天井|緑一色|大蜜柑|お父さん|お母さん|高校生|祖父母)/.test(e.innerText) && e.getBoundingClientRect().height < 90 && e.getBoundingClientRect().width > w * .8); L = L.filter(e => !L.some(q => q !== e && q.contains(e))); return L.map(e => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.height]; }); }"""      # チーム順位の行の (上, 高さ)
-OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); PORT = 8815; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from safe import VW, VH
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); PORT = 8815; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from safe import VW, VH, SHOT_JS
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=MJ)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -16,7 +16,7 @@ LAST = ("118", "247", "183")      # 最後の1試合（じいじがトップ →
 GF4 = ((0, 0, 0, 0), (0, 1, 2, 3), (0, 2, 3, 1), (0, 3, 1, 2)); FIN = [0, 7, 9, 14]
 TABLES = [t for r in range(4) for t in [[4 * j + (m ^ GF4[j][r]) for j in range(4)] for m in range(4)] if t != FIN]      # 4試合×4卓。shinseki3d.py の seat_r と同じ組み方（ほかのチームの12人と1回ずつ当たる）。動画の4試合目の卓を最後に打つ
 with sync_playwright() as p:
-    b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP"); c.add_init_script("localStorage.setItem('__smoke_user', JSON.stringify({ uid: 'uidSHOT01', displayName: 'じいじ' }))")      # ログインしているのは、じいじ
+    b = p.chromium.launch(); c = b.new_context(viewport={"width": VW, "height": VH}, device_scale_factor=780 / VW, locale="ja-JP"); c.add_init_script(SHOT_JS); c.add_init_script("localStorage.setItem('__smoke_user', JSON.stringify({ uid: 'uidSHOT01', displayName: 'じいじ' }))")      # ログインしているのは、じいじ
     c.clock.set_system_time("2027-01-02T14:00:00+09:00")      # お正月の話なので、画面の「作成日」も1月2日にする
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
