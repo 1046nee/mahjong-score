@@ -2,7 +2,8 @@
 """場面ごとの静止画を、完成した動画と同じ見た目（字幕・ふきだし・スマホの枠・共通の締め）にして、1枚に並べる（書き出す前の確認用。docs/video-3d.md「作る順番」の2〜4）。
   NOTO_JP_STATIC=… python3.13 tools/b3d/story_sheet.py <表.json> <静止画のフォルダ> <アプリの画面のフォルダ> <スコア表の絵> <出力.png>
 表は daihon.py <動画> --story で作る: {"title", "to", "scenes": [{key, name, line, chunk, bub, ng, img, over}]}
-  img: 3d:<名前>[+<右上に小さく重ねる名前>]／app:<画面の名前>／sheet（手書きのスコア表）／full:<画面いっぱいに出す絵>
+  img: 3d:<名前>[+<右上に小さく重ねる名前>]・3d:<左>|<右>（2枚を並べてくらべる）／app:<画面の名前>／sheet（手書きのスコア表）／full:<画面いっぱいに出す絵>
+  over: lab:横,縦,色,字（物のそばの短い名前）／note:字 など。bub の人は「c1@.23,.36」のように場所も書ける（顔が大きい寄りで、顔にかぶらないように）
 字の形・位置は動画と同じ関数（jansoucut_clip.py・hachinin_clip.py）を使うので、安全な範囲（safe.py）からはみ出すと知らせる
 """
 import ast, json, os, sys
@@ -40,6 +41,8 @@ def over(im, o, P={}):
         title(im, "積む より先に…", 9, OR, 92)
     elif o == "5x5": table5(im)
     elif o.startswith("title:"): title(im, o[6:], 9, OR, 92)
+    elif o.startswith("lab:"):      # lab:横,縦（画面の割合）,色,字　… 物のそばに置く短い名前
+        x, y, c, t = o[4:].split(",", 3); x, y = float(x) * W, float(y) * H; plate(im, x, y, tw(t, 50) + 48, 80, {"g": GR, "o": OR, "k": INK}[c], 240, 18); ctext(im, x, y - 2, t, 50, WHITE)
     elif o.startswith("note:"): plate(im, W / 2, 1290, tw(o[5:], 44) + 60, 78, INK, 225, 16); ctext(im, W / 2, 1288, o[5:], 44, WHITE)
 def frame(s):
     global K_
@@ -50,11 +53,15 @@ def frame(s):
         if "t0" in m: d = ImageDraw.Draw(im); a, b = m["t0"], m["t1"]; an = np.arctan2((b[1] - a[1]) * H, (b[0] - a[0]) * W); L = np.hypot((b[0] - a[0]) * W, (b[1] - a[1]) * H) / 2 + 60; cx, cy = (a[0] + b[0]) / 2 * W, (a[1] + b[1]) / 2 * H; d.line([(min(W - 24, max(24, cx + L * np.cos(t) * np.cos(an) - 78 * np.sin(t) * np.sin(an))), cy + L * np.cos(t) * np.sin(an) + 78 * np.sin(t) * np.cos(an)) for t in np.linspace(0, 2 * np.pi, 90)], fill=(208, 44, 44), width=13, joint="curve")
     elif kind == "full": im = full(os.path.join(APP, nm + ".png"))
     else:
-        a, _, b = nm.partition("+"); im = full(os.path.join(D, a + ".png")); P = heads(a)
+        if "|" in nm:      # 3d:左|右 … 2枚を左右に並べてくらべる
+            im = BG.copy()
+            for q_, n_ in enumerate(nm.split("|")): im.paste(full(os.path.join(D, n_ + ".png")).resize((605, 1075), Image.LANCZOS).crop((38, 60, 567, 960)), (8 + q_ * 536, 380))
+        a, _, b = nm.partition("+"); im = im if "|" in nm else full(os.path.join(D, a + ".png")); P = heads(a.split("|")[-1])
         if b: q = full(os.path.join(D, b + ".png")).crop((0, 330, W, 1590)).resize((432, 504), Image.LANCZOS); ImageDraw.Draw(im).rounded_rectangle((526, 268, 974, 788), 22, fill=WHITE); im.paste(q, (534, 276))
     for o in s.get("over", []): over(im, o, P)
     done = []
     for j, (who, tx) in enumerate(reversed(s["bub"])):      # あとの言葉から置く（先に言う方が上に来て、読む順になる）
+        if "@" in who: who, at_ = who.split("@"); P[who] = [float(v) for v in at_.split(",")]      # 人@横,縦: 顔が大きい寄りで、顔にかぶらない場所を自分で決める
         p = P.get(who) or [.30 + .4 * (j % 2), .34 + .12 * j]
         if who not in P and kind == "3d": print("ふきだしの人が画面にいない:", K_, who)
         q, dy = tw(tx, 62) / 2 + 32, -170; x = max(SAFE[0] + q, min(SAFE[2] - q, p[0] * W))

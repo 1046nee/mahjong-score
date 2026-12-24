@@ -41,7 +41,10 @@ def fly(a, b, k, h=.20, kind=0, seed=0): r = random.Random(seed); s = math.sin(m
 # ---- 卓: チップありの卓だけ、マットの色がちがう（緑のチップが見える色）----
 NAVY = pmat("ch_navy", "#22325F", .95, .06, 60, .15)
 for o in bpy.data.objects:
-    if o.name.startswith(("tfe", "tfc")) and not o.name.startswith("tfelt"): o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = NAVY
+    if o.type == "MESH" and o.name.startswith(("tfe", "tfc", "tmid", "trf", "lidfM")) and not o.name.startswith("tfelt"):      # 主役の卓（M）の、布の部品すべて
+        for q in o.material_slots:
+            if q.material is None or q.material.name.startswith(("tb_felt", "ch_navy")):      # None＝読み直しで前の紺が消えたもの
+                q.link = "OBJECT"; q.material = NAVY
 LIDS = [o for o in bpy.data.objects["lidM"].children_recursive]; DAI = bbox("ch_dai", (.738, .738, .002), V3((0, 0, TOP + .0002)), NAVY, r=.02)      # 寄りの場面では、まん中の台をかくして、1枚の布にする
 def sprop(keys, f):
     a = set(bpy.data.objects); f(); L = [o for o in bpy.data.objects if o not in a]
@@ -68,16 +71,16 @@ def hako(key, p, n4, k=1.0):
 def batsu(key, C, k=1.0): return [bbox(f"bt{key}{a}", (.090 * k, .016 * k, .006 * k), V3(C) + V3((0, 0, .004 * k)), pmat("ch_red", "#E0453A", .4, .03), (0, 0, math.radians(a)), r=.3) for a in (-45, 45)]
 def maru(key, C, k=1.0): o = ring_mesh("mr" + key, .030 * k, .043 * k, .006 * k, pmat("ch_ok", "#23C39A", .4, .03)); o.location = V3(C) + V3((0, 0, .002)); return [o]
 KOKU = ["m2", "m3", "m4", "p5r", "p6", "p7", "s8", "s8", "s8", "s3", "s4", "s5", "z6", "z6"]
-sprop("nage", lambda: neru("n", KOKU, at2(.02, .250), 1.0, 2)); sprop("nani", lambda: hako("a", at2(.130, .125), (2, 4, 1, 5), 1.1))
-I_Y = (.185, .045, -.095); sprop("itsu", lambda: (bou("i", at2(-.105, I_Y[0]), 1.25), hai("i1", "s7", at2(-.135, I_Y[1], TT), 1.9), hai("i2", "s8", at2(-.070, I_Y[1], TT), 1.9), hai("i3", "p5r", at2(-.105, I_Y[2], TT * 1.1), 2.2)))
-sprop("ura", lambda: (tatsu("u", ["s8"] * 3, at2(0, .02), 2.7), hai("u9", "s7", at2(-.02, .22, .26), 1.7, (math.radians(62), .16, .10))))
-sprop("aka", lambda: [neru(f"a{q}", ["m5", "m5r", "m5"], at2(q * .100, .035), 1.42, 0, (0,)) for q in (-1, 1)]); sprop("aka", lambda: (batsu("a", at2(.100, -.075), 1.0), bbox("ak_s", (.004, .34, .010), at2(0, -.02, .004), pmat("ch_w2", "#EDE8DC", .5, .02), r=.3)))
-sprop("yakuman", lambda: tatsu("y", ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 3, at2(0, .02), 1.45, lean=10)); sprop("betsu", lambda: hako("b", at2(.135, .120), (0, 0, 0, 2), 1.1))
+sprop("nage", lambda: neru("n", KOKU, at2(.02, .250), 1.0, 2)); sprop("nani", lambda: hako("a", at2(.130, .160), (2, 4, 1, 5), 1.1))
+I_Y = (.215, .055, -.125); sprop("itsu", lambda: (bou("i", at2(-.085, I_Y[0]), 1.55), hai("i1", "s7", at2(-.122, I_Y[1], TT), 2.6), hai("i2", "s8", at2(-.046, I_Y[1], TT), 2.6), hai("i3", "p5r", at2(-.085, I_Y[2], TT * 1.1), 3.1)))
+sprop("ura", lambda: (tatsu("u", ["s8"] * 3, at2(0, .02), 2.7), hai("u9", "s7", at2(.135, .06, .200), 2.3, (math.radians(62), .16, .10))))
+sprop("aka", lambda: [neru(f"a{q}", ["m5", "m5r", "m5"], at2(q * .112, .085), 1.95, 0, (0,)) for q in (-1, 1)]); sprop("aka", lambda: (batsu("a", at2(.112, -.030), 1.0), bbox("ak_s", (.004, .26, .010), at2(0, .045, .004), pmat("ch_w2", "#EDE8DC", .5, .02), r=.3)))
+sprop("yakuman", lambda: tatsu("y", ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 3, at2(0, .02), 1.45, lean=10)); sprop("betsu", lambda: hako("b", at2(.135, .140), (0, 0, 0, 2), 1.1))
 def dodai():      # 表彰台（店の通路）。スコア・？・チップ
     for x, h, c, tx in ((-.80, .30, "#2F62C0", "スコア"), (0, .50, "#D9A62E", ""), (.80, .30, "#149AA3", "チップ")):
         y = -3.30; bbox("dd0" + c, (.76, .62, h), V3((x, y, h / 2)), pmat("dd" + c, c, .5, .03), r=.05); bbox("dd1" + c, (.79, .66, .035), V3((x, y, h + .012)), pmat("dd_w", "#F6F4EE", .5, .03), r=.2)
         if tx: o = text3d("ddt" + tx, tx, V3((x, y - .325, h / 2 - .005)), .19, pmat("dd_w", "#F6F4EE", .5, .03), ext=.004)
-sprop("dare,ap_end", dodai); sprop("dare", lambda: text3d("hatena", "？", V3((0, -3.30, 1.02)), .62, pmat("ch_gold", "#FFC93A", .35, .03), ext=.045)); sprop("ap_end", lambda: text3d("no1", "1", V3((0, -3.625, .245)), .30, pmat("dd_w", "#F6F4EE", .5, .03), ext=.004))
+sprop("dare,ap_end", dodai); sprop("dare", lambda: text3d("hatena", "？", V3((0, -3.30, 1.66)), 1.7, pmat("ch_gold", "#FFC93A", .35, .03), ext=.045)); sprop("ap_end", lambda: text3d("no1", "1", V3((0, -3.625, .245)), .80, pmat("dd_w", "#F6F4EE", .5, .03), ext=.004))
 # ---- 人 ----
 MOMO, TAKU, HINA, REN = "c1", "c2", "c3", "c0"; ALLT = [o for o in (*SETA, *SETB) if o.type == "MESH"]; SAIK = [o for o in bpy.data.objects if o.name.startswith("dice")]; YOTSU = ("c0", "c1", "c2", "c3")
 def hitori(nm, face="joy", up=True, turn=0.0, hands=None):
@@ -91,37 +94,38 @@ def yonin(faces, order=(REN, TAKU, MOMO, HINA), back=0.0, ups=()):
         sit_as(nm, f"c{s}", f); PEOPLE[nm]["root"].location += V3(Rz(s) @ V3((0, -back, 0)))
         if s in ups: pose_body(PEOPLE[nm]["body"], V3((.27, -.66, 1.46)), V3((-.27, -.66, 1.46)))
 def c_nage():
-    KC[0] = 1.7; hitori(MOMO); M_ = at2(-.185, .165); tower(M_, 4); q = 0
-    for a, h in ((V3((-.36, -.30, .98)), .16), (V3((.36, -.22, .96)), .26), (V3((.10, -.52, 1.06)), .20)):
+    KC[0] = 1.7; hitori(MOMO); M_ = at2(0, .120); tower(M_, 6); q = 0
+    for a, h in ((V3((-.36, -.30, .98)), .16), (V3((.36, -.22, .96)), .26), (V3((.05, -.50, 1.02)), .12)):
         for k in (.14, .42, .70): fly(a, M_ + V3((0, 0, .05)), k + .05 * (q % 3) / 3, h, 0, 7 + q); q += 1
 def c_nani(): KC[0] = 1.6; hitori(MOMO, "smile", False); p = tower(at2(-.130, .125), 13); chip(p + V3((.004, 0, .050)), (.42, .22, 1))
 def c_itsu():
-    away(*YOTSU, "c17", "c18"); KC[0] = 1.9
+    away(*YOTSU, "c17", "c18"); KC[0] = 2.3
     for j, y in enumerate(I_Y): chip(at2(.128, y, .006 if j < 2 else .070), (0, 0, .3 * j) if j < 2 else (.45, .30, .3))
 def c_ura():
     KC[0] = 1.35; hitori(TAKU, "worry", False, 0, ((.050, -.655, 1.225), (-.30, -.52, 1.05)))
-    for j in range(3): chip(at2((j - 1) * (TW + .0014) * 2.7, -.085, .005 if j < 2 else .060), (0, 0, j) if j < 2 else (.5, .2, 1))
+    for j in range(3): chip(at2((j - 1) * (TW + .0014) * 2.7, -.060, .005 if j < 2 else .050), (0, 0, j) if j < 2 else (.5, .2, 1))
 def c_ron(ron=False):
-    KC[0] = 2.3; yonin(("worry", "n" if ron else "worry", "joy", "n" if ron else "worry"), back=.16, ups=(2,)); G_ = at2(-.05, .245)
+    KC[0] = 4.0; yonin(("worry", "n" if ron else "worry", "joy", "n" if ron else "worry"), back=.16, ups=(2,)); G_ = at2(-.05, .245)
     for a in ((0, -.40),) if ron else ((0, -.40), (.40, 0), (-.40, 0)):
-        for j, k in enumerate((.12, .42, .72)): p = V3((*a, T0_ + .02)).lerp(G_, k); chip(p + V3((0, 0, .03 + .03 * j)), (0, 0, j))
-def c_aka(): KC[0] = 1.7; hitori(REN, "worry", False, .0, ((.20, -.60, 1.18), (-.20, -.60, 1.18))); chip(at2(-.100, -.075, .005), (0, 0, .2)); chip(at2(-.092, -.070, .050), (.4, .2, .9))
+        for j, k in enumerate((.12, .42, .72)): p = V3((*a, T0_ + .03)).lerp(G_, k); chip(p + V3((0, 0, .03 + .03 * j)), (0, 0, j))
+def c_aka(): KC[0] = 1.7; hitori(REN, "worry", False, .0, ((.20, -.60, 1.18), (-.20, -.60, 1.18))); chip(at2(-.112, -.040, .005), (0, 0, .2)); chip(at2(-.104, -.030, .045), (.4, .2, .9))
 def c_yakuman():
     KC[0] = 1.5; hitori(MOMO); r = random.Random(5)
     for i in range(30): z = r.random(); chip((r.uniform(-.40, .40), r.uniform(.00, .50), 1.00 + .85 * z), (r.uniform(-1.4, 1.4), r.uniform(-1.4, 1.4), r.uniform(0, 6)))
     for i in range(16): x = r.uniform(-.34, .34); chip(at2(x, r.uniform(.10, .22), .005 + .009 * (i % 3)), (0, 0, i))
-def c_betsu(): KC[0] = 1.6; hitori(REN); [tower(at2(x, y), n, 0, j) for j, (x, y, n) in enumerate(((-.205, .150, 12), (-.125, .165, 16), (-.160, .075, 9)))]
+def c_betsu(): KC[0] = 2.1; hitori(REN); [tower(at2(x, y), n, 0, j) for j, (x, y, n) in enumerate(((-.225, .165, 11), (-.118, .185, 15), (-.165, .060, 7)))]
 def c_dare(end=False):
     KC[0] = 2.0; [away(f"c{i}") for i in range(19)]
     def on(nm, x, h, f, hd, y=-3.30, turn=0.0): stand(nm, (x, y), FRONT_, hd, f, turn=turn); PEOPLE[nm]["root"].location.z += h
-    if end: on(TAKU, -.80, .33, "smile", (UPR, LH0)); on(REN, .80, .33, "joy", (RH0, UPL)); on(MOMO, 0, .53, "joy", (UPR, UPL)); on(HINA, -.42, 0, "smile", (UPR, LH0), -4.00)
-    else: on(TAKU, -.80, .33, "joy", (UPR, LH0)); on(REN, .80, .33, "joy", (RH0, UPL)); stand(MOMO, (0, -4.05), FRONT_, ((.050, -.60, 1.16), LH0), "n", turn=.32); PEOPLE[MOMO]["body"]["head"].rotation_euler[0] += .12
+    if end: on(TAKU, -.80, .33, "smile", (UPR, LH0)); on(REN, .80, .33, "joy", (RH0, UPL)); on(MOMO, 0, .53, "joy", (UPR, UPL))
+    else: on(TAKU, -.80, .33, "joy", (UPR, LH0)); on(REN, .80, .33, "joy", (RH0, UPL)); stand(MOMO, (0, -4.45), FRONT_, ((.050, -.60, 1.16), LH0), "n", turn=.32); PEOPLE[MOMO]["body"]["head"].rotation_euler[0] += .12
     [tower((x, -3.54, .332), n, 0, j) for j, (x, n) in enumerate(((1.10, 15), (1.01, 11), (-1.10, 4)))]
-def c_yaru(): KC[0] = 1.8; yonin(("n", "smile", "joy", "smile"), back=.04, ups=(2,)); [tower(V3(Rz(s) @ V3((.255, -.255, 0))) + V3((0, 0, T0_)), 10, 0, s) for s in range(4)]
+def c_yaru(): KC[0] = 2.6; yonin(("n", "smile", "joy", "smile"), back=.04, ups=(2,)); [tower(V3(Rz(s) @ V3((.255, -.255, 0))) + V3((0, 0, T0_)), 10, 0, s) for s in range(4)]
 # ---- 明かり: 夜の店。卓の上だけ明るくして、まわりは落とす ----
 AK = []
 for nm_, p_, e_, c_, sz in (("ck_key", (.10, -.30, 2.02), 26, "#FFE3BC", .55), ("ck_rim", (-.75, 1.45, 1.95), 22, "#9FC4FF", .50), ("ck_rim2", (.80, 1.40, 1.90), 18, "#FFC58A", .50), ("ck_fill", (0, -1.30, 1.25), 5, "#FFE9D2", .9)):
     L_ = bpy.data.lights.new(nm_, "AREA"); L_.size = sz; L_.energy = e_; L_.color = hexc(c_)[:3]; o_ = bpy.data.objects.new(nm_, L_); add(o_); o_.location = p_; o_.rotation_euler = (V3((0, .25, .95)) - V3(p_)).to_track_quat("-Z", "Y").to_euler(); o_.visible_camera = False; AK.append((o_, e_))
+LF = bpy.data.lights.new("ck_mae", "AREA"); LF.size = 2.2; LF.energy = 170; LF.color = hexc("#FFE6C8")[:3]; MAE = bpy.data.objects.new("ck_mae", LF); add(MAE); MAE.location = (-1.2, -7.4, 2.5); MAE.rotation_euler = (V3((0, -3.4, .95)) - MAE.location).to_track_quat("-Z", "Y").to_euler(); MAE.visible_camera = False      # 表彰台の場面: 前から顔を照らす
 def yoru(k=.10, key=1.0, exp=.10):
     for o, e0 in LE0: o.data.energy = 0 if o in KWL else e0 * k
     for L, e_ in LAMPS: L.energy = e_ * k
@@ -130,19 +134,21 @@ def yoru(k=.10, key=1.0, exp=.10):
             if i_.name in ("Strength", "Emission Strength"): i_.default_value = WARM0 * max(.10, k)
     for o, e in AK: o.data.energy = e * key; o.hide_render = key <= 0
     w.node_tree.nodes["Background"].inputs[1].default_value = .10 if k < .5 else 1.0; moon.energy = 0 if k < .5 else 2.6; sc.view_settings.exposure = exp
-_bf = _BF0; YORI = ("nani", "itsu", "ura", "aka", "yakuman", "betsu")
+_bf = _BF0; YORI = ("nage", "nani", "itsu", "ura", "aka", "yakuman", "betsu")
 def before(nm, u=None, d=1.0):
-    _bf("jansou" if nm not in ("dare", "ap_end") else "ap_end"); sparkle(-1, 0, (0, 0, 0), 1); CI[0] = 0; vis(CHIPS, False); [vis(L, False) for L in S_ON.values()]; vis(S_ON.get(nm, ()), True); vis(ALLT, False); vis(SAIK, nm not in YORI); vis(LIDS, nm not in YORI); vis([DAI], nm in YORI)
-    if nm in ("dare", "ap_end"): yoru(.42, 0, .20)
-    else: vis(FRONT, True); vis(HIDE_M, nm in ("ron", "yaru")); yoru()
-    vis(CEIL, nm not in ("ron", "yaru")); vis([o for o in OVER], nm not in ("ron", "yaru")); vis([o for o in bpy.data.objects if o.name.startswith("lpM")], False)
-STILL = {"nage": (c_nage, ((.02, -.62, 1.40), (-.01, .40, 1.03), 47, 11)), "nani": (c_nani, ((0, -.40, 1.24), (0, .34, .92), 46, 9)), "itsu": (c_itsu, ((0, -.10, 1.66), (0, .012, .76), 86, 16)), "ura": (c_ura, ((0, -.56, 1.14), (0, .30, .97), 46, 9)),
-    "ron": (c_ron, ((0, -.10, 3.75), (0, -.02, .76), 53, 16)), "ron1": (lambda: c_ron(True), ((0, -.10, 3.75), (0, -.02, .76), 53, 16)), "aka": (c_aka, ((0, -.60, 1.32), (0, .26, .93), 46, 9)), "yakuman": (c_yakuman, ((0, -.66, 1.12), (0, .30, 1.06), 44, 9)), "betsu": (c_betsu, ((0, -.52, 1.28), (0, .36, 1.00), 46, 9)),
-    "dare": (c_dare, ((0, -8.2, 1.45), (0, -3.3, .98), 66, 8)), "yaru": (c_yaru, ((.0, -2.05, 2.75), (.0, .04, .84), 52, 11)), "ap_end": (lambda: c_dare(True), ((0, -8.4, 1.55), (0, -3.3, 1.02), 66, 8))}
+    _bf("jansou" if nm not in ("dare", "ap_end") else "ap_end"); sparkle(-1, 0, (0, 0, 0), 1); CI[0] = 0; vis(CHIPS, False); [vis(L, False) for L in S_ON.values()]; vis(S_ON.get(nm, ()), True); vis(ALLT, nm == "yaru"); vis(SAIK, nm not in YORI); vis(LIDS, nm not in YORI); vis([DAI], nm in YORI)
+    vis([o for o in bpy.data.objects if o.name.startswith("emat")], nm not in ("dare", "ap_end")); MAE.hide_render = nm not in ("dare", "ap_end")
+    if nm in ("dare", "ap_end"): yoru(.30, 0, .15)
+    else: vis(FRONT, True); vis(HIDE_M, nm in ("ron", "ron1", "yaru")); yoru()
+    vis(CEIL, nm not in ("ron", "ron1", "yaru")); vis([o for o in OVER], nm not in ("ron", "ron1", "yaru")); vis([o for o in bpy.data.objects if o.name.startswith("lpM")], False)
+STILL = {"nage": (c_nage, ((.02, -.62, 1.40), (-.01, .40, 1.03), 47, 11)), "nani": (c_nani, ((0, -.40, 1.24), (0, .34, .92), 41, 9)), "itsu": (c_itsu, ((0, -.10, 1.66), (0, .012, .76), 78, 16)), "ura": (c_ura, ((0, -.56, 1.14), (0, .30, .97), 46, 9)),
+    "ron": (c_ron, ((0, -.10, 3.75), (0, -.02, .76), 66, 16)), "ron1": (lambda: c_ron(True), ((0, -.10, 3.75), (0, -.02, .76), 66, 16)), "aka": (c_aka, ((0, -.52, 1.56), (0, .22, .93), 41, 9)), "yakuman": (c_yakuman, ((0, -.66, 1.12), (0, .30, 1.06), 44, 9)), "betsu": (c_betsu, ((0, -.52, 1.28), (0, .36, 1.00), 43, 9)),
+    "dare": (c_dare, ((0, -8.2, 1.35), (0, -3.3, .92), 78, 8)), "yaru": (c_yaru, ((.0, -1.75, 2.95), (.0, .05, .82), 58, 11)), "ap_end": (lambda: c_dare(True), ((0, -8.2, 1.35), (0, -3.3, .92), 78, 8))}
+AGE = dict(nage=.10, nani=.075, itsu=.06, ura=.115, aka=.08, yakuman=.13, betsu=.115, dare=.09, ap_end=.09)      # 見せる物を、字幕（高さ .70〜.76）より上に上げる分（画面の高さに対して）
 def egaku(names, out):
     """静止画を描く。返すのは {場面: 頭の場所}"""
     H_o = {}; os.makedirs(out, exist_ok=True)
-    for nm in names: t0 = time.time(); o = still(nm); fp = os.path.join(out, nm + ".png"); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); H_o[nm] = o; print("STILL", nm, round(time.time() - t0), flush=True)
+    for nm in names: t0 = time.time(); cam_data.shift_y = -AGE.get(nm, 0) * (16 / 9 if cam_data.sensor_fit == "HORIZONTAL" else 1); o = still(nm); fp = os.path.join(out, nm + ".png"); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); H_o[nm] = o; print("STILL", nm, round(time.time() - t0), flush=True)
     return H_o
 if not _KURI_ON:
     if arg("--kuri", ""): kuri(globals(), os.path.join(os.path.dirname(os.path.abspath(__file__)), "chip3d.py"), arg("--kuri", ""), "egaku"); sys.exit(0)
