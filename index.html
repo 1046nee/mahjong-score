@@ -595,11 +595,11 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 /* 絵は丸の幅の76%の正方形の枠に収める（縦長の牌・正方形・横長の札のどれでも）。高さの割合は入れ物の高さが決まっていないと効かず、はみ出した（2026-10-28） */
 .av-ill { width: 76%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; pointer-events: none; flex: none; filter: drop-shadow(0 calc(var(--s, 26px) * .025) calc(var(--s, 26px) * .03) rgba(10,30,34,.38)); }
 .av-ill.w { width: 86%; } .av-ill.h { transform: rotate(-7deg); } /* 牌は少し傾けて、置いた感じに */
-/* アイコンと名前のシート（2026-12-24 作り直し）。画面全体がコレクションの「牌のケース」と同じ薄い緑（三麻のときは薄い青）。
+/* アイコンと名前のシート（2026-12-24 作り直し）。見出しの帯（白）の下は、コレクションの「牌のケース」と同じ薄い緑（三麻のときは薄い青）。
    上＝左に大きなアイコン（下のふちに、選んでいる絵の名札）、その右に名前の欄と「アイテム｜牌｜背景色」の切り替え。アイコンの上と下の線に、欄と切り替えの上と下がそろう。
    下＝溝1本に1つの種類を、端から端まで均等に並べる（右に空きを作らない）。3つとも同じ高さ（6行分）なので、切り替えてもシートの高さは変わらない */
 #form-modal:has(.av-sheet) .form-modal-box { max-height: 94vh; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--cg0) 0, var(--cg1) 100%); }
-#form-modal:has(.sheet-body.av-sheet) .form-modal-box > div:first-child { background: none; padding-bottom: 6px; } #form-modal:has(.sheet-body.av-sheet) .fm-x { border: 0; background: rgba(255,255,255,.85); box-shadow: 0 1px 3px var(--cgs); }
+#form-modal:has(.sheet-body.av-sheet) .form-modal-box > div:first-child { margin-bottom: 14px !important; } /* 見出しの帯は、ほかのシートと同じ白（ユーザーの指定）。色はその下から */
 #form-modal:has(.av-sheet) .form-modal-box > #form-modal-body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .av-sheet { --rh: 54px; --av: 98px; flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: var(--av) minmax(0, 1fr); grid-template-rows: 48px 40px minmax(0, calc(var(--rh) * 6 + 42px)) auto; grid-template-areas: "me name" "me seg" "body body" "btns btns"; gap: 10px 16px; }
 .av-me { grid-area: me; position: relative; } .av-me .uav { --s: var(--av) !important; box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(20,60,54,.26); }
@@ -622,9 +622,10 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 .av-hd { flex: none; margin: 0 0 -3px 10px; font-size: 12.5px; font-weight: 900; color: #1F2A28; line-height: 1.2; }
 .av-btns { grid-area: btns; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-top: 2px; } .av-btns > .sheet-close { margin: 0; background: rgba(255,255,255,.8); }
 @media (max-width: 359px) { .av-sheet { --av: 92px; column-gap: 12px; grid-template-rows: 46px 36px minmax(0, calc(var(--rh) * 6 + 42px)) auto; } .av-seg button { font-size: 12px; } .av-dot { width: 9px; height: 9px; margin-left: 3px; } .av-row.color .av-sw { width: 40px; } }
+@media (max-width: 759px) and (max-height: 700px) { .av-sheet { --rh: 51px; } } /* 背の低いスマホ（iPhone SE など）でも、動かさずに全部見える */
 /* PC（760px以上）は左にアイコン・名前・ボタン、右に切り替えと選ぶ一覧の2列 */
 @media (min-width: 760px) {
-  #form-modal:has(.av-sheet) .form-modal-box { max-width: min(820px, 94vw); padding: 22px 24px; }
+  #form-modal:has(.av-sheet) .form-modal-box { max-width: min(820px, 94vw); padding: 0 24px 22px; } #form-modal:has(.sheet-body.av-sheet) .form-modal-box > div:first-child { margin: 0 -24px 16px !important; padding-left: 24px; padding-right: 24px; }
   .av-sheet { --rh: 62px; --av: 132px; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: 42px auto minmax(0, 1fr) auto; grid-template-areas: "me seg" "me body" "name body" "btns body"; gap: 12px 26px; }
   .av-me { justify-self: center; align-self: start; margin-top: 6px; } .av-me small { font-size: 12px; } .av-name { align-self: start; height: 48px; margin-top: 22px; }
   .av-body { min-height: calc(var(--rh) * 6 + 38px); margin: 0; } .av-btns { grid-template-columns: 1fr; } .av-btns > .confirm-btn { order: -1; }
