@@ -152,7 +152,7 @@ G = Guard(); _ct0 = ctext
 def _gct(im, x, y, s, z, col, w=900):
     if len(col) < 4 or col[3] > 8: q = tw(s, z, w) / 2; G(s, x - q, y - z * .5, x + q, y + z * .5)
     _ct0(im, x, y, s, z, col, w)
-ctext = _gct      # ここから先の字は、安全な範囲（safe.py）の中か確かめる
+ctext, plate = G.watch(_gct, plate, tw)      # ここから先の字は、安全な範囲（safe.py）の中か・行の間が詰まっていないか確かめる
 import ast
 _t = ast.parse(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hachinin_clip.py"), encoding="utf-8").read()); _t.body = [x for x in _t.body if isinstance(x, ast.FunctionDef) and x.name in ("endcard", "sheet_", "bubble")]; assert len(_t.body) == 3; exec(compile(_t, "hachinin_clip.py", "exec"))      # 締め（笑顔の絵の上に題字）・困りごとの場面・ふきだし
 HK = Hook(os.environ["SHEET_HOOK"]); SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}
@@ -182,7 +182,7 @@ def spot(t, who, a, b): return spot_old(WP.old(t), who, WP.old(a), WP.old(b - 1e
 def note(im, tx, u=1):
     """字幕につける、小さい説明（黒い板）。字幕のすぐ上に置く"""
     q = ease(u / .25)
-    if q > 0: plate(im, W / 2, 1282, tw(tx, 40, 700) + 50, 74, (16, 22, 26), int(205 * q), 12); ctext(im, W / 2, 1280, tx, 40, (255, 255, 255, int(255 * q)), 700)
+    if q > 0: plate(im, W / 2, 1272, tw(tx, 40, 700) + 50, 74, (16, 22, 26), int(205 * q), 12); ctext(im, W / 2, 1270, tx, 40, (255, 255, 255, int(255 * q)), 700)
 def manga(im, u, d):
     """想像の中の怖い店: 牌をたたきつけた瞬間（場面の40%。jansoucut3d.py の kowai と同じ）に、漫画の集中線と「ドン！」"""
     h = d * .40; v = u - h

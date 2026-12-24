@@ -8,6 +8,7 @@
   下 1500:  投稿文・アカウント名・再生バー（約420）
   右下:     いいね・コメントのボタン（x>930 かつ y>1000）
 字・表・ふきだし・**スマホの絵**は SAFE の中に置く。映像は、主役を画面の幅の 10〜90% に入れ、少し広めに撮る（WIDE をレンズに掛ける。2026-12-22 ユーザーの指定で .90 → .84 に引いた）。
+**行の間**（2026-12-24 ユーザーの指定。すべての動画に共通）: 縦に重ねる字・板・絵の間は、最低 ROW_MIN。くっついて見える所を Guard が毎コマ探して、report() で出す
 使い方: check = Guard(); check(名前, 左, 上, 右, 下) を字を描くたびに呼び、最後に check.report()
 """
 CROP = (108, 285, 972, 1635); SAFE = (120, 290, 960, 1500); BTN = (930, 1000); WIDE = .84
@@ -42,10 +43,36 @@ def dark_check(fr):
     from PIL import Image
     bad = [k for k, f in sorted(fr.items()) if np.asarray(Image.open(f).convert("L").resize((36, 64))).mean() < 14]
     print("真っ黒なコマ:", bad if bad else "なし"); return bad
+ROW_MIN = 20
 class Guard:
-    def __init__(s): s.bad = {}
+    def __init__(s): s.bad = {}; s.tight = {}; s._im = None; s._b = []
+    def watch(s, ctext, plate, tw):
+        """字と板を描く関数に、行の間の見張りを付けて返す（どのクリップも、読みこんだあとに1回）"""
+        def c(im, x, y, t, z, col, w=900, *a, **k):
+            if (len(col) < 4 or col[3] > 200) and z >= 26: q = tw(t, z, w) / 2; s._add(im, "字", t, x - q, y - z * .44, x + q, y + z * .42)
+            return ctext(im, x, y, t, z, col, w, *a, **k)
+        def p(im, x, y, w, h, col, a=255, r=16):
+            if a > 200 and w >= 130 and h >= 44: s._add(im, "板", "", x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+            return plate(im, x, y, w, h, col, a, r)
+        return c, p
+    def _add(s, im, *b):
+        if im is not s._im: s._flush(); s._im = im
+        s._b.append(b)
+    def _flush(s):
+        B, s._b = s._b, []; P = [list(b) for b in B if b[0] == "板"]; L = []
+        for b in B:      # 板の上の字は、板と1つの物として数える
+            if b[0] != "字": continue
+            q = next((p for p in reversed(P) if p[2] - 6 <= (b[2] + b[4]) / 2 <= p[4] + 6 and p[3] - 6 <= (b[3] + b[5]) / 2 <= p[5] + 6), None)
+            if q is None: L.append(b)
+            elif not q[1]: q[1] = b[1]
+        L += [tuple(p) for p in P]
+        for i, a in enumerate(L):
+            for b in L[i + 1:]:
+                u, d = (a, b) if a[3] + a[5] < b[3] + b[5] else (b, a); o = min(u[4], d[4]) - max(u[2], d[2]); g = d[3] - u[5]
+                if o > .35 * min(u[4] - u[2], d[4] - d[2]) and -30 < g < ROW_MIN and u[1] != d[1]: k = f"「{u[1]}」と「{d[1]}」"; s.tight[k] = min(round(g), s.tight.get(k, 99))
     def __call__(s, name, x0, y0, x1, y1):
         o = max(SAFE[0] - x0, SAFE[1] - y0, x1 - SAFE[2], y1 - SAFE[3], (x1 - BTN[0]) if y1 > BTN[1] else 0)
         if o > 3 and o > s.bad.get(name, 0): s.bad[name] = round(o)
     def report(s):
+        s._flush(); s._im = None; print(f"行の間: 全部 {ROW_MIN}px 以上" if not s.tight else "行の間が詰まっている: " + "・".join(f"{k}（{v}px）" for k, v in sorted(s.tight.items(), key=lambda q: q[1])))
         print("文字の位置: 全部が安全な範囲の中" if not s.bad else "はみ出し: " + "・".join(f"{k}（{v}px）" for k, v in sorted(s.bad.items(), key=lambda q: -q[1]))); return not s.bad

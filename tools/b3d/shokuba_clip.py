@@ -22,6 +22,7 @@ borrow("jansoucut_clip.py", {"font", "tw", "ease", "ctext", "plate", "screen", "
 def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
+ctext, plate = G.watch(ctext, plate, tw)
 borrow("hachinin_clip.py", {"bubble", "head", "endcard"}); LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "favicon.png")).convert("RGBA")
 WP, TL = retime("shokuba", json.load(open(os.path.join(VD, "tl.json"), encoding="utf-8"))); K = {s["key"]: s for s in TL}; END = TL[-1]["t"][1]; FPS = 30; END_T = end_times([[c, d] for _, d, c, _, _ in K["ap_end"]["say"]], LEAD)      # 声のない間を詰めた時刻（tempo.py）
 FR = sorted((int(os.path.basename(f)[1:-4]), f) for f in glob.glob(os.path.join(SRC, "f*.png"))); FN = np.array([a for a, _ in FR]); _im = {}

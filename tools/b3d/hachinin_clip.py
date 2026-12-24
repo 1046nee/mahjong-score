@@ -23,6 +23,7 @@ G = Guard(); _ct = ctext
 def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(s, x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
+ctext, plate = G.watch(ctext, plate, tw)
 TL = json.load(open(os.path.join(DIRS[0], "timeline.json"))); FPS = TL["fps"]; VO = json.load(open(os.path.join(VDIR, "voice.json"), encoding="utf-8")); T3 = {s["key"]: s["t"] for s in TL["shots"]}; META = json.load(open(os.path.join(APP, "meta.json")))
 AP = {"ap_calc": .4, "ap_pick": 1.1, "ap_rank": .9, "ap_graph": .9, "ap_keep": .9, "ap_end": 1.2}; SHOTS = []; SAYS = []; FR = {}; _C = {}; SC = {}; PC = {}; BG = None; t_ = 0.0
 for n, (k, L) in enumerate(VO):
@@ -150,10 +151,10 @@ def sheet_(t, a, b, key="sheet"):
 def endcard(im, u, lead=None, up=0, T=None):
     """締め（全動画に共通。ending.py）: みんなの笑顔の絵の上に緑のぼかしを敷き、**上から ロゴのマーク →「麻雀のスコア記録アプリは」→［検索窓: まじゃすこ］**（ロゴは 2026-12-23 ユーザーの指定で戻した。**「で。」は声だけで、字は出さない**＝同じ日の指定）。
     窓には、声に合わせて1字ずつ打たれ、打ち終わると虫めがねが押される。ほかの字は出さない（2026-12-23 ユーザーの指定）。up＝字の組を上へ詰める量（その分ロゴを小さくする）。lead は使わない。顔は y 830 より下に置く（framefit の top）"""
-    from ending import CLICK
-    q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - 690 + up) / 170, 0, 1)) * 235, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q); t0 = T["まじゃすこ"] if T else .9
-    z = 150 - up; y1 = 294 + z; pop = 1 + .10 * max(0., 1 - abs(u - .30) / .12); z2 = int(z * (.8 + .2 * q) * pop); lg = LOGO.resize((z2, z2), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * q))); plate(im, W / 2, 294 + z / 2, z2 + 12, z2 + 12, WHITE, int(255 * q), int(z2 * .17)); im.alpha_composite(lg, (int(W / 2 - z2 / 2), int(294 + z / 2 - z2 / 2)))      # ロゴのマーク（SAFE の上の端から。緑の地に溶けないように白いふち）
-    ctext(im, W / 2, y1 + 50, "麻雀のスコア記録アプリは", 66, (255, 255, 255, al)); y0 = y1 + 178; WD_, HT_ = 800, 150; plate(im, W / 2, y0, WD_, HT_, WHITE, al, 75); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - t0) / .11) + 1)) if u >= t0 else 0; tx = "まじゃすこ"[:n]; x0 = W / 2 - WD_ / 2 + 62
+    from ending import CLICK, rows
+    z, yt, y0, yb = rows(up); q = ease(u / .3); g = np.zeros((H, 1), np.uint8); y = np.arange(H); g[:, 0] = np.clip((1 - np.clip((y - yb + 20) / 150, 0, 1)) * 235, 0, 255) * q; ov = Image.new("RGBA", (W, H), (*GR, 255)); ov.putalpha(Image.fromarray(g).resize((W, H))); im.alpha_composite(ov); al = int(255 * q); t0 = T["まじゃすこ"] if T else .9
+    pop = 1 + .10 * max(0., 1 - abs(u - .30) / .12); z2 = int(z * (.8 + .2 * q) * pop); lg = LOGO.resize((z2, z2), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: int(v * q))); plate(im, W / 2, 294 + z / 2, z2 + 12, z2 + 12, WHITE, int(255 * q), int(z2 * .17)); im.alpha_composite(lg, (int(W / 2 - z2 / 2), int(294 + z / 2 - z2 / 2)))      # ロゴのマーク（SAFE の上の端から。緑の地に溶けないように白いふち）
+    ctext(im, W / 2, yt, "麻雀のスコア記録アプリは", 66, (255, 255, 255, al)); WD_, HT_ = 800, 150; plate(im, W / 2, y0, WD_, HT_, WHITE, al, 75); d = ImageDraw.Draw(im); n = max(0, min(5, int((u - t0) / .11) + 1)) if u >= t0 else 0; tx = "まじゃすこ"[:n]; x0 = W / 2 - WD_ / 2 + 62
     if n: ctext(im, x0 + tw(tx, 100) / 2, y0 - 4, tx, 100, (*INK, al))
     if int(u * 3) % 2 == 0: x_ = x0 + (tw(tx, 100) + 8 if n else 0); d.rectangle((x_, y0 - 48, x_ + 6, y0 + 46), fill=(*GR, al))      # 点滅するカーソル
     k = max(0., 1 - abs(u - t0 - CLICK) / .16); r = 55 + 5 * k; cx = W / 2 + WD_ / 2 - 75; d.ellipse((cx - r, y0 - r, cx + r, y0 + r), fill=(*OR, al)); d.ellipse((cx - 27, y0 - 30, cx + 15, y0 + 12), outline=(255, 255, 255, al), width=10); d.line((cx + 10, y0 + 8, cx + 30, y0 + 28), fill=(255, 255, 255, al), width=12)      # 虫めがねのボタン

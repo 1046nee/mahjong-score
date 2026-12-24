@@ -19,6 +19,7 @@ borrow("jansoucut_clip.py", {"font", "tw", "ease", "ctext", "plate", "screen", "
 def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
+ctext, plate = G.watch(ctext, plate, tw)
 borrow("hachinin_clip.py", {"bubble", "title", "head", "endcard"})
 LOGO = Image.open(os.path.join(HERE, "..", "..", "assets", "favicon.png")).convert("RGBA")
 full = lambda p: Image.open(p).convert("RGB").resize((W, H), Image.LANCZOS).convert("RGBA")
