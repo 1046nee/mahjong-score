@@ -55,9 +55,9 @@ def title(im, s, u, col=GR, z=88, y=368, ink=WHITE):
 def tag(im, x, y, c, col, r=36): ImageDraw.Draw(im).ellipse((x - r, y - r, x + r, y + r), fill=col, outline=WHITE, width=5); ctext(im, x, y - 1, c, int(r * 1.15), WHITE)
 def matrix(im, k, u, d):
     """8×8 の表: だれと何回、同じ卓になったか（まだ＝0）。1回終わるごとに増えて、増えたマスが光る"""
-    done = [(-9 if k == "three" else .35)] + [(x + .30 if k == "three" else 99) for x in TL["three"][1:]]; q = ease((u - .05) / .25) if k == "swap" else 1.0; X0, C, Y0, R, HD = 148, 87, 380, 53, 88; N = "ABCDEFGH"
+    done = [(-9 if k == "three" else .35)] + [(x + .30 if k == "three" else 99) for x in TL["three"][1:]]; q = ease((u - .05) / .25) if k == "swap" else 1.0; X0, C, Y0, R, HD = 148, 87, 380, 50, 88; N = "ABCDEFGH"
     n = sum(u >= x for x in done); fl = max([0] + [1 - (u - x) / .7 for x in done if 0 <= u - x < .7])
-    plate(im, W / 2, 563, 836, 564, WHITE, int(250 * q), 22)
+    plate(im, W / 2, 551, 836, 540, WHITE, int(250 * q), 22)
     if q < .6: return
     ctext(im, W / 2, 316, f"{n}回目まで　だれと何回あたった？" if n else "だれと何回あたった？", 42, INK)
     for i, c in enumerate(N): tag(im, X0 + HD + C * i + C / 2, Y0 + 2, NAMES[c][0], GR if i < 4 else OR, 23); tag(im, X0 + HD / 2, Y0 + R * (i + 1), NAMES[c][0], GR if i < 4 else OR, 23)
@@ -68,10 +68,11 @@ def matrix(im, k, u, d):
             cnt = [sum(a in t and b in t for t in r) for r in ROUNDS[:n]]; v = sum(cnt); hot = cnt and cnt[-1] and fl > 0
             col = (240, 243, 242) if not v else (201, 232, 214) if v == 1 else (120, 196, 158) if v == 2 else (46, 140, 104)
             if hot: col = tuple(int(c0 + (c1 - c0) * fl) for c0, c1 in zip(col, (255, 214, 92)))
-            z = 1 + .12 * fl if hot else 1; plate(im, x, y, (C - 8) * z, (R - 7) * z, col, 255, 8); ctext(im, x, y - 1, str(v), 38, (165, 176, 174) if not v else WHITE if v > 2 and not hot else INK)
+            z = 1 + .12 * fl if hot else 1; plate(im, x, y, (C - 8) * z, (R - 7) * z, col, 255, 8); ctext(im, x, y - 1, str(v), 36, (165, 176, 174) if not v else WHITE if v > 2 and not hot else INK)
 def over(im, t, k, a, b):
     u = t - a; d = b - a; h = heads_at(t, a, b)
-    if k == "home": title(im, "8人集まったら", u, WHITE, 100, 350, INK); bubble(im, h.get("B"), "ただいまー！", u - .35, 64, -150)
+    if k == "home": title(im, "8人集まったら", u + .4, WHITE, 100, 350, INK);      # 題字は、1コマ目からはっきり出す（一覧で表紙になる）
+    if k == "home": bubble(im, h.get("B"), "ただいまー！", u - .35, 64, -150)
     if k == "play":      # わいわい打っている感じ
         bubble(im, h.get("D"), "うわー！", u - 1.62, 66); bubble(im, h.get("B"), "ロン！", u - 1.12, 74, -170, OR, WHITE)
     if k == "arrive":
@@ -88,16 +89,16 @@ def over(im, t, k, a, b):
             z = ease((u - d * .34 - .07 * i) / .25)
             if z > 0: x = W / 2 + (i - 1.5) * 206; plate(im, x, 355 + 20 * (1 - z), 196, 150, c, int(250 * z)); ctext(im, x, 326 + 20 * (1 - z), nm, 56, (255, 255, 255, int(255 * z))); ctext(im, x, 392 + 20 * (1 - z), g, 42, (255, 255, 255, int(255 * z)))
     if k == "pain": m = SAYS_AT3["pain", 1] - a; bubble(im, h.get("C"), "もう1回計算…", u - .3, till=m - .4); bubble(im, h.get("F"), "また違う！", u - m)
-    if k == "cheer": m = SAYS_AT3["cheer", 1] - a - .1; bubble(im, h.get("A"), "赤牌、1位だ！", u - .1, col=TC[0], ink=WHITE, till=m - .25); bubble(im, h.get("C"), "次トップなら逆転！", u - m, col=TC[2], ink=WHITE)
+    if k == "cheer": m = SAYS_AT3["cheer", 1] - a - .1; bubble(im, h.get("A"), "赤牌、1位だ！", u - .1, col=TC[0], ink=WHITE, till=m - .25); bubble(im, h.get("B"), "次トップなら逆転！", u - m, dy=-190, col=TC[1], ink=WHITE)      # 言うのは、点差が近い2位の青天井（4位や3位が言うと、直前のアプリの点数と合わない）
     if k == "clap": title(im, "優勝　赤牌", u, TC[0], 104)
 def bubble_ok(im, u): q = ease(u / .2); plate(im, W / 2, 1420, 640, 116, OR, int(245 * q)); ctext(im, W / 2, 1418, "全員と1回以上！", 66, (255, 255, 255, int(255 * q)))
 SAYS_AT = {(k, j): a for a, d, c, n, j, k in SAYS}; END_T = end_times(dict(VO)["ap_end"])      # 締めの「まじゃすこ」と言い始める時刻
 def subtitle(im, t):
     s = next(((c, k, a) for a, du, c, n, j, k in SAYS if a <= t < a + du + .10), None)
     if not s or s[1].startswith("ap_"): return
-    tx = s[0].rstrip("、。"); z = 74; top = s[1] in ("swap", "three")
+    tx = s[0].rstrip("、。"); top = s[1] in ("swap", "three"); z = 62 if top else 74      # 組み替えの場面は、表と卓の間に小さめの字でそろえて置く（席を移る印が、字幕に触れないように）
     while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
-    y = 935 if top else 362 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + 60, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = 906 if top else 362 if s[1] == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 76, z + 60, OR if s[1] in ("pain", "sheet") else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
 # ---- アプリの画面（動く） ----
 PW, PY = PHONE_W, PHONE_CY; VW_ = META["vw"]; KS = 780 / VW_; ROW = META["rows"]; RX = (VW_ - 32) / 2      # KS＝画面の1px → 絵のpx
 def app_bg():

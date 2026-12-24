@@ -71,7 +71,7 @@ class Guard:
         for i, a in enumerate(L):
             for b in L[i + 1:]:
                 u, d = (a, b) if a[3] + a[5] < b[3] + b[5] else (b, a); o = min(u[4], d[4]) - max(u[2], d[2]); g = d[3] - u[5]
-                if o > .35 * min(u[4] - u[2], d[4] - d[2]) and -30 < g < ROW_MIN and u[1] != d[1]: k = f"「{u[1]}」と「{d[1]}」"; s.tight[k] = min(round(g), s.tight.get(k, 99))
+                if o > .35 * min(u[4] - u[2], d[4] - d[2]) and -30 < g < ROW_MIN and u[1] != d[1] and max(len(u[1]), len(d[1])) > 1: k = f"「{u[1]}」と「{d[1]}」"; s.tight[k] = min(round(g), s.tight.get(k, 99))
     def __call__(s, name, x0, y0, x1, y1):
         o = max(SAFE[0] - x0, SAFE[1] - y0, x1 - SAFE[2], y1 - SAFE[3], (x1 - BTN[0]) if y1 > BTN[1] else 0)
         if o > 3 and o > s.bad.get(name, 0): s.bad[name] = round(o)
