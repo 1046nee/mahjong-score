@@ -89,7 +89,7 @@ def oto():
             with wave.open(os.path.join(VD, "voice", f"s{k:02d}_{j}.wav")) as f: r = f.getframerate(); x = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(float) / 32768
             x = np.interp(np.arange(int(len(x) * SR / r)) / SR, np.arange(len(x)) / r, x); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
     v *= .75 / np.abs(v).max(); C = []; st = lambda k: T[k]["t"][0]; put = lambda t, g=-14: C.append((t, X_(FX.SOUNDS["clack"]()), g, "onset"))
-     KR = json.load(open(os.path.join(VD, "moto.json"), encoding="utf-8")); kir = lambda k: st(k) + KR[k] - .12; bl = lambda n, g=.5, l=1.2: MU.bell(MU.hz(n), l, g)
+    KR = json.load(open(os.path.join(VD, "moto.json"), encoding="utf-8")); kir = lambda k: st(k) + KR[k] - .12; bl = lambda n, g=.5, l=1.2: MU.bell(MU.hz(n), l, g)
     for k in ("ki", "lease", "illumi", "kurosu", "cake", "shichi"):      # 変わる瞬間: きらきら（低い音から高い音へ）→ 牌の音
         for i, n in enumerate(("C6", "E6", "G6", "C7", "E7")): C.append((kir(k) - .04 + .045 * i, bl(n), -27, "onset"))
     for k, n, a, d in (("ki", 5, .25, .10), ("lease", 5, .22, .10), ("illumi", 4, .30, .10), ("kurosu", 9, .30, .115), ("cake", 5, .16, .11)): [put(kir(k) + a + d * i, -27) for i in range(n)]
