@@ -9,9 +9,9 @@ from smoke_test import FIREBASE_STUB
 from account_test import AUTH_STUB
 from playwright.sync_api import sync_playwright
 from safe import VW, VH, SHOT_JS
-KIND, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); PORT = 8820 + ["shokuba", "gonin", "sasou", "line"].index(KIND)
+KIND, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); PORT = 8820 + ["shokuba", "gonin", "sasou", "line", "machine"].index(KIND)
 TEAMS = [("若手チーム", "小林 中村 山本 加藤"), ("課長チーム", "吉田課長 山田課長 松本課長 井上課長"), ("部長チーム", "木村部長 林部長 斎藤部長 清水部長"), ("社長・副社長チーム", "社長 専務 副社長 常務"), ("総務チーム", "山崎 森 阿部 池田"), ("営業チーム", "橋本 山下 石川 中島"), ("開発チーム", "前田 藤田 小川 岡田"), ("経理チーム", "後藤 長谷川 村上 近藤"), ("広報チーム", "石井 坂本 遠藤 青木"), ("人事チーム", "藤井 西村 福田 太田")]
-NAMES = {"shokuba": [n for _, m in TEAMS for n in m.split()], "gonin": "はると みさき けんた あおい りく".split(), "sasou": "そうた れん ひまり ゆうま さくら だいき ほのか いつき".split(), "line": "ゆうすけ まなみ こうへい りさ".split()}[KIND]
+NAMES = {"shokuba": [n for _, m in TEAMS for n in m.split()], "gonin": "はると みさき けんた あおい りく".split(), "sasou": "そうた れん ひまり ゆうま さくら だいき ほのか いつき".split(), "line": "ゆうすけ まなみ こうへい りさ".split(), "machine": "はるか ゆうと みなみ そうた".split()}[KIND]
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=MJ)); srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -66,6 +66,8 @@ with sync_playwright() as p:
     c.route("https://www.gstatic.com/firebasejs/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=(FIREBASE_STUB + AUTH_STUB) if "firebase-app-compat" in r.request.url else "/* stub */"))
     c.route(lambda u: not u.startswith(f"http://127.0.0.1:{PORT}") and not u.startswith("https://www.gstatic.com/firebasejs"), lambda r: r.abort())
     g = c.new_page(); g.goto(f"http://127.0.0.1:{PORT}/", wait_until="load"); g.wait_for_timeout(500); g.add_style_tag(content=HIDE); log = lambda s: g.evaluate("s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\n+/g, '/').slice(0, 230) : null; }", s)
+    if KIND == "machine":      # 点数計算マシン: 4人・1試合。45,000・30,000・17,000・8,000 → +65.0・+10.0・-23.0・-52.0
+        setup(g, NAMES, "いつもの麻雀"); start(g, 0); g.add_style_tag(content=HIDE); play(g, [0, 1, 2, 3], [450, 300, 170, 80]); g.wait_for_timeout(500); g.evaluate("window.scrollTo(0, 0)"); g.wait_for_timeout(300); g.screenshot(path=os.path.join(OUT, "rank.png")); print(g.evaluate("() => document.querySelector('.view.active, #view-game').innerText.slice(0, 600)")); b.close(); sys.exit(0)
     if KIND == "shokuba":
         g.evaluate("() => { const st = document.createElement('style'); st.textContent = '#team-card *{word-break:auto-phrase}'; document.head.appendChild(st); }")
         setup(g, NAMES, "社内麻雀大会", [{"name": n, "members": [k * 4 + m for m in range(4)]} for k, (n, _) in enumerate(TEAMS)]); at(g, "#vs-team", "calc"); start(g)
