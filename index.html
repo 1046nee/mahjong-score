@@ -3171,7 +3171,12 @@ body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(va
 #view-watch .watch-badge { margin-left: var(--fw); margin-right: var(--fw); }
 /* 白い紙: 始まる所だけ角を丸く */
 :is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body, #view-setup .form-body) { margin-top: 10px; padding: 0 0 110px; gap: 0; background: #fff; border-radius: var(--fr) var(--fr) 0 0; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
-#view-setup .form-body { padding-bottom: 8px; } #view-detail .detail-body, #view-watch .detail-body { padding-bottom: 28px; }
+#view-setup .form-body { padding-bottom: 8px; }
+/* 試合の画面: 白い紙は「仲間ページに追加する」の段で終わり、その下は上と同じ地の色（四麻＝水色・三麻＝薄い青）。引っぱって見える画面の外も同じ色（2026-12-25 ユーザーの指定） */
+:is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body) { flex: 0 0 auto; padding-bottom: 10px; border-radius: var(--fr); }
+#view-game { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } #view-detail, #view-watch { padding-bottom: 40px; }
+body:has(:is(#view-game, #view-detail, #view-watch).active) { background: var(--z1); }
+:is(#view-game, #view-detail, #view-watch) .act-list:last-child { border-bottom-width: 0; }
 :is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body) > :not(.card):not(.act-list):not(:empty) { margin-left: var(--fw); margin-right: var(--fw); }
 :is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body) > :is(#game-state, #game-circles, #detail-circles, .gs-box):not(:empty) { margin-top: 12px; }
 :is(#view-game, #view-detail, #view-watch, #view-setup) .card { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 12px var(--fw); }

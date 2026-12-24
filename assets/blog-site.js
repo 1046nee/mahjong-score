@@ -463,7 +463,9 @@ desc: 'NAGAの使い方を実際の解析レポートで実演。雀魂の牌譜
       const fits = () => tb.scrollWidth <= wrap.clientWidth + 1;
       const narrow = window.innerWidth < 700; // 縦に長いとみなす行数: スマホ5行半・パソコン8行
       const tall = () => [...tb.querySelectorAll('td')].some(td => { const lh = parseFloat(getComputedStyle(td).lineHeight) || 22; return td.getBoundingClientRect().height > lh * (narrow ? 5.5 : 8) + 16; });
-      const ok = () => fits() && !(m.ncol >= 2 && tall());
+      const lines = td => { const c = getComputedStyle(td); return (td.getBoundingClientRect().height - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) / (parseFloat(c.lineHeight) || 15); };
+      const thin = td => [...td.textContent.trim()].length >= 14 && td.clientWidth < parseFloat(getComputedStyle(td).fontSize) * 6.5 && lines(td) > 4.5; // 長い文が、6字ほどの細い列で縦に伸びている
+      const ok = () => fits() && !(m.ncol >= 2 && tall()) && !(narrow && m.ncol >= 4 && [...tb.querySelectorAll('td')].some(thin));
       // 表は表のまま（2026-10-27〜 カードの形はやめた）: 折り返しを許す → 小さく → もっと小さく → それでも入らなければ左の列を固定して横にずらす
       if (ok()) return;
       tb.classList.add('tb-loose');
@@ -471,7 +473,10 @@ desc: 'NAGAの使い方を実際の解析レポートで実演。雀魂の牌譜
       tb.classList.add('tb-compact');
       if (ok()) return;
       tb.classList.add('tb-tight');
-      if (!fits()) {
+      // 画面には入っていても、列が細くつぶれて7行をこえる（6字より細い列なら5行をこえる）セルがある表は、横にずらす形にする（選手名の列が4字の幅で縦に伸びていた。2026-12-25）
+      const squash = fits() && narrow && m.ncol >= 4 && [...tb.querySelectorAll('td')].some(td => lines(td) > 7.2 || thin(td));
+      if (squash) tb.classList.remove('tb-tight');
+      if (!fits() || squash) {
         // 横にずらす表の幅: 列ごとに「中身を1行にした幅（16字ぶんまで）」を足したもの。長い文の列が細く押しつぶされて縦に伸びないように
         tb.classList.add('tb-sticky'); wrap.classList.add('tb-scrolls');
         const em = parseFloat(getComputedStyle(tb).fontSize) || 11;

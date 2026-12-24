@@ -103,7 +103,8 @@ def seg7(name, txt, loc, h, m, parent, align=1):
             sk = (ya + yb) / 2 * .12; V += [(xa + ya * .12 if not hor else xa + sk, ya, 0), (xb + ya * .12 if not hor else xb + sk, ya, 0), (xb + yb * .12 if not hor else xb + sk, yb, 0), (xa + yb * .12 if not hor else xa + sk, yb, 0)]; F.append((b, b + 1, b + 2, b + 3))
         x0 += adv
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(m); o = bpy.data.objects.new(name, me); add(o); o.location = loc; o.parent = parent; return o
-SCORES = ("40200", "17500", "25100", "17200")      # 卓に出る点数（席0から反時計回り。アプリの画面 in0〜in4 と同じ数字）
+SCORES = ("40200", "31300", "3300", "25200") if SCENE == "chip" else ("40200", "17500", "25100", "17200")      # チップの動画は、席2の人がラス。
+# 卓に出る点数（席0から反時計回り。アプリの画面 in0〜in4 と同じ数字）
 LEDA = glow("mc_leda", "#FFB03A", 4.2); STICKW = pmat("mc_stick", "#F6F3EA", .35, .03); CLEARD = clear_mat("mc_dicecase", a=.12); LCDB = pmat("mc_lcd", "#0B0D0F", .22, .03)
 # 卓のわくと側面（2026-12-23 ユーザーの指定）: わくの上は平らで、四すみが丸い。その外は、打つ人の方へ向いた**斜めの側面**が、角まで1つづきに回る。**点数の表示と、そのすぐ下の点棒箱は、側面を掘って埋めこむ**（ぶら下げない・板を貼らない）。色も側面とそろえる（side_tone）。わくの上は、席ごとに右手側の **起家札のくぼみ**（kicha_seat）だけ。ボタンはわくに付けない（次の局のボタンは真ん中の台にある）
 FR_IN, FR_OUT, FR_H, FR_R, FR_RO = .370, .450, .133, .048, .010      # 内のふち・平らな所の外・内がわの厚み・四すみの丸み・上のふちの丸み
@@ -173,17 +174,20 @@ def score_panel(tag, s, g):
     d = WINS[3]; pocket(f"tdsp{tag}{s}", WINS, WIN_V, [(0, 0, 0), (.0008, .0003, 0), (.0046, d - .0004, 0), (.0050, d, 1)], [BODYK, LCDS], g); z = -d + .0005
     for k, (dx, dy, h, c) in enumerate(SCORE_AT): seg7(f"tled{tag}{s}{k}", SCORES[(s + k) % 4], V3((dx, dy - WIN_V, z)), h, LEDR if c else LEDA, g, 0)
     _mk(f"tled{tag}{s}o", [(r * math.cos(a) * .060, r * math.sin(a) * .0170 - .0143 - WIN_V, z) for r in (1, .965) for a in (math.tau * q / 40 for q in range(40))], [(q, (q + 1) % 40, 40 + (q + 1) % 40, 40 + q) for q in range(40)], [M_WHITE], None, None, g)
+import tenbo
 TENBO = ((10000, 1, "#D8322B"), (5000, 2, "#F5C400"), (1000, 4, "#1F6FD1"), (500, 1, "#16A05A"), (100, 5, "#F2F2EE")); TSLOT = ((0, 0), (0, 1), (1, 0), (2, 0), (3, 0))      # 25,000点の持ち方（2026-12-24 ユーザーの指定: 赤1・黄2・青4・緑1・白5）。箱の左から: 点数・本数・色。TSLOT＝（何番目のしきり, 何段目から）＝赤と黄は同じしきり（色と点の模様は scene.py の s2_sticks・サイトの道具図鑑と同じ）
 def point_box(tag, s, g):
     """点棒箱（点数の表示のすぐ下）: 側面を掘った、上があいた箱。10,000点と5,000点・1,000点・500点・100点の点棒が、4つに分けて寝かせてある"""
     W_, H_, _, d = BOXS; pocket(f"tbox{tag}{s}", BOXS, BOX_V, [(0, 0, 0), (.0008, .0003, 0), (.0018, .0016, 0), (.0022, d - .0025, 0), (.0045, d, 0)], [BODYK], g); wi = W_ - .0044
     for k in (1, 2, 3): bbox(f"tbox{tag}{s}w{k}", (.0030, H_ - .0040, d - .0030), V3(((k - 2) * wi / 4, -BOX_V, -d + (d - .0030) / 2)), BODYK, parent=g, r=.2)
     dot = pmat("mc_tdot", "#FFFFFF", .4, .02); dgr = pmat("mc_tdotg", "#9EA3A3", .4, .02)
-    for k, (v, n, c) in enumerate(TENBO):
+    assert sum(map(int, SCORES)) == 100000, "4人の点数の合計が 100,000点ではない"
+    for k, ((v, _, c), n) in enumerate(zip(TENBO, tenbo.kazu(SCORES[s]))):      # 本数は、この席の点数の表示から（tenbo.py）
+        j0 = TSLOT[k][1] if k != 1 else tenbo.kazu(SCORES[s])[0]      # 黄は、赤の下から
         xx = (TSLOT[k][0] - 1.5) * wi / 4; mt = pmat(f"mc_tb{v}", c, .32, .03)
         for j in range(n):
-            y = -BOX_V + (j + TSLOT[k][1] - 2) * .0113; bbox(f"tbox{tag}{s}s{k}{j}", (.078, .0086, .0052), V3((xx, y, -d + .0030)), mt, parent=g, r=.35)
-            for q, dx in enumerate({10000: (-.010, 0, .010), 5000: (-.010, 0, .010), 1000: (0,), 500: (-.012, -.006, 0, .006, .012), 100: (-.0075, -.0025, .0025, .0075)}[v]): fsphere(f"tbox{tag}{s}d{k}{j}{q}", .0024 if v == 1000 or (v >= 5000 and q == 1) else .0014, V3((xx + dx, y, -d + .0058)), dgr if v == 100 else dot, (1, 1, .3), g)
+            y = -BOX_V + ((j + j0) % 5 - 2) * .0113; dz = (j + j0) // 5 * .0052; bbox(f"tbox{tag}{s}s{k}{j}", (.078, .0086, .0052), V3((xx, y, -d + .0030 + dz)), mt, parent=g, r=.35)
+            for q, dx in enumerate({10000: (-.010, 0, .010), 5000: (-.010, 0, .010), 1000: (0,), 500: (-.012, -.006, 0, .006, .012), 100: (-.0075, -.0025, .0025, .0075)}[v]): fsphere(f"tbox{tag}{s}d{k}{j}{q}", .0024 if v == 1000 or (v >= 5000 and q == 1) else .0014, V3((xx + dx, y, -d + .0058 + dz)), dgr if v == 100 else dot, (1, 1, .3), g)
 def die(name, a, loc, rz, parent, faces=(1, 2, 3)):
     """サイコロ。faces＝上・手前・右の目"""
     e = bpy.data.objects.new(name, None); add(e); e.parent = parent; e.location = loc; e.rotation_euler = (0, 0, rz); bbox(name + "b", (a, a, a), V3((0, 0, 0)), M_WHITE, parent=e, r=.14); g = .27 * a

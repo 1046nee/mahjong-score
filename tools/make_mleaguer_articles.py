@@ -36,7 +36,7 @@ def born(n): return dt.date(*map(int, MT.BIRTH[n].split("-"))) if n in MT.BIRTH 
 def age(b, d=TODAY): return d.year - b.year - ((d.month, d.day) < (b.month, b.day))
 def agespan(n): b = born(n); return f'<span class="age" data-b="{b.isoformat()}">{age(b)}</span>歳'
 CSS = """
-.mp { display: flex; gap: 9px; align-items: center; min-width: 0; } .mp > span { min-width: 0; line-height: 1.45; } .mp b { font-size: 14px; color: #1F2A28; margin-right: 6px; white-space: nowrap; }
+.mp { display: flex; gap: 9px; align-items: center; min-width: 0; } .mp > span { min-width: 0; line-height: 1.45; } .mp b { display: block; font-size: 14px; color: #1F2A28; white-space: nowrap; } .mp b + .mp-t { margin-top: 3px; } /* チーム名は、いつも名前の下（2026-12-25 ユーザーの指定） */
 .mp small { display: block; font-size: 12px; color: #5F6E6B; line-height: 1.55; }
 .mp-f { flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 0; } .mp-no { flex: none; display: inline-block; border-radius: 50%; background: #E4EBE9; }
 .mp-t { display: inline-block; font-size: 10.5px; font-weight: 800; line-height: 1; padding: 4px 7px; border-radius: 4px; white-space: nowrap; }
