@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """「そこで、まじゃすこ」シリーズの台本（2026-12-23 ユーザーの依頼「台本がないものは、ルールに則って作って」）。
-**この8本の台本の正はここ**: chip（チップありの麻雀）・saikyo（いちばん強いのは、だれ？）・gonin（5人いたら）・shokuba（職場で麻雀大会）・line（LINEに埋もれたスコア表）・rekishi（全自動卓）・hataraku（雀荘で働くなら）・sasou（さそう方法）。
+**この8本の台本の正はここ**（続きの9本は daihon_an.py。使い方は同じ）: chip（チップありの麻雀）・saikyo（いちばん強いのは、だれ？）・gonin（5人いたら）・shokuba（職場で麻雀大会）・line（LINEに埋もれたスコア表）・rekishi（全自動卓）・hataraku（雀荘で働くなら）・sasou（さそう方法）。
 作成ずみの3本は jansoucut_voice.py・hachinin_voice.py・shinseki_voice.py が正。事実の元と言い方の注意は docs/video-sokode.md。
   python3 tools/b3d/daihon.py --check               … ルールを全部確かめる（下の check）
+  python3 tools/b3d/daihon.py --naga [名前 …] [-v]  … 声を作らずに、長さと読みを見る（1本 数秒）
   python3 tools/b3d/daihon.py <名前> <フォルダ>      … 声を作る（VOICEVOX:青山龍星。エンジンを 127.0.0.1:50021 で動かしておく）。voice.json は 3D の --voice2 にそのまま使える
   python3 tools/b3d/daihon.py <名前> --story <表.json>  … 静止画を並べる表（story_sheet.py）
   python3 tools/b3d/daihon.py <名前> --md            … 人が読む表（Notion に貼る）
@@ -174,6 +175,7 @@ WAIT = {"shokuba": dict(kiku=1.1, zen=.7, tanomu=.7, nyu=.8, ss_tie=.8, keisan=.
         "saikyo": dict(ore=.7, reki=.7, app=.7, ai=.5, yara=.6, damaru=.6, wasure=.7, ap_calc=.4, ap_in=.6, ap_mina=.4, ap_rank=.8, hibi=.8, top=.7, yappari=.8, ap_end=1.5),
         "gonin": dict(go=0.8, hima=0.9, miru=1, chigau=0.9, kotae=0.8, naisho=0.8, koutai=2, sheet=0.4, ap_calc=0.4, ap_pick=0.8, ap_rank=0.8, toriai=1.4, ap_end=1.5)}
 ORDER = ["shokuba", "hataraku", "sasou", "line", "rekishi", "gonin", "saikyo", "chip"]      # 静止画を作る順
+import daihon_an; daihon_an.add(D, WAIT, ORDER, S, sheet, CALC, END_LINE)      # 台本の続き（9本。2026-12-25）
 OK_LEN = 14      # 1つの字の長さ（「、」「。」を除く）
 NG = {"いま": "「今」か「現在」", "ぜんぶ": "全部", "めんどう": "面倒", "あがり": "アガリ", "どうし": "同士", "賭け": "賭けの話はしない", "清算": "お金のやり取りに見せない", "見逃すな": "中身のない命令"}
 def chunks(line):
@@ -187,10 +189,13 @@ def check(names=None):
         if len(set(K)) != len(K): e("場面の名前が重なっている")
         if set(WAIT[n]) != set(K): e(f"間（WAIT）と場面の名前が合わない {set(WAIT[n]) ^ set(K)}")
         if K[-1] != "ap_end" or d["scenes"][-1]["say"] != d.get("end", END_LINE): e("最後が共通の締めではない")
-        if "own_ng" in d:
+        if d.get("kind") == "B":
+            if any(k.startswith("ap_") and k != "ap_end" for k in K): e("「なるほど」型に、アプリの説明の場面がある")
+        elif "own_ng" in d:
             if K[K.index("ap_calc") - 1] != d["own_ng"]: e("まじゃすこの直前が、困りごとの場面ではない")
         elif "ap_calc" not in K or K[K.index("ap_calc") - 1] != "sheet": e("まじゃすこの直前が、手書きのスコア表の寄りではない")
-        if "own_ng" not in d and YOMENAI not in d["scenes"][K.index("sheet")]["say"]: e("スコア表の場面に「読めない・合わない」が無い")
+        if d.get("kind") != "B" and "own_ng" not in d and YOMENAI not in d["scenes"][K.index("sheet")]["say"]: e("スコア表の場面に「読めない・合わない」が無い")
+        if set(d.get("note", {})) - set(K): e(f"注意書きの場面の名前がちがう {set(d['note']) - set(K)}")
         ap = [k for k in K if k.startswith("ap_") and k not in ("ap_calc", "ap_end")]
         if len(ap) > 4: e(f"機能の場面が多い {ap}")
         for s in d["scenes"]:
@@ -198,6 +203,7 @@ def check(names=None):
                 for c in chunks(s["say"]):
                     t = re.sub("[、。？！]", "", c)
                     if len(t) > OK_LEN: e(f"{s['key']}: 1つの字が長い「{t}」{len(t)}字")
+                    if "kind" in d and re.search("[。？！].", c): e(f"{s['key']}: 1つの字に、2つの文が入る「{c}」（短い言葉は次とくっつく。言い方を変える）")
             for k in ("pic", "aim", "fun"):
                 if not s[k]: e(f"{s['key']}: {k} が空")
             for w, r in NG.items():
@@ -206,6 +212,20 @@ def check(names=None):
                 if len(b) > 13: e(f"{s['key']}: ふきだしが長い「{b}」")
     if sum(D[n]["scenes"][0]["say"].endswith("？") for n in ORDER) > 1: bad.append("問いかけで始まる動画が2本以上ある")
     return bad
+def naga(n):
+    """声を作らずに、長さを見積もる（VOICEVOX に読みの長さだけを聞く。1本 数秒）。場面ごとの秒と、長すぎる場面（tempo.LONG）を出す"""
+    import urllib.parse, urllib.request
+    import jansou_voice as JV, tempo
+    JV.YV.FIX.update(END_FIX); JV.YV.FIX.update(D[n]["fix"]); T = 0; bad = []
+    for s in D[n]["scenes"]:
+        v = []
+        for c in JV.chunks(s["say"]):
+            q = json.load(urllib.request.urlopen(urllib.request.Request(JV.YV.VV + "/audio_query?" + urllib.parse.urlencode(dict(text=JV.reading(c), speaker=JV.YV.SPEAKER)), method="POST")))
+            v.append((.03 + .06 + sum((m["consonant_length"] or 0) + m["vowel_length"] + 0 for a in q["accent_phrases"] for m in a["moras"]) + sum((a["pause_mora"] or {"vowel_length": 0})["vowel_length"] * .4 for a in q["accent_phrases"])) / JV.YV.SPEED)
+        t = sum(v) + .06 * (len(v) - 1) + WAIT[n][s["key"]] + (.44 if s["key"] == "ap_end" else 0); T += t
+        if t > tempo.LONG and s["key"] != "ap_end": bad.append(f"{s['key']} {t:.1f}")
+        if "-v" in sys.argv: print(f"  {s['key']:9} {t:4.1f}  " + "｜".join(JV.disp(c) + "＝" + JV.reading(c) for c in JV.chunks(s["say"])))
+    m = D[n].get("maxlen", 60); print(f"{n:8} 場面 {len(D[n]['scenes'])}・見こみ {T:.1f}秒" + ("" if 40 <= T <= m else f"　!! 40〜{m}秒に入っていない") + (("　4秒をこえる場面: " + "・".join(bad)) if bad else "")); return T
 def voice(n, out):
     import io, wave
     import jansou_voice as JV
@@ -218,7 +238,7 @@ def voice(n, out):
             with wave.open(io.BytesIO(w)) as wf: t = wf.getnframes() / wf.getframerate()
             lst.append([JV.disp(c), round(t, 3)]); print(s["key"], JV.disp(c), JV.reading(c), round(t, 2))
         res.append([s["key"], lst])
-    json.dump(res, open(os.path.join(out, "voice.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1); t = length(n, res); print(f"{n} 声 {t[0]:.1f}秒・動画の見こみ {t[1]:.1f}秒" + ("" if 40 <= t[1] <= 60 else "　!! 40〜60秒に入っていない")); return t
+    json.dump(res, open(os.path.join(out, "voice.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1); t = length(n, res); print(f"{n} 声 {t[0]:.1f}秒・動画の見こみ {t[1]:.1f}秒" + ("" if 40 <= t[1] <= D[n].get("maxlen", 60) else f"　!! 40〜{D[n].get('maxlen', 60)}秒に入っていない")); return t
 def length(n, res):
     """(声だけの秒, 間（WAIT）を入れた動画の見こみ)"""
     v = sum(d for _, L in res for _, d in L) + sum(.06 * (len(L) - 1) for _, L in res); return v, v + sum(WAIT[n].values())
@@ -264,6 +284,7 @@ if __name__ == "__main__":
     if "--timeline" in a: json.dump(timeline(a[0], a[1]), open(a[a.index("--timeline") + 1], "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit(0)
     if not a or a[0] == "--check":
         b = check(); print("\n".join(b) or f"ルール: {len(ORDER)}本とも、そろっている"); sys.exit(1 if b else 0)
+    if a[0] == "--naga": [naga(n) for n in ([x for x in a[1:] if x in D] or ORDER)]; sys.exit(0)
     if "--md" in a: print(md(a[0]))
     elif "--story" in a: json.dump(story(a[0]), open(a[a.index("--story") + 1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     else:
