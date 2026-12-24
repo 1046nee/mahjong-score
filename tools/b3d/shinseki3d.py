@@ -181,7 +181,9 @@ def hold(i, B, nm, droop=0.0):
 def stride(x, T, D, x0=0.0):
     """歩いて、だんだん遅くなって止まる。x＝時刻・T＝止まる時刻・D＝道のり・x0＝始めに進んでいる割合。返すのは (進んだ割合, (足の角度, 歩幅), 残りの割合)。足の角度は進んだ距離から決めるので、足がすべらない。歩幅は速さに合わせて0へ"""
     q = min(1.0, x0 + (1 - x0) * max(0.0, x) / T); a = 1 - (1 - q) ** 2; return a, feet(a * D, D), 1 - q
-def mix(a, b, k): return tuple(V3(x).lerp(V3(y), k) for x, y in zip(a, b))
+def mix(a, b, k):
+    """両手の行き先を、a から b へ。大きくふり上げる手は、外へふくらませる（肩のすぐ横を通すと、腕の向きが1コマで変わって、手が飛ぶ）"""
+    return tuple(V3(x).lerp(V3(y), k) + (V3((g * .20, .16, 0)) * math.sin(math.pi * max(0, min(1, k))) if V3(y).z - V3(x).z > .3 else V3((0, 0, 0))) for x, y, g in zip(a, b, (1, -1)))
 def bow(B, deg, hands):
     """上半身を前へ倒す（頭・胴・腕は1つの固まりのまま、脚の付け根を軸に回す）。put_person のあとに呼ぶ"""
     a = math.radians(deg); B["bow"] = a; B["torso_rx"] -= a; C_ = V3((0, -.80, HIP_Z)); R_ = Quaternion((1, 0, 0), -a); h = [C_ + R_ @ (V3(x) - C_) for x in hands]; pose_body(B, *h); B["head"].rotation_euler[0] -= a * .55
