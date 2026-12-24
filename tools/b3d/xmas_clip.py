@@ -44,19 +44,20 @@ def jingle(B=.43):
         at = k * 4 * B; MU.put(buf, MU.pad([MU.hz(x) for x in C[c]], 4 * B + .3, .13, 1200), at); MU.put(buf, MU.marimba(MU.hz(C[c][0]) / 2, .8, .30), at); MU.put(buf, MU.marimba(MU.hz(C[c][2]) / 2, .8, .22), at + 2 * B)
         for i in range(8): MU.put(buf, MU.hat(.10 if i % 2 == 0 else .055, True), at + i * B / 2)      # そりの鈴
     return buf[:int(END * SR)]
+X_ = lambda x: np.interp(np.arange(int(len(x) * SR / FX.SR)) * FX.SR / SR, np.arange(len(x)), x)      # 牌の音の、1秒あたりの数をそろえる
 def oto():
     v = np.zeros(int(END * SR))
     for s in TL:
         for a, d, _, k, j in s["say"]:
             with wave.open(os.path.join(VD, "voice", f"s{k:02d}_{j}.wav")) as f: r = f.getframerate(); x = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(float) / 32768
             x = np.interp(np.arange(int(len(x) * SR / r)) / SR, np.arange(len(x)) / r, x); i = int(a * SR); v[i:i + len(x)] += x[:len(v) - i]
-    v *= .75 / np.abs(v).max(); C = []; st = lambda k: T[k]["t"][0]; put = lambda t, g=-14: C.append((t, FX.SOUNDS["clack"](), g, "onset"))
+    v *= .75 / np.abs(v).max(); C = []; st = lambda k: T[k]["t"][0]; put = lambda t, g=-14: C.append((t, X_(FX.SOUNDS["clack"]()), g, "onset"))
     [put(-.20 + .20 * i + .385) for i in range(3) if -.20 + .20 * i + .385 > 0]; [put(st("atsume") + .04 + .075 * i + .40, -21) for i in (0, 4, 8)]; [put(say("atsume", 1) + .42 + .16 * i + .40, -18) for i in range(3)]; [put(say("wakeru", 1) + .25 + .16 * i, -20) for i in range(3)]
     A, B = say("tree", 0), say("tree", 1); [put(A + (B - A) * i / 5 + .35, -22) for i in range(5)]; A, B = say("te", 0), say("te", 1); [put(A + (B - A) * i / 4.6 + .30, -19) for i in range(5)]
     put(say("kujaku", 1) + .12, -13); put(say("kujaku", 1) + .30, -15); put(say("shichi", 0) + .10 + .37, -12); b = say("cake", 1) - st("cake"); [put(st("cake") - .10 + (b - .40) * (i + .5) / 5 + .25, -19) for i in range(5)]; put(say("cake", 1) + .22 + .285, -11)
-    return SK.mix(END, v, (jingle(), 0, 0), C, fade_in=.05, fade_out=1.4, bed_db=-15.0, duck_db=-9.0)
+    return SK.mix(END, v, (jingle(), 0, 0), C, fade_in=.05, fade_out=1.4, bed_db=-13.0, duck_db=-8.0, sr=SR)
 def main():
-    wv = OUTP[:-4] + ".wav"; SK.write_wav(wv, oto()); miss = []; p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wv, "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUTP], stdin=subprocess.PIPE)
+    wv = OUTP[:-4] + ".wav"; SK.write_wav(wv, oto(), SR); miss = []; p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wv, "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "48000", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUTP], stdin=subprocess.PIPE)
     for k in range(N):
         t = k / FPS; fp = os.path.join(D, f"t{round(t * 10000):07d}.png")
         if not os.path.exists(fp): miss.append(round(t, 3)); fp = min(glob.glob(os.path.join(D, "t*.png")), key=lambda f: abs(int(os.path.basename(f)[1:8]) / 10000 - t))
