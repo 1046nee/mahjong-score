@@ -1381,6 +1381,14 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
    通常の行罫線(1px #eee)より少しだけ太く濃くして、グループの切れ目だと分かるようにする */
 .rounds-table tr.cat-break td { border-top: 2px solid #ccd8d5; }
 /* ホーム画面に追加の図解（番外編と同テイストのスマホ枠イラスト） */
+/* ホーム画面に置く案内（LP）。小さなスマホの絵の、右下の1つが、まじゃすこのアイコン */
+.lp-homeadd { display: flex; align-items: center; justify-content: center; gap: 18px; max-width: 560px; margin: 26px auto 0; padding: 0 4px; text-align: left; }
+.lha-phone { flex: none; display: grid; grid-template-columns: repeat(2, 34px); gap: 9px; padding: 20px 11px 13px; border: 4px solid #1F2A28; border-radius: 20px; background: linear-gradient(#DBF4F9, #E4F3EC); }
+.lha-phone i { width: 34px; height: 34px; border-radius: 9px; background: #fff; opacity: .75; } .lha-phone img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 0 0 3px #E75620; }
+.lha-t h3 { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 900; color: #1F2A28; text-wrap: balance; word-break: auto-phrase; } .lha-t p { margin: 6px 0 10px; font-size: 13px; line-height: 1.7; color: #4C5B58; }
+.lha-t .btn-tint { height: 40px; padding: 0 16px; border-radius: 20px; font-size: 14px; }
+#circle-acts { margin: 4px 0 0; border-radius: 0; box-shadow: none; background: #fff; } #circle-acts .act-row { padding-left: var(--fw); padding-right: var(--fw); }
+html.is-app .home-add { display: none !important; } /* もうホーム画面から開いている */
 .ih-step { text-align: center; margin-bottom: 16px; }
 .ih-step svg { width: 164px; max-width: 100%; height: auto; } /* 縦長のスマホ（220×400）。高さ約300px */
 .ih-cap { font-size: 12px; color: #333; line-height: 1.7; margin-top: 2px; }
@@ -4138,6 +4146,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="howto-shot"><div class="howto-phone"><span class="lp-phone-bar" style="background:#fff" aria-hidden="true"><span class="lp-phone-island"></span></span><div class="howto-screen"><img id="howto-still" src="/assets/screens/howto-step-1.jpg" alt="" hidden><video id="howto-video" src="/assets/screens/howto-all.mp4?v=8" poster="/assets/screens/howto-poster.jpg" width="780" height="1584" muted playsinline webkit-playsinline preload="metadata" data-marks="0,4.1,11.13,17.9,29.33" data-tops="0.00:ffffff,1.17:7f7f7f,2.50:ffffff,4.50:070b0a,7.07:ffffff,11.93:7f7f7f,16.07:ffffff,18.13:7f7f7f,20.03:ffffff,20.93:7f7f7f,22.80:ffffff,24.80:eef5f3,26.30:ffffff,28.30:dbf4f9" aria-hidden="true"></video></div></div><div class="howto-ctl"><span class="howto-state" id="howto-state" aria-live="polite">停止中</span><button type="button" class="btn-tint howto-again" id="howto-again" onclick="howtoGo(-1)" hidden>もう一度見る</button><button type="button" class="howto-pause stop" id="howto-pause" aria-label="動画を動かす"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pz" d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/><path class="pl" d="M4.5 2.3v11.4l9-5.7z" fill="currentColor"/></svg></button></div></div>
         <div class="howto-cap" id="howto-cap" aria-live="polite"><h3>1. 人数を選ぶ</h3><p>「はじめる」で4人か3人を選ぶだけ。すぐ入力画面が開きます。</p></div>
       </div>
+      <!-- ホーム画面に置く案内（2026-12-25 ユーザーの依頼。やり方は showInstallHelp） -->
+      <div class="lp-homeadd home-add"><span class="lha-phone" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><img src="/assets/icon-192.png" alt="" width="34" height="34" loading="lazy"></span>
+        <div class="lha-t"><h3>ホーム画面に置けば、アプリのように開ける</h3><p>ダウンロードは不要。アイコンを1回押すだけです。</p><button type="button" class="btn-tint" onclick="showInstallHelp('lp')">追加のしかたを見る</button></div></div>
     </section>
 
   </div>
@@ -4483,6 +4494,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button type="button" class="act-row" id="compose-btn" style="display:none" onclick="makeResultImage(activeGame)"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></span><span class="al">結果を画像にする</span><small>LINE・SNS用</small><span class="chev" aria-hidden="true">›</span></button>
       <button type="button" class="act-row" id="csv-btn" style="display:none" onclick="openCsvModal(activeGame)"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-table"/></svg></span><span class="al">表計算用（CSV）に書き出す</span><small>Excelなど</small><span class="chev" aria-hidden="true">›</span></button>
       <button type="button" class="act-row" id="circle-add-btn" style="display:none" onclick="openAddToCircle()"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-people"/></svg></span><span class="al">仲間ページに追加する</span><small>通算成績に</small><span class="chev" aria-hidden="true">›</span></button>
+      <button type="button" class="act-row home-add" onclick="showInstallHelp('game')"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-phoneAdd"/></svg></span><span class="al">ホーム画面に追加する</span><small>アプリのように開く</small></button>
     </div>
   </div>
   <nav class="fnav gnav" id="game-nav" aria-label="ゲームの中を移動"><div class="fnav-in" id="game-nav-items"></div><button class="fab gnav-plus" onclick="openSheet(-1)">＋ 点数入力</button></nav>
@@ -4563,6 +4575,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <div id="circle-top"></div>
   <div class="detail-body" id="circle-body"></div>
+  <div class="act-list home-add" id="circle-acts" style="display:none">
+      <button type="button" class="act-row" onclick="showInstallHelp('circle')"><span class="ai"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-phoneAdd"/></svg></span><span class="al">ホーム画面に追加する</span><small>アプリのように開く</small></button>
+  </div>
   <button type="button" class="fab circle-start" id="circle-start" onclick="openCircleStart()" style="display:none">＋ この仲間ではじめる</button>
 </div>
 
@@ -6091,7 +6106,7 @@ function renderCircle() {
     `<button type="button" class="ch-act" onclick="openCircleShare()">${ico('share', 14)}共有</button>` +
     (role ? `<button type="button" class="ch-act" onclick="openCircleSettings()">${ico('gear', 14)}設定</button>` : '');
   document.getElementById('circle-switch').innerHTML = currentUser ? mpSwitchHtml(circleId) : '';
-  swShowOn('circle-switch');
+  swShowOn('circle-switch'); document.getElementById('circle-acts').style.display = '';
   let html = '';
   // 立場ごとの案内
   if (!currentUser && loginAvailable() && circleJoinCode) {
@@ -8283,7 +8298,7 @@ function openCirclePicker() {
       <span class="cp-t"><b>${esc(name)}</b><small>${role}${nums}</small></span><span class="mb-chev">${ico('chevron', 14)}</span></button>`;
   }).join('');
   // 今開いている仲間ページの 共有・設定（2026-12-23。前はページの上に並べていた。個人のページと上の形をそろえるために、ここへ入れた）
-  const acts = here && circleData && !circlePickerSort ? `${nowRow}<div class="mn-group">${menuBtnHtml('share', '共有', 'リンク・QRコード・参加コードで見せる', 'openCircleShare()')}${circleRole() ? menuBtnHtml('gear', '設定', '名前・アイコン・メンバーの役割', 'openCircleSettings()') : ''}</div>` : '';
+  const acts = here && circleData && !circlePickerSort ? `${nowRow}<div class="mn-group">${menuBtnHtml('share', '共有', 'リンク・QRコード・参加コードで見せる', 'openCircleShare()')}${circleRole() ? menuBtnHtml('gear', '設定', '名前・アイコン・メンバーの役割', 'openCircleSettings()') : ''}${isStandaloneApp() ? '' : menuBtnHtml('phoneAdd', 'ホーム画面に追加', 'アプリのように1タップで開けます', "closeFormModal();showInstallHelp('circle')")}</div>` : '';
   const nList = acts && nowRow ? list.length - 1 : list.length;
   document.getElementById('form-modal-title').textContent = '仲間ページ';
   document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body">${acts}<div class="cp-head"><span class="mn-sub" style="margin:0">${acts ? `ほかの仲間ページ${nList ? ` ${nList}つ` : ''}` : `${nList}つ`}</span>
@@ -18323,7 +18338,17 @@ function isStandaloneApp() {
       .some(m => window.matchMedia && matchMedia(`(display-mode: ${m})`).matches);
   } catch (e) { return false; }
 }
-function showInstallHelp() {
+// Android・パソコンのChromeは、ボタン1つで追加できる（できる時だけ、この知らせが来る）
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; });
+if (isStandaloneApp()) document.documentElement.classList.add('is-app');
+async function installNow() {
+  const e = installEvt; if (!e) return; installEvt = null; closeFormModal();
+  try { await e.prompt(); } catch (err) {}
+}
+// from＝開いた場所（'game'・'circle'・'lp'・省略はマイページ）。アイコンから開くのは、いつもまじゃすこの最初の画面（manifest の start_url）なので、ゲームと仲間ページでは、戻り方を書く
+function showInstallHelp(from) {
   // iPhoneはSafariの実画面を簡略化したイラストで図解する（番外編と同じテイスト）。
   // 端末の枠はLPの「使い方」のスマホと同じ縦長（viewBox 220×400・2026-10-08。以前の 208×310 は横長でタブレットに見えた）
   // 手順: ①アドレスバー右の「…」→②「共有」→③「ホーム画面に追加」→④「追加」
@@ -18343,11 +18368,12 @@ function showInstallHelp() {
   document.getElementById('form-modal-title').textContent = 'ホーム画面に追加する';
   document.getElementById('form-modal-body').innerHTML = `
     <div style="font-size:13px;color:#555;line-height:1.8;margin-bottom:10px">
-      ワンタップで開けるようになります。
+      ワンタップで開けるようになります。${{ game: 'アイコンからは、まじゃすこの最初の画面が開きます。<b>ログインしておくと、このゲームも「マイページ」の過去の試合からすぐ開けます。</b>', circle: 'アイコンからは、まじゃすこの最初の画面が開きます。<b>ログインしておくと、この仲間ページも「マイページ」からすぐ開けます。</b>' }[from] || ''}
     </div>
-    <div style="font-size:12px;color:#2f5d35;background:#eef9ef;border:1px solid #bfe3c3;border-radius:10px;padding:9px 12px;line-height:1.8;margin-bottom:14px">
+    ${installEvt ? `<button type="button" class="auto-btn" style="width:100%;margin-bottom:14px" onclick="installNow()">${ico('phoneAdd', 18)} この端末に追加する</button>` : ''}
+    ${from === 'game' || from === 'circle' ? '' : `<div style="font-size:12px;color:#2f5d35;background:#eef9ef;border:1px solid #bfe3c3;border-radius:10px;padding:9px 12px;line-height:1.8;margin-bottom:14px">
       <b>追加したアプリでも一度ログイン</b>すると、同じ成績が見られます。
-    </div>
+    </div>`}
     <div style="font-size:13px;color:#333">
       ${iosBlock}
       ${androidBlock}
