@@ -49,8 +49,9 @@ def v_ichii(u, d):      # 1位の人が、はねて喜ぶ。3人が拍手
     for i, x, y, f, t in ((1, -.98, -1.30, "smile", .42), (3, .86, -1.30, "joy", -.42), (2, -.50, -1.02, "joy", .30)): R_, L_ = clap(u, i); stand_(i, x, y, FR, f, (V3(R_), V3(L_)), turn=t, nod=iki(u, i, .03))
 GX, GY = -.24, -1.62; NARABI = ((1, -1.14, -.70, "smile"), (3, -.56, -.62, "joy"), (4, .06, -.62, "joy"), (2, .62, -.70, "joy"))
 def v_okuri(u, d):      # 3人が大きな箱を押してくる → ふたが飛んで、箱がひらき、新しい全自動卓
-    T = SAYX("okuri", 1) - .16; e = ease(sg(u, 0, .75)); p = V3((GX, GY - 1.0 * 0 + (1 - e) * -1.15, FL)); wob = .05 * math.sin((u - T + .5) * 38) * ease(sg(u, T - .5, T - .1)) * (u < T); k = ease(sg(u, T, T + .55)); vis(OF, k < 1); vis(OB, u < T + .20); vis(ZT, u >= T)
-    OBE.location = p; OBE.rotation_euler = (0, 0, wob); OBE.scale = (1 + .35 * sg(u, T, T + .20), 1 + .35 * sg(u, T, T + .20), max(.02, 1 - ease(sg(u, T, T + .20)))); OFE.location = p + V3((.9 * k, -.1 * k, .80 + 2.3 * k - 1.0 * k * k)); OFE.rotation_euler = (1.2 * k, 2.4 * k, wob); g = sg(u, T, T + .42) - 1; b = 1 + 2.5 * g ** 3 + 1.5 * g ** 2; ZTE.scale = (max(.05, b),) * 3; ZTE.location = p + V3((0, 0, .05 * math.sin(math.pi * sg(u, T, T + .4)))); fubuki(u, T - .55)
+    T = SAYX("okuri", 1) - .16; e = ease(sg(u, 0, .75)); p = V3((GX, GY - 1.0 * 0 + (1 - e) * -1.15, FL)); wob = .05 * math.sin((u - T + .5) * 38) * ease(sg(u, T - .5, T - .1)) * (u < T); k = max(0.0, u - T); vis(OF, k < .72);      # k＝ふたが飛んでからの秒。画面の右の外へ出きるまで飛ぶ（途中で止まって消えない）
+    vis(OB, u < T + .20); vis(ZT, u >= T)
+    OBE.location = p; OBE.rotation_euler = (0, 0, wob); OBE.scale = (1 + .35 * sg(u, T, T + .20), 1 + .35 * sg(u, T, T + .20), max(.02, 1 - ease(sg(u, T, T + .20)))); OFE.location = p + V3((3.5 * k, -.5 * k, .80 + 4.3 * k - 5.2 * k * k)); OFE.rotation_euler = (2.0 * k, 5.2 * k, wob); g = sg(u, T, T + .42) - 1; b = 1 + 2.5 * g ** 3 + 1.5 * g ** 2; ZTE.scale = (max(.05, b),) * 3; ZTE.location = p + V3((0, 0, .05 * math.sin(math.pi * sg(u, T, T + .4)))); fubuki(u, T - .55)
     q = ease(sg(u, T + .04, T + .26))
     for i, x, y, f in NARABI:
         w = .04 * math.sin(u * 9 + i) * q; me = i == 4; h0 = ((.12, -.60, 1.16), (-.12, -.60, 1.16)) if me else ((.20, -.70, 1.12), (-.20, -.70, 1.12)); stand_(i, x, y, FR, ("wow" if q < .5 else "joy") if me else f, (V3(mix(h0[0], (.25 + w, -.74, 1.45), q)), V3(mix(h0[1], (-.25 - w, -.74, 1.45), q))), turn=(0 if me else math.copysign(.35, .06 - x)) * (1 - q), nod=-.10 * (1 - q) + iki(u, i, .02)); RT(i).location.z += hop(u, T + .10 + .05 * (i % 3), .13 if me else .09)
@@ -77,6 +78,9 @@ else: KX = [(k / FX_, f"t{round(k / FX_ * 10000):07d}.png") for k in range(round
 if arg("--dake_ba", ""): KX = [q for q in KX if next(s for s in TLX if q[0] < s["t"][1] - 1e-6)["key"] in arg("--dake_ba", "").split(",")]      # この場面だけ
 if arg("--at", ""): KX = [(float(x), f"t{round(float(x) * 10000):07d}.png") for x in arg("--at", "").split(",")]
 if arg("--nobi", ""): WT[:] = json.load(open(arg("--nobi", ""))).get("wabi", WT); KX = [(1000 * (NOBU.index(k_) + 1) + n_ / 30, f"n_{k_}_{n_:04d}.png") for k_, n_ in json.load(open(arg("--nobi", "")))["nobi"] if k_ in NOBU]
+def koma_t(n):      # コマの名前（t0494333・n_okuri_0123）→ posex に渡す秒
+    return 1000 * (NOBU.index(n.split("_")[1]) + 1) + int(n.split("_")[2]) / 30 if n[0] == "n" else int(n[1:]) / 10000
+if arg("--kx", ""): KX = [(koma_t(n), n + ".png") for n in json.load(open(arg("--kx", "")))]      # 描くコマの名前の一覧
 HB_ = {i: hako_(i) for i in range(5)}
 def kao():
     """人の顔の場所（A〜E）と、端で切れる人（_cut: 顔の箱が、切れても残る範囲 safe.CROP の外に出た割合）"""
@@ -112,6 +116,19 @@ if arg("--yure", ""):      # 頭・手・足もとの場所（幅1080で何px）
     for q in sorted(keep, key=lambda q: (q * 7919) % 1009): posex(KX[q][0]); P = P_(); dz = max(dz, max(math.dist(P[o], keep[q][o]) for o in keep[q]))
     print("震え:", "なし ○" if not bad else bad[:9], "｜飛んだ所:", "なし ○" if not big else big[:9], f"｜どの順でも同じ: {dz:.3f}px", "○" if dz < .05 else "×", flush=True); sys.exit(0)
 i_, m_ = map(int, arg("--part", "0/1").split("/")); os.makedirs(OUT, exist_ok=True)
+if arg("--fuudo", ""):      # フード（着ぐるみ）の所だけを描き直す: <コマ>_<人>.png と、場所（絵の中の割合。左・上・右・下）の .json（重ねるのは xmas_fuudo.py）
+    for q, (t, n) in enumerate(KX):
+        jp = os.path.join(OUT, n[:-4] + ".json")
+        if q % m_ != i_ or os.path.exists(jp): continue
+        t0 = time.time(); k = posex(t); o_ = {}; r_.use_border, r_.use_crop_to_border = True, False
+        for i in (1, 2):
+            if KAZARI[i][0].hide_render or PEOPLE[NM[i]]["root"].location.z < -20: continue
+            P = [_wc(sc, cam, o.matrix_world @ V3(c)) for o in KAZARI[i] for c in o.bound_box]; x0, x1, y0, y1 = min(p.x for p in P), max(p.x for p in P), min(p.y for p in P), max(p.y for p in P); g = .03
+            x0, x1, y0, y1 = max(0, x0 - g), min(1, x1 + g), max(0, y0 - g * .56), min(1, y1 + g * .56)
+            if x1 - x0 < .02 or y1 - y0 < .02: continue
+            r_.border_min_x, r_.border_max_x, r_.border_min_y, r_.border_max_y = x0, x1, y0, y1; r_.filepath = os.path.join(OUT, f"{n[:-4]}_{i}.png"); bpy.ops.render.render(write_still=True); o_[i] = [x0, 1 - y1, x1, 1 - y0]
+        json.dump(o_, open(jp, "w")); print("KOMA", k, n, round(time.time() - t0, 1), flush=True)
+    sys.exit(0)
 for q, (t, n) in enumerate(KX):
     fp = os.path.join(OUT, n)
     if (q // 12) % m_ != i_ or os.path.exists(fp) and not arg("--at", ""): continue

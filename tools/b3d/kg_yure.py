@@ -11,12 +11,13 @@ for a in range(len(K)):
     Q = [K[a + j][2] for j in range(4)]; n = f + 1
     for o in Q[0]:
         if any(o not in q for q in Q[1:]): continue
-        p = np.array([q[o] for q in Q]); d = np.diff(p, axis=0)
+        p = np.array([q[o] for q in Q]); z_ = p[:, 2]; d = np.diff(p[:, :2], axis=0)
         for i in (0, 1):
             x, y, z = d[:, i]
-            if x * y < 0 and y * z < 0 and min(abs(x), abs(y), abs(z)) > 1.6: B.setdefault((k, "震え"), {}).setdefault(o[0], []).append((n, round(float(min(abs(x), abs(y), abs(z))), 1)))
+            if x * y < 0 and y * z < 0 and min(abs(x), abs(y), abs(z)) > 1.6 and z_.min() > 8: B.setdefault((k, "震え"), {}).setdefault(o[0], []).append((n, round(float(min(abs(x), abs(y), abs(z))), 1)))
         v = np.hypot(*d.T)
-        if v[1] > 10 and v[1] > 3 * max(v[0], v[2], 1): B.setdefault((k, "飛び"), {}).setdefault(o[0], []).append((n, round(float(v[1]), 1)))
+        if v[1] > 10 and v[1] > 3 * max(v[0], v[2], 1) and min(z_[1], z_[2]) > 14:      # 小さくなって消えてから、はじめの場所へもどる粒は、飛びに数えない
+            B.setdefault((k, "飛び"), {}).setdefault(o[0], []).append((n, round(float(v[1]), 1)))
     c = [q for q in Q[1] if q not in Q[0] and q not in Q[2] or q not in Q[3] and q not in Q[0]]
     if c and len(Q[1]) and all(0 < Q[1][q][0] < 1080 and 0 < Q[1][q][1] < 1920 for q in c[:1]): B.setdefault((k, "点滅"), {}).setdefault(c[0][0], []).append((n, len(c)))
 print("見たコマ", len(K), "・場面", len({k for _, k, _ in K}))

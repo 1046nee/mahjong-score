@@ -101,13 +101,15 @@ def ugokasu(F, keys, name=lambda k: k):
 def atena():
     """全部の物の、画面の中の場所（幅1080の px）。粒の集まりは、20個だけ見る"""
     from bpy_extras.object_utils import world_to_camera_view as wc
-    bpy.context.view_layer.update(); o_ = {}; c = sc.camera
+    bpy.context.view_layer.update(); o_ = {}; c = sc.camera; R_ = c.matrix_world.to_3x3().col[0].normalized()      # カメラの右向き
     for o in sc.objects:
         if o.type not in ("MESH", "CURVE", "FONT") or o.hide_render: continue
         P = [o.matrix_world @ V3(o.data.vertices[int(j * (len(o.data.vertices) - 1) / 19)].co) for j in range(20)] if o.instance_type == "VERTS" and len(o.data.vertices) > 20 else [sum((o.matrix_world @ V3(b) for b in o.bound_box), V3()) / 8]
+        rr = max((o.matrix_world @ V3(b) - P[0]).length for b in o.bound_box) if len(P) == 1 else 1
         for j, p in enumerate(P):
             v = wc(sc, c, p)
-            if v.z > 0 and -.2 < v.x < 1.2 and -.2 < v.y < 1.2: o_[o.name, j] = (v.x * 1080, (1 - v.y) * 1920)
+            q = 99 if len(P) > 1 else 2 * abs(wc(sc, c, p + R_ * rr).x - v.x) * 1080      # 画面の中の大きさ（px）
+            if v.z > 0 and -.2 < v.x < 1.2 and -.2 < v.y < 1.2 and q > 3: o_[o.name, j] = (v.x * 1080, (1 - v.y) * 1920, q)      # 3px より小さい物は見えないので見ない
     return o_
 def main(SH, EXPO):
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(arg("--samples", "24")); sc.cycles.use_denoising = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.render.resolution_x, sc.render.resolution_y = map(int, arg("--size", "360x640").split("x"))
