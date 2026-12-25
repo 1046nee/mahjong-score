@@ -176,7 +176,7 @@ figure[data-team-demo] .lp-shot { background: #DBF4F9; } /* 中を上下に引�
 .sanma, body.sanma-mode { --i1: #4261AA; --i2: #a9b8dc; --i3: #EAF0FB; }
 /* 主色（操作・選択・見出し）。四麻＝ティール・三麻＝青。三麻の画面では .sanma（画面）と body.sanma-mode（ヘッダー・シート・メニューまで）で
    同じ値に切り替わる。body.sanma-mode は開いている画面の .sanma に合わせる（syncSanmaBody）。マイページ・自分の成績・仲間ページは個人の成績の「四麻｜三麻」 */
-:root { --pc: #177083; --pc-tint: #E4F3EC; --pc-soft: #9FC3BD; --pc-ink: #0F4F5C; --pc-line: #CFE3DB; --pc-line2: #B7DCCD; --pc-bg: #EEF7F4; --pc-bd: #D5E9E2; --pc-wash: #E0F2F5; --pc-a15: rgba(23,112,131,.15); }
+:root, .yonma { --pc: #177083; --pc-tint: #E4F3EC; --pc-soft: #9FC3BD; --pc-ink: #0F4F5C; --pc-line: #CFE3DB; --pc-line2: #B7DCCD; --pc-bg: #EEF7F4; --pc-bd: #D5E9E2; --pc-wash: #E0F2F5; --pc-a15: rgba(23,112,131,.15); }
 .sanma, body.sanma-mode { --pc: #4261AA; --pc-tint: #EAF0FB; --pc-soft: #A9B8DC; --pc-ink: #2C4580; --pc-line: #D3DCEF; --pc-line2: #BFCBE8; --pc-bg: #EEF2FA; --pc-bd: #D9E2F4; --pc-wash: #E3EAF7; --pc-a15: rgba(66,97,170,.15); }
 .danger { --i1: #c62828; --i2: #f0a8a8; --i3: #fdecec; }
 .ico, .medal { display: inline-block; vertical-align: middle; flex-shrink: 0; }
@@ -676,24 +676,6 @@ body.sanma-mode .modal-action { background: #eaf0fb; color: #4261AA; }
 body.sanma-mode .modal-action.danger { background: #ffebee; color: #c62828; }
 body.sanma-mode .total-check.ok { background: #eaf0fb; color: #4261AA; }
 body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
-.custom-uma-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-.rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.rule-grid .field { margin-bottom: 0; }
-.rule-pts { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.pts-in { display: flex; align-items: center; border: 1.5px solid #ddd; border-radius: 10px; background: #fff; padding: 0 12px; }
-.pts-in:focus-within { border-color: var(--pc); }
-.field .pts-in input { flex: 1; min-width: 0; width: auto; border: 0; outline: 0; background: transparent; padding: 12px 0; margin: 0; text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
-.field .pts-in input { -moz-appearance: textfield; appearance: textfield; }
-.pts-in input::-webkit-outer-spin-button, .pts-in input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.pts-00 { flex: none; font-size: 16px; line-height: 1; color: #8A9AA5; font-variant-numeric: tabular-nums; } /* 下2桁は固定（入力しない）ので薄く */
-.pts-u { flex: none; margin-left: 6px; font-size: 13px; color: #5F6E6B; }
-.ret-seg { display: flex; flex-wrap: wrap; gap: 6px; }
-.ret-seg button { flex: 1 1 0; min-width: 0; white-space: nowrap; min-height: 44px; padding: 4px 8px; border: 1.5px solid #CFDCD9; border-radius: 10px; background: #fff; color: #1F2A28; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; }
-.ret-seg button small { font-size: 11px; font-weight: 700; color: #5F6E6B; font-variant-numeric: tabular-nums; }
-.ret-seg button.on { border-color: var(--pc); background: var(--pc-bg); color: var(--pc); }
-.ret-seg button.on small { color: var(--pc); }
-.ret-custom { margin-top: 8px; }
-.custom-uma-grid .field { margin-bottom: 0; }
 .submit-btn { background: var(--pc); color: #fff; border: none; border-radius: 12px; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; margin: 0 16px 24px; }
 .submit-btn:active { opacity: 0.85; }
 .submit-btn:disabled { background: #aaa !important; cursor: not-allowed; }
@@ -764,7 +746,7 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .ge-row.nc { grid-template-columns: minmax(0, 1fr) 92px; }
 .ge-row.ge-h { border-top: 0; padding-bottom: 0; font-size: 11px; font-weight: 800; color: #6B7A77; }
 .ge-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 700; }
-.ge-sel { height: 32px; border: 1.5px solid #D5DEDC; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 700; padding: 0 6px; min-width: 0; }
+.ge-sel { height: 44px; border: 1.5px solid #D5DEDC; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 700; padding: 0 6px; min-width: 0; }
 .ge-tag { margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--pc-ink); background: var(--pc-tint); border-radius: 5px; padding: 1px 5px; vertical-align: 1px; }
 .ge-more { display: block; margin: 0 auto 0 0; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--pc); cursor: pointer; padding: 4px 2px; }
 .gb-sheet { font-variant-numeric: tabular-nums; --gbc: var(--pc); }
@@ -865,32 +847,6 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .qs-btn.qs-3 { background: #4261AA; }
 .qs-btn.qs-my { background: #66716F; }   /* マイルール（灰色・同じ大きさのカード。2026-11-16 ユーザーの指定） */
 .qs-btn.qs-my .qs-n { display: grid; place-items: center; }
-.mr-lead { font-size: 13px; color: #4C5B58; line-height: 1.8; margin: 0 0 12px; }
-.mr-row { display: flex; align-items: center; gap: 10px; width: 100%; background: #fff; border: 1.5px solid #DCE6E3; border-radius: 12px; padding: 10px 10px 10px 12px; margin: 0 0 8px; text-align: left; font: inherit; color: #1F2A28; }   /* 左の色の帯はやめた（2026-11-16 ユーザーの指定）。四麻・三麻は左のアイコン */
-.mr-row .gk { margin-top: 0; }
-button.mr-row { cursor: pointer; }
-.mr-main { flex: 1; min-width: 0; background: none; border: none; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-.mr-main b { display: block; font-size: 15px; font-weight: 800; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mr-sum { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #5F6E6B; line-height: 1.55; margin-top: 2px; min-width: 0; }
-.mr-st { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mr-ops { flex: none; display: inline-flex; align-items: center; gap: 3px; } .mr-ops .ico { display: block; }
-.er-src .seg { margin-top: 2px; }
-#e-myrules { margin-top: 8px; }
-.er-pick { display: flex; align-items: center; gap: 10px; width: 100%; background: #fff; border: 1.5px solid #DCE6E3; border-radius: 12px; padding: 8px 10px; margin: 0 0 6px; text-align: left; font: inherit; color: #1F2A28; cursor: pointer; }
-.er-pick.on { border-color: var(--pc); box-shadow: 0 0 0 1px var(--pc) inset; }
-.er-pick .gk { width: 26px; height: 26px; margin-top: 0; } .er-pick .gk svg { width: 26px; height: 26px; }
-.mr-del { display: block; margin: 14px auto 0; padding: 8px 12px; background: none; border: none; color: #C62828; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }   /* 削除は編集の画面の下（一覧のカードを2行のまま・名前と要約を広く。2026-11-16） */
-.mr-g { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 3px; background: #5F6E6B; color: #fff; font-size: 9.5px; font-weight: 900; line-height: 1; }
-.mr-acts { display: flex; gap: 6px; flex-shrink: 0; }
-.mr-tpls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }   /* 四麻と三麻を横に並べる（2026-11-16 ユーザーの指定） */
-.mr-tpl { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; background: #fff; border: 1.5px solid #DCE6E3; border-radius: 12px; padding: 14px 8px 12px; font: inherit; color: #1F2A28; cursor: pointer; text-align: center; }
-.mr-tpl .gk { width: 34px; height: 34px; margin: 0 0 2px; } .mr-tpl .gk svg { width: 34px; height: 34px; }
-.mr-tpl b { font-size: 16px; font-weight: 800; line-height: 1.3; }
-.mr-tpl small { font-size: 11.5px; color: #5F6E6B; line-height: 1.55; white-space: nowrap; }
-.mr-add { margin-top: 6px; } .mr-add small { font-size: 12px; font-weight: 700; opacity: .75; margin-left: 4px; }
-.mr-empty { font-size: 13px; color: #6B7A77; line-height: 1.8; text-align: center; padding: 14px 0; }
-.mr-note { font-size: 11.5px; color: #6B7A77; line-height: 1.7; margin: 2px 0 10px; }
-.mr-edit .confirm-btn { width: 100%; margin-top: 8px; }
 .qs-btn:active { transform: scale(0.985); }
 .qs-btn .qs-n { flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.18); text-align: center; line-height: 42px; font-size: 20px; font-weight: 900; }
 .qs-btn .qs-n small { font-size: 11px; font-weight: 700; margin-left: 1px; }
@@ -1152,15 +1108,8 @@ button.mr-row { cursor: pointer; }
 .sheet.sanma .pt-input:focus-within { border-color: #4261AA; }
 /* チップ入力（チップ記録が有効なグループのみ）。列順は 名前｜焼き鳥｜チョンボ｜チップ｜点数 */
 .sheet-tab { margin: 0 0 12px; }
-.g-row { margin: 0 0 10px; }
-.g-row .g-lbl { display: block; font-size: 12px; font-weight: 700; color: #5F6E6B; margin: 0 0 4px; }
-.g-seg button { padding: 0 1px; font-size: 12px; letter-spacing: -.03em; }
-@media (max-width: 359px) { #s-g-fields, #e-g-fields, #r-g-fields { margin-left: 0 !important; } }   /* 幅320では左の字下げをやめて、5つのタブ（カスタム・1,000G）が欠けないように */
-.chip-step input::-webkit-inner-spin-button, .chip-step input::-webkit-outer-spin-button, .g-custom input::-webkit-inner-spin-button, .g-custom input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.chip-step input, .g-custom input { -moz-appearance: textfield; }
-.g-custom { align-items: center; gap: 6px; margin-top: 6px; }
-.g-custom input { width: 110px; border: 1.5px solid #ddd; border-radius: 8px; padding: 8px 10px; font-size: 16px; text-align: right; }
-.g-custom span { font-size: 13px; font-weight: 800; color: #5F6E6B; }
+.chip-step input::-webkit-inner-spin-button, .chip-step input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.chip-step input { -moz-appearance: textfield; }
 .sheet-tab .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: #E75620; margin-left: 2px; }
 #sheet-inputs .chip-step, #sheet-inputs .cr-diff { display: none; }
 #sheet-inputs.tab-chips .chip-step { display: flex; }
@@ -1196,16 +1145,6 @@ button.mr-row { cursor: pointer; }
 .tobi-pick .tp-chip.on { border-color: var(--pc); background: var(--pc); color: #fff; }
 .tobi-pick .tp-n { font-size: 11.5px; color: #6B5A5D; line-height: 1.5; }
 .tobi-mk { color: #177083; font-weight: 700; white-space: nowrap; } .tobi-mk.m { color: #C62828; } .tobi-mk .ico { vertical-align: -2px; margin-right: 1px; }
-.uma-cond { margin-top: 10px; border: 1.5px solid var(--pc-line); background: var(--pc-bg); border-radius: 10px; padding: 10px 12px; }
-.uma-cond .uc-h { font-size: 13px; font-weight: 800; color: var(--pc); margin-bottom: 8px; }
-.uma-cond .uc-l { display: block; font-size: 12px; font-weight: 700; color: #5B6866; margin-bottom: 4px; }
-.uma-cond .seg.uc-rank, .tb-seg { margin: 0; }
-.uma-cond .uc-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; font-weight: 700; color: #1F2A28; margin: 10px 0 6px; }
-.uma-cond .uc-row b { color: var(--pc); }
-.uma-cond .uc-min { width: 104px; flex: none; }
-.uma-cond .uc-grid { gap: 6px; }
-.uma-cond .uc-grid .field { margin-bottom: 0; min-width: 0; }
-.uma-cond .uc-grid input { min-width: 0; width: 100%; padding-left: 8px; padding-right: 8px; }
 .yaki-btn.chombo.on .ico { --i1: var(--pc); --i2: var(--pc-soft); --ic-neg: #C62828; }
 .sheet.sanma .yaki-btn.on:not(.chombo) { border-color: #4261AA; background: #EAF0FB; }
 .sheet.sanma .yaki-btn.on .ico { --i1: #4261AA; --i2: #A9B8DC; }
@@ -1444,14 +1383,6 @@ html.is-app .home-add { display: none !important; } /* もうホーム画面か�
 /* チェックボックス付きオプション行 */
 .opt-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; font-weight: 600; color: #333; }
 .opt-check input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--pc); }
-/* オプションの1件（3画面で同じ）: 1行目＝チェックと名前・右に値（チェックを外すと見えなくなるだけで高さは変わらない）、2行目＝短い説明 */
-.opt-item { display: flex; align-items: center; gap: 8px; min-height: 34px; margin-top: 8px; }
-#s-opts > .opt-item:first-child, #e-opts > .opt-item:first-child { margin-top: 0; }
-.opt-item .opt-check { flex: 1; min-width: 0; white-space: nowrap; }
-.opt-side { display: inline-flex; align-items: center; gap: 3px; flex: none; font-size: 13px; font-weight: 700; color: #4F5C5A; white-space: nowrap; }
-.opt-num { width: 58px !important; height: 34px; padding: 0 8px !important; text-align: right; font-size: 15px !important; font-weight: 700; }
-.opt-hint { margin: 1px 0 0 26px; font-size: 11px; color: #6B7A77; line-height: 1.5; }
-.opt-fields { margin: 8px 0 0 26px; }
 /* まとめ画像のセット選び（2026-11-04） */
 .cp-list { display: flex; flex-direction: column; border-top: 1px solid #E6ECEA; }
 .cp-row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid #E6ECEA; cursor: pointer; }
@@ -3337,6 +3268,112 @@ body:has(:is(#view-game, #view-detail, #view-watch).active) { background: var(--
   #view-home .lp-arts .post-list { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); border: 0; border-radius: 0; box-shadow: none; padding-left: 16px; padding-right: 16px; }
   #view-home .lp-arts .lp-art-g + .lp-art-g { border-top: 0; }
 }
+/* ==== ルールの札（マイルールの一覧・登録と編集・ゲームの設定。2026-12-25 ユーザーの判断で案A） ====
+   札＝主色の地に、名前と、1着〜の順位の点（ウマとオカ）の棒。三麻は青。その下に、1回押すだけで選べるボタン（塗りで見せる。枠線は使わない）・オプションの四角いボタン・オンの物だけ数字の行。
+   ボタンと数字の行（.ret-seg・.opt-item・.num-st）は、ゲームを作る画面も同じ部品 */
+@font-face { font-family: 'MJ Num'; src: url(/assets/fonts/num.woff2) format('woff2'); font-weight: 800; font-display: swap; } /* 数字と + − ± . , G だけ（2.4KB・使う画面でだけ読む） */
+.yonma { --i1: #177083; --i2: #9fc3bd; --i3: #E4F3EC; } /* 三麻の画面（青）の中でも、四麻の札は緑 */
+:root, .yonma { --pc-fill: #EAF2F1; } .sanma, body.sanma-mode { --pc-fill: #ECF0F8; }
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 1回押すだけで選べるボタン */
+.rule-pts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ru-rw { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; align-items: center; } .ru-rw > span { font-size: 13.5px; font-weight: 800; color: #1F2A28; } .ru-rw:has(.ret-custom:not([hidden])) { align-items: start; } .ru-rw:has(.ret-custom:not([hidden])) > span { line-height: 44px; }
+.ru-c { display: grid; gap: 4px; min-width: 0; }
+.ret-seg { display: grid; grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)); gap: 4px; }
+.ret-seg button { position: relative; min-width: 0; min-height: 44px; padding: 2px 4px; border: 0; border-radius: 8px; background: var(--pc-fill); color: #1F2A28; font: inherit; font-size: 15px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ret-seg button small { display: block; font-size: 11px; font-weight: 700; color: #5F6E6B; }
+.ret-seg button.on { background: var(--pc); color: #fff; } .ret-seg button.on small { color: rgba(255,255,255,.92); }
+.ret-custom { display: grid; gap: 8px; padding: 6px 8px; border-radius: 8px; background: var(--pc-fill); }
+.ret-custom .ns-b::before, .ret-custom .ret-seg button:not(.on) { background: #fff; }
+:is(.ret-custom, .uma-cond, .opt-grp, .opt-val, .ru-warn, .ru-hsave, .ru-cv, .ru-bars, .ru-p)[hidden] { display: none !important; }
+/* −／数字／＋（数字を押せば、打って入れられる） */
+.num-st { display: inline-flex; align-items: center; justify-content: center; }
+.ns-b { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--pc); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ns-b::before { content: ''; position: absolute; inset: 4px; border-radius: 8px; background: var(--pc-fill); } .ns-b:active::before { background: var(--pc-line); }
+.ns-b::after { content: ''; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; background: linear-gradient(currentColor, currentColor) center/14px 2.8px no-repeat; }
+.ns-b.up::after { background: linear-gradient(currentColor, currentColor) center/14px 2.8px no-repeat, linear-gradient(currentColor, currentColor) center/2.8px 14px no-repeat; }
+.ns-v { display: flex; align-items: center; justify-content: center; min-width: 66px; height: 44px; font-size: 16px; font-weight: 800; color: #1F2A28; font-variant-numeric: tabular-nums; cursor: text; } .ns-v i { font-style: normal; } .ns-v i.pos { display: none; } .num-st.plus .ns-v i.pos { display: inline; }
+.ns-v input.opt-num { flex: none; box-sizing: content-box; width: 2ch; min-width: 0; margin: 0; height: 28px; padding: 0; border: 0; border-radius: 0; background: linear-gradient(#C3CFCC, #C3CFCC) 0 100%/100% 1.5px no-repeat; line-height: 28px; color: inherit; font: inherit; font-variant-numeric: tabular-nums; text-align: center; -moz-appearance: textfield; appearance: textfield; } .ns-v input.opt-num:focus { background-image: linear-gradient(var(--pc), var(--pc)); }
+.ns-v input::-webkit-outer-spin-button, .ns-v input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+/* ウマの「ほか」 */
+.custom-uma-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.custom-uma-grid .num-st { flex-direction: column; } .custom-uma-grid .num-st > small { font-size: 12px; font-weight: 700; color: #5F6E6B; line-height: 1.5; } .custom-uma-grid .ns-v { min-width: 0; width: 100%; height: 34px; font-size: 16px; }
+.uma-cond { display: grid; gap: 6px; } .uma-cond .uc-l, .uma-cond .uc-row { font-size: 13px; font-weight: 800; color: #1F2A28; }
+.uma-cond .uc-row { display: flex; flex-wrap: wrap; align-items: center; } .uma-cond .uc-row .ns-v { margin: 0 6px; } .uma-cond .uc-grid + .uc-row { margin-top: 4px; }
+.uma-cond .uc-rank { --c: 4; } .uc-grid label { display: grid; gap: 2px; justify-items: center; min-width: 0; font-size: 12px; font-weight: 700; color: #5F6E6B; }
+.uc-grid input[type=number] { width: 100%; height: 44px; min-width: 0; padding: 0 2px; border: 0; border-radius: 8px; background: #fff; font: inherit; font-size: 16px; font-weight: 800; color: #1F2A28; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; } .uc-grid input::-webkit-outer-spin-button, .uc-grid input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.uma-cond .chips-hint { margin: 0; color: #5F6E6B; line-height: 1.5; }
+/* オプション: 四角いボタンを押すとオン・オフ。中はチェック（見えないだけで、キーボードと読み上げはこれで動く） */
+.opt-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+.opt-item { position: relative; display: block; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; } .opt-item > input[type=checkbox] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt-tl { display: grid; align-content: center; justify-items: center; gap: 4px; height: 70px; border-radius: 10px; background: var(--pc-fill); color: #5F6E6B; font-size: 12px; font-weight: 800; line-height: 1.4; white-space: nowrap; --i1: #7F9A97; --i2: #A9BDBA; --ic-neg: #A9BDBA; } .opt-tl .ico { display: block; --i4: #C9D6D4; }
+.opt-tl b.g, .mr-g { font: 800 25px/26px 'MJ Num', 'Arial Narrow', sans-serif; }
+.opt-item > input:checked + .opt-tl { background: var(--pc); color: #fff; } .opt-item > input:checked + .opt-tl, .mr-ops { --i1: #fff; --i2: #A5DAD6; --ic-neg: #FF8B7B; --i-dot: #FFC93C; } .opt-item > input:checked + .opt-tl .ico, .mr-ops .ico { --i4: #FFC93C; }
+.opt-vals { display: grid; margin-top: 8px; } .opt-val { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; } .opt-grp > .opt-val:not([hidden]) ~ .opt-val, .opt-grp:not([hidden]) ~ .opt-grp > .opt-val:first-child { border-top: 1px solid #E1EAE8; }
+.opt-nm { min-width: 0; font-size: 14.5px; font-weight: 800; color: #1F2A28; line-height: 1.35; } .opt-hint { display: block; font-size: 12px; font-weight: 600; color: #5F6E6B; line-height: 1.4; }
+.opt-side { flex: none; } .opt-side .num-st { margin-right: -4px; } .opt-side .ret-seg { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(74px, auto); } .opt-side .ret-seg button { min-height: 36px; padding: 0 8px; font-size: 13px; } .opt-side .ret-seg button::after { content: ''; position: absolute; inset: -4px 0; }
+.ru-sw { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 52px !important; height: 30px !important; margin: 0; border: 0; border-radius: 15px; background: #A9B8B5; cursor: pointer; transition: background .15s; } .ru-sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; } .ru-sw:checked { background: var(--pc); } .ru-sw:checked::after { transform: translateX(22px); }
+label.ru-swr { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; font-size: 15px; font-weight: 800; color: #1F2A28; cursor: pointer; } .opt-grp label.ru-swr { font-size: 13px; }
+/* 札のシート（登録と編集・ゲームの設定）: 見出しは自分で持つ（ふつうの見出しは隠す）。高さはいつも同じ＝オプションやタブを押しても、押した所が動かない */
+#form-modal:has(.sheet-body.ru) .form-modal-box { display: flex; flex-direction: column; height: min(82vh, 780px); padding: 0; background: linear-gradient(var(--ru-top) 0 50%, #fff 50%); --ru-top: #177083; }
+#form-modal:has(.sheet-body.ru.sanma) .form-modal-box { --ru-top: #4261AA; }
+@media (max-width: 600px) { #form-modal:has(.sheet-body.ru) .form-modal-box { height: 92vh; height: min(calc(100svh - 28px), 800px); max-height: none; } }
+#form-modal:has(.sheet-body.ru) .form-modal-box > div:first-child { display: none !important; }
+#form-modal:has(.sheet-body.ru) #form-modal-body, .sheet-body.ru { flex: 1 0 auto; display: flex; flex-direction: column; } .sheet-body.ru { background: #fff; outline: 0; }
+.ru-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; background: var(--pc); color: #fff; }
+@media (max-width: 600px) { .ru-head { padding-top: 16px; } .ru-head::before { content: ''; position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: rgba(255,255,255,.45); } }
+.ru-t { flex: 1; min-width: 0; font-size: 18px; font-weight: 800; line-height: 44px; }
+.ru-nm { flex: 1; min-width: 0; position: relative; } .ru-nm::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.4); pointer-events: none; }
+.ru-nm input[type=text] { display: block; width: 100%; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: #fff; font: inherit; font-size: 18px; font-weight: 800; } .ru-nm input::placeholder { color: rgba(255,255,255,.7); } .ru-nm:focus-within::after { background: #FFC93C; }
+.ru-rd { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; } .ru-rd::after { content: ''; position: absolute; inset: -4px; } .ru-rd:active { background: rgba(255,255,255,.3); } .ru-rd.back .ico { transform: rotate(180deg); }
+.ru-hsave { position: relative; flex: none; height: 34px; padding: 0 16px; border: 0; border-radius: 17px; background: #fff; color: var(--pc); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; } .ru-hsave::after { content: ''; position: absolute; inset: -5px 0; }
+.seg:is(.ru-mode, .ru-tabs) { flex: none; margin: 0; padding: 3px; gap: 3px; background: var(--pc-ink); } .seg:is(.ru-mode, .ru-tabs) button { position: relative; color: rgba(255,255,255,.85); font-weight: 800; } .seg:is(.ru-mode, .ru-tabs) button.on { color: var(--pc); } .seg:is(.ru-mode, .ru-tabs) button::after { content: ''; position: absolute; inset: -7px 0; }
+.seg.ru-mode { width: 104px; } .seg.ru-mode button { height: 30px; font-size: 13px; border-radius: 7px; } .seg.ru-tabs { margin: 8px 16px 0; } .seg.ru-tabs button { height: 38px; } .seg.ru-tabs button::after { inset: -3px 0; }
+.ru-plate { background: var(--pc); color: #fff; padding: 0 0 2px; } .ru-plate.flat { padding-bottom: 14px; }
+.ru-cv { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 10px 16px 0; } .ru-cv button { min-height: 44px; padding: 2px 4px; border: 0; border-radius: 8px; background: rgba(255,255,255,.14); color: #fff; font: inherit; font-size: 13px; font-weight: 800; line-height: 1.25; cursor: pointer; } .ru-cv button.on { background: #fff; color: var(--pc); }
+.ru-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 10px 16px 0; position: relative; } .ru-bars::before { content: ''; position: absolute; left: 0; right: 0; top: 80px; height: 2px; background: rgba(255,255,255,.34); }
+.ru-bar { display: grid; grid-template-rows: 80px 62px 24px; text-align: center; --b: #8FBAC2; } .ru-bar:nth-child(1), .mr-mb > span:nth-child(1) { --b: #FFC93C; } .ru-bar:nth-child(2), .mr-mb > span:nth-child(2) { --b: #D5E6EA; } .ru-bar:last-child, .mr-mb > span:last-child { --b: #F27B72; }
+.ru-bar > div { display: flex; flex-direction: column; } .ru-bar .u { justify-content: flex-end; } .ru-bar .d { padding-top: 2px; }
+.ru-bar i { flex: none; display: grid; place-items: center; height: 0; overflow: hidden; background: var(--b); color: #4A3500; font-style: normal; font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; transition: height .28s cubic-bezier(.2,1.25,.4,1); } .ru-bar .u i:first-of-type { background: #FFE08A; border-radius: 5px 5px 0 0; } .ru-bar .u i:first-of-type.no + i { border-radius: 5px 5px 0 0; } .ru-bar .d i { border-radius: 0 0 5px 5px; }
+.ru-bar strong { font: 800 31px/1 'MJ Num', 'Arial Narrow', sans-serif; letter-spacing: .2px; padding: 3px 0; white-space: nowrap; } .ru-bar strong:empty { display: none; } .ru-bar strong.s { font-size: 24px; } .ru-bar em { font-style: normal; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.92); }
+.ru-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; } .ru-sec + .ru-sec { border-top: 6px solid var(--sg); }
+.ru-h { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 14px; font-weight: 800; color: #1F2A28; } .ru-h small { font-size: 12.5px; font-weight: 600; color: #5F6E6B; }
+.ru-dock { display: grid; gap: 8px; margin-top: auto; padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); } .ru-dock.two { grid-template-columns: 50px minmax(0, 1fr); }
+#form-modal .ru .confirm-btn { width: 100%; background: var(--pc); }
+.mr-del { display: grid; place-items: center; min-height: 48px; padding: 0; border: 0; border-radius: 14px; background: #FDECEA; cursor: pointer; } .mr-del:active { background: #F9D7D3; }
+.ru-warn { padding: 9px 12px; border-radius: 8px; background: #FFF4D3; color: #6B4E00; font-size: 13px; font-weight: 700; line-height: 1.5; word-break: auto-phrase; text-wrap: balance; }
+/* 行を足すボタン（塗り） */
+.mr-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; padding: 4px 12px; border: 0; border-radius: 12px; background: var(--pc-fill); color: var(--pc); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; } .mr-add small { font-size: 12.5px; font-weight: 700; color: #5F6E6B; } .mr-add:active { background: var(--pc-line); } .mr-add:disabled { color: #8A9896; cursor: not-allowed; }
+/* マイルールから入れる */
+.er-picks { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 3px 0; margin: -3px 0; } .er-picks::-webkit-scrollbar { display: none; }
+.er-pick { flex: none; min-height: 44px; padding: 0 13px; border: 0; border-radius: 8px; background: var(--pc-fill); color: var(--pc); font: inherit; font-size: 14px; font-weight: 800; white-space: nowrap; cursor: pointer; } .er-pick.on { background: var(--pc); color: #fff; }
+/* メンバー・名前と日付 */
+.ru-mem { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; } .ru-mem > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--pc); color: #fff; font-style: normal; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; } #e-members { display: grid; gap: 8px; }
+.ru-mem:not(:has(.ru-x)) input { grid-column: 2 / -1; }
+.ru-x { display: grid; place-items: center; width: 44px; height: 46px; margin: 0 -8px 0 -4px; padding: 0; border: 0; background: none; color: #5F6E6B; cursor: pointer; }
+.ru :is(.ru-mem, .field, .dr-row) :is(input[type=text], input[type=date]) { width: 100%; height: 46px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--pc-fill); color: #1F2A28; font: inherit; font-size: 16px; font-weight: 700; }
+.ru .dr-row input[type=date] { padding: 0 8px; min-width: 0; -webkit-appearance: none; appearance: none; } .ru .field { gap: 6px; margin: 0; } .ru .field > label:first-child { font-size: 13.5px; font-weight: 800; color: #1F2A28; }
+.ru .dr-multi { flex-direction: row-reverse; justify-content: space-between; min-height: 48px; margin: 4px 0 0; font-size: 15px !important; font-weight: 800 !important; color: #1F2A28; }
+.ru #e-team-fields .edit-tab { min-height: 44px; border-radius: 22px; }
+.ru #e-team-fields .team-chip { min-height: 44px; display: inline-flex; align-items: center; } .ru .team-box-head .round-del-btn { min-width: 44px; min-height: 44px; margin: -2px 0; } .ru .team-box-head input { min-height: 44px; }
+/* 一覧: ルール1つ＝札1枚（四麻は緑・三麻は青）。どの札も同じ高さ */
+.mr-lead { font-size: 13px; color: #4C5B58; line-height: 1.8; margin: 0 0 12px; } .mr-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .mr-list .mr-lead { margin: 0; }
+.mr-row { position: relative; border-radius: 12px; background: var(--pc); color: #fff; }
+.mr-main { display: grid; grid-template-columns: minmax(0, 1fr) 116px; gap: 12px; align-items: end; width: 100%; height: 116px; padding: 12px 14px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; } .mr-main:active { background: rgba(255,255,255,.1); }
+.mr-tx { display: block; min-width: 0; align-self: start; } .mr-tx b { display: block; font-size: 17px; font-weight: 800; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mr-sum { display: block; font-size: 13px; font-weight: 700; line-height: 1.5; color: rgba(255,255,255,.92); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-ops { display: flex; align-items: center; gap: 7px; height: 20px; margin-top: 5px; } .mr-ops .ico { display: block; } .mr-g { font-size: 18px; line-height: 20px; }
+.mr-mb { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 66px; } .mr-mb > span { position: relative; --b: #8FBAC2; } .mr-mb i { position: absolute; left: 0; right: 0; border-radius: 3px; background: var(--b); } .mr-mb strong { position: absolute; left: -8px; right: -8px; text-align: center; font: 800 15px/1 'MJ Num', 'Arial Narrow', sans-serif; }
+.mr-ed { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; --i1: #fff; --i2: rgba(255,255,255,.7); } .mr-ed::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: rgba(255,255,255,.16); } span.mr-ed { pointer-events: none; }
+.mr-tpls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mr-tpl { min-width: 0; padding: 12px 14px 8px; border: 0; border-radius: 12px; background: var(--pc); color: #fff; font: inherit; text-align: left; cursor: pointer; } .mr-tpl .mr-sum { overflow: visible; } .mr-tpl .mr-mb { margin-top: 12px; }
+.mr-empty { font-size: 13px; color: #5F6E6B; line-height: 1.8; text-align: center; padding: 14px 0; } .mr-note { font-size: 12px; color: #5F6E6B; line-height: 1.7; }
+/* キーボードで選んでいる所 */
+:is(.ru, .mr-list, #view-setup .card) :is(button, input[type=checkbox]):focus-visible, .opt-item > input:focus-visible + .opt-tl { outline: 3px solid var(--pc-ink); outline-offset: 2px; } :is(.ru-head, .ru-plate, .ru-tabs, .mr-row, .mr-tpl) button:focus-visible, .mr-tpl:focus-visible { outline: 3px solid #FFC93C !important; outline-offset: 2px; }
+@media (max-width: 359px) {
+  .ru-rw { grid-template-columns: 42px minmax(0, 1fr); gap: 8px; } .ru-rw > span { font-size: 12.5px; } .ret-seg button { font-size: 13px; padding: 2px; } .opt-tl { font-size: 10.5px; } .ns-v { min-width: 58px; } .opt-side .ret-seg { grid-auto-columns: minmax(62px, auto); } .opt-side .ret-seg button { padding: 0 6px; }
+  .ru-head:has(.ru-mode) { flex-wrap: wrap; } .seg.ru-mode { order: 9; width: 100%; } .seg.ru-mode button { height: 38px; } .seg.ru-mode button::after { inset: -3px 0; }
+  .mr-main { grid-template-columns: minmax(0, 1fr) 96px; } .ru .dr-row input[type=date] { padding: 0 4px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .ru-bar i, .ru-sw, .ru-sw::after { transition: none; } }
 </style>
   <link rel="stylesheet" href="/assets/site-foot.css">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -3367,7 +3404,7 @@ body:has(:is(#view-game, #view-detail, #view-watch).active) { background: var(--
   <symbol id="i-dice" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="8" fill="#fff" stroke="var(--i1)" stroke-width="4"/><g fill="var(--i1)"><circle cx="16" cy="16" r="3.6"/><circle cx="32" cy="32" r="3.6"/><circle cx="16" cy="32" r="3.6"/><circle cx="32" cy="16" r="3.6"/></g><circle cx="24" cy="24" r="3.6" fill="var(--i4)"/></symbol>
   <symbol id="i-chip" viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="14" ry="6" fill="var(--i1)"/><ellipse cx="24" cy="25" rx="14" ry="6" fill="var(--i2)"/><ellipse cx="24" cy="18" rx="14" ry="6" fill="#fff" stroke="var(--i2)" stroke-width="3"/><ellipse cx="24" cy="18" rx="7" ry="2.8" fill="none" stroke="var(--i4)" stroke-width="3"/></symbol>
   <symbol id="i-yakitori" viewBox="0 0 48 48"><path d="M8 40 L40 8" stroke="var(--i2)" stroke-width="4.2" stroke-linecap="round"/><circle cx="31" cy="17" r="6.5" fill="var(--i1)"/><circle cx="22" cy="26" r="6.5" fill="var(--i1)"/><circle cx="13" cy="35" r="5.5" fill="var(--i4)"/></symbol>
-  <symbol id="i-tobi" viewBox="0 0 48 48"><path d="M6 30H16M9 38H19M4 22H12" stroke="var(--i2)" stroke-width="3.6" stroke-linecap="round"/><rect x="15" y="17" width="30" height="9" rx="4.5" transform="rotate(-32 30 21.5)" fill="var(--i1)"/><circle cx="30" cy="21.5" r="2.6" fill="#fff"/></symbol>
+  <symbol id="i-tobi" viewBox="0 0 48 48"><path d="M6 30H16M9 38H19M4 22H12" stroke="var(--i2)" stroke-width="3.6" stroke-linecap="round"/><rect x="15" y="17" width="30" height="9" rx="4.5" transform="rotate(-32 30 21.5)" fill="var(--i1)"/><circle cx="30" cy="21.5" r="2.6" fill="var(--i-dot, #fff)"/></symbol>
   <symbol id="i-chombo" viewBox="0 0 48 48"><rect x="7" y="5" width="26" height="36" rx="5" fill="#fff" stroke="var(--i1)" stroke-width="4"/><circle cx="20" cy="23" r="5" fill="var(--i2)"/><circle cx="35" cy="35" r="10.5" fill="var(--ic-neg)" stroke="#fff" stroke-width="3"/><path d="M30 35H40" stroke="#fff" stroke-width="4" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 48 48"><path d="M11 25L20 34L37 15" fill="none" stroke="var(--i1)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-verified" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="var(--i1)"/><path d="M14 24.5L21 31.5L34 17.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -4356,24 +4393,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div class="card-title" style="margin-bottom:0">ルール設定</div>
         <button type="button" class="edit-tab" id="s-myrule-btn" style="display:none" onclick="openMyRules('setup')">マイルールから</button></div>
-      <div class="rule-grid">
-        <div class="rule-pts" id="s-rule-pts"></div>
-        <div class="field">
-          <label>ウマ</label>
-          <select id="s-uma" onchange="onUmaChange()">
-            <option value="10-30">10-30</option>
-            <option value="10-20">10-20</option>
-            <option value="5-15">5-15</option>
-            <option value="5-10">5-10</option>
-            <option value="0">なし</option>
-            <option value="custom">カスタム</option>
-          </select>
-        </div>
-      </div>
-      <div id="uma-custom" style="display:none;margin-top:10px">
-        <div class="custom-uma-grid" id="uma-custom-fields"></div>
-      </div>
-      <div id="s-uma-cond-wrap"></div>
+      <div class="rule-pts" id="s-rule-pts"></div>
     </div>
     <div class="card">
       <!-- オプションはデフォルトで閉じた状態。右上のトグルで開閉する -->
@@ -10502,13 +10522,13 @@ function initSetupForm() {
   numPlayers = 4;
   document.getElementById('mode-4').classList.add('active');
   document.getElementById('mode-3').classList.remove('active');
-  refreshUmaSelect();
-  document.getElementById('s-rule-pts').innerHTML = ruleFieldsHtml('s', 25000, 30000);
+  document.getElementById('view-setup').classList.remove('sanma');
+  document.getElementById('s-rule-pts').innerHTML = ruleRowsHtml('s', RULE_TEMPLATES[0].r);
   document.getElementById('s-opts').innerHTML = optsHtml('s', {});
   setupTeams = null;
   setMatchType(false);
   renderMembers();
-  renderPlayerOptions(); onUmaChange();
+  renderPlayerOptions();
   renderSetupMyRuleBtn();
 }
 // ---- プレイヤー名の保存 ----
@@ -10641,11 +10661,9 @@ function applyMode(n) {
   numPlayers = n;
   document.getElementById('mode-4').classList.toggle('active', n === 4);
   document.getElementById('mode-3').classList.toggle('active', n === 3);
-  refreshUmaSelect();
   document.getElementById('view-setup').classList.toggle('sanma', n === 3); // 三麻はサンマカラー（青）に
   syncSanmaBody();
-  document.getElementById('s-rule-pts').innerHTML = n === 3 ? ruleFieldsHtml('s', 35000, 35000) : ruleFieldsHtml('s', 25000, 30000);
-  onUmaChange();
+  document.getElementById('s-rule-pts').innerHTML = ruleRowsHtml('s', RULE_TEMPLATES[n === 3 ? 1 : 0].r);
 }
 function setGameMode(n) {
   applyMode(n);
@@ -10682,32 +10700,89 @@ function renderMembers() {
     : full ? `メンバーは${MAX_MEMBERS}人までです`
     : `現在 ${n}人 / 最大${MAX_MEMBERS}人 — このメンバーでゲームを作成できます`;
 }
-// ---- 設定の部品: ウマを順位の点数で切りかえる（ゲームを作る・設定の編集・マイルールで共通。p＝欄の頭文字 s / e / r） ----
+// ---- 設定の部品（ゲームを作る s・設定の編集 e・マイルール r で共通。2026-12-25 案A「ルールの札」） ----
+// 1回押すだけで選べるボタンの並び。items＝[値, 字, 下の小さい字]・call＝押したときの処理（値は this.dataset.v）
+function pickSegHtml(id, label, items, val, call, c = items.length) {
+  return `<div class="ret-seg" id="${id}" data-v="${val}" style="--c:${c}" role="radiogroup" aria-label="${label}">${items.map(([k, l, s]) => { const on = String(k) === String(val);
+    return `<button type="button" role="radio" data-v="${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}" class="${on ? 'on' : ''}" onclick="${call}">${l}${s ? `<small>${s}</small>` : ''}</button>`; }).join('')}</div>`;
+}
+// 選んだ印を付けかえる（作り直さない＝キーボードの位置が残る）
+function paintSeg(id, val) {
+  const box = document.getElementById(id); if (!box) return;
+  box.dataset.v = val;
+  box.querySelectorAll('button').forEach(b => { const on = b.dataset.v === String(val); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+}
+function setHidden(id, h) { const e = document.getElementById(id); if (e) e.hidden = h; }
+// −／数字／＋。o: label（読み上げ）・step（きざみ。端数はきざみにそろえる）・list（決まった数だけを行き来）・min・pre / suf（前後の字）・neg（マイナスも打つ＝＋の印を出す）・top（上に置く小さい字＝縦に並べる）
+function numStepHtml(id, v, o) {
+  const b = d => `<button type="button" class="ns-b${d > 0 ? ' up' : ''}" onclick="numStep(this,${d})" aria-label="${o.label}を${d > 0 ? '増やす' : '減らす'}"></button>`;
+  const val = `<label class="ns-v">${o.neg ? '<i class="pos">+</i>' : ''}${o.pre ? `<i>${o.pre}</i>` : ''}<input type="number" class="opt-num" id="${id}" value="${v}" step="any"${o.neg ? '' : ' inputmode="decimal"'} data-step="${o.step || 1}"${o.min != null ? ` data-min="${o.min}"` : ''}${o.list ? ` data-list="${o.list.join(',')}"` : ''} style="width:${numW(v)}" aria-label="${o.label}" oninput="numFit(this)">${o.suf ? `<i>${o.suf}</i>` : ''}</label>`;
+  return `<span class="num-st${o.neg && Number(v) > 0 ? ' plus' : ''}">${o.top ? `<small>${o.top}</small>${b(1)}${val}${b(-1)}` : b(-1) + val + b(1)}</span>`;
+}
+function numW(v) { return Math.max(1, String(v).replace('-', '').length) + (String(v).includes('-') ? 1 : 0.1) + 'ch'; }
+function numFit(el) { el.style.width = el.value === '' ? '2ch' : numW(el.value); const st = el.closest('.num-st'); if (st && st.querySelector('i.pos')) st.classList.toggle('plus', Number(el.value) > 0); }
+function setNum(id, v) { const el = document.getElementById(id); if (el) { el.value = v; numFit(el); } }
+function numStep(btn, d) {
+  const el = btn.closest('.num-st').querySelector('input'), v = Number(el.value) || 0, st = Number(el.dataset.step) || 1;
+  const list = el.dataset.list ? el.dataset.list.split(',').map(Number) : null;
+  let n = list ? (d > 0 ? list.find(x => x > v) : list.slice().reverse().find(x => x < v)) : d > 0 ? Math.floor(v / st) * st + st : Math.ceil(v / st) * st - st;
+  if (n == null) n = v;
+  if (el.dataset.min != null) n = Math.max(Number(el.dataset.min), n);
+  el.value = String(n); hapticOnce();
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+// ---- ウマ ---- 選んでいる物は隠した欄 {p}-uma（10-30 など・custom＝自分で入れる・cond＝順位の点数で切りかえる）
 function umaCondDefault(n) {
   return n === 3 ? { rank: 2, min: 40000, uma: [20, 10, -30], base: [40, -10, -30] } : { rank: 2, min: 30000, uma: [20, 10, -10, -20], base: [30, -5, -5, -20] };
 }
 function umaSelKey(s) { return umaCondOf(s) ? 'cond' : umaKeyOf(s.uma || [], s.numPlayers); }
+function umaFieldHtml(p, n, s) {
+  const key = umaSelKey(s), etc = key === 'custom' || key === 'cond', u = numArrOf(s.uma, n) || Array(n).fill(0);
+  const items = umaOptionsFor(n).filter(([k]) => k !== 'custom' && k !== 'cond').concat([['etc', 'ほか']]);
+  return `<div class="ru-rw"><span>ウマ</span><div class="ru-c"><input type="hidden" id="${p}-uma" value="${key}" data-n="${n}">
+    ${pickSegHtml(p + '-uma-seg', 'ウマ', items, etc ? 'etc' : key, `pickUma('${p}',this.dataset.v)`, 3)}
+    <div class="ret-custom" id="${p}-uma-etc"${etc ? '' : ' hidden'}>
+      ${pickSegHtml(p + '-uma-how', 'ウマの決め方', [['custom', '数で決める'], ['cond', '点数で変える']], key === 'cond' ? 'cond' : 'custom', `pickUma('${p}',this.dataset.v)`)}
+      <div class="custom-uma-grid" id="${p}-uma-custom"${key === 'cond' ? ' style="display:none"' : ''}>${u.map((v, i) => numStepHtml(`${p}-uma-c-${i}`, v, { label: `${i + 1}着のウマ`, step: 5, neg: true, top: `${i + 1}着` })).join('')}</div>
+      ${umaCondHtml(p, n, s, key === 'cond')}</div></div></div>`;
+}
+function pickUma(p, k) {
+  const h = document.getElementById(p + '-uma'), n = Number(h.dataset.n);
+  if (k === 'etc') k = h.value === 'cond' ? 'cond' : 'custom';
+  if (k === 'custom' && h.value !== 'custom') readUma(p, n).forEach((v, i) => setNum(`${p}-uma-c-${i}`, v)); // 今のウマから動かす
+  h.value = k;
+  const etc = k === 'custom' || k === 'cond';
+  paintSeg(p + '-uma-seg', etc ? 'etc' : k); setHidden(p + '-uma-etc', !etc); setHidden(p + '-uma-cond', k !== 'cond');
+  if (etc) { paintSeg(p + '-uma-how', k); document.getElementById(p + '-uma-custom').style.display = k === 'custom' ? '' : 'none'; }
+  umaView[p] = 'a';
+  syncRule(p);
+}
+// 欄から読む（切りかえのときは、境目より少ないときのウマ＝settings.uma）
+function readUma(p, n) {
+  const c = readUmaCond(p, n); if (c) return c.uma;
+  const k = document.getElementById(p + '-uma').value;
+  return k === 'custom' ? Array.from({ length: n }, (_, i) => Number((document.getElementById(`${p}-uma-c-${i}`) || {}).value) || 0) : umaArrayFor(k, n);
+}
+// 順位の点数で、ウマを切りかえる
 function umaCondHtml(p, n, s, show) {
   const c = umaCondOf(s), d = umaCondDefault(n);
   const rank = c ? c.rank : d.rank, min = c ? c.min : d.min, A = c ? c.uma : d.uma, B = c ? numArrOf(s.uma, n) || d.base : d.base;
-  const grid = (key, arr) => `<div class="custom-uma-grid uc-grid" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${arr.map((v, i) => `<div class="field"><label>${i + 1}位</label><input type="number" id="${p}-uc-${key}-${i}" value="${v}"></div>`).join('')}</div>`;
+  const grid = (key, arr) => `<div class="custom-uma-grid uc-grid" oninput="umaView.${p}='${key}'">${arr.map((v, i) => `<label>${i + 1}着<input type="number" step="any" id="${p}-uc-${key}-${i}" value="${v}"></label>`).join('')}</div>`;
   return `<div class="uma-cond" id="${p}-uma-cond" data-rank="${rank}"${show ? '' : ' hidden'}>
-    <div class="uc-h">順位の点数で、ウマを切りかえる</div>
-    <label class="uc-l">どの順位の点数で決める？</label>
-    <div class="seg sm uc-rank" role="tablist" aria-label="どの順位の点数で決めるか">${Array.from({ length: n }, (_, i) => `<button type="button" role="tab" class="${i + 1 === rank ? 'on' : ''}" aria-selected="${i + 1 === rank}" onclick="setUmaCondRank('${p}', ${i + 1}, this)">${i + 1}位</button>`).join('')}</div>
-    <div class="uc-row"><b id="${p}-uc-rk">${rank}位</b>が<div class="pt-input uc-min"><input type="number" id="${p}-uc-min" value="${Math.round(min / 100)}" step="1" onkeydown="blockNonInt(event)" aria-label="境目の点数（百の位まで）"><span class="pt-suffix">00</span></div>点以上なら</div>
+    <div class="uc-l">どの順位の点数で決める？</div>
+    ${pickSegHtml(p + '-uc-rank', 'どの順位の点数で決めるか', Array.from({ length: n }, (_, i) => [i + 1, `${i + 1}着`]), rank, `setUmaCondRank('${p}',Number(this.dataset.v))`)}
+    <div class="uc-row"><span id="${p}-uc-rk">${rank}着</span>が<label class="ns-v"><input type="number" class="opt-num" id="${p}-uc-min" value="${Math.round(min / 100)}" step="1" style="width:${numW(Math.round(min / 100))}" oninput="numFit(this)" onkeydown="blockNonInt(event)" aria-label="境目の点数（百の位まで）"><i>00点</i></label>以上のとき</div>
     ${grid('a', A)}
-    <div class="uc-row">それより少ないなら</div>
+    <div class="uc-row">それより少ないとき</div>
     ${grid('b', B)}
-    <div class="chips-hint" style="margin:6px 0 0">試合ごとに、その順位の人の点数を見て使うウマが決まります。同じ点数の人がいても、点数で決まります。</div>
+    <div class="chips-hint">試合ごとに、その順位の人の点数で決まります</div>
   </div>`;
 }
-function setUmaCondRank(p, r, el) {
-  const box = document.getElementById(p + '-uma-cond');
-  if (!box) return;
-  box.dataset.rank = r;
-  box.querySelectorAll('.uc-rank button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  const lb = document.getElementById(p + '-uc-rk'); if (lb) lb.textContent = r + '位';
+function setUmaCondRank(p, r) {
+  const box = document.getElementById(p + '-uma-cond'); if (!box) return;
+  box.dataset.rank = r; paintSeg(p + '-uc-rank', r);
+  const lb = document.getElementById(p + '-uc-rk'); if (lb) lb.textContent = r + '着';
+  syncRule(p);
 }
 // 欄から読む（切りかえでなければ null）。uma＝境目より少ないとき・umaCond＝境目以上のとき
 function readUmaCond(p, n) {
@@ -10718,36 +10793,71 @@ function readUmaCond(p, n) {
   const min = Math.round(Number((document.getElementById(p + '-uc-min') || {}).value) || 0) * 100;
   return { uma: rd('b'), umaCond: { rank, min, uma: rd('a') } };
 }
-// ウマの選択を変えたとき（設定の編集・マイルール）。カスタムの欄と切りかえの欄を出し分ける
-function onUmaSelP(p) {
-  const v = document.getElementById(p + '-uma').value;
-  const cu = document.getElementById(p + '-uma-custom'); if (cu) cu.style.display = v === 'custom' ? 'block' : 'none';
-  const cd = document.getElementById(p + '-uma-cond'); if (cd) cd.hidden = v !== 'cond';
+// 持ち点・返し点・ウマの3行（3画面で同じ）
+function ruleRowsHtml(p, s) { return ruleFieldsHtml(p, s.startPoints, s.returnPoints) + umaFieldHtml(p, s.numPlayers, s); }
+// ---- 札の棒: 1着〜の順位の点（ウマ。1着はオカも） ----
+const umaView = { s: 'a', e: 'a', r: 'a' }; // 切りかえのウマのとき、どちらの棒を見ているか（a＝境目以上・b＝少ないとき）
+function rulePts(uma, start, ret, n) { const oka = Math.round((ret - start) * n / 100) / 10; return { oka, v: Array.from({ length: n }, (_, i) => Math.round(((Number(uma[i]) || 0) + (i ? 0 : oka)) * 10) / 10) }; }
+function rulePtTxt(v) { return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString(); }
+function rulePlateHtml(p, n) {
+  return `<div class="ru-cv" id="${p}-cv" hidden>${['a', 'b'].map(k => `<button type="button" data-v="${k}" onclick="umaView.${p}='${k}';paintPlate('${p}')"></button>`).join('')}</div>
+    <div class="ru-bars" id="${p}-bars" role="img">${Array.from({ length: n }, (_, i) => `<div class="ru-bar"><div class="u"><strong></strong><i class="no"></i><i></i></div><div class="d"><i></i><strong></strong></div><em>${i + 1}着</em></div>`).join('')}</div>
+    <p class="vh" id="${p}-bars-t" aria-live="polite"></p>`;
 }
-// ---- 設定の部品: トビ賞 ----
-// ---- オプションの欄（ゲームを作る・設定の編集・マイルールで同じ部品。2026-12-02 文字を減らして3画面をそろえた） ----
-// 1行目＝チェック・名前・アイコン、右に値（チェックを外すと見えなくするだけで場所は残す＝ずれない）。2行目＝短い説明
+// 欄の今の値で棒を動かす（作り直さず、高さだけ変える）
+function paintPlate(p) {
+  const box = document.getElementById(p + '-bars'); if (!box) return;
+  const n = box.children.length, c = readUmaCond(p, n), cv = document.getElementById(p + '-cv');
+  cv.hidden = !c;
+  if (c) [...cv.children].forEach((b, i) => { const on = b.dataset.v === umaView[p]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = i ? 'それより少ないとき' : `${c.umaCond.rank}着が${c.umaCond.min.toLocaleString()}点以上`; });
+  const { oka, v } = rulePts(c && umaView[p] === 'a' ? c.umaCond.uma : readUma(p, n), readStart(p), readReturn(p), n);
+  // 高さの物差し: 上は42px・下は24pxまで。四麻は +52.5・三麻は +40 をいっぱいにして、選ぶたびに高さの違いが見えるようにする（超えるときだけ縮める）
+  const m = Math.max(n === 3 ? 40 : 52.5, ...v.map(x => x < 0 ? -x * 1.75 : x)), h = x => x ? Math.max(4, Math.round(Math.abs(x) / m * 42)) : 0;
+  [...box.children].forEach((b, i) => {
+    const x = v[i], H = h(x), oh = i || oka <= 0 || x <= 0 ? 0 : Math.min(H, Math.round(H * oka / x)), [ut, uo, ub] = b.children[0].children, [db, dt] = b.children[1].children, t = rulePtTxt(x);
+    ut.textContent = x >= 0 ? t : ''; dt.textContent = x < 0 ? t : ''; ut.className = dt.className = t.length > 4 ? 's' : '';
+    uo.style.height = oh + 'px'; uo.classList.toggle('no', !oh); uo.textContent = oh > 11 ? 'オカ ' + oka.toLocaleString() : '';
+    ub.style.height = (x > 0 ? H - oh : 0) + 'px'; db.style.height = (x < 0 ? H : 0) + 'px';
+  });
+  const say = v.map((x, i) => `${i + 1}着 ${rulePtTxt(x)}`).join('、'), live = document.getElementById(p + '-bars-t');
+  if (box.getAttribute('aria-label') && box.getAttribute('aria-label') !== say) live.textContent = say; // 読み上げは、変わった時だけ
+  box.setAttribute('aria-label', say);
+}
+// 小さい棒（一覧の札）
+function ruleMiniHtml(r) {
+  const c = umaCondOf(r), { v } = rulePts(c ? c.uma : r.uma, r.startPoints, r.returnPoints, r.numPlayers), m = Math.max(30, ...v.map(Math.abs));
+  return `<span class="mr-mb" aria-hidden="true">${v.map((x, i) => { const h = Math.round(Math.abs(x) / m * (x > 0 ? 32 : 14)) + 2;
+    return `<span><i style="${x >= 0 ? `bottom:20px;height:${h}px` : `top:46px;height:${h}px`}"></i>${i ? '' : `<strong style="bottom:${(x >= 0 ? 22 + h : 24)}px">${rulePtTxt(x)}</strong>`}</span>`; }).join('')}</span>`;
+}
+// 欄を変えるたびに呼ぶ
+function syncRule(p) { paintPlate(p); if (p === 'e') syncGameEdit(); }
+// ---- オプション（3画面で同じ）: 四角いボタンを押すとオン・オフ。オンの物だけ、下に数字の行 ----
 const YAKI_PEN_DEF = 10, CHOMBO_PEN_DEF = 20;
 function penNum(v, d) { const k = Math.abs(Number(v)); return Number.isFinite(k) ? Math.min(10000, Math.round(k * 10) / 10) : d; }
-function optRowHtml(p, key, label, icon, on, side, hint) {
-  return `<div class="opt-item"><label class="opt-check"><input type="checkbox" id="${p}-${key}" ${on ? 'checked' : ''} onchange="optToggle('${p}','${key}')"> ${label}${icon ? ico(icon, 18, 'ico-in') : ''}</label>${side ? `<span class="opt-side" id="${p}-${key}-fields" style="visibility:${on ? 'visible' : 'hidden'}">${side}</span>` : ''}</div>
-    <div class="opt-hint">${hint}</div>`;
+function optTileHtml(p, key, label, icon, on, tip) {
+  return `<label class="opt-item" title="${tip}"><input type="checkbox" id="${p}-${key}" ${on ? 'checked' : ''} onchange="optToggle('${p}','${key}')"><span class="opt-tl">${icon === 'G' ? '<b class="g" aria-hidden="true">G</b>' : ico(icon, 26)}<span>${label}</span></span></label>`;
 }
+function optRowHtml(name, hint, side, attr = '') { return `<div class="opt-val"${attr}><span class="opt-nm">${name}<small class="opt-hint">${hint}</small></span><span class="opt-side">${side}</span></div>`; }
+const OPT_BOX = { bonus: '-bonus-fields', g: '-g-opt', yakitori: '-yakitori-fields', chombo: '-chombo-fields', tobi: '-tobi-opt' };
 function optsHtml(p, s) {
   s = s || {};
-  const num = (id, v, unit, pre) => `${pre || ''}<input type="number" class="opt-num" id="${p}-${id}" value="${v}" min="0" step="1" inputmode="decimal">${unit}`;
   const yp = s.yakitori ? penNum(s.yakitoriPenalty, 0) : penNum(s.yakitoriPenalty != null ? s.yakitoriPenalty : YAKI_PEN_DEF, YAKI_PEN_DEF);
   const cp = penNum(s.chomboPenalty != null ? s.chomboPenalty : CHOMBO_PEN_DEF, CHOMBO_PEN_DEF);
-  return optRowHtml(p, 'bonus', 'チップ', 'chip', !!s.bonusEnabled, num('start-chips', s.startChips != null ? Number(s.startChips) || 0 : 20, '枚', '持ち '), '試合ごとに枚数の増減を記録')
-    + `<div id="${p}-g-opt">${gOptHtml(p, s)}</div>`
-    + optRowHtml(p, 'yakitori', '焼き鳥', 'yakitori', !!s.yakitori, num('yakitori-pen', yp, 'pts', '−'), 'アガれなかった人のスコアから引く')
-    + optRowHtml(p, 'chombo', 'チョンボ', 'chombo', !!s.chombo, num('chombo-pen', cp, 'pts', '−'), 'チョンボした人のスコアから引く')
-    + `<div id="${p}-tobi-opt">${tobiOptHtml(p, s)}</div>`;
+  const on = { bonus: !!s.bonusEnabled, g: gOn(s), yakitori: !!s.yakitori, chombo: !!s.chombo, tobi: !!s.tobi };
+  const box = (k, html) => `<div class="opt-grp" id="${p}${OPT_BOX[k]}"${on[k] ? '' : ' hidden'}>${html}</div>`;
+  const pen = (id, v, label) => numStepHtml(`${p}-${id}`, v, { label, step: 5, min: 0, pre: '−' });
+  return `<div class="opt-tiles" role="group" aria-label="オプション">${optTileHtml(p, 'bonus', 'チップ', 'chip', on.bonus, '試合ごとに枚数の増減を記録')}${RATE_FEATURE ? optTileHtml(p, 'g', 'レート', 'G', on.g, 'スコアとチップをGにそろえて順位を出す') : ''}${optTileHtml(p, 'yakitori', '焼き鳥', 'yakitori', on.yakitori, 'アガれなかった人のスコアから引く')}${optTileHtml(p, 'chombo', 'チョンボ', 'chombo', on.chombo, 'チョンボした人のスコアから引く')}${optTileHtml(p, 'tobi', 'トビ賞', 'tobi', on.tobi, '飛んだ人のスコアを動かす')}</div>
+    <div class="opt-vals">${box('bonus', optRowHtml('チップ', 'はじめの枚数', numStepHtml(`${p}-start-chips`, s.startChips != null ? Number(s.startChips) || 0 : 20, { label: 'チップのはじめの枚数', step: 5, min: 0, suf: '枚' })))}
+    ${box('g', gOptHtml(p, s))}
+    ${box('yakitori', optRowHtml('焼き鳥', 'アガれなかった人', pen('yakitori-pen', yp, '焼き鳥で引く点')))}
+    ${box('chombo', optRowHtml('チョンボ', 'した人のスコアから', pen('chombo-pen', cp, 'チョンボで引く点')))}
+    ${box('tobi', tobiOptHtml(p, s))}</div>`;
 }
 function optToggle(p, key) {
-  const cb = document.getElementById(`${p}-${key}`), f = document.getElementById(`${p}-${key}-fields`);
-  if (cb && f) f.style.visibility = cb.checked ? 'visible' : 'hidden';
-  if (key === 'bonus' && typeof renderGEach === 'function') renderGEach(p);
+  const cb = document.getElementById(`${p}-${key}`); if (!cb) return;
+  setHidden(p + OPT_BOX[key], !cb.checked);
+  if (key === 'bonus') { setHidden(p + '-g-chip-row', !cb.checked); renderGEach(p); }
+  if (key === 'g') renderGEach(p);
 }
 // 欄から読む（欄が無ければ null）
 function readOpts(p) {
@@ -10759,59 +10869,48 @@ function readOpts(p) {
     yakitori, yakitoriPenalty: yakitori ? penNum(val('yakitori-pen'), 0) : 0,
     chombo: cb('chombo'), chomboPenalty: penNum(val('chombo-pen'), 0) };
 }
-function tobiOptHtml(p, s, top) {
-  const on = !!s.tobi, v = Number(s.tobiPts) || 10, pk = ['5', '10', '20', '30'].includes(String(v)) ? String(v) : 'custom';
-  const seg = (id, val, items, label) => `<div class="seg sm tb-seg" id="${p}-${id}" data-v="${val}" role="tablist" aria-label="${label}">${items.map(([k, l]) => `<button type="button" role="tab" data-v="${k}" class="${k === val ? 'on' : ''}" aria-selected="${k === val}" onclick="setTobiSeg('${p}-${id}', this)">${l}</button>`).join('')}</div>`;
-  return `<div class="opt-item"><label class="opt-check"><input type="checkbox" id="${p}-tobi" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-tobi-fields').style.display=this.checked?'block':'none'"> トビ賞${ico('tobi', 18, 'ico-in')}</label></div>
-    <div class="opt-hint">飛んだ人のスコアを動かす</div>
-    <div id="${p}-tobi-fields" class="opt-fields" style="display:${on ? 'block' : 'none'}">
-      <div class="field"><label>トビ賞</label>
-        <select id="${p}-tobi-pts" onchange="document.getElementById('${p}-tobi-pts-cw').style.display=this.value==='custom'?'block':'none'">
-          ${[['5', '5pts'], ['10', '10pts'], ['20', '20pts'], ['30', '30pts'], ['custom', 'カスタム']].map(([k, l]) => `<option value="${k}" ${k === pk ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        <div id="${p}-tobi-pts-cw" style="display:${pk === 'custom' ? 'block' : 'none'};margin-top:6px"><input type="number" id="${p}-tobi-pts-c" value="${pk === 'custom' ? v : ''}" placeholder="15"></div></div>
-      <div class="field"><label>トビ賞をもらう人</label>${seg('tobi-to', s.tobiTo === 'top' ? 'top' : 'hitter', [['hitter', '飛ばした人'], ['top', 'トップ']], 'トビ賞をもらう人')}</div>
-      <div class="field" style="margin-bottom:0"><label>飛びになる点数</label>${seg('tobi-zero', s.tobiZero ? 'le' : 'lt', [['lt', '0点未満'], ['le', '0点以下']], '飛びになる点数')}</div>
-      <div class="chips-hint" style="margin:6px 0 0">飛ばした人は点数を入れるときに選びます</div>
-    </div>`;
+function tobiOptHtml(p, s) {
+  const seg = (id, val, items, label) => pickSegHtml(`${p}-${id}`, label, items, val, `setTobiSeg('${p}','${p}-${id}',this)`);
+  return optRowHtml('トビ賞', 'もらう人', seg('tobi-to', s.tobiTo === 'top' ? 'top' : 'hitter', [['hitter', '飛ばした人'], ['top', 'トップ']], 'トビ賞をもらう人'))
+    + optRowHtml('', '飛んだ人から動かす点', numStepHtml(`${p}-tobi-pts`, Number(s.tobiPts) || 10, { label: 'トビ賞の点', step: 5, min: 1, suf: 'pts' }))
+    + optRowHtml('', '飛びになる点数', seg('tobi-zero', s.tobiZero ? 'le' : 'lt', [['lt', '0点未満'], ['le', '0点以下']], '飛びになる点数'));
 }
-function setTobiSeg(id, el) {
-  const box = document.getElementById(id); if (!box) return;
-  box.dataset.v = el.dataset.v;
-  box.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-}
+function setTobiSeg(p, id, el) { paintSeg(id, el.dataset.v); syncRule(p); }
 function readTobiOpt(p) {
   const cb = document.getElementById(p + '-tobi');
   if (!cb) return {};
   if (!cb.checked) return { tobi: false };
-  const pv = document.getElementById(p + '-tobi-pts').value;
-  const tobiPts = Math.abs(pv === 'custom' ? Number(document.getElementById(p + '-tobi-pts-c').value) || 0 : Number(pv)) || 10;
+  const tobiPts = Math.abs(Number(document.getElementById(p + '-tobi-pts').value) || 0) || 10;
   return { tobi: true, tobiPts, tobiTo: document.getElementById(p + '-tobi-to').dataset.v === 'top' ? 'top' : 'hitter', tobiZero: document.getElementById(p + '-tobi-zero').dataset.v === 'le' };
 }
-// 人数に応じてウマの選択肢を差し替える（3人麻雀は「10-0-10」形式）
-function refreshUmaSelect() {
-  const sel = document.getElementById('s-uma');
-  sel.innerHTML = umaOptionsFor(numPlayers).map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
-}
-function onUmaChange() {
-  const v = document.getElementById('s-uma').value;
-  const customDiv = document.getElementById('uma-custom');
-  if (v === 'custom') {
-    customDiv.style.display = 'block';
-    const grid = document.getElementById('uma-custom-fields'); grid.innerHTML = '';
-    (numPlayers === 3 ? ['1位','2位','3位'] : ['1位','2位','3位','4位']).forEach((r, i) => {
-      const div = document.createElement('div'); div.className = 'field';
-      div.innerHTML = `<label>${r}</label><input type="number" id="uma-c-${i}" value="0" style="border:1.5px solid #ddd;border-radius:8px;padding:10px;font-size:15px;outline:none;width:100%">`;
-      grid.appendChild(div);
-    });
-  } else { customDiv.style.display = 'none'; }
-  const cw = document.getElementById('s-uma-cond-wrap');
-  if (cw) cw.innerHTML = v === 'cond' ? umaCondHtml('s', numPlayers, setupUmaCondSrc && setupUmaCondSrc.numPlayers === numPlayers ? setupUmaCondSrc : { numPlayers }, true) : '';
-  setupUmaCondSrc = null;
-}
-var setupUmaCondSrc = null; // マイルールから入れるときの切りかえの値（onUmaChange が1回だけ使う）
 // 旧い呼び名（撮影用の tools/shoot_*.py が呼ぶ）
 function onBonusOptChange() { optToggle('s', 'bonus'); }
 function onChomboOptChange() { optToggle('s', 'chombo'); }
+// ---- 札のシートのキーボード: 矢印で選ぶ・Tab はシートの中だけを回る・Esc で閉じる ----
+document.addEventListener('keydown', e => {
+  if (e.isComposing || !e.target.closest) return;
+  const b = e.target.closest('.ret-seg > button, .ru-tabs > button, .ru-mode > button');
+  if (b && /^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(e.key)) {
+    const L = [...b.parentElement.querySelectorAll(':scope > button')], i = L.indexOf(b), d = /Left|Up/.test(e.key) ? -1 : 1;
+    const t = e.key === 'Home' ? L[0] : e.key === 'End' ? L[L.length - 1] : L[(i + d + L.length) % L.length];
+    e.preventDefault(); t.click(); if (t.isConnected) t.focus();
+    return;
+  }
+  const ru = document.querySelector('#form-modal.open .sheet-body.ru'); if (!ru) return;
+  if (e.key === 'Escape') { closeRuleSheet(); return; }
+  if (e.key !== 'Tab') return;
+  const F = [...ru.querySelectorAll('button, input, select')].filter(x => x.tabIndex >= 0 && !x.disabled && x.type !== 'hidden' && x.offsetWidth), at = document.activeElement;
+  if (!F.length) return;
+  if (!ru.contains(at) || (e.shiftKey ? at === F[0] || at === ru : at === F[F.length - 1])) { e.preventDefault(); (e.shiftKey ? F[F.length - 1] : F[0]).focus(); }
+});
+let ruleOpener = null; // シートを開いたボタン（閉じたら、キーボードの位置をここへ戻す）
+function focusRuleSheet() {
+  const a = document.activeElement, ru = document.querySelector('#form-modal-body .sheet-body.ru');
+  if (a && a !== document.body && !a.closest('#form-modal')) ruleOpener = a;
+  if (ru && !ru.contains(a)) ru.focus({ preventScroll: true });
+}
+function closeRuleSheet() { closeFormModal(); const o = ruleOpener; ruleOpener = null; if (o && o.isConnected) o.focus({ preventScroll: true }); }
+const ruCloseHtml = () => `<button type="button" class="ru-rd" onclick="closeRuleSheet()" aria-label="閉じる">${ico('close', 20)}</button>`;
 let setupTeams = null;
 function initSetupTeamEditor() {
   // 再初期化（メンバー追加・作成時）で入力中のチーム名が消えないよう、先にDOMから取り込む
@@ -10823,11 +10922,7 @@ function initSetupTeamEditor() {
   teamEditorCtx = { teams: setupTeams, nameOf: id => setupMembers[id] || '', containerId: 's-team-editor', idPrefix: 's', minTeams: numPlayers };
   renderTeamEditor();
 }
-function getUmaArray() {
-  const v = document.getElementById('s-uma').value;
-  if (v === 'custom') return Array.from({length: numPlayers}, (_, i) => Number(document.getElementById('uma-c-'+i).value) || 0);
-  return umaArrayFor(v, numPlayers);
-}
+function getUmaArray() { return readUma('s', numPlayers); }
 // 対局日を変えたとき、ゲーム名が日付のままなら、その日の日付に合わせる
 function onSetupDateChange() {
   const v = document.getElementById('s-date').value;
@@ -10846,7 +10941,7 @@ async function startGame() {
   const startPoints = readStart('s');
   const returnPoints = readReturn('s');
   const ucS = readUmaCond('s', numPlayers);
-  const uma = ucS ? ucS.uma : getUmaArray();
+  const uma = getUmaArray();
   const tobiS = readTobiOpt('s');
   // レート（G）: rate＝スコア1ptあたりのG（0＝なし）・chipRate＝チップ1枚あたりのG。欄が無いときは今までどおり 0 / 1
   const gv = readGOpt('s');
@@ -11013,8 +11108,7 @@ function umaLabelOf(uma, n, cond) {
   if (n === 3 && u[1] === 0 && u[0] === -u[2] && u[0] > 0) return `ウマ${u[0]}-0-${u[0]}`;
   return 'ウマ' + u.map(x => (x > 0 ? '+' : '') + x).join('/');
 }
-// 一覧の1行の要約。四麻・三麻は左のアイコンで見せるので書かない。オプション（チップ・G・焼き鳥・チョンボ）は右の小さなアイコン（ruleOptsHtml）
-// ＝ルールの中身が増えてもカードは2行のまま（名前と要約はそれぞれ1行・入らなければ「…」。2026-11-16 ユーザーの指定）
+// 一覧の1行の要約。仲間ページの「はじめる」で使う（一覧の札は ruleTextHtml）
 function ruleSummary(r) {
   const pts = `${r.startPoints.toLocaleString()}/${r.returnPoints.toLocaleString()}点`; // 持ち点/返し点（同じでも「オカなし」とは書かない。2026-11-16 ユーザーの指定）
   return `${pts}・${umaLabelOf(r.uma, r.numPlayers, r.umaCond)}`;
@@ -11026,10 +11120,14 @@ function ruleOptsHtml(r) {
   if (r.yakitori) o.push(['yakitori', '焼き鳥あり']);
   if (r.chombo) o.push(['chombo', 'チョンボあり']);
   if (tobiOn(r)) o.push(['tobi', 'トビ賞あり']);
-  if (!o.length) return '';
-  return `<span class="mr-ops" aria-label="${o.map(x => x[1]).join('・')}">${o.map(([k, l]) => k === 'G' ? `<b class="mr-g" title="${l}">G</b>` : `<span title="${l}">${ico(k, 14)}</span>`).join('')}</span>`;
+  return `<span class="mr-ops">${o.length ? `<span class="vh">${o.map(x => x[1]).join('・')}</span>` : ''}${o.map(([k]) => k === 'G' ? '<b class="mr-g" aria-hidden="true">G</b>' : ico(k, 20)).join('')}</span>`;
 }
-function ruleKindHtml(n) { return `<span class="gk k${n}" role="img" aria-label="${n === 3 ? '三麻' : '四麻'}">${kindSvg(n)}</span>`; }
+// 札の字（一覧・ひな形）: 名前・持ち点 / 返し点・形式とウマ。名前と要約はそれぞれ1行（入らなければ「…」）
+function ruleTextHtml(r, name) {
+  const uma = umaCondOf(r) ? '点数で変わる' : umaLabelOf(r.uma, r.numPlayers).replace(/^ウマ/, '');
+  return `<b>${esc(name || r.name)}</b><span class="mr-sum">${r.startPoints.toLocaleString()} / ${r.returnPoints.toLocaleString()}点</span><span class="mr-sum">${name ? '' : r.numPlayers === 3 ? '三麻・' : '四麻・'}ウマ ${esc(uma)}</span>`;
+}
+function ruleColor(n) { return Number(n) === 3 ? 'sanma' : 'yonma'; } // 札の色（四麻＝緑・三麻＝青。開いている画面の色に関わらない）
 // 一覧。how＝'start'（押すとその設定ですぐはじめる）・'setup'（ゲームを作る画面の欄に入れる）・'manage'（マイページから。押すと編集）
 let myRuleHow = 'start';
 function openMyRules(how) {
@@ -11046,19 +11144,16 @@ function openMyRules(how) {
     document.getElementById('form-modal').classList.add('open');
     return;
   }
-  const list = myRuleList();
-  const lead = myRuleHow === 'setup' ? '選んだルールを、この画面の欄に入れます。' : myRuleHow === 'manage' ? `よく使うルールを${MY_RULE_MAX}つまで保存できます。` : '選ぶだけで、そのルールですぐはじめられます。メンバー名はあとから変えられます。';
-  const rows = list.map(([id, r]) => `<div class="mr-row">${ruleKindHtml(r.numPlayers)}
-      <button type="button" class="mr-main" onclick="pickMyRule('${jsq(id)}')"><b>${esc(r.name)}</b><small class="mr-sum"><span class="mr-st">${esc(ruleSummary(r))}</span>${ruleOptsHtml(r)}</small></button>
-      <div class="mr-acts"><button type="button" class="edit-tab" onclick="openMyRuleEdit('${jsq(id)}')">編集</button></div>
-    </div>`).join('');
-  const full = list.length >= MY_RULE_MAX;
-  body.innerHTML = `<div class="sheet-body">${myRuleHow === 'start' ? sheetBackMark('closeFormModal();openQuickStart()', '人数を選ぶ画面へ') : ''}
-    <div class="mr-lead">${lead}</div>
-    ${rows || '<div class="mr-empty">まだ保存したルールはありません。<br>下の「＋ 新しいルールを作る」から作れます。</div>'}
-    <button type="button" class="auto-btn sub mr-add" ${full ? 'disabled' : ''} onclick="openMyRuleTemplates()">＋ 新しいルールを作る<small>${list.length}/${MY_RULE_MAX}</small></button>
-    ${full ? `<div class="mr-note">保存できるのは${MY_RULE_MAX}つまでです。使わないルールを「編集」から削除すると作れます。</div>` : ''}
-    <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
+  const list = myRuleList(), left = MY_RULE_MAX - list.length;
+  const lead = !list.length ? '' : myRuleHow === 'setup' ? '押すと、この画面の欄に入ります。' : myRuleHow === 'start' ? '押すと、そのルールですぐはじまります。メンバー名はあとから変えられます。' : '';
+  // 右上の鉛筆＝編集。マイページから開いたときは札のどこを押しても編集なので、鉛筆は印だけ
+  const pen = (id, r) => myRuleHow === 'manage' ? `<span class="mr-ed" aria-hidden="true">${ico('pencil', 16)}</span>` : `<button type="button" class="mr-ed" onclick="openMyRuleEdit('${jsq(id)}')" aria-label="「${esc(r.name)}」を編集">${ico('pencil', 16)}</button>`;
+  const rows = list.map(([id, r]) => `<div class="mr-row ${ruleColor(r.numPlayers)}"><button type="button" class="mr-main" onclick="pickMyRule('${jsq(id)}')"><span class="mr-tx">${ruleTextHtml(r)}${ruleOptsHtml(r)}</span>${ruleMiniHtml(r)}</button>${pen(id, r)}</div>`).join('');
+  body.innerHTML = `<div class="sheet-body mr-list">${myRuleHow === 'start' ? sheetBackMark('closeFormModal();openQuickStart()', '人数を選ぶ画面へ') : ''}
+    ${lead ? `<div class="mr-lead">${lead}</div>` : ''}
+    ${rows || `<div class="mr-empty">よく使うルールを${MY_RULE_MAX}つまで保存できます。<br>まだ保存したルールはありません。</div>`}
+    <button type="button" class="mr-add" style="min-height:54px" ${left > 0 ? '' : 'disabled'} onclick="openMyRuleTemplates()">＋ 新しいルールを作る<small>${left > 0 ? `あと${left}つ` : `${MY_RULE_MAX}つまで`}</small></button>
+    ${left > 0 ? '' : '<div class="mr-note">使わないルールを編集の画面から削除すると、新しく作れます。</div>'}</div>`;
   document.getElementById('form-modal').classList.add('open');
 }
 function pickMyRule(id) {
@@ -11085,11 +11180,7 @@ async function startWithRule(r) {
 // ゲームを作る画面の欄に入れる（メンバー名・ゲーム名・対局日はそのまま）
 function applyRuleToSetup(r) {
   setGameMode(r.numPlayers);
-  document.getElementById('s-rule-pts').innerHTML = ruleFieldsHtml('s', r.startPoints, r.returnPoints);
-  const k = umaSelKey(r);
-  setupUmaCondSrc = k === 'cond' ? r : null;
-  document.getElementById('s-uma').value = k; onUmaChange();
-  if (k === 'custom') r.uma.forEach((v, i) => { const el = document.getElementById('uma-c-' + i); if (el) el.value = v; });
+  document.getElementById('s-rule-pts').innerHTML = ruleRowsHtml('s', r);
   document.getElementById('s-opts').innerHTML = optsHtml('s', r);
   if (r.bonusEnabled || r.yakitori || r.chombo || r.tobi || (RATE_FEATURE && r.rate > 0)) setSetupOptions(true);
   showToast(`「${r.name}」のルールを入れました`);
@@ -11102,10 +11193,9 @@ function renderSetupMyRuleBtn() {
 function openMyRuleTemplates() {
   if (myRuleList().length >= MY_RULE_MAX) return;
   document.getElementById('form-modal-title').textContent = '新しいルール';
-  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body">${sheetBackMark('openMyRules()', 'マイルールへ')}
-    <div class="mr-lead">四麻か三麻を選んでください。選んだあとで、名前や中身を変えられます。</div>
-    <div class="mr-tpls">${RULE_TEMPLATES.map((t, i) => `<button type="button" class="mr-tpl" onclick="openMyRuleEdit(null, ${i})">${ruleKindHtml(t.r.numPlayers)}<b>${esc(t.name)}</b><small>${t.r.startPoints.toLocaleString()}/${t.r.returnPoints.toLocaleString()}点<br>${esc(umaLabelOf(t.r.uma, t.r.numPlayers))}</small></button>`).join('')}</div>
-    <button class="sheet-close" onclick="openMyRules()">戻る</button></div>`;
+  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body mr-list">${sheetBackMark('openMyRules()', 'マイルールへ')}
+    <div class="mr-lead">四麻か三麻を選んでください。中身はあとで変えられます。</div>
+    <div class="mr-tpls">${RULE_TEMPLATES.map((t, i) => `<button type="button" class="mr-tpl ${ruleColor(t.r.numPlayers)}" onclick="openMyRuleEdit(null, ${i})"><span class="mr-tx">${ruleTextHtml(t.r, t.name)}</span>${ruleMiniHtml(t.r)}</button>`).join('')}</div></div>`;
   document.getElementById('form-modal').classList.add('open');
 }
 // 編集の画面。id＝null なら新しく作る（tpl＝ひな形の番号）
@@ -11117,40 +11207,32 @@ function openMyRuleEdit(id, tpl) {
   renderMyRuleEdit();
 }
 function renderMyRuleEdit() {
-  const r = ruleDraft, n = r.numPlayers;
-  const umaKey = umaSelKey(r);
-  document.getElementById('form-modal-title').textContent = ruleEditId ? 'マイルールの編集' : '新しいルール';
-  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body mr-edit${n === 3 ? ' sanma' : ''}">${sheetBackMark(ruleEditId ? 'openMyRules()' : 'openMyRuleTemplates()', '戻る')}
-    <div class="field"><label>ルールの名前</label><input type="text" id="r-name" value="${esc(r.name)}" maxlength="${MY_RULE_NAME_LEN}" placeholder="例: 金曜日の四麻"></div>
-    <div class="field"><label>試合形式</label><div class="toggle-group">
-      <button type="button" class="toggle-btn${n === 4 ? ' active' : ''}" onclick="setRuleDraftN(4)">四麻（4人麻雀）</button>
-      <button type="button" class="toggle-btn${n === 3 ? ' active' : ''}" onclick="setRuleDraftN(3)">三麻（3人麻雀）</button></div></div>
-    ${ruleFieldsHtml('r', r.startPoints, r.returnPoints)}
-    <div class="field"><label>ウマ</label>
-      <select id="r-uma" onchange="onUmaSelP('r')">${umaOptionsFor(n).map(([v, l]) => `<option value="${v}" ${v === umaKey ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <div id="r-uma-custom" style="display:${umaKey === 'custom' ? 'block' : 'none'};margin-top:6px"><div class="custom-uma-grid">
-        ${Array.from({ length: n }, (_, i) => `<div class="field"><label>${i + 1}位</label><input type="number" id="r-uma-c-${i}" value="${r.uma[i] ?? 0}"></div>`).join('')}</div></div>
-      ${umaCondHtml('r', n, r, umaKey === 'cond')}</div>
-    <div class="field"><label>オプション</label>
-      ${optsHtml('r', r)}
-    </div>
-    <button type="button" class="confirm-btn" onclick="saveMyRuleEdit()">${ruleEditId ? '保存する' : 'このルールを保存'}</button>
-    <button class="sheet-close" onclick="${ruleEditId ? 'openMyRules()' : 'openMyRuleTemplates()'}">キャンセル</button>
-    ${ruleEditId ? `<button type="button" class="mr-del" onclick="confirmDeleteMyRule('${jsq(ruleEditId)}')">このルールを削除</button>` : ''}</div>`;
+  const r = ruleDraft, n = r.numPlayers, title = ruleEditId ? 'マイルールの編集' : '新しいルール';
+  document.getElementById('form-modal-title').textContent = title;
+  umaView.r = 'a';
+  document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body ru mr-edit ${ruleColor(n)}" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1" oninput="syncRule('r')" onchange="syncRule('r')">
+    <div class="ru-head"><button type="button" class="ru-rd back" onclick="${ruleEditId ? 'openMyRules()' : 'openMyRuleTemplates()'}" aria-label="戻る">${ico('chevron', 18)}</button>
+      <div class="ru-nm"><input type="text" id="r-name" value="${esc(r.name)}" maxlength="${MY_RULE_NAME_LEN}" placeholder="ルールの名前" aria-label="ルールの名前" autocomplete="off"></div>
+      <div class="seg ru-mode" id="r-mode" role="radiogroup" aria-label="試合形式">${[4, 3].map(k => `<button type="button" role="radio" aria-checked="${k === n}" tabindex="${k === n ? 0 : -1}" class="${k === n ? 'on' : ''}" onclick="setRuleDraftN(${k})">${k === 3 ? '三麻' : '四麻'}</button>`).join('')}</div>
+      ${ruCloseHtml()}</div>
+    <div class="ru-plate">${rulePlateHtml('r', n)}</div>
+    <div class="ru-sec"><div class="rule-pts" id="r-rule-pts">${ruleRowsHtml('r', r)}</div></div>
+    <div class="ru-sec"><p class="ru-h">オプション<small>押すとオン・オフ</small></p><div id="r-opts">${optsHtml('r', r)}</div></div>
+    <div class="ru-dock${ruleEditId ? ' two' : ''}">${ruleEditId ? `<button type="button" class="mr-del danger" onclick="confirmDeleteMyRule('${jsq(ruleEditId)}')" aria-label="このルールを削除" title="このルールを削除">${ico('trash', 24)}</button>` : ''}
+      <button type="button" class="confirm-btn" onclick="saveMyRuleEdit()">${ruleEditId ? '保存する' : 'このルールを保存'}</button></div></div>`;
   document.getElementById('form-modal').classList.add('open');
+  paintPlate('r'); focusRuleSheet();
 }
 // 画面の欄から読む（false＝足りない所があって知らせた）
 function readMyRuleForm() {
   const n = ruleDraft.numPlayers;
   const gv = readGOpt('r');
   if (gv === false) return false;
-  const uk = document.getElementById('r-uma').value;
   const ucR = readUmaCond('r', n);
-  const uma = ucR ? ucR.uma : uk === 'custom' ? Array.from({ length: n }, (_, i) => Number(document.getElementById('r-uma-c-' + i).value) || 0) : umaArrayFor(uk, n);
   const o = readOpts('r');
   return cleanRule({
     name: document.getElementById('r-name').value, numPlayers: n,
-    startPoints: readStart('r'), returnPoints: readReturn('r'), uma,
+    startPoints: readStart('r'), returnPoints: readReturn('r'), uma: readUma('r', n),
     rate: gv ? gv.rate : 0, chipRate: gv ? gv.chipRate : 1,
     ...o,
     ...(ucR ? { umaCond: ucR.umaCond } : {}), ...readTobiOpt('r'),
@@ -11160,11 +11242,12 @@ function readMyRuleForm() {
 // 試合形式を変えたら、持ち点・ウマはその人数の初期値に戻す（ほかの欄は入れたまま）
 function setRuleDraftN(n) {
   if (ruleDraft.numPlayers === n) return;
-  const cur = readMyRuleForm() || ruleDraft;
+  const cur = readMyRuleForm() || ruleDraft, kb = !!(document.activeElement && document.activeElement.closest('#r-mode'));
   const t = RULE_TEMPLATES[n === 3 ? 1 : 0].r;
-  ruleDraft = Object.assign({}, cur, { numPlayers: n, startPoints: t.startPoints, returnPoints: t.returnPoints, uma: t.uma.slice() });
+  ruleDraft = Object.assign({}, cur, { name: document.getElementById('r-name').value, numPlayers: n, startPoints: t.startPoints, returnPoints: t.returnPoints, uma: t.uma.slice() });
   delete ruleDraft.umaCond; // 切りかえのウマも人数が変わるので外す
   renderMyRuleEdit();
+  if (kb) document.querySelector('#r-mode .on').focus({ preventScroll: true });
 }
 function saveMyRuleEdit() {
   if (!document.getElementById('r-name').value.trim()) { showToast('ルールの名前を入れてください'); document.getElementById('r-name').focus(); return; }
@@ -11601,38 +11684,23 @@ function gRateLabel(s) {
   if (gEachOn(s)) return '人ごと';
   return `スコア1pt＝${Number(s.rate).toLocaleString()}G${s.bonusEnabled ? `・チップ1枚＝${(Number(s.chipRate) || 0).toLocaleString()}G` : ''}`;
 }
-// ゲームを作る画面（p='s'）と設定の変更（p='e'）で同じ欄。値はタブで選ぶ（カスタムは数字を入れる）
+// ゲームを作る画面（p='s'）・設定の編集（p='e'）・マイルール（p='r'）で同じ欄
 const G_RATE_OPTS = [10, 30, 50, 100], G_CHIP_OPTS = [100, 300, 500, 1000];
 const G_RATE_DEF = 50;   // スコアの既定は 50G（並びは小さい順。2026-11-16 ユーザーの指定で 10G・30G を足した）
-function gSegHtml(p, key, label, opts, val) {
-  const custom = !opts.includes(val);
-  return `<div class="g-row"><span class="g-lbl">${label}</span>
-    <div class="seg sm g-seg" id="${p}-g-${key}-seg">${opts.map(v => `<button type="button" class="${v === val ? 'on' : ''}" data-v="${v}" onclick="pickG('${p}','${key}',${v})">${v.toLocaleString()}G</button>`).join('')}<button type="button" class="${custom ? 'on' : ''}" data-v="c" onclick="pickG('${p}','${key}','c')">カスタム</button></div>
-    <div class="g-custom" id="${p}-g-${key}-c" style="display:${custom ? 'flex' : 'none'}"><input type="number" id="${p}-g-${key}" min="${key === 'rate' ? 1 : 0}" step="1" value="${val}" onkeydown="blockNonInt(event)"><span>G</span></div></div>`;
-}
-function pickG(p, key, v) {
-  const seg = document.getElementById(`${p}-g-${key}-seg`), box = document.getElementById(`${p}-g-${key}-c`), inp = document.getElementById(`${p}-g-${key}`);
-  if (!seg || !inp) return;
-  seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v)));
-  if (v === 'c') { box.style.display = 'flex'; inp.focus(); inp.select && inp.select(); }
-  else { box.style.display = 'none'; inp.value = String(v); }
-}
+// −／＋で動く数（10G・30G・50G・100G は 2026-11-16 のユーザーの指定の数。ほかの数は、数字を押して打てる）
+const G_RATE_LIST = [1, 5].concat(G_RATE_OPTS, [200, 300, 500, 1000, 2000, 5000, 10000]), G_CHIP_LIST = [0, 10, 50].concat(G_CHIP_OPTS, [2000, 3000, 5000, 10000]);
+function gSegHtml(p, key, label, opts, val) { return `<span id="${p}-g-${key}-seg">${numStepHtml(`${p}-g-${key}`, val, { label: label + 'のG', list: opts, min: opts[0], suf: 'G' })}</span>`; }
+function pickG(p, key, v) { setNum(`${p}-g-${key}`, v); syncRule(p); }
 function gOptHtml(p, s) {
   if (!RATE_FEATURE) return '';
   gEachSeed(p, s); queueMicrotask(() => renderGEach(p));
   const on = gOn(s);
   const rate = Number(s && s.rate) > 0 ? Number(s.rate) : G_RATE_DEF;
   const chip = on ? (Number(s.chipRate) || 0) : (s && Number(s.chipRate) > 1 ? Number(s.chipRate) : G_CHIP_OPTS[0]);
-  return `<div class="opt-item"><label class="opt-check">
-      <input type="checkbox" id="${p}-g" ${on ? 'checked' : ''} onchange="document.getElementById('${p}-g-fields').style.display=this.checked?'block':'none'"> レート（G）
-    </label></div>
-    <div class="opt-hint">スコアとチップをGにそろえて順位を出す</div>
-    <div id="${p}-g-fields" class="opt-fields" style="display:${on ? 'block' : 'none'}">
-      ${gSegHtml(p, 'rate', 'スコア 1ptあたり', G_RATE_OPTS, rate)}
-      ${gSegHtml(p, 'chip', 'チップ 1枚あたり', G_CHIP_OPTS, chip)}
-      <label class="opt-check" style="margin-top:12px"><input type="checkbox" id="${p}-g-each" ${gEachOn(s || {}) ? 'checked' : ''} onchange="renderGEach('${p}')"> 人ごとに変える</label>
-      <div id="${p}-g-each-box"></div>
-    </div>`;
+  // 人ごとのGはメンバーで決まるので、マイルールには出さない
+  return optRowHtml('レート（G）', 'スコア 1ptあたり', gSegHtml(p, 'rate', 'スコア 1ptあたり', G_RATE_LIST, rate))
+    + optRowHtml('', 'チップ 1枚あたり', gSegHtml(p, 'chip', 'チップ 1枚あたり', G_CHIP_LIST, chip), ` id="${p}-g-chip-row"${s && s.bonusEnabled ? '' : ' hidden'}`)
+    + (p === 'r' ? '' : `<label class="opt-val ru-swr">人ごとに変える<input type="checkbox" class="ru-sw" role="switch" id="${p}-g-each" ${gEachOn(s || {}) ? 'checked' : ''} onchange="renderGEach('${p}')"></label><div id="${p}-g-each-box"></div>`);
 }
 // 人ごとのG（設定の欄）: 名前 → { r, c }。最初の値は上で選んでいるG。保存するときにメンバーの順に並べる
 const gEachState = { s: {}, e: {} };
@@ -11653,8 +11721,8 @@ function renderGEach(p) {
   const st = gEachState[p] || (gEachState[p] = {}), r0 = gTopVal(p, 'rate') || G_RATE_DEF, c0 = gTopVal(p, 'chip');
   const bon = document.getElementById(p + '-bonus'), withChip = !bon || bon.checked;
   const names = gEachNames(p);
-  if (!names.length) { box.innerHTML = '<div class="chips-hint">メンバーを入れると、ここで1人ずつ選べます。</div>'; return; }
-  box.innerHTML = `<div class="chips-hint" style="margin:4px 0 2px">2人の間では、低い方のGで計算します。</div>
+  if (!names.length) { box.innerHTML = '<div class="mr-note">メンバーを入れると、ここで1人ずつ選べます。</div>'; return; }
+  box.innerHTML = `<div class="mr-note">2人の間では、低い方のGで計算します。</div>
     <div class="ge-row ge-h${withChip ? '' : ' nc'}"><span></span><span>スコア 1ptあたり</span>${withChip ? '<span>チップ 1枚あたり</span>' : ''}</div>` + names.map((nm, i) => {
       const v = st[nm] || (st[nm] = { r: r0, c: c0 });
       return `<div class="ge-row${withChip ? '' : ' nc'}"><span class="ge-nm">${esc(nm)}</span>${gEachSelHtml(p, i, 'r', v.r, G_RATE_OPTS)}${withChip ? gEachSelHtml(p, i, 'c', v.c, G_CHIP_OPTS) : ''}</div>`;
@@ -11674,11 +11742,11 @@ function setGEach(p, i, k, el) {
   cur[k] = Number(el.value);
 }
 // 欄から読む。null＝欄が無い（RATE_FEATURE が false）
-function readGOpt(p) {
+function readGOpt(p, quiet) {
   const cb = document.getElementById(p + '-g');
   if (!cb) return null;
   if (cb.checked && !(Math.round(Number(document.getElementById(p + '-g-rate').value) || 0) >= 1)) {
-    showToast('レートありのときは、スコア 1ptあたりのGに1以上を入れてください', 4500);
+    if (!quiet) showToast('レートありのときは、スコア 1ptあたりのGに1以上を入れてください', 4500);
     return false;
   }
   const rate = cb.checked ? Math.max(0, Math.round(Number(document.getElementById(p + '-g-rate').value) || 0)) : 0;
@@ -11858,6 +11926,7 @@ function renderTeamEditor() {
           || '<span style="font-size:11px;color:#9AA7A4;align-self:center">メンバーを追加するとここに表示されます</span>'}
       </div>
     </div>`).join('');
+  if (ctx.idPrefix === 'e') syncGameEdit();
 }
 // チームの色の上の字の色（明るい色は濃い字にして読めるように）
 function teamInkOf(ti) {
@@ -14807,7 +14876,7 @@ function makeDrawer(modal, box, isSheet, close, halfOk, content) {
   let y0 = null, x0 = 0, dy = 0, lock = '', t0 = 0, py = 0, pt = 0, v = 0;
   box.addEventListener('touchstart', e => {
     if (!on) { y0 = null; return; }
-    const head = box.firstElementChild;
+    const head = box.querySelector('.ru-head') || box.firstElementChild; // 札のシートは自分の見出しを持つ
     y0 = (half || (head && head.contains(e.target))) ? e.touches[0].clientY : null;
     x0 = e.touches[0].clientX; dy = 0; lock = ''; t0 = Date.now(); py = e.touches[0].clientY; pt = t0; v = 0;
   }, { passive: true });
@@ -14896,26 +14965,12 @@ function renderEditMembers() {
   const rows = editMembersState.map((m, pos) => {
     const locked = m.orig !== null && played.has(m.orig);
     const tooFew = editMembersState.length <= minMembers;
-    const canDelete = !locked && !tooFew;
-    // 削除できない場合はボタンではなく理由ラベルを表示し、タップで詳しい説明を出す
-    const label = locked ? '対局済み' : `最低${minMembers}人`;
-    const reason = locked
-      ? '対局済みのメンバーを削除すると入力した結果が消えてしまうため、削除できません'
-      : `メンバーが${minMembers}人を下回ると試合が成立しなくなるため、削除できません`;
-    const action = canDelete
-      ? `<button type="button" class="round-del-btn" style="flex-shrink:0" onclick="removeEditMember(${pos})">削除</button>`
-      : `<span style="flex-shrink:0;font-size:10px;color:#aaa;border:1px solid #e5e5e5;border-radius:5px;padding:4px 7px;white-space:nowrap;cursor:help"
-          onclick="showToast('${jsq(reason)}')">${label}</span>`;
-    return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
-      <input type="text" id="e-p-${pos}" value="${esc(m.name)}" style="flex:1;min-width:0" maxlength="${MAX_NAME_LEN}">
-      ${action}
-    </div>`;
+    // 対局した人と、最低人数のときは消せない（消すボタンを出さない）
+    const del = locked || tooFew ? '' : `<button type="button" class="ru-x" onclick="removeEditMember(${pos})" aria-label="${pos + 1}人目を外す" title="外す">${ico('close', 18)}</button>`;
+    return `<div class="ru-mem"><i aria-hidden="true">${pos + 1}</i><input type="text" id="e-p-${pos}" value="${esc(m.name)}" maxlength="${MAX_NAME_LEN}" aria-label="${pos + 1}人目の名前" placeholder="名前" autocomplete="off">${del}</div>`;
   }).join('');
-  const addBtn = editMembersState.length < MAX_MEMBERS
-    ? `<button type="button" class="edit-tab" style="margin-top:4px" onclick="addEditMember()">＋ メンバーを追加</button>`
-    : '';
-  // 削除できないメンバーには削除ボタン自体を出していない（canDelete）ので、注意書きは置かない
-  wrap.innerHTML = rows + addBtn;
+  const note = editMembersState.length > minMembers && editMembersState.some(m => m.orig !== null && played.has(m.orig)) ? '<div class="mr-note">対局した人は外せません</div>' : '';
+  wrap.innerHTML = rows + note + (editMembersState.length < MAX_MEMBERS ? '<button type="button" class="mr-add" onclick="addEditMember()">＋ メンバーを追加</button>' : '');
 }
 function captureEditMembers() {
   editMembersState.forEach((m, pos) => {
@@ -14930,6 +14985,7 @@ function addEditMember() {
   // チーム編成を開いていれば新メンバーを人数最少のチームへ自動追加
   const teamOn = document.getElementById('e-team');
   if (teamOn && teamOn.checked) initEditTeamEditor();
+  syncGameEdit();
   const el = document.getElementById('e-p-' + (editMembersState.length - 1));
   if (el) el.focus();
 }
@@ -14945,6 +15001,7 @@ function removeEditMember(pos) {
   renderEditMembers();
   const teamOn = document.getElementById('e-team');
   if (teamOn && teamOn.checked) initEditTeamEditor();
+  syncGameEdit();
 }
 // 設定の編集・結果の編集に出す対局日の初期値（指定が無ければ打った日）
 let editDateDefault = '', editDateEndDefault = '';
@@ -14962,73 +15019,73 @@ function applyEditDate(settings, p) {
 function fmtYmd(v) { const [y, m, d] = String(v).split('-').map(Number); return v ? fmtDay(new Date(y, m - 1, d, 12).getTime(), true) : 'なし'; }
 function fmtYmdRange(st) { return st.playDate ? fmtYmd(st.playDate) + (st.playDateEnd ? '〜' + fmtYmd(st.playDateEnd) : '') : 'なし'; }
 function settingsFormHtml(name, s) {
-  const n = s.numPlayers;
-  const umaKey = umaSelKey(s);
-  const umaOpts = umaOptionsFor(n)
-    .map(([v,l]) => `<option value="${v}" ${v===umaKey?'selected':''}>${l}</option>`).join('');
-  return `
-    <div class="field"><label>ゲーム名</label><input type="text" id="e-name" value="${esc(name)}" maxlength="${MAX_GROUP_LEN}"></div>
-    ${dateRangeFieldHtml('e', editDateDefault, editDateEndDefault)}
-    <div class="field"><label>メンバー</label>
-      <div id="e-members"></div>
-    </div>
-    <div style="background:#fff8e6;border:1px solid #f2e3b3;border-radius:8px;padding:9px 11px;margin-bottom:12px;font-size:11px;color:#8a6d1a;line-height:1.7">${ico('warn', 14, 'ico-in')}ルールの変更は、<b>これまでの試合にも反映</b>されます</div>
-    ${editRuleSrcHtml(n)}
-    <div id="e-rule-pts">${ruleFieldsHtml('e', s.startPoints, s.returnPoints)}</div>
-    <div class="field"><label>ウマ</label>
-      <select id="e-uma" onchange="onUmaSelP('e')">${umaOpts}</select>
-      <div id="e-uma-custom" style="display:${umaKey==='custom'?'block':'none'};margin-top:6px">
-        <div class="custom-uma-grid">
-          ${Array.from({length: n}, (_, i) => `<div class="field"><label>${i+1}位</label><input type="number" id="e-uma-c-${i}" value="${s.uma[i] ?? 0}"></div>`).join('')}
-        </div>
-      </div>
-      <div id="e-uma-cond-wrap">${umaCondHtml('e', n, s, umaKey === 'cond')}</div>
-    </div>
-    <div class="field"><label>オプション</label>
-      <div id="e-opts">${optsHtml('e', s)}</div>
-    </div>
-    <div class="field"><label>チーム戦</label>
-      <label class="opt-check" style="margin-top:2px">
-        <input type="checkbox" id="e-team" ${s.teamMode ? 'checked' : ''} onchange="onEditTeamToggle()"> チーム戦を有効にする
-      </label>
-      <div id="e-team-fields" style="display:${s.teamMode ? 'block' : 'none'};margin-top:8px">
-        <div id="e-team-editor"></div>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button type="button" class="edit-tab" onclick="addTeam()">＋ チームを追加</button>
-          <button type="button" class="edit-tab" onclick="randomizeTeams()">${ico('dice', 15)}ランダム編成</button>
-        </div>
-        <div class="chips-hint" style="margin-top:8px;margin-bottom:0">名前を押すと次のチームへ移ります</div>
-      </div>
-    </div>`;
+  const n = s.numPlayers, tabs = [['rule', 'ルール'], ['mem', 'メンバー'], ['name', '名前・日付']];
+  return `<div class="sheet-body ru ${ruleColor(n)}" id="ge-sheet" role="dialog" aria-modal="true" aria-label="ゲームの設定" tabindex="-1" oninput="syncRule('e')" onchange="syncRule('e')">
+    <div class="ru-head"><b class="ru-t" role="heading" aria-level="2">ゲームの設定</b><button type="button" class="ru-hsave" id="ge-save" hidden onclick="saveGameEdit()">保存</button>${ruCloseHtml()}</div>
+    <div class="ru-plate" id="ge-plate"><div class="seg ru-tabs" role="tablist" aria-label="ゲームの設定">${tabs.map(([k, l], i) => `<button type="button" role="tab" id="ge-t-${k}" data-k="${k}" aria-controls="ge-p-${k}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" class="${i ? '' : 'on'}" onclick="setGameEditTab('${k}')">${l}</button>`).join('')}</div>
+      <div id="ge-bars">${rulePlateHtml('e', n)}</div></div>
+    <div class="ru-p" id="ge-p-rule" role="tabpanel" aria-labelledby="ge-t-rule">${editRuleSrcHtml(n)}
+      <div class="ru-sec"><div class="rule-pts" id="e-rule-pts">${ruleRowsHtml('e', s)}</div></div>
+      <div class="ru-sec"><p class="ru-h">オプション<small>押すとオン・オフ</small></p><div id="e-opts">${optsHtml('e', s)}</div></div></div>
+    <div class="ru-p" id="ge-p-mem" role="tabpanel" aria-labelledby="ge-t-mem" hidden>
+      <div class="ru-sec"><div id="e-members"></div></div>
+      <div class="ru-sec"><label class="ru-swr">チーム戦<input type="checkbox" class="ru-sw" role="switch" id="e-team" ${s.teamMode ? 'checked' : ''} onchange="onEditTeamToggle()"></label>
+        <div id="e-team-fields" style="display:${s.teamMode ? 'block' : 'none'}">
+          <div id="e-team-editor"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="button" class="edit-tab" onclick="addTeam()">＋ チームを追加</button>
+            <button type="button" class="edit-tab" onclick="randomizeTeams()">${ico('dice', 15)}ランダム編成</button>
+          </div>
+          <div class="mr-note" style="margin-top:8px">名前を押すと次のチームへ移ります</div>
+        </div></div></div>
+    <div class="ru-p" id="ge-p-name" role="tabpanel" aria-labelledby="ge-t-name" hidden><div class="ru-sec">
+      <div class="field"><label for="e-name">ゲーム名</label><input type="text" id="e-name" value="${esc(name)}" maxlength="${MAX_GROUP_LEN}"></div>
+      ${dateRangeFieldHtml('e', editDateDefault, editDateEndDefault).replace('type="checkbox"', 'type="checkbox" class="ru-sw" role="switch"')}</div></div>
+    <div class="ru-dock"><div class="ru-warn" id="ge-warn" role="status" hidden></div><button type="button" class="confirm-btn" onclick="saveGameEdit()">保存する</button></div></div>`;
 }
-// ルールの決め方: 「自分で決める」（下の欄をそのまま）か「マイルールから」（保存したルールを選ぶと下の欄に入る。入れたあとも変えられる）。
-// ログインしているときだけ。試合形式（四麻・三麻）は変えられないので、同じ形式のマイルールだけを出す（2026-11-16 ユーザーの指定）
+function setGameEditTab(k) {
+  document.querySelectorAll('#ge-sheet .ru-tabs button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+  ['rule', 'mem', 'name'].forEach(x => setHidden('ge-p-' + x, x !== k));
+  document.getElementById('ge-bars').style.display = k === 'rule' ? '' : 'none'; document.getElementById('ge-plate').classList.toggle('flat', k !== 'rule');
+  document.querySelector('#form-modal .form-modal-box').scrollTop = 0;
+  syncGameEdit();
+}
+// 開いた時の中身と見くらべて、ルールを変えた時だけ「計算し直します」の注意を出す。何か変えていて下の保存が遠い時は、見出しにも小さい「保存」
+let gameEditSig = null;
+function gameEditSigNow() {
+  const n = activeGame.settings.numPlayers, o = readOpts('e'), g = readGOpt('e', true), v = id => (document.getElementById(id) || {}).value, c = readUmaCond('e', n);
+  if (!o.bonusEnabled) { delete o.startChips; if (g) { delete g.chipRate; if (g.gEach) g.gEach = g.gEach.map(x => x.r); } } if (!o.chombo) delete o.chomboPenalty; if (g && !(g.rate > 0)) delete g.chipRate;
+  const team = document.getElementById('e-team').checked;
+  return { rule: JSON.stringify([readStart('e'), readReturn('e'), readUma('e', n), c && c.umaCond, o, g, readTobiOpt('e')]),
+    rest: JSON.stringify([editMembersState.map((m, i) => [m.orig, v('e-p-' + i)]), team, team && (editTeams || []).map((t, i) => [v('e-team-name-' + i) ?? t.name, t.members]), v('e-name'), readDateRange('e')]) };
+}
+function syncGameEdit() {
+  const el = document.getElementById('ge-sheet'); if (!el || !gameEditSig || !activeGame) return;
+  const now = gameEditSigNow(), rule = now.rule !== gameEditSig.rule, w = document.getElementById('ge-warn'), cnt = (activeGame.rounds || []).length;
+  const t = rule && cnt ? `保存すると、これまでの${cnt}試合も、このルールで計算し直します` : '';
+  if (w.textContent !== t) w.textContent = t;
+  w.hidden = !t;
+  const box = el.closest('.form-modal-box');
+  document.getElementById('ge-save').hidden = !((rule || now.rest !== gameEditSig.rest) && box.scrollHeight > box.clientHeight + 8);
+  // マイルールを入れたあとに変えたら、印を消す
+  if (gameEditSig.pick && now.rule !== gameEditSig.pick) { gameEditSig.pick = null; markRulePick(''); }
+}
+function markRulePick(id) { document.querySelectorAll('#e-myrules .er-pick').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+// マイルールから入れる（ログインしていて、同じ試合形式のマイルールがあるときだけ。試合形式は変えられない）
 function editRuleSrcHtml(n) {
   if (!loginAvailable() || !currentUser) return '';
   const list = myRuleList().filter(([, r]) => r.numPlayers === n);
-  const picks = list.length ? list.map(([id, r]) => `<button type="button" class="er-pick" data-id="${esc(id)}" onclick="applyRuleToEdit('${jsq(id)}')">${ruleKindHtml(r.numPlayers)}<span class="mr-main"><b>${esc(r.name)}</b><small class="mr-sum"><span class="mr-st">${esc(ruleSummary(r))}</span>${ruleOptsHtml(r)}</small></span></button>`).join('')
-    : `<div class="mr-note" style="margin:8px 0 0">${n === 3 ? '三麻' : '四麻'}のマイルールはまだありません。マイページの設定の「マイルール」から作れます。</div>`;
-  return `<div class="field er-src"><label>ルールの決め方</label><div class="seg sm" role="tablist" aria-label="ルールの決め方">
-      <button type="button" role="tab" class="on" aria-selected="true" onclick="setEditRuleSrc('self',this)">自分で決める</button>
-      <button type="button" role="tab" aria-selected="false" onclick="setEditRuleSrc('my',this)">マイルールから</button></div>
-    <div id="e-myrules" hidden>${picks}</div></div>`;
-}
-function setEditRuleSrc(k, el) {
-  el.parentElement.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  const box = document.getElementById('e-myrules'); if (box) box.hidden = k !== 'my';
+  return list.length ? `<div class="ru-sec er-src"><p class="ru-h">マイルールから入れる</p><div class="er-picks" id="e-myrules">${list.map(([id, r]) => `<button type="button" class="er-pick" data-id="${esc(id)}" aria-pressed="false" onclick="applyRuleToEdit('${jsq(id)}')">${esc(r.name)}</button>`).join('')}</div></div>` : '';
 }
 // マイルールの中身を、設定の編集の欄に入れる（保存は「保存する」を押したとき）
 function applyRuleToEdit(id) {
   const r = myRules[id];
   if (!r) return;
-  document.getElementById('e-rule-pts').innerHTML = ruleFieldsHtml('e', r.startPoints, r.returnPoints);
-  const k = umaSelKey(r), sel = document.getElementById('e-uma');
-  document.getElementById('e-uma-cond-wrap').innerHTML = umaCondHtml('e', r.numPlayers, r, k === 'cond');
-  sel.value = k; document.getElementById('e-uma-custom').style.display = k === 'custom' ? 'block' : 'none';
-  r.uma.forEach((v, i) => { const el = document.getElementById('e-uma-c-' + i); if (el) el.value = v; });
-  const eo = document.getElementById('e-opts'); if (eo) eo.innerHTML = optsHtml('e', r);
-  document.querySelectorAll('#e-myrules .er-pick').forEach(b => b.classList.toggle('on', b.dataset.id === id));
-  showToast(`「${r.name}」のルールを入れました。保存するとこのゲームに使います`, 3500);
+  document.getElementById('e-rule-pts').innerHTML = ruleRowsHtml('e', r);
+  document.getElementById('e-opts').innerHTML = optsHtml('e', r);
+  umaView.e = 'a'; markRulePick(id); gameEditSig.pick = gameEditSigNow().rule;
+  hapticOnce(); syncRule('e');
+  showToast(`「${r.name}」のルールを入れました`);
 }
 // 設定変更モーダルのチーム編成（idはeditMembersStateの位置。保存時はそのまま新indexになる）
 let editTeams = null;
@@ -15064,18 +15121,14 @@ function openGameEdit() {
   editTeams = s.teams ? normalizedTeams(s).map(t => ({ name: t.name, members: t.members.slice() })) : null;
   editBase = { name: activeGame.name, settings: JSON.parse(JSON.stringify(s)) };
   setEditDateDefaults(activeGame);
-  document.getElementById('form-modal-title').textContent = 'ゲーム設定を編集';
-  // フォームが長いので、ヘッダー右にも小さい保存/キャンセルを置く
-  document.getElementById('form-modal-actions').innerHTML =
-    `<button type="button" class="edit-tab" onclick="closeFormModal()">キャンセル</button>
-     <button type="button" class="edit-tab" style="background:var(--pc);color:#fff" onclick="saveGameEdit()">保存</button>`;
-  document.getElementById('form-modal-body').innerHTML =
-    settingsFormHtml(activeGame.name, s) +
-    `<button class="confirm-btn" style="margin-top:10px" onclick="saveGameEdit()">保存する</button>
-     <button class="modal-cancel" style="width:100%;margin-top:8px" onclick="closeFormModal()">キャンセル</button>`;
+  gameEditSig = null; umaView.e = 'a';
+  document.getElementById('form-modal-title').textContent = 'ゲームの設定';
+  document.getElementById('form-modal-body').innerHTML = settingsFormHtml(activeGame.name, s);
   renderEditMembers();
   if (s.teamMode) initEditTeamEditor();
   document.getElementById('form-modal').classList.add('open');
+  gameEditSig = gameEditSigNow(); // 変えたかどうかは、開いた時の欄の中身と見くらべる
+  syncRule('e'); focusRuleSheet();
 }
 async function saveGameEdit() {
   const s = activeGame.settings;
@@ -15086,12 +15139,7 @@ async function saveGameEdit() {
   const name = clampName(document.getElementById('e-name').value, MAX_GROUP_LEN) || todayStr();
   const startPoints = readStart('e');
   const returnPoints = readReturn('e');
-  const umaKey = document.getElementById('e-uma').value;
-  const ucE = readUmaCond('e', n);
-  let uma;
-  if (ucE) uma = ucE.uma;
-  else if (umaKey === 'custom') uma = Array.from({length: n}, (_, i) => Number(document.getElementById(`e-uma-c-${i}`).value) || 0);
-  else uma = umaArrayFor(umaKey, n);
+  const ucE = readUmaCond('e', n), uma = readUma('e', n);
   const tobiE = readTobiOpt('e');
   const { bonusEnabled, startChips, yakitori, yakitoriPenalty, chombo, chomboPenalty } = readOpts('e');
   // チーム戦: 有効時は全員所属＋空チームなしを保証。無効化しても編成は保持し、再度ONにしたとき復元する
@@ -15103,7 +15151,7 @@ async function saveGameEdit() {
   }
   if (editTeams) {
     teams = editTeams.map(t => ({ name: t.name, members: t.members.filter(id => id >= 0 && id < playerNames.length) }));
-    if (teamMode && teams.some(t => t.members.length === 0)) { showToast('メンバーがいないチームがあります。編成を確認してください'); return; }
+    if (teamMode && teams.some(t => t.members.length === 0)) { setGameEditTab('mem'); showToast('メンバーがいないチームがあります。編成を確認してください'); return; }
   }
   // レート（G）: 欄があれば読む。切ったときは rate だけ 0 にして chipRate は残す（もう一度入れたとき元の値が出る）。欄が無ければ ...s のまま
   const gv = readGOpt('e');
@@ -16559,26 +16607,20 @@ function renderResultSheet() {
     <button class="sheet-close" onclick="closeFormModal()">閉じる</button></div>`;
 }
 
-// ---- 持ち点・返し点の入力（設定画面 's'・設定の編集 'e'） ----
-// 点数は百点単位で入れ、下2桁の「00」は入力欄の右に固定で出す（2026-10-02 ユーザー要望）。
-// 返し点は「あり（持ち点＋5,000。25,000なら30,000）」「なし（持ち点と同じ＝オカなし）」「カスタム」から選ぶ。持ち点を変えると、あり／なしの値も追従する
+// ---- 持ち点・返し点の入力（ゲームを作る 's'・設定の編集 'e'・マイルール 'r'） ----
+// 点数は百点単位で入れ、下2桁の「00」は数字の右に固定で出す（2026-10-02 ユーザー要望）。
+// 返し点は「あり（持ち点＋5,000。25,000なら30,000）」「なし（持ち点と同じ＝オカなし）」「ほか」から選ぶ。持ち点を変えると、あり／なしの値も追従する
 const retMode = {}; // 's' | 'e' → 'on' | 'off' | 'custom'
 const startMode = {}; // 's' | 'e' → '25000' | '30000' | '35000' | 'custom'
 const START_CHOICES = [25000, 30000, 35000];
 function readStart(p) { return startMode[p] && startMode[p] !== 'custom' ? Number(startMode[p]) : readPts(p + '-start', 25000); }
-function startSegInner(p) {
-  return START_CHOICES.map(v => [String(v), v.toLocaleString()]).concat([['custom', 'カスタム']]).map(([k, l]) =>
-    `<button type="button" role="radio" aria-checked="${startMode[p] === k}" class="${startMode[p] === k ? 'on' : ''}" onclick="setStartMode('${jsq(p)}','${jsq(k)}')">${l}</button>`).join('');
-}
 function setStartMode(p, k) {
+  if (k === 'custom' && startMode[p] !== 'custom') setNum(p + '-start', Math.round(readStart(p) / 100)); // 今の持ち点から動かす
   startMode[p] = k;
-  const seg = document.getElementById(p + '-start-seg'); if (seg) seg.innerHTML = startSegInner(p);
-  const c = document.getElementById(p + '-start-custom'); if (c) c.style.display = k === 'custom' ? '' : 'none';
-  syncRetSeg(p);
+  paintSeg(p + '-start-seg', k); setHidden(p + '-start-custom', k !== 'custom');
+  syncRetSeg(p); syncRule(p);
 }
-function ptsInputHtml(id, v, oninput) {
-  return `<span class="pts-in"><input type="number" inputmode="numeric" step="1" id="${id}" value="${Math.round((Number(v) || 0) / 100)}"${oninput ? ` oninput="${oninput}"` : ''}><span class="pts-00">00</span><span class="pts-u">点</span></span>`;
-}
+function ptsInputHtml(id, v, label) { return numStepHtml(id, Math.round((Number(v) || 0) / 100), { label: label + '（百点単位）', step: 10, min: 10, suf: '00点' }); } // −／＋は1,000点ずつ
 function readPts(id, def) {
   const el = document.getElementById(id);
   if (!el || el.value === '') return def;
@@ -16588,21 +16630,21 @@ function readPts(id, def) {
 function ruleFieldsHtml(p, start, ret) {
   retMode[p] = ret === start ? 'off' : ret === start + 5000 ? 'on' : 'custom';
   startMode[p] = START_CHOICES.includes(start) ? String(start) : 'custom';
-  return `<div class="field"><label>持ち点</label><div class="ret-seg" id="${p}-start-seg" role="radiogroup" aria-label="持ち点">${startSegInner(p)}</div>
-      <div id="${p}-start-custom" class="ret-custom"${startMode[p] === 'custom' ? '' : ' style="display:none"'}>${ptsInputHtml(p + '-start', start, `syncRetSeg('${jsq(p)}')`)}</div></div>
-    <div class="field"><label>返し点</label><div class="ret-seg" id="${p}-ret-seg" role="radiogroup" aria-label="返し点">${retSegInner(p, start)}</div>
-      <div id="${p}-ret-custom" class="ret-custom"${retMode[p] === 'custom' ? '' : ' style="display:none"'}>${ptsInputHtml(p + '-return', ret)}</div></div>`;
+  return `<div class="ru-rw"><span>持ち点</span><div class="ru-c">${pickSegHtml(p + '-start-seg', '持ち点', START_CHOICES.map(v => [v, v.toLocaleString()]).concat([['custom', 'ほか']]), startMode[p], `setStartMode('${p}',this.dataset.v)`)}
+      <div id="${p}-start-custom" class="ret-custom" oninput="syncRetSeg('${p}')"${startMode[p] === 'custom' ? '' : ' hidden'}>${ptsInputHtml(p + '-start', start, '持ち点')}</div></div></div>
+    <div class="ru-rw"><span>返し点</span><div class="ru-c">${pickSegHtml(p + '-ret-seg', '返し点', [['on', 'あり', (start + 5000).toLocaleString()], ['off', 'なし', start.toLocaleString()], ['custom', 'ほか']], retMode[p], `setRetMode('${p}',this.dataset.v)`)}
+      <div id="${p}-ret-custom" class="ret-custom"${retMode[p] === 'custom' ? '' : ' hidden'}>${ptsInputHtml(p + '-return', ret, '返し点')}</div></div></div>`;
 }
-function retSegInner(p, start) {
-  return [['on', 'あり', start + 5000], ['off', 'なし', start], ['custom', 'カスタム', null]].map(([k, l, v]) =>
-    `<button type="button" role="radio" aria-checked="${retMode[p] === k}" class="${retMode[p] === k ? 'on' : ''}" onclick="setRetMode('${jsq(p)}','${jsq(k)}')">${l}${v != null ? `<small>${v.toLocaleString()}</small>` : ''}</button>`).join('');
+// 持ち点に合わせて、「あり」「なし」の下の数字を変える
+function syncRetSeg(p) {
+  const st = readStart(p);
+  document.querySelectorAll(`#${p}-ret-seg small`).forEach((e, i) => { e.textContent = (st + (i ? 0 : 5000)).toLocaleString(); });
 }
-function syncRetSeg(p) { const el = document.getElementById(p + '-ret-seg'); if (el) el.innerHTML = retSegInner(p, readStart(p)); }
 function setRetMode(p, k) {
+  if (k === 'custom' && retMode[p] !== 'custom') setNum(p + '-return', Math.round(readReturn(p) / 100));
   retMode[p] = k;
-  syncRetSeg(p);
-  const c = document.getElementById(p + '-ret-custom');
-  if (c) c.style.display = k === 'custom' ? '' : 'none';
+  paintSeg(p + '-ret-seg', k); setHidden(p + '-ret-custom', k !== 'custom');
+  syncRule(p);
 }
 function readReturn(p) {
   const st = readStart(p);

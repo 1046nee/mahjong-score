@@ -796,15 +796,15 @@ def main():
                         pm.evaluate("() => document.getElementById('s-myrule-btn').style.display !== 'none' && numPlayers === 3 && readStart('s') === 35000 && readReturn('s') === 35000"
                                     " && JSON.stringify(getUmaArray()) === '[10,0,-10]' && document.getElementById('s-bonus').checked && document.getElementById('s-start-chips').value === '30'")))
         # 削除
-        results.append(("[12k] 一覧のカードは2行（名前・要約）で高さがそろい、削除は編集の画面の下", True,
+        results.append(("[12k] 一覧の札は高さがそろい、どの札にも編集（鉛筆）があり、削除は編集の画面の下", True,
                         pm.evaluate("(id) => { openMyRules('start'); const hs = [...document.querySelectorAll('#form-modal-body .mr-row')].map(r => Math.round(r.getBoundingClientRect().height));"
-                                    " const noDel = !document.querySelector('#form-modal-body .mr-row .round-del-btn'); openMyRuleEdit(id); return new Set(hs).size === 1 && noDel && !!document.querySelector('#form-modal-body .mr-del'); }", id2)))
+                                    " const noDel = !document.querySelector('#form-modal-body .mr-row .mr-del') && document.querySelectorAll('#form-modal-body button.mr-ed').length === hs.length; openMyRuleEdit(id); return new Set(hs).size === 1 && noDel && !!document.querySelector('#form-modal-body .mr-del'); }", id2)))
         pm.evaluate("(id) => { openMyRuleEdit(id); document.querySelector('#form-modal-body .mr-del').click(); document.getElementById('confirm-modal-ok').click(); }", id2)
         pm.wait_for_function("(a) => !JSON.parse(localStorage.getItem('__smoke_db')).users[a[0]].rulePresets[a[1]]", arg=[U4, id2], timeout=10000)
         results.append(("[12h] 削除するとアカウントからも消える", True, pm.evaluate("(id) => !myRules[id] && Object.keys(myRules).length === 4", id2)))
         results.append(("[12l] 新しいルールのひな形は四麻・三麻の2つを横に並べる・要約は持ち点/返し点（オカなしと書かない）", True,
                         pm.evaluate("() => { openMyRuleTemplates(); const b = [...document.querySelectorAll('#form-modal-body .mr-tpl')]; const ok = b.length === 2 && Math.abs(b[0].getBoundingClientRect().top - b[1].getBoundingClientRect().top) < 1"
-                                    " && b[1].innerText.includes('35,000/35,000点') && !document.getElementById('form-modal-body').innerText.includes('オカなし'); openMyRules('start'); return ok && !document.getElementById('form-modal-body').innerText.includes('オカなし'); }")))
+                                    " && b[1].innerText.includes('35,000 / 35,000点') && !document.getElementById('form-modal-body').innerText.includes('オカなし'); openMyRules('start'); return ok && !document.getElementById('form-modal-body').innerText.includes('オカなし'); }")))
         # 別の端末で同じアカウントにログインすると、同じマイルールが出る
         m2 = new_ctx(seed_db=db_of(pm))
         pm2 = new_page(m2)
@@ -814,26 +814,39 @@ def main():
         pm2.wait_for_function(SAFE % "Object.keys(myRules).length === 4", timeout=10000)
         results.append(("[12i] 別の端末でログインすると、アカウントのマイルールが出る（マイページの設定にも入口）", True,
                         pm2.evaluate("() => { openMpMenu(); return document.getElementById('form-modal-body').innerText.includes('マイルール'); }")))
-        # ゲーム設定を編集: 「マイルールから」で同じ形式のルールを選ぶと欄に入り、保存するとゲームに使われる（2026-11-16〜）
+        # ゲームの設定: 「マイルールから入れる」で同じ形式のルールを選ぶと欄に入り、保存するとゲームに使われる（2026-11-16〜）
         pm2.evaluate("closeFormModal(); quickStart(3)")
         pm2.wait_for_function(SAFE % "document.querySelector('#view-game').classList.contains('active') && activeGame && activeGame.settings.numPlayers === 3", timeout=10000)
-        r12m = pm2.evaluate("""() => { openGameEdit(); const segs = [...document.querySelectorAll('#form-modal-body .er-src .seg button')];
-          if (segs.length !== 2) return 'タブが無い'; segs[1].click(); const picks = [...document.querySelectorAll('#e-myrules .er-pick')];
+        r12m = pm2.evaluate("""() => { openGameEdit(); const picks = [...document.querySelectorAll('#e-myrules .er-pick')];
           const ids = picks.map(b => b.dataset.id); if (!ids.length || ids.some(id => myRules[id].numPlayers !== 3)) return '三麻のルールだけのはず ' + ids.length;
           const r = myRules[ids[0]]; picks[0].click();
           const ok = readStart('e') === r.startPoints && readReturn('e') === r.returnPoints && document.getElementById('e-bonus').checked === r.bonusEnabled && document.getElementById('e-start-chips').value === String(r.startChips);
-          const note = document.querySelector('#form-modal-body').innerText.includes('これまでの試合にも反映');
-          return ok && note ? r.startChips : '欄に入らない'; }""")
+          return ok ? r.startChips : '欄に入らない'; }""")
+        # 3つのタブ・変えた時だけの注意・矢印キー・ウマの「ほか」・棒の読み上げ（2026-12-25 案A）
+        r12n = pm2.evaluate("""async () => { const out = [], $ = s => document.querySelector(s), ok = (n, c) => { if (!c) out.push(n); };
+          const save = activeGame.rounds; activeGame.rounds = [{ points: [50000, 35000, 20000], members: [0, 1, 2], scores: [25, 0, -25] }];
+          closeFormModal(); openGameEdit(); const first = $('#e-bars').getAttribute('aria-label');
+          ok('開いた時は注意なし', $('#ge-warn').hidden && $('#ge-save').hidden);
+          pickUma('e', '30-0-30'); ok('変えたら注意（試合の数）', !$('#ge-warn').hidden && $('#ge-warn').textContent.includes('これまでの1試合')); ok('棒が変わる ' + $('#e-bars').getAttribute('aria-label'), $('#e-bars').getAttribute('aria-label').startsWith('1着 +30、2着 ±0、3着 −30'));
+          pickUma('e', '10-0-10'); ok('元に戻したら注意が消える', $('#ge-warn').hidden && $('#e-bars').getAttribute('aria-label') === first);
+          pickUma('e', 'etc'); ok('ほか＝今のウマから', $('#e-uma').value === 'custom' && $('#e-uma-c-0').value === '10'); $('#e-uma-custom .ns-b.up').click(); ok('＋で5', readUma('e', 3).join() === '15,0,-10');
+          pickUma('e', 'cond'); ok('切りかえ', !!readUmaCond('e', 3) && !$('#e-cv').hidden);
+          $('#e-start-seg .on').focus(); $('#e-start-seg .on').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); ok('矢印で選ぶ', readStart('e') === 30000 && document.activeElement.dataset.v === '30000');
+          ['mem', 'name', 'rule'].forEach(k => { $('#ge-t-' + k).click(); ok('タブ ' + k, ['mem', 'name', 'rule'].every(x => $('#ge-p-' + x).hidden === (x !== k))); });
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+          $('#ge-t-rule').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); ok('Escで閉じる', !$('#form-modal').classList.contains('open'));
+          activeGame.rounds = save; openGameEdit(); applyRuleToEdit(myRuleList().find(([, r]) => r.numPlayers === 3)[0]); ok('入れたルールに印', !!$('#e-myrules .er-pick.on')); return out; }""")
+        results.append(("[12n] ゲームの設定: 注意は変えた時だけ・棒が動く・ウマの「ほか」・タブ・矢印とEsc", True, not r12n or r12n))
         pm2.evaluate("saveGameEdit()")
         pm2.wait_for_timeout(800)
-        results.append(("[12m] ゲーム設定を編集の「マイルールから」で、同じ形式（三麻）のルールを欄に入れて保存できる", True,
+        results.append(("[12m] ゲームの設定の「マイルールから入れる」で、同じ形式（三麻）のルールを欄に入れて保存できる", True,
                         isinstance(r12m, int) and pm2.evaluate("(c) => activeGame.settings.bonusEnabled === true && activeGame.settings.startChips === c", r12m)))
         pm2.evaluate("leaveGame()")
         # 幅320で一覧・編集の画面がはみ出さない
         pm2.set_viewport_size({"width": 320, "height": 700})
         over = pm2.evaluate("""() => { const out = []; const chk = n => { const b = document.getElementById('form-modal-body'); if (b.scrollWidth > b.clientWidth + 1) out.push(n + ' 横にはみ出し');
             b.querySelectorAll('button, input, select').forEach(e => { const r = e.getBoundingClientRect(), br = b.getBoundingClientRect(); if (r.width > 0 && r.right > br.right + 1) out.push(n + ' ' + (e.id || e.textContent.trim().slice(0, 10))); }); };
-          openMyRules('start'); chk('一覧'); openMyRuleTemplates(); chk('ひな形'); openMyRuleEdit(null, 0); const g = document.getElementById('r-g'); if (g) { g.checked = true; g.onchange(); } chk('編集'); return out; }""")
+          openMyRules('start'); chk('一覧'); openMyRuleTemplates(); chk('ひな形'); openMyRuleEdit(null, 0); const g = document.getElementById('r-g'); if (g) { g.checked = true; g.onchange(); } chk('編集'); pickUma('r', 'etc'); setStartMode('r', 'custom'); chk('編集（ほか）'); pickUma('r', 'cond'); chk('編集（切りかえ）'); return out; }""")
         results.append(("[12j] 幅320で一覧・ひな形・編集の画面がはみ出さない", True, not over or over))
         pm2.close(); pm.close()
         br.close()
