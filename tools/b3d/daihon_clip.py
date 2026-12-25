@@ -3,7 +3,8 @@
   NOTO_JP_STATIC=… SOUND_CACHE=… [SHEET_HOOK=sheet3d.py の絵] python3.13 tools/b3d/daihon_clip.py <動画> <コマ> <声(tl.json も)> <画面> <出力.mp4> [毎秒のコマ数]
   SC_AT="場面:割合,…" で、その場面の1枚だけを書く（確かめ用）
 clip_<動画>.py に書く物（この中の関数と同じ場所で読まれる。無い物は、ふつうの形になる）:
-  BUB  {(場面, 何個目): (出す割合, 頭からの高さ, 字の大きさ)}   … ふきだし。無ければ順に出す
+  BUB  {(場面, 何個目): (出す割合, 頭からの高さ, 字の大きさ[, 消す割合])}   … ふきだし。無ければ順に出す
+  NOTEAT {場面: 秒}                                               … 台本の note（注意書き）を出す秒。字幕のすぐ上の、小さな黒い札（無ければ 0.35秒）
   APP  {場面: 関数(im, u, d)}                                     … アプリの画面の場面（scr・ring・head・gyou を使う）
   OVER 関数(im, k, u, d, A, s)                                    … 3Dの絵の上に足す物（題字・表・札）。True を返すと、字幕を出さない
   SUBY {場面: 高さ}                                               … 字幕を下に出すと、顔や手がかくれる場面
@@ -25,7 +26,7 @@ GR, OR, INK, WHITE, RED = (14, 91, 105), (231, 86, 32), (18, 52, 59), (255, 255,
 def borrow(fn, names):
     """ほかの動画のファイルから、名前を挙げた関数だけを読む"""
     t = ast.parse(open(os.path.join(HERE, fn), encoding="utf-8").read()); t.body = [x for x in t.body if isinstance(x, ast.FunctionDef) and x.name in names]; assert len(t.body) == len(names), fn; exec(compile(t, fn, "exec"), globals())
-borrow("jansoucut_clip.py", {"font", "tw", "ease", "ctext", "plate", "screen", "phone", "put_phone"}); _ct = ctext
+borrow("jansoucut_clip.py", {"font", "tw", "ease", "ctext", "plate", "screen", "phone", "put_phone", "note"}); _ct = ctext
 def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
@@ -104,7 +105,7 @@ def subtitle(im, t, s):
     while tw(tx, z) > (760 if y == "上" else 700): z -= 2      # 下では、右のボタン（x 930〜）にかからない幅
     y = SAFE[1] + (z + 72) / 2 + 2 if y == "上" else y; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s["ng"] else GR, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)
 # ---- 動画ごとの所 ----
-BUB, APPS, SUBY, ACTION, CUES, HK = {}, {}, {}, (), None, None
+BUB, APPS, SUBY, ACTION, CUES, HK, NOTEAT = {}, {}, {}, (), None, None, {}; NOTE = daihon.D[NAME].get("note") or {}; [print(f"× 注意書きが長い {k_}「{v_}」") for k_, v_ in NOTE.items() if tw(v_, 40, 700) + 50 > SAFE[2] - SAFE[0]]      # NOTE＝台本の注意書き（説がある・例である、など。言い切りにしないため、かならず出す）
 def OVER(im, k, u, d, A, s): return False
 _f = os.path.join(HERE, f"clip_{NAME}.py"); exec(compile(open(_f, encoding="utf-8").read(), _f, "exec")); APPS = {k: v for k, v in {"ap_calc": calc_, **APPS}.items() if v}      # 3Dの絵で見せる時は、clip_ の側で "ap_calc": None
 if "sheet" in K:
@@ -113,17 +114,19 @@ if "sheet" in K:
 def bubs(im, s, u, d, A):
     n = len(s["bub"]); W_ = lambda j: BUB.get((s["key"], j), (.06 + .46 * j if n > 1 else .12, -150, 64))
     for j, (who, tx) in enumerate(s["bub"]):
-        q, dy, z = W_(j); e = W_(j + 1)[0] * d if j + 1 < n else 9 * d
+        q, dy, z, *fin = W_(j); e = fin[0] * d if fin else W_(j + 1)[0] * d if j + 1 < n else 9 * d
         if u > q * d: bubble(im, A.get(who), tx, u - q * d, z, dy, till=e - q * d - .05)
 def comp(t):
     global K_
     s = next((s for s in TL if s["t"][0] <= t < s["t"][1]), TL[-1]); k = s["key"]; a, b = s["t"]; u, d = t - a, b - a; K_ = k
-    if k in APPS and k != "ap_end": im = app_bg(); APPS[k](im, u, d); return im.convert("RGB")
+    chuui = lambda im: note(im, NOTE[k], u - NOTEAT.get(k, .35)) if k in NOTE else None
+    if k in APPS and k != "ap_end": im = app_bg(); APPS[k](im, u, d); chuui(im); return im.convert("RGB")
     if k == "sheet": im = sheet_(t, a, b); subtitle(im, t, {**s, "ng": True}); return im.convert("RGB")
     p = near(t, a, b); im = load(p); j = p[:-4] + ".json"; A = json.load(open(j)) if os.path.exists(j) else {}; crisp(im, A)
     if k == "ap_end": endcard(im, u, T=END_T); return im.convert("RGB")
     bubs(im, s, u, d, A)
     if not OVER(im, k, u, d, A, s): subtitle(im, t, s)
+    chuui(im)
     return im.convert("RGB")
 def at_(k, r=0.0): return K[k]["t"][0] + (K[k]["t"][1] - K[k]["t"][0]) * r      # 場面の中の割合 → 秒
 def old_(k, x): return WP.new(K[k]["old"][0] + x)      # 3Dの動きに合わせる音: 動きを作った時の、場面の頭からの秒 → 今の秒

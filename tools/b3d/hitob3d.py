@@ -24,9 +24,9 @@ def oku_(f, p=(0, 0, 0), k=1.0, rz=0.0, par=None, e=1.0):
 def studio(c="#2A8C9C", c2="#0D3F4C", floor="#1F7A88", k=1.0, warm="#FFE2B8", rough=.55):
     KG.room(c, c2, .7, floor, 0, rough); X.light((-1.9, -3.4, 3.2), (0, -.3, .9), 230 * k, warm, 1.5); X.light((2.4, -3.0, 1.9), (0, -.3, .9), 115 * k, "#BFE6FF", 1.4); X.light((.4, 2.4, 2.9), (0, -.2, 1.0), 110 * k, "#FFFFFF", 1.0)
 TKK = .92 / TM.W; TOPM = .76      # 卓の外がわの幅 0.92m・天板の高さ 0.76m
-def taku_(C=(0, 0, 0), led=(31200, 24300, 18500, 26000), sage=None, top=None, rz=0.0):
-    """新しい模型の全自動卓。sage＝山を下げる量（4辺。0＝上がりきった・1＝中）"""
-    top = top or TOPM; assert sum(led) == 100000; r, B = oku_(lambda: TM.build(led, TB_.ji), V3(C) + V3((0, 0, top - TM.HT * TKK)), TKK, rz); dz = (top - TM.HT * TKK) / TKK; B["ashi"].scale = (1, 1, 1 + dz / 1.04); B["ashi"].location.z = -dz
+def taku_(C=(0, 0, 0), led=(31200, 24300, 18500, 26000), sage=None, top=None, rz=0.0, furui=False, on=True):
+    """新しい模型の全自動卓。sage＝山を下げる量（4辺。0＝上がりきった・1＝中）・furui＝初めのころの卓（点数の表示・点棒箱・サイコロのケースが、まだ無い）"""
+    top = top or TOPM; assert sum(led) == 100000; r, B = oku_(lambda: TM.build(led, TB_.ji, furui=furui, on=on), V3(C) + V3((0, 0, top - TM.HT * TKK)), TKK, rz); dz = (top - TM.HT * TKK) / TKK; B["ashi"].scale = (1, 1, 1 + dz / 1.04); B["ashi"].location.z = -dz
     for i in range(18): bpy.data.objects.remove(B.pop(f"neji{i}"), do_unlink=True)
     if sage is not None: [setattr(B[f"yama{i}"].location, "z", TM.HT + .004 - s * 2.05 * TM.tt) for i, s in enumerate(sage)]
     return r, B
@@ -63,6 +63,7 @@ def k_te_ng(u):
             if (i, j) in AK: X.box(p, (w * 1.04, X.TL * K * 1.03, h * 1.05), KG.glass("akag", "#FF5A40", .85, .1), bev=.002); [hibi([(p.x + sx * w * .5, p.y - X.TL * K * .52, p.z + sz * h * .5) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], red, .0014)]
     for i in range(46): a, r = rd.uniform(0, math.tau), .20 * rd.random() ** .5; X.tile("z5", (r * math.cos(a), -.06 + r * .75 * math.sin(a), TOPM + h * .5 + (h if rd.random() < .3 else 0)), (math.pi, 0, rd.uniform(0, 6)), K)
     q = ease(min(1, u * 1.3)); hx = (12 - 8) * w; H = V3((-hx, -.8 + .8 + (-.262 + .0) , 0)); tp = V3((hx, .262, TOPM + .020 + h * 1.5 + .10 * (1 - q))); B0 = suwaru(2, 2, "smile", (TB(.16, -.30, TOPM + .05), TB(-hx - .004, -.262 - .035, TOPM + h * 2 + .050 + .10 * (1 - q))), turn=.20, nod=.02, stool=False, yuka=0.0, ashi=False)
+    zb = X.mat("zabu", "#7A3340", .9); pt = X.mat("zubon", "#2B3138", .8); X.box((0, .70, fz + .022), (.50, .46, .044), zb, bev=.02); [(X.bou((s * .06, .73, fz + .090), (s * .205, .575, fz + .082), .058, pt, .050), X.tama((s * .205, .575, fz + .082), .052, pt), X.bou((s * .205, .575, fz + .078), (-s * .02, .520 + .035 * (s + 1), fz + .072), .048, pt, .040)) for s in (-1, 1)]      # ざぶとんと、あぐらの足（無いと、畳から浮いて見える）
     o = X.tile("z7", tp, (math.radians(62), 0, 0), K * 1.5); X.point(tp + V3((0, -.06, .03)), 1.2, "#FF4A30", .02); [hibi([tp + V3((math.cos(a) * r, -.02, math.sin(a) * r)) for r in (.055, .075)], red, .0018) for a in [math.tau * t / 10 for t in range(10)]]
     for s, c, x0 in ((1, 1, .30), (3, 3, -.30)):      # 何も知らずに積んでいる、左右の人の手
         for j in (-1, 1): e = SK.te2((0, 0, 0), (math.pi / 2 if s == 1 else -math.pi / 2) + math.pi, .175, SK.SODE[c], j, .08, 5, 1.2); e.location = V3((x0 + (.02 if s == 1 else -.02) + .01 * math.sin(u * 9 + j), -.02 + j * .085, TOPM + .055 + .008 * math.sin(u * 11 + j)))
@@ -80,28 +81,43 @@ def k_han_ng(u):
     for i in range(58): a, r = i * 2.4, .023 * math.sqrt(i + 1); X.tile("z5", (r * math.cos(a), r * math.sin(a), TOPM + h * .5), (math.pi, 0, a * 1.7), K)
     y = .012 * math.sin(u * 8)
     for i, s in ((1, 1), (2, 2), (3, 3)): suwaru(i, s, "worry", (TB(.075, -.285, TOPM + .055 + y), TB(-.075, -.285, TOPM + .055 - y)), nod=.10 + .05 * math.sin(u * 3), turn=(.0, .25, .0, -.25)[s])
-    for i in (1, 2, 3): bpy.context.view_layer.update(); hd = PEOPLE[NM[i]]["body"]["head"]; M = hd.matrix_world; d = (M.to_3x3() @ V3((0, 1, 0))).normalized(); tameiki(M.translation + d * .16 + V3((0, 0, .02)), d + V3((0, 0, -.25)), min(1, u * 1.2))
+    for i in (1, 2, 3): bpy.context.view_layer.update(); hd = PEOPLE[NM[i]]["body"]["head"]; M = hd.matrix_world; d = (M.to_3x3() @ V3((0, 1, 0))).normalized(); tameiki(M.translation + (V3((.150, -.150, -.045)) if i == 2 else d * .16 + V3((0, 0, .02))), V3((1.0, -.25, -.05)) if i == 2 else d + V3((0, 0, -.25)), min(1, u * 1.2))      # まん中の人は、口のわきから横へ（正面へ出すと、鼻に重なる）
     cam_((.05, -3.05, 2.05), (0, .08, .84), 56, 7)
 def k_zen(u):
     """初めての全自動卓: 山が、光といっしょに上がってくる。3人が、いすごとのけぞる"""
-    studio(k=.9); q = ease(sg(u, .12, .62)); r, B = taku_(sage=[1 - ease(sg(u, .12 + .05 * i, .60 + .05 * i)) for i in range(4)]); g = X.mat("hikari4", "#FFF0B8", .4, 9 * min(1, u * 5) + .01) if False else None
+    studio(k=.9); q = ease(sg(u, .12, .62)); r, B = taku_(sage=[1 - ease(sg(u, .12 + .05 * i, .60 + .05 * i)) for i in range(4)], furui=True)
     c = X.mat("beamA", "#FFE9A8", .5, 1.0); b = c.node_tree.nodes["Principled BSDF"].inputs; b["Alpha"].default_value = .035; e_ = math.sin(math.pi * min(1, u * 1.05)) ** .5
     for s in range(4):
         R = Rz(s); [X.box(R @ V3((0, -.262 + y, TOPM + .004)), (.45, .0045, .003), X.mat("fuchiH", "#FFE27A", .4, 5), (0, 0, s * math.pi / 2), 0) for y in (-.026, .026)]; [X.box(R @ V3((0, -.262 + y, TOPM + .06 * (1 + e_))), (.45, .003, .12 * (1 + e_)), c, (0, 0, s * math.pi / 2), 0) for y in (-.024, .024) if s != 2]; X.point(R @ V3((0, -.262, TOPM + .10)), .75 * e_, "#FFD98A", .08)
     rd = random.Random(3); m = X.mat("kira", "#FFF3C8", .4, 8); [X.tama((rd.uniform(-.34, .34), rd.uniform(-.34, .34), TOPM + .04 + ((rd.random() + u * .8) % 1) * .34), rd.uniform(.0025, .006), m) for _ in range(70)]
     n = ease(sg(u, .25, .48)); up = lambda a: (V3((.30 + .02 * math.sin(u * 20 + a), -.70, 1.42)), V3((-.30 - .02 * math.sin(u * 20 + a), -.70, 1.42)))
-    for i, s in ((1, 1), (2, 2), (3, 3)): B_ = PEOPLE[NM[i]]["body"]; h0 = (V3(B_["R"]["rest"]), V3(B_["L"]["rest"])); h1 = up(i); suwaru(i, s, "wow" if u > .22 else "n", tuple(a.lerp(b_, n) for a, b_ in zip(h0, h1)), back=.12 * n, tilt=.26 * n, nod=-.06 * n)
+    for i, s in ((1, 1), (2, 2), (3, 3)): B_ = PEOPLE[NM[i]]["body"]; h0 = (V3(B_["R"]["rest"]), V3(B_["L"]["rest"])); h1 = up(i) if i != 2 else (TB(.20, -.425, TOPM + .030), TB(-.20, -.425, TOPM + .030)); suwaru(i, s, "wow" if u > .22 else "n", tuple(a.lerp(b_, n) for a, b_ in zip(h0, h1)), back=(.12 if i != 2 else 0) * n, tilt=(.26 if i != 2 else -.13) * n, nod=(-.06 if i != 2 else .12) * n, yuka=0 if i != 2 else -.03, ashi=i != 2)      # まん中の人は、卓に手をついて身を乗り出す（うしろへ倒すと、立って見える）
     cam_((.16, -3.2, 2.25), (0, .10, .92), 52, 7)
+TEN_CUT = .452      # 「点数が、」の頭で、表示の寄りに変える
 def k_ten(u):
-    """点数が、数字で出る卓。「今、何点？」と聞こうとした口が、開いたまま止まる"""
-    studio(); on = u > .12; r, B = taku_(led=(24300, 31200, 18500, 26000)); [X.point((0, -.62, .70), 2.2, "#FF5A3A", .1)] if on else None
-    suwaru(1, 1, "smile", None, turn=.45, nod=.12); suwaru(2, 2, "wow", (TB(.13, -.40, TOPM + .20), None), nod=.05); suwaru(3, 3, "smile", None, turn=-.45, nod=.12); cam_((.20, -2.75, 1.40), (0, -.10, .84), 51, 7)
+    """点数が、数字で出る卓。「今、何点？」と聞こうとした口が、開いたまま止まる → 手前の、赤い数字に寄る"""
+    studio(); on = u >= TEN_CUT; taku_(led=(24300, 31200, 18500, 26000), on=on); fl = max(0, 1 - (u - TEN_CUT) / .10) if on else 0
+    if on: X.point((-.107, -.62, .74), .9 + 2.6 * fl, "#FF5A3A", .06)
+    if not on: suwaru(1, 1, "smile", None, turn=.45, nod=.12); suwaru(2, 2, "wow" if u > .30 else "smile", (TB(.13, -.40, TOPM + .20), None), nod=.05); suwaru(3, 3, "smile", None, turn=-.45, nod=.12); cam_((.20, -2.75, 1.40), (0, -.10, .84), 51, 7); return
+    q = ease(min(1, (u - TEN_CUT) / (1 - TEN_CUT))); suwaru(2, 2, "wow", (TB(.16, -.40, TOPM + .03), TB(-.16, -.40, TOPM + .03)), nod=.10, tilt=-.20); suwaru(1, 1, "smile", None, turn=.45, nod=.12); suwaru(3, 3, "smile", None, turn=-.45, nod=.12)
+    X.light((-.6, -1.6, 1.5), (-.05, -.45, .74), 14, "#FFE2B8", .5); cam_((0, -1.60 + .10 * q, .800), (0, -.477, .822), 92, 4.5, (-.107, -.477, .72))
+HAI_CUT = .545      # 「4枚ずつ、」の頭で、手もとの寄りに変える
+def _tori(v):
+    """4枚（2枚・2段）を、つかんで持ってくる。自分の前には、もう8枚"""
+    studio(**KOMARU); r, B = taku_(); K = SM; w, l, h = X.TW * K, X.TL * K, X.TT * K; [bpy.data.objects.remove(o, do_unlink=True) for i in range(4) for o in list(B[f"yama{i}"].children_recursive)]
+    for i in range(9): [X.tile("z5", (-.262 + i * w * 1.01, .150, TOPM + h * (j + .5)), (math.pi, 0, 0), K) for j in range(2)]      # 奥の山（右のほうは、もう取った）
+    for k, c in enumerate(("m2", "m3", "p4", "p5", "s3", "s7", "z1", "z6")): X.tile(c, (-.150 + k * w * 1.02, -.190, TOPM + l / 2), (math.pi / 2 - .22, 0, 0), K)
+    q0 = ease(min(1, v / .26)); q1 = ease(min(1, max(0, (v - .34) / .58))); x0 = -.262 + 9.5 * w * 1.01; P0 = V3((x0, .150, TOPM)); P1 = V3((.105, -.085, TOPM + .085)); P = P0.lerp(P1, q1) + V3((0, 0, .055 * math.sin(math.pi * q1)))
+    for a in (0, 1): [X.tile("z5", P + V3(((a - .5) * w * 1.01, 0, h * (j + .5))), (math.pi, 0, 0), K) for j in range(2)]
+    H = P + V3((.066, -.036, h * 2 + .006 + .10 * (1 - q0))); SK.te2(H, math.pi + .95, .140, SK.SODE[0], 1, .10, 4.4, .75)
+    X.light((-.5, -.9, 1.7), (0, .0, .78), 20, "#FFE2B8", .5); cam_((-.04, -.98, 1.50), (-.02, .005, .770), 96, 6)
 def k_hai_ng(u):
-    """配牌は、まだ手で。4枚ずつ取る。時計の針が、どんどん回る"""
+    """配牌は、まだ手で。時計の針が、どんどん回る → 4枚ずつ取る手もとに寄る"""
+    if u >= HAI_CUT: return _tori((u - HAI_CUT) / (1 - HAI_CUT))
     studio(**KOMARU); r, B = taku_(); K = SM; w, l, h = X.TW * K, X.TL * K, X.TT * K; [bpy.data.objects.remove(o, do_unlink=True) for i in (0, 1) for o in list(B[f"yama{i}"].children_recursive) if o.type == "MESH" and (i == 0 or o.matrix_local.translation.x < .1)]
     for i, s, n in ((1, 1, 8), (2, 2, 4), (3, 3, 8)):
         [X.tile("z5", Rz(s) @ V3(((j - 5) * w, -.375, 0)) + V3((0, 0, TOPM + l / 2)), (math.pi / 2, 0, s * math.pi / 2 + math.pi), K) for j in range(n)]; up = .06 + .05 * abs(math.sin(u * 7 + i)); H = TB(.10, -.27, TOPM + .05 + up) if i != 3 else TB(.14, -.33, TOPM + .20)
-        suwaru(i, s, "worry" if i == 3 else "n", (H, None), turn={1: .15, 2: 0, 3: -.30}[i], nod=.10 if i != 3 else -.03)
+        suwaru(i, s, "n" if i == 1 else "worry", (H, None), turn={1: .15, 2: 0, 3: -.30}[i], nod=.10 if i != 3 else -.03)
         if i != 3: P = V3((0, 0, TOPM)) + Rz(s) @ V3((.10, -.235, .035 + up - .02)); [X.tile("z5", P + Rz(s) @ V3(((a - .5) * w, 0, b * h)), (math.pi, 0, s * math.pi / 2), K) for a in (0, 1) for b in (0, 1)]
     oku_(lambda: SK.tokei((0, 0, 0), 1.0, u * 2.6, .30 + u * .22), (0, 1.35, 1.78), .27); m = X.mat("mawaru", "#FFB040", .5, 4); [hibi([(math.sin(a) * .325, 1.32, 1.78 + math.cos(a) * .325) for a in np.linspace(a0 + u * 9, a0 + u * 9 + 1.6, 18)], m, .006) for a0 in (0, math.pi)]
     cam_((.05, -3.15, 2.0), (0, .20, 1.05), 50, 8)
@@ -113,7 +129,7 @@ def k_nokoru(u):
     """できあがった卓のわきで、4人が紙とえんぴつを囲む。卓のほうが、手伝いたそうに光る"""
     studio(**KOMARU); taku_((0, .72, 0), rz=.10); g = .5 + .5 * math.sin(u * 14); X.point((0, .10, .72), 5 * g, "#7FE3FF", .12); m = X.mat("tetsudai", "#7FE3FF", .5, 5); [hibi([(s * (.52 + .045 * j), .24, .80 + .10 * math.cos(a) + .02 * j) for a in np.linspace(0, math.pi, 10)], m, .005) for s in (-1, 1) for j in range(2)] if g > .4 else None
     Y = -1.02; X.box((0, Y, .47), (.92, .50, .035), X.mat("tsukue", "#C99A62", .5, coat=.2), bev=.01); [X.bou((x, y, 0), (x, y, .46), .014, X.mat("isuD", "#1E2A31", .4)) for x in (-.41, .41) for y in (Y - .20, Y + .20)]; kami4((0, Y - .02, .488), 1.15)
-    for i, x, y, th, f, h in ((0, -.62, -.64, -.42, "worry", 1), (1, -.21, -.46, -.12, "n", 0), (2, .21, -.46, .12, "worry", 0), (3, .62, -.64, .42, "worry", 1)):
+    for i, x, y, th, f, h in ((0, -.62, -.64, -.42, "worry", 1), (1, -.21, -.46, -.12, "worry", 0), (2, .21, -.46, .12, "worry", 0), (3, .62, -.64, .42, "worry", 1)):
         w = .015 * math.sin(u * 16 + i); H = (V3((.07 + w, -.53, 1.02)), V3((-.13, -.60, 1.00))) if h else (V3((.10, -.56, 1.30)), STAND[1]) if i == 1 else (STAND[0], V3((-.08, -.55, 1.32))); tatsu(i, x, y, f, H, FR + th, nod=.24)
         if h: motsu(i, enpitsu, "R", (0, .035, .02), 1.0, (-.5, .3, 0))
     cam_((.0, -4.1, 2.32), (0, -.36, .76), 60, 8)
@@ -137,7 +153,7 @@ def k_tenbo_owari(u):
     a = u * 12; J = V3((.10, -.50, 1.16 + .02 * math.sin(a))); J2 = V3((-.10, -.50, 1.16 - .02 * math.sin(a))); narabu4(((FURU(1, a * 2), L0), (J, J2), (J, J2), (R0, FURU(-1, a * 2))), ("joy", "smile", "smile", "joy"), u=0); [motsu(i, lambda v=v: TB_.bo(v, (0, 0, 0), 1.0), sd, (0, .03, .05), .30, (math.pi / 2, .5, 0)) for i, sd, v in ((0, "R", 10000), (3, "L", 5000))]; cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 def lerp_(a, b, k): return a + (b - a) * k
 BA = {"shinka.te_ng": k_te_ng, "shinka.han_ng": k_han_ng, "shinka.zen": k_zen, "shinka.ten": k_ten, "shinka.hai_ng": k_hai_ng, "shinka.nokoru": k_nokoru, "shinka.owari": k_owari, "hai.owari": k_hai_owari, "tenbo.owari": k_tenbo_owari}
-U0 = {"shinka.zen": .5, "shinka.han_ng": .7, "shinka.te_ng": .6, "shinka.nokoru": .11}; W0 = sc.world
+U0 = {"shinka.ten": .75, "shinka.hai_ng": .85, "shinka.zen": .5, "shinka.han_ng": .7, "shinka.te_ng": .6, "shinka.nokoru": .11}; W0 = sc.world
 def kesu():
     """前のコマの物を、全部消す"""
     [bpy.data.objects.remove(o, do_unlink=True) for o in [o for o in bpy.data.objects if o.name not in MOTO]]
