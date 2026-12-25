@@ -44,7 +44,7 @@ def te_tsumu(u):
     [setattr(tile("z5", ((i - 8) * w * 1.01, y1, zt + h / 2), (math.pi, 0, 0), k), "name", f"sita{i}") for i in range(17)]; [setattr(tile("z5", ((i - 8) * w * 1.01, y, zt + h / 2 + z), (math.pi, 0, 0), k), "name", f"ue{i}") for i in range(17)]
     for s_, (n1, n2) in enumerate(((17, 17), (17, 9), (17, 17))):      # ほかの3辺: 積み終わった山と、積みかけの山
         R = Matrix.Rotation((s_ + 1) * math.pi / 2, 3, "Z"); [tile("z5", R @ V3(((i - 8) * w * 1.01, -1.12, zt + h * (j + .5))), (math.pi, 0, (s_ + 1) * math.pi / 2), k) for j, n in enumerate((n1, n2)) for i in range(n)]
-    for sx in (-1, 1): te2((sx * (8.6 * w + .16), y - .10, zt + h * .5 + z + .10), math.pi - sx * .62, .62, SODE[0], sx, .10, 5.0, 1.4)
+    for sx in (-1, 1): te2((sx * (8.6 * w + .16), y - .10, zt + h * .5 + z + .10), math.pi + sx * .34, .62, SODE[0], sx, .10, 8.0, 2.6)
     light((-4, -3, 7), (0, 0, 0), 900, "#FFDDA8", 2.4); light((4, 2, 6), (0, 0, 0), 420, "#FFF1DC", 2.6); cam((.20, -4.9, 4.1), (0, -.62, .0), 66, 9)
 def te_maze(u):
     import home_sim as HS
@@ -89,7 +89,7 @@ def s_zen_gi(u=.45):
         (box((0, -JS.WY * F, (JS.ZW - JS.DRUM["z"]) * F - .05), ((2 * JS.HALF + .01) * F, .046 * F, .08), HAG(), bev=.01, par=f) if s else None); [setattr(o_, "parent", f) for o_ in (box((JS.PUSH0 * F - .05 + float(Z["A_push"][a][s] * (1 - w) + Z["A_push"][a + 1][s] * w - JS.PUSH0) * F, -JS.WY * F, (JS.ZW - JS.DRUM["z"] + JS.TT) * F), (.07, .034 * F, .036 * F), DAI(), bev=.01),)]
         point(R @ (c + V3((0, .25, .55))), 9, "#7FE3FF", .15)
     for p in ((3, 3), (-3, 3)): cyl((*p, .5), .10, 1.7, HAG(), 24, .01)
-    akari((0, 0, .6), 1.15, 1.0); a_ = lerp(-.12, .30, u); cam((-1.55, -2.05, 3.55), (1.02, 1.10, .92), 40, 9)
+    akari((0, 0, .6), 1.15, 1.0); a_ = lerp(-.12, .30, u); cam((-1.25, -1.65, 3.25), (1.22, 1.42, 1.02), 46, 9)
 # ---- 9 困った: 入り口が1つ（前の並びのまま） ----
 def ude(a, b, m, r=.035): """つないだ手（まん中がたれる）"""; a, b = V3(a), V3(b); c = (a + b) / 2 + V3((0, -.02, -.10)); sen([a.lerp(c, smooth(i / 8)) if i < 8 else c.lerp(b, smooth((i - 8) / 8)) for i in range(17)], r, m); tama(c, r * 1.7, m)
 def hashiru(c, p, yaw, k, t, me=True):
@@ -173,7 +173,7 @@ def s_jou(u=.55):
         else: tile(nuri(c, glass("sukeH", "#E6F7F4", .93, .02), "skH"), (x, 0, zt), (0, 0, 0), K); jishaku_((x, .19, zt), K)
     gs = glass("monS", "#EAF6F6", .92, .03); [box((X0, y, .50), (.16, .10, 1.06), gs, bev=.03) for y in (-.52, .52)]; box((X0, 0, 1.12), (.26, 1.20, .24), g, bev=.05); box((X0, -.62, 1.12), (.12, .02, .10), rd_, bev=.01); [bou((X0, 0, 1.0), (X0 + .28 * q, -.06, .04), .010, rd_) for q in (-.6, -.3, 0, .3, .6)]; [fuchi((X0, 0, .42 + j * .16), .16 + .07 * j, wm, .010, 40) for j in range(3)]
     q = cl((u - .18) / .72); p = V3((X0 - .15 - .45 * q, -.15 - 2.05 * q, .30 + 3.3 * q * (1 - q) - .50 * q)); o = tile("z7", p, (0, 0, 0), K * lerp(1.0, .60, smooth(q))); o.rotation_euler = (Matrix.Rotation(-.55, 3, "Y") @ Matrix.Rotation(.9 - 2.9 * q, 3, "X") @ Matrix.Rotation(math.pi * (1 - q * .0), 3, "Z")).to_euler(); [sen([p + V3((.10 + .13 * j, .22 + .10 * i, -.18 - .16 * i - .05 * j)) for i in range(5)], .012, mat("ugoki", "#FFFFFF", .5, 1.5)) for j in (-1, 0, 1)]      # 門ではじかれて、下の皿へもどる
-    sr = TM.sara(60, 5); sr.location = (.10, -2.35, -.62); sr.scale = (1.22,) * 3; sr.rotation_euler = (0, 0, u * 1.6); akari((0, -.6, .5), 1.05, 1.1); cam((-.55, -6.9, 5.1), (.02, -1.55, -.32), 61, 7)
+    sr = TM.sara(60, 5); sr.location = (.10, -2.35, -.62); sr.scale = (1.22,) * 3; sr.rotation_euler = (0, 0, u * 1.6); akari((0, -.6, .5), 1.05, 1.1); cam((-.55, -6.5, 5.3), (.06, -1.35, -.10), 64, 7)
 # ---- 18 まとめ: 部品が、年の順に戻ってきて、組み上がる ----
 def s_matome(u=.45):
     room("#1D7484", "#07262F", .65); B = TM.build((31200, 24300, 18500, 26000), ji); q = 1 - smooth(u * 1.12); TM.bara(B, q * .92, 2 + u * 2.4); w = mat("suji2", "#BFF6FF", .5, 3); rd = random.Random(6)
