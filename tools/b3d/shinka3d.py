@@ -43,9 +43,9 @@ def zabuton(p, c, r=0.0): box(p, (1.9, 1.8, .30), mat("zb" + c, c, .9), (0, 0, r
 def s_te(u=.5):
     import home_sim as HS
     sora("#4A3826", "#7A5C3A", .6, False); tatami(); wd = mat("ki_", "#8A5A30", .45, coat=.3); box((0, 0, -.16), (4.15, 4.15, .24), wd, bev=.07); box((0, 0, -.02), (3.62, 3.62, .06), mat("mat_", "#1C7A57", .95), bev=.02); [box((sx * 1.75, sy * 1.75, -.8), (.26, .26, 1.1), wd, bev=.04) for sx in (-1, 1) for sy in (-1, 1)]; [zabuton((x, y, -1.22), c, r) for x, y, c, r in ((0, -3.05, "#B8433A", .06), (3.05, 0, "#3D6E9E", 1.5), (0, 3.05, "#C28A2E", -.05), (-3.05, 0, "#6A8E4E", 1.62))]
-    Z = npz("home"); f = u * (len(Z["pos"]) - 1); t = f / 30; P, Q = koma_(Z["pos"], Z["rot"], f); [oku(C34[i // 4], V3([float(v) for v in P[i]]) * FM - V3((0, 0, HS.TOP * FM if P[i][2] > .5 else 0)), Q[i], KM) for i in range(136)]
+    PP, QQ, _ = butsuri(arg("--home", "")); f = u * (len(PP) - 1); t = f / 30; P, Q = koma_(PP, QQ, f); [oku(C34[i // 4], V3([float(v) for v in P[i]]) * FM - V3((0, 0, HS.TOP * FM if P[i][2] > .5 else 0)), Q[i], KM) for i in range(136)]
     for k in range(4):
-        for sx in (1, -1): x, y = HS.world(k, *HS.hand(k, sx, t)); te2((x * FM, y * FM, .30), math.pi + k * math.pi / 2 + sx * .20, .74, SODE[k], -sx, .10, 5.2, 1.7)
+        for sx in (1, -1): x, y = HS.world(k, *HS.hand(k, sx, t)); te2((x * FM, y * FM, .30), math.pi + k * math.pi / 2 + sx * .20, .74, SODE[k], -sx, .10, 7.0, 2.3)
     light((-4, -3, 7), (0, 0, 0), 900, "#FFDDA8", 2.4); light((4, 2, 6), (0, 0, 0), 420, "#FFF1DC", 2.6); cam((.35, -5.0, 6.8), (0, -.10, -.1), 60, 9)
 # ---- 4 半自動卓: 牌が波のように裏返る ----
 KG_ = .46; FG = .24 * KG_ / .0264
@@ -125,7 +125,7 @@ def s_ten_gi(u=.86):
     Z3 = (z1 + .05, z2, z3); mv = smooth(a / .30) if n else 1; z = (Z3[n] if mv == 1 else lerp(Z3[n - 1], Z3[n], mv)) - d; b = bo(1000, (0, -.02 - .55 * math.sin(math.pi * mv) * (n > 0), z), 1.70, (math.pi / 2 * (mv if n == 1 else n > 0), 0, 0), "suke")
     if n == 1 and mv == 1: rd = random.Random(4); g_ = [q_ for q_ in [(i, rd.random() + (u - 1.3 / 3) * 8, rd.uniform(-.05, .02), rd.uniform(-.05, .05)) for i in range(90)] if q_[1] >= 1 and u - q_[1] % 1 / 8 < .54]; g_ and tsubu([((x % 1 - .5) * 1.84, y, z + h_) for _, x, y, h_ in g_], .016, mat("tb_", "#FFE27A", .4, 8), ids=[i + 1000 * int(x) for i, x, _, _ in g_])
     if n == 2 and mv == 1: TB.chip((0, -.02, z), 1.65, True); point((0, -.6, z), 14, "#FFC860", .1)
-    [point((0, -.7, q), 22, c, .2) for q, c in ((z1, "#FFB040"), (z2, "#FFE27A"), (z3, "#7FE3FF"))]; akari((0, 0, 1.9), 1.15, 1.7); light((0, -7, 3), (0, 0, 2), 500, "#FFFFFF", 3); cam((.9, -8.2, 4.45), (0, 0, 1.50), 82, 8)
+    [point((0, -.7, q), 22, c, .2) for q, c in ((z1, "#FFB040"), (z2, "#FFE27A"), (z3, "#7FE3FF"))]; akari((0, 0, 1.9), 1.15, 1.7); light((0, -7, 3), (0, 0, 2), 500, "#FFFFFF", 3); cam((.9, -8.2, 4.45), (0, 0, 1.52), 68, 8)
 # ---- 15 配牌まで、自動 ----
 def s_hai(u=.8):
     room("#1D7484", "#07262F", .7); K = 1.0; k = .24 * K; box((0, 1.0, -.20), (12, 9, .40), MIDORI(), bev=0); H = ("m2", "m3", "m4", "p3", "p4", "p5", "s6", "s7", "s8", "z1", "z1", "z5", "z7"); up = smooth(u * 1.5)
@@ -155,8 +155,8 @@ def s_jou(u=.55):
         if abs(x) > 4.2 or c == "z7": continue
         tile(c, (x, 0, TT * K / 2 - .03), (0, 0, 0), K)
     [box((X0, y, .50), (.20, .14, 1.06), g, bev=.04) for y in (-.52, .52)]; box((X0, 0, 1.12), (.26, 1.20, .24), g, bev=.05); box((X0, -.62, 1.12), (.12, .02, .10), rd_, bev=.01); [bou((X0, 0, 1.0), (X0 + .28 * q, -.06, .04), .010, rd_) for q in (-.6, -.3, 0, .3, .6)]; [fuchi((X0, 0, .42 + j * .16), .16 + .07 * j, wm, .010, 40) for j in range(3)]
-    q = cl((u - .18) / .72); p = V3((X0 - .15 - .45 * q, -.15 - 2.05 * q, .30 + 3.3 * q * (1 - q) - .50 * q))      # 門ではじかれて、下の皿へもどる; o = tile("z7", p, (0, 0, 0), K * 1.3); o.rotation_euler = (Matrix.Rotation(-.55, 3, "Y") @ Matrix.Rotation(.9 - 2.9 * q, 3, "X") @ Matrix.Rotation(math.pi * (1 - q * .0), 3, "Z")).to_euler(); [sen([p + V3((.10 + .13 * j, .22 + .10 * i, -.18 - .16 * i - .05 * j)) for i in range(5)], .012, mat("ugoki", "#FFFFFF", .5, 1.5)) for j in (-1, 0, 1)]
-    sr = TM.sara(60, 5); sr.location = (.10, -2.35, -.62); sr.scale = (1.22,) * 3; sr.rotation_euler = (0, 0, u * 1.6); akari((0, -.6, .5), 1.05, 1.1); cam((-.55, -6.9, 4.9), (.02, -1.55, -.55), 62, 7)
+    q = cl((u - .18) / .72); p = V3((X0 - .15 - .45 * q, -.15 - 2.05 * q, .30 + 3.3 * q * (1 - q) - .50 * q)); o = tile("z7", p, (0, 0, 0), K * lerp(1.0, .60, smooth(q))); o.rotation_euler = (Matrix.Rotation(-.55, 3, "Y") @ Matrix.Rotation(.9 - 2.9 * q, 3, "X") @ Matrix.Rotation(math.pi * (1 - q * .0), 3, "Z")).to_euler(); [sen([p + V3((.10 + .13 * j, .22 + .10 * i, -.18 - .16 * i - .05 * j)) for i in range(5)], .012, mat("ugoki", "#FFFFFF", .5, 1.5)) for j in (-1, 0, 1)]      # 門ではじかれて、下の皿へもどる
+    sr = TM.sara(60, 5); sr.location = (.10, -2.35, -.62); sr.scale = (1.22,) * 3; sr.rotation_euler = (0, 0, u * 1.6); akari((0, -.6, .5), 1.05, 1.1); cam((-.55, -6.9, 5.1), (.02, -1.55, -.32), 61, 7)
 # ---- 18 まとめ: 部品が、年の順に戻ってきて、組み上がる ----
 def s_matome(u=.45):
     room("#1D7484", "#07262F", .65); B = TM.build((31200, 24300, 18500, 26000), ji); q = 1 - smooth(u * 1.12); TM.bara(B, q * .92, 2 + u * 2.4); w = mat("suji2", "#BFF6FF", .5, 3); rd = random.Random(6)

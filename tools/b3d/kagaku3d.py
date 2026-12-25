@@ -13,6 +13,10 @@ def koma_(P, Q, q):
     """物理の計算の q コマ目（小数でよい）の、場所と向き。コマの間をつなぐ（整数のコマだけを使うと、動きが刻む）"""
     from mathutils import Quaternion
     a = min(len(P) - 2, int(max(0, q))); w = max(0.0, min(1.0, q - a)); return P[a] * (1 - w) + P[a + 1] * w, [Quaternion([float(v) for v in x]).slerp(Quaternion([float(v) for v in y]), w) for x, y in zip(Q[a], Q[a + 1])]
+def nazuke(e, tag):
+    """部品の集まり e に、決まった名前を付ける（出たり消えたりする物がある場面で、動きの検査が、となりの物と取りちがえない）"""
+    if e: e.name = tag; [setattr(c, "name", f"{tag}_{k}") for k, c in enumerate(sorted(e.children, key=lambda c: c.name))]
+    return e
 _BU = {}
 def butsuri(f, n="", kai=1):
     """物理の計算の npz（pos<n>・rot<n>）を読んで、1コマごとの細かい震えをならす（前後2コマの重み 1・4・6・4・1 を kai 回。落ちる・転がる動きは変わらない）。1度だけ計算する"""
@@ -31,7 +35,7 @@ def room(c="#0E5B69", c2="#0A2F3A", k=.55, floor=None, z=0.0, rough=.45):
 def lights(k=1.0, warm="#FFE2B8", cool="#BFE6FF"): light((-4, -5, 6), (0, 0, .8), 520 * k, warm, 2.6); light((4.6, -4, 3), (0, 0, .8), 260 * k, cool, 2.2); light((1, 5, 5), (0, 0, 1), 300 * k, "#FFFFFF", 2)
 def tsubu(P, r, m, seg=8, ids=None):
     """たくさんの粒（1つの網の頂点に、玉を並べる。何万粒でも軽い）。ids＝粒の番号（端まで流れて、また出てくる粒は、別の番号に。動きの検査が、飛びとまちがえない）"""
-    me = bpy.data.meshes.new("pts"); me.from_pydata([tuple(p) for p in P], [], []); o = add(bpy.data.objects.new("pts", me)); o["ids"] = [int(i) for i in ids] if ids else []; b = ball((0, 0, 0), r, m, seg); b.parent = o; o.instance_type = "VERTS"; return o
+    me = bpy.data.meshes.new("pts"); me.from_pydata([tuple(p) for p in P], [], []); o = add(bpy.data.objects.new("pts", me)); o["ids"] = [int(i) for i in ids] if ids else []; b = ball((0, 0, 0), r, m, seg); b.name = "tsubu_tama"; b.parent = o; o.instance_type = "VERTS"; return o
 def glass(name="gl", col="#EAF6F4", a=.86, rough=.05):
     m = mat(name, col, rough); b = m.node_tree.nodes["Principled BSDF"].inputs; b["Transmission Weight"].default_value = a; b["IOR"].default_value = 1.12; return m
 def nuri(c, m, key):
@@ -98,14 +102,15 @@ def komawari(TL, keys, part="0/1", only=""):
         s = next((s for s in TL if f / 30 < s["t"][1] - 1e-6), TL[-1])
         if s["key"] in keys and (not only or s["key"] in only.split(",")): R.append((f, s["key"], cl((f / 30 - s["t"][0]) / (s["t"][1] - s["t"][0]))))
     return [q for n, q in enumerate(R) if (n // 12) % m == i]
-def ugokasu(F, keys, name=lambda k: k):
-    """--tl <daihon.retime の表> のとおりに、コマ f0000.png を描く（--part 0/4・--only 場面）。--yure <npz> … 絵は描かずに、全部の物の画面の中の場所を記録する（kg_yure.py が見る）"""
+def ugokasu(F, keys, info=None):
+    """--tl <daihon.retime の表> のとおりに、コマ f0000.png を描く（--part 0/4・--only 場面）。--yure <npz> … 絵は描かずに、全部の物の画面の中の場所を記録する（kg_yure.py が見る）。info()＝コマの横の .json に残す物（人の顔の場所。ふきだしを出す）"""
     import json; TL = json.load(open(arg("--tl", ""), encoding="utf-8")); L = komawari(TL, keys, arg("--part", "0/1"), arg("--only", "")); yu = arg("--yure", ""); K = []
     for f, k, u in L:
         fp = os.path.join(OUT, f"f{f:04d}.png")
         if not yu and os.path.exists(fp): continue
         t0 = time.time(); F(k, u)
         if yu: K.append((f, k, atena())); continue
+        if info: json.dump(info(), open(fp[:-4] + ".json", "w"))
         sc.render.filepath = fp[:-4] + "_.png"; bpy.ops.render.render(write_still=True); os.replace(fp[:-4] + "_.png", fp); print("KOMA", f, k, round(time.time() - t0, 1), flush=True)
     if yu: import pickle; pickle.dump(K, open(yu, "wb")); print("KIROKU", len(K))
 def atena():

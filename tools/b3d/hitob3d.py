@@ -149,6 +149,6 @@ def haichi(nm, u):
     [vis(L, False) for L in HOMEB]
     BA[nm](u); sc.view_settings.exposure = 0; bpy.context.view_layer.update(); bodies_check(PEOPLE)
 if arg("--tl", ""):      # 動き: --video <hai|tenbo|shinka> --tl <表>。機械の場面と同じ道具（kagaku3d.py の ugokasu）で、人の場面のコマだけを描く
-    vd = arg("--video", ""); KG.OUT = OUT; KG.ugokasu(lambda k, u: haichi(f"{vd}.{'owari' if k == 'ap_end' else k}", u), {q.split(".")[1].replace("owari", "ap_end") for q in BA if q.startswith(vd + ".")}); sys.exit(0)
+    vd = arg("--video", ""); KG.OUT = OUT; KG.ugokasu(lambda k, u: haichi(f"{vd}.{'owari' if k == 'ap_end' else k}", u), {q.split(".")[1].replace("owari", "ap_end") for q in BA if q.startswith(vd + ".")}, heads_); sys.exit(0)
 for q_ in (arg("--frames", "") or ",".join(BA)).split(","):
     nm, u_ = (q_.split("@") + [None])[:2]; t0 = time.time(); haichi(nm, float(u_) if u_ else U0.get(nm, .5)); fp = os.path.join(OUT, q_.replace(".", "_", 1).replace("@", "_") + ".png"); json.dump(heads_(), open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", q_, round(time.time() - t0), flush=True)

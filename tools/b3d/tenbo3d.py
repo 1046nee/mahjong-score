@@ -34,7 +34,7 @@ def usui(q): return max(.02, min(1, q / .10, (1 - q) / .22))      # 輪の太さ
 def nami(p, u, n=4, col="#7FE3FF", R=2.4, rot=(math.pi / 2, 0, 0)):
     """広がる輪。1つずつ名前を付ける（端まで行った輪と、次に出る輪は、別の物）"""
     for i in range(n): q = (i / n + u) % 1; fuchi(p, .12 + R * q, mat("nm%s%03d" % (col, int(99 * (1 - q))), col, .5, .6 + 5 * (1 - q)), .010 * usui(q), 72, rot).name = f"nami{i}_{int(i / n + u)}"
-def s_op(u=.45): room("#16606E", "#0B3440", .65, "#135260", 0, .5); K = 1.5; hako((0, 0, .08), K); n = yama_("1", u * 3, (0, 0, .08), K); hyouji(n, (0, .95, 2.15), 1.0); lights(1.1); cam((.25, -6.4, 2.9), (0, .1, 1.05), 78, 6)
+def s_op(u=.45): room("#16606E", "#0B3440", .65, "#135260", 0, .5); K = 1.5; hako((0, 0, .08), K); n = yama_("1", u * 3, (0, 0, .08), K); hyouji(n, (0, .95, 1.93), 1.0); lights(1.1); cam((.25, -6.4, 2.9), (0, .1, 1.05), 78, 6)
 def s_naka(u=.7): room("#143B52", "#071C2A", .6, "#0F3246", 0, .3); z = .95; bo(1000, (0, 0, z), 2.3, (math.pi / 2, 0, 0), "suke"); chip((0, 0, z), 2.2, u > .5); point((0, -.6, z), 12, "#FFC060", .1); [bo(v, (x, y, .05), 1.1, (0, 0, r)) for v, x, y, r in ((100, -.7, .8, .4), (5000, .6, 1.2, -.3), (10000, 0, 1.7, .1), (500, -.5, 2.2, -.2))]; lights(1.2); cam((0, -6, 1.7), (0, 0, .85), 72, 5)
 def s_take(u=.6):
     room("#5A2C1A", "#1C0C08", .7, "#4A2616", 0, .6); w = mat("tutu", "#8E2F22", .4, coat=.4); rd = random.Random(3); C = V3((.35, .3, 0)); cyl(C + V3((0, 0, .55)), .42, 1.1, w, 64, .03); [fuchi(C + V3((0, 0, h)), .43, mat("kin", "#E0AE48", .25, metal=.9), .03) for h in (.12, 1.0)]
@@ -42,27 +42,76 @@ def s_take(u=.6):
     b = bo(5000, C + V3((-.05, -.1, 1.45 + .75 * u)), 1.35, (0, 0, 0), "take"); b.rotation_euler = (Matrix.Rotation(-.12, 3, "Y") @ Matrix.Rotation(-math.pi / 2, 3, "Y") @ Matrix.Rotation(math.pi / 2, 3, "X")).to_euler(); te(C + V3((-.16, .0, 2.55 + .75 * u)), 1.0, 0, True); bo(1000, (-.75, -.55, .05), 1.2, (0, 0, .5), "take"); [tile(c, (x, -.2 + y, TT * 1.1 / 2), (0, 0, r), 1.1) for c, x, y, r in (("z7", -1.0, .5, .3), ("s1", -.62, .75, -.2))]
     ch = mat("andon", "#FFB45A", .6, 3); tama((-1.15, 1.5, 2.6), .42, ch, (1, 1, 1.15)); point((-1.0, .9, 2.4), 90, "#FFA84A", .3); lights(1.0, "#FFC98A", "#B08AFF"); cam((0, -6.6, 2.0), (-.05, 0, 1.65), 62, 5)
 def narabe(L, kind, u=1.0, z0=.55, dz=.52, k=1.75, hi=None): [bo(v, (0, 0, z0 + dz * (len(L) - 1 - i)), k * (1 if hi != v else 1.08), (math.pi / 2, 0, 0), kind) for i, v in enumerate(L)]
-def s_ten(u=.8): room("#B9A47C", "#5E4A2C", .75, "#A48A5C", 0, .7); narabe((10000, 5000, 1000, 100), "shiro", z0=.6, dz=.58, k=2.15); lights(1.0); cam((0, -6.4, 1.7), (0, 0, 1.42), 72, 7)
-def s_ten8(u=1.0): room("#B9A47C", "#5E4A2C", .75, "#A48A5C", 0, .7); bo(1000, (0, 0, 2.0), 2.3, (math.pi / 2, 0, 0), "shiro"); ji("1,000", (0, -.05, 2.42), .60, "#C62F2B"); bo(100, (0, 0, .75), 2.3, (math.pi / 2, 0, 0), "shiro"); ji("100", (0, -.05, 1.17), .60, "#1B2226"); lights(1.0); cam((0, -6.4, 1.6), (0, 0, 1.50), 76, 7)
+POP = lambda t, d=.16: smooth(t / d) * (1 + .22 * math.sin(math.pi * cl(t / (d * 1.8))))      # ぽんと出る大きさ
+def ochiru(v, z, t, k, kind, d=.40, h=3.0):
+    """上から、くるっと1回まわりながら下りてきて、ぴたっと止まる点棒。t＝動き始めてからの秒"""
+    q = cl(t / d); e = 1 - (1 - q) ** 3
+    return bo(v, (0, 0, z + h * (1 - e)), k, (math.pi / 2 + TAU * (1 - e), 0, 0), kind) if t > 0 else None
+def s_ten(u=.8): room("#B9A47C", "#5E4A2C", .75, "#A48A5C", 0, .7); [ochiru(v, .6 + .58 * i, u * 2.07 - .02 - .17 * i, 2.15, "shiro") for i, v in enumerate((100, 1000, 5000, 10000))]; lights(1.0); cam((0, -6.4, 1.7), (0, 0, 1.42), 72, 7)
+def s_ten8(u=1.0):
+    """赤1つ → 1,000。黒8つ → なのに 100（声に合わせて、棒 → 数字の順に出る）"""
+    room("#B9A47C", "#5E4A2C", .75, "#A48A5C", 0, .7); t = u * 2.97; ochiru(1000, 2.0, t + .02, 2.3, "shiro"); ochiru(100, .75, t - 1.25, 2.3, "shiro")
+    for tx, z, t0, c in (("1,000", 2.42, .80, "#C62F2B"), ("100", 1.17, 2.18, "#1B2226")):
+        if t > t0: o = ji(tx, (0, -.05, z), .60, c); o.scale = (POP(t - t0),) * 3
+    lights(1.0); cam((0, -6.4, 1.6), (0, 0, 1.50), 76, 7)
 def s_iro(u=1.0): room("#1D7484", "#0B3642", .75, "#177083", 0, .45); [(bo(v, (-.46, 0, .62 + .52 * i), 1.42, (math.pi / 2, 0, 0), "iro" if i > 4 - 5.2 * u else "shiro"), ji(f"{v:,}", (.86, 0, .62 + .52 * i), .52, "#FFFFFF", .5)) for i, v in enumerate((100, 500, 1000, 5000, 10000))]; lights(1.1); cam((0, -6.6, 1.8), (.03, 0, 1.52), 72, 7)
 def hakari(d, tilt=0.0, n=8800, col="#FF4A36", L=((10000, 0), (5000, 1), (1000, 2))):
     """すけるはかり: ばねが d だけ縮む"""
-    z = 1.35 - d; g = glass("hkg", "#DCEFF0", .94, .02); st = mat("hagane", "#8D979C", .28, metal=.9); sp = mat("bane", "#E9EEF0", .2, metal=.95); box((0, 0, .06), (1.9, 1.2, .12), mat("dai", "#1E3A44", .4), bev=.04); sen([(.34 * math.cos(a), .34 * math.sin(a), .14 + (z - .2) * a / (TAU * 7)) for a in np.linspace(0, TAU * 7, 260)], .035, sp); cyl((0, 0, z / 2 + .05), .07, z - .05, st, 32); o = cyl((0, 0, z), .95, .07, g, 96, .02); o.rotation_euler = (0, tilt, 0); q = fuchi((0, 0, z + .04), .95, st, .025, 96, (0, tilt, 0)); [bo(v, (.06 * i - .05, -.22 + .22 * i, z + .10 - math.sin(tilt) * .06 * i), 1.35, (0, tilt, .10 * (i - 1))) for v, i in L]
+    z = 1.35 - d; g = glass("hkg", "#DCEFF0", .94, .02); st = mat("hagane", "#8D979C", .28, metal=.9); sp = mat("bane", "#E9EEF0", .2, metal=.95); box((0, 0, .06), (1.9, 1.2, .12), mat("dai", "#1E3A44", .4), bev=.04); sen([(.34 * math.cos(a), .34 * math.sin(a), .14 + (z - .2) * a / (TAU * 7)) for a in np.linspace(0, TAU * 7, 260)], .035, sp); cyl((0, 0, z / 2 + .05), .07, z - .05, st, 32); o = cyl((0, 0, z), .95, .07, g, 96, .02); o.rotation_euler = (0, tilt, 0); q = fuchi((0, 0, z + .04), .95, st, .025, 96, (0, tilt, 0)); [nazuke(bo(v, (.06 * i - .05, -.22 + .22 * i, z + .10 - math.sin(tilt) * .06 * i), 1.35, (0, tilt, .10 * (i - 1))), f"omo{i}") for v, i in L]
     hyouji(n, (0, -.72, .50), .72, col)
-def s_omosa(u=.7): room("#2A5C74", "#0B2432", .7, "#1D4A60", 0, .4); hakari(.35 * smooth(u), 0, 16000); bo(1000, (0, .05, 2.35 - .4 * u), 1.35, (.2, .25, .2)); lights(1.0); cam((.3, -6.4, 2.6), (0, 0, 1.12), 66, 6)
+OMO = ((10000, .30, .20), (5000, 1.25, .11), (1000, 2.10, .035))      # はかりに落ちる点棒: 点数・落ち始める秒・沈む量（重いほど大きい）
+def s_omosa(u=.7):
+    """1本ずつ落ちるたびに、重さの分だけ沈んで、数字が増える"""
+    room("#2A5C74", "#0B2432", .7, "#1D4A60", 0, .4); t = u * 3.74; FL = .42; d = 0.0; L = []; n = 0
+    for i, (v, t0, w) in enumerate(OMO):
+        q = t - t0 - FL
+        if q >= 0: d += w * (1 - math.exp(-6.5 * q) * math.cos(17 * q)); L.append((v, i)); n += v
+    hakari(d, 0, n, L=L)
+    for i, (v, t0, w) in enumerate(OMO):
+        q = (t - t0) / FL
+        if q < 1: h = 2.6 - 2.6 * max(0, q) ** 2; nazuke(bo(v, (.06 * i - .05, -.22 + .22 * i, 1.35 - d + .10 + h), 1.35, (.9 * h / 2.6, 0, .10 * (i - 1) + .8 * h / 2.6)), f"omo{i}") if h < 2.59 else None
+    lights(1.0); cam((.3, -6.4, 2.6), (0, 0, 1.12), 66, 6)
 def s_omosa_ng(u=.3):
     room("#5C2A2A", "#200E10", .7, "#4A2020", 0, .45); hakari(.35 + .10 * math.sin(TAU * u * 3), .13 * math.sin(TAU * u * 3 + .6), 19900 if int(u * 6) % 2 == 0 else 20100, "#FFB040", ((10000, 0), (5000, 1), (5000, 2))); te((1.10, -.55, .30), 1.1, -.5); w = mat("yure", "#FFB040", .5, 4); [sen([(s * (1.12 + .12 * j), 0, 1.0 + .3 * i - .15 + (.04 if i % 2 else -.04)) for i in range(4)], .016, w) for s in (-1, 1) for j in (0, 1)]; lights(.9); cam((.1, -6.4, 2.5), (.08, 0, 1.05), 66, 6)
-def kairo(L, sabi=False, u=.4):
-    """金具と金具の間に棒を渡す。値の高い棒ほど、光のつぶがたくさん通る"""
+def kairo(L, sabi=0.0, u=.4, st=None, sp=3.0):
+    """金具と金具の間に棒を渡す。値の高い棒ほど、光のつぶがたくさん通る。st＝棒ごとの、電気が流れ始める u・sabi＝サビの大きさ 0〜1（さびると、左でつかえて、少ししか通らない）"""
     cu = mat("kanagu", "#D98A4A", .25, metal=.95); tb = mat("tb_", "#FFE27A", .4, 8); rd = random.Random(5); [box((s * 1.02, 0, 1.42), (.10, .34, 2.3), cu, bev=.03) for s in (-1, 1)]; [box((s * 1.02, .0, .16), (.24, .5, .28), mat("dai", "#1E3A44", .4), bev=.04) for s in (-1, 1)]
     for i, (v, n) in enumerate(L):
-        z = .62 + .55 * i; bo(v, (0, 0, z), 1.94, (math.pi / 2, 0, 0), "suke"); P = []
-        I = []
-        for j in range(n): g = rd.random() + u; x = g % 1; w_ = sabi and j % 6; x = .02 + .22 * rd.random() if w_ else x; I.append(j + (0 if w_ else 1000 * int(g))); P.append(((x - .5) * 2.0, rd.uniform(-.03, .03), z + rd.uniform(-.05, .05)))
-        tsubu(P, .017, tb, ids=I); [(tama((-1.0 + rd.uniform(-.03, .10), -.17 + rd.uniform(-.03, .02), z + rd.uniform(-.12, .12)), rd.uniform(.03, .07), mat("sabi" + str(k % 2), ("#7A3A1C", "#9A4E24")[k % 2], .95)) if sabi else None) for k in range(16)]
-def s_denki(u=.4): room("#1C3F5E", "#081726", .6, "#143349", 0, .3); kairo(((100, 8), (1000, 30), (5000, 80), (10000, 150)), False, u); hyouji(16100, (0, .7, 3.1), .82); lights(1.0); cam((.3, -6.8, 1.75), (0, 0, 1.56), 70, 7)
-def s_denki_ng(u=.4): room("#52291C", "#1C0C0A", .65, "#42200F", 0, .5); kairo(((100, 8), (1000, 30), (5000, 80), (10000, 150)), True, u); hyouji(11600, (0, .7, 3.1), .82, "#FFB040"); lights(.75, "#FFC98A"); cam((-.5, -6.6, 1.75), (0, 0, 1.56), 68, 7)
-def s_ic(u=.6): room("#143B52", "#071C2A", .6, "#0F3246", 0, .3); z = 1.25; bo(1000, (0, 0, z), 3.4, (math.pi / 2, 0, 0), "suke"); chip((0, 0, z), 3.3); rd = random.Random(1); m = mat("suna", "#D9B377", .9); P = [(rd.gauss(0, .5), -.5 + rd.gauss(0, .22), .02 + .16 * rd.random() ** 2) for _ in range(1600)]; tsubu(P, .018, m); lights(1.0); point((0, -.8, z + .3), 14, "#FFE0B0", .2); cam((.8, -5.2, 1.7), (.1, 0, 1.02), 82, 5)
+        z = .62 + .55 * i; bo(v, (0, 0, z), 1.94, (math.pi / 2, 0, 0), "suke"); P = []; I = []
+        for j in range(n):
+            r0, y, h, tm = rd.random(), rd.uniform(-.03, .03), rd.uniform(-.05, .05), .02 + .22 * rd.random(); of = st[i] if st else -9; g = r0 + (u - of) * sp; x = g % 1; id_ = j + 1000 * int(g); ue = of + (math.ceil(r0 + (.28 - of) * sp) - r0) / sp
+            if g < 1: continue
+            if sabi > 0 and j % 6 != 0 and u >= ue: x = min((u - ue) * sp, tm); id_ = j + 900000      # サビのあとに入ってきた粒は、左でつかえて止まる（先に入っていた粒は、そのまま流れきる）
+            I.append(id_); P.append(((x - .5) * 2.0, y, z + h))
+        P and tsubu(P, .017, tb, ids=I)
+        for k in range(16): q = (-1.0 + rd.uniform(-.03, .10), -.17 + rd.uniform(-.03, .02), z + rd.uniform(-.12, .12)); r = rd.uniform(.03, .07); sabi > .02 and setattr(tama(q, r * sabi, mat("sabi" + str(k % 2), ("#7A3A1C", "#9A4E24")[k % 2], .95)), "name", f"sabi{i}_{k}")
+DEN = ((100, 8), (1000, 30), (5000, 80), (10000, 150))
+def s_denki(u=.4):
+    """下の棒から順に電気が流れて、合計が増える"""
+    room("#1C3F5E", "#081726", .6, "#143349", 0, .3); st = (.04, .20, .36, .52); kairo(DEN, 0, u, st); hyouji(sum(v for (v, _), t in zip(DEN, st) if u > t + .10), (0, .7, 3.1), .82); lights(1.0); cam((.3, -6.8, 1.75), (0, 0, 1.68), 68, 7)
+def s_denki_ng(u=.7):
+    """サビが出て、流れがつかえ、数字がくるう"""
+    room("#52291C", "#1C0C0A", .65, "#42200F", 0, .5); r = smooth((u - .16) / .30); kairo(DEN, r, u); hyouji(16100 if u < .36 else (11600, 15100, 6100, 11100, 11600)[min(4, int((u - .36) / .12))], (0, .7, 3.1), .82, "#FFB040"); lights(.75, "#FFC98A"); cam((-.5, -6.6, 1.75), (0, 0, 1.68), 66, 7)
+def uzu(p, k, q, on):
+    """アンテナの線が、チップの上から左右に伸びて、ぐるっと囲む（中の輪から外の輪へ、少しずつ遅れて。q＝0〜1）"""
+    p = V3(p); cu = mat("dou" + str(on), "#FF9A3C", .25, 2.2 if on else .15, metal=.0 if on else .9)
+    for i in range(5):
+        g = smooth((q - .11 * (4 - i)) / .56); w, h = (.42 - .022 * i) * k, (.058 - .008 * i) * k; y = p.y - .004 * k * i
+        if g <= .01: continue
+        for s in (-1, 1):
+            P = [(0, h), (w, h), (w, -h), (0, -h)]; L = [math.dist(a, b) for a, b in zip(P, P[1:])]; r = g * sum(L); O_ = [P[0]]
+            for a, b, l in zip(P, P[1:], L):
+                if r <= 0: break
+                O_.append(tuple(x + (z - x) * min(1, r / l) for x, z in zip(a, b))); r -= l
+            sen([(p.x + s * x, y, p.z + z) for x, z in O_], .0022 * k, cu).name = f"uzu{i}_{s + 1}"
+def s_ic(u=.92):
+    """青い棒のふたが開く → 砂つぶの中から、小さなチップが飛びこむ → アンテナの線が伸びる"""
+    room("#143B52", "#071C2A", .6, "#0F3246", 0, .3); z = 1.25; k = 3.4; t = u * 3.39; op = smooth((t - .85) / .50); h = .09 * 1.65 * k; bl = mat("tb" + IRO[1000], IRO[1000], .3, coat=.4); in_ = mat("naka", "#0E3E78", .6); box((0, .11, z), (k, .12, h), bl, bev=.05); box((0, .055, z), (k * .97, .03, h * .84), in_, bev=.01)
+    if op < .999: e = bo(1000, (0, -.05 - .55 * op, z + 2.9 * op), k, (math.pi / 2 - .5 * op, 0, 0)); e.scale = (k, k, k * .55)
+    c = smooth((t - 1.62) / .55); p = V3((lerp(.55, 0, c), lerp(-.62, -.02, c), lerp(.22, z, c) + .34 * math.sin(math.pi * c))); on = t > 2.60
+    if t > .9: box(p, (.075 * k, .03 * k, .052 * k), mat("chipk" + str(on), "#FFE08A" if on else "#E8B84A", .3, 9 if on else .9), (3.0 * (1 - c), 0, 2.2 * (1 - c)), .004 * k)
+    if t > 2.50: uzu((0, .025, z), k * .97, smooth((t - 2.50) / .55), on)
+    rd = random.Random(1); m = mat("suna", "#D9B377", .9); P = [(rd.gauss(0, .5), -.5 + rd.gauss(0, .22), .02 + .16 * rd.random() ** 2) for _ in range(1600)]; tsubu(P, .018, m); lights(1.0); point((0, -.8, z + .3), 14, "#FFE0B0", .2); cam((.8, -5.2, 1.7), (.1, 0, 1.02), 82, 5)
 def s_yudo(u=.65):
     room("#12304F", "#050F1E", .55, "#0D2740", 0, .3); z = 1.45; box((-1.55, .1, z), (.16, 1.2, 2.6), mat("hakow", "#22454D", .4, coat=.3), bev=.05); an = mat("ant", "#FF9A3C", .3, 3); [fuchi((-1.45, .1, z), r, an, .016, 64, (0, math.pi / 2, 0)) for r in (.35, .5, .65)]
     for i in range(6): q = (i / 6 + u) % 1; m = mat("nmy%03d" % int(99 * (1 - q)), "#7FE3FF", .5, .8 + 5 * (1 - q)); fuchi((-1.4 + 2.9 * q, .05, z), .42 + .75 * q, m, .012 * usui(q), 72, (0, math.pi / 2, 0)).name = f"nami{i}_{int(i / 6 + u)}"
@@ -78,6 +127,12 @@ def s_henji(u=.55):
             if 0 < q < 1: sen([(.72 + .52 * q + .16 * math.cos(a), -.1, z + (.13 + .20 * q) * math.sin(a)) for a in np.linspace(-1.0, 1.0, 20)], .016 * usui(q), mat("he", "#FFD35A", .4, 6)).name = f"he{i}_{j}"
     hyouji(sum(L[:n]), (0, -.25, .58), .95); lights(1.0); [point((-.15, -.5, 2.35 - .58 * i), 7, "#FFC860", .1) for i in range(n)]; cam((.2, -6.6, 2.0), (.03, 0, 1.50), 62, 6)
 def s_dakara(u=1.0): room("#1D7484", "#0B3642", .7, "#177083", 0, .5); K = 1.5; hako((0, 0, .08), K); n = yama_("4", u * 3.9, (0, 0, .08), K); hyouji(n, (0, .95, 2.05), 1.0, "#5CF0A0"); nami((0, .60, .45), .3, 3, "#7FE3FF", 1.3); lights(1.2); cam((.25, -6.4, 3.4), (0, .1, 1.0), 76, 7)
-def s_owari(u=1.0): room("#16606E", "#0B3440", .65, "#135260", 0, .4); k = 1.95; [bo(1000, (0, 0, z), k, (math.pi / 2, 0, 0), q) for z, q in ((2.25, "take"), (1.5, "shiro"), (.75, "suke"))]; chip((0, 0, .75), 1.9, True); point((0, -.5, .75), 14, "#FFC860", .1); lights(1.0); cam((0, -6.4, 1.8), (0, 0, 1.48), 76, 7)
+def s_owari(u=.42):
+    """竹の棒 → うしろから白い棒と電波の棒が出てくる → 3本が重なって、同じ形"""
+    room("#16606E", "#0B3440", .65, "#135260", 0, .4); k = 1.95; t = u * 3.42; a = smooth((t - .55) / .45); b = smooth((t - 1.70) / .60); g = a * (1 - b); on = t > 2.55; q0 = 1 - (1 - cl(t / .32)) ** 3
+    for i, kd in enumerate(("take", "shiro", "suke")): bo(1000, (0, .16 * (i - 1) * -1 * (1 if b > 0 else 1), 1.5 + .75 * (1 - i) * g + (2.6 * (1 - q0) if i == 0 else 0)), k * (1 if i == 0 or a > 0 else .98), (math.pi / 2, 0, 0), kd) if i == 0 or a > .001 else None
+    if a > .001: chip((0, -.16, 1.5 - .75 * g), 1.9, on)
+    if on: q = (t - 2.55) / .87; fuchi((0, -.16, 1.5), .5 + 1.5 * q, mat("nmo%03d" % int(99 * (1 - q)), "#7FE3FF", .5, .6 + 5 * (1 - q)), .012 * usui(min(.98, q + .08)), 72, (math.pi / 2, 0, 0)).name = "nami_o"
+    point((0, -.7, 1.5 - .75 * g), 14 if on else 3, "#FFC860", .1); lights(1.0); cam((0, -6.4, 1.8), (0, 0, 1.48), 76, 7)
 SH = dict(op=s_op, naka=s_naka, take=s_take, ten=s_ten, ten8=s_ten8, iro=s_iro, omosa=s_omosa, omosa_ng=s_omosa_ng, denki=s_denki, denki_ng=s_denki_ng, ic=s_ic, yudo=s_yudo, henji=s_henji, dakara=s_dakara, owari=s_owari)
 if __name__ == "__main__": main(SH, {})

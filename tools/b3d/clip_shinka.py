@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """「全自動卓の、50年」の、この動画だけの所（daihon_clip.py が読む）。絵は shinka3d.py と、人の出る場面 hitob3d.py（shinka.*）"""
-BUB = {("te_ng", 0): (.34, -165, 70), ("ten", 0): (.42, -165, 64)}
+BUB = {("te_ng", 0): (.34, -128, 70), ("ten", 0): (.42, -165, 64)}
 FUDA = {"te": ("昔　手で積む", .10), "han": ("1970年代はじめ", .10), "zen": ("1976年ごろ", .10), "ten": ("1994年", .10), "hai": ("2000年代", .10), "jou": ("2020年", .10)}
 SHOW = {"te_ng": "不便　長い・仕込める", "han_ng": "不便　積むのは、手", "ana_ng": "不便　前の並びが残る", "hai_ng": "不便　始まるまで長い", "jou_ng": "不便　上下がばらばら", "nokoru": "残った不便"}      # 不便は、同じ赤だいだいの札で、くり返す
 def OVER(im, k, u, d, A, s):
@@ -15,4 +15,4 @@ def CUES():
     c += [FO.cue(at_("dice", x), "牌", g) for x, g in ((.15, -2), (.28, -5), (.42, -8))] + [FO.cue(at_("ten") + 1.38, "ピッ", 1), FO.cue(at_("ten_gi") + .10, "置く"), FO.cue(at_("ten_gi") + .92, "ビリ"), FO.cue(at_("ten_gi") + 1.61, "ピッ", 1)] + [FO.cue(at_("hai", .06 + .028 * i), "牌", -9 + .4 * i) for i in range(13)]
     c += [FO.cue(at_("jou_ng", x), "牌", -3) for x in (.2, .6)] + [FO.cue(at_("jou") + 2.22, "ピッ"), FO.cue(at_("matome") + 1.56, "ドン", -3), FO.cue(at_("nokoru") + .99, "鉛筆")]
     return c
-ACTION = ("te", "han", "han_gi", "zen", "zen_gi", "ana", "dice", "ten_gi", "hai", "jou", "matome")
+ACTION = ("op", "te", "han", "han_gi", "zen", "zen_gi", "ana", "dice", "ten_gi", "hai", "jou", "matome")

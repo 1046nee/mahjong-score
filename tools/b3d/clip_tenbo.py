@@ -12,4 +12,4 @@ def CUES():
     c += [FO.cue(at_("denki") + .10, "ビリ"), FO.cue(at_("denki") + 2.57, "ピッ"), FO.cue(at_("denki_ng") + 1.16, "ブッ"), FO.cue(at_("ic") + 1.73, "ピッ", -4), FO.cue(at_("yudo") + 1.07, "ブーン", 2), FO.cue(at_("yudo", .5), "キラ")]
     c += [FO.cue(at_("henji", i / 2.99) + .06, "ピッ", 2) for i in range(3)] + [FO.cue(at_("dakara", x), "棒", g) for x, g in ((.10, 1), (.18, 0), (.28, -2), (.40, -4))] + [FO.cue(at_("owari") + .85, "キラ", -3)]
     return c
-ACTION = ("op", "iro", "omosa", "denki", "yudo", "henji", "dakara")
+ACTION = ("op", "naka", "iro", "omosa", "denki", "yudo", "henji", "dakara")
