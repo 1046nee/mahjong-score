@@ -68,7 +68,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-uma-oka.html</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -91,7 +91,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-sanma-yonma.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -104,7 +104,7 @@
   <url>
     <loc>https://majasco.jp/blog-rule-basics.html</loc>
     <image:image><image:loc>https://majasco.jp/assets/hai/hai-ichiran.png</image:loc></image:image>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -136,7 +136,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-mawashi-uchi.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -176,7 +176,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-mahjong-ai.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -188,7 +188,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-mleague-history.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -200,13 +200,13 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-mahjong-titles.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://majasco.jp/blog-mahjong-pro.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -251,7 +251,7 @@
   <url>
     <loc>https://majasco.jp/blog-ryukyoku.html</loc>
     <image:image><image:loc>https://majasco.jp/assets/hai/mahjong-ryukyoku.png</image:loc></image:image>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -277,7 +277,7 @@
   <url>
     <loc>https://majasco.jp/blog-yaku-ichiran.html</loc>
     <image:image><image:loc>https://majasco.jp/assets/hai/mahjong-yaku-ichiran.png</image:loc></image:image>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -302,6 +302,12 @@
   <url>
     <loc>https://majasco.jp/blog-mleague-yakuman.html</loc>
     <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://majasco.jp/blog-hanchan.html</loc>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -380,9 +386,10 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-yakuman-rules.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <image:image><image:loc>https://majasco.jp/assets/hai/mahjong-yakuman-ichiran.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://majasco.jp/blog-mahjong-anime.html</loc>
@@ -398,7 +405,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-pao.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -458,7 +465,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-sanma-score-table.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image><image:loc>https://majasco.jp/assets/score/sanma-tensu-tsumoson-ari.png</image:loc></image:image>
@@ -466,7 +473,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-nichijougo.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -484,7 +491,7 @@
   </url>
   <url>
     <loc>https://majasco.jp/blog-naga-guide.html</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

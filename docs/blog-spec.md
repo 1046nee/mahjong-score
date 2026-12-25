@@ -169,7 +169,28 @@
 - NG例: 「点数計算の基本」という見出しでウマ・オカを説明（→見出しは「スコア計算」に）
 - OK例: 「符・翻の点数計算は自分で。半荘のスコア集計は、まじゃすこで。」
 
+## 検索の言葉と、受ける記事（2026-12-25〜・1つの言葉の組に1記事）
+Search Console の表示回数が多い言葉ごとに、受ける記事を1つに決めた。題・description・冒頭の結論・リンクの文字は、この役割に合わせる（ほかの記事の題に同じ言葉を入れない。リンクの文字に「役一覧」と書いたら行き先は blog-yaku-ichiran）。
+| 言葉 | 受ける記事 | 似た記事の役割 |
+|---|---|---|
+| 役一覧・役一覧表・翻 一覧 | blog-yaku-ichiran | blog-yaku-list＝初心者が最初に覚える10役・リーチ・ドラ・鳴き |
+| 役満一覧 | blog-yakuman-rules（2026-12-25 に一覧を足した） | blog-yaku-ranking＝出やすさの数字／blog-mleague-yakuman＝Mリーグで出た記録 |
+| 半荘・東風戦・局数 | blog-hanchan | blog-rule-basics＝対局の流れ全体と牌の読み方 |
+| ウマオカ・素点・三麻のウマオカ | blog-uma-oka | score-basics.html・blog-score-examples＝計算例 |
+| 三麻の点数・点数表 | blog-sanma-score-table | blog-sanma-rules＝ルールの分かれ目 |
+| 三麻と四麻の違い・三麻の持ち点 | blog-sanma-yonma | |
+| 麻雀AI（比較・無料） | blog-mahjong-ai | blog-ai-haifu＝牌譜の分析の手順／blog-naga-guide＝NAGA・ナーガの使い方と料金／blog-naga-mizuchi＝新タイプのニュース |
+| プロ試験・プロになるには | blog-mahjong-pro（**日程の表は年2回、次の募集に直す**） | blog-mahjong-yougo・blog-ronjutsu＝試験の勉強 |
+| Mリーグ 歴代優勝・初代優勝 | blog-mleague-history | |
+| 鳳凰位・タイトル保持者 | blog-mahjong-titles（決定戦の結果が出たら直す） | |
+| 荒牌流局・流局 | blog-ryukyoku | blog-keishiki-tenpai |
+| 責任払い・パオ | blog-pao | |
+| 抜け番 | blog-mawashi-uchi | |
+| ラス半 | blog-jansou | |
+
 ## 公開済み記事一覧（16記事＋お知らせ6本＋更新履歴）
+- **blog-hanchan.html（2026-12-25）**: 半荘と東風戦の違い。図は「親が回るすごろく」（3Dの牌＋丸いマス。.sg-）・平均の局数の棒（天鳳 鳳凰卓 2023年 1,791,086局÷168,778半荘＝10.6局）・「東2局1本場」の読み方。サムネは make_thumbs.py の `tiles3()`（3Dの牌を埋め込む。新しい記事の絵はこれを使う）
+- **役満一覧の1枚の表（2026-12-25）**: `python3.13 tools/yakuman_ichiran_sheet.py` → `python3.13 tools/make_webp.py`（assets/hai/mahjong-yakuman-ichiran）。よく出る順の12種類・3Dの牌
 - **blog-furiten.html・blog-ryukyoku.html（2026-11-24・ユーザーの依頼）**: フリテンの3種類・流局の種類。チョンボは新しい記事にせず blog-manner の #agari-houki に足した（#chombo と中身が重なるため）。1枚の表は tools/x_sheets/（furiten・ryukyoku・chombo）。**記事に載せる版は `WEB=1 python tools/x_sheets/<名前>.py <絶対パス>/assets/hai/mahjong-<名前>`**（Mリーグのロゴ・雀魂の絵を文字の印に替える＝公式の画像は転載しない）→ make_webp.py。Mリーグの扱いは m-league.jp/about の第3・5・7章の原文、雀魂は Wikipedia「雀魂」で確かめた。X用の画像と記事の画像は両方作り直す
 - **blog-machi-katachi.html（2026-11-16）**: 待ちの形一覧（32形。4枚使いの 1・4・2／4・1・2／4・2・1 と 暗刻＋4枚（3・4）は2026-11-16、4・0・3／3・2・2／2・3・2／3・0・2・1・1／1・1・1・1・1・2／1・1・1・2・1・1 は2026-11-17 ユーザーの指示で足し、1・1・3・1・1（両面＋暗刻＋両面）は外した。形の数・段階ごとの数は machi3.py の SECS から数える＝表の見出しも手で書かない）。1枚の表と解説3枚は `python3.13 tools/machi_sheet.py`（tools/machi_sheet/ の machi4.py＝一覧・detail.py＝解説。待ちの牌と枚数は machi3.py が計算で出す＝手で書かない。見た目の決まりは docs/image-tools.md「Xに出す1枚の表」）→ assets/hai/machi-katachi-ichiran / -4mai / -7mai-1 / -7mai-2。本文の待ちと枚数は表と同じ値にそろえる
 - **blog-naki-tejun.html（2026-11-11）**: ポン・チーの手順。**手順は番号つきの5つの言葉＝①発声→②開示→③回収→④副露→⑤打牌で書く**（2026-11-12 ユーザーの依頼。言葉の意味は docs/video-3d.md「手順の見せ方」。動画も同じ言葉）。上から見た卓の図5枚（`tools/make_naki_article.py` の `board(step)` が SVG を作る。記事を直すときはこのスクリプトを直して実行）。団体の決まりは Mリーグ（m-league.jp/about/）・協会の競技規定・最高位戦の競技規定PDF・RMUのルールで確認。連盟（競技ルールのページに本文が出ない）と麻将連合は未確認＝確かめられたら表に足す
@@ -268,6 +289,8 @@
 - 麻雀の歴史・起源／オンライン麻雀と対面の違い／点数申告の言い方
 
 ## 落とし穴
+- 記事が増えて blog.html の送る量が上限（1,700KB）をこえた（2026-12-25・記事67本）。重いサムネ10枚の WebP を quality 80 で保存し直して 1,636KB に下げた。上限は上げない。次にこえたら、ほかのサムネも同じようにするか、一覧を分ける
+- 雀魂の三麻（段位戦）は 35,000点持ち・**35,000点返し**。40,000点は西入の基準で、返し点ではない（天鳳は40,000点返し。2026-12-25 に Wikipedia で確認）
 - **番号＋説明の行を flex にすると、説明の中のふりがな（ruby）の前後で、文が3つの列に割れる**（2026-12-24・麻雀のYouTubeの記事 `.vdesc`）。番号は絶対配置、説明はふつうの段落にする
 - 記事に節を足す一時スクリプトを2回動かすと、add_ruby.py がふりがなを付けた後の文と一致せず、同じ節が二重に入った（2026-11-24 blog-manner）。「入っているか」は文ではなく id で確かめる。make_thumbs.py・add_ruby.py は関係ない記事も書きかえるので、自分の記事の分だけコミットする
 - 記事に足す画面の写真は WebP（quality 80）で置く。JPEG のままだと1枚100KB超で、15枚ならべた blog-team-league.html が1.4MBになっていた（2026-11-14 に WebP にして 650KB）。公開前に `python tools/weight_test.py`

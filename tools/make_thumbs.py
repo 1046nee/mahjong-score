@@ -33,6 +33,13 @@ def tiles(codes, x0, y0, w=44, gap=4, hl=None):
     return out
 
 
+def tiles3(codes, x0, y0, w=60, gap=4):
+    """3Dの牌（assets/tiles3d/big）を並べる。新しい記事の絵はこちらを使う（2026-12-24 ユーザーの指定）。絵は data: で埋め込む"""
+    import base64
+    d = lambda c: base64.b64encode(open(os.path.join(ROOT, "assets", "tiles3d", "big", c + ".webp"), "rb").read()).decode()
+    return "".join(f'<image href="data:image/webp;base64,{d(c)}" x="{x0 + i * (w + gap):.1f}" y="{y0}" width="{w}" height="{w * 200 / 159:.1f}"/>' for i, c in enumerate(codes))
+
+
 def row_center(codes, y0, w=44, gap=4, hl=None):
     total = sum(_tw(c, w) for c in codes) + (len(codes) - 1) * gap
     return tiles(codes, (W - total) / 2, y0, w, gap, hl)
@@ -222,6 +229,7 @@ THUMBS = [
  T("blog-local-yaku", "#FF5C8A", lambda: row_center(["p2", "p3", "p4", "p5", "p6"], 70, 46, 3) + sparkle(250, 50, 14) + sparkle(64, 196, 9) + '<text x="160" y="214" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" ' + F + '>ローカル役満</text>'),
  T("blog-mahjong-kanji", "#FFC233", lambda: bubble(40, 46, 104, 96, "混", 64) + bubble(176, 46, 104, 96, "清", 64, "#1F2A28", "#fff") + '<text x="160" y="206" text-anchor="middle" font-size="22" font-weight="900" fill="#1F2A28" ' + F + '>字でつながる</text>'),
  T("blog-furiten", "#E11D48", lambda: tiles(["z1", "m9", "s1", "p1"], 36, 118, 52, 4, hl=2) + bubble(40, 24, 112, 62, "ロン", 34) + bubble(176, 24, 108, 62, "✕", 40, "#fff", "#C92F42") + sparkle(286, 110, 11) + sparkle(30, 100, 8)),
+ T("blog-hanchan", "#0E95A3", lambda: tiles3(["z1"], 34, 26, 78) + tiles3(["z1", "z2"], 145, 26, 78, 2) + bubble(26, 142, 92, 62, "4局", 34) + bubble(146, 142, 156, 62, "8局", 42, "#FFD23F")),
  T("blog-ryukyoku", "#0EA5E9", lambda: row_center(["z2", "z2", "z2", "z2"], 118, 52, 6) + bubble(82, 22, 156, 70, "流局", 44) + sparkle(266, 52, 13) + sparkle(54, 60, 9)),
  T("blog-machi-katachi", "#7C3AED", lambda: bubble(16, 10, 104, 44, "4枚形", 26, "#fff") + tiles(["p4", "p4", "p4", "p5"], 20, 68, 38, 2) + bubble(200, 76, 104, 44, "7枚形", 26, "#FFD23F") + row_center(["p2", "p2", "p2", "p3", "p4", "p5", "p6"], 144, 38, 2) + sparkle(286, 34, 11) + sparkle(250, 18, 6)),  # 4枚形・7枚形の吹き出し（2026-11-16 ユーザーの指定）
 T("blog-machi-dojo", "#22B573", lambda: row_center(["s2", "s3", "s4", "s5"], 92, 46, 3) + bubble(214, 18, 72, 62, "?", 44, "#fff", "#E75620")),
