@@ -38,15 +38,17 @@ def s_press(u=.45):
 def ami(n=(5, 4, 7), g=.52, seed=3):
     rd = random.Random(seed); return {(i, j, k): V3(((i - (n[0] - 1) / 2) * g + rd.uniform(-.09, .09), (j - (n[1] - 1) / 2) * g + rd.uniform(-.09, .09), k * g + rd.uniform(-.09, .09))) for i in range(n[0]) for j in range(n[1]) for k in range(n[2])}
 def s_ami(u=.72):
-    room("#5A2A1C", "#1A0C16", .7); lights(.9, "#FFC98A", "#9CC8FF"); P = ami(); rd = random.Random(8); r = mat("ude", "#C9D2D6", .3); hi = mat("tsunagi", "#FFC04A", .4, 7); top = u * 7.4
-    Q = {}
+    """粒ごとに、着く時（t）を先に決める。散らばった所から自分の場所へ入り（.8）、両方が着いたら線が伸びて、光がだんだん消える"""
+    room("#5A2A1C", "#1A0C16", .7); lights(.9, "#FFC98A", "#9CC8FF"); P = ami(); rd = random.Random(8); r = mat("ude", "#C9D2D6", .3); hi = mat("tsunagi", "#FFC04A", .4, 7); now = u * 7.4; Q = {}
     for q, p in P.items():
-        h = q[2] + rd.uniform(-.7, .7); ok = h < top - .7; d = V3([rd.uniform(-.5, .5) for _ in range(3)]) if not ok else V3(); Q[q] = (p + d + V3((0, 0, .5 if not ok else 0)), ok, h); a = "N" if sum(q) % 2 else "C"; tama(Q[q][0], ATOM[a][1] * .82, mat("at" + a, ATOM[a][0], .22, coat=.5))
-        if rd.random() < .33: e = V3([rd.gauss(0, 1) for _ in range(3)]).normalized() * .22; tama(Q[q][0] + e, .07, mat("atO", ATOM["O"][0], .22, coat=.5)); bou(Q[q][0], Q[q][0] + e, .03, r)
-    for q, (p, ok, h) in Q.items():
+        t = q[2] + rd.uniform(-.7, .7) + .7; d = V3([rd.uniform(-.5, .5) for _ in range(3)]) + V3((0, 0, .5)); e = V3([rd.gauss(0, 1) for _ in range(3)]).normalized() * .22; o = rd.random() < .33; c = p + d * (1 - smooth((now - t + .8) / .8)) + V3((.03 * math.sin(now * 2.1 + t * 9), 0, .03 * math.cos(now * 1.7 + t * 7))) * (1 - smooth((now - t + .8) / .8)); Q[q] = (c, t); a = "N" if sum(q) % 2 else "C"; tama(c, ATOM[a][1] * .82, mat("at" + a, ATOM[a][0], .22, coat=.5))
+        if o: tama(c + e, .07, mat("atO", ATOM["O"][0], .22, coat=.5)); bou(c, c + e, .03, r)
+    for q, (p, t) in Q.items():
         for d in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
-            t = tuple(a + b for a, b in zip(q, d))
-            if t in Q and ok and Q[t][1] and rd.random() < .86: new = max(h, Q[t][2]) > top - 1.6; bou(p, Q[t][0], .042 if not new else .05, hi if new else r); (tama((p + Q[t][0]) / 2, .085, hi) if new and rd.random() < .5 else None)
+            w = tuple(a + b for a, b in zip(q, d)); y = rd.random(); z = rd.random() < .5
+            if w not in Q or y >= .86: continue
+            age = now - max(t, Q[w][1]); k = smooth(age / .35)
+            if k > .02: h = p.lerp(Q[w][0], k); g = 1 - smooth((age - .5) / 1.3); n_ = "_%d%d%d%d" % (*q, d.index(1)); bou(p, h, .042, r).name = "sen" + n_; (setattr(bou(p, h, .042 + .010 * g, hi), "name", "hika" + n_), setattr(tama((p + h) / 2, .085 * g, hi), "name", "tama" + n_) if z and g > .1 else None) if g > .02 else None
     point((0, -1.2, 2.6), 60, "#FFB040", .3); yuki(90, ((-2, 2), (-1.6, 2), (0, 4.4)), 3, (.006, .018)); cam((1.5, -7.0, 2.1), (0, 0, 1.75), 66, 6)
 def s_choco(u=.75):
     room("#4A2418", "#1C0D0B", .7, "#5B3A2A", -.12, .5); hot = mat("nessen", "#FF5A1A", .5, 6); cyl((0, .2, 0), 1.75, .16, mat("ita", "#2A2C30", .3, metal=.6), 96, .04); [fuchi((0, .2, .085), r, hot, .035, 90) for r in (.45, .8, 1.15, 1.5)]; ch = mat("choco", "#4A2415", .18, coat=.8); s = smooth(u)
@@ -93,7 +95,7 @@ def s_migaku(u=.5):
     """たるの中（物理の計算の、ある瞬間）"""
     room("#6B3F22", "#1E1009", .55); R, W_ = 1.55, 1.7; f = arg("--sim", ""); wd = mat("taru", "#9A6432", .55); wd2 = mat("taru2", "#7E4E24", .6); ir = mat("tetsu", "#58636A", .35, metal=.9); C = V3((0, 0, 1.55))
     if f:
-        Z = np.load(f); P_, Q_ = koma_(Z["pos"], Z["rot"], u * (len(Z["pos"]) - 1)); cs = ("p1", "p5", "s1", "s5", "m1", "m5", "z1", "z5", "z6", "z7", "p9", "s9", "m9", "z2"); rd = random.Random(2); q0 = 6 * u * .5
+        PP, QQ, Z = butsuri(f); P_, Q_ = koma_(PP, QQ, u * (len(PP) - 1)); cs = ("p1", "p5", "s1", "s5", "m1", "m5", "z1", "z5", "z6", "z7", "p9", "s9", "m9", "z2"); rd = random.Random(2); q0 = 6 * u * .5
         for i, (p, q) in enumerate(zip(P_, Q_)): o = tile(nuri(rd.choice(cs), SHIRO(), "sj"), V3([float(v) for v in p]) + C, (0, 0, 0), float(Z["k"])); o.rotation_euler = q.to_euler()
     a0 = u * 5
     for i in range(24): a = TAU * i / 24 + a0; box(C + V3((math.cos(a) * (R + .09), .05, math.sin(a) * (R + .09))), (.14, W_ + .1, .415), (wd, wd2)[i % 2], (0, -a, 0), .02)

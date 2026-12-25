@@ -13,15 +13,25 @@ def koma_(P, Q, q):
     """物理の計算の q コマ目（小数でよい）の、場所と向き。コマの間をつなぐ（整数のコマだけを使うと、動きが刻む）"""
     from mathutils import Quaternion
     a = min(len(P) - 2, int(max(0, q))); w = max(0.0, min(1.0, q - a)); return P[a] * (1 - w) + P[a + 1] * w, [Quaternion([float(v) for v in x]).slerp(Quaternion([float(v) for v in y]), w) for x, y in zip(Q[a], Q[a + 1])]
+_BU = {}
+def butsuri(f, n="", kai=1):
+    """物理の計算の npz（pos<n>・rot<n>）を読んで、1コマごとの細かい震えをならす（前後2コマの重み 1・4・6・4・1 を kai 回。落ちる・転がる動きは変わらない）。1度だけ計算する"""
+    if (f, n) not in _BU:
+        Z = np.load(f); P, Q = Z["pos" + n].astype(float), Z["rot" + n].astype(float).copy()
+        for i in range(1, len(Q)): Q[i][(Q[i] * Q[i - 1]).sum(-1) < 0] *= -1      # 同じ向きの、符号ちがいをそろえる
+        def na(A): B = np.concatenate([A[:1], A[:1], A, A[-1:], A[-1:]]); return sum(w * B[k:len(A) + k] for k, w in enumerate((1, 4, 6, 4, 1))) / 16
+        for _ in range(kai): P, Q = na(P), na(Q)
+        _BU[f, n] = (P, Q / np.linalg.norm(Q, axis=-1, keepdims=True), {k: Z[k] for k in Z.files if not k.startswith(("pos", "rot"))})
+    return _BU[f, n]
 def room(c="#0E5B69", c2="#0A2F3A", k=.55, floor=None, z=0.0, rough=.45):
     """背景: 奥へ丸く立ち上がる1色の床と、上へ暗くなる空"""
     sora(c2, c, k, False)
     if floor:
         P = [(-14, z)] + [(6 + 5 * math.sin(a), z + 5 - 5 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 14)] + [(11, z + 16)]; V = [(x, y, h) for y, h in P for x in (-22, 22)]; me = bpy.data.meshes.new("f"); me.from_pydata(V, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(P) - 1)]); me.materials.append(mat("yuka" + floor, floor, rough)); [setattr(p, "use_smooth", True) for p in me.polygons]; add(bpy.data.objects.new("f", me))
 def lights(k=1.0, warm="#FFE2B8", cool="#BFE6FF"): light((-4, -5, 6), (0, 0, .8), 520 * k, warm, 2.6); light((4.6, -4, 3), (0, 0, .8), 260 * k, cool, 2.2); light((1, 5, 5), (0, 0, 1), 300 * k, "#FFFFFF", 2)
-def tsubu(P, r, m, seg=8):
-    """たくさんの粒（1つの網の頂点に、玉を並べる。何万粒でも軽い）"""
-    me = bpy.data.meshes.new("pts"); me.from_pydata([tuple(p) for p in P], [], []); o = add(bpy.data.objects.new("pts", me)); b = ball((0, 0, 0), r, m, seg); b.parent = o; o.instance_type = "VERTS"; return o
+def tsubu(P, r, m, seg=8, ids=None):
+    """たくさんの粒（1つの網の頂点に、玉を並べる。何万粒でも軽い）。ids＝粒の番号（端まで流れて、また出てくる粒は、別の番号に。動きの検査が、飛びとまちがえない）"""
+    me = bpy.data.meshes.new("pts"); me.from_pydata([tuple(p) for p in P], [], []); o = add(bpy.data.objects.new("pts", me)); o["ids"] = [int(i) for i in ids] if ids else []; b = ball((0, 0, 0), r, m, seg); b.parent = o; o.instance_type = "VERTS"; return o
 def glass(name="gl", col="#EAF6F4", a=.86, rough=.05):
     m = mat(name, col, rough); b = m.node_tree.nodes["Principled BSDF"].inputs; b["Transmission Weight"].default_value = a; b["IOR"].default_value = 1.12; return m
 def nuri(c, m, key):
@@ -104,12 +114,12 @@ def atena():
     bpy.context.view_layer.update(); o_ = {}; c = sc.camera; R_ = c.matrix_world.to_3x3().col[0].normalized()      # カメラの右向き
     for o in sc.objects:
         if o.type not in ("MESH", "CURVE", "FONT") or o.hide_render: continue
-        P = [o.matrix_world @ V3(o.data.vertices[int(j * (len(o.data.vertices) - 1) / 19)].co) for j in range(20)] if o.instance_type == "VERTS" and len(o.data.vertices) > 20 else [sum((o.matrix_world @ V3(b) for b in o.bound_box), V3()) / 8]
+        ids = list(o["ids"]) if o.instance_type == "VERTS" and o.get("ids") else None; tb = o.instance_type == "VERTS" and (ids or len(o.data.vertices) > 20); J = [j for j, i in enumerate(ids) if i % 1000 % 3 == 0] if ids else [int(j * (len(o.data.vertices) - 1) / 19) for j in range(20)] if tb else (); P = [o.matrix_world @ V3(o.data.vertices[j].co) for j in J] if tb else [sum((o.matrix_world @ V3(b) for b in o.bound_box), V3()) / 8]
         rr = max((o.matrix_world @ V3(b) - P[0]).length for b in o.bound_box) if len(P) == 1 else 1
         for j, p in enumerate(P):
             v = wc(sc, c, p)
             q = 99 if len(P) > 1 else 2 * abs(wc(sc, c, p + R_ * rr).x - v.x) * 1080      # 画面の中の大きさ（px）
-            if v.z > 0 and -.2 < v.x < 1.2 and -.2 < v.y < 1.2 and q > 3: o_[o.name, j] = (v.x * 1080, (1 - v.y) * 1920, q)      # 3px より小さい物は見えないので見ない
+            if v.z > 0 and -.2 < v.x < 1.2 and -.2 < v.y < 1.2 and q > 3: o_[o.name, ids[J[j]] if ids else j] = (v.x * 1080, (1 - v.y) * 1920, q)      # 3px より小さい物は見えないので見ない
     return o_
 def main(SH, EXPO):
     sc.render.engine = "CYCLES"; sc.cycles.samples = int(arg("--samples", "24")); sc.cycles.use_denoising = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.render.resolution_x, sc.render.resolution_y = map(int, arg("--size", "360x640").split("x"))
