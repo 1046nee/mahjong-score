@@ -97,7 +97,7 @@ const nums = vals(h).map(v => Number(v.replace(/[G,+]/g, '').replace('−', '-')
 ok('11 三麻も合計0', nums.reduce((a, b) => a + b, 0) === 0, vals(h));
 
 // 12. 設定の欄：レートありの試合は保存値（チップ1枚=1Gでも10にしない）
-ok('12 設定の変更の欄は保存値を出す（1Gはタブに無いのでカスタム）', /id="e-g-chip"[^>]*value="1"/.test(gOptHtml('e', {rate: 50, chipRate: 1, bonusEnabled: true})) && /id="e-g-chip-c" style="display:flex"/.test(gOptHtml('e', {rate: 50, chipRate: 1, bonusEnabled: true})));
+ok('12 設定の変更の欄は保存値を出す', /id="e-g-chip"[^>]*value="1"/.test(gOptHtml('e', {rate: 50, chipRate: 1, bonusEnabled: true})) && /id="e-g-chip-row">/.test(gOptHtml('e', {rate: 50, chipRate: 1, bonusEnabled: true})));
 ok('12 レートなしの試合は初期値（スコア50G・チップ100G）', /id="e-g-rate"[^>]*value="50"/.test(gOptHtml('e', {rate: 0, chipRate: 1})) && /id="e-g-chip"[^>]*value="100"/.test(gOptHtml('e', {rate: 0, chipRate: 1})));
 
 // 13. 旧データ（倍率を入れていた試合・chipRate 無し）
@@ -127,9 +127,9 @@ document.getElementById('s-g-rate').value = '2.6';
 const r3 = readGOpt('s');
 R.push([r3 && r3.rate === 3 ? 'PASS' : 'FAIL', '15 小数は整数に丸める', JSON.stringify(r3)]);
 pickG('s', 'chip', 500); const r5 = readGOpt('s');
-R.push([r5 && r5.chipRate === 500 ? 'PASS' : 'FAIL', '15 タブで選んだチップのGを読む', JSON.stringify(r5)]);
+R.push([r5 && r5.chipRate === 500 ? 'PASS' : 'FAIL', '15 選んだチップのGを読む', JSON.stringify(r5)]);
 pickG('s', 'rate', 100); const r6 = readGOpt('s');
-R.push([r6 && r6.rate === 100 ? 'PASS' : 'FAIL', '15 タブで選んだスコアのGを読む', JSON.stringify(r6)]);
+R.push([r6 && r6.rate === 100 ? 'PASS' : 'FAIL', '15 選んだスコアのGを読む', JSON.stringify(r6)]);
 document.getElementById('s-g').checked = false;
 const r4 = readGOpt('s');
 R.push([r4 && r4.rate === 0 ? 'PASS' : 'FAIL', '15 チェックを外せば0（レートなし）', JSON.stringify(r4)]);
@@ -176,24 +176,23 @@ with sync_playwright() as p:
             res.append(r16); print(*r16)
             pg2.locator("#gshot").screenshot(path=f"{SP}/g_w{w}_{'c' if chips else 'n'}.png")
             pg2.close()
-    # 17 タブ（スコア 10G・30G・50G・100G・カスタム／チップ 5つ）が幅320で1行に入り、はみ出さない（2026-11-16 10G・30G を足した）
+    # 17 レートの2行（スコア・チップ）が幅320ではみ出さない・−／＋で 10G・30G・50G・100G を行き来・既定は50G・数字を打っても入る・チップを切るとチップの行は消える
     pg3 = b.new_page(viewport={"width": 320, "height": 900})
     pg3.goto(BASE); pg3.wait_for_timeout(2000)
-    bad = pg3.evaluate("""() => { showView('setup'); const box = document.getElementById('s-g-opt'); if (!box) return ['欄が無い'];
+    bad = pg3.evaluate("""() => { showView('setup'); if (!document.getElementById('s-g-opt')) return ['欄が無い'];
+      setSetupOptions(true); const out = [], el = document.getElementById('s-g-rate'), chip = document.getElementById('s-g-chip-row');
       const cb = document.getElementById('s-g'); cb.checked = true; cb.onchange();
-      setSetupOptions(true);
-      const out = [];
-      if (!(document.getElementById('s-g-rate-seg').getBoundingClientRect().width > 0)) out.push('欄が見えていない');
-      ['rate', 'chip'].forEach(k => { const seg = document.getElementById('s-g-' + k + '-seg'); if (!seg) { out.push(k + ' 無し'); return; }
-        const bs = [...seg.querySelectorAll('button')]; const tops = new Set(bs.map(x => Math.round(x.getBoundingClientRect().top)));
-        if (tops.size > 1) out.push(k + ' 2行'); const sr = seg.getBoundingClientRect();
-        bs.forEach(x => { const r = x.getBoundingClientRect(); if (r.width > 0 && (r.right > sr.right + 1 || x.scrollWidth > x.clientWidth + 1)) out.push(k + ' はみ出し ' + x.textContent); });
-        if (sr.right > document.documentElement.clientWidth) out.push(k + ' 画面の外'); });
-      const labels = [...document.querySelectorAll('#s-g-rate-seg button')].map(x => x.textContent).join(',');
-      if (labels !== '10G,30G,50G,100G,カスタム') out.push('並び ' + labels);
-      if (document.getElementById('s-g-rate').value !== '50') out.push('既定 ' + document.getElementById('s-g-rate').value);
+      if (chip.offsetHeight) out.push('チップなしなのにチップの行がある');
+      const bo = document.getElementById('s-bonus'); bo.checked = true; bo.onchange();
+      if (!chip.offsetHeight) out.push('チップの行が無い');
+      document.querySelectorAll('#s-g-opt .opt-val').forEach(r => { const a = r.querySelector('.opt-nm'), c = r.querySelector('.num-st'); if (!c) return; if (a.getBoundingClientRect().right > c.getBoundingClientRect().left + 0.5 || c.getBoundingClientRect().right > 320 - 12 || r.offsetHeight > 60) out.push('はみ出し・重なり ' + r.textContent); });
+      if (el.value !== '50') out.push('既定 ' + el.value);
+      const bs = document.querySelectorAll('#s-g-rate-seg .ns-b'), got = [];
+      bs[0].click(); got.push(el.value); bs[0].click(); got.push(el.value); [1, 1, 1].forEach(() => { bs[1].click(); got.push(el.value); });
+      if (got.join() !== '30,10,30,50,100') out.push('−／＋ ' + got.join());
+      el.value = '27'; el.dispatchEvent(new Event('input', { bubbles: true })); if (readGOpt('s').rate !== 27) out.push('打った数が入らない');
       return out; }""")
-    r17 = ["PASS" if not bad else "FAIL", "17 幅320・スコアのタブ（10G〜100G・カスタム）が1行に入る・既定は50G", str(bad)]
+    r17 = ["PASS" if not bad else "FAIL", "17 幅320・レートの行がはみ出さない・−／＋は 10G・30G・50G・100G を行き来・既定は50G", str(bad)]
     res.append(r17); print(*r17); pg3.close()
     print("errors", errs)
     b.close()

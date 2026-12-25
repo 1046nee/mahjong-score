@@ -158,8 +158,8 @@ def main():
 
             # ---- [4] 設定変更の履歴（変更点つき）がサーバーに残る ----
             a.evaluate("openGameEdit()")
-            a.wait_for_selector("#e-uma", state="visible", timeout=10000)
-            a.select_option("#e-uma", "10-20")
+            a.wait_for_selector("#e-uma-seg", state="visible", timeout=10000)
+            a.click("#e-uma-seg button[data-v='10-20']")
             a.evaluate("saveGameEdit()")
             def last_settings_log():
                 lg = as_list(server_get(sid, "/log"))
@@ -176,7 +176,7 @@ def main():
             a.fill("#e-start", "300")               # Aは持ち点を30,000に変えようとしている（百点単位で入れる。まだ保存しない）
             b.evaluate("openGameEdit()")
             b.wait_for_selector("#e-ret-seg", state="visible", timeout=10000)
-            b.evaluate("setRetMode('e', 'custom')")  # 返し点を「カスタム」にして
+            b.evaluate("setRetMode('e', 'custom')")  # 返し点を「ほか」にして
             b.fill("#e-return", "350")              # そのあいだにBが返し点を35,000に変えて保存
             b.evaluate("saveGameEdit()")
             wait_until(lambda: (server_get(sid, "/settings") or {}).get("returnPoints") == 35000, 15000)

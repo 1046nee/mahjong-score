@@ -70,6 +70,16 @@ EDGE_JS = r"""() => {
   }
   return [...out].slice(0, 6);
 }"""
+# ルールの画面（マイルールの一覧・登録と編集・ゲームの設定）: 横のはみ出し・字の欠け・押せる所が44pxより小さくないか（見た目が小さい物は、::after で広げた分も数える）
+RULE_JS = r"""() => {
+  const bad = [], body = document.getElementById('form-modal-body'), W = document.documentElement.clientWidth, nm = e => `${e.id || e.className || e.tagName}「${(e.textContent || e.value || '').trim().slice(0, 12)}」`;
+  if (body.scrollWidth > body.clientWidth + 1) bad.push('シートが横にはみ出し');
+  body.querySelectorAll('*').forEach(e => { if (!e.offsetParent || e.closest('.vh, .er-picks, svg')) return; const r = e.getBoundingClientRect(); if (r.width && (r.right > W + .5 || r.left < -.5)) bad.push('画面の外 ' + nm(e));
+    if (e.matches('.ret-seg button, .opt-tl, .ru-tabs button, .ru-mode button, .ru-bar strong, .ru-bar i, .ru-bar em, .ru-cv button, .ns-v, .ns-v input, .uc-grid input, .confirm-btn, .mr-add') && e.scrollWidth > e.clientWidth + 1) bad.push('字が欠ける ' + nm(e));
+    if (e.matches('.opt-val')) { const a = e.querySelector('.opt-nm'), b = e.querySelector('.opt-side'); if (a && b && a.getBoundingClientRect().right > b.getBoundingClientRect().left + .5) bad.push('重なる ' + nm(e)); }
+    if (e.matches('button, .opt-item, label.ru-swr, .dr-multi, select, input[type=text], input[type=date]')) { const p = getComputedStyle(e, '::after'), up = p.content !== 'none' && p.position === 'absolute' ? Math.max(0, -parseFloat(p.top) || 0) * 2 : 0; const h = r.height + up, w = r.width + up; if (h < 43.5 || w < 43.5) bad.push(`小さい ${nm(e)} ${Math.round(w)}×${Math.round(h)}`); } });
+  return [...new Set(bad)].slice(0, 8);
+}"""
 # 数字や短い文を出す所（欠けてはいけない所）
 NUM_SEL = ".rl-v, .rl-mo, .rl-mv, .rl-nm small, .mp-it b, .mp-it span, .mc-grid b, .mc-head > span, .mc-head b, .lb-val, .lb-sub, .pd-val, .pd-sub, .rs-sc, .rs-n, .sp-sc, .cc-row, .ch-act, .gm-sc, .gm-res, .pp-sub2, .lc-val, .lc-sub, .lc-rk, .sp-c, .sp-meta, .ht-sc b, .cg-sc, .rg-sc, .sp-big, .sp-wsc, .sp-lsc"
 
@@ -190,6 +200,26 @@ def main():
             pg.evaluate("setMpPeriod('all')")
             if OUT:
                 pg.screenshot(path=os.path.join(OUT, f"fit_{width}_circle.png"), full_page=True)
+            # ルールの画面（長い名前・大きな数字・四麻と三麻・全部オン）
+            def rule(name, js):
+                pg.evaluate(js)
+                pg.wait_for_timeout(450)
+                allbad.extend(f"[{width}] {name}: {b}" for b in pg.evaluate(RULE_JS))
+            pg.evaluate("""() => { const r = o => cleanRule({ name: 'とても長い名前のルールで二十文字まで', numPlayers: 4, startPoints: 25000, returnPoints: 30000, uma: [30, 10, -10, -30], ...o });
+              myRules = { AAAAAAAA: r({ bonusEnabled: true, rate: 50, chipRate: 1000, yakitori: true, yakitoriPenalty: 10, chombo: true, tobi: true, tobiPts: 10 }), BBBBBBBB: r({ numPlayers: 3, startPoints: 100000, returnPoints: 120000, uma: [112.5, 0, -112.5], tobi: true, tobiPts: 100, bonusEnabled: true, startChips: 1000 }), CCCCCCCC: r({ umaCond: { rank: 2, min: 30000, uma: [20, 10, -10, -20] } }) }; }""")
+            for h in ("manage", "start"):
+                rule(f"マイルールの一覧 {h}", f"openMyRules('{h}')")
+            rule("ひな形", "openMyRuleTemplates()")
+            for i in ("AAAAAAAA", "BBBBBBBB", "CCCCCCCC"):
+                rule(f"ルールの編集 {i[0]}", f"openMyRuleEdit('{i}')")
+            pg.evaluate("closeFormModal()")
+            pg.evaluate(f"joinSession('{gid}')")
+            pg.wait_for_function("() => activeGame && document.querySelector('#view-game').classList.contains('active')", timeout=10000)
+            rule("ゲームの設定 ルール", "openGameEdit()")
+            rule("ゲームの設定 マイルールを入れる", "() => { applyRuleToEdit('AAAAAAAA'); document.getElementById('e-g-each').click(); }")
+            rule("ゲームの設定 メンバー", "() => { setGameEditTab('mem'); addEditMember(); document.getElementById('e-team').click(); }")
+            rule("ゲームの設定 名前・日付", "() => { setGameEditTab('name'); document.getElementById('e-multi').click(); }")
+            pg.evaluate("closeFormModal()")
             ctx.close()
         br.close()
     srv.shutdown()
