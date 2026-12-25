@@ -42,19 +42,39 @@ for s in range(4):
         for l in range(2):
             q = Rz(s); o = bpy.data.objects.new(f"yama{s}{k}{l}", deck_mesh(random.choice(CODES), BK)); add(o); o.scale = (K, K, K); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = q @ Q180 @ Quaternion((0, 0, 1), random.uniform(-.012, .012))
             o.location = q @ V3(((k - (NW - 1) / 2) * TW * K * 1.012 + random.uniform(-.0006, .0006), -WYD, TOP + TT * K * (l + 1)))
-# 起家の札（自分の右手前。山と山の間の角）: 東の字の、金色の小さな札
-bbox("kc", (.064, .064, .014), V3((.300, -.300, TOP + .007)), GOLD, r=.2); o_ = text3d("kct", "東", V3((.300, -.300, TOP + .0145)), .050, mat("kcb", "#1F2A28", .6), rot=(0, 0, 0), ext=.0008)
 
-# ================= 人（架空の3人） =================
-FOLK = {1: P_(["#EE7F95"] * 2, ("bob", "#5A3426"), "nikkori", True, collar="#FFFFFF"), 2: P_(["#5B8FE0"] * 2, ("mush", "#3A2A20"), "pachi", collar="#FFFFFF"), 3: P_(["#F5BD3D"] * 2, ("short_messy", "#6B4226"), "pachi", collar="#FFFFFF")}      # 席の番号（0自分 1右 2対面 3左）
+# ================= 人（架空の4人） =================
+# 席の番号（0自分 1右 2対面 3左）。男女が交互・服は赤・青・黄・緑（2026-12-25 ユーザーの指定。色と A〜D の字は assets/dice.js の COL・LETTER とそろえる）
+CLO = ["#E03A34", "#2C6BE0", "#F7BE1E", "#6CC04A"]
+HAIR = arg("--hair", "mush,bob,short_messy,twintail").split(",")
+FOLK = {i: P_([CLO[i]] * 2, (HAIR[i], c), e, i % 2 == 1, collar="#FFFFFF", **(dict(acc="ribbon") if i % 2 else {})) for i, (c, e) in enumerate((("#4A3022", "pachi"), ("#5A3426", "matsuge"), ("#2E2019", "pachi"), ("#8A5530", "matsuge")))}
 SEAT = {}; SIT_DROP = .22; SC1 = 1.0; SHIFT = .195; LEAN = 1.0
 import bpy.ops as _bo
 key_ = ""; SPECIAL.clear(); _vlu = _bo._BPyOpsSubModOp._view_layer_update; _bo._BPyOpsSubModOp._view_layer_update = staticmethod(lambda c: None)
 for i, P in FOLK.items(): PRE[f"c{i}"] = (200 + i, build_player(200 + i, P)); sit(i, (0, 0, 0), i)
 _bo._BPyOpsSubModOp._view_layer_update = _vlu
 FACES = smile_kit([200 + i for i in FOLK])
-ZB = {i: bbox(f"zab{i}", (.50, .50, .09), Rz(i) @ V3((0, -.80 + SHIFT + .03, FZ + .055)), pmat(f"zab{i}", c, .95, .06, 30, .1), (0, 0, i * math.pi / 2), r=.32) for i, c in ((1, "#8FC7E8"), (2, "#F6A96B"), (3, "#8CCB9B"))}
-for i in FOLK: q = PEOPLE[f"c{i}"]; q["root"].location.z -= SIT_DROP; q["body"]["lean_max"] = .05; legs_pose(q, 1)
+BACK = [float(x) for x in arg("--back", "0.24,0,0,0").split(",")]      # 席ごとに、机から離す長さ（手前の自分の頭が、マットの内がわに重ならないように下げる）
+UPZ = [float(x) for x in arg("--up", "0,.05,.08,.05").split(",")]      # 席ごとに、座ぶとんを厚くして高くすわる分（向こう側の3人の服が、机の上に見えるように）
+def zabu(name, w_, h_, loc, m, rz):
+    """角の丸い、ふっくらした座ぶとん（超楕円）。w_＝1辺・h_＝厚み"""
+    N, M = 96, 20; pw = lambda v, e: math.copysign(abs(v) ** e, v); V, Fc = [], []
+    for j in range(M + 1):
+        ph = -math.pi / 2 + math.pi * j / M; cz, sz = pw(math.cos(ph), .42), pw(math.sin(ph), .75)
+        for k in range(N): a = math.tau * k / N; V.append((w_ / 2 * pw(math.cos(a), .52) * cz, w_ / 2 * pw(math.sin(a), .52) * cz, h_ / 2 * sz))
+    for j in range(M):
+        for k in range(N): Fc.append((j * N + k, j * N + (k + 1) % N, (j + 1) * N + (k + 1) % N, (j + 1) * N + k))
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], Fc); me.materials.append(m)
+    for p_ in me.polygons: p_.use_smooth = True
+    o = bpy.data.objects.new(name, me); add(o); o.location = loc; o.rotation_euler = (0, 0, rz); return o
+ZB = {i: zabu(f"zab{i}", .52, .10 + UPZ[i], Rz(i) @ V3((0, -.80 + SHIFT + .03 - BACK[i], FZ + .055 + UPZ[i] / 2)), pmat(f"zab{i}", c, .95, .06, 30, .1), i * math.pi / 2) for i, c in enumerate(("#F2A09A", "#9CC3F2", "#F7DC92", "#B9DFA6"))}
+for i in FOLK: q = PEOPLE[f"c{i}"]; q["root"].location += Rz(i) @ V3((0, -BACK[i], 0)); q["root"].location.z += UPZ[i] - SIT_DROP; q["body"]["lean_max"] = .05; legs_pose(q, 1)
+Z0 = {i: PEOPLE[f"c{i}"]["root"].location.z for i in FOLK}
+for i in (1, 3):      # 女の人の髪のリボンは、服と同じ色。カメラの側（右の人は左・左の人は右）に、少し大きく
+    L_ = [ob for ob in kids(PEOPLE[f"c{i}"]["body"]["head"]) if ob.name.startswith(("rib", "ribk")) and ob.type == "MESH"]; assert len(L_) >= 3, [ob.name for ob in L_]; c_ = next(ob for ob in L_ if ob.name.startswith("ribk")).location.copy()
+    for ob in L_:
+        ob.data = ob.data.copy(); ob.data.materials.clear(); ob.data.materials.append(mat(f"d_rib{i}", CLO[i], .45)); ob.location = c_ + (ob.location - c_) * 1.5 + V3((-.004, .0, .012)); ob.scale = ob.scale * 1.5
+        if i == 3: ob.location.x *= -1; ob.rotation_euler = (ob.rotation_euler.x, -ob.rotation_euler.y, -ob.rotation_euler.z)
 GONE = []
 for ob in list(bpy.data.objects):      # いす・飲み物など、いらない部品をかくす
     if ob.name.startswith(("side20", "spole20", "seat20", "back20", "cpole20", "cfoot20", "btl20", "cup20", "glass20")): GONE += list(kids(ob)) + [ob]
@@ -66,16 +86,26 @@ LDIR = V3((-.46, -.30, .84)).normalized()      # 光の来る向き（assets/dic
 su = bpy.data.lights.new("dsun", "SUN"); su.energy = 2.7; su.angle = math.radians(9); su.color = hexc("#FFF3DF")[:3]; so = bpy.data.objects.new("dsun", su); add(so); so.rotation_euler = LDIR.to_track_quat("Z", "Y").to_euler()
 fl_ = bpy.data.lights.new("dfill", "AREA"); fl_.energy = 16; fl_.size = 2.4; fl_.color = hexc("#EAF4FF")[:3]; fo = bpy.data.objects.new("dfill", fl_); add(fo); fo.location = (.9, -1.9, TOP + 1.1); fo.rotation_euler = (V3((0, .4, TOP + .2)) - fo.location).to_track_quat("-Z", "Y").to_euler(); fo.visible_camera = False
 cd_ = bpy.data.cameras.new("dcam"); cd_.sensor_fit = "HORIZONTAL"; cd_.sensor_width = 36; cam = bpy.data.objects.new("dcam", cd_); add(cam); sc.camera = cam
-CL, CT, CF = [eval(x) for x in arg("--cam", "(0,-2.30,3.02)|(0,.243,.76)|82").split("|")]; cam.location = CL; cam.rotation_euler = (V3(CT) - V3(CL)).to_track_quat("-Z", "Y").to_euler(); cd_.lens = CF
+CL, CT, CF = [eval(x) for x in arg("--cam", "(0,-4.024,4.375)|(0,-.15,.76)|82").split("|")]; cam.location = CL; cam.rotation_euler = (V3(CT) - V3(CL)).to_track_quat("-Z", "Y").to_euler(); cd_.lens = CF
 r = sc.render; r.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 6; r.resolution_x, r.resolution_y = W0, H0; r.resolution_percentage = 100; r.image_settings.file_format = "PNG"; r.use_persistent_data = True; sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = 0.0
-bpy.context.view_layer.update(); mw = cam.matrix_world; json.dump(dict(size=[W0, H0], lens=CF, sensor=36, loc=list(mw.translation - V3((0, 0, TOP))), rot=[list(x) for x in mw.to_3x3()], light=list(LDIR), HM=HM, HT=HT, wall=[WYD, NW * TW * K / 2, TL * K / 2, TT * K * 2]), open(os.path.join(OUT, "cam.json"), "w"), indent=1)      # 高さは、マットの面を0にした数
+BORD = dict(j0=[.30, .52, .74, 1], j1=[.60, .18, 1, .72], j2=[.28, 0, .72, .42], j3=[0, .18, .42, .72], noback=[.28, 0, .76, .42])      # 描く所（左・上・右・下）。残りは base と同じ
+def heads():
+    o = {}
+    for i in FOLK:
+        L = [ob for ob in kids(PEOPLE[f"c{i}"]["body"]["head"]) if ob.type == "MESH" and ob not in GONE]; P = [ob.matrix_world @ V3(c) for ob in L for c in ob.bound_box]; o[i] = [[round(min(p[k] for p in P), 3) for k in range(3)], [round(max(p[k] for p in P), 3) for k in range(3)]]
+    return o
+bpy.context.view_layer.update(); print("HEADS", heads(), "TOP", TOP, flush=True); mw = cam.matrix_world; json.dump(dict(size=[W0, H0], lens=CF, sensor=36, loc=list(mw.translation - V3((0, 0, TOP))), rot=[list(x) for x in mw.to_3x3()], light=list(LDIR), HM=HM, HT=HT, wall=[WYD, NW * TW * K / 2, TL * K / 2, TT * K * 2], border=BORD), open(os.path.join(OUT, "cam.json"), "w"), indent=1)      # 高さは、マットの面を0にした数
 
+HU, HJ, HY, HZ = [[float(x) for x in y.split(",")] for y in arg("--head", "8,16,18,16|26,14,16,14|20,40,-3,-40|0,46,5,-46").split("|")]      # 顔の向き: 上（カメラの方）へ起こす角度のふだん｜よろこぶ・横へ回す角度のふだん｜よろこぶ
+TURN = float(arg("--turn", "165"))      # 自分（手前。ふだんは後ろ向き）が選ばれた時は、こちらへふり向いて、顔を見せる
 def pose(i, act):
-    q = PEOPLE[f"c{i}"]; B = q["body"]; h = B["head"]
+    q = PEOPLE[f"c{i}"]; B = q["body"]; h = B["head"]; b_ = Rz(i) @ V3((0, -.8 + SHIFT - BACK[i], 0)); place_body(q, b_, i * math.pi / 2 + (math.radians(TURN) if i == 0 and act == "joy" else 0), Z0[i])
     B["lean_max"] = 0 if act == "joy" else .05
-    if act == "joy": pose_body(B, *((V3((.255, -.735, 1.46)), V3((-.255, -.735, 1.46))) if i == 2 else (V3((.17, -.42, 1.33)), V3((-.17, -.42, 1.33))))); h.rotation_euler = (math.radians(4 if i == 2 else -2), 0, math.radians({1: 34, 2: 5, 3: -34}[i])); face_set(FACES, 200 + i, "joy")
-    else: pose_body(B, V3(B["R"]["rest"]), None); h.rotation_euler = (math.radians(13), 0, math.radians({1: 14, 2: -3, 3: -14}[i])); face_set(FACES, 200 + i, "smile")
-for nm in arg("--only", "base,noback,j1,j2,j3").split(","):
+    if act == "joy": pose_body(B, *((V3((.255, -.735, 1.40)), V3((-.255, -.735, 1.40))) if i in (0, 2) else (V3((.24, -.52, 1.45)), V3((-.24, -.52, 1.45))))); h.rotation_euler = (math.radians(HJ[i]), 0, math.radians(HZ[i])); face_set(FACES, 200 + i, "joy")
+    else: pose_body(B, V3(B["R"]["rest"]), None); h.rotation_euler = (math.radians(HU[i]), 0, math.radians(HY[i])); face_set(FACES, 200 + i, "smile")
+for nm in arg("--only", "base,noback,j0,j1,j2,j3").split(","):
     for i in FOLK: pose(i, "joy" if nm == f"j{i}" else "n"); vis([ob for ob in kids(PEOPLE[f"c{i}"]["root"]) if ob not in GONE], True); face_set(FACES, 200 + i, "joy" if nm == f"j{i}" else "smile")
     if nm == "noback": vis(kids(PEOPLE["c2"]["root"]), False)
+    b = BORD.get(nm); r.use_border = bool(b); r.use_crop_to_border = False
+    if b: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = b[0], b[2], 1 - b[3], 1 - b[1]
     bpy.context.view_layer.update(); r.filepath = os.path.join(OUT, f"{nm}.png"); bpy.ops.render.render(write_still=True); print("DICE", nm, flush=True)

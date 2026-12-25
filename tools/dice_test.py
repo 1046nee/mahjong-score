@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """サイコロの画面（assets/dice.js・openDice）を確かめる（2026-12-24〜）。スタブの Firebase。本番には触らない。
 確かめること: 出た目と、3Dのサイコロの上の面が同じ（8本の転がり方×左右の裏返し×6つの目）／目がかたよらない／合計から席の数え方（四麻・三麻）／
-ボタンは1つ・振った分だけ記録の行が増える・消せる・閉じて開いても残る／字が隠れない・横にはみ出さない・送らずにボタンが見える（320〜430px）／転がっている間は、絵の上に字が出ない／3Dが使えない端末でも振れる
+自分（A）から A→B→C→D の順に、合計の目だけ数が並ぶ（三麻は A→B→C）・名札どうしや顔に重ならない／ボタンは1つ・振った分だけ記録の行が増える・消せる・閉じて開いても残る／字が隠れない・横にはみ出さない・送らずにボタンが見える（320〜430px）／転がっている間は、絵の上に字が出ない／3Dが使えない端末でも振れる
 実行: python tools/dice_test.py
 """
 import functools, http.server, json, os, sys, threading
@@ -30,9 +30,19 @@ BOX = """() => { const b = document.querySelector('.form-modal-box'), R = b.getB
   const roll = q('.dz-roll'), log = q('.dz-log'), res = q('.dz-res'), st = q('.dz-stage'); if (roll.bottom > Math.min(R.bottom, innerHeight) + 1) o.push('ボタンが画面の外 ' + Math.round(roll.bottom)); if (b.scrollWidth > b.clientWidth + 1) o.push('横にはみ出し');
   const nw = document.querySelector('.dz-log tr.new'); if (nw) { const r = nw.getBoundingClientRect(); if (r.bottom > log.bottom + 1 || r.top < log.top + 26) o.push('新しい記録が見えない'); }
   for (const e of document.querySelectorAll('.dz-lb')) { const r = e.getBoundingClientRect(); if (r.left < st.left || r.right > st.right || r.top < st.top || r.bottom > st.bottom) o.push('名札が外 ' + e.textContent); }
+  const lb = [...document.querySelectorAll('.dz-lb')].map(e => [e.textContent, e.getBoundingClientRect()]), hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  lb.forEach(([n, a], i) => lb.slice(i + 1).forEach(([m, b]) => hit(a, b) && o.push('名札どうしが重なる ' + n + ' / ' + m)));
+  const cam = q('.dz-cam'); [[40, 57.5, 60.5, 82], [68, 24, 85.5, 46], [41.5, 3, 58.5, 26], [14.5, 24, 32, 46.5]].forEach((f, i) => { if (i === 2 && document.querySelector('.dz').dataset.three === '1') return; const F = { left: cam.left + cam.width * f[0] / 100, top: cam.top + cam.height * f[1] / 100, right: cam.left + cam.width * f[2] / 100, bottom: cam.top + cam.height * f[3] / 100 }; lb.forEach(([n, a]) => hit(a, F) && o.push('名札が顔に重なる ' + n + ' → ' + 'ABCD'[i])); });
   for (const e of document.querySelectorAll('.dz-res > *')) { const r = e.getBoundingClientRect(); if (r.left < 4 || r.right > innerWidth - 4) o.push('結果の行が外'); }
   const th = [...document.querySelectorAll('.dz-log th')].pop(), c = th.querySelector('.dz-clr'); if (c) { const g = document.createRange(); g.selectNode(th.firstChild); const a = g.getBoundingClientRect(), z = document.createRange(); z.selectNodeContents(c); if (z.getBoundingClientRect().left < a.right + 3) o.push('「席」と「消す」がくっつく'); }
   return o; }"""
+
+
+# 数の並び: 席ごとの名札の数が、自分から順に 1・2・3… になっていて、最後の数＝合計が、決まった席にある
+COUNT = """() => { const o = [], three = document.querySelector('.dz').dataset.three === '1', ord = three ? [0, 1, 3] : [0, 1, 2, 3], L = ord.map(s => document.querySelector(`.dz-lb[data-s="${s}"]`)), sum = +document.querySelector('.dz-res .sum').textContent;
+  L.forEach((e, k) => { if (e.querySelector('.dz-lt').textContent !== 'ABCD'[k]) o.push('字が違う'); const w = []; for (let i = k + 1; i <= sum; i += ord.length) w.push(i); const g = [...e.querySelectorAll('u.in')].map(u => +u.textContent); if (g.join() !== w.join()) o.push('ABCD'[k] + ' の数 ' + g.join() + ' ≠ ' + w.join()); });
+  const h = document.querySelectorAll('.dz-lb u.hit'); if (h.length !== 1 || +h[0].textContent !== sum || !h[0].closest('.dz-lb').classList.contains('fix')) o.push('決まりの数の印');
+  const s = ord[(sum - 1) % ord.length]; if (!document.querySelector(`.dz-wall[data-w="${s}"]`).classList.contains('fix')) o.push('光る山'); if (!document.querySelector(`.joy[data-joy="${s}"]`).classList.contains('on')) o.push('よろこぶ人'); if (!document.querySelector('.dz-res .to').textContent.startsWith('ABCD'[(sum - 1) % ord.length])) o.push('結果の字'); return o; }"""
 
 
 def main():
@@ -54,9 +64,9 @@ def main():
         g.wait_for_timeout(500); g.evaluate("document.querySelector('.dz-roll').click()"); g.wait_for_timeout(450); ok(g.evaluate("(() => { const s = document.querySelector('.dz-stage'); return !s.classList.contains('go') || [...document.querySelectorAll('.dz-lb')].every(e => +getComputedStyle(e).opacity < .05); })()"), "転がっている間は、絵の上に字を出さない")
         g.wait_for_function("document.querySelectorAll('.dz-log tbody tr:not(.none)').length === 1", timeout=20000); roll(g, 5); R = rows(g)
         ok(len(R) == 6 and [r[0] for r in R] == [f"{i}回目" for i in range(1, 7)], "振った分だけ、上から順に記録がたまる", str(R)); ok(g.evaluate("document.querySelector('.dz-log tr.new td').textContent") == "6回目", "新しい記録に色が付く")
-        seat = ["自分", "右の人", "対面", "左の人"]; ok(all(r[3] == seat[(int(r[2]) - 1) % 4] for r in R), "記録の席が合計と合う", str(R)); ok(not g.evaluate(BOX), "390px の並び", str(g.evaluate(BOX)))
+        seat = ["A自分", "B右の人", "C対面", "D左の人"]; ok(not g.evaluate(COUNT), "自分（A）から順に、合計の目だけ数が並ぶ", str(g.evaluate(COUNT))); ok(all(r[3] == seat[(int(r[2]) - 1) % 4] for r in R), "記録の席が合計と合う", str(R)); ok(not g.evaluate(BOX), "390px の並び", str(g.evaluate(BOX)))
         g.evaluate("closeFormModal()"); g.wait_for_timeout(300); g.evaluate("openDice()"); g.wait_for_timeout(400); ok(len(rows(g)) == 6, "閉じて開いても、記録が残る"); g.evaluate("document.querySelector('.dz-clr').click()"); ok(len(rows(g)) == 0, "「消す」で記録が消える"); c.close()
-        for w, h in ((320, 568), (375, 667), (430, 932)): c, g = page(w, h); g.evaluate(OPEN, 3 if w == 375 else 4); g.wait_for_function("() => window.Dice && document.querySelector('.dz-roll')"); g.wait_for_timeout(500); roll(g, 4); o = g.evaluate(BOX); ok(not o, f"{w}×{h} の並び", str(o)); w == 375 and ok(all(r[3] == ["自分", "右の人", "左の人"][(int(r[2]) - 1) % 3] for r in rows(g)) and g.evaluate("document.querySelectorAll('.dz-lb').length") == 3, "三麻: 対面がなく、自分→右→左と数える", str(rows(g))); c.close()
+        for w, h in ((320, 568), (375, 667), (430, 932)): c, g = page(w, h); g.evaluate(OPEN, 3 if w == 375 else 4); g.wait_for_function("() => window.Dice && document.querySelector('.dz-roll')"); g.wait_for_timeout(500); roll(g, 4); o = g.evaluate(BOX); ok(not o, f"{w}×{h} の並び", str(o)); w == 375 and ok(all(r[3] == ["A自分", "B右の人", "C左の人"][(int(r[2]) - 1) % 3] for r in rows(g)) and not g.evaluate(COUNT) and g.evaluate("document.querySelectorAll('.dz-lb').length") == 3, "三麻: 対面がなく、自分→右→左と数える", str(rows(g))); c.close()
         c, g = page(390, 844); g.evaluate("(() => { const o = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : o.call(this, t, ...a); }; })()"); g.evaluate(OPEN, 4); g.wait_for_function("() => window.Dice && document.querySelector('.dz-flat')", timeout=8000); roll(g, 2); ok(len(rows(g)) == 2, "3Dが使えない端末でも振れる")
         t = g.evaluate("""() => { const r = [0,0,0,0,0,0], o = crypto.getRandomValues.bind(crypto); const f = n => { const lim = 256 - 256 % n, b = new Uint8Array(1); do { o(b); } while (b[0] >= lim); return b[0] % n; }; for (let i = 0; i < 60000; i++) r[f(6)]++; return Math.max(...r.map(v => Math.abs(v - 10000))); }"""); ok(t < 500, "乱数がかたよらない（6万回・1つの目あたりの差）", str(t)); c.close(); b.close()
     srv.shutdown(); print("ALL PASS" if not ng else "NG: " + " / ".join(ng)); sys.exit(1 if ng else 0)

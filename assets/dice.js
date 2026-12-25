@@ -1,14 +1,17 @@
 /* まじゃすこ / サイコロ（2026-12-24〜）。アプリ（index.html の openDice）が、開いた時に読み込む。見本 /lab/feel.html も同じものを使う。
-   - 卓の絵（assets/dice/table.webp）は、tools/b3d/dice3d.py で描いた3Dの絵。サイコロは、その上に同じカメラで描く（WebGL2）
+   - 卓の絵（assets/dice/table.webp）は、tools/b3d/dice3d.py で描いた3Dの絵。4人（男女男女。服は赤・青・黄・緑）が全部入る。サイコロは、その上に同じカメラで描く（WebGL2）
+   - 手前の「自分」（A）から、A→B→C→D の順に、合計の目だけ数える
    - 転がり方（assets/dice/roll.json）は、tools/b3d/dice_sim.py の物理の計算。目は乱数で先に決め、面の付け方を変えて出す（転がり方で目はかたよらない）
    - 見た目だけの部品。記録や計算には触らない。振った記録は、ページを開いている間だけ覚える（ゲームごと） */
 (function () {
   'use strict';
   const BASE = '/assets/dice/';
   // ---- カメラと卓（tools/b3d/dice3d.py の cam.json と同じ数。高さは、マットの面が0） ----
-  const CAM = { lens: 82, sensor: 36, w: 1200, h: 980, loc: [0, -2.3, 2.26], up: [0, 0.66429, 0.74747], back: [0, -0.74747, 0.66429] };
+  const CAM = { lens: 82, sensor: 36, w: 1200, h: 980, loc: [0, -4.024, 3.615], up: [0, 0.68224, 0.73112], back: [0, -0.73112, 0.68224] };
   const LIGHT = [-0.45835, -0.29893, 0.83699], WALL = { y: 0.284, x: 0.1964, d: 0.0327, h: 0.0696 };
-  const ZOOM = 1.5, SEAT = ['自分', '右の人', '対面', '左の人'];
+  const ZOOM = 2.3, SEAT = ['自分', '右の人', '対面', '左の人'], SHORT = ['自分', '右', '対面', '左'];
+  // 席の色（絵の服と同じ色み。緑だけ、白い字が読めるように濃くした）と、その上の字の色
+  const COL = ['#D8322C', '#2461D6', '#F7BE1E', '#37852A'], TXT = ['#FFFFFF', '#FFFFFF', '#3A2A00', '#FFFFFF'];
   const FX = 2 * CAM.lens / CAM.sensor, FY = FX * CAM.w / CAM.h;
   // 卓の上の点 → 絵の中の場所（左上が 0,0・右下が 1,1）
   function proj(x, y, z) {
@@ -19,6 +22,8 @@
   const seatOrder = three => (three ? [0, 1, 3] : [0, 1, 2, 3]);
   // 目の合計から、振った人から見た席（反時計回りに 自分→右→対面→左。三麻は 自分→右→左）
   function seatOf(sum, three) { const o = seatOrder(three); return o[(sum - 1) % o.length]; }
+  const letter = (s, three) => 'ABCD'[seatOrder(three).indexOf(s)] || '';      // 自分＝A。数える順に B・C・D（三麻は、左の人が C）
+  const hue = s => `--c:${COL[s]};--t:${TXT[s]}`, badge = (s, three) => `<b class="dz-lt" style="${hue(s)}">${letter(s, three)}</b>`;
 
   const CSS = `
 .dz { display: flex; flex-direction: column; }
@@ -27,28 +32,34 @@
 .dz-cam img { position: absolute; display: block; pointer-events: none; } .dz-cam img.bg { inset: 0; width: 100%; height: 100%; }
 .dz-cam img.joy { opacity: 0; transition: opacity .16s; } .dz-cam img.joy.on { opacity: 1; }
 .dz-cam svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.dz-wall { fill: #FFE15A; stroke: #FFF6C4; stroke-width: 5; stroke-linejoin: round; opacity: 0; transition: opacity .07s; } .dz-wall.on { opacity: .62; } .dz-wall.fix { opacity: .74; animation: dzGlow 1s ease-in-out infinite alternate; }
-@keyframes dzGlow { to { opacity: .42; } }
+.dz-wall { fill: var(--c); stroke: #FFFFFF; stroke-width: 6; stroke-linejoin: round; opacity: 0; transition: opacity .07s; } .dz-wall.on { opacity: .8; } .dz-wall.fix { opacity: .86; animation: dzGlow 1s ease-in-out infinite alternate; }
+@keyframes dzGlow { to { opacity: .5; } }
 .dz-gl, .dz-ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.dz-lb { position: absolute; transform: translate(-50%, -50%); min-width: 46px; height: 23px; padding: 0 9px 1px; border-radius: 12px; background: rgba(255,255,255,.94); color: #1F2A28; box-shadow: 0 1px 3px rgba(20,50,50,.22); font-size: 12px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; white-space: nowrap; transition: opacity .16s, background-color .1s, transform .2s cubic-bezier(.2,1.6,.4,1); font-variant-numeric: tabular-nums; }
-.dz-lb.on { background: #FFE27A; } .dz-lb.fix { background: #FFC93C; transform: translate(-50%, -50%) scale(1.28); box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 3px 10px rgba(20,50,50,.28); }
+.dz-lt { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--c); color: var(--t); font-size: 12.5px; font-weight: 900; line-height: 1; }
+.dz-lb { position: absolute; height: 24px; padding: 0 8px 0 2px; border-radius: 12px; background: rgba(255,255,255,.96); color: #1F2A28; box-shadow: 0 1px 3px rgba(20,50,50,.24); font-size: 12px; font-weight: 800; line-height: 1; display: flex; align-items: center; gap: 4px; white-space: nowrap; transition: opacity .16s, box-shadow .12s, transform .2s cubic-bezier(.2,1.6,.4,1); font-variant-numeric: tabular-nums; }
+.dz-lb.p0 { left: 50%; top: 93.6%; transform: translate(-50%, -50%); } .dz-lb.p1 { right: 2.4%; top: 72%; transform: translateY(-50%); transform-origin: 100% 50%; } .dz-lb.p2 { left: 62%; top: 8.5%; transform: translateY(-50%); transform-origin: 0 50%; } .dz-lb.p3 { left: 2.4%; top: 72%; transform: translateY(-50%); transform-origin: 0 50%; }
+.dz-lb::before { content: ''; position: absolute; width: 9px; height: 9px; background: inherit; transform: rotate(45deg); border-radius: 2px; } .dz-lb.p0::before { display: none; } .dz-lb.p1::before { top: -4px; right: 26px; } .dz-lb.p2::before { left: -3px; top: 7px; } .dz-lb.p3::before { top: -4px; left: 26px; }
+.dz-lb > * { position: relative; } .dz-lb i { font-style: normal; }
+.dz-lb .n { display: flex; gap: 2px; } .dz-lb .n:empty { display: none; } .dz-lb u { text-decoration: none; min-width: 17px; height: 17px; padding: 0 2.5px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #E9EFED; color: #4F5C5A; font-size: 11px; font-weight: 800; transform: scale(0); transition: transform .13s ease-out; } .dz-lb u.in { transform: none; } .dz-lb u.now, .dz-lb u.hit { background: var(--c); color: var(--t); } .dz-lb u.now { transform: scale(1.55); z-index: 1; }
+.dz-lb.on { box-shadow: 0 0 0 2px var(--c); } .dz-lb.fix { box-shadow: 0 0 0 3px var(--c), 0 4px 12px rgba(20,50,50,.32); } .dz-lb.p0.fix { transform: translate(-50%, -50%) scale(1.14); } .dz-lb.p1.fix, .dz-lb.p2.fix, .dz-lb.p3.fix { transform: translateY(-50%) scale(1.14); }
 .dz-stage.go .dz-lb { opacity: 0; }
 .dz-kira { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none; opacity: 0; } .dz-kira.on { animation: dzKira .8s ease-out both; }
 @keyframes dzKira { 0% { opacity: 0; transform: translate(0,0) scale(.2) rotate(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(80deg); } }
 .dz-res { height: 62px; display: flex; align-items: center; justify-content: center; gap: 9px; text-align: center; font-size: 13px; font-weight: 700; color: #4F5C5A; line-height: 1.5; }
 .dz-res svg { width: 32px; height: 32px; display: block; } .dz-res .eq { font-size: 13px; font-weight: 800; color: #6B7A77; margin-left: 2px; } .dz-res .sum { font-size: 36px; font-weight: 900; color: #1F2A28; font-variant-numeric: tabular-nums; min-width: 42px; line-height: 1; }
-.dz-res .to { min-width: 98px; height: 38px; padding: 0 16px 1px; border-radius: 19px; display: inline-flex; align-items: center; justify-content: center; background: #EEF2F1; color: #9AA6A4; font-size: 18px; font-weight: 900; } .dz-res .to.on { background: var(--pc, #177083); color: #fff; animation: dzPop .35s cubic-bezier(.2,1.6,.4,1); }
+.dz-res .to { min-width: 98px; height: 38px; padding: 0 16px 1px; border-radius: 19px; display: inline-flex; align-items: center; justify-content: center; background: #EEF2F1; color: #9AA6A4; font-size: 18px; font-weight: 900; } .dz-res .to { gap: 7px; } .dz-res .to b { font-size: 22px; } .dz-res .to.on { background: var(--c); color: var(--t); animation: dzPop .35s cubic-bezier(.2,1.6,.4,1); } .dz-res .od { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; } .dz-res .od svg { width: 10px; height: 10px; }
 @keyframes dzPop { from { transform: scale(.8); } }
 .dz-log { height: 159px; margin: 0 calc(var(--sx, 16px) * -1); border-top: 1px solid var(--ln, #DDE7E4); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; } .dz-log::-webkit-scrollbar { display: none; }
 .dz-log table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
 .dz-log th { position: sticky; top: 0; z-index: 1; height: 27px; background: #F1F6F4; color: #5C6B68; font-size: 11.5px; font-weight: 700; text-align: center; border-bottom: 1px solid var(--ln, #DDE7E4); } .dz-log td { height: 32px; text-align: center; font-size: 14px; font-weight: 700; color: #1F2A28; border-bottom: 1px solid #EDF3F1; font-variant-numeric: tabular-nums; }
-.dz-log td svg { width: 20px; height: 20px; vertical-align: middle; margin: 0 2px; } .dz-log td.s { font-size: 17px; font-weight: 900; } .dz-log td.w { font-weight: 800; } .dz-log tr.new td { background: #FFF6D6; } .dz-log tr.in td { animation: dzRow .3s ease-out; } .dz-log tr.none td { color: transparent; }
+.dz-log td svg { width: 20px; height: 20px; vertical-align: middle; margin: 0 2px; } .dz-log td.s { font-size: 17px; font-weight: 900; } .dz-log td.w { font-weight: 800; } .dz-log td.w span { display: inline-flex; align-items: center; gap: 6px; min-width: 66px; } .dz-log tr.new td { background: #FFF6D6; } .dz-log tr.in td { animation: dzRow .3s ease-out; } .dz-log tr.none td { color: transparent; }
 @keyframes dzRow { from { background: #FFE27A; } }
 .dz-clr { position: absolute; right: 0; top: 0; height: 27px; padding: 0 9px 0 4px; border: 0; background: none; font: inherit; color: var(--pc, #177083); cursor: pointer; }
 :where(.dz-roll) { display: block; width: 100%; height: 48px; border: 0; border-radius: 14px; background: var(--pc, #177083); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
 .dz .dz-roll { margin-top: 12px; transition: opacity .15s; } .dz .dz-roll.wait { opacity: .5; }
-@media (max-height: 760px) { .dz-log { height: 95px; } .dz-res { height: 54px; } } @media (max-height: 700px) { .dz-stage { aspect-ratio: 1200 / 860; } .dz-cam, .dz-gl, .dz-ov { inset: auto 0 0 0; height: auto; aspect-ratio: 1200 / 980; } } @media (max-height: 600px) { .dz-log { height: 63px; } }
-@media (prefers-reduced-motion: reduce) { .dz-wall.fix, .dz-kira.on, .dz-res .to.on, .dz-log tr.in td { animation: none; } }
+@media (max-height: 760px) { .dz-log { height: 95px; } .dz-res { height: 54px; } } @media (max-height: 700px) { .dz-stage { aspect-ratio: 1200 / 860; background: #DFFBFF; } .dz-cam, .dz-gl { left: 6.12%; right: auto; width: 87.76%; } .dz-cam img.bg { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); } } @media (max-height: 600px) { .dz-log { height: 63px; } }
+@media (max-width: 360px) { .dz-lb { height: 22px; font-size: 11px; gap: 3px; padding-right: 6px; } .dz-lb .dz-lt { width: 18px; height: 18px; font-size: 11.5px; } .dz-lb u { min-width: 15px; height: 15px; padding: 0 2px; font-size: 10px; } .dz-lb .n { gap: 1px; } .dz-res { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .dz-lb u { transition: none; } .dz-wall.fix, .dz-kira.on, .dz-res .to.on, .dz-log tr.in td { animation: none; } }
 `;
   function css() { if (document.getElementById('dz-css')) return; const st = document.createElement('style'); st.id = 'dz-css'; st.textContent = CSS; document.head.appendChild(st); }
 
@@ -64,18 +75,18 @@
     for (const L of [P, P.slice().reverse()]) { const q = []; for (const p of L) { while (q.length > 1 && cr(q[q.length - 2], q[q.length - 1], p) <= 0) q.pop(); q.push(p); } q.pop(); H.push(...q); }
     return H.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('') + 'Z';
   }
-  // 名札の場所（絵の中の割合）と、よろこぶ絵の切り抜き（tools/b3d/dice3d.py の絵から、人のまわりだけ）。場所は assets/dice/ の絵とそろえる
-  const LABEL = [[50, 91.5], [88.5, 91.5], [79, 21], [11.5, 91.5]], HEAD = [[50, 84], [90, 44], [50, 20], [10, 44]];      // HEAD＝きらきらを出す所（その人の頭のあたり）
-  const PATCH = { 1: [0.76417, 0.30612, 0.23583, 0.5898], 2: [0.29417, 0.0, 0.525, 0.4949], 3: [0.0, 0.28571, 0.305, 0.59796], no2: [0.14083, 0.0, 0.71333, 0.50204] };      // [左, 上, 幅, 高さ]（tools/b3d/dice_patch.py が書きかえる）
+  // きらきらを出す所（その人の頭のあたり。絵の中の割合）と、よろこぶ絵の切り抜き（tools/b3d/dice3d.py の絵から、人のまわりだけ）。場所は assets/dice/ の絵とそろえる。名札の場所は CSS の .p0〜.p3
+  const HEAD = [[50, 70], [77, 35], [50, 15], [23, 36]];
+  const PATCH = { 0: [0.34278, 0.54014, 0.39, 0.45986], 1: [0.66167, 0.22517, 0.20444, 0.37279], 2: [0.36722, 0.00952, 0.32056, 0.34694], 3: [0.13833, 0.22925, 0.27333, 0.4034], no2: [0.40611, 0.0102, 0.30111, 0.3619] };      // [左, 上, 幅, 高さ]（tools/b3d/dice_patch.py が書きかえる）
 
   function html(three, hist) {
     css();
-    const seats = seatOrder(three), pat = (k, cls, src) => `<img class="${cls}" ${k ? `data-joy="${k}"` : ''} src="${BASE + src}" alt="" style="left:${PATCH[k || 'no2'][0] * 100}%;top:${PATCH[k || 'no2'][1] * 100}%;width:${PATCH[k || 'no2'][2] * 100}%;height:${PATCH[k || 'no2'][3] * 100}%">`;
+    const seats = seatOrder(three), pat = (k, cls, src, joy) => `<img class="${cls}" ${joy ? `data-joy="${k}"` : ''} src="${BASE + src}" alt="" style="left:${PATCH[k][0] * 100}%;top:${PATCH[k][1] * 100}%;width:${PATCH[k][2] * 100}%;height:${PATCH[k][3] * 100}%">`;
     return `<div class="dz" data-three="${three ? 1 : 0}"><div class="dz-stage" aria-hidden="true">
-      <div class="dz-cam"><img class="bg" src="${BASE}table.webp" alt="">${three ? pat(0, 'no2', 'no2.webp') : ''}${seats.filter(s => s).map(s => pat(s, 'joy', `j${s}.webp`)).join('')}
-        <svg viewBox="0 0 ${CAM.w} ${CAM.h}" preserveAspectRatio="none" aria-hidden="true">${seats.map(s => `<path class="dz-wall" data-w="${s}" d="${wallPath(s)}"/>`).join('')}</svg></div>
+      <div class="dz-cam"><img class="bg" src="${BASE}table.webp" alt="">${three ? pat('no2', 'no2', 'no2.webp') : ''}${seats.map(s => pat(s, 'joy', `j${s}.webp`, true)).join('')}
+        <svg viewBox="0 0 ${CAM.w} ${CAM.h}" preserveAspectRatio="none" aria-hidden="true">${seats.map(s => `<path class="dz-wall" data-w="${s}" style="${hue(s)}" d="${wallPath(s)}"/>`).join('')}</svg></div>
       <canvas class="dz-gl" aria-hidden="true"></canvas>
-      <div class="dz-ov">${seats.map(s => `<span class="dz-lb" data-s="${s}" style="left:${LABEL[s][0]}%;top:${LABEL[s][1]}%">${SEAT[s]}</span>`).join('')}${Array.from({ length: 8 }, () => '<svg class="dz-kira" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q11.4 8.6 20 10Q11.4 11.4 10 20Q8.6 11.4 0 10Q8.6 8.6 10 0Z" fill="#FFC93C"/></svg>').join('')}</div></div>
+      <div class="dz-ov">${seats.map(s => `<span class="dz-lb p${s}" data-s="${s}" style="${hue(s)}">${badge(s, three)}<i>${SHORT[s]}</i><span class="n"></span></span>`).join('')}${Array.from({ length: 8 }, () => '<svg class="dz-kira" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q11.4 8.6 20 10Q11.4 11.4 10 20Q8.6 11.4 0 10Q8.6 8.6 10 0Z" fill="#FFC93C"/></svg>').join('')}</div></div>
       <div class="dz-res" data-role="res" aria-live="polite"></div>
       <div class="dz-log" data-role="log" tabindex="0" aria-label="振った記録"></div>
       <button type="button" class="confirm-btn dz-roll" data-role="roll">サイコロを振る</button></div>`;
@@ -191,25 +202,34 @@ void main(){
     const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; let busy = false, gl = null, J = null, last = null, zoom = 1, raf = 0, tm = [], fin = null;
     const alive = () => document.body.contains(cv), later = (f, ms) => { tm.push(setTimeout(() => { if (alive()) f(); }, ms)); };
     const show = () => { cam.style.transform = zoom === 1 ? '' : `scale(${zoom})`; if (gl) gl.draw(last, zoom); };
-    const HINT = `振った人が「自分」。合計の目だけ、<br>${three ? '自分 → 右 → 左' : '自分 → 右 → 対面 → 左'} の順に数えます`;
+    const ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.4 7 5 3 8.6" fill="none" stroke="#7C8B88" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const HINT = `振った人が「自分」。合計の目だけ、順に数えます<br><span class="od">${order.map(s => badge(s, three)).join(ARROW)}</span>`, who = s => `<b>${letter(s, three)}</b>${SEAT[s]}`;
     function drawLog(isNew) {
-      const n = hist.length, rows = hist.map(([a, b, s], i) => `<tr class="${i === n - 1 ? 'new' + (isNew ? ' in' : '') : ''}"><td>${i + 1}回目</td><td>${face(a)}${face(b)}</td><td class="s">${a + b}</td><td class="w">${SEAT[s]}</td></tr>`).join('');
+      const n = hist.length, rows = hist.map(([a, b, s], i) => `<tr class="${i === n - 1 ? 'new' + (isNew ? ' in' : '') : ''}"><td>${i + 1}回目</td><td>${face(a)}${face(b)}</td><td class="s">${a + b}</td><td class="w"><span>${badge(s, three)}${SEAT[s]}</span></td></tr>`).join('');
       log.innerHTML = `<table><colgroup><col style="width:24%"><col style="width:28%"><col style="width:20%"><col style="width:28%"></colgroup><thead><tr><th>回</th><th>目</th><th>合計</th><th>席${n ? '<button type="button" class="dz-clr" data-role="clr">消す</button>' : ''}</th></tr></thead><tbody>${rows}${'<tr class="none"><td colspan="4">-</td></tr>'.repeat(Math.max(0, 4 - n))}</tbody></table>`;
       const c = $('[data-role="clr"]'); if (c) c.addEventListener('click', () => { if (busy) return; hist.length = 0; drawLog(); idle(); }); const e = log.querySelector('tr.new'); log.scrollTop = e ? e.offsetTop + e.offsetHeight - log.clientHeight : 0;
     }
     function idle() { clearSeat(); res.innerHTML = `<span>${HINT}</span>`; }
-    function clearSeat() { $$('.dz-wall').forEach(e => e.classList.remove('on', 'fix')); $$('.dz-lb').forEach(e => { e.classList.remove('on', 'fix'); e.textContent = SEAT[e.dataset.s]; }); $$('.joy').forEach(e => e.classList.remove('on')); $$('.dz-kira').forEach(e => e.classList.remove('on')); }
-    function lamp(s, txt, fix) { $$('.dz-wall').forEach(e => { e.classList.toggle('on', +e.dataset.w === s && !fix); e.classList.toggle('fix', +e.dataset.w === s && !!fix); }); $$('.dz-lb').forEach(e => { const me = +e.dataset.s === s; e.classList.toggle('on', me && !fix); e.classList.toggle('fix', me && !!fix); e.textContent = me && txt != null ? txt : SEAT[e.dataset.s]; }); }
+    const lab = s => $(`.dz-lb[data-s="${s}"]`);
+    function clearSeat() { $$('.dz-wall').forEach(e => e.classList.remove('on', 'fix')); $$('.dz-lb').forEach(e => { e.classList.remove('on', 'fix'); e.querySelector('.n').innerHTML = ''; }); $$('.joy').forEach(e => e.classList.remove('on')); $$('.dz-kira').forEach(e => e.classList.remove('on')); }
+    // 数えた数を、席ごとの名札に並べる（自分＝1・5・9…）
+    function chips(sum) { order.forEach((s, k) => { let h = ''; for (let i = k + 1; i <= sum; i += order.length) h += `<u data-i="${i}">${i}</u>`; lab(s).querySelector('.n').innerHTML = h; }); }
+    // s＝光らせる席・i＝そこまで数えた数・fix＝ここで決まり
+    function lamp(s, i, fix) {
+      $$('.dz-wall').forEach(e => { e.classList.toggle('on', +e.dataset.w === s && !fix); e.classList.toggle('fix', +e.dataset.w === s && !!fix); }); $$('.dz-lb').forEach(e => { const me = +e.dataset.s === s; e.classList.toggle('on', me && !fix); e.classList.toggle('fix', me && !!fix); });
+      $$('.dz-lb u').forEach(e => { const n = +e.dataset.i; e.classList.toggle('in', n <= i); e.classList.toggle('now', n === i && !fix); e.classList.toggle('hit', n === i && !!fix); });
+    }
     function done(v, seat) {
       tm.forEach(clearTimeout); tm = []; fin = null;
-      lamp(seat, null, true); const j = $(`.joy[data-joy="${seat}"]`); if (j) j.classList.add('on');
+      lamp(seat, v[0] + v[1], true); const j = $(`.joy[data-joy="${seat}"]`); if (j) j.classList.add('on');
       const [lx, ly] = HEAD[seat]; $$('.dz-kira').forEach((e, i) => { const a = Math.PI * 2 * (i + .5) / 8; e.style.left = lx + '%'; e.style.top = ly + '%'; e.style.setProperty('--dx', Math.cos(a) * 62 + 'px'); e.style.setProperty('--dy', Math.sin(a) * 40 - 10 + 'px'); e.classList.remove('on'); void e.getBoundingClientRect(); e.classList.add('on'); });
-      const t = $('.dz-res .to'); if (t) { t.textContent = SEAT[seat]; t.classList.add('on'); } hist.push([v[0], v[1], seat]); drawLog(true); tick(); setTimeout(tick, 90); busy = false; btn.classList.remove('wait');
+      const t = $('.dz-res .to'); if (t) { t.innerHTML = who(seat); t.style.cssText = hue(seat); t.classList.add('on'); } hist.push([v[0], v[1], seat]); drawLog(true); tick(); setTimeout(tick, 90); busy = false; btn.classList.remove('wait');
     }
-    function count(v) {      // 合計の目だけ、自分から順に山を光らせて数える
-      const sum = v[0] + v[1], seat = seatOf(sum, three); if (calm) return done(v, seat); fin = () => done(v, seat); btn.classList.remove('wait');      // 数えている間に押したら、すぐ結果を出して、次を振る
-      for (let i = 1; i <= sum; i++) later(() => { lamp(order[(i - 1) % order.length], i); knock(0, .3, true); }, (i - 1) * 92);
-      later(() => done(v, seat), sum * 92 + 130);
+    const STEP = 135;      // 1つ数える間（ミリ秒）
+    function count(v) {      // 合計の目だけ、自分から順に、山を光らせて数を並べる
+      const sum = v[0] + v[1], seat = seatOf(sum, three); chips(sum); if (calm) return done(v, seat); fin = () => done(v, seat); btn.classList.remove('wait');      // 数えている間に押したら、すぐ結果を出して、次を振る
+      for (let i = 1; i <= sum; i++) later(() => { lamp(order[(i - 1) % order.length], i); knock(0, .3, true); }, (i - 1) * STEP);
+      later(() => done(v, seat), sum * STEP + 120);
     }
     const result = v => { res.innerHTML = `${face(v[0])}${face(v[1])}<span class="eq">合計</span><b class="sum">${v[0] + v[1]}</b><span class="to">…</span>`; };
     const ready = (v, k, mir) => upAt(J, k, mir).map((u, i) => { const c = ROT.filter(m => numAt(m, u) === v[i]); return c[rnd(c.length)]; });      // 出したい目が上に来る、面の付け方
@@ -231,7 +251,7 @@ void main(){
       e.innerHTML = v.map(n => `<span style="width:44px;height:44px;display:block;filter:drop-shadow(0 4px 4px rgba(0,40,30,.35))">${face(n)}</span>`).join('');
     }
     btn.addEventListener('click', roll); stage.addEventListener('click', roll);
-    drawLog(); const h = hist[hist.length - 1]; if (h) { result(h); lamp(h[2], null, true); const t = $('.dz-res .to'); t.textContent = SEAT[h[2]]; t.classList.add('on'); } else idle();
+    drawLog(); const h = hist[hist.length - 1]; if (h) { result(h); chips(h[0] + h[1]); lamp(h[2], h[0] + h[1], true); const t = $('.dz-res .to'); t.innerHTML = who(h[2]); t.style.cssText = hue(h[2]); t.classList.add('on'); } else idle();
     const first = h ? [h[0], h[1]] : [1, 5];
     loadRoll().then(j => { if (!alive()) return; J = j; try { gl = new GL(cv, j); } catch (e) { stat(first); return; } if (busy) return; const m = ready(first, 1, false); last = at(J, 1, 99).map((d, i) => (d.m = m[i], d)); show(); }).catch(() => { if (alive() && !busy) stat(first); });
     if (window.ResizeObserver) new ResizeObserver(() => { if (alive() && last && !busy) show(); }).observe(cv);
