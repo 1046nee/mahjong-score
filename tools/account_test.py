@@ -825,10 +825,10 @@ def main():
         # 3つのタブ・変えた時だけの注意・矢印キー・ウマの「ほか」・棒の読み上げ（2026-12-25 案A）
         r12n = pm2.evaluate("""async () => { const out = [], $ = s => document.querySelector(s), ok = (n, c) => { if (!c) out.push(n); };
           const save = activeGame.rounds; activeGame.rounds = [{ points: [50000, 35000, 20000], members: [0, 1, 2], scores: [25, 0, -25] }];
-          closeFormModal(); openGameEdit(); const first = $('#e-bars').getAttribute('aria-label');
+          closeFormModal(); openGameEdit(); const first = $('#e-bars').dataset.say;
           ok('開いた時は注意なし', $('#ge-warn').hidden && $('#ge-save').hidden);
-          pickUma('e', '30-0-30'); ok('変えたら注意（試合の数）', !$('#ge-warn').hidden && $('#ge-warn').textContent.includes('これまでの1試合')); ok('棒が変わる ' + $('#e-bars').getAttribute('aria-label'), $('#e-bars').getAttribute('aria-label').startsWith('1着 +30、2着 ±0、3着 −30'));
-          pickUma('e', '10-0-10'); ok('元に戻したら注意が消える', $('#ge-warn').hidden && $('#e-bars').getAttribute('aria-label') === first);
+          pickUma('e', '30-0-30'); ok('変えたら注意（試合の数）', !$('#ge-warn').hidden && $('#ge-warn').textContent.includes('これまでの1試合')); ok('棒が変わる ' + $('#e-bars').dataset.say, $('#e-bars').dataset.say.startsWith('1着 +30、2着 ±0、3着 −30'));
+          pickUma('e', '10-0-10'); ok('元に戻したら注意が消える', $('#ge-warn').hidden && $('#e-bars').dataset.say === first);
           pickUma('e', 'etc'); ok('ほか＝今のウマから', $('#e-uma').value === 'custom' && $('#e-uma-c-0').value === '10'); $('#e-uma-custom .ns-b.up').click(); ok('＋で5', readUma('e', 3).join() === '15,0,-10');
           pickUma('e', 'cond'); ok('切りかえ', !!readUmaCond('e', 3) && !$('#e-cv').hidden);
           $('#e-start-seg .on').focus(); $('#e-start-seg .on').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); ok('矢印で選ぶ', readStart('e') === 30000 && document.activeElement.dataset.v === '30000');

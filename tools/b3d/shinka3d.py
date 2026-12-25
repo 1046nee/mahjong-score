@@ -171,9 +171,10 @@ def s_jou(u=.55):
     for i, c in enumerate(H):
         x = 2.55 - i * dx + s
         if abs(x) > 4.2 or c == "z7": continue
-        zt = TT * K / 2 - .03; se = 1 - smooth((abs(x - X0) - .20) / .16)      # 門を通る間だけ、中がすけて見える
+        mae = {o_.name for o_ in bpy.data.objects}; zt = TT * K / 2 - .03; se = 1 - smooth((abs(x - X0) - .20) / .16)      # 門を通る間だけ、中がすけて見える
         if se < .5: tile(c, (x, 0, zt), (0, 0, 0), K)
         else: tile(nuri(c, glass("sukeH", "#E6F7F4", .93, .02), "skH"), (x, 0, zt), (0, 0, 0), K); jishaku_((x, .19, zt), K)
+        [setattr(o_, "name", f"nagare{i}_{int(se >= .5)}_{k_}") for k_, o_ in enumerate(sorted((o_ for o_ in bpy.data.objects if o_.name not in mae), key=lambda o_: o_.name))]      # 牌ごとの名前（検査が、となりの牌と取りちがえない）
     gs = glass("monS", "#EAF6F6", .92, .03); [box((X0, y, .50), (.16, .10, 1.06), gs, bev=.03) for y in (-.52, .52)]; box((X0, 0, 1.12), (.26, 1.20, .24), g, bev=.05); box((X0, -.62, 1.12), (.12, .02, .10), rd_, bev=.01); [bou((X0, 0, 1.0), (X0 + .28 * q, -.06, .04), .010, rd_) for q in (-.6, -.3, 0, .3, .6)]; [fuchi((X0, 0, .42 + j * .16), .16 + .07 * j, wm, .010, 40) for j in range(3)]
     q = cl((u - .18) / .72); p = V3((X0 - .15 - .45 * q, -.15 - 2.05 * q, .30 + 3.3 * q * (1 - q) - .50 * q)); o = tile("z7", p, (0, 0, 0), K * lerp(1.0, .60, smooth(q))); o.rotation_euler = (Matrix.Rotation(-.55, 3, "Y") @ Matrix.Rotation(.9 - 2.9 * q, 3, "X") @ Matrix.Rotation(math.pi * (1 - q * .0), 3, "Z")).to_euler(); [sen([p + V3((.10 + .13 * j, .22 + .10 * i, -.18 - .16 * i - .05 * j)) for i in range(5)], .012, mat("ugoki", "#FFFFFF", .5, 1.5)) for j in (-1, 0, 1)]      # 門ではじかれて、下の皿へもどる
     sr = TM.sara(60, 5); sr.location = (.10, -2.35, -.62); sr.scale = (1.22,) * 3; sr.rotation_euler = (0, 0, u * 1.6); akari((0, -.6, .5), 1.05, 1.1); cam((-.55, -6.5, 5.3), (.06, -1.35, -.10), 64, 7)

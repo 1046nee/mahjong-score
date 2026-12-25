@@ -41,7 +41,7 @@ def nami(p, u, n=4, col="#7FE3FF", R=2.4, rot=(math.pi / 2, 0, 0)):
 HAKO13 = [(v, d) for v, n in zip((10000, 5000, 1000, 500, 100), kazu(25000)) for d in range(n)]; SIK = {10000: 0, 5000: 0, 1000: 1, 500: 2, 100: 3}; NAGE = (1, 8, 3, 0, 9, 4, 7, 10, 2, 5, 11, 6, 12)      # 25,000点の13本（赤1・黄2・青4・緑1・白5）と、入れる順
 def takubako(u, t0, dt, bara=False, S_=6.6, z=1.25):
     """卓の決まった形の側面（takukata.py）に寄り、点棒が1本ずつ点棒箱に入る。入った分だけ、すぐ上の表示が増える。bara＝しきりを守らず、汚れた棒を入れる"""
-    ts = {q: t0 + dt * r for r, q in enumerate(NAGE)}; n = sum(HAKO13[q][0] for q, t in ts.items() if u >= t + .10); L = TK.waku(jibun=n); L.location = (0, .50 * S_, z); L.scale = (S_,) * 3; g = TK.sokumen(L); [setattr(o_, "name", f"tensu{len(str(n))}") for o_ in g.children if o_.name.startswith("tledkt00") and not o_.name.startswith("tledkt00o")]; f = box((0, .50 * S_, z - .02 * S_), (.76 * S_, .76 * S_, .04 * S_), TK.FELTM, bev=0)
+    ts = {q: t0 + dt * r for r, q in enumerate(NAGE)}; n = sum(HAKO13[q][0] for q, t in ts.items() if u >= t + .10); L = TK.waku(jibun=n); L.location = (0, .50 * S_, z); L.scale = (S_,) * 3; g = TK.sokumen(L); [setattr(o_, "name", f"tensu{n}") for o_ in g.children if o_.name.startswith("tledkt00") and not o_.name.startswith("tledkt00o")]; f = box((0, .50 * S_, z - .02 * S_), (.76 * S_, .76 * S_, .04 * S_), TK.FELTM, bev=0)
     [tile("z5", (x * .0269 * S_, .50 * S_ - .262 * S_, z + TT * .11 * S_ * (j + .5)), (math.pi, 0, 0), .11 * S_) for x in range(-8, 9) for j in (0, 1)]
     rd = random.Random(12); kazu_ = [0] * 4
     for q in range(13):

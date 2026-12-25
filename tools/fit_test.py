@@ -75,7 +75,7 @@ RULE_JS = r"""() => {
   const bad = [], body = document.getElementById('form-modal-body'), W = document.documentElement.clientWidth, nm = e => `${e.id || e.className || e.tagName}「${(e.textContent || e.value || '').trim().slice(0, 12)}」`;
   if (body.scrollWidth > body.clientWidth + 1) bad.push('シートが横にはみ出し');
   body.querySelectorAll('*').forEach(e => { if (!e.offsetParent || e.closest('.vh, .er-picks, svg')) return; const r = e.getBoundingClientRect(); if (r.width && (r.right > W + .5 || r.left < -.5)) bad.push('画面の外 ' + nm(e));
-    if (e.matches('.ret-seg button, .opt-tl, .ru-tabs button, .ru-mode button, .ru-bar strong, .ru-bar i, .ru-bar em, .ru-cv button, .ns-v, .ns-v input, .uc-grid input, .confirm-btn, .mr-add') && e.scrollWidth > e.clientWidth + 1) bad.push('字が欠ける ' + nm(e));
+    if (e.matches('.ret-seg button, .opt-tl, .ru-tabs button, .ru-mode button, .ru-tb td, .ru-tb th, .ro-r, .ro-l, .ru-cv button, .ns-v, .ns-v input, .uc-grid input, .confirm-btn, .mr-add') && e.scrollWidth > e.clientWidth + 1) bad.push('字が欠ける ' + nm(e));
     if (e.matches('.opt-val')) { const a = e.querySelector('.opt-nm'), b = e.querySelector('.opt-side'); if (a && b && a.getBoundingClientRect().right > b.getBoundingClientRect().left + .5) bad.push('重なる ' + nm(e)); }
     if (e.matches('button, .opt-item, label.ru-swr, .dr-multi, select, input[type=text], input[type=date]')) { const p = getComputedStyle(e, '::after'), up = p.content !== 'none' && p.position === 'absolute' ? Math.max(0, -parseFloat(p.top) || 0) * 2 : 0; const h = r.height + up, w = r.width + up; if (h < 43.5 || w < 43.5) bad.push(`小さい ${nm(e)} ${Math.round(w)}×${Math.round(h)}`); } });
   return [...new Set(bad)].slice(0, 8);

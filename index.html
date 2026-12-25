@@ -2255,7 +2255,7 @@ html.is-app .home-add { display: none !important; } /* もうホーム画面か�
 .ro-sheet .ro-row { padding: 8px 10px; gap: 10px; cursor: pointer; }
 .ro-sheet .ro-row.on { border-color: var(--pc); box-shadow: 0 0 0 2px var(--pc), 0 6px 16px rgba(16,40,36,.14); }
 .ro-list.picking .ro-row:not(.on) { opacity: .82; }
-.ro-sheet .ro-chips { gap: 3px; } .ro-sheet .ro-p { font-size: 11.5px; padding: 1px 6px 1px 2px; } .ro-sheet .ro-p i { width: 15px; height: 15px; font-size: 9.5px; }
+.ro-sheet .ro-chips { gap: 3px; } .ro-sheet .ro-p { font-size: 11.5px; padding: 1px 6px 1px 2px; } .ro-sheet .rk-ppl i { width: 15px; height: 15px; font-size: 9.5px; }
 .ro-sheet .ro-sub { margin-top: 3px; font-size: 10.5px; }
 /* 行と行のあいだの「ここへ」（選んでいるあいだだけ） */
 .ro-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 4px; border-radius: 14px; background: #fff; border: 1px solid #DDE6E3; box-shadow: 0 1px 2px rgba(16,40,36,.06); transition: transform .15s ease, box-shadow .15s ease; }
@@ -2321,7 +2321,7 @@ tr.rmk-del b { font-weight: 800; margin-right: 6px; } tr.rmk-del span { color: #
 .ro-main { flex: 1; min-width: 0; }
 .ro-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .ro-p { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 3px; border-radius: 11px; background: #F4F7F6; font-size: 12px; font-weight: 700; color: #1F2A28; }
-.ro-p i { width: 17px; height: 17px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10.5px; font-style: normal; font-weight: 900; }
+.rk-ppl i { width: 17px; height: 17px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10.5px; font-style: normal; font-weight: 900; }
 .rk-line { white-space: nowrap; display: flex; justify-content: center; align-items: center; gap: 2px; } /* 札＋点数を1行で中央に（幅が足りないときも左右の余白へ均等にはみ出す） */
 @media (max-width: 360px) { .rk-line.lng { font-size: 8px !important; } } /* 狭い画面で4人のとき、123,400・-12,300 のような長い点数は1段小さく */
 /* 試合結果の表の着順の札（点数の左。行の高さ・列の幅を変えない大きさ） */
@@ -3331,11 +3331,18 @@ label.ru-swr { display: flex; align-items: center; justify-content: space-betwee
 .seg.ru-mode { width: 104px; } .seg.ru-mode button { height: 30px; font-size: 13px; border-radius: 7px; } .seg.ru-tabs { margin: 8px 16px 0; } .seg.ru-tabs button { height: 38px; } .seg.ru-tabs button::after { inset: -3px 0; }
 .ru-plate { background: var(--pc-tint); color: #1F2A28; padding: 0 0 2px; } .ru-plate.flat { padding-bottom: 14px; }
 .ru-cv { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 10px 16px 0; } .ru-cv button { min-height: 44px; padding: 2px 4px; border: 0; border-radius: 8px; background: rgba(255,255,255,.55); color: #4C5B58; font: inherit; font-size: 13px; font-weight: 800; line-height: 1.25; cursor: pointer; } .ru-cv button.on { background: #fff; box-shadow: inset 0 0 0 2px var(--pc); color: var(--pc); }
-.ru-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 10px 16px 0; position: relative; } .ru-bars::before { content: ''; position: absolute; left: 0; right: 0; top: 80px; height: 2px; background: var(--pc-soft); }
-.ru-bar { display: grid; grid-template-rows: 80px 62px 24px; text-align: center; --b: #B4C0BD; } .ru-bar:nth-child(1), .mr-mb > span:nth-child(1) { --b: #D4A017; } .ru-bar:nth-child(2), .mr-mb > span:nth-child(2) { --b: #6E8CA8; } .ru-bar:last-child, .mr-mb > span:last-child { --b: #C92F42; }
-.ru-bar > div { display: flex; flex-direction: column; } .ru-bar .u { justify-content: flex-end; } .ru-bar .d { padding-top: 2px; }
-.ru-bar i { flex: none; display: grid; place-items: center; height: 0; overflow: hidden; background: var(--b); color: #5C4500; font-style: normal; font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; transition: height .28s cubic-bezier(.2,1.25,.4,1); } .ru-bar .u i:first-of-type { background: #F0DA9C; border-radius: 5px 5px 0 0; } .ru-bar .u i:first-of-type.no + i { border-radius: 5px 5px 0 0; } .ru-bar .d i { border-radius: 0 0 5px 5px; }
-.ru-bar strong { font: 800 31px/1 'MJ Num', 'Arial Narrow', sans-serif; letter-spacing: .2px; padding: 3px 0; white-space: nowrap; } .ru-bar strong:empty { display: none; } .ru-bar strong.s { font-size: 24px; } .ru-bar em { font-style: normal; font-size: 12.5px; font-weight: 700; color: #5F6E6B; }
+/* 着順で付く点の図: 上＝持ち点から返し点までの差が、人数分集まって1着のオカになる絵。下＝着順ごとの 差＋オカ＋ウマ＝合計 の表と、積み上げた細い棒。合計はいつも0になる。色: 差＝灰・オカ＝金・ウマ＝主色 */
+.ru-bars { display: grid; gap: 8px; margin: 10px 16px 0; padding-bottom: 10px; --d: #9AA9A6; --o: #D4A017; --u: var(--pc); }
+.ru-oka { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px; border-radius: 10px; background: #fff; }
+.ro-l { display: grid; gap: 4px; font-size: 12px; font-weight: 700; line-height: 1.3; color: #5F6E6B; white-space: nowrap; } .ro-l b { display: inline-block; min-width: 50px; text-align: right; font-size: 14px; font-weight: 800; color: #1F2A28; font-variant-numeric: tabular-nums; }
+.rk-ppl { display: flex; gap: 4px; height: 42px; } .rk-ppl i { flex: none; width: 13px; height: 42px; display: flex; flex-direction: column; } .rk-ppl i::before { content: ''; flex: none; width: 13px; height: 13px; box-sizing: border-box; border: 1.5px dashed var(--o); border-bottom: 0; border-radius: 3px 3px 0 0; background: #FBF1D6; } .rk-ppl i::after { content: ''; width: 13px; flex: 1; background: var(--pc-line2); border-radius: 0 0 3px 3px; }
+.ro-r { font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #4C5B58; text-align: right; } .ro-r b { display: block; font-size: 14px; font-weight: 800; color: #7A5A00; white-space: nowrap; } .ru-oka.no { display: block; min-height: 0; text-align: center; font-size: 13px; font-weight: 700; color: #4C5B58; line-height: 1.6; } .ru-oka.no b { color: #1F2A28; }
+.ru-cap small { font-size: 12px; font-weight: 600; } .ru-cap { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: #4C5B58; line-height: 1.5; }
+.ru-tb { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; } .ru-tb :is(th, td) { height: 27px; padding: 0; font-size: 14px; font-weight: 700; text-align: right; white-space: nowrap; color: #1F2A28; }
+.ru-tb thead th { height: auto; padding-bottom: 4px; font-size: 12px; font-weight: 800; line-height: 1.25; color: #4C5B58; vertical-align: bottom; } .ru-tb thead i { display: inline-block; width: 8px; height: 8px; margin-right: 3px; border-radius: 2px; background: var(--c); }
+.ru-tb tbody tr { border-top: 1px solid var(--pc-line); } .ru-tb :is(th, td):first-child { width: 34px; text-align: left; font-weight: 800; } .ru-tb .cb { width: 27%; } .ru-tb .ct { width: 54px; } .ru-tb td.ct { font: 800 20px/1 'MJ Num', 'Arial Narrow', sans-serif; } .ru-tb td.ct.m { color: #C92F42; }
+.ru-tb tfoot tr { border-top: 2px solid var(--pc-soft); } .ru-tb tfoot :is(th, td) { font-size: 12.5px; color: #4C5B58; } .ru-tb tfoot td.ct { font-size: 18px; color: #1F2A28; } .ru-tb .z { color: #8A9896; }
+.rt-b { position: relative; display: block; height: 14px; margin: 0 0 0 10px; } .rt-b::before { content: ''; position: absolute; left: var(--z); top: -5px; bottom: -5px; width: 1.5px; margin-left: -.75px; background: var(--pc-soft); } .rt-b i { position: absolute; top: 0; bottom: 0; background: var(--c); transition: left .25s, width .25s; } .rt-b i.e { border-radius: 0 3px 3px 0; } .rt-b i.s { border-radius: 3px 0 0 3px; }
 .ru-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; } .ru-sec + .ru-sec { border-top: 6px solid var(--sg); }
 .ru-h { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 14px; font-weight: 800; color: #1F2A28; } .ru-h small { font-size: 12.5px; font-weight: 600; color: #5F6E6B; }
 .ru-dock { display: grid; gap: 8px; margin-top: auto; padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); } .ru-dock.two { grid-template-columns: 50px minmax(0, 1fr); }
@@ -3362,7 +3369,7 @@ label.ru-swr { display: flex; align-items: center; justify-content: space-betwee
 .mr-main { display: grid; grid-template-columns: minmax(0, 1fr) 116px; gap: 12px; align-items: end; width: 100%; height: 116px; padding: 12px 14px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; } .mr-main:active { background: var(--pc-line); }
 .mr-tx { display: block; min-width: 0; align-self: start; } .mr-tx b { display: block; font-size: 17px; font-weight: 800; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mr-sum { display: block; font-size: 13px; font-weight: 700; line-height: 1.5; color: #4C5B58; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mr-ops { display: flex; align-items: center; gap: 7px; height: 20px; margin-top: 5px; } .mr-ops .ico { display: block; } .mr-g { font-size: 18px; line-height: 20px; }
-.mr-mb { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 66px; } .mr-mb > span { position: relative; --b: #B4C0BD; } .mr-mb i { position: absolute; left: 0; right: 0; border-radius: 3px; background: var(--b); } .mr-mb strong { position: absolute; left: -8px; right: -8px; text-align: center; font: 800 15px/1 'MJ Num', 'Arial Narrow', sans-serif; }
+.mr-mb { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; height: 66px; } .mr-mb > span { position: relative; --b: #B4C0BD; } .mr-mb > span:nth-child(1) { --b: #D4A017; } .mr-mb > span:nth-child(2) { --b: #6E8CA8; } .mr-mb > span:last-child { --b: #C92F42; } .mr-mb i { position: absolute; left: 0; right: 0; border-radius: 3px; background: var(--b); } .mr-mb strong { position: absolute; left: -8px; right: -8px; text-align: center; font: 800 15px/1 'MJ Num', 'Arial Narrow', sans-serif; }
 .mr-ed { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; --i1: var(--pc); --i2: var(--pc-soft); } .mr-ed::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; } .mr-ed .ico { position: relative; } span.mr-ed { pointer-events: none; }
 .mr-tpls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mr-tpl { min-width: 0; padding: 12px 14px 8px; border: 0; border-radius: 12px; background: var(--pc-tint); color: #1F2A28; font: inherit; text-align: left; cursor: pointer; } .mr-tpl .mr-sum { overflow: visible; } .mr-tpl .mr-mb { margin-top: 12px; }
 .mr-empty { font-size: 13px; color: #5F6E6B; line-height: 1.8; text-align: center; padding: 14px 0; } .mr-note { font-size: 12px; color: #5F6E6B; line-height: 1.7; }
@@ -3373,7 +3380,8 @@ label.ru-swr { display: flex; align-items: center; justify-content: space-betwee
   .ru-head:has(.ru-mode) { flex-wrap: wrap; } .seg.ru-mode { order: 9; width: 100%; } .seg.ru-mode button { height: 38px; } .seg.ru-mode button::after { inset: -3px 0; }
   .mr-main { grid-template-columns: minmax(0, 1fr) 96px; } .ru .dr-row input[type=date] { padding: 0 4px; font-size: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .ru-bar i, .ru-sw, .ru-sw::after { transition: none; } }
+@media (max-width: 359px) { .ru-oka { grid-template-columns: auto minmax(0, 1fr); } .ru-oka .rk-ppl { display: none; } .ru-tb .ct { width: 58px; } .ru-tb .cb { width: 18%; } .ru-tb tbody td { font-size: 12.5px; } .ru-tb tbody td.ct { font-size: 17px; } .ru-tb tfoot td.ct { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .rt-b i, .ru-sw, .ru-sw::after { transition: none; } }
 </style>
   <link rel="stylesheet" href="/assets/site-foot.css">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -10794,34 +10802,45 @@ function readUmaCond(p, n) {
   return { uma: rd('b'), umaCond: { rank, min, uma: rd('a') } };
 }
 // 持ち点・返し点・ウマの3行（3画面で同じ）
-function ruleRowsHtml(p, s) { return ruleFieldsHtml(p, s.startPoints, s.returnPoints) + umaFieldHtml(p, s.numPlayers, s); }
+function ruleRowsHtml(p, s) { return ruleFieldsHtml(p, s.startPoints, s.returnPoints, s.numPlayers) + umaFieldHtml(p, s.numPlayers, s); }
 // ---- 札の棒: 1着〜の順位の点（ウマ。1着はオカも） ----
 const umaView = { s: 'a', e: 'a', r: 'a' }; // 切りかえのウマのとき、どちらの棒を見ているか（a＝境目以上・b＝少ないとき）
-function rulePts(uma, start, ret, n) { const oka = Math.round((ret - start) * n / 100) / 10; return { oka, v: Array.from({ length: n }, (_, i) => Math.round(((Number(uma[i]) || 0) + (i ? 0 : oka)) * 10) / 10) }; }
+// 着順で付く点の内わけ。全員が持ち点のまま終わったとして、差＝(持ち点−返し点)÷1000（全員に同じ）・オカ＝差の人数分（1着だけ）・ウマ。v＝合計（ウマの和が0なら、4人分を足すと0）
+function rulePts(uma, start, ret, n) {
+  const r1 = x => Math.round(x * 10) / 10, sa = r1((start - ret) / 1000), oka = r1((ret - start) * n / 1000), u = Array.from({ length: n }, (_, i) => Number(uma[i]) || 0);
+  return { sa, oka, u, v: u.map((x, i) => r1(x + sa + (i ? 0 : oka))) };
+}
 function rulePtTxt(v) { return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString(); }
 function rulePlateHtml(p, n) {
   return `<div class="ru-cv" id="${p}-cv" hidden>${['a', 'b'].map(k => `<button type="button" data-v="${k}" onclick="umaView.${p}='${k}';paintPlate('${p}')"></button>`).join('')}</div>
-    <div class="ru-bars" id="${p}-bars" role="img">${Array.from({ length: n }, (_, i) => `<div class="ru-bar"><div class="u"><strong></strong><i class="no"></i><i></i></div><div class="d"><i></i><strong></strong></div><em>${i + 1}着</em></div>`).join('')}</div>
+    <div class="ru-bars" id="${p}-bars" data-n="${n}"></div>
     <p class="vh" id="${p}-bars-t" aria-live="polite"></p>`;
 }
 // 欄の今の値で棒を動かす（作り直さず、高さだけ変える）
 function paintPlate(p) {
   const box = document.getElementById(p + '-bars'); if (!box) return;
-  const n = box.children.length, c = readUmaCond(p, n), cv = document.getElementById(p + '-cv');
+  const n = +box.dataset.n, c = readUmaCond(p, n), cv = document.getElementById(p + '-cv');
   cv.hidden = !c;
   if (c) [...cv.children].forEach((b, i) => { const on = b.dataset.v === umaView[p]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = i ? 'それより少ないとき' : `${c.umaCond.rank}着が${c.umaCond.min.toLocaleString()}点以上`; });
-  const { oka, v } = rulePts(c && umaView[p] === 'a' ? c.umaCond.uma : readUma(p, n), readStart(p), readReturn(p), n);
-  // 高さの物差し: 上は42px・下は24pxまで。四麻は +52.5・三麻は +40 をいっぱいにして、選ぶたびに高さの違いが見えるようにする（超えるときだけ縮める）
-  const m = Math.max(n === 3 ? 40 : 52.5, ...v.map(x => x < 0 ? -x * 1.75 : x)), h = x => x ? Math.max(4, Math.round(Math.abs(x) / m * 42)) : 0;
-  [...box.children].forEach((b, i) => {
-    const x = v[i], H = h(x), oh = i || oka <= 0 || x <= 0 ? 0 : Math.min(H, Math.round(H * oka / x)), [ut, uo, ub] = b.children[0].children, [db, dt] = b.children[1].children, t = rulePtTxt(x);
-    ut.textContent = x >= 0 ? t : ''; dt.textContent = x < 0 ? t : ''; ut.className = dt.className = t.length > 4 ? 's' : '';
-    uo.style.height = oh + 'px'; uo.classList.toggle('no', !oh); uo.textContent = oh > 11 ? 'オカ ' + oka.toLocaleString() : '';
-    ub.style.height = (x > 0 ? H - oh : 0) + 'px'; db.style.height = (x < 0 ? H : 0) + 'px';
-  });
+  const start = readStart(p), ret = readReturn(p), { sa, oka, u, v } = rulePts(c && umaView[p] === 'a' ? c.umaCond.uma : readUma(p, n), start, ret, n);
+  const pt = x => x ? rulePtTxt(x) : '0', cell = (x, on = true) => `<td${on && x ? '' : ' class="z"'}>${on ? pt(x) : ''}</td>`, sum = a => Math.round(a.reduce((x, y) => x + y, 0) * 10) / 10;
+  const ok = oka > 0, dif = sa !== 0, all = `全員が${start.toLocaleString()}点のまま終わったとき`;
+  // 積み上げの棒: ＋の物は0から右へ、−の物は0から左へ
+  const parts = i => [['d', sa], ['o', i ? 0 : oka], ['u', u[i]]], side = (i, k) => parts(i).reduce((t, [, x]) => t + (x * k > 0 ? Math.abs(x) : 0), 0);
+  const R = Math.max(...v.map((_, i) => side(i, 1))), L = Math.max(...v.map((_, i) => side(i, -1))), W = R + L || 1, z = L / W * 100;
+  const bar = i => { let r = z, l = z; const P = parts(i).filter(x => x[1]), lastP = P.filter(x => x[1] > 0).pop(), lastN = P.filter(x => x[1] < 0).pop();
+    return `<span class="rt-b" style="--z:${z}%">${P.map(x => { const w = Math.abs(x[1]) / W * 100, left = x[1] > 0 ? r : l - w; if (x[1] > 0) r += w; else l -= w;
+      return `<i class="${x === lastP ? 'e' : x === lastN ? 's' : ''}" style="--c:var(--${x[0]});left:${left}%;width:${w}%"></i>`; }).join('')}</span>`; };
+  const head = (c2, t) => `<th scope="col"><i style="--c:var(--${c2})"></i>${t}</th>`;
+  box.innerHTML = (dif ? `<div class="ru-oka"><div class="ro-l"><span>返し点 <b>${ret.toLocaleString()}</b></span><span>持ち点 <b>${start.toLocaleString()}</b></span></div>
+      ${ok ? `<div class="rk-ppl" aria-hidden="true">${'<i></i>'.repeat(n)}</div>` : '<span></span>'}<div class="ro-r">差 ${Math.abs(ret - start).toLocaleString()}点 × ${n}人<b>${ok ? `オカ ${oka.toLocaleString()} が1着へ` : `1着から ${Math.abs(oka).toLocaleString()} 引く`}</b></div></div>`
+    : `<div class="ru-oka no">持ち点も返し点も <b>${start.toLocaleString()}点</b>。差が無いので、オカは無し</div>`) +
+    `<p class="ru-cap">${all}のスコア<small>（1,000点＝1）</small></p><table class="ru-tb"><thead><tr><th scope="col"><span class="vh">着順</span></th>${dif ? head('d', '差') + head('o', 'オカ') : ''}${head('u', 'ウマ')}<th class="cb" aria-hidden="true"></th><th scope="col" class="ct">合計</th></tr></thead>
+    <tbody>${v.map((x, i) => `<tr><th scope="row">${i + 1}着</th>${dif ? cell(sa) + cell(oka, !i) : ''}${cell(u[i])}<td class="cb" aria-hidden="true">${bar(i)}</td><td class="ct${x < 0 ? ' m' : ''}">${pt(x)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><th scope="row">計</th>${dif ? cell(sum(v.map(() => sa))) + cell(oka) : ''}${cell(sum(u))}<td class="cb" aria-hidden="true"></td><td class="ct">${pt(sum(v))}</td></tr></tfoot></table>`;
   const say = v.map((x, i) => `${i + 1}着 ${rulePtTxt(x)}`).join('、'), live = document.getElementById(p + '-bars-t');
-  if (box.getAttribute('aria-label') && box.getAttribute('aria-label') !== say) live.textContent = say; // 読み上げは、変わった時だけ
-  box.setAttribute('aria-label', say);
+  if (box.dataset.say && box.dataset.say !== say) live.textContent = say; // 読み上げは、変わった時だけ
+  box.dataset.say = say;
 }
 // 小さい棒（一覧の札）
 function ruleMiniHtml(r) {
@@ -16612,7 +16631,7 @@ function renderResultSheet() {
 // 返し点は「あり（持ち点＋5,000。25,000なら30,000）」「なし（持ち点と同じ＝オカなし）」「ほか」から選ぶ。持ち点を変えると、あり／なしの値も追従する
 const retMode = {}; // 's' | 'e' → 'on' | 'off' | 'custom'
 const startMode = {}; // 's' | 'e' → '25000' | '30000' | '35000' | 'custom'
-const START_CHOICES = [25000, 30000, 35000];
+const startChoices = n => n === 3 ? [25000, 30000, 35000] : [25000, 30000]; // 四麻は2つ＋ほか（2026-12-25 ユーザーの指定）。三麻は、いつもの35,000も1回で選べるように残す
 function readStart(p) { return startMode[p] && startMode[p] !== 'custom' ? Number(startMode[p]) : readPts(p + '-start', 25000); }
 function setStartMode(p, k) {
   if (k === 'custom' && startMode[p] !== 'custom') setNum(p + '-start', Math.round(readStart(p) / 100)); // 今の持ち点から動かす
@@ -16627,10 +16646,11 @@ function readPts(id, def) {
   const n = Math.round(Number(el.value));
   return Number.isFinite(n) && n > 0 ? n * 100 : def;
 }
-function ruleFieldsHtml(p, start, ret) {
+function ruleFieldsHtml(p, start, ret, n) {
+  const ch = startChoices(n);
   retMode[p] = ret === start ? 'off' : ret === start + 5000 ? 'on' : 'custom';
-  startMode[p] = START_CHOICES.includes(start) ? String(start) : 'custom';
-  return `<div class="ru-rw"><span>持ち点</span><div class="ru-c">${pickSegHtml(p + '-start-seg', '持ち点', START_CHOICES.map(v => [v, v.toLocaleString()]).concat([['custom', 'ほか']]), startMode[p], `setStartMode('${p}',this.dataset.v)`)}
+  startMode[p] = ch.includes(start) ? String(start) : 'custom';
+  return `<div class="ru-rw"><span>持ち点</span><div class="ru-c">${pickSegHtml(p + '-start-seg', '持ち点', ch.map(v => [v, v.toLocaleString()]).concat([['custom', 'ほか']]), startMode[p], `setStartMode('${p}',this.dataset.v)`)}
       <div id="${p}-start-custom" class="ret-custom" oninput="syncRetSeg('${p}')"${startMode[p] === 'custom' ? '' : ' hidden'}>${ptsInputHtml(p + '-start', start, '持ち点')}</div></div></div>
     <div class="ru-rw"><span>返し点</span><div class="ru-c">${pickSegHtml(p + '-ret-seg', '返し点', [['on', 'あり', (start + 5000).toLocaleString()], ['off', 'なし', start.toLocaleString()], ['custom', 'ほか']], retMode[p], `setRetMode('${p}',this.dataset.v)`)}
       <div id="${p}-ret-custom" class="ret-custom"${retMode[p] === 'custom' ? '' : ' hidden'}>${ptsInputHtml(p + '-return', ret, '返し点')}</div></div></div>`;
