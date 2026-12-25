@@ -97,10 +97,10 @@ TEN_CUT = .452      # 「点数が、」の頭で、表示の寄りに変える
 def k_ten(u):
     """点数が、数字で出る卓。「今、何点？」と聞こうとした口が、開いたまま止まる → 手前の、赤い数字に寄る"""
     studio(); on = u >= TEN_CUT; taku_(led=(24300, 31200, 18500, 26000), on=on); fl = max(0, 1 - (u - TEN_CUT) / .10) if on else 0
-    if on: X.point((-.107, -.62, .74), .9 + 2.6 * fl, "#FF5A3A", .06)
+    if on: X.point((0, -.66, .90), .5 + 1.6 * fl, "#FF7A4A", .06)
     if not on: suwaru(1, 1, "smile", None, turn=.45, nod=.12); suwaru(2, 2, "wow" if u > .30 else "smile", (TB(.13, -.40, TOPM + .20), None), nod=.05); suwaru(3, 3, "smile", None, turn=-.45, nod=.12); cam_((.20, -2.75, 1.40), (0, -.10, .84), 51, 7); return
-    q = ease(min(1, (u - TEN_CUT) / (1 - TEN_CUT))); suwaru(2, 2, "wow", (TB(.16, -.40, TOPM + .03), TB(-.16, -.40, TOPM + .03)), nod=.10, tilt=-.20); suwaru(1, 1, "smile", None, turn=.45, nod=.12); suwaru(3, 3, "smile", None, turn=-.45, nod=.12)
-    X.light((-.6, -1.6, 1.5), (-.05, -.45, .74), 14, "#FFE2B8", .5); cam_((0, -1.60 + .10 * q, .800), (0, -.477, .822), 92, 4.5, (-.107, -.477, .72))
+    q = ease(min(1, (u - TEN_CUT) / (1 - TEN_CUT)))
+    X.light((-.6, -1.6, 1.7), (0, -.5, .72), 12, "#FFE2B8", .5); cam_((0, -1.34 + .10 * q, 1.42 - .07 * q), (0, -.505, .700), 104, 6, (0, -.505, .72))      # 表示が、画面の幅の7割
 HAI_CUT = .545      # 「4枚ずつ、」の頭で、手もとの寄りに変える
 def _tori(v):
     """4枚（2枚・2段）を、つかんで持ってくる。自分の前には、もう8枚"""
@@ -133,14 +133,14 @@ def k_nokoru(u):
         w = .015 * math.sin(u * 16 + i); H = (V3((.07 + w, -.53, 1.02)), V3((-.13, -.60, 1.00))) if h else (V3((.10, -.56, 1.30)), STAND[1]) if i == 1 else (STAND[0], V3((-.08, -.55, 1.32))); tatsu(i, x, y, f, H, FR + th, nod=.24)
         if h: motsu(i, enpitsu, "R", (0, .035, .02), 1.0, (-.5, .3, 0))
     cam_((.0, -4.1, 2.32), (0, -.36, .76), 60, 8)
-def narabu4(H, F=("smile", "joy", "smile", "joy"), turn=(0, 0, 0, 0), nod=(0, 0, 0, 0), y=-.28, u=0.0, W_=(-.87, -.29, .29, .87)): [tatsu(i, x, y - .10 * (abs(x) > .5), F[j], H[j], FR + x * .16, turn[j], nod[j], hop=max(0, .035 * math.sin(u * 9 + j * 1.7))) for j, (i, x) in enumerate(zip((0, 1, 2, 3), W_))]
+def narabu4(H, F=("smile", "joy", "smile", "joy"), turn=(0, 0, 0, 0), nod=(0, 0, 0, 0), y=-.28, u=0.0, W_=(-.87, -.29, .29, .87)): [tatsu(i, x, y - .10 * (abs(x) > .5), F[j], H[j], FR + x * .16, turn[j], nod[j], hop=max(0, .035 * min(1, u * 5) * math.sin(u * 9 + j * 1.7))) for j, (i, x) in enumerate(zip((0, 1, 2, 3), W_))]
 FURU = lambda s, a: V3((s * (.25 + .035 * math.sin(a)), -.74, 1.45))
 def k_owari(u):
     """締め: できあがった卓を囲んで、4人が笑う。牌が1枚、卓に着地する"""
     studio(k=1.05); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); a = u * 24; narabu4(((FURU(1, a), L0), (FURU(1, a + 1), FURU(-1, a)), (FURU(1, a + 2), FURU(-1, a + 1)), (R0, FURU(-1, a + 2))), u=u); t = min(1, u / .22); z = .55 * (1 - t * t) + .06 * abs(math.sin(math.pi * min(1, max(0, (u - .22) / .10)))); o = X.tile("z7", C + V3((.22, -.13, T_ + X.TT * SM * .75 + z)), (.8 * (1 - t), .5 * (1 - t), .4), SM * 1.5); cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 def k_hai_owari(u):
     """締め: 牌を手に、4人が笑う。白を引いた人だけ、牌をじっと見ている"""
-    studio(k=1.05); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); H = V3((.13, -.60, 1.20)); a = u * 10; J = V3((.22 + .015 * math.sin(a), -.70, 1.38)); narabu4(((J, L0), (J, L0), (H, L0), (J, L0)), ("smile", "joy", "n", "joy"), (0, 0, -.10, 0), (0, 0, .16, 0), u=0 if u < .2 else u)
+    studio(k=1.05); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); H = V3((.13, -.60, 1.20)); a = u * 10; J = V3((.22 + .015 * math.sin(a), -.70, 1.38)); narabu4(((J, L0), (J, L0), (H, L0), (J, L0)), ("smile", "joy", "n", "joy"), (0, 0, -.10, 0), (0, 0, .16, 0), u=max(0, u - .2))
     for i, c, o_ in ((0, "s1", (0, .03, .055)), (1, "m5r", (0, .03, .055)), (3, "p1", (0, .03, .055))): motsu(i, tate(c), "R", o_, SM * 3.0)
     r = motsu(2, tate("z5"), "R", (0, .045, .05), SM * 3.0); cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 def k_tenbo_owari(u):
@@ -165,6 +165,6 @@ def haichi(nm, u):
     [vis(L, False) for L in HOMEB]
     BA[nm](u); sc.view_settings.exposure = 0; bpy.context.view_layer.update(); bodies_check(PEOPLE)
 if arg("--tl", ""):      # 動き: --video <hai|tenbo|shinka> --tl <表>。機械の場面と同じ道具（kagaku3d.py の ugokasu）で、人の場面のコマだけを描く
-    vd = arg("--video", ""); KG.OUT = OUT; KG.ugokasu(lambda k, u: haichi(f"{vd}.{'owari' if k == 'ap_end' else k}", u), {q.split(".")[1].replace("owari", "ap_end") for q in BA if q.startswith(vd + ".")}, heads_); sys.exit(0)
+    vd = arg("--video", ""); KG.OUT = OUT; KG.KIRI.update(ten=TEN_CUT, hai_ng=HAI_CUT); KG.ugokasu(lambda k, u: haichi(f"{vd}.{'owari' if k == 'ap_end' else k}", u), {q.split(".")[1].replace("owari", "ap_end") for q in BA if q.startswith(vd + ".")}, heads_); sys.exit(0)
 for q_ in (arg("--frames", "") or ",".join(BA)).split(","):
     nm, u_ = (q_.split("@") + [None])[:2]; t0 = time.time(); haichi(nm, float(u_) if u_ else U0.get(nm, .5)); fp = os.path.join(OUT, q_.replace(".", "_", 1).replace("@", "_") + ".png"); json.dump(heads_(), open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", q_, round(time.time() - t0), flush=True)

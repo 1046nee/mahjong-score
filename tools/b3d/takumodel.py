@@ -5,6 +5,7 @@ xmas3d.py の部品だけで作るので、読む側が先に X（xmas3d）を�
   bara(B, u)               … u＝0 で組み上がった形、1 でばらばら（縦に並ぶ）。同じ u なら、いつも同じ形"""
 import math, random
 import xmas3d as X
+import takukata as TK
 from mathutils import Vector as V3, Matrix
 KT = .41; W, HT = 3.6, 2.05; TAU = math.tau; tw, tl, tt = X.TW * KT, X.TL * KT, X.TT * KT; WALL = 1.02      # WALL＝卓の真ん中から山まで
 SIRO = lambda: X.mat("tkW", "#EEF1EF", .32, coat=.45); KURO = lambda: X.mat("tkK", "#1E2A31", .38, coat=.2); MIDORI = lambda: X.mat("tkG", "#177A55", .92); HAG = lambda: X.mat("tkS", "#9FAAB0", .26, metal=.92); DOU = lambda: X.mat("tkC", "#D98A4A", .25, metal=.95); DAI = lambda: X.mat("tkO", "#F0A21C", .35, coat=.4)
@@ -57,16 +58,10 @@ def yama(e=None, back="z5", n=17, seed=0, lift=0.0, faces=None):
     for i in range(n):
         for j in range(2): o = X.tile(back, ((i - 8) * tw * 1.004, 0, tt * (j + .5) + lift), (math.pi, 0, 0), KT); o.parent = e
     return e
+M_ = W / .92      # 1m が、この模型でいくつか（卓の形の部品は m で作る。takukata.py）
 def waku(led=(25000,) * 4, on=True, ji=None, furui=False):
-    """上のわく（4辺。ななめの面に、点数の表示と点棒の箱）"""
-    e = _e("waku"); H = W / 2; b = .40; w = X.mat("tkFuru", "#B98A52", .45, coat=.3) if furui else SIRO(); k = KURO()      # furui＝初めのころの卓（木目の茶色・表示も点棒の箱も無い）
-    for s in range(4):
-        f = _rot(_e(f"waku{s}"), s * math.pi / 2); f.parent = e; X.box((0, -H + b / 2 - .02, -.055), (W + .02 if s % 2 == 0 else W - 2 * b + .06, b, .15), w, bev=.05, par=f); X.box((0, -H + b + .0, .015), (W - 2 * b + .1, .05, .04), k, bev=.01, par=f)
-        if furui: X.box((0, -H - .012, -.17), (1.70, .05, .06), X.mat("tkFuru2", "#7C5630", .5), (.30, 0, 0), .02, f); continue
-        X.box((0, -H - .012, -.17), (1.70, .05, .26), k, (.30, 0, 0), .02, f); X.box((-.42, -H - .045, -.165), (.62, .03, .17), X.mat("tkL0", "#0B1114", .25, coat=.6), (.30, 0, 0), .012, f)
-        for j, (v, c) in enumerate(TENB): X.box((.16 + .135 * j, -H - .050, -.165), (.085, .03, .17), X.mat("tkT" + c, c, .35, coat=.3), (.30, 0, 0), .008, f)
-        if ji and on: o = ji(f"{led[s]:,}", (-.42, -H - .064, -.171), .215, "#FF4A36", 7, (math.pi / 2 + .30, 0, 0)); o.parent = f
-    return e
+    """わくと、斜めの側面（点数の表示と点棒箱を埋めた、決まった形。takukata.py）。furui＝初めのころの卓（木目の茶色・表示も点棒の箱も無い）"""
+    e = _e("wakuP"); o = TK.waku(led, on and ji is not None, furui); o.parent = e; o.scale = (M_,) * 3; return e
 def nuno(ana=True):
     """緑の天板（山の口が4つ・真ん中に四角い穴）"""
     e = _e("nuno"); g = MIDORI(); h = W / 2 - .38; X.box((0, 0, -.03), (2 * h, 2 * h, .06), g, bev=.012, par=e)
@@ -80,14 +75,11 @@ def sai(p, a=.17, rot=(0, 0, 0), top=1):
         n = V3(n); u = V3((0, 0, 1)) if abs(n.z) < .5 else V3((0, 1, 0)); r = u.cross(n); m = X.mat("tkPr", "#D8321E", .35) if v == 1 else X.mat("tkPk", "#14191C", .35)
         for x, y in PIP[v]: o = X.tama(n * a * .497 + r * x * a * .25 + u * y * a * .25, a * (.17 if v == 1 else .10), m, (1, 1, 1), e); o.rotation_euler = n.to_track_quat("Z", "Y").to_euler(); o.scale = (1, 1, .16)
     e.location = p; e.rotation_euler = rot; return e
-def chuo(dome=True, sais=((-.13, .02, .5, 3), (.13, -.03, -.35, 5)), h=0.0, furui=False):
-    """真ん中: 黒い台・ボタン・すけるケースの中のサイコロ"""
+SAI_ = {1: (2, 3), 2: (3, 1), 3: (1, 2), 4: (2, 1), 5: (1, 3), 6: (3, 2)}
+def chuo(dome=True, sais=((-.13, .02, .5, 3), (.13, -.03, -.35, 5)), h=0.0, furui=False, fuka=.0225, riichi=()):
+    """真ん中の台: リーチ棒のみぞ・サイコロは台の中に埋まる（takukata.py）。dome＝口の透明の板・fuka＝くぼみの深さ(m)"""
     if furui: e = _e("chuo"); X.cyl((0, 0, .015), .46, .05, KURO(), 64, .015).parent = e; X.cyl((0, 0, .05), .30, .02, X.mat("tkFuru2", "#7C5630", .5), 64, .01).parent = e; X.cyl((.0, -.38, .05), .045, .03, X.mat("tkB#F0A21C", "#F0A21C", .3, .6), 24, .01).parent = e; [sai((x, y, .085), .165, (0, 0, r), v).__setattr__("parent", e) for x, y, r, v in ((-.62, .30, .5, 3), (-.40, .52, -.35, 5))]; return e      # ふたとボタンだけ。サイコロは、卓の上へ手でふる
-    e = _e("chuo"); X.box((0, 0, .02), (.98, .98, .07), KURO(), bev=.03, par=e); X.cyl((0, 0, .06), .36, .03, X.mat("tkTr", "#E8EEF0", .6), 64, .01).parent = e
-    for s in range(4): R = Matrix.Rotation(s * math.pi / 2, 3, "Z"); [setattr(X.cyl(R @ V3((x, -.42, .065)), .045, .035, X.mat("tkB" + c, c, .3, .6), 24, .01), "parent", e) for x, c in ((-.10, "#F0A21C"), (.10, "#2FB5C4"))]
-    for x, y, r, v in sais: sai((x, y, .16 + h), .165, (0, 0, r), v).parent = e
-    if dome: g = _suke("tkDome", "#F4FCFD", 1.0, 1.03); o = X.tama((0, 0, .06), .37, g, (1, 1, .82), e); _hanbun(o)
-    return e
+    e = _e("chuo"); o = TK.dai([(x / .13 * .017, y / .13 * .017, r, (v, SAI_[v][0], SAI_[v][1])) for x, y, r, v in sais], fuka, riichi, dome); o.parent = e; o.scale = (M_,) * 3; return e
 def _suke(name, col, a, ior=1.08):
     m = X.mat(name, col, .02); b = m.node_tree.nodes["Principled BSDF"].inputs; b["Transmission Weight"].default_value = a; b["IOR"].default_value = ior; return m
 def _hanbun(o):

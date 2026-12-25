@@ -5,6 +5,7 @@
 from kagaku3d import *
 from mathutils import Quaternion
 from tenbo import goukei, kazu
+import takukata as TK
 SHIROI = {100: [(x, y, .0106, "k") for x in (-.0417, -.0139, .0139, .0417) for y in (-.0144, .0144)], 1000: [(0, 0, .02, "r")]}
 SHIROI[5000] = [(0, 0, .02, "r")] + [(x, y, .0106, "r") for x in (-.036, .036) for y in (-.02, .02)]
 SHIROI[10000] = SHIROI[5000] + [(-.0667, 0, .0106, "r"), (.0667, 0, .0106, "r"), (-.133, 0, .019, "k"), (.133, 0, .019, "k")]
@@ -21,7 +22,7 @@ _F = [None]
 def ji(tx, p, size, col="#FFFFFF", emit=0, rot=(math.pi / 2, 0, 0)):
     c = bpy.data.curves.new("ji", "FONT"); _F[0] = bpy.data.fonts.load(os.environ["CZ_FONT"], check_existing=True); c.font = _F[0]; c.body = tx; c.size = size; c.align_x = "CENTER"; c.align_y = "CENTER"; c.extrude = .01 * size; c.materials.append(mat("ji" + col + str(emit), col, .4, emit)); o = add(bpy.data.objects.new("ji", c)); o.location = p; o.rotation_euler = rot; return o
 def hyouji(n, p, s=1.0, col="#FF4A36"): box(V3(p) + V3((0, .05 * s, 0)), (2.0 * s, .08 * s, .70 * s), mat("hy", "#11181B", .3, coat=.5), bev=.05 * s); ji(f"{n:,}", V3(p) + V3((0, -.005, 0)), .70 * s, col, 6)
-def hako(p, k=1.0, col="#22454D"):
+def hako(p, k=1.0, col="#CFC8B8"):      # 仕組みを見せる場面の箱。色は、卓の側面とそろえる
     """点棒の箱（手前のかべは、すける）"""
     p = V3(p); m = mat("hako" + col, col, .4, coat=.3); g = glass("hakog", "#DCEFF0", .95, .02); box(p + V3((0, 0, -.04 * k)), (1.44 * k, .94 * k, .08 * k), m, bev=.02); [box(p + V3((s * .69 * k, 0, .20 * k)), (.06 * k, .94 * k, .48 * k), m, bev=.015) for s in (-1, 1)]; box(p + V3((0, .44 * k, .20 * k)), (1.44 * k, .06 * k, .48 * k), m, bev=.015); box(p + V3((0, -.44 * k, .14 * k)), (1.32 * k, .04 * k, .34 * k), g, bev=.01)
 def yogosu(e, i):
@@ -37,7 +38,18 @@ def usui(q): return max(.02, min(1, q / .10, (1 - q) / .22))      # 輪の太さ
 def nami(p, u, n=4, col="#7FE3FF", R=2.4, rot=(math.pi / 2, 0, 0)):
     """広がる輪。1つずつ名前を付ける（端まで行った輪と、次に出る輪は、別の物）"""
     for i in range(n): q = (i / n + u) % 1; fuchi(p, .12 + R * q, mat("nm%s%03d" % (col, int(99 * (1 - q))), col, .5, .6 + 5 * (1 - q)), .010 * usui(q), 72, rot).name = f"nami{i}_{int(i / n + u)}"
-def s_op(u=.45): room("#16606E", "#0B3440", .65, "#135260", 0, .5); K = 1.5; hako((0, 0, .08), K); n = yama_("1", u * 3, (0, 0, .08), K); hyouji(n, (0, .95, 1.93), 1.0); lights(1.1); cam((.25, -6.4, 2.9), (0, .1, 1.05), 78, 6)
+HAKO13 = [(v, d) for v, n in zip((10000, 5000, 1000, 500, 100), kazu(25000)) for d in range(n)]; SIK = {10000: 0, 5000: 0, 1000: 1, 500: 2, 100: 3}; NAGE = (1, 8, 3, 0, 9, 4, 7, 10, 2, 5, 11, 6, 12)      # 25,000点の13本（赤1・黄2・青4・緑1・白5）と、入れる順
+def takubako(u, t0, dt, bara=False, S_=6.6, z=1.25):
+    """卓の決まった形の側面（takukata.py）に寄り、点棒が1本ずつ点棒箱に入る。入った分だけ、すぐ上の表示が増える。bara＝しきりを守らず、汚れた棒を入れる"""
+    ts = {q: t0 + dt * r for r, q in enumerate(NAGE)}; n = sum(HAKO13[q][0] for q, t in ts.items() if u >= t + .10); L = TK.waku(jibun=n); L.location = (0, .50 * S_, z); L.scale = (S_,) * 3; g = TK.sokumen(L); [setattr(o_, "name", f"tensu{len(str(n))}") for o_ in g.children if o_.name.startswith("tledkt00") and not o_.name.startswith("tledkt00o")]; f = box((0, .50 * S_, z - .02 * S_), (.76 * S_, .76 * S_, .04 * S_), TK.FELTM, bev=0)
+    [tile("z5", (x * .0269 * S_, .50 * S_ - .262 * S_, z + TT * .11 * S_ * (j + .5)), (math.pi, 0, 0), .11 * S_) for x in range(-8, 9) for j in (0, 1)]
+    rd = random.Random(12); kazu_ = [0] * 4
+    for q in range(13):
+        v, d = HAKO13[q]; a = rd.uniform(-.09, .09); r0 = rd.uniform(-1.2, 1.2); x0 = rd.uniform(-.03, .03); sk = SIK[v] if not bara else (0, 2, 3, 1, 2, 0, 3, 1, 1, 0, 2, 3, 2)[q]; d = d if not bara and v != 5000 else d + 1 if not bara else kazu_[sk]; kazu_[sk] += 1
+        if u < ts[q]: continue
+        h = cl((u - ts[q]) / .10); p_ = TK.bou_iti(sk, d); y = p_ + V3((x0 * (1 - h), .012 * (1 - h), .20 * (1 - h * h))); e = bo(v, y, .078, (0, 0, (a if bara else 0) * h + r0 * (1 - h)), f=1.25); e.parent = g; yogosu(e, q) if bara and q % 3 != 1 else None; nazuke(e, f"nage{q}")
+    return n
+def s_op(u=.45): room("#16606E", "#0B3440", .65, "#135260", 0, .5); takubako(u, .02, .058); lights(1.1); cam((.0, -6.0, 5.2), (0, .10, .86), 88, 9)
 def s_naka(u=.7): room("#143B52", "#071C2A", .6, "#0F3246", 0, .3); z = .95; bo(1000, (0, 0, z), 2.3, (math.pi / 2, 0, 0), "suke"); chip((0, 0, z), 2.2, u > .5); point((0, -.6, z), 12, "#FFC060", .1); [bo(v, (x, y, .05), 1.1, (0, 0, r)) for v, x, y, r in ((100, -.7, .8, .4), (5000, .6, 1.2, -.3), (10000, 0, 1.7, .1), (500, -.5, 2.2, -.2))]; lights(1.2); cam((0, -6, 1.7), (0, 0, .85), 72, 5)
 def chochin(p, r, yure=0.0):
     """ちょうちん（赤い紙・骨の輪・上下の黒い口・ふさ）"""
@@ -59,7 +71,7 @@ def ochiru(v, z, t, k, kind, d=.40, h=3.0):
 def furutaku():
     """昔の卓（木の天板と、すみの牌）"""
     room("#6B4A28", "#24160C", .7, "#5A3A1E", -1.2, .6); w = mat("furuki", "#7A4A28", .82); box((0, 0, -.12), (7.4, 6.4, .24), w, bev=.05); [box((0, y, .001), (7.4, .012, .006), mat("furuki2", "#5E3A1E", .6), bev=0) for y in (-2.1, -.75, .75, 2.1)]
-def ochi_(v, x, y, rz, t, k, d=.26):
+def ochi_(v, x, y, rz, t, k, d=.32):
     """天板の上へ落ちて、1回だけ小さくはねて止まる点棒"""
     if t <= 0: return None
     f = min(1, t / d); h = 2.6 * (1 - f * f) if f < 1 else .10 * max(0, math.sin(math.pi * min(1, (t - d) / .16))); q = 1 - smooth(t / (d + .16)); return bo(v, (x, y, .0275 * 1.65 * k + h), k, (.9 * q, .35 * q, rz + 1.1 * q), "shiro")
@@ -153,7 +165,7 @@ def s_henji(u=.55):
             q = (u * 2.99 - i) * 1.35 - .16 * j
             if 0 < q < 1: sen([(.72 + .52 * q + .16 * math.cos(a), -.1, z + (.13 + .20 * q) * math.sin(a)) for a in np.linspace(-1.0, 1.0, 20)], .016 * usui(q), mat("he", "#FFD35A", .4, 6)).name = f"he{i}_{j}"
     hyouji(sum(L[:n]), (0, -.25, .58), .95); lights(1.0); [point((-.15, -.5, 2.35 - .58 * i), 7, "#FFC860", .1) for i in range(n)]; cam((.2, -6.6, 2.0), (.03, 0, 1.50), 62, 6)
-def s_dakara(u=1.0): room("#1D7484", "#0B3642", .7, "#177083", 0, .5); K = 1.5; hako((0, 0, .08), K); n = yama_("4", u * 3.9, (0, 0, .08), K, yogo=(1, 4, 7, 10, 13, 16, 19, 22, 25)); hyouji(n, (0, .95, 2.05), 1.0, "#5CF0A0"); nami((0, .60, .45), .3, 3, "#7FE3FF", 1.3); lights(1.2); cam((.25, -6.4, 3.4), (0, .1, 1.0), 76, 7)
+def s_dakara(u=1.0): room("#1D7484", "#0B3642", .7, "#177083", 0, .5); takubako(u, .04, .058, True); nami((0, -.74, .46), .3 + u * .9, 2, "#7FE3FF", .34, (.82, 0, 0)); lights(1.2); cam((.0, -6.0, 5.2), (0, .10, .86), 88, 9)
 def s_owari(u=.42):
     """竹の棒 → うしろから白い棒と電波の棒が出てくる → 3本が重なって、同じ形"""
     room("#16606E", "#0B3440", .65, "#135260", 0, .4); k = 1.95; t = u * 3.42; a = smooth((t - .55) / .45); b = smooth((t - 1.70) / .60); g = a * (1 - b); on = t > 2.55; q0 = 1 - (1 - cl(t / .32)) ** 3

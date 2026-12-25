@@ -120,8 +120,11 @@ def s_ana(u=.5):
     akari((0, 0, .4), 1.1, 1.1); cam((.3, -5.8, 6.6), (0, .06, .20), 58, 9)
 # ---- 11 サイコロは、ケースへ ----
 def s_dice(u=.72):
-    room("#1D7484", "#07262F", .7); k = 2.35; e = add(bpy.data.objects.new("g", None)); box((0, 0, -.20), (9, 9, .40), MIDORI(), bev=0); q = cl((u - .38) / .62); a, b = (.17 * abs(math.sin(q * 9.0)) * math.exp(-q * 1.3), .15 * abs(math.sin(q * 10.4 + .8)) * math.exp(-q * 1.2)); c = TM.chuo(True, (), 0); c.scale = (k,) * 3; fuchi((0, 0, .17), .88, mat("cw", "#DFF7FA", .15, 1.2, .4), .022, 96); hl = mat("hl", "#FFFFFF", .4, 3); [sen([(.86 * math.cos(b_) * math.sin(a_), -.86 * math.cos(b_) * math.cos(a_), .16 + .72 * math.sin(b_)) for b_ in np.linspace(*q_, 14)], .010, hl) for a_, q_ in ((-.75, (.55, 1.15)), (-.60, (.75, 1.05)))]
-    for x, y, h, r, v in ((-.27, .08, a, 1.0, 3), (.27, -.10, b, 2.2, 5)): o = TM.sai((x, y, .20 + .16 + h), .31, (0, 0, 0), v); o.rotation_euler = (h * 5.0 * r, h * 3.4 * r, r + q * 2)
+    """決まった形の台（takukata.py）: サイコロは、台を掘ったくぼみの中でころがる。口には、透明の板が平らにはまっている"""
+    room("#1D7484", "#07262F", .7); k = 3.0; f = .046; S_ = TM.M_ * k; hq = .125 * S_ - .02; soko = (.011 - f) * S_; [box(((hq + 4.5) / 2 * sx, 0, -.20), (4.5 - hq, 9, .40), MIDORI(), bev=0) for sx in (-1, 1)]; [box((0, (hq + 4.5) / 2 * sy, -.20), (2 * hq, 4.5 - hq, .40), MIDORI(), bev=0) for sy in (-1, 1)]
+    q = cl((u - .38) / .62); a, b = (.17 * abs(math.sin(q * 9.0)) * math.exp(-q * 1.3), .15 * abs(math.sin(q * 10.4 + .8)) * math.exp(-q * 1.2)); c = TM.chuo(True, (), fuka=f); c.scale = (k,) * 3; z1 = .0135 * S_; hl = mat("hl", "#FFFFFF", .4, 2.2); [sen([(x_, .30, z1), (x_ + .16, -.02, z1)], .008, hl) for x_ in (-.44, -.34)]      # 板のつや
+    for x, y, h, r, v in ((-.23, .06, a, 1.0, 3), (.23, -.08, b, 2.2, 5)): o = TM.sai((x, y, soko + .135 + h), .23, (0, 0, 0), v); o.rotation_euler = (h * 5.0 * r, h * 3.4 * r, r + q * 2)
+    point((0, 0, .02), 9, "#FFF2D8", .1)
     box((0, 2.35, .003), (3.2, .52, .02), KURO(), bev=.01); s = cl(u / .5); o = TM.sai((lerp(-1.7, .2, s), 2.35 - .1 * (1 - s), .22 - max(0, s - .72) * 3.2), .40, (0, s * 7.5, .3), 1)      # 奥の山の口へ、ころころ落ちていく（前の卓の困りごと）
     akari((0, 0, .5), 1.0, 1.1); cam((.55, -5.6, 3.3), (0, .46, .44), 70, 7)
 # ---- 13 点数の読み方: 重さ → 電気 → 電波 ----
@@ -181,4 +184,4 @@ def s_matome(u=.45):
         for i in range(26): a = rd.uniform(0, TAU); r0 = rd.uniform(2.0, 2.9); z = rd.uniform(.2, 5.6); s_ = rd.random() + u * 2; s = s_ % 1; r = r0 * (1 - .45 * s); l = .28 + .3 * rd.random(); u - s / 2 < .72 and setattr(bou((r * math.cos(a), r * math.sin(a), z), ((r + l) * math.cos(a), (r + l) * math.sin(a), z + .12 * (z - 2) * l), .009 * max(.02, min(1, s / .15, (1 - s) / .25, (u - .05) / .06, (.85 - u) / .06)), w), "name", f"suji{i}_{int(s_)}")
     n = smooth((u - .80) / .15); akari((0, 0, 2.4), 1.7, 1.5 + .4 * n); point((0, -2.6, 2.6), 50, "#FFD9A0", .4); a = lerp(.75, -.15, smooth(u)); R = lerp(13.4, 11.8, u); cam((R * math.sin(a), -R * math.cos(a), lerp(6.6, 5.4, u)), (0, 0, lerp(2.55, 1.55, smooth(u))), 70, 9)
 SH = dict(op=s_op, te=s_te, han=s_han, han_gi=s_han_gi, zen_gi=s_zen_gi, ana_ng=s_ana_ng, ana=s_ana, dice=s_dice, ten_gi=s_ten_gi, hai=s_hai, jou_ng=s_jou_ng, jou=s_jou, matome=s_matome)
-if __name__ == "__main__": main(SH, {})
+if __name__ == "__main__": KIRI["te"] = TE_CUT; main(SH, {})

@@ -126,6 +126,7 @@ def komawari(TL, keys, part="0/1", only=""):
         s = next((s for s in TL if f / 30 < s["t"][1] - 1e-6), TL[-1])
         if s["key"] in keys and (not only or s["key"] in only.split(",")): R.append((f, s["key"], cl((f / 30 - s["t"][0]) / (s["t"][1] - s["t"][0]))))
     return [q for n, q in enumerate(R) if (n // 12) % m == i]
+KIRI = {}      # 場面の中で、絵を切りかえる所 {場面: 割合}（わざと切るので、検査では別の場面として見る）
 def ugokasu(F, keys, info=None):
     """--tl <daihon.retime の表> のとおりに、コマ f0000.png を描く（--part 0/4・--only 場面）。--yure <npz> … 絵は描かずに、全部の物の画面の中の場所を記録する（kg_yure.py が見る）。info()＝コマの横の .json に残す物（人の顔の場所。ふきだしを出す）"""
     import json; TL = json.load(open(arg("--tl", ""), encoding="utf-8")); L = komawari(TL, keys, arg("--part", "0/1"), arg("--only", "")); yu = arg("--yure", ""); K = []
@@ -133,7 +134,7 @@ def ugokasu(F, keys, info=None):
         fp = os.path.join(OUT, f"f{f:04d}.png")
         if not yu and os.path.exists(fp): continue
         t0 = time.time(); F(k, u)
-        if yu: K.append((f, k, atena())); continue
+        if yu: K.append((f, k + "'" * (k in KIRI and u >= KIRI[k]), atena())); continue
         if info: json.dump(info(), open(fp[:-4] + ".json", "w"))
         sc.render.filepath = fp[:-4] + "_.png"; bpy.ops.render.render(write_still=True); os.replace(fp[:-4] + "_.png", fp); print("KOMA", f, k, round(time.time() - t0, 1), flush=True)
     if yu: import pickle; pickle.dump(K, open(yu, "wb")); print("KIROKU", len(K))
