@@ -68,7 +68,7 @@ BEXP = sc.view_settings.exposure      # もとの明るさ（足した分が、�
 def posex(t):
     if t >= 1000: k_ = NOBU[int(t // 1000) - 1]; t = TX[k_]["t"][0] + t % 1000
     else: k_ = None
-    k = "mado" if MADO_ else k_ if k_ else next((s["key"] for s in TLX if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TLX[-1]["key"]); s = TX["shiro" if k == "mado" else k]; u, d = t - s["t"][0], s["t"][1] - s["t"][0]; before("xheya." + k); globals()["v_" + k](u, d); after("xheya." + k); (p0, t0, l0), (p1, t1, l1), fs = CX[k]
+    k = "mado" if MADO_ else k_ if k_ else next((s["key"] for s in TLX if t < s["t"][1] - 4e-3), TLX[-1]["key"]); s = TX["shiro" if k == "mado" else k]; u, d = t - s["t"][0], s["t"][1] - s["t"][0]; before("xheya." + k); globals()["v_" + k](u, d); after("xheya." + k); (p0, t0, l0), (p1, t1, l1), fs = CX[k]
     sc.view_settings.exposure = BEXP
     if k == "wabi": cut = u >= WT[1]; (p0, t0, l0), (p1, t1, l1) = WCAM[cut]; fs = 6 - 1.5 * cut; u, d = (u - WT[1], WT[2] + 1.0 - WT[1]) if cut else (u, WT[1]); sc.view_settings.exposure = BEXP + .45 + (.40 * ease(sg(u, .60, .75)) if cut else 0)      # ひらめくと、部屋が明るくなる
     q = ease(sg(u, 0, d * 1.02)) if k != "kansei" else ease(sg(u, 0, d * .72)); L, T = V3(mix(p0, p1, q)), V3(mix(t0, t1, q)); cam.location = L; cam.rotation_euler = (T - L).to_track_quat("-Z", "Y").to_euler(); cam_data.lens = mix(l0, l1, q) * WIDE; cam_data.dof.focus_distance = (T - L).length; cam_data.dof.aperture_fstop = fs; bpy.context.view_layer.update(); return k

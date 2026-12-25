@@ -253,7 +253,7 @@ def koma_n(key, n, fps=30):
     """場面 key の n コマ目（場面の長さをこえてもよい）。xmas_voice.py の plan.json の nobi を描く時に使う"""
     kumu(key); T0G[0] = TIME[key]["t"][0]; [f(n / fps) for f in AN]; bpy.context.view_layer.update()
 def koma_(t):
-    s = next((s for s in TL_ if s["t"][0] - 1e-6 <= t < s["t"][1] - 1e-6), TL_[-1]); kumu(s["key"]); T0G[0] = s["t"][0]; [f(t - s["t"][0]) for f in AN]; bpy.context.view_layer.update(); return s["key"]
+    s = next((s for s in TL_ if t < s["t"][1] - 4e-3), TL_[-1]); kumu(s["key"]); T0G[0] = s["t"][0]; [f(t - s["t"][0]) for f in AN]; bpy.context.view_layer.update(); return s["key"]
 if __name__ == "__main__":
     fps = float(arg("--fps", "30")); N = round(TL_[-1]["t"][1] * fps); i_, m_ = map(int, arg("--part", arg("--yure", "0/1")).split("/")); s_ = 12; T = [k / fps for k in range(N) if (k // s_) % m_ == i_ and next(s for s in TL_ if k / fps < s["t"][1] - 1e-6)["key"] in V_ and not ("--nashi" in sys.argv and next(s for s in TL_ if k / fps < s["t"][1] - 1e-6)["key"] in arg("--nashi", "").split(","))]      # 人の出る場面（wabi など）は xheya3d.py が描く
     if "--at" in sys.argv: T = [float(x) for x in arg("--at", "").split(",")]
