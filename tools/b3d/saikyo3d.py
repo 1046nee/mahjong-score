@@ -70,7 +70,7 @@ def gaku(name, big, small, gold, w=.40, h=.30):
     for s in (-1, 1): bbox(name + "a", (w, .030, .034), V3((0, 0, s * (h / 2 - .017))), f, parent=e, r=.2); bbox(name + "b", (.034, .030, h), V3((s * (w / 2 - .017), 0, 0)), f, parent=e, r=.2)
     for tx, z, k, m in ((big, .030, .60, pmat("sk_g1", "#B8860B", .5, .02) if gold else pmat("sk_g4", "#3E6FB8", .6, .02)), (small, -.085, .52, SUMI)): o = fitg(text3d(name + "t", tx, V3((0, -.006, z)), .12, m, ext=.0015), (w - .08) * k); o.parent = e
     return e
-KIN = [gaku(f"gk{k}", "1着！", d, True) for k, d in enumerate(("3月2日", "7月19日", "11月8日"))]; LAS = [gaku(f"gl{k}", "ラス", f"{1 + k * 5 % 12}月{3 + k * 7 % 26}日", False, .38, .28) for k in range(14)]
+KIN = [gaku(f"gk{k}", "1着！", d, True) for k, d in enumerate(("3月2日", "7月19日", "11月8日"))]; LAS = [gaku(f"ochiru_gl{k}", "ラス", f"{1 + k * 5 % 12}月{3 + k * 7 % 26}日", False, .38, .28) for k in range(14)]
 import koma; GAKU = {k: v for k, v in np.load(arg("--gaku", "")).items()}
 # ---- 大きなカレンダー（年の数字） ----
 CAL = koro("cal", (0, 0, -60), 0); PAGE = []

@@ -11,7 +11,7 @@ import numpy as np
 W, H = 1080, 1920
 PX = 1.6                         # これより小さいゆれは、見えない
 JUMP = 15.0                      # 1回だけでも、これより大きい飛びは「飛び」として出す（手がくるっと裏返る・物が瞬間移動する）。小さい1回だけの急な動き（足が床に着く・たたく）は、本当の動き。速い動きの山（前後のコマも大きく動いている）も数えない
-BUTSURI = ("set", "rib", "yk", "cf", "meguru")      # 物理計算でぶつかり合う牌・ローラーの上を回るベルトのすじ・雪・紙吹雪・meguru_…＝滝・花びら・光の粒（下まで落ちたら、大きさ0で上へもどって、降り直す）は数えない
+BUTSURI = ("set", "rib", "yk", "cf", "meguru", "ochiru")      # 物理計算でぶつかり合う牌・ローラーの上を回るベルトのすじ・雪・紙吹雪・meguru_…＝滝・花びら・光の粒（下まで落ちたら、大きさ0で上へもどって、降り直す）・ochiru_…＝物理計算でなだれ落ちて、ぶつかり合う物は数えない。床の下（z -30 より下）は、出番のない物の置き場＝隠れている物と同じ
 def kiroku(pose, T, out, part="0/1", cam=None, name=""):
     """3Dの側（Blender）: 秒の一覧 T の、part（続いたかたまり）の分を記録する。pose(t)＝形を作って、場面の名前を返す"""
     import bpy, time
@@ -24,9 +24,9 @@ def kiroku(pose, T, out, part="0/1", cam=None, name=""):
         NM.append(str(pose(t))); bpy.context.view_layer.update(); V = np.array(cam.matrix_world.normalized().inverted()); fr = [-(v / v.z) for v in cam.data.view_frame(scene=sc)[:3]]; x0, x1, y0, y1 = fr[2].x, fr[1].x, fr[1].y, fr[0].y; C[f] = (*cam.matrix_world.translation, *(cam.matrix_world.to_3x3() @ __import__("mathutils").Vector((0, 0, -1))), cam.data.lens, 0)
         ix = [k for k, o in enumerate(ob) if not o.hide_render and o.visible_camera]
         if not ix: continue
-        M = np.array([ob[k].matrix_world for k in ix]); BB = np.array([[c[:] for c in ob[k].bound_box] for k in ix]); L = BB.mean(1)[:, None]; w = np.einsum("nij,nkj->nki", M[:, :3, :3], L) + M[:, None, :3, 3]; c = w @ V[:3, :3].T + V[:3, 3]; z = -c[..., 2]; ok = z > .03
+        M = np.array([ob[k].matrix_world for k in ix]); BB = np.array([[c[:] for c in ob[k].bound_box] for k in ix]); L = BB.mean(1)[:, None]; w = np.einsum("nij,nkj->nki", M[:, :3, :3], L) + M[:, None, :3, 3]; c0 = w; c = w @ V[:3, :3].T + V[:3, 3]; z = -c[..., 2]; ok = z > .03
         with np.errstate(all="ignore"): x = (c[..., 0] / z - x0) / (x1 - x0); y = (c[..., 1] / z - y0) / (y1 - y0)
-        q = np.stack([x * W, (1 - y) * H], -1); q[~ok] = np.nan; P[f, ix] = q
+        q = np.stack([x * W, (1 - y) * H], -1); q[~ok] = np.nan; q[c0[..., 2] < -30] = np.nan; P[f, ix] = q
         if f % 100 == 0: print("記録", f, "/", len(T), round(time.time() - t0), "秒", flush=True)
     np.savez_compressed(os.path.join(out, f"yure_{i}.npz"), P=P, C=C, T=np.array(T), N=np.array([o.name for o in ob]), R=np.array([root(o) for o in ob]), S=np.array(NM), G=np.array(__import__("koma").SIG)); print(f"記録 {len(T)}コマ・{len(ob)}物・{time.time() - t0:.0f}秒", flush=True)
 def cuts(C, S):
