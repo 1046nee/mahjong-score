@@ -57,11 +57,12 @@ def yama(e=None, back="z5", n=17, seed=0, lift=0.0, faces=None):
     for i in range(n):
         for j in range(2): o = X.tile(back, ((i - 8) * tw * 1.004, 0, tt * (j + .5) + lift), (math.pi, 0, 0), KT); o.parent = e
     return e
-def waku(led=(25000,) * 4, on=True, ji=None):
+def waku(led=(25000,) * 4, on=True, ji=None, furui=False):
     """上のわく（4辺。ななめの面に、点数の表示と点棒の箱）"""
-    e = _e("waku"); H = W / 2; b = .40; w = SIRO(); k = KURO()
+    e = _e("waku"); H = W / 2; b = .40; w = X.mat("tkFuru", "#B98A52", .45, coat=.3) if furui else SIRO(); k = KURO()      # furui＝初めのころの卓（木目の茶色・表示も点棒の箱も無い）
     for s in range(4):
         f = _rot(_e(f"waku{s}"), s * math.pi / 2); f.parent = e; X.box((0, -H + b / 2 - .02, -.055), (W + .02 if s % 2 == 0 else W - 2 * b + .06, b, .15), w, bev=.05, par=f); X.box((0, -H + b + .0, .015), (W - 2 * b + .1, .05, .04), k, bev=.01, par=f)
+        if furui: X.box((0, -H - .012, -.17), (1.70, .05, .06), X.mat("tkFuru2", "#7C5630", .5), (.30, 0, 0), .02, f); continue
         X.box((0, -H - .012, -.17), (1.70, .05, .26), k, (.30, 0, 0), .02, f); X.box((-.42, -H - .045, -.165), (.62, .03, .17), X.mat("tkL0", "#0B1114", .25, coat=.6), (.30, 0, 0), .012, f)
         for j, (v, c) in enumerate(TENB): X.box((.16 + .135 * j, -H - .050, -.165), (.085, .03, .17), X.mat("tkT" + c, c, .35, coat=.3), (.30, 0, 0), .008, f)
         if ji and on: o = ji(f"{led[s]:,}", (-.42, -H - .066, -.165), .155, "#FF4A36", 7, (math.pi / 2 + .30 - .60, 0, 0)); o.parent = f
@@ -79,8 +80,9 @@ def sai(p, a=.17, rot=(0, 0, 0), top=1):
         n = V3(n); u = V3((0, 0, 1)) if abs(n.z) < .5 else V3((0, 1, 0)); r = u.cross(n); m = X.mat("tkPr", "#D8321E", .35) if v == 1 else X.mat("tkPk", "#14191C", .35)
         for x, y in PIP[v]: o = X.tama(n * a * .497 + r * x * a * .25 + u * y * a * .25, a * (.17 if v == 1 else .10), m, (1, 1, 1), e); o.rotation_euler = n.to_track_quat("Z", "Y").to_euler(); o.scale = (1, 1, .16)
     e.location = p; e.rotation_euler = rot; return e
-def chuo(dome=True, sais=((-.13, .02, .5, 3), (.13, -.03, -.35, 5)), h=0.0):
+def chuo(dome=True, sais=((-.13, .02, .5, 3), (.13, -.03, -.35, 5)), h=0.0, furui=False):
     """真ん中: 黒い台・ボタン・すけるケースの中のサイコロ"""
+    if furui: e = _e("chuo"); X.cyl((0, 0, .015), .46, .05, KURO(), 64, .015).parent = e; X.cyl((0, 0, .05), .30, .02, X.mat("tkFuru2", "#7C5630", .5), 64, .01).parent = e; X.cyl((.0, -.38, .05), .045, .03, X.mat("tkB#F0A21C", "#F0A21C", .3, .6), 24, .01).parent = e; [sai((x, y, .085), .165, (0, 0, r), v).__setattr__("parent", e) for x, y, r, v in ((-.62, .30, .5, 3), (-.40, .52, -.35, 5))]; return e      # ふたとボタンだけ。サイコロは、卓の上へ手でふる
     e = _e("chuo"); X.box((0, 0, .02), (.98, .98, .07), KURO(), bev=.03, par=e); X.cyl((0, 0, .06), .36, .03, X.mat("tkTr", "#E8EEF0", .6), 64, .01).parent = e
     for s in range(4): R = Matrix.Rotation(s * math.pi / 2, 3, "Z"); [setattr(X.cyl(R @ V3((x, -.42, .065)), .045, .035, X.mat("tkB" + c, c, .3, .6), 24, .01), "parent", e) for x, c in ((-.10, "#F0A21C"), (.10, "#2FB5C4"))]
     for x, y, r, v in sais: sai((x, y, .16 + h), .165, (0, 0, r), v).parent = e
@@ -107,8 +109,8 @@ for _i in range(4):
     OKI[f"yama{_i}"] = ((*_r(0, -WALL), HT + .004), (*_r(0, -1.30), 3.40), 0.0); OKI[f"roll{_i}"] = ((*_r(0, -.98), 1.46), (*_r(.25, -1.62), 2.72 + .10 * (_i % 2)), .8); OKI[f"moto{_i}"] = ((*_r(.70, -.62), 1.22), (*_r(1.10, -1.25), 1.52 + .16 * (_i % 2)), 1.4)
     OKI[f"gear{_i}"] = ((*_r(.42, -.42), 1.10), (*_r(.62, -.80), 1.98 + .12 * (_i % 2)), 2.2); OKI[f"coil{_i}"] = ((*_r(.95, -.10), 1.24), (*_r(1.62, .30), 2.12 + .18 * (_i % 3)), 1.0)
 for _i in range(18): _a = TAU * _i / 18; _q = random.Random(_i + 40); OKI[f"neji{_i}"] = ((1.5 * math.cos(_a), 1.5 * math.sin(_a), HT - .12), ((1.75 + .45 * _q.random()) * math.cos(_a + .3), (1.75 + .45 * _q.random()) * math.sin(_a + .3), _q.uniform(.4, 5.9)), _q.uniform(2, 5))
-def build(led=(25000,) * 4, ji=None, dome=True):
-    B = {"ashi": ashi(), "dou": dou(), "kiban": kiban(), "sara": sara(), "nuno": nuno(), "waku": waku(led, True, ji), "chuo": chuo(dome)}
+def build(led=(25000,) * 4, ji=None, dome=True, furui=False):
+    B = {"ashi": ashi(), "dou": dou(), "kiban": kiban(), "sara": sara(), "nuno": nuno(), "waku": waku(led, True, ji, furui), "chuo": chuo(dome, furui=furui)}
     for i in range(4): a = i * math.pi / 2; e = _e(f"y{i}"); yama().parent = e; B[f"yama{i}"] = e; B[f"roll{i}"] = _into(_e(f"r{i}"), lambda: roller((0, 0, 0), a)); B[f"moto{i}"] = _into(_e(f"m{i}"), lambda: moto_((0, 0, 0))); B[f"gear{i}"] = _into(_e(f"g{i}"), lambda: haguruma((0, 0, 0), (.24, .17)[i % 2], .07, (DOU(), DAI())[i % 2], (18, 13)[i % 2])); B[f"coil{i}"] = _into(_e(f"c{i}"), lambda: coil((0, 0, 0), .13, .26, 8))
     for i in range(18): B[f"neji{i}"] = _into(_e(f"n{i}"), lambda: neji((0, 0, 0), 1.15))
     bara(B, 0); return B

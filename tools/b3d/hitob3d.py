@@ -132,7 +132,7 @@ def k_tenbo_owari(u):
     studio(k=1.05); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); k = .33; bz = T_ + .035; oku_(lambda: TB_.hako((0, 0, .08)), C + V3((0, -.02, T_)), k); rd = random.Random(5); V = (10000, 5000, 5000, 1000, 1000, 1000, 1000, 500, 100, 100, 100, 100, 100) * 2
     for j, v in enumerate(V): oku_(lambda: TB_.bo(v, (0, 0, 0), 1.0), C + V3((rd.uniform(-.045, .045), rd.uniform(-.09, .09), bz + .012 * (j // 5) + .004)), k * .95, rd.uniform(-.35, .35))
     for j in range(12):      # 手から、流れ落ちてくる
-        q = (j / 12 + u * 1.6) % 1; s = -1 if j % 2 else 1; p = C + V3((s * lerp_(.34, .05, q), .06 - .06 * q, T_ + .25 - .19 * q * q)); e, _ = oku_(lambda: TB_.bo(V[j], (0, 0, 0), 1.0), p, k * .95); e.rotation_euler = (q * 3 + j, .5 + q * 2 * s, j)
+        q = (j / 12 + u * 1.6) % 1; s = -1 if j % 2 else 1; p = C + V3((s * lerp_(.36, .05, q), -.10 + .08 * q, T_ + .19 - .13 * q * q)); e, _ = oku_(lambda: TB_.bo(V[j], (0, 0, 0), 1.0), p, k * .72 * min(1, 8 * q, 8 * (1 - q))); e.rotation_euler = (q * 2 + j, (.35 + q * .6) * s, .3 * s)
     e, _ = oku_(lambda: TB_.bo(1000, (0, 0, 0), 1.0), C + V3((-.215, -.10, T_ + .125)), k * .95); e.rotation_euler = (0, -.75, .2)
     a = u * 12; J = V3((.10, -.50, 1.16 + .02 * math.sin(a))); J2 = V3((-.10, -.50, 1.16 - .02 * math.sin(a))); narabu4(((FURU(1, a * 2), L0), (J, J2), (J, J2), (R0, FURU(-1, a * 2))), ("joy", "smile", "smile", "joy"), u=0); [motsu(i, lambda v=v: TB_.bo(v, (0, 0, 0), 1.0), sd, (0, .03, .05), .30, (math.pi / 2, .5, 0)) for i, sd, v in ((0, "R", 10000), (3, "L", 5000))]; cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 def lerp_(a, b, k): return a + (b - a) * k

@@ -24,6 +24,12 @@ XCAM = {"ana": (((.26, -.66, 1.50), (-.03, .48, 1.14), 36), ((.25, -.57, 1.48), 
 XB = dict(sh=.10, c=(-.06, .315, .955), tilt=38, turn=-4)      # 書く人を寄せる量・バインダーの真ん中・手前へ傾ける角度・ねじり
 
 def clock_(h): XHD[0].rotation_euler = (0, math.tau * h / 12, 0); XHD[1].rotation_euler = (0, math.tau * h, 0)      # 壁の時計を h 時にする
+def nigiru(H, M_, tip):
+    """ペンを持つ手: 親指と人さし指でつまみ、中指で下から支え、薬指と小指は曲げる（指をのばしたままだと、ペンが手の甲に乗って見える）。返すのは、ペンの向き（親指と人さし指の間を通って、手の甲の上へ）"""
+    HM = M_ @ Matrix.LocRotScale(H.location, H.rotation_euler, H.scale); Li = HM.inverted(); d = (HM @ V3((-.026, .006, .030)) - tip).normalized(); P = lambda s_: Li @ (tip + d * s_); K_ = sorted((c for c in H.children if c.name.startswith("fing")), key=lambda c: c.location.x); th = next(c for c in H.children if c.name.startswith("thumb"))
+    for o, b, t, w_ in ((K_[0], V3((-.020, .026, .012)), P(.027) + V3((.004, .009, .006)), 1.15), (K_[1], V3((-.004, .030, .004)), P(.020) + V3((.011, .002, -.002)), 1.1), (K_[2], V3((.012, .028, .000)), V3((.010, .040, -.024)), 1.15), (K_[3], V3((.026, .020, -.002)), V3((.022, .030, -.026)), 1.1), (th, V3((-.034, -.006, -.002)), P(.030) + V3((-.010, -.004, .000)), 1.1)):
+        v = t - b; o.location = (b + t) / 2; o.rotation_euler = v.to_track_quat("Y", "Z").to_euler(); o.scale = (w_, max(1.2, v.length / 2 / .0105 + .55), w_)
+    return d
 def pose_x(x):
     """x＝2000番からの秒"""
     keys = list(XD); a_ = 0.0
@@ -44,7 +50,7 @@ def pose_x(x):
     for _ in range(2): pose_body(B, Mi @ (g_ - f_ * .036 - nr_ * .004), Mi @ hl_); f_ = (M_ @ V3(B["R"]["hand"].location) - M_ @ V3(B["R"]["eb"].location)).normalized()
     B["lean_max"] = lm_
     vis([sh for _, sh_, so_, _, _ in q["legs"] for sh in [sh_, so_] + list(sh_.children_recursive) + list(so_.children_recursive)], False)
-    h_ = M_ @ V3(B["R"]["hand"].location) + f_ * .036 + nr_ * .006; XPEN.location = tip; XPEN.rotation_quaternion = (h_ - tip).to_track_quat("Z", "Y"); B["head"].rotation_euler = (math.radians(24), 0, math.radians(4) + .04 * math.sin(u * 2.1)); face_set(FACES, 202, "worry")
+    h_ = M_ @ V3(B["R"]["hand"].location) + f_ * .036 + nr_ * .006; XPEN.location = tip; XPEN.rotation_quaternion = nigiru(B["R"]["hand"], M_, tip).to_track_quat("Z", "Y"); B["head"].rotation_euler = (math.radians(24), 0, math.radians(4) + .04 * math.sin(u * 2.1)); face_set(FACES, 202, "worry")
     for i_, nm_ in enumerate(("c0", "c1", "c3")):      # 待つ人: 頬づえ・よそ見
         b_ = PEOPLE[nm_]["body"]; R0_, L0_ = V3(b_["R"]["rest"]), V3(b_["L"]["rest"]); w_ = ease(sg(math.sin(u * 1.3 + i_ * 1.9 + (1.0 if key == "toki" else 0)), .0, .7)); pose_body(b_, R0_.lerp(V3((.045, -.590, 1.190)), w_), L0_); b_["head"].rotation_euler = (b_["head"].rotation_euler[0], .10 * w_, .22 * math.sin(u * 1.1 + i_ * 2.2)); face_set(FACES, 200 + int(nm_[1]), "worry")
     k = 1 - (1 - k) ** 1.6

@@ -4,7 +4,7 @@ FUDA = {"kona": ("ユリア樹脂", .97), "seibun": ("尿素 ＋ ホルムアル
 def OVER(im, k, u, d, A, s):
     if k == "op": title(im, "麻雀牌ができるまで", u + .4, WHITE, 84, 352, INK)      # 動画の題は、1コマ目から
     if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 80, 352)
-    if k == "te": bubble(im, (.50, .40), "…白だ。", u - .95, 72, -150)
+    if k == "te": bubble(im, (.80, .42), "…白だ。", u - .95, 72, -150)      # 手にかからない、右上
     return False
 def CUES():
     c = [FO.cue(.05, "サー", 3), FO.cue(at_("kona", .5), "牌", -4), FO.cue(at_("press") + 1.70, "ドン"), FO.cue(at_("press") + 1.95, "シュー", -2), FO.cue(at_("choco") + 1.4, "シュー", -4), FO.cue(at_("mizo") + .10, "牌", -2)]

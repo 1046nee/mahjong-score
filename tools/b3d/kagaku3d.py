@@ -43,6 +43,11 @@ def nuri(c, m, key):
     k = c + key
     if k not in X3._T: q = X3.tile_mesh(c).copy(); [q.materials.__setitem__(i, m) for i in range(len(q.materials))]; X3._T[k] = q
     return k
+def nuri_se(c, m, key):
+    """背の色は残して、表と横だけを1つの材質にする（背中を付けたあと・色を入れる前の牌）"""
+    k = c + key
+    if k not in X3._T: q = X3.tile_mesh(c).copy(); [q.materials.__setitem__(i, m) for i in range(len(q.materials)) if not q.materials[i].name.startswith("back")]; X3._T[k] = q
+    return k
 def cut(c, co, no, key):
     """牌の一部だけ（co を通り no の向きの側を捨てる）。切り口はふさぐ"""
     import bmesh; k = c + "cut" + key
@@ -54,12 +59,12 @@ def omote(c, n=(330, 440)):
     me = X3.tile_mesh(c); uv = me.uv_layers.active.data; k = next(i for i, m in enumerate(me.materials) if m.name.startswith("face_")); im = next(q.image for q in me.materials[k].node_tree.nodes if q.type == "TEX_IMAGE" and any(l.to_socket.name == "Base Color" for l in q.outputs[0].links)); w, h = im.size; px = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
     A = np.array([(*me.vertices[me.loops[l].vertex_index].co[:2], 1) for p in me.polygons if p.material_index == k and p.normal.z > .98 for l in p.loop_indices]); B = np.array([uv[l].uv[:] for p in me.polygons if p.material_index == k and p.normal.z > .98 for l in p.loop_indices]); T = np.linalg.lstsq(A, B, rcond=None)[0]
     X, Y = np.meshgrid(np.linspace(-TW / 2, TW / 2, n[0]), np.linspace(-TL / 2, TL / 2, n[1])); U = np.stack([X, Y, np.ones_like(X)], -1) @ T; c_ = px[np.clip((U[..., 1] % 1 * h).astype(int), 0, h - 1), np.clip((U[..., 0] % 1 * w).astype(int), 0, w - 1), :3]; d = np.clip((np.median(c_.reshape(-1, 3), 0).mean() - c_.min(-1)) / .25, 0, 1); e = (np.abs(X) > TW * .42) | (np.abs(Y) > TL * .43); d[e] = 0; return X, Y, d, c_
-def mizo(c, k, m, fuka=.010, nuru=0.0):
-    """表に、絵の形の本物のみぞがある牌（寝かせた形。底は z=0）。nuru＝左から何割まで色が入ったか"""
-    X, Y, d, col = omote(c)
+def mizo(c, k, m, fuka=.010, nuru=0.0, se=None, at=(0, 0, 0), n=(330, 440)):
+    """表に、絵の形の本物のみぞがある牌（寝かせた形。底は z=0）。nuru＝左から何割まで色が入ったか・se＝背の材質（付けると、下の45%が背の色）・at＝置く所・n＝網の細かさ"""
+    X, Y, d, col = omote(c, n)
     for _ in range(2): d = (d + np.roll(d, 1, 0) + np.roll(d, -1, 0) + np.roll(d, 1, 1) + np.roll(d, -1, 1)) / 5
     iro = nuru > 0 and (X / TW + .5) < nuru; h, w = d.shape; r = .035; ex = np.clip(np.abs(X) - (TW / 2 - r), 0, None); ey = np.clip(np.abs(Y) - (TL / 2 - r), 0, None); q = np.minimum(np.hypot(ex, ey), r); Z = TT - (r - np.sqrt(np.maximum(r * r - q * q, 0))) - fuka * d * (1 - .55 * iro if nuru > 0 else 1); V = np.stack([X, Y, Z], -1).reshape(-1, 3) * k; I = np.arange(h * w).reshape(h, w); F = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); F = F[(np.hypot(ex, ey).ravel()[F] <= r * 1.03).all(1)]
-    me = bpy.data.meshes.new("mizo"); me.from_pydata(V.tolist(), [], F.tolist()); me.materials.append(m); me.shade_smooth(); o = add(bpy.data.objects.new("mizo", me)); L = [(sx * (TW / 2 - r) + r * math.cos(a), sy * (TL / 2 - r) + r * math.sin(a)) for sx, sy, a0 in ((1, 1, 0), (-1, 1, math.pi / 2), (-1, -1, math.pi), (1, -1, math.pi * 1.5)) for a in np.linspace(a0, a0 + math.pi / 2, 12)]; n_ = len(L); mb = bpy.data.meshes.new("gawa"); mb.from_pydata([(x * k, y * k, z * k) for z in (0, TT - r) for x, y in L], [], [(q, (q + 1) % n_, (q + 1) % n_ + n_, q + n_) for q in range(n_)]); mb.materials.append(m); mb.shade_smooth(); add(bpy.data.objects.new("gawa", mb))      # 横の面
+    me = bpy.data.meshes.new("mizo"); me.from_pydata(V.tolist(), [], F.tolist()); me.materials.append(m); me.shade_smooth(); o = add(bpy.data.objects.new("mizo", me)); L = [(sx * (TW / 2 - r) + r * math.cos(a), sy * (TL / 2 - r) + r * math.sin(a)) for sx, sy, a0 in ((1, 1, 0), (-1, 1, math.pi / 2), (-1, -1, math.pi), (1, -1, math.pi * 1.5)) for a in np.linspace(a0, a0 + math.pi / 2, 12)]; n_ = len(L); zs = (0, TT - r) if se is None else (0, TT * .45, TT - r); mb = bpy.data.meshes.new("gawa"); mb.from_pydata([(x * k, y * k, z * k) for z in zs for x, y in L], [], [(q + j * n_, (q + 1) % n_ + j * n_, (q + 1) % n_ + (j + 1) * n_, q + (j + 1) * n_) for j in range(len(zs) - 1) for q in range(n_)]); mb.materials.append(m); se and mb.materials.append(se); mb.shade_smooth(); [setattr(f_, "material_index", 1) for f_ in mb.polygons[:n_]] if se else None; og = add(bpy.data.objects.new("gawa", mb)); o.location = og.location = at      # 横の面
     if nuru > 0:
         ca = me.color_attributes.new("iro", "FLOAT_COLOR", "POINT"); base = np.array(hx("#F3EFE4")[:3]); C = np.where((iro & (d > .3))[..., None], col ** 1.0, base); ca.data.foreach_set("color", np.concatenate([C, np.ones((h, w, 1))], -1).astype(np.float32).ravel()); mm = mat("mizoiro", "#F3EFE4", .25, coat=.4); nt = mm.node_tree; q = nt.nodes.new("ShaderNodeVertexColor"); q.layer_name = "iro"; nt.links.new(q.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"]); me.materials[0] = mm
     return o
@@ -67,15 +72,34 @@ SKIN = "#F2C39B"
 def te(p, k=1.0, yaw=0.0, pinch=False):
     """手（丸い手のひら・短い指）。手のひらが上。pinch＝つまむ形"""
     e = add(bpy.data.objects.new("te", None)); m = mat("hada", SKIN, .55, sss=.15); s = mat("sode", "#177083", .8)
-    if pinch: tama((0, 0, 0), .20, m, (1, .85, 1.0), e); bou((-.03, -.08, -.10), (-.05, -.20, -.34), .062, m, None, e); tama((-.05, -.20, -.34), .062, m, (1, 1, 1), e); [(bou((x, .05, -.10), (x * .9, .06, -.36), .058, m, None, e), tama((x * .9, .06, -.36), .058, m, (1, 1, 1), e)) for x in (-.09, .02, .13)]; bou((0, .02, .12), (.25, .25, .95), .15, s, .20, e)
+    if pinch: tama((0, 0, 0), .20, m, (1, .85, 1.0), e); bou((-.03, -.08, -.10), (-.05, -.20, -.34), .062, m, None, e); tama((-.05, -.20, -.34), .062, m, (1, 1, 1), e); [(bou((x, .05, -.10), (x * .9, .06, -.36), .058, m, None, e), tama((x * .9, .06, -.36), .058, m, (1, 1, 1), e)) for x in (-.09, .02, .13)]; bou((0, .02, .12), (.25, .25, .95), .15, s, .20, e); bou((.245, .245, .93), (1.05, 1.05, 3.6), .20, s, .24, e)
     else: tama((0, 0, -.09), .34, m, (1.0, .86, .34), e); [(bou((x, -.20, -.07), (x * 1.18, -.46, .03), .066, m, None, e), tama((x * 1.18, -.46, .03), .066, m, (1, 1, 1), e)) for x in (-.21, -.07, .07, .21)]; bou((-.27, .02, -.06), (-.44, -.16, .08), .068, m, None, e); tama((-.44, -.16, .08), .068, m, (1, 1, 1), e); bou((0, .22, -.10), (.0, 1.3, -.25), .19, s, .24, e)
     e.location = p; e.scale = (k,) * 3; e.rotation_euler = (0, 0, yaw); return e
+SODE = ("#177083", "#D9A72E", "#8A5AA8", "#4E9A5A")      # 4人の袖
+def te2(p, yaw=0.0, k=1.0, col=SODE[0], side=1, pitch=0.0, nagasa=1.6, agaru=.35):
+    """下を向いた手（指は、yaw＝0 で -y へのびる）。side＝右手 1・左手 -1"""
+    e = add(bpy.data.objects.new("te2", None)); m = mat("hada", SKIN, .55, sss=.15); s = mat("sode" + col, col, .8); tama((0, 0, 0), .34, m, (1.0, .86, .40), e)
+    for x in (-.21, -.07, .07, .21): q = (x * 1.14, -.45 + abs(x) * .25, -.07); bou((x, -.20, 0), q, .070, m, None, e); tama(q, .070, m, (1, 1, 1), e)
+    bou((side * .27, .03, -.01), (side * .43, -.17, -.07), .072, m, None, e); tama((side * .43, -.17, -.07), .072, m, (1, 1, 1), e); bou((0, .20, .01), (0, .20 + nagasa, .01 + agaru), .19, s, .25, e); tama((0, .22, .012), .20, s, (1, .5, 1), e); e.location = p; e.scale = (k,) * 3; e.rotation_euler = (pitch, 0, yaw); return e
+def furuhai(c, p, rot=(0, 0, 0), k=1.0):
+    """昔の牌（表は骨・背は竹）"""
+    n = c + "furu"
+    if n not in X3._T:
+        q = X3.tile_mesh(c).copy()
+        for i, m in enumerate(q.materials):
+            if m.name.startswith("back"): q.materials[i] = mat("furutake", "#B9803A", .5)
+            elif m.name.startswith("ivory"): q.materials[i] = mat("furuhone", "#E8DAB4", .5, sss=.1)
+        X3._T[n] = q
+    return tile(n, p, rot, k)
 # ---- 分子（球と棒）: C＝こい灰・O＝赤・N＝青・H＝白
 ATOM = dict(C=("#39434D", .15), O=("#E0402F", .145), N=("#2F78E0", .145), H=("#F4F4EE", .095))
 UREA = ([("C", (0, 0, 0)), ("O", (0, 0, .34)), ("N", (-.31, 0, -.17)), ("N", (.31, 0, -.17)), ("H", (-.53, 0, -.03)), ("H", (-.33, 0, -.42)), ("H", (.53, 0, -.03)), ("H", (.33, 0, -.42))], [(0, 1), (0, 2), (0, 3), (2, 4), (2, 5), (3, 6), (3, 7)])
 FORM = ([("C", (0, 0, 0)), ("O", (0, 0, .34)), ("H", (-.24, 0, -.15)), ("H", (.24, 0, -.15))], [(0, 1), (0, 2), (0, 3)])
 def bunshi(M, p, rot=(0, 0, 0), k=1.0):
     e = add(bpy.data.objects.new("mol", None)); r = mat("ude", "#C9D2D6", .3); [tama(q, ATOM[a][1], mat("at" + a, ATOM[a][0], .22, coat=.5), (1, 1, 1), e) for a, q in M[0]]; [bou(M[0][a][1], M[0][b][1], .045, r, None, e) for a, b in M[1]]; e.location = p; e.rotation_euler = rot; e.scale = (k,) * 3; return e
+def yuge(x, y, z, u, h=1.6, r=.030, seed=0, col="#FFE6CC"):
+    """湯気: 下は細く濃く、上へ行くほど、うすく消えていく（太いひもに見せない）"""
+    m = glass("yuge_" + col, col, .0, .9); b = m.node_tree.nodes["Principled BSDF"].inputs; b["Alpha"].default_value = .30; b["Emission Color"].default_value = hx(col); b["Emission Strength"].default_value = .25; P = [(x + (.03 + .10 * i / 24) * math.sin(i * .30 - u * 7 + seed), y, z + h * i / 24) for i in range(25)]; o = sen(P, r, m); [setattr(p, "radius", max(.02, math.sin(math.pi * min(1, (i + 1) / 9) / 2) * (1 - i / 24) ** 1.1)) for i, p in enumerate(o.data.splines[0].points)]; return o
 def sen(P, r, m, closed=False):
     """なめらかな線（管）"""
     c = bpy.data.curves.new("sen", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; c.bevel_resolution = 3; s = c.splines.new("POLY"); s.points.add(len(P) - 1); [setattr(q, "co", (*p, 1)) for q, p in zip(s.points, P)]; s.use_cyclic_u = closed; c.materials.append(m); return add(bpy.data.objects.new("sen", c))

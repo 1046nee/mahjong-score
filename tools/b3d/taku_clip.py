@@ -74,6 +74,8 @@ def subtitle(im, t):
     y = 372 if s[3] in KAMI_S and not (s[3] == "jibun" and s[4] == 0) else 1410      # 紙とペンの場面は、上の壁に出す（紙と手をかくさない）
     plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s[3] in KAMI_S and y < 1000 else GR, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)
 BG = None
+OKB = json.load(open(os.path.join(APP, "meta.json")))["ok"]; OK_T = .26      # 「入力完了」のボタンの場所（アプリの画面の座標・幅340）と、押す印を出す秒
+def app_xy(x, y): b = round(PHONE_W * .035); k = (PHONE_W - 2 * b) / 340; return W / 2 - PHONE_W / 2 + b + x * k, PHONE_CY - round(PHONE_W * 2.06) / 2 + b + round(PHONE_W * .10) + y * k
 def phone_scene(name, big, small, u, sub=None):
     global BG
     if BG is None: BG = Image.blend(load(FE[0]).convert("RGB").filter(ImageFilter.GaussianBlur(34)), Image.new("RGB", (W, H), (10, 58, 68)), .62).convert("RGBA")
@@ -84,10 +86,10 @@ def paper(cache={}):      # 書き終わりかけのスコアシート（合計�
         p = Image.open(os.path.join(KAMI, "sheet.png")).convert("RGBA"); w = 690; h = round(w * p.height / p.width); p = p.resize((w, h), Image.LANCZOS); o = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0)); ImageDraw.Draw(o).rounded_rectangle((30, 38, 30 + w, 38 + h), 8, fill=(0, 20, 26, 150)); o = o.filter(ImageFilter.GaussianBlur(12)); o.paste(p, (30, 30)); cache["p"] = o
     return cache["p"]
 def calc_scene(u, tf):
-    """紙のスコアシートが、くるっと裏返って、同じ8試合の数字がのったアプリの画面になる（tf＝裏返り始める秒。「デジタル化して」の所）"""
-    phone_scene("done", "", None, 0); im = BG.copy(); p = min(1, max(0, (u - tf) / FLIP)); q = math.cos(ease(p) * math.pi); a = ease(u / .25)
+    """紙のスコアシートが、くるっと裏返って、7試合までの数字がのったアプリの画面になる（8試合目は、次の場面で入れる。入れたあとと同じ画面を先に見せると、何も変わらない）。tf＝裏返り始める秒（「デジタル化して」の所）"""
+    phone_scene("rank7", "", None, 0); im = BG.copy(); p = min(1, max(0, (u - tf) / FLIP)); q = math.cos(ease(p) * math.pi); a = ease(u / .25)
     if q > 0: c = paper().rotate(-3.5 * (1 - min(1, p * 3)), Image.BICUBIC, expand=True)
-    else: c = PC["done", PHONE_W]; z = 1 + .05 * max(0, 1 - max(0, u - tf - FLIP) / .16) * -q; c = c.resize((round(c.width * z), round(c.height * z)), Image.LANCZOS) if z > 1.002 else c
+    else: c = PC["rank7", PHONE_W]; z = 1 + .05 * max(0, 1 - max(0, u - tf - FLIP) / .16) * -q; c = c.resize((round(c.width * z), round(c.height * z)), Image.LANCZOS) if z > 1.002 else c
     w = max(8, round(c.width * abs(q)))
     if w < c.width - 1: c = c.resize((w, c.height), Image.LANCZOS); dk = Image.new("RGBA", c.size, (0, 0, 0, 0)); dk.paste((0, 24, 30, round(120 * (1 - abs(q)))), (0, 0), c.getchannel("A")); c = Image.alpha_composite(c, dk)      # 横を向くほど暗く
     im.alpha_composite(c, (round(W / 2 - w / 2), round(PHONE_CY + 120 * (1 - a) - c.height / 2))); from safe import HEAD_BIG, HEAD_SMALL
@@ -121,7 +123,10 @@ def comp(t):
         label(im, A, t, "topset", "今の局の牌", say_t("two") + .1, K["two"][1] - .1, 540 - A.get("topset", [0])[0] * W, -900, OR, 50); label(im, A, t, "lowset", "次の局の牌", K["wait"][0] + 1.35, K["two"][1] - .1, 230, 330, GN, 50)
         subtitle(im, t); return im.convert("RGB")
     if k == "ap_calc": return calc_scene(u, FLIP_T - a).convert("RGB")
-    if k == "ap_in": n = min(4, int(max(0, u - .35) / (d - .8) * 5)); return phone_scene(f"in{n}", "点数を入れるだけ", "卓に出ている、最後の点数", u + 1).convert("RGB")
+    if k == "ap_in":
+        n = min(4, int(max(0, u - .35) / (d - .8) * 5)); im = phone_scene(f"in{n}", "点数を入れるだけ", "卓に出ている、最後の点数", u + 1); q = (u - (d - OK_T)) / OK_T      # 終わりに「入力完了」を押す
+        if q > 0: x, y = app_xy((OKB[0] + OKB[2]) / 2, (OKB[1] + OKB[3]) / 2); r = 34 + 46 * q; ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse((x - r, y - r, x + r, y + r), fill=(*OR, int(170 * (1 - q))), outline=(*OR, int(255 * (1 - q))), width=7); im.alpha_composite(ov)
+        return im.convert("RGB")
     if k == "ap_done": return phone_scene("done", "スコアも順位も、全自動", "合計も、すぐ出る", u).convert("RGB")
     if k == "ap_look": return look_scene(u, d, say_t("ap_look", 1) - a).convert("RGB")
     im = load(owari(u)); endcard(im, u, "麻雀のスコア記録は", T=END_T); return im.convert("RGB")
@@ -145,7 +150,7 @@ def audio(path):
     rattle(EVO["tsb"], EVO["tsb"] + 6.6, 0, .24, 4); rattle(EVO["tsb"] + 6.6, T3O, 198, .06, 2); fx = far + hits; fx /= max(1, np.abs(fx).max() / .8); dk = np.ones(N)      # 声が出ている間は、牌の音を下げる（落ちる音で、声が聞きとりにくかった）
     for a, du, *_ in SAYS: dk[int(a * SR):int((a + du) * SR)] = .42
     m = int(.06 * SR); fx *= np.convolve(np.pad(dk, m // 2, mode="edge"), np.ones(m) / m, "valid")[:N]
-    cues = [(p + EV_BELT, BANK[n % 4], -24 if K["suck"][0] < p < K["wait"][0] else -30, "onset") for n, p in enumerate(PICKS) if n % 3 == 0] + [(EV["up"] + .78, BANK[0], -8, "onset"), FO.cue(K["jibun"][0] + XJ["cut"], "めくる"), FO.cue(K["jibun"][0] + XJ["cut"] + .4, "鉛筆", -5), FO.cue(K["kaku"][0] + .1, "鉛筆", 2), FO.cue(K["toki"][0] + .2, "鉛筆", -6), FO.cue(K["ap_end"][0] + .05, "拍手", -3), FO.cue(K["ap_end"][0] + END_T["まじゃすこ"] + CLICK, "クリック")] + [FO.cue(K["ap_in"][0] + .35 + i * (K["ap_in"][1] - K["ap_in"][0] - .8) / 5, "タップ") for i in range(1, 5)] + [FO.cue(x, "めくる") for x in (FLIP_T, K["ap_done"][0], K["ap_look"][0])] + [FO.cue(say_t("ap_look", 1) + .20 * i, "タップ", -6) for i in range(4)]
+    cues = [(p + EV_BELT, BANK[n % 4], -24 if K["suck"][0] < p < K["wait"][0] else -30, "onset") for n, p in enumerate(PICKS) if n % 3 == 0] + [(EV["up"] + .78, BANK[0], -8, "onset"), FO.cue(K["jibun"][0] + XJ["cut"], "めくる"), FO.cue(K["jibun"][0] + XJ["cut"] + .4, "鉛筆", -5), FO.cue(K["kaku"][0] + .1, "鉛筆", 2), FO.cue(K["toki"][0] + .2, "鉛筆", -6), FO.cue(K["ap_end"][0] + .05, "拍手", -3), FO.cue(K["ap_end"][0] + END_T["まじゃすこ"] + CLICK, "クリック")] + [FO.cue(K["ap_in"][0] + .35 + i * (K["ap_in"][1] - K["ap_in"][0] - .8) / 5, "タップ") for i in range(1, 5)] + [FO.cue(K["ap_in"][1] - OK_T, "タップ", 4)] + [FO.cue(x, "めくる") for x in (FLIP_T, K["ap_done"][0], K["ap_look"][0])] + [FO.cue(say_t("ap_look", 1) + .20 * i, "タップ", -6) for i in range(4)]
     try: cues.append((EV["btn"], SK.decode(SK.fetch("mixkit-2579"), SR), -10, "onset"))
     except Exception as e: print("ボタンの音なし", e)
     cues.append((WP.new(sum(SCAN) / 2), fuwa(SR), -15, "peak"))
