@@ -139,8 +139,8 @@ def _():
             for q in range(4): hai(rnd.choice(CODES_), (sx * (1.3 + k * 1.5), 64.2 + .5 * (k % 2) + .28 * k, SEA - 1.0 + q * 2.2 + .35 * (k % 3)), 66, (0, rnd.uniform(-.05, .05), -sx * .25), BKS[(k + q) % 4], up=True) if k > 2 else None
     for k in range(5): hai(rnd.choice(CODES_), ((k - 2) * 1.12, 62.75, ROAD - .62 * 1.0), 40, (0, 0, rnd.uniform(-.05, .05)), BKS[k % 4])      # 落ち口の台
     for sx in (-1, 1):      # 点棒と水の滝
-        for k in range(190): m = k % 3; x, y = sx * rnd.uniform(3.1, 4.3), rnd.uniform(47, 61.5); L = rnd.uniform(.45, .95); o = stick((0, 0, 0), (0, 0, L), rnd.choice((1, 5, 8, 10)), 1.0) if m == 0 else bou("wf", (0, 0, 0), (0, 0, rnd.uniform(1.0, 2.6)), rnd.uniform(.015, .04), CYN if m == 1 else WHT); FL.append((o, x, y, rnd.uniform(0, 1), rnd.uniform(9, 12), rnd.uniform(-.4, .4), tuple(o.scale)))
-        for k in range(26): FL.append((tama("fm", 1, (0, 0, 0), CLD, small=True), sx * rnd.uniform(2.9, 4.6), rnd.uniform(46.5, 62), rnd.random(), 0, k, (rnd.uniform(.35, .75),) * 3))      # 滝つぼのしぶき
+        for k in range(190): m = k % 3; x, y = sx * rnd.uniform(3.1, 4.3), rnd.uniform(47, 61.5); L = rnd.uniform(.45, .95); o = stick((0, 0, 0), (0, 0, L), rnd.choice((1, 5, 8, 10)), 1.0) if m == 0 else bou("wf", (0, 0, 0), (0, 0, rnd.uniform(1.0, 2.6)), rnd.uniform(.015, .04), CYN if m == 1 else WHT); o.name = "meguru_taki"; FL.append((o, x, y, rnd.uniform(0, 1), rnd.uniform(9, 12), rnd.uniform(-.4, .4), tuple(o.scale)))
+        for k in range(26): FL.append((tama("meguru_shibuki", 1, (0, 0, 0), CLD, small=True), sx * rnd.uniform(2.9, 4.6), rnd.uniform(46.5, 62), rnd.random(), 0, k, (rnd.uniform(.35, .75),) * 3))      # 滝つぼのしぶき
     KQ = [(kikyu(p, s, SAD[i], c), V3(p), i) for p, s, i, c in (((-2.4, 66, ROAD + 5.0), 1.0, 2, "p8"), ((2.9, 72, ROAD + 7.0), 1.2, 0, "p7"))]
     def u(t):
         for o, p, rx, tb, k in PL: v = max(0.0, t - tb); o.location = p + V3((.25 * v * math.sin(k * 2.1), -.3 * v, -.5 * MT.G * v * v)); o.rotation_euler.x = rx + v * (2.6 + k % 3) * (1 if k % 2 else -1); o.rotation_euler.y = v * 1.3 * math.sin(k)
@@ -269,7 +269,7 @@ def _():
     for k, (kd, c, n, s) in enumerate((("petal", "#FFC4D6", 70, .10), ("petal", "#8FD35A", 30, .09), ("momiji", "#E8541F", 46, .13), ("yuki", None, 90, .055))):      # 舞う花びら・葉・雪
         if kd == "petal": g = Geo(); g.petal(1, .8, 0, lin(c), cmix(lin(c), (1, 1, 1), .4), .1, .2, .5, .15 if k == 0 else 0, 0); me = g.mesh("p1_" + str(k), PET)
         else: me = head(kd, c)
-        CH[k] = [(obj("chiru", me), rn.uniform(-8, 8), rn.uniform(YS_[k] - 1.5, YS_[k + 1] + 1.5), rn.random(), rn.uniform(.55, 1.0) * (.8 if kd == "yuki" else 1), rn.uniform(0, 6), s * rn.uniform(.7, 1.3)) for _ in range(n)]
+        CH[k] = [(obj("meguru_chiru", me), rn.uniform(-8, 8), rn.uniform(YS_[k] - 1.5, YS_[k + 1] + 1.5), rn.random(), rn.uniform(.55, 1.0) * (.8 if kd == "yuki" else 1), rn.uniform(0, 6), s * rn.uniform(.7, 1.3)) for _ in range(n)]
     for i in range(4):      # ウマの門
         x, y = MT.XL[i], MT.Y_GATE; z = MT.lane_z(i, y)
         for s in (-1, 1): o = stick((x + s * .60, y, z - .1), (x + s * .60, y, z + 3.1), 10, .75); o.rotation_euler.rotate_axis("X", math.pi / 2)
@@ -303,7 +303,7 @@ def _():
     CL = []
     for k in range(150):      # 雲の海
         a = rn.uniform(0, TAU); r = rn.uniform(6.2, 17); x, y = hx + r * math.cos(a), hy + r * math.sin(a) * .95; CL.append((tama("cl", rn.uniform(.8, 2.1), (x, y, -18.4 + rn.uniform(-.5, .5)), CLD, (1.35, 1.1, .55)), k))
-    g = Geo(); g.lathe([(2.3, 15, (1, 1, 1)), (.75, 0, (1, 1, 1))], 40); BM = alpha_glow("m_beam", "#FFF0B8", 1.1, .26, -1); LB = obj("beam", withm(g.mesh("beam", IV), BM), (hx, hy, hz - .1)); SP = [(tama("ks", 1, (0, 0, 0), (WHT, ORBM[3], WARM)[k % 3], small=True), rn.uniform(0, TAU), rn.uniform(.1, 1.0), rn.random(), rn.uniform(.03, .075), rn.uniform(3.2, 5.0)) for k in range(150)]
+    g = Geo(); g.lathe([(2.3, 15, (1, 1, 1)), (.75, 0, (1, 1, 1))], 40); BM = alpha_glow("m_beam", "#FFF0B8", 1.1, .26, -1); LB = obj("beam", withm(g.mesh("beam", IV), BM), (hx, hy, hz - .1)); SP = [(tama("meguru_ks", 1, (0, 0, 0), (WHT, ORBM[3], WARM)[k % 3], small=True), rn.uniform(0, TAU), rn.uniform(.1, 1.0), rn.random(), rn.uniform(.03, .075), rn.uniform(3.2, 5.0)) for k in range(150)]
     LS = spot("okal", "SPOT", (hx, hy, hz + 14), 0, "#FFE9A8", .3, (hx, hy, hz)); LS.data.spot_size = .30; K = [Hk(rn.choice(("s2", "s3", "s4", "s6", "s8", "z6")), (hx + x, hy + y, H(hx + x, hy + y)), 13, x * .35, ph=k, amp=.35, sp=8) for k, (x, y) in enumerate(((-1.9, -1.5), (1.9, -1.6), (-1.1, -2.5), (1.2, -2.6), (-2.7, -.3), (2.7, -.4)))]; BL = [(kikyu(p, s, SAD[i], c), V3(p), i) for p, s, i, c in (((-4.6, 171, -5.5), 1.1, 0, "p3"), ((4.9, 173, -6.8), 1.2, 3, "p4"), ((0.6, 180, -3.0), 1.3, 1, "p5"))]
     def u(t):
         k = ease(sg(t, 35.7, 36.5)) * (1 - .85 * ease(sg(t, 37.9, 38.9))); LB.scale = (max(.001, k),) * 2 + (1,); LS.data.energy = 9000 * k
@@ -377,8 +377,17 @@ def _birdp(t):
     seat = V3((MT.PIV[0], MT.PIV[1], MT.PIV[2] + .50 + .0 * MT.tilt(t))); k = ease(sg(t, 38.6, 43.25)); p = c.lerp(seat, k) + V3((2.2 * math.sin(math.pi * k) * math.sin(1.7 * t), 0, 3.0 * math.sin(math.pi * k)))
     if t < 44.3: return p, 1.0
     k = ease(sg(t, 44.3, 46.2)); a = 1.35 * (t - 44) + .6; r = 4.4; q = V3((MT.GC[0] + r * math.cos(a), MT.GC[1] + 1.2 + r * .45 * math.sin(a), MT.GC[2] + r * .8 * math.sin(a))); return p.lerp(q, k), 1.0
+_BT = []
+def _birdtab(hz=60):
+    """鳥の向きの表（前後・横・回り・羽ばたき）。動く向きを、いつも近い方へ回るようにつなぎ、てんびんに止まる間は手前へ向けて、前後 .4秒でならす（毎コマ、その場の速さから決めると、ゆっくり曲がる所で、1コマで反対を向く）"""
+    import numpy as np
+    n = int(53 * hz); A = np.zeros((n, 4)); y0 = 0.0
+    for k in range(n):
+        t = k / hz; w = min([.15] + [max(.02, .9 * abs(t - c)) for c in (14.2, 34.6)]); p = _birdp(t)[0]; q = _birdp(t + w)[0]; r = _birdp(max(0.0, t - w))[0]; d = q - r; v = d.length / (2 * w); sit = (1 - ease(sg(v, .3, 2.0))) * ease(sg(t, 41.6, 42.6)) * (1 - ease(sg(t, 44.3, 45.0))); m = math.atan2(d.y, d.x) + math.pi / 2 if v > .3 else y0; h = m + ((0.0 - m + math.pi) % TAU - math.pi) * sit; y0 += (h - y0 + math.pi) % TAU - math.pi; d2 = (q - p) - (p - r); A[k] = (max(-.5, min(.5, -d.z / (2 * w) * .10)) * (1 - sit), max(-.6, min(.6, (d.x * d2.y - d.y * d2.x) * 260 * (.06 / w) ** 3)) * (1 - sit), y0, 1 - .85 * sit)
+    g = np.exp(-(np.arange(-24, 25) / 9.0) ** 2 / 2); g /= g.sum(); return np.stack([np.convolve(np.pad(A[:, c], 24, "edge"), g, "valid") for c in range(4)], 1)
 def bird(t):
-    p, on = _birdp(t); q = _birdp(t + .06)[0]; r = _birdp(t - .06)[0] if t > .06 else p; d = q - r; v = d.length / .12; sit = 1 - sg(v, .3, 2.0); h = math.atan2(d.y, d.x) + math.pi / 2 if v > .3 else 0.0; d2 = (q - p) - (p - r); bank = max(-.6, min(.6, (d.x * d2.y - d.y * d2.x) * 260)); return p, Euler((max(-.5, min(.5, -d.z / .12 * .10)) * (1 - sit), bank * (1 - sit), mix(0.0, (h + math.pi) % TAU - math.pi, 1 - sit))), 1 - .85 * sit, on
+    if not _BT: _BT.append(_birdtab())
+    p, on = _birdp(t); x = max(0.0, min(len(_BT[0]) - 1.001, t * 60)); j = int(x); a = _BT[0][j] * (1 - x + j) + _BT[0][j + 1] * (x - j); return p, Euler((float(a[0]), float(a[1]), float(a[2]))), float(a[3]), on
 # ================= 空・明かり・カメラ =================
 #        秒,  空の 下・中（霧の色）・上, 霧の始まり, 霧の濃さ, 太陽の色, 太陽の強さ, 手前の明かり
 SKYK = ((0.0, "#0A3440", "#0E4A58", "#041A2C", 16, .020, "#FFD9A8", 1.2, 700), (3.6, "#0F4C58", "#17697A", "#0A2A48", 16, .018, "#FFD9A8", 1.3, 650), (6.5, "#2A6F86", "#4E9BB0", "#143A6A", 20, .016, "#FFDCB0", 1.9, 500), (9.8, "#3A6E9A", "#7FA9C8", "#23457E", 20, .018, "#FFD2B8", 1.9, 480), (MT.T_DIVE - .02, "#3C86A8", "#8FC6D8", "#2E63A0", 20, .018, "#FFE2C8", 2.0, 460),

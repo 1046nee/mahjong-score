@@ -125,7 +125,7 @@ def s_ten_gi(u=.86):
     Z3 = (z1 + .05, z2, z3); mv = smooth(a / .30) if n else 1; z = (Z3[n] if mv == 1 else lerp(Z3[n - 1], Z3[n], mv)) - d; b = bo(1000, (0, -.02 - .55 * math.sin(math.pi * mv) * (n > 0), z), 1.70, (math.pi / 2 * (mv if n == 1 else n > 0), 0, 0), "suke")
     if n == 1 and mv == 1: rd = random.Random(4); g_ = [q_ for q_ in [(i, rd.random() + (u - 1.3 / 3) * 8, rd.uniform(-.05, .02), rd.uniform(-.05, .05)) for i in range(90)] if q_[1] >= 1 and u - q_[1] % 1 / 8 < .54]; g_ and tsubu([((x % 1 - .5) * 1.84, y, z + h_) for _, x, y, h_ in g_], .016, mat("tb_", "#FFE27A", .4, 8), ids=[i + 1000 * int(x) for i, x, _, _ in g_])
     if n == 2 and mv == 1: TB.chip((0, -.02, z), 1.65, True); point((0, -.6, z), 14, "#FFC860", .1)
-    [point((0, -.7, q), 22, c, .2) for q, c in ((z1, "#FFB040"), (z2, "#FFE27A"), (z3, "#7FE3FF"))]; akari((0, 0, 1.9), 1.15, 1.7); light((0, -7, 3), (0, 0, 2), 500, "#FFFFFF", 3); cam((.9, -8.2, 4.9), (0, 0, 1.98), 82, 8)
+    [point((0, -.7, q), 22, c, .2) for q, c in ((z1, "#FFB040"), (z2, "#FFE27A"), (z3, "#7FE3FF"))]; akari((0, 0, 1.9), 1.15, 1.7); light((0, -7, 3), (0, 0, 2), 500, "#FFFFFF", 3); cam((.9, -8.2, 4.45), (0, 0, 1.50), 82, 8)
 # ---- 15 配牌まで、自動 ----
 def s_hai(u=.8):
     room("#1D7484", "#07262F", .7); K = 1.0; k = .24 * K; box((0, 1.0, -.20), (12, 9, .40), MIDORI(), bev=0); H = ("m2", "m3", "m4", "p3", "p4", "p5", "s6", "s7", "s8", "z1", "z1", "z5", "z7"); up = smooth(u * 1.5)

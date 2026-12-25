@@ -74,14 +74,14 @@ def frame(s):
         while tw(tx, z) > (BTN[0] - W / 2) * 2 - 60: z -= 2
         y = 330 if kind == "sheet" else 1410; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s["ng"] or kind == "sheet" else GR, 238); ctext(im, W / 2, y - 2, tx, z, WHITE)
     return im.convert("RGB")
-C, w, GAP = 4, 372, 18; h = w * 16 // 9; TOPH = 118; ROW = h + 46 + 92; N = len(J["scenes"]); o = Image.new("RGB", (C * (w + GAP) + GAP, TOPH + -(-N // C) * ROW + 6), (247, 244, 236)); d = ImageDraw.Draw(o)
-d.text((GAP, 14), J["title"], font=font(46, 900), fill=GR); d.text((GAP, 74), J["to"], font=font(25, 700), fill=(81, 102, 106))
 def wrap(s, f, W_):
     L = [""]
     for c in s:
         if f.getlength(L[-1] + c) > W_ and c not in "、。」！？": L.append("")
         L[-1] += c
     return L
+C, w, GAP = 4, 372, 18; TO = wrap(J["to"], font(25, 700), C * (w + GAP) - GAP); h = w * 16 // 9; TOPH = 86 + 32 * len(TO); ROW = h + 46 + 92; N = len(J["scenes"]); o = Image.new("RGB", (C * (w + GAP) + GAP, TOPH + -(-N // C) * ROW + 6), (247, 244, 236)); d = ImageDraw.Draw(o)
+d.text((GAP, 14), J["title"], font=font(46, 900), fill=GR); [d.text((GAP, 74 + 32 * i), l, font=font(25, 700), fill=(81, 102, 106)) for i, l in enumerate(TO)]
 for k, s in enumerate(J["scenes"]):
     x, y = GAP + k % C * (w + GAP), TOPH + k // C * ROW; t = f"{k + 1} {s['name']}"; z = 27
     while font(z, 900).getlength(t) > w: z -= 1

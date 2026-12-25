@@ -48,8 +48,8 @@ def ball(p0, p1, T, u):
 def herm(p0, v0, p1, v1, T, u):
     """速さをそろえてつなぐ、なめらかな道"""
     s = max(0.0, min(1.0, u / T)); a, b, c, d = 2 * s ** 3 - 3 * s * s + 1, (s ** 3 - 2 * s * s + s) * T, -2 * s ** 3 + 3 * s * s, (s ** 3 - s * s) * T; return tuple(a * x + b * y + c * z + d * w for x, y, z, w in zip(p0, v0, p1, v1))
-def bounce(u, hs=((4.6, .54), (2.3, .27), (1.0, .12))):
-    """着地してからのはずみ（高さ）"""
+def bounce(u, hs=((4.6, .54), (2.3, .27))):
+    """着地してからのはずみ（高さ）。3回目の小さなはずみ（0.12秒＝3コマ）は、震えに見えるので付けない"""
     for v, T in hs:
         if u < T: return max(0.0, v * u - (2 * v / T) * u * u / 2)
         u -= T
@@ -74,7 +74,7 @@ def _road(i, t):
     y = yg(t) + lagy(i, t); k = ease(sg(y, 44.6, 47.2)); x = mix(XC[i] + .10 * math.sin(1.7 * t + i * 1.7), XB[i], k)
     if y < Y_ROAD: z = ROAD + R + bounce(t - T_LAND[i])
     elif y < Y_BR0 + .3: u = sg(y, Y_ROAD, Y_BR0 + .3); z = mix(ROAD, bridge_z(Y_BR0 + .3), u) + R + .55 * 4 * u * (1 - u)      # 道から橋へ、ひと跳び
-    else: z = bridge_z(y) + R + .035 * abs(math.sin((y - Y_BR0) * math.pi / .72))      # 板を1枚ずつ、ことこと
+    else: z = bridge_z(y) + R + .018 * (1 - math.cos((y - Y_BR0 - .3) * math.tau / 1.485))      # 板の上を、ゆっくり上下（約9コマで1回。板1枚ごとの「ことこと」は、4コマで1回になり、震えに見えた）。橋の終わりで、ちょうど0にもどる
     return x, y, z
 ZC = -24.55; VK = 4.8      # 川の中を流れる高さ・流れの速さ
 T_MOUTH = tuple(T_IN[i] + (90.0 - P_IN[i][1]) / VK for i in range(4))      # 川の口（海へ出る所）
@@ -101,7 +101,7 @@ _YH = table([(26.9, 0), (27.9, 4.9), (28.8, 5.5), (32.9, 5.6), (33.9, 5.2), (34.
 def yh(i, t): return Y_ST + HLAG[i] + (_YH(t) if t > 26.9 else 0)      # ウマの y
 Y_UMA0, Y_UMA1 = 125.0, 137.0; Y_GATE = 124.0; HURD = (119.4, 139.5)      # 坂の始まりと終わり・ウマの門・ハードル（花牌）
 def lane_z(i, y): return FIELD + UMA[i] / 10 * ease(sg(y, Y_UMA0, Y_UMA1))      # +30 → 3.0上・-30 → 3.0下（本当の比で）
-def hop_h(y, h=1.15, w=1.45): return sum(max(0.0, h * (1 - ((y - c) / w) ** 2)) for c in HURD)
+def hop_h(y, h=1.15, w=1.85): return sum(h * max(0.0, 1 - ((y - c) / w) ** 2) ** 2 for c in HURD)      # 飛びこえる高さ（踏み切りと着地は、かたむきが急に変わらない形）
 HILL = (0.0, 164.2, -11.6); HR = 6.2
 def hillz(x, y): return HILL[2] - HR * .92 + HR * .92 * math.sqrt(max(0.0, 1 - ((x - HILL[0]) / (HR * 1.05)) ** 2 - ((y - HILL[1]) / HR) ** 2))      # オカの丘の高さ
 STAND = (None, (-1.60, 160.9), (1.60, 160.7), (.0, 159.9)); CTH = (0, -.30, .30, 0.0); T_LEAP = (99, 34.78, 34.92, 35.06); T_LP = 1.12      # 1位の玉を追って、2〜4位のウマが丘の中ほどへ跳び、見上げる
