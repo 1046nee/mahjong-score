@@ -48,7 +48,7 @@ def on_head(name, pts, w, m):      # 像の顔の表面に沿う線（顔の座�
 def on_body(name, pts, w, m):      # 胸から腹の表面（体の座標 x・z。前は -y）
     cu = curve_line(name, [V3((x, -.8 + .8 - .0, 0)) + V3((x * 0, y_, z)) for x, y_, z in pts], w, m); cu.parent = _z; return cu
 put_person(0, V3((0, 0, 0)), 0, 0, 0, None, KUMU); bpy.context.view_layer.update()
-HIBI = [on_head("hb1", [(.044, .108), (.022, .084), (.052, .060), (.026, .034), (.056, .008), (.038, -.030), (.060, -.056)], .0052, CRK), on_head("hb2", [(.052, .060), (.074, .066), (.092, .044)], .0040, CRK), on_head("hb3", [(.026, .034), (-.004, .026), (-.022, .002)], .0038, CRK)]
+HIBI = [on_head("hb1", [(.044, .108), (.022, .084), (.052, .060), (.026, .034), (.056, .008), (.038, -.030), (.060, -.056)], .0098, CRK), on_head("hb2", [(.052, .060), (.074, .066), (.092, .044)], .0078, CRK), on_head("hb3", [(.026, .034), (-.004, .026), (-.022, .002)], .0074, CRK)]
 BAN = []
 def ban_():      # ばんそうこう（ひびの上に、十字）
     hd = bpy.data.objects["headroot200"]; M = RT(0).matrix_world.inverted() @ hd.matrix_world; p = V3((.032, HZ(.032, .055) + .004, .055)); e = bpy.data.objects.new("bnd", None); add(e); e.parent = _z; e.matrix_local = M @ Matrix.Translation(p) @ Matrix.Rotation(-.28, 4, "Z") @ Matrix.Rotation(-.45, 4, "X"); tp, pd = pmat("sk_tape", "#E9BE8E", .7, .03), pmat("sk_pad", "#F6E6CF", .8, .02)
@@ -86,11 +86,16 @@ def fuda(name, t, v, col):
     e = koro(name, (0, 0, -60), 0); m = pmat("sk_" + name, col, .45, .02); bbox(name + "0", (.46, .020, .26), V3((0, .006, 0)), glow("sk_fuda", "#F7FBFC", .55), parent=e, r=.10); bbox(name + "1", (.46, .024, .082), V3((0, .004, .090)), m, parent=e, r=.14); a = fitg(text3d(name + "2", t, V3((0, -.010, .090)), .058, M_WHITE, ext=.0015), .058 * len(t) * .92); b = fitg(text3d(name + "3", v, V3((0, -.007, -.040)), .12, m, ext=.002), .34); a.parent = b.parent = e; return e
 FUDA = [fuda("fd0", "トップ率", "27.4%", "#177083"), fuda("fd1", "ラス回避率", "82.1%", "#2F62C0"), fuda("fd2", "レート", "1820", "#8A4AA8")]
 # ---- 小さなロボットと、牌譜 ----
-ROB = koro("rob", (0, 0, -60), 0); ROBA = {}
+ROB = koro("rob", (0, 0, -60), 0); ROBA, KAO = {}, {}
+def komari(H, C_):
+    """困り顔: 目は細く、外が下がる・口はへの字・頭のわきに汗"""
+    L = [fsphere("rbk1", .026, V3((s * .058, -.128, .120)), C_, (1.15, .35, .50), H) for s in (-1, 1)]; [setattr(o, "rotation_euler", (0, s * .50, 0)) for o, s in zip(L, (-1, 1))]; L.append(curve_line("rbk2", [V3((x * .034, -.130, .056 + .018 * (1 - x * x))) for x in (-1, -.6, -.3, 0, .3, .6, 1)], .0050, C_)); L[2].parent = H
+    a = pmat("rb_ase", "#4FA8E8", .12, .02); L += [fsphere("rbk3", .024, V3((.150, -.100, .175)), a, (.85, .6, 1.0), H), cyl_p("rbk4", .009, .030, V3((.150, -.100, .203)), a, H), fsphere("rbk5", .0095, V3((.150, -.100, .220)), a, (.9, .6, 1.6), H)]; KAO["k"] = L
+def kao(k): vis(KAO["n"], k == "n"); vis(KAO["k"], k == "k")
 def robo():
     W_, D_, C_ = pmat("rb_w", "#F4F7F8", .30, .02), pmat("rb_d", "#1B2A33", .18, .02), glow("rb_c", "#63E6FF", 2.6); T_ = pmat("rb_t", "#177083", .35, .03); B = lambda n, s, p, m, r=.2, par=ROB, rot=(0, 0, 0): bbox(n, s, V3(p), m, rot, par, r=r)
     B("rb1", (.26, .20, .24), (0, 0, .20), W_, .22); B("rb2", (.15, .02, .10), (0, -.102, .215), T_, .2); [fsphere("rb3", .052, V3((s * .085, 0, .052)), D_, (.7, 1.25, 1), ROB) for s in (-1, 1)]; cyl_p("rb4", .045, .05, V3((0, 0, .34)), D_, ROB)
-    H = koro("rbh", (0, 0, .36), 0); H.parent = ROB; B("rb5", (.32, .24, .22), (0, 0, .115), W_, .26, H); B("rb6", (.25, .02, .145), (0, -.118, .112), D_, .30, H); [fsphere("rb7", .024, V3((s * .058, -.128, .122)), C_, (1, .35, 1.25), H) for s in (-1, 1)]; o = curve_line("rb8", [V3((x * .030, -.130, .078 - .010 * (1 - x * x))) for x in (-1, -.5, 0, .5, 1)], .0042, C_); o.parent = H; cyl_p("rb9", .006, .08, V3((0, 0, .26)), D_, H); fsphere("rb10", .020, V3((0, 0, .31)), glow("rb_a", "#FF8A5A", 2.0), (1, 1, 1), H); ROBA["h"] = H
+    H = koro("rbh", (0, 0, .36), 0); H.parent = ROB; B("rb5", (.32, .24, .22), (0, 0, .115), W_, .26, H); B("rb6", (.25, .02, .145), (0, -.118, .112), D_, .30, H); KAO["n"] = [fsphere("rb7", .024, V3((s * .058, -.128, .122)), C_, (1, .35, 1.25), H) for s in (-1, 1)] + [curve_line("rb8", [V3((x * .030, -.130, .078 - .010 * (1 - x * x))) for x in (-1, -.5, 0, .5, 1)], .0042, C_)]; KAO["n"][2].parent = H; komari(H, C_); cyl_p("rb9", .006, .08, V3((0, 0, .26)), D_, H); fsphere("rb10", .020, V3((0, 0, .31)), glow("rb_a", "#FF8A5A", 2.0), (1, 1, 1), H); ROBA["h"] = H
     for s, n in ((-1, "r"), (1, "l")): a = koro("rba" + n, (s * .145, 0, .27), 0); a.parent = ROB; fsphere("rb11", .032, V3((0, 0, 0)), D_, (1, 1, 1), a); cyl_p("rb12", .020, .13, V3((0, 0, -.075)), W_, a); fsphere("rb13", .034, V3((0, 0, -.150)), T_, (1, 1, 1), a); ROBA[n] = a
     pn = koro("rbp", (0, -.01, -.155), 0); pn.parent = ROBA["r"]; cyl_p("rb14", .011, .19, V3((0, 0, -.02)), RED2, pn); lathe_ = fsphere("rb15", .010, V3((0, 0, -.118)), BLK_, (.8, .8, 1.6), pn); ROBA["pen"] = pn
 robo()
@@ -101,6 +106,28 @@ def haifu():      # 牌譜: 1巡ごとの手牌の行に、赤い丸（悪手）
         for k, c in enumerate(L): o = bpy.data.objects.new(f"hft{r}{k}", deck_mesh(c, BK_A)); add(o); o.parent = HAIFU; o.scale = (1.9, 1.9, .16); o.location = (-.395 + k * .054 + (.05 if k == 12 else 0), .205 - r * .135, .006)
     for k, (r, c) in enumerate(((0, 12), (2, 12), (3, 3))): x, y = -.395 + c * .054 + (.05 if c == 12 else 0), .205 - r * .135; o = curve_line(f"hfm{k}", [V3((x + .045 * math.cos(a_ * .42), y + .062 * math.sin(a_ * .42), .016)) for a_ in range(16)], .0062, RED2); o.parent = HAIFU
 haifu(); SKP = [ZOU, *ZOU.children_recursive, *OSHI, CAL, *CAL.children_recursive, ROB, *ROB.children_recursive, HAIFU, *HAIFU.children_recursive]; [SKP.extend([e, *e.children_recursive]) for e in KIN + LAS + PAGE + FUDA]
+# ---- 3人が持つスマホ（「やっぱり、最強」。上司を、スマホごしに見る） ----
+TEL = []; TELP = ((1, .185, .745, .10), (2, .50, .775, 0.0), (3, .815, .745, -.10)); TELW = .26      # (だれの手, 画面の横・縦, かたむき)・映る幅（0〜1）
+def tel_():
+    """スマホ＋下からのびる手。手・そでは、その人の体と同じ部品の写し。画面は --tel の絵（順位の画面。無ければ見本の順位）"""
+    for i, *_ in TELP:
+        e = koro(f"tel{i}", (0, 0, -60), 0); A_ = PEOPLE[NM[i]]["body"]["R"]; h = A_["hand"]; sk = h.data.materials[0]; sumaho(f"telp{i}", e, (0, 0, 0), .095, (0, 0, 0), arg("--tel", "") or "rank"); w = bpy.data.objects.new(f"telh{i}", None); add(w); w.parent = e; w.location = (0, .030, -.098)
+        for o in [h, *h.children]: c = bpy.data.objects.new(f"telg{i}", o.data); add(c); c.parent = w; c.matrix_local = (Matrix.Rotation(math.radians(90), 4, "X") @ (Matrix.Identity(4) if o is h else o.matrix_basis.copy())) @ (Matrix.Diagonal((*h.scale, 1)) if o is h else Matrix.Identity(4))
+        for s in (-1, 1): fsphere(f"telt{i}", .0125, V3((s * .047, -.003, -.068)), sk, (.75, .95, 1.6), e)      # 親指と、反対がわの指先
+        cyl_p(f"tela{i}", .0265, .08, V3((0, .030, -.135)), sk, e); cyl_p(f"tels{i}", .043, .30, V3((0, .030, -.300)), A_["slv"].data.materials[0], e); fsphere(f"telc{i}", .043, V3((0, .030, -.152)), A_["slv"].data.materials[0], (1, 1, .35), e); TEL.append(e)
+tel_(); [SKP.extend([e, *e.children_recursive]) for e in TEL]
+def tel_put(nm, q=(1, 1, 1)):
+    """場面 nm のカメラ（着いた所）から見て、決めた場所に来るように置く。q＝0（画面の下）〜1（着いた所）"""
+    (l, t, z, _) = STILL[nm][1]; l, t = V3(l), V3(t); M = Matrix.LocRotScale(l, (t - l).to_track_quat("-Z", "Y"), None); k = z * WIDE / 36; d = .095 * k / TELW
+    for e, (_, x, y, a), g in zip(TEL, TELP, q): m = M @ Matrix.Translation(((x - .5) * d / k, -(y + .55 * (1 - g) - .5) * (16 / 9) * d / k, -d)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(math.radians(-90), 4, "X"); e.location = m.translation; e.rotation_euler = m.to_euler()
+def tel_kado():
+    """スマホの正面の4すみ（左下・右下・右上・左上）。字をのせる時に、本物の画面をくっきり重ねる（clip_saikyo.py）"""
+    o = []
+    for e in TEL:
+        if e.location.z < -20: continue
+        w = .095; q = [_wc(sc, cam, e.matrix_world @ V3((x * w / 2, -w * .059, z * w * 1.03))) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; o.append([[round(p.x, 5), round(1 - p.y, 5)] for p in q])
+    return o
+def heads2(): t = tel_kado(); return {**heads_(), **({"_tel": t} if t else {})}
 # ---- 置く ----
 YAY = (V3((.215, -.64, 1.30)), V3((-.215, -.64, 1.30)))
 def put(e, p, rz=0.0, rx=0.0, ry=0.0, k=1.0): e.location = V3(p); e.rotation_euler = (rx, ry, rz); e.scale = (k,) * 3
@@ -115,32 +142,37 @@ def k_reki():
     sit_(4, 0, 2, "n", (TB(-.02, -.30, TOP + .10), None), nod=-.10); sit_(2, 0, 1, "n"); sit_(3, 0, 3, "n"); put(CAL, (-.05, Y1 - .16, FL + 1.70)); [vis([o], y == 2010) for y, o in YEARS.items()]
     for k, (x, y, z, a, b) in enumerate(((.52, 1.7, 2.05, .5, .5), (-.62, 1.5, 1.80, -.6, .9), (.60, .6, 1.42, .9, 1.1), (-.72, .2, .62, .2, 1.45))): put(PAGE[k], (x, y, z), a, b, .3)
 PHN = (V3((.165, -.600, 1.215)), None)      # 若手が、右手でスマホを上げて見せる
+APX = .32; FAP = ((-.42, -2.40, 2.06, .16), (.03, -2.40, 2.34, 0), (.48, -2.40, 2.06, -.16))      # 上司は右寄り（うしろの総務の頭と、重ねない）。札は高く（札と頭の間に、若手のふきだしが入る）
 def k_app():
-    three(("joy", "n", "n"), hands=(PHN, None, None)); boss(BX + .30, BY, (0, -5.8), "n", turn=.22, nod=.04); hold(1, (0, .006, .072), 62, True); miru(BX, BY, (1, 2, 3))
-    for k, (x, y, z, a) in enumerate(((-.47, -2.40, 1.70, .22), (.02, -2.30, 2.06, 0), (.50, -2.40, 1.70, -.22))): put(FUDA[k], (x, y, z), a, 0, 0, .94)
-def k_ai(): three(("smile", "smile", "smile")); boss(.86, -.55, (.2, -4.0), "n", nod=-.10, turn=.35); put(HAIFU, (-.10, -2.80, FL + .010), .10, 0, 0, 1.12); put(ROB, (.06, -2.50, FL), -.14, 0, 0, 1.45); ROBA["r"].rotation_euler = (math.radians(-38), math.radians(10), 0); ROBA["h"].rotation_euler = (math.radians(22), 0, 0); [look_at(i, (.1, -2.6, 0), 1.0) for i in (1, 3)]
+    three(("joy", "n", "n"), hands=(PHN, None, None)); boss(APX, BY, (0, -5.8), "n", turn=.22, nod=.04); hold(1, (0, .006, .072), 62, True); miru(APX, BY, (1, 2, 3))
+    for k, (x, y, z, a) in enumerate(FAP): put(FUDA[k], (x, y, z), a, 0, 0, .94)
+AIB = (1.62, -.20, (3.2, -2.2))      # 上司は、課長の右で、そっぽを向く（頭が重ならない）
+def k_ai(): three(("smile", "smile", "smile")); boss(*AIB, "n", nod=.02, turn=.25); put(HAIFU, (-.10, -2.80, FL + .010), .10, 0, 0, 1.12); put(ROB, (.06, -2.50, FL), -.14, 0, 0, 1.45); ROBA["r"].rotation_euler = (math.radians(-38), math.radians(10), 0); ROBA["h"].rotation_euler = (math.radians(22), 0, 0); [look_at(i, (.1, -2.6, 0), 1.0) for i in (1, 3)]
+FYA = ((-.53, -2.50, 1.93, .25, .06), (-.10, -2.50, 2.09, .2, -.07), (-.53, -2.50, 2.24, .25, .08))      # 札は左上（下に、上司のふきだしが入る）
 def k_yara():
-    three(); boss(BX + .56, BY, (.0, -5.8), "n", (V3((-.135, -.470, 1.215)), KUMU[1]), turn=.50, nod=.06); put(ROB, (-.50, -2.86, FL), .95, 0, 0, 1.2); ROBA["h"].rotation_euler = (math.radians(20), 0, 0); [put(FUDA[k], p, a, 0, r_) for k, (p, a, r_) in enumerate((((-.52, -2.50, 1.62), .4, .10), ((-.24, -2.42, 1.96), .3, -.12), ((-.56, -2.44, 2.24), .4, .16)))]; miru(BX, BY)
+    three(); boss(BX + .56, BY, (.0, -5.8), "n", (V3((-.135, -.470, 1.215)), KUMU[1]), turn=.50, nod=.06); put(ROB, (-.50, -2.86, FL), .95, 0, 0, 1.2); ROBA["h"].rotation_euler = (math.radians(20), 0, 0); [put(FUDA[k], p, a, 0, r_, .80) for k, (*p, a, r_) in enumerate(FYA)]; miru(BX, BY)
 SUKUME = (V3((.250, -.640, 1.13)), V3((-.250, -.640, 1.13)))      # 首をすくめて、両手を開く
-def k_damaru(): three(("n", "worry", "n"), hands=(SUKUME,) * 3); boss(.66, .75, (.2, -5.0), "joy", nod=-.10); [PEOPLE[NM[i]]["body"]["head"].rotation_euler.__setitem__(2, a) for i, a in ((1, -.62), (3, .62))]; put(ROB, (-.50, -2.80, FL), .10, 0, 0, 1.15); [setattr(ROBA[n], "rotation_euler", (math.radians(-52), s * 1.0, 0)) for n, s in (("r", 1), ("l", -1))]
+def k_damaru(): three(("n", "worry", "n"), hands=(SUKUME,) * 3); boss(.66, .75, (.2, -5.0), "joy", nod=-.10); [PEOPLE[NM[i]]["body"]["head"].rotation_euler.__setitem__(2, a) for i, a in ((1, -.62), (3, .62))]; kao("k"); put(ROB, (-.40, -2.80, FL), .10, 0, 0, 1.10); [setattr(ROBA[n], "rotation_euler", (math.radians(-52), s * 1.0, 0)) for n, s in (("r", 1), ("l", -1))]
 def k_wasure():
     boss(-1.18, Y1 - .42, (-.7, -2.0), "worry", (V3((.31, -.80, 1.22)), V3((-.31, -.80, 1.22))), nod=.03); FUSU[1].location.x = OX + OW / 4 - .52; kin()
-    t_ = 1.02; P_, Q_ = koma.sim_koma(GAKU["pos"], GAKU["rot"], t_ * 30)      # 額縁のなだれは、物理の計算（saikyo_sim.py）。静止画は、落ちている途中
+    t_ = .80; P_, Q_ = koma.sim_koma(GAKU["pos"], GAKU["rot"], t_ * 30)      # 額縁のなだれは、物理の計算（saikyo_sim.py）。静止画は、落ちている途中
     for k, e in enumerate(LAS): on = t_ > float(GAKU["t0"][k]) + .034; e.rotation_mode = "QUATERNION"; e.location = V3(P_[k]) + V3((0, 0, FL)) if on else V3((0, 0, -60)); e.rotation_quaternion = Quaternion(Q_[k])
 def k_hibi(): boss(.66, 1.12, (.62, -2.0), "wow", KUMU, nod=.02); vis(HIBI, True); put(ZFU, (-.02, -.40, .02), .25, math.radians(-50), 0); kin()
 PACHI = (V3((.030, -.55, 1.08)), V3((-.030, -.55, 1.08)))
-def k_top(): three(("joy", "joy", "joy"), hands=(PHN, PACHI, PACHI)); boss(BX + .24, BY, (0, -5.8), "smile", STAND, nod=-.04); hold(1, (0, .006, .072), 62, True); vis(HIBI, True); put(ROB, (.52, -2.72, FL), -.12, 0, 0, 1.12); [setattr(ROBA[n], "rotation_euler", (math.radians(-80), s * .75, 0)) for n, s in (("r", -1), ("l", 1))]; miru(BX + .3, BY)
-def k_yappari(): three(("n", "n", "n"), hands=(HOLDP,) * 3); boss(BX, BY, (-.1, -5.8), "joy", nod=.08); vis(HIBI + BAN, True); [PEOPLE[NM[i]]["body"]["head"].rotation_euler.__setitem__(0, -.26) for i in (1, 2, 3)]; kin()
+TOB, TOW, TOK, TOR = (.10, -2.62), (-.50, -2.40), (.62, -2.42), (.50, -2.88)      # 上司・となりに立つ若手・課長・ロボット
+def k_top(): three(("joy",), (PACHI,), ((2, 2),)); stand_(3, *TOK, th_(TOK, (0, -4.6)), "joy", PACHI, turn=.30); stand_(1, *TOW, th_(TOW, (.15, -4.4)), "joy", PHN, turn=-.35); boss(*TOB, (-.30, -5.6), "smile", STAND, nod=.06); hold(1, (0, .006, .072), 20, True); vis(HIBI, True); put(ROB, (*TOR, FL), -.25, 0, 0, .82); [setattr(ROBA[n], "rotation_euler", (math.radians(-80), s * .75, 0)) for n, s in (("r", -1), ("l", 1))]; miru(*TOB, (2,))
+YAB = (.20, .75)      # 像のとなりで、像と同じ腕組み
+def k_yappari(): boss(*YAB, (.35, -1.6), "joy", nod=.08); vis(HIBI + BAN, True); kin(); tel_put("saikyo.yappari")
 def k_ap_end():
     for j, i in enumerate((2, 0, 1, 3)): stand_(i, (j - 1.5) * .42 + .20, -2.05 + .08 * abs(j - 1.5), FR - (j - 1.5) * .07, "joy" if j % 2 else "smile", ((UPR, L0), KUMU, (UPR, UPL), (R0, UPL))[j])
-    vis(HIBI + BAN, True); put(ZOU, (.20, -.62, FL)); put(ROB, (-.78, -2.25, FL), -.14, 0, 0, 1.10); ROBA["r"].rotation_euler = (math.radians(-150), .5, 0)
-OREC = ((-.42, -6.00, 1.62), (.10, -1.2, 1.24), 94, 6.3)      # この場面のファイルのレンズは、36mm が画面の幅にあたる（sensor_fit が横）ので、縦の動画では長めにする
-STILL.clear(); STILL.update({"saikyo.ore": (k_ore, OREC, (0,), 1), "saikyo.reki": (k_reki, ((.06, -4.70, 1.98), (-.02, -.40, 1.38), 72, 6.3), (0,), 1), "saikyo.app": (k_app, ((.10, -6.00, 1.74), (.02, -1.4, 1.36), 90, 6.3), (0,), .9), "saikyo.ai": (k_ai, ((-.50, -5.05, 1.74), (.02, -2.35, .86), 72, 5.6), (0,), 1),
-    "saikyo.yara": (k_yara, ((.05, -6.00, 1.75), (-.08, -1.6, 1.24), 92, 6.3), (0,), 1), "saikyo.damaru": (k_damaru, ((-.15, -5.35, 1.98), (.10, -1.35, 1.06), 82, 6.3), (0,), 1), "saikyo.wasure": (k_wasure, ((.10, -1.75, 1.72), (-.44, 2.0, 1.10), 74, 6.3), (), 1), "saikyo.hibi": (k_hibi, ((.70, -1.05, 1.60), (1.00, 1.9, 1.56), 70, 10), (), 1),
-    "saikyo.top": (k_top, ((.10, -6.00, 1.72), (.10, -1.4, 1.22), 92, 6.3), (0,), 1), "saikyo.yappari": (k_yappari, OREC, (0,), 1), "saikyo.ap_end": (k_ap_end, ((0, -6.3, 1.75), (.06, -1.9, 1.18), 80, 7), (), 1)})
+    vis(HIBI + BAN, True); put(ZOU, (.20, -.62, FL)); put(ROB, (-.72, -2.25, FL), -.14, 0, 0, 1.05); ROBA["r"].rotation_euler = (math.radians(-150), .5, 0)
+OREC = ((-.42, -6.00, 1.62), (.08, -1.2, 1.24), 90, 6.3)      # この場面のファイルのレンズは、36mm が画面の幅にあたる（sensor_fit が横）ので、縦の動画では長めにする
+STILL.clear(); STILL.update({"saikyo.ore": (k_ore, OREC, (0,), 1), "saikyo.reki": (k_reki, ((.06, -4.70, 1.98), (-.02, -.40, 1.30), 57, 6.3), (0,), 1), "saikyo.app": (k_app, ((.10, -6.00, 1.74), (.02, -1.4, 1.36), 90, 6.3), (0,), .9), "saikyo.ai": (k_ai, ((-.60, -5.30, 1.80), (.0, -2.35, .68), 62, 5.6), (0,), 1),
+    "saikyo.yara": (k_yara, ((.05, -6.00, 1.75), (-.08, -1.6, 1.24), 92, 6.3), (0,), 1), "saikyo.damaru": (k_damaru, ((-.15, -5.35, 1.98), (.02, -1.35, 1.06), 66, 6.3), (0,), 1), "saikyo.wasure": (k_wasure, ((.10, -1.75, 1.72), (-.44, 2.0, 1.10), 74, 6.3), (), 1), "saikyo.hibi": (k_hibi, ((.70, -1.05, 1.60), (1.00, 1.9, 1.56), 70, 10), (), 1),
+    "saikyo.top": (k_top, ((-.45, -5.60, 1.02), (.04, -2.5, 1.06), 70, 6.3), (0,), 1), "saikyo.yappari": (k_yappari, ((.40, -1.60, 1.50), (.50, 1.6, .70), 58, 64), (), 1), "saikyo.ap_end": (k_ap_end, ((0, -6.3, 1.75), (.05, -1.9, 1.18), 73, 7), (), 1)})
 HAKO = [o for o in OSHO if o.name.startswith("kj")]; _bf = before
 def before(nm):
-    _bf(nm); vis(SKP, False); vis([ZOU, *ZOU.children_recursive, *OSHI], True); vis(HIBI + BAN, False); vis(TVS + KAZ, False); vis(HAKO, True); put(ZOU, (1.36, Y1 - .52, FL + .12)); put(ZFU, (0, -.232, .195), 0, 0, math.radians(-5)); FUSU[1].location.x = OX + OW / 4; [setattr(a, "rotation_euler", (0, 0, 0)) for a in ROBA.values()]; [setattr(e, "rotation_mode", "XYZ") for e in LAS]; [put(e, (0, 0, -60)) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([e, *e.children_recursive], True) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([o], False) for o in YEARS.values()]
+    _bf(nm); vis(SKP, False); vis([ZOU, *ZOU.children_recursive, *OSHI], True); vis(HIBI + BAN, False); [put(e, (0, 0, -60)) for e in TEL]; vis(TVS + KAZ, False); vis(HAKO, True); put(ZOU, (1.36, Y1 - .52, FL + .12)); put(ZFU, (0, -.232, .195), 0, 0, math.radians(-5)); FUSU[1].location.x = OX + OW / 4; [setattr(a, "rotation_euler", (0, 0, 0)) for a in ROBA.values()]; [setattr(e, "rotation_mode", "XYZ") for e in LAS]; [put(e, (0, 0, -60)) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([e, *e.children_recursive], True) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([o], False) for o in YEARS.values()]; [vis([e, *e.children_recursive], True) for e in TEL]; kao("n")
     vis([o for e in NUO for o in e], False); vis(TANA, False)
 def after(nm, dim=None):
     _, _, tl, d_ = STILL[nm]; dim = d_ if dim is None else dim; [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], False); vis([LAPS[1, s] for s in range(4)], False); vis(KOT[0], bool(tl))
@@ -155,4 +187,4 @@ if arg("--timeline", ""):      # 動画（daihon.py saikyo --timeline の出力�
     sys.exit(0)
 ask = (arg("--frames", "") or ",".join(STILL)).split(",")
 for nm in [n for n in STILL if n in ask or n.split(".")[1] in ask]:
-    k_ = nm.split(".")[1]; os.makedirs(os.path.join(OUT, "saikyo"), exist_ok=True); fp = os.path.join(OUT, "saikyo", k_ + ".png"); t0 = time.time(); o = still(nm); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", nm, round(time.time() - t0), flush=True)
+    k_ = nm.split(".")[1]; os.makedirs(os.path.join(OUT, "saikyo"), exist_ok=True); fp = os.path.join(OUT, "saikyo", k_ + ".png"); t0 = time.time(); still(nm); o = heads2(); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", nm, round(time.time() - t0), flush=True)
