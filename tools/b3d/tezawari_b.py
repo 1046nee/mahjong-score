@@ -18,10 +18,14 @@ def wa_(Po, Pi, y0, y1, m, bev=.05):
     """輪（外 Po・内 Pi。同じ数の点）を、奥行き y0〜y1 の厚みに。x・z の絵"""
     n = len(Po); me = bpy.data.meshes.new("wa"); V = [(x, y, z) for L in (Po, Pi) for y in (y0, y1) for x, z in L]; F = [f for i in range(n) for j in [(i + 1) % n] for f in ((i, j, n + j, n + i), (2 * n + i, 3 * n + i, 3 * n + j, 2 * n + j), (i, 2 * n + i, 2 * n + j, j), (n + i, n + j, 3 * n + j, 3 * n + i))]; me.from_pydata(V, [], F); me.materials.append(m); [setattr(f, "use_smooth", True) for f in me.polygons]; o = add(bpy.data.objects.new("wa", me)); b = o.modifiers.new("b", "BEVEL"); b.width = bev; b.segments = 4; b.limit_method = "ANGLE"; o.visible_shadow = False; return o
 def tatami(P, y, m, d): o = nuki(P, 0, m, d); o.rotation_euler = (math.pi / 2, 0, 0); o.location = (0, y, 0); return o      # x・z の面に立てる（厚みは手前 -y へ）
+CHIPC = ("#D8433B", "#177083", "#2F62C0", "#2B3038")      # 赤・緑・青・黒
 def akuriru(k, a, b, t, z=0.0):
     """アクリルの板1枚: すけた板の裏に絵。x・y の面・表は +z"""
     e = add(bpy.data.objects.new("aku_" + k, None)); g = jyushi("akuG", "#F8FDFF", 1.16, .01)
-    if k == "hoshi": P = hoshi_(a * 1.05); q = nuki(P, -t / 2, jyushi("akuH", "#FFD97A", 1.16, .02), t, e); nuki([(x * .97, y * .97) for x, y in P], -t / 2 + .004, mat("akuHu", "#FFC93C", .4), .004, e)
+    if k.startswith("chip"):      # カジノのチップの形: 色の丸・ふちの白いしま6つ・白い輪・真ん中は色（字は入れない）
+        c = CHIPC[int(k[4:])]; ma = lambda r: [(r * math.cos(q), r * math.sin(q)) for q in np.linspace(0, TAU, 40, endpoint=False)]; sr = mat("chipW", "#FFFFFF", .4); nuki(ma(a), -t / 2, g, t, e); nuki(ma(a * .97), -t / 2 + .004, mat("chip" + c, c, .4), .004, e)
+        for j in range(6): L = [(r * math.cos(q), r * math.sin(q)) for r, Q in ((a * .97, (-.20, -.07, .07, .20)), (a * .74, (.20, .07, -.07, -.20))) for q in (j * TAU / 6 + v for v in Q)]; nuki(L, -t / 2 + .009, sr, .003, e)
+        nuki(ma(a * .58), -t / 2 + .009, sr, .003, e); nuki(ma(a * .49), -t / 2 + .0125, mat("chip" + c, c, .4), .003, e)
     elif k.startswith("bo"): c = {"10000": "#E5483B", "5000": "#F2C230", "1000": "#3E8DE0", "500": "#46A35B", "100": "#F7F2E4"}[k[2:]]; P = kaku(2 * a, 2 * b, b * .8, 5); nuki(P, -t / 2, g, t, e); nuki([(x * .97, y * .86) for x, y in P], -t / 2 + .004, mat("tn" + k[2:], c, .4), .004, e); [nuki([(x + .022 * math.cos(q), .022 * math.sin(q)) for q in np.linspace(0, TAU, 14, endpoint=False)], -t / 2 + .009, mat("tnp" + str(k == "bo100"), "#1B2226" if k == "bo100" else "#FFFFFF", .4), .003, e) for x in ((-.09, 0, .09) if k == "bo10000" else (0,))]
     else:
         w, h = 2 * a, 2 * b; nuki(kaku(w, h, .11, 7), -t / 2, g, t, e); u = nuki(kaku(w * .90, h * .92, .085, 7), -t / 2 + .004, mat("shiroA", "#FFFFFF", .5), .004, e); e_ita(os.path.join(ART, k + ".png"), w * .80, h * .84, (0, 0, -t / 2 + .0095), par=e)

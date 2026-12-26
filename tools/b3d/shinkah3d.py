@@ -471,13 +471,38 @@ def s_nokoru(u):
         w = .010 * math.sin(t * 13 + i); kaku = i in (0, 2); q = ease(sg(u, .45, .70)); R = V3((.05 + w, -.55, NH + .075 + .004 * math.sin(t * 17 + i))) if kaku else V3((.10, -.62 + .02 * q, NH + .42 - .03 * q)) if i == 1 else V3((.10, -.58, NH + .06)); L = V3((-.12, -.60, NH + .055)); tatsu(i, x, NY + .385 - .05 * (abs(x) > .3), f, (R, L), FR + th, nod=.12 + .05 * math.sin(t * 3 + i), turn=(.10, .10, -.10, -.12)[i] * (1 if i != 1 else 1 - 2 * q))
         if kaku: motsu(i, enpitsu, "R", (0, .030, .010), 1.0, (-.45, .30, 0))
     cam2(((-.12, -3.45, 1.86), (0, -1.12, .50), 64), ((.10, -3.24, 1.80), (0, -1.14, .48), 64), ease(u), 9)
+# ================= deji 紙 → スマホ =================
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sumaho3d.py"), encoding="utf-8").read(), "sumaho3d.py", "exec"))
+DEJI = (.03, .27, .185); DGW = .335; DGY = .492      # 紙が浮く・スマホが正面に着く・紙がスマホに変わる（真横を向いた瞬間）割合／スマホの映る幅・高さ（画面の割合）
+DG = {}
+def s_deji(u):
+    """nokoru のつづき（同じ机・同じ4人・同じカメラ）。手書きの表が、机から浮いて回る → 真横を向いた瞬間にスマホに変わって、正面で止まる → 4人が喜ぶ。画面の中身は clip_shinka.py が、4すみ（DG["q"]）に重ねる"""
+    t = u * 4.28; mise("00", 9.4); taku_(led=(31200, 24300, 18500, 26000)); [isu_((0, 0, 0), s, "00", .05) for s in (1, 2, 3)]; X.point((0, -.02, 1.02), 1.5, "#9FE8FF", .15)
+    wd = pmat("nk_ki", "#A9794C", .5, .2, 12, .3, dark="#7E5532"); hako_((0, NY, NZ - .02), (1.40, .52, .04), wd, .06); hako_((0, NY, NZ - .07), (1.30, .42, .06), wd, .05); [hako_((x, y, (NZ - .06) / 2), (.045, .045, NZ - .06), wd, .1) for x in (-.63, .63) for y in (NY - .20, NY + .20)]
+    cam2(((.10, -3.24, 1.80), (0, -1.14, .48), 64), ((.06, -3.16, 1.78), (0, -1.14, .50), 64), ease(u), 9); bpy.context.view_layer.update(); M = cam.matrix_world; k = cam.data.lens / 36
+    q = nami_(sg(u, DEJI[0], DEJI[1])); d = 1.62; w = DGW * d / k; h = w * 2.06; kawatta = u >= DEJI[2]; m = M @ Matrix.Translation((0, (.5 - DGY - .0) * (16 / 9) * d / k, -d)) @ Matrix.Rotation(math.radians(-90), 4, "X"); P1 = m.translation + V3((0, 0, .006 * math.sin(t * 2.2) * sg(u, .3, .5)))
+    s_ = nami_(sg(u, DEJI[0] + .02, DEJI[1])); qs = sg(u, DEJI[0], DEJI[1]); kai = math.pi * 3 * (2 * qs - qs * qs); kai = (math.pi * 2.5 * nami_(sg(u, DEJI[0] + .02, DEJI[2]))) if not kawatta else math.pi * 2.5 + math.pi * 1.5 * (1 - (1 - sg(u, DEJI[2], DEJI[1] + .03)) ** 2)
+    for j, (x, y, a) in enumerate(((-.10, .02, 7), (.12, -.03, -9))):
+        P0 = V3((x * 1.05, NY + .075 + y * 1.05, NZ + .006 + j * .002)); R0 = Matrix.Rotation(math.radians(a), 3, "Z") @ Matrix.Rotation(-math.pi / 2, 3, "X"); qq = q if j == 0 else nami_(sg(u, DEJI[0] + .015, DEJI[1])); R = (R0.to_quaternion().slerp(m.to_3x3().normalized().to_quaternion(), min(1, qq * 1.5)).to_matrix() @ Matrix.Rotation(kai, 3, "Z")); P = P0.lerp(P1, qq) + V3((0, 0, .10 * math.sin(math.pi * qq)))
+        if not kawatta: e = bpy.data.objects.new(f"dgk{j}", None); add(e); e.location = P; e.rotation_euler = R.to_euler(); o = bpy.data.objects.new(f"dgp{j}", me_); add(o); o.parent = e; o.rotation_euler = (math.pi / 2, 0, 0); o.scale = (1.0 + 1.0 * qq,) * 3; me_.materials[0].use_backface_culling = False
+        elif j == 0: SMH_ALL.clear(); e = bpy.data.objects.new("dgs", None); add(e); e.location = P; e.rotation_euler = R.to_euler(); sumaho("dgsp", e, (0, 0, 0), w * lerp_(.72, 1, sg(u, DEJI[2], DEJI[1])), (0, 0, 0), "rank")
+    f = math.exp(-14 * max(0, u - DEJI[2])) if kawatta else 0; X.point(P1 + V3((0, -.25, 0)), 9 * f + .001, "#D8FFF2", .25)
+    kie = 1 - sg(u, DEJI[2] - .05, DEJI[2] + .02)
+    if kie > .01: kk = X.mat("dentaku", "#2B3034", .45); hako_((.43, NY - .06, NZ + .012), (.085 * kie, .13 * kie, .020 * kie), kk, .2, (0, 0, -.2))
+    yo = sg(u, DEJI[2], DEJI[2] + .07); hi = nami_(sg(u, .22, .34)); a = t * 4.8
+    for i, x, x1, y1, th in ((0, -.54, -.60, 0, .20), (1, -.18, -.37, .16, .08), (2, .18, .37, .16, -.08), (3, .54, .60, 0, -.20)):
+        g = nami_(sg(u, .06, .24)); s = -1 if i < 2 else 1; H0 = (V3((.07, -.55, NH + .08)), V3((-.12, -.60, NH + .055))); H1 = (FURU(1, a + i), H0[1]) if i in (1, 3) else (H0[0], FURU(-1, a + i)); H = tuple(p.lerp(c, hi) for p, c in zip(H0, H1)); tatsu(i, lerp_(x, x1, g), NY + .385 - .05 * (abs(x) > .3) + y1 * g, "worry" if u < .10 else "wow" if u < .30 else ("smile", "joy", "smile", "joy")[i], H, FR + th, nod=.10 * (1 - g), turn=-.25 * s * g * (1 - hi * .5))
+    if kawatta: bpy.context.view_layer.update(); from bpy_extras.object_utils import world_to_camera_view as wc; o, w_, h_, y_ = SMH_ALL[-1]; Q = [wc(sc, cam, o.matrix_world @ V3((x_ * w_ / 2, y_, z_ * h_ / 2))) for x_, z_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; DG["q"] = [[round(p.x, 5), round(1 - p.y, 5)] for p in Q]; DG["n"] = round((o.matrix_world.to_3x3() @ V3((0, -1, 0))).normalized().dot((M.translation - o.matrix_world.translation).normalized()), 4)
+nami_ = lambda x: x * x * (3 - 2 * x)
+_heads = heads_
+def heads_(): return {**_heads(), **({"digi": DG["q"], "digin": DG["n"]} if "q" in DG else {})}
 # ================= ap_end 締め =================
 def s_ap_end(u):
     t = u * 5.062; mise("00", 9.6); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); a = t * 4.8; k = 1 - ease(sg(u, .80, 1)) * .5; F = lambda s, p: FURU(s, a + p)
     narabu4(((F(1, 0), L0), (F(1, 1), F(-1, 0)), (F(1, 2), F(-1, 1)), (R0, F(-1, 2))), u=u * 1.0)
     v = min(1, u / .20); z = .50 * (1 - v * v) + .05 * abs(math.sin(math.pi * sg(u, .20, .29))) + .012 * abs(math.sin(math.pi * sg(u, .29, .34))); o = hai("chaku", "z7", C + V3((.0, -.335, T_ + TLm * .5 + z)), (math.pi / 2 + .9 * (1 - v), .5 * (1 - v), .6 * (1 - v))); [vis(_kids(o_), False) for o_ in HEYA["00"] if o_.name.startswith("wakiz")]; X.point(C + V3((0, -.42, T_ + .10)), .5 * ease(sg(u, .19, .24)) * (1 - .6 * ease(sg(u, .3, .6))), "#FFE2A0", .05)
     cam2(((.0, -5.1, 1.95), (0, -.70, 1.08), 82), ((.0, -4.9, 1.90), (0, -.70, 1.08), 82), ease(u), 8)
-BA.update(jou_ng=s_jou_ng, nokoru=s_nokoru, ap_end=s_ap_end)
+BA.update(jou_ng=s_jou_ng, nokoru=s_nokoru, deji=s_deji, ap_end=s_ap_end)
 # ================= 描く =================
 _q = _h[_j:_k]      # 消す所だけ、まとめて消す形に（1つずつ消すと、1コマに2秒かかる。消える物は同じ）
 for _a, _b in (("[bpy.data.objects.remove(o, do_unlink=True) for o in [o for o in bpy.data.objects if o.name not in MOTO]]", "bpy.data.batch_remove([o for o in bpy.data.objects if o.name not in MOTO])"),
@@ -486,7 +511,7 @@ exec(compile("W0 = sc.world\n" + _q, "hitob3d.py", "exec")); _haichi = haichi
 EXPO = dict(te=.15, te_ng=.25, han_ng=.05, zen=.25)
 _BCg = bbox.__globals__["_BC"]; _BC0 = dict(_BCg)      # 角を丸めた箱の、使い回しの形（前のコマで消えた物は、忘れる）
 SAGE = dict(te=.27, te_ng=.10, han_ng=.20, zen=.13, ten_ng=.14, hai_ng=.29, hai=.21, ten=lambda u: .14 if u < TEN_A else 0 if u < TEN_B else .32)      # 絵を下げる量（上の「6つの仕事の表」と札が、人の顔に重ならないように）
-def haichi(nm, u): _BCg.clear(); _BCg.update(_BC0); modosu(); _haichi(nm, u); sc.view_settings.exposure = EXPO.get(nm, .30); g = SAGE.get(nm, 0); cam.data.shift_y = g(u) if callable(g) else g
+def haichi(nm, u): DG.clear(); _BCg.clear(); _BCg.update(_BC0); modosu(); _haichi(nm, u); sc.view_settings.exposure = EXPO.get(nm, .30); g = SAGE.get(nm, 0); cam.data.shift_y = g(u) if callable(g) else g
 KG.KIRI.clear(); KG.KIRI.update(KIRE)
 if arg("--fuda", ""):      # 札の、画面の中の場所（0〜1。左上が 0,0）を、1コマごとに書き出す: --tl <表> --fuda <出力.json>
     from bpy_extras.object_utils import world_to_camera_view as _w2; TL_ = json.load(open(arg("--tl", ""), encoding="utf-8")); D_ = {}

@@ -9,7 +9,7 @@ import kagaku3d as K3, xmas3d as X3, ast, tenbo
 import jansou_sim as JS
 from mathutils import Quaternion, Euler
 B3 = os.path.dirname(os.path.abspath(K3.__file__)); KM = JS.TW / TW; tw, tl, tt = JS.TW, JS.TL, JS.TT; TOP, ZW, WY = JS.TOP, JS.ZW, JS.WY
-SEC = dict(op=2.70, han=3.69, han_gi=4.03, zen_ma=2.56, zen_su=2.59, zen_tu=2.79, ana_ng=3.22, ana=3.77, dice=2.78, hai_gi=2.62, jou=3.73, matome=2.76)      # 場面の長さ（rt.json。物の速さを、秒で決めるため）
+SEC = dict(hensen=2.25, op=2.70, han=3.69, han_gi=4.03, zen_ma=2.56, zen_su=2.59, zen_tu=2.79, ana_ng=3.22, ana=3.77, dice=2.78, hai_gi=2.62, jou_gi=5.78, jou=2.87, matome=2.76)      # 場面の長さ（rt.json。物の速さを、秒で決めるため）
 FUDA3D = {}
 C34 = [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)]
 _N = {}
@@ -208,16 +208,31 @@ def bunkai(E, t, ts, rise, akari, neji=0.0):
         for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))): n_ = 1 - sg(neji, .16 * i, .16 * i + .45); e = add(bpy.data.objects.new(f"neji_{i}", None)); st = J["STEEL"]; cyl_p(f"nejia{i}", .0125, .007, (0, 0, .0035), st, e); cyl_p(f"nejib{i}", .006, .045, (0, 0, -.022), st, e); bbox(f"nejic{i}", (.018, .003, .002), (0, 0, .0072), J["RUBBER"], (0, 0, 0), e); bbox(f"nejid{i}", (.003, .018, .002), (0, 0, .0072), J["RUBBER"], (0, 0, 0), e); e.location = (sx * .405, sy * .405, TOP + .30 * n_ ** 1.5); e.rotation_euler = (0, 0, 16 * n_)
     return G, N, D
 def s_op(u=.5):
-    """0.0秒から山がせり上がる → 「中で」で、卓が空中で分かれて、動いている機械が見える"""
-    t = u * SEC["op"]; r = lerp(.30, 1, 1 - (1 - sg(t, -.05, .62)) ** 2.2); T1 = .74; p = lambda d, k=6.5, w=8.5: pon(t - T1 - d, k, w); E = dict(futa=p(0), ue=p(.03), dan=p(.03), michi=p(.12), sara=0, dai=p(.05), ita=p(.02, 6, 7)); hi = smooth((t - .70) / .5)
-    bunkai(E, t, 13.0 + t * 1.25, r, lerp(.85, .34, hi)); q = smooth((t - .46) / .62); a = lerp(-.62, .10, smooth(t / 2.9)) + .10 * t; n = smooth((t - 1.25) / 1.6); R = lerp(1.44, 1.86, q) - .05 * t - .46 * n; z = lerp(.62, .90, q) - .10 * n; kam(meguru((0, 0, .70), R, a, z), (0, 0, lerp(.735, .80, q) - .10 * n), lerp(42, 41, q), 6, sh=lerp(-.13, -.05, q))
+    """hensen のつづき（同じカメラ）。すぐに、卓が空中で分かれて、動いている機械が見える"""
+    t = u * SEC["op"]; r = lerp(.30, 1, 1 - (1 - sg(t, -.05, .62)) ** 2.2); r = 1; T1 = .10; p = lambda d, k=6.5, w=8.5: pon(t - T1 - d, k, w); E = dict(futa=p(0), ue=p(.03), dan=p(.03), michi=p(.12), sara=0, dai=p(.05), ita=p(.02, 6, 7)); hi = smooth((t - .06) / .5)
+    bunkai(E, t, 13.0 + t * 1.25, r, lerp(.85, .34, hi)); q = smooth((t + .02) / .62); a = lerp(-.62, .10, smooth(t / 2.5)) + .10 * t; n = smooth((t - .85) / 1.5); R = lerp(1.44, 1.86, q) - .05 * t - .46 * n; z = lerp(.62, .90, q) - .10 * n; kam(meguru((0, 0, .70), R, a, z), (0, 0, lerp(.735, .80, q) - .10 * n), lerp(42, 41, q), 6, sh=lerp(-.13, -.05, q))
     lt(meguru((0, 0, 1.0), 1.7, -1.0, 1.2), (0, 0, .75), lerp(14, 34, hi), "#FFE2B8", .5); lt(meguru((0, 0, .7), 1.9, 1.3, .5), (0, 0, .7), 16 * hi + 2, "#BFE6FF", .4); lt((0, 1.5, 1.5), (0, 0, .8), 22 * hi, "#FFD9A0", .4)
-    f = t - 1.25      # 牌が1枚、部品の間をすりぬけて落ちていく
+    f = t - .75      # 牌が1枚、部品の間をすりぬけて落ちていく
     if f > 0: hai("z7", V3((.20 + .10 * f, -.30 - .10 * f, 1.18 + .55 * f - 1.35 * f * f)), Euler((1.2 + 5.5 * f, .4 + 2.5 * f, .3)).to_quaternion(), KI, "ochiru", 1.0 * smooth(f / .15) + .001)
 FUDA3D["op"] = []
 def dodai():
     """昔の半自動卓: 1枚の布の天板。真ん中の台も、山の口も無い（今の卓から、引いた形）"""
     iro(); G = takudai(); furui(); w_ = moku(); [o.data.materials.__setitem__(i, w_) for o in G["ue"].children_recursive if o.type == "MESH" for i, m_ in enumerate(o.data.materials) if m_ and m_.name.startswith("tb_body")]; kesu_([o for o in bpy.data.objects if o.name.startswith(("tfe", "tfc", "tmid", "uraM"))]); G["nuno"] = bbox("nunoM", (.744, .744, .010), (0, 0, TOP - .005), J["FELTM"], r=.002); G["ita_"] = bbox("betaM", (.744, .744, .014), (0, 0, TOP - .0175), pmat("beniya", "#C79A62", .7, .3, 60, .1), r=.002); return G
+HEN = (0, .27, .52, .77)      # 変遷の場面で、次の卓に変わる所（場面の中の割合）
+def s_hensen(u=.5):
+    """0.0秒から、同じ場所で、卓が年代順に4回、入れ変わる（木の卓・牌を裏返す → 山が出る → 点数が出る → 今の卓）。最後の形は、次の op の始めと同じ"""
+    t = u * SEC["hensen"]; n = max(i for i, x in enumerate(HEN) if u >= x); v = (u - HEN[n]) * SEC["hensen"]; up = 1 - math.exp(-9 * (v + (.25 if n == 0 else 0))); iro(); mise(.85, ())
+    m = pmat("chair_m", "#2B3A44", .6, .1); [J["chair"](f"chM{s}", Rz(s) @ V3((0, -.42, 0)), s, m) for s in (1, 2, 3)]
+    if n == 0: dodai(); mag(.35 + t * 1.6)
+    else:
+        G = takudai(); kikai()
+        if n == 1: furui(); w_ = moku(); [o.data.materials.__setitem__(i, w_) for o in G["ue"].children_recursive if o.type == "MESH" for i, m_ in enumerate(o.data.materials) if m_ and m_.name.startswith("tb_body")]
+        N = [o for o in bpy.data.objects if o.name.startswith("lidp")]; kakusu(N); rise = (TOP - ZW) * up; n == 2 and [o.data.materials.__setitem__(i, mat("mukasi", "#B9A27A", .5)) for o in G["ue"].children_recursive if o.type == "MESH" for i, m_ in enumerate(o.data.materials) if m_ and m_.name.startswith("tb_body")]
+        yama4(ZW + rise, KI)
+    k = 1 + .10 * math.exp(-8 * v) * math.cos(16 * v) * (n > 0)      # 変わった瞬間だけ、ぽんと大きくなる
+    q = t / SEC["hensen"]; kam(meguru((0, 0, .70), lerp(1.52, 1.44, q) / k, lerp(-1.05, -.62, q), lerp(.86, .62, smooth(q))), (0, 0, .735), 42, 6, sh=-.13); f = math.exp(-9 * v) * (n > 0)
+    lt(meguru((0, 0, 1.0), 1.7, -1.0, 1.2), (0, 0, .75), 14 + 60 * f, "#FFE2B8", .5); lt((0, 1.5, 1.5), (0, 0, .8), 8 * (1 - q) + 40 * f, "#FFD9A0", .4)
+FUDA3D["hensen"] = []
 def mag(t, fi=0.0, dame=()):
     """表向きの牌が、磁石で次々に裏返る（物理の計算 mag）。fi＝全体の回り"""
     Z = npz("mag"); q = max(0, min(len(Z["yaw"]) - 1.001, t * 30)); a = int(q); w = q - a; m = lambda k: Z[k][a] * (1 - w) + Z[k][a + 1] * w; P, F = m("pos"), m("flip"); Y = Z["yaw"][a] + ((Z["yaw"][a + 1] - Z["yaw"][a])) * w; d = yama_c(8); R = Quaternion((0, 0, 1), fi); o = {}
@@ -372,6 +387,19 @@ def s_hai_gi(u=.5):
     ph = (t + 1.35) / TT_ + .40; i = int(ph + .5); on = lambda i: next((1.0 if a else 0.0) for n, a, _ in L if n == max(0, min(33, i))); w = lerp(on(i - 1), on(i), smooth((ph + .5 - i) / .95)); e = add(bpy.data.objects.new("wakare", None)); e.location = (X0 + .012, -WY + .020, ZW + .010); e.rotation_euler = (0, 0, lerp(0, -1.05, w)); bbox("wakareb", (.046, .003, .018), (.023, 0, 0), mat("wakare", "#FFC23C", .35, .6), parent=e, r=.2); cyl_p("wakarep", .005, .034, (0, 0, 0), st, e)
     shikomi(1, 4); lt((-.7, -1.3, 1.35), (0, -.28, .66), 12, "#FFE2B8", .35); lt((.8, -1.2, .60), (0, -.2, .66), 4, "#BFE6FF", .3); a = lerp(.34, -.10, smooth(u)); k = smooth(u); kam(V3((-.01, -.29, .655)) + V3((math.sin(a), -math.cos(a), 0)) * lerp(.54, .47, k) + V3((0, 0, lerp(.40, .33, k))), (-.0, -.292, .650), 45, 8, sh=.02)
 FUDA3D["hai_gi"] = [("手牌の板", (.10, -.36, .625), .30), ("山の板", (.12, -.262, .69), .60)]
+def s_jou_gi(u=.5):
+    """すけた牌を2枚、大きく見せる。左＝まん中の線（白）より、磁石が2ミリ下。右＝同じ牌が逆さまに回ると、磁石は線の上へ行く"""
+    t = u * SEC["jou_gi"]; iro(); mise(.55, ()); G = takudai(); kikai(); yama4(TOP, KI); C = V3((0, -.02, 1.06)); K = 1.0; ZK = .0045; UP = Quaternion((1, 0, 0), math.pi / 2); k0 = pon(t + .10, 9, 12); q2 = smooth((t - JG[0]) / .35); kai = math.pi * (lambda x: x * x * (3 - 2 * x))(sg(t, JG[1], JG[1] + .55)); dx = lerp(0, .0215, q2)
+    for i, (x, rz, g) in enumerate(((-dx, 0, k0), (lerp(.11, .0215, q2), kai, 1.0 if t > JG[0] - .05 else 0))):
+        if g <= 0: continue
+        o = add(bpy.data.objects.new(f"jg{i}", suke_hai("z1", key="sukeG", a=.62))); o.rotation_mode = "QUATERNION"; q = Quaternion((0, 1, 0), rz) @ UP; o.rotation_quaternion = q; o.location = C + V3((x, 0, 0)) - q @ V3((0, 0, tt / 2)); o.scale = (g * K,) * 3; jisha(o, (0, -ZK, tt / 2), 1.25, f"jgj{i}")
+        z = -ZK * math.cos(rz); a = smooth((t - 2.35) / .2) if i == 0 else smooth((t - JG[1] - .45) / .2)
+        if a > 0: om = mat("zureM", "#FF7A2E", .4, 3.0); L = .0165 * a; bbox(f"zu{i}", (2 * L, .0005, .0007), C + V3((x, -tt / 2 - .0012, z)), om, r=.1); s_ = -1 if i == 0 else 1; [bbox(f"zv{i}", (.0008, .0005, ZK * a), C + V3((x + s_ * .0148, -tt / 2 - .0012, z / 2)), om, r=.1)]      # オレンジの線＝磁石のまん中。縦の短い線＝ずれの幅
+    s = smooth((t - 1.65) / .30)
+    if s > 0: bbox("mannaka", (.034 * s + .046 * q2 * s, .0005, .0007), C + V3((0, -tt / 2 - .0011, 0)), mat("mannakaM", "#FFFFFF", .4, 3.2), r=.1)
+    lt(C + V3((-.25, -.35, .25)), C, 1.3, "#FFF3E0", .14); lt(C + V3((.25, -.20, .05)), C, .7, "#CFEBFF", .10); lt(C + V3((0, .25, .15)), C, 1.2, "#BFF5E6", .15); k = q2; kam(C + V3((lerp(-.018, .012, smooth(u)), -lerp(.086, .120, k), .006)), C + V3((0, 0, -.001)), 45, 11, sh=.0)
+JG = (3.25, 3.90)      # 2枚目が入ってくる・逆さまに回る秒
+FUDA3D["jou_gi"] = [("まん中の線", (.012, -.036, 1.0600), .31, .55), ("磁石は、2ミリ下", (-.0215, -.036, 1.0555), .44), ("磁石が、上に", (.0215, -.036, 1.0645), .78)]
 def s_jou(u=.5):
     """1列で進む牌。中の磁石が、まん中から2ミリずれている。逆さまの1枚だけが、ポンとはじかれて、皿へもどる"""
     t = u * SEC["jou"]; G, N, D = danmen(.6, -WY - .034, -.075); kesu_(list(N["futa"].children_recursive)); kesu_([o for o in bpy.data.objects if o.name.startswith(("tsuri", "hang0", "hangp0"))]); ochiru(12 + t * .8, N, D, t); kesu_([o for o in N["push"][0:1]]); st, dk = J["STEEL"], J["DARKS"]; V = .064; PT = .0535; XG = .0
@@ -398,6 +426,6 @@ def kesu():
     C_ = bpy.data.collections.get("MISE"); nk = {o.name for o in C_.objects} if C_ else set(); bpy.data.batch_remove([o for o in bpy.data.objects if o.name not in nk]); X3._MC.clear(); nk = {m.as_pointer() for L in (X3._T, _NT, *(J[k] for k in ("_MESH", "_BASE", "_BC"))) for m in L.values()}
     bpy.data.batch_remove([m for m in bpy.data.meshes if m.users == 0 and m.as_pointer() not in nk] + [c for c in bpy.data.curves if c.users == 0] + [c for c in bpy.data.lights if c.users == 0] + [c for c in bpy.data.cameras if c.users == 0] + [w for w in bpy.data.worlds if w != sc.world])
 K3.kesu = kesu
-SH = {k: globals()["s_" + k] for k in ("op", "han", "han_gi", "zen_ma", "zen_su", "zen_tu", "ana_ng", "ana", "dice", "hai_gi", "jou", "matome")}      # A の12場面だけ（ほかの部品の s_te などを、まぎれこませない）
+SH = {k: globals()["s_" + k] for k in ("hensen", "op", "han", "han_gi", "zen_ma", "zen_su", "zen_tu", "ana_ng", "ana", "dice", "hai_gi", "jou_gi", "jou", "matome")}      # A の12場面だけ（ほかの部品の s_te などを、まぎれこませない）
 K3.FUDA.update({k: v for k, v in FUDA3D.items() if k not in ("han", "matome")})      # 上の札・表と同じ言葉の名札は出さない
 if __name__ == "__main__": main(SH, {})

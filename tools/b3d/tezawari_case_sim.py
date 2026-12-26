@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""シャカシャカのスマホケースの、中身の物理の計算（MuJoCo）。背面のうすいすき間の中で、アクリルの板（牌の絵）・星・点棒が、ふられて動く。カメラの出っぱりは、よける
+"""シャカシャカのスマホケースの、中身の物理の計算（MuJoCo）。背面のうすいすき間の中で、アクリルの板（牌の絵）・チップ・点棒が（**星は入れない。牌とチップと点棒だけ**。2026-12-26 ユーザーの指定）、ふられて動く。カメラの出っぱりは、よける
   <mujoco の python> tools/b3d/tezawari_case_sim.py <出力.npz>
 絵の側（tezawari_b.py の case）で、同じ hx・hz だけケースを動かす。x＝右・y＝奥・z＝上。原点＝背面の真ん中"""
 import math, sys
@@ -7,12 +7,12 @@ import numpy as np, mujoco
 W, D, H = 2.84, .17, 6.05; CX, CZ, CW, CH = -.52, 1.98, 1.62, 1.80      # CX…＝カメラの出っぱりの真ん中と大きさ
 rng = np.random.default_rng(5); dt = .001; G = 11.0; AT = .115      # AT＝アクリルの厚さ
 KD = ["z7", "s1", "p1", "m5r", "z6", "z1", "p5r", "s5r", "z5", "m1", "p9", "s8", "z3"]; w, h = .60, .76
-L = [(k, w / 2, h / 2) for k in KD] + [("hoshi", .20, .20)] * 6 + [("bo%d" % v, .40, .065) for v in (10000, 5000, 1000, 500, 100)]
-sp = [(x, z) for z in np.arange(-2.55, .9, .84) for x in np.arange(-1.02, 1.03, .68)]; sp2 = [(x, z) for z in (1.05, 1.5, 1.95, 2.4) for x in (.62, 1.05)] + [(x, z) for z in (.93,) for x in (-1.1, -.5)] + [(x, -2.93) for x in (-1.05, -.35, .35, 1.05)]
+L = [(k, w / 2, h / 2) for k in KD] + [("chip%d" % (j % 4), .205, .205) for j in range(7)] + [("bo%d" % v, .40, .065) for v in (10000, 5000, 1000, 500, 100, 1000)]
+sp = [(x, z) for z in np.arange(-2.55, .9, .84) for x in np.arange(-1.02, 1.03, .68)]; sp2 = [(x, z) for z in (1.05, 1.52, 1.99, 2.46) for x in (.62, 1.09)] + [(x, z) for z in (.93,) for x in (-1.1, -.5)] + [(x, -2.93) for x in (-1.05, -.35, .35, 1.05)]
 B = ""; S = []; F = 'friction=".22 .002 .0002" margin=".004" solref=".006 .8"'
 for i, (k, a, b) in enumerate(L):
     x, z = sp[i] if i < len(KD) else sp2[i - len(KD)]; th = rng.uniform(-.38, .38) if i < len(KD) else 0; S.append((a, AT / 2, b))
-    g = f'<geom type="box" size="{a - .004:.4f} {AT / 2:.4f} {b - .004:.4f}" mass="{.03 if i < len(KD) else .008}" {F}/>' if not k == "hoshi" else f'<geom type="cylinder" euler="90 0 0" size="{a:.3f} {AT / 2:.4f}" mass=".006" {F}/>'
+    g = f'<geom type="box" size="{a - .004:.4f} {AT / 2:.4f} {b - .004:.4f}" mass="{.03 if i < len(KD) else .008}" {F}/>' if not k.startswith("chip") else f'<geom type="cylinder" euler="90 0 0" size="{a:.3f} {AT / 2:.4f}" mass=".006" {F}/>'
     B += f'<body pos="{x:.3f} 0 {z:.3f}" euler="0 {math.degrees(th):.2f} 0"><freejoint/>{g}</body>'
 wall = lambda p, e: f'<geom type="plane" pos="{p}" zaxis="{e}" size="9 9 .1" {F}/>'
 X = f'<mujoco><option timestep="{dt}" gravity="0 0 {-G}" integrator="implicitfast" iterations="40"/><size memory="200M"/><worldbody>{wall(f"0 0 {-H / 2}", "0 0 1")}{wall(f"0 0 {H / 2}", "0 0 -1")}{wall(f"{-W / 2} 0 0", "1 0 0")}{wall(f"{W / 2} 0 0", "-1 0 0")}{wall(f"0 {-D / 2} 0", "0 1 0")}{wall(f"0 {D / 2} 0", "0 -1 0")}<geom type="box" pos="{CX} 0 {CZ}" size="{CW / 2} .3 {CH / 2}" {F}/>{B}</worldbody></mujoco>'

@@ -49,7 +49,7 @@ def dark_check(fr):
     print("真っ黒なコマ:", bad if bad else "なし"); return bad
 ROW_MIN = 20
 class Guard:
-    def __init__(s): s.bad = {}; s.tight = {}; s._im = None; s._b = []
+    def __init__(s): s.bad = {}; s.tight = {}; s.over = {}; s._im = None; s._b = []
     def watch(s, ctext, plate, tw):
         """字と板を描く関数に、行の間の見張りを付けて返す（どのクリップも、読みこんだあとに1回）"""
         def c(im, x, y, t, z, col, w=900, *a, **k):
@@ -73,10 +73,11 @@ class Guard:
         for i, a in enumerate(L):
             for b in L[i + 1:]:
                 u, d = (a, b) if a[3] + a[5] < b[3] + b[5] else (b, a); o = min(u[4], d[4]) - max(u[2], d[2]); g = d[3] - u[5]
+                if o > 12 and min(a[5], b[5]) - max(a[3], b[3]) > 12 and a[1] != b[1] and a[1] and b[1] and max(len(a[1]), len(b[1])) > 1: s.over[f"「{a[1]}」と「{b[1]}」"] = 1      # 片方が、もう片方の裏にかくれている
                 if o > .35 * min(u[4] - u[2], d[4] - d[2]) and -30 < g < ROW_MIN and u[1] != d[1] and max(len(u[1]), len(d[1])) > 1: k = f"「{u[1]}」と「{d[1]}」"; s.tight[k] = min(round(g), s.tight.get(k, 99))
     def __call__(s, name, x0, y0, x1, y1):
         o = max(SAFE[0] - x0, SAFE[1] - y0, x1 - SAFE[2], y1 - SAFE[3], (x1 - BTN[0]) if y1 > BTN[1] else 0)
         if o > 3 and o > s.bad.get(name, 0): s.bad[name] = round(o)
     def report(s):
-        s._flush(); s._im = None; print(f"行の間: 全部 {ROW_MIN}px 以上" if not s.tight else "行の間が詰まっている: " + "・".join(f"{k}（{v}px）" for k, v in sorted(s.tight.items(), key=lambda q: q[1])))
+        s._flush(); s._im = None; print("字と字が重なる: " + ("・".join(s.over) + " ← 直す" if s.over else "なし")); print(f"行の間: 全部 {ROW_MIN}px 以上" if not s.tight else "行の間が詰まっている: " + "・".join(f"{k}（{v}px）" for k, v in sorted(s.tight.items(), key=lambda q: q[1])))
         print("文字の位置: 全部が安全な範囲の中" if not s.bad else "はみ出し: " + "・".join(f"{k}（{v}px）" for k, v in sorted(s.bad.items(), key=lambda q: -q[1]))); return not s.bad
