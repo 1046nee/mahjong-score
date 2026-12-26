@@ -424,23 +424,31 @@ def s_hai_ng(u):
     h = yon(3, "yo", ("z5",) * 4, 0, 4, sg(w, .10, 1.10)); mae_isu(3, 3, "00", "worry", (te_(*h), te_(-.17, -.39, .03)), lean=.24, yoru=.09, nod=.20, turn=-.10); mae_isu(2, 2, "00", "worry", (te_(.12 + g(2), -.375, .040), te_(-.12, -.375, .040)), lean=.16, yoru=.05, nod=.06, turn=-.55 * ease(sg(w, 0, .4)))
     mae_isu(1, 1, "00", "worry", (te_(.12, -.375, .040), te_(-.12, -.375, .040 + g(1))), lean=.16, yoru=.05, nod=.06); cam2(((.52, -.80, 1.52), (-.27, .13, .94), 41), ((.44, -.74, 1.49), (-.28, .12, .94), 41), ease(w), 8)
 # ================= hai 13枚が、並んで出てくる =================
-FUDA3D["hai"] = [("13枚が、並んで出てくる", (0, -.30, T0_ + .11), .42, .97)]; HAI_T = (.300, .660)
+FUDA3D["hai"] = [("13枚が、並んで出てくる", (0, -.30, T0_ + .11), .42, .97)]
 TEJ = ("m2", "m3", "m4", "m7", "p3", "p5", "p7", "s2", "s4", "s6", "z1", "z6", "z7")
+YAY, FUY = -.245, -.342      # 配牌まで出す卓の、山のふたの場所・手牌のふたの場所（席の手前 −y）
 def taku00(q=1.0, up=1.0):
-    """配牌まで出す卓: 山は42列（84枚）・手前の口（q＝開き）"""
-    r, B = taku_(led=(25000,) * 4); kara_(B); dk = X.mat("kuti", "#0B0A09", .9); G = X.mat("futaG", "#12664A", .92)
-    for s, n in enumerate((11, 11, 10, 10)): [hai(f"y{s}_{i}_{j}", "z7" if 0 else "z5", seki(s, (i - (n - 1) / 2) * TWm * 1.01, -.245, TTm * (j + .5) - (1 - up) * .06), (math.pi, 0, s * math.pi / 2)) for i in range(n) for j in (0, 1)]
-    for s in range(4): o = X.box(seki(s, 0, TY, .0042), (13 * TWm * 1.02 + .012, .034, .004), dk, (0, 0, s * math.pi / 2), 0); o.name = f"kutite{s}"; o.scale = (1, max(.001, q), 1)
+    """配牌まで出す卓: 山は42列（84枚）。**せり上がる所のふたは、山と手牌の幅に、それぞれ合わせる**（17列分の長いふたは、この卓には無い。黒いすき間も出さない。2026-12-27 ユーザーの指定）"""
+    r, B = taku_(led=(25000,) * 4); kara_(B); [bpy.data.objects.remove(o, do_unlink=True) for o in list(B["nuno"].children)[1:]]; su, fu = X.mat("sujiG", "#0F5C44", .95), X.mat("futaG", "#1A8560", .92)
+    for s, n in enumerate((11, 11, 10, 10)):
+        [hai(f"y{s}_{i}_{j}", "z5", seki(s, (i - (n - 1) / 2) * TWm * 1.01, YAY, TTm * (j + .5) - (1 - up) * .06), (math.pi, 0, s * math.pi / 2)) for i in range(n) for j in (0, 1)]
+        for nm, y, w in (("yama", YAY, n * TWm * 1.01), ("te", FUY, 13 * TWm * 1.02)): a, b = (X.box(seki(s, 0, y, z), (w + d, TLm + d, .002), m, (0, 0, s * math.pi / 2), 0) for z, d, m in ((.0002, .014, su), (.0010, .008, fu))); a.name, b.name = f"suji{nm}{s}", f"futa{nm}{s}"      # ふたと、まわりの細いすじ
     return B
+HAI_A, HAI_O = (.195, .415), (.665, .800)      # 伏せた13枚が、せり上がる割合・起こす割合
+def okosu(q):
+    """伏せた牌（q＝0）→ 自分のほうへ起こして、立てた牌（q＝1）。手前のふちが持ち上がる。返す: 牌の真ん中の y・z と、かたむき"""
+    f = q * math.pi / 2; yf = lerp_(FUY + TLm / 2, TY - TTm / 2, q); return yf - TLm / 2 * math.cos(f) + TTm / 2 * math.sin(f), TLm / 2 * math.sin(f) + TTm / 2 * math.cos(f), math.pi - f
 def s_hai(u):
-    t = u * 2.938; mise("00", 7.1); q = ease(sg(u, .16, .30)); taku00(q, ease(sg(u, .02, .26)))
+    """山が出る → **伏せられた13枚**が、ならんだまま、せり上がる → 4人が、両はしを持って、自分に見えるように起こす（2026-12-27 ユーザーの指定）"""
+    t = u * 4.502; mise("00", 7.1); taku00(1, ease(sg(u, .02, .17))); O_ = lambda s: (lambda x: x * x * (3 - 2 * x))(sg(u, HAI_O[0] + .018 * s, HAI_O[1] + .018 * s))
     for s in range(4):
-        for k in range(13):      # まん中から外へ、少しずつおくれて、そろって上がる
-            d = abs(k - 6) * .006 + (.03 * s if s else 0); z = ease(sg(u, HAI_T[0] + d, HAI_T[1] - .10 + d)); x, y, h = te_hai(k); hai(f"te{s}_{k}", TEJ[k] if s == 0 else "z5", seki(s, x, y, h - (1 - z) * (TLm + .012)), (math.pi / 2, 0, s * math.pi / 2))
-    X.point((0, TY + .01, T0_ + .02), .45 * q * (1 - .7 * ease(sg(u, .6, .9))), "#FFE0A0", .10)
-    g = lambda i: .018 * math.sin(t * 9 + i)
-    for i in (1, 2, 3): h0, h1 = (te_(.12, -.42, .03), te_(-.12, -.42, .03)), (V3((.27 + g(i), -.68, 1.36)), V3((-.27 - g(i), -.68, 1.36))); m = ease(sg(u, .44 + .03 * i, .62 + .03 * i)); isuza(i, i, "00", "n" if u < .40 else "wow" if u < .72 else "joy", tuple(p.lerp(r_, m) for p, r_ in zip(h0, h1)), nod=.16 * (1 - m) if i == 2 else .06, turn=(0, .06, 0, -.06)[i])
-    cam2(((.0, -.98, 1.50), (0, .16, .84), 50), ((.0, -.90, 1.22), (0, -.05, .84), 56), ease(sg(u, .05, .95)), 8)
+        y, h, a = okosu(O_(s))
+        for k in range(13): z = ease(sg(u, HAI_A[0] + .012 * s, HAI_A[1] + .012 * s)); hai(f"te{s}_{k}", TEJ[k] if s == 0 else "z5", seki(s, te_hai(k)[0], y, h - (1 - z) * (TTm + .012)), (a, 0, s * math.pi / 2))
+    g = lambda i: .006 * math.sin(t * 5 + i); X_ = 6.5 * TWm * 1.02 + .026
+    for i in range(4):
+        m = ease(sg(u, .50 + .015 * i, .63 + .015 * i)); y, h, a = okosu(O_(i)); H = [te_(s_ * lerp_(.27, X_, m), lerp_(-.45, y - .018, m), lerp_(.03, h + .012, m) + .05 * math.sin(math.pi * m) + (g(i) if m < .1 else 0)) for s_ in (1, -1)]; f = "n" if u < .30 else "wow" if u < .56 else "n" if u < HAI_O[1] else "joy"
+        mae_isu(i, i, "00", f, tuple(H), lean=(.16, .03, .16, .03)[i], yoru=(.05, -.05, .05, -.05)[i], nod=(.05 if u < .3 else .16) if i else 0, turn=(0, .04, 0, -.04)[i] * math.sin(t * 1.5 + i))
+    jibun(0); cam2(((.0, -.98, 1.50), (0, .14, .84), 50), ((.0, -.90, 1.30), (0, -.04, .82), 58), ease(sg(u, .05, .95)), 8)
 BA.update(ten_ng=s_ten_ng, ten=s_ten, hai_ng=s_hai_ng, hai=s_hai)
 # ================= jou_ng 牌の上下は、ばらばら =================
 FUDA3D["jou_ng"] = [("上下が、ばらばら", (0, TY, T0_ + .085), .10, .97)]
@@ -473,11 +481,11 @@ def s_nokoru(u):
     cam2(((-.12, -3.45, 1.86), (0, -1.12, .50), 64), ((.10, -3.24, 1.80), (0, -1.14, .48), 64), ease(u), 9)
 # ================= deji 紙 → スマホ =================
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sumaho3d.py"), encoding="utf-8").read(), "sumaho3d.py", "exec"))
-DEJI = (.03, .27, .185); DGW = .335; DGY = .492      # 紙が浮く・スマホが正面に着く・紙がスマホに変わる（真横を向いた瞬間）割合／スマホの映る幅・高さ（画面の割合）
+DEJI = (.026, .230, .157); DGW = .335; DGY = .492      # 紙が浮く・スマホが正面に着く・紙がスマホに変わる（真横を向いた瞬間）割合／スマホの映る幅・高さ（画面の割合）
 DG = {}
 def s_deji(u):
     """nokoru のつづき（同じ机・同じ4人・同じカメラ）。手書きの表が、机から浮いて回る → 真横を向いた瞬間にスマホに変わって、正面で止まる → 4人が喜ぶ。画面の中身は clip_shinka.py が、4すみ（DG["q"]）に重ねる"""
-    t = u * 4.28; mise("00", 9.4); taku_(led=(31200, 24300, 18500, 26000)); [isu_((0, 0, 0), s, "00", .05) for s in (1, 2, 3)]; X.point((0, -.02, 1.02), 1.5, "#9FE8FF", .15)
+    t = u * 5.03; mise("00", 9.4); taku_(led=(31200, 24300, 18500, 26000)); [isu_((0, 0, 0), s, "00", .05) for s in (1, 2, 3)]; X.point((0, -.02, 1.02), 1.5, "#9FE8FF", .15)
     wd = pmat("nk_ki", "#A9794C", .5, .2, 12, .3, dark="#7E5532"); hako_((0, NY, NZ - .02), (1.40, .52, .04), wd, .06); hako_((0, NY, NZ - .07), (1.30, .42, .06), wd, .05); [hako_((x, y, (NZ - .06) / 2), (.045, .045, NZ - .06), wd, .1) for x in (-.63, .63) for y in (NY - .20, NY + .20)]
     cam2(((.10, -3.24, 1.80), (0, -1.14, .48), 64), ((.06, -3.16, 1.78), (0, -1.14, .50), 64), ease(u), 9); bpy.context.view_layer.update(); M = cam.matrix_world; k = cam.data.lens / 36
     q = nami_(sg(u, DEJI[0], DEJI[1])); d = 1.62; w = DGW * d / k; h = w * 2.06; kawatta = u >= DEJI[2]; m = M @ Matrix.Translation((0, (.5 - DGY - .0) * (16 / 9) * d / k, -d)) @ Matrix.Rotation(math.radians(-90), 4, "X"); P1 = m.translation + V3((0, 0, .006 * math.sin(t * 2.2) * sg(u, .3, .5)))
@@ -489,9 +497,9 @@ def s_deji(u):
     f = math.exp(-14 * max(0, u - DEJI[2])) if kawatta else 0; X.point(P1 + V3((0, -.25, 0)), 9 * f + .001, "#D8FFF2", .25)
     kie = 1 - sg(u, DEJI[2] - .05, DEJI[2] + .02)
     if kie > .01: kk = X.mat("dentaku", "#2B3034", .45); hako_((.43, NY - .06, NZ + .012), (.085 * kie, .13 * kie, .020 * kie), kk, .2, (0, 0, -.2))
-    yo = sg(u, DEJI[2], DEJI[2] + .07); hi = nami_(sg(u, .22, .34)); a = t * 4.8
+    yo = sg(u, DEJI[2], DEJI[2] + .07); hi = nami_(sg(u, .187, .29)); a = t * 4.8
     for i, x, x1, y1, th in ((0, -.54, -.60, 0, .20), (1, -.18, -.37, .16, .08), (2, .18, .37, .16, -.08), (3, .54, .60, 0, -.20)):
-        g = nami_(sg(u, .06, .24)); s = -1 if i < 2 else 1; H0 = (V3((.07, -.55, NH + .08)), V3((-.12, -.60, NH + .055))); H1 = (FURU(1, a + i), H0[1]) if i in (1, 3) else (H0[0], FURU(-1, a + i)); H = tuple(p.lerp(c, hi) for p, c in zip(H0, H1)); tatsu(i, lerp_(x, x1, g), NY + .385 - .05 * (abs(x) > .3) + y1 * g, "worry" if u < .10 else "wow" if u < .30 else ("smile", "joy", "smile", "joy")[i], H, FR + th, nod=.10 * (1 - g), turn=-.25 * s * g * (1 - hi * .5))
+        g = nami_(sg(u, .05, .205)); s = -1 if i < 2 else 1; H0 = (V3((.07, -.55, NH + .08)), V3((-.12, -.60, NH + .055))); H1 = (FURU(1, a + i), H0[1]) if i in (1, 3) else (H0[0], FURU(-1, a + i)); H = tuple(p.lerp(c, hi) for p, c in zip(H0, H1)); tatsu(i, lerp_(x, x1, g), NY + .385 - .05 * (abs(x) > .3) + y1 * g, "worry" if u < .085 else "wow" if u < .255 else ("smile", "joy", "smile", "joy")[i], H, FR + th, nod=.10 * (1 - g), turn=-.25 * s * g * (1 - hi * .5))
     if kawatta: bpy.context.view_layer.update(); from bpy_extras.object_utils import world_to_camera_view as wc; o, w_, h_, y_ = SMH_ALL[-1]; Q = [wc(sc, cam, o.matrix_world @ V3((x_ * w_ / 2, y_, z_ * h_ / 2))) for x_, z_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; DG["q"] = [[round(p.x, 5), round(1 - p.y, 5)] for p in Q]; DG["n"] = round((o.matrix_world.to_3x3() @ V3((0, -1, 0))).normalized().dot((M.translation - o.matrix_world.translation).normalized()), 4)
 nami_ = lambda x: x * x * (3 - 2 * x)
 _heads = heads_

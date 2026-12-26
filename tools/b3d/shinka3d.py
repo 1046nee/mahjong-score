@@ -9,7 +9,7 @@ import kagaku3d as K3, xmas3d as X3, ast, tenbo
 import jansou_sim as JS
 from mathutils import Quaternion, Euler
 B3 = os.path.dirname(os.path.abspath(K3.__file__)); KM = JS.TW / TW; tw, tl, tt = JS.TW, JS.TL, JS.TT; TOP, ZW, WY = JS.TOP, JS.ZW, JS.WY
-SEC = dict(hensen=2.25, op=2.70, han=3.69, han_gi=4.03, zen_ma=2.56, zen_su=2.59, zen_tu=2.79, ana_ng=3.22, ana=3.77, dice=2.78, hai_gi=2.62, jou_gi=5.78, jou=2.87, matome=2.76)      # 場面の長さ（rt.json。物の速さを、秒で決めるため）
+SEC = dict(hensen=2.25, op=2.70, han=4.25, han_gi=4.03, zen_ma=2.56, zen_su=2.59, zen_tu=2.79, ana_ng=3.22, ana=3.77, dice=2.78, hai_gi=2.62, jou_gi=5.78, jou=2.87, matome=2.76)      # 場面の長さ（rt.json。物の速さを、秒で決めるため）
 FUDA3D = {}
 C34 = [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)]
 _N = {}
