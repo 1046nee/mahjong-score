@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """「麻雀牌ができるまで」の、この動画だけの所（daihon_clip.py が読む）。絵は hai3d.py（締めは hitob3d.py の hai.owari）。人のいない場面の絵には .json が無いので、ふきだしは場所を決めて出す"""
-FUDA = {"kona": ("ユリア樹脂", .97), "kata": ("底に、でっぱり", 1.05), "press": ("約150度", 1.10), "mizo": ("でっぱり → みぞ", 1.70), "harau": ("役満　+32,000点", .95), "omote": ("表向き → 押し合う", 1.98), "ura": ("裏返る", .62), "ue": ("2ミリ ずらす", 1.13), "migaku": ("10時間", 3.29), "sorou": ("136枚", .10)}      # 上に出す札と、出す秒
-SUBY = {"kuzu": "上"}      # 下に出すと、くずれる粉にかかる
+FUDA = {"kona": ("ユリア樹脂", .97), "kata": ("底に、でっぱり", 1.05), "press": ("約150度", 1.10), "mizo": ("でっぱり → みぞ", 1.70), "omote": ("表向き → 押し合う", 1.98), "ura": ("裏返る", .62), "ue": ("2ミリ ずらす", 1.13), "migaku": ("10時間", 3.29), "sorou": ("136枚", .10)}      # 上に出す札と、出す秒
+SUBY = {"kuzu": "上", "harau": "上"}      # 下に出すと、くずれる粉にかかる
 HYOJI = ((562, 460, 250, 112), (902, 411, 172, 84), (556, 346, 172, 84), (216, 411, 172, 84))      # 卓の表示の、自分・右・向かい・左の数字の場所（hai3d.py の nyu のカメラで、動き終わったあと）
 NYU = (.62, .115)      # 打ち始める秒・1字の秒
 def nyu_(im, u):
@@ -11,7 +11,8 @@ def nyu_(im, u):
     if k >= 0: x, y, a, b = HYOJI[k]; ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((x - a / 2, y - b / 2, x + a / 2, y + b / 2), 24, outline=(*OR, 255), width=9); im.alpha_composite(ov)
 def OVER(im, k, u, d, A, s):
     if k == "op": title(im, "麻雀牌ができるまで", u + .4, WHITE, 84, 352, INK)      # 動画の題は、1コマ目から
-    if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], (184, 134, 11) if k == "harau" else GR, 80, 352)
+    if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 80, 352)
+    if k == "harau": title(im, "+32,000点", u - 1.75, (184, 134, 11), 96, 1420)      # 点数の表示の、すぐ下に
     if k == "nyu": nyu_(im, u)
     if k == "agari": title(im, "役満　国士無双", u - .55, (184, 134, 11), 88, 352); bubble(im, (.72, .52), "ツモ！", u - .22, 84, -150, till=1.25)
     return False
