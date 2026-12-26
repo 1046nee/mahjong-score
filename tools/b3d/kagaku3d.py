@@ -70,17 +70,16 @@ def mizo(c, k, m, fuka=.010, nuru=0.0, se=None, at=(0, 0, 0), n=(330, 440)):
     return o
 SKIN = "#F2C39B"
 def te(p, k=1.0, yaw=0.0, pinch=False):
-    """手（丸い手のひら・短い指）。手のひらが上。pinch＝つまむ形"""
+    """手（**指は作らない、丸い手**。2026-12-26 ユーザーの指定）。pinch＝上から、つまむ形"""
     e = add(bpy.data.objects.new("te", None)); m = mat("hada", SKIN, .55, sss=.15); s = mat("sode", "#177083", .8)
-    if pinch: tama((0, 0, 0), .20, m, (1, .85, 1.0), e); bou((-.03, -.08, -.10), (-.05, -.20, -.34), .062, m, None, e); tama((-.05, -.20, -.34), .062, m, (1, 1, 1), e); [(bou((x, .05, -.10), (x * .9, .06, -.36), .058, m, None, e), tama((x * .9, .06, -.36), .058, m, (1, 1, 1), e)) for x in (-.09, .02, .13)]; bou((0, .02, .12), (.25, .25, .95), .15, s, .20, e); bou((.245, .245, .93), (1.05, 1.05, 3.6), .20, s, .24, e)
-    else: tama((0, 0, -.09), .34, m, (1.0, .86, .34), e); [(bou((x, -.20, -.07), (x * 1.18, -.46, .03), .066, m, None, e), tama((x * 1.18, -.46, .03), .066, m, (1, 1, 1), e)) for x in (-.21, -.07, .07, .21)]; bou((-.27, .02, -.06), (-.44, -.16, .08), .068, m, None, e); tama((-.44, -.16, .08), .068, m, (1, 1, 1), e); bou((0, .22, -.10), (.0, 1.3, -.25), .19, s, .24, e)
+    if pinch: tama((-.02, -.05, -.10), .27, m, (1, .92, 1.08), e); bou((0, .02, .12), (.25, .25, .95), .17, s, .21, e); bou((.245, .245, .93), (1.05, 1.05, 3.6), .21, s, .24, e)
+    else: tama((0, -.04, -.09), .36, m, (1.05, 1.0, .42), e); bou((0, .24, -.10), (.0, 1.3, -.25), .20, s, .24, e)
     e.location = p; e.scale = (k,) * 3; e.rotation_euler = (0, 0, yaw); return e
 SODE = ("#177083", "#D9A72E", "#8A5AA8", "#4E9A5A")      # 4人の袖
 def te2(p, yaw=0.0, k=1.0, col=SODE[0], side=1, pitch=0.0, nagasa=1.6, agaru=.35):
-    """下を向いた手（指は、yaw＝0 で -y へのびる）。side＝右手 1・左手 -1"""
-    e = add(bpy.data.objects.new("te2", None)); m = mat("hada", SKIN, .55, sss=.15); s = mat("sode" + col, col, .8); tama((0, 0, 0), .34, m, (1.0, .86, .40), e)
-    for x in (-.21, -.07, .07, .21): q = (x * 1.14, -.45 + abs(x) * .25, -.07); bou((x, -.20, 0), q, .070, m, None, e); tama(q, .070, m, (1, 1, 1), e)
-    bou((side * .27, .03, -.01), (side * .43, -.17, -.07), .072, m, None, e); tama((side * .43, -.17, -.07), .072, m, (1, 1, 1), e); bou((0, .20, .01), (0, .20 + nagasa, .01 + agaru), .19, s, .25, e); tama((0, .22, .012), .20, s, (1, .5, 1), e); e.location = p; e.scale = (k,) * 3; e.rotation_euler = (pitch, 0, yaw); return e
+    """上から物にそえる手（指は作らない、丸い手。yaw＝0 で -y へのびる）。side は、前の形との互換のため"""
+    e = add(bpy.data.objects.new("te2", None)); m = mat("hada", SKIN, .55, sss=.15); s = mat("sode" + col, col, .8); tama((0, -.10, -.01), .34, m, (.98, 1.06, .74), e)
+    bou((0, .20, .01), (0, .20 + nagasa, .01 + agaru), .20, s, .26, e); tama((0, .22, .012), .21, s, (1, .5, 1), e); e.location = p; e.scale = (k,) * 3; e.rotation_euler = (pitch, 0, yaw); return e
 def furuhai(c, p, rot=(0, 0, 0), k=1.0):
     """昔の牌（表は骨・背は竹）"""
     n = c + "furu"

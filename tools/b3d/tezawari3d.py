@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""「手ざわりの麻雀」（docs/video-ideas.md「26」）: seal＝ボンボンドロップシール・ehon＝しかけ絵本・click＝クリッカー・shaka＝シャカシャカケース。画像にも、短い動画にもなる（u＝0〜1 の進み）。部品は kagaku3d.py
+"""「手ざわりの麻雀」（docs/video-ideas.md「26」）: seal・yori＝背面に印刷した3Dシール（前の、手前の面に印刷した形は seal_men）・ehon＝しかけ絵本・click＝クリッカー・shaka＝シャカシャカケース。画像にも、短い動画にもなる（u＝0〜1 の進み）。部品は kagaku3d.py
   bpyvenv/bin/python tools/b3d/tezawari3d.py --shots seal,ehon,click,shaka --size 1080x1350 --samples 96 --out <フォルダ> --case <tezawari_sim.py の npz>
 牌は3Dの牌（tile）と、その絵（assets/tiles3d/big）だけ。シールの絵柄・台紙・ケースは、自分たちの形"""
 from kagaku3d import *
@@ -74,21 +74,30 @@ def seal_men(c, w, h, taka, kira=True, sori=0.0):
     me = bpy.data.meshes.new("men"); me.from_pydata(V, [], F); uv = me.uv_layers.new(); [setattr(uv.data[l], "uv", (.5 + V[me.loops[l].vertex_index][0] / (w * 1.02), .5 + V[me.loops[l].vertex_index][1] / (h * 1.02))) for l in range(len(me.loops))]; me.materials.append(insatsu(art, kira)); [setattr(f, "use_smooth", True) for f in me.polygons]; o = add(bpy.data.objects.new("men", me)); o.parent = e
     if taka > 0: q = nuki([(x * (1 + .05 / w), y * (1 + .05 / h)) for x, y in P], 0, jyushi("fuchiJ", "#FFFFFF", 1.2, .03), .030, e); q.visible_shadow = False
     return e
+def seal_ura(c, w, h, taka):
+    """**背面に印刷した3Dシール**: 平らな底に、牌の正面の絵（まっすぐ）。その上に、すきとおった、ぷっくりした樹脂。絵は、レンズのように少し大きく、奥にあるように見える（2026-12-26 ユーザーの指定）"""
+    e = add(bpy.data.objects.new("seal3_" + c, None)); P = kaku(w, h, .19 * min(w, h), 12); nuki([(x * 1.0, y * 1.0) for x, y in P], 0, mat("shiro", "#FFFFFF", .5), .008, e); n = len(P)
+    rd = random.Random(sum(map(ord, c)))      # 樹脂の中の、細かいラメ（底の近くに、まばらに）
+    for j, cl_ in enumerate(RAME):
+        L = [(rd.uniform(-.44, .44) * w, rd.uniform(-.44, .44) * h, .014 + taka * .45 * rd.random()) for _ in range(26)]; t = tsubu(L, .0068 * w / .68, mat("rameU" + cl_, cl_, .12, .5, .85), 6); t.parent = e; t.name = f"rame{c}{j}"
+    m = jyushi("jyuU", "#FFFFFF", 1.42, .004); o = puku(P, taka, m, e, 2.7); o.location = (0, 0, .009); me = o.data; me.materials.append(insatsu(os.path.join(ART, c + ".png"), False)); f = me.polygons[len(me.polygons) - 1]; f.material_index = 1; f.use_smooth = False; uv = me.uv_layers.new()      # 樹脂の底の面そのものが、印刷（絵と樹脂の間に、すき間が無い）
+    for l in f.loop_indices: v = me.vertices[me.loops[l].vertex_index].co; uv.data[l].uv = (.5 + v.x / (w * 1.02), .5 + v.y / (h * 1.02))
+    return e
 NARABI = ("z7", "z6", "z5", "m1", "p1", "s1", "m5r", "p5r", "s5r", "z1", "p9", "s8")
 def daishi(x0, dai, col, sub):
     W_, H_ = 2.62, 4.75; nuki([(x + x0, y) for x, y in kaku(W_, H_, .18)], 0, mat("daishi", "#FBFEFD", .30, coat=.5), .035); nuki([(x + x0, y + 2.03) for x, y in kaku(W_ - .16, .52, .13)], .036, mat("obi" + col, col, .4, coat=.4), .006); moji(dai, (x0, 2.10, .045), .48, "#FFFFFF"); moji(sub, (x0, 1.88, .045), .31, "#FFFFFF")
 def s_seal(u=.5):
-    """左＝ふつうの平らなシール・右＝ボンボンドロップシール。同じ12枚。低いカメラが横へ回ると、右だけ、つやが動いて、ラメが光る"""
-    sora("#EAF7F3", "#BFE4DC", .28, False); box((0, 0, -.06), (30, 30, .1), mat("tukue", "#A9DACF", .85), bev=0); daishi(-1.40, "ふつうのシール", "#8A9A97", "平ら・つやなし"); daishi(1.40, "ボンボンドロップ", "#177083", "ぷっくり・キラキラ")
+    """左＝ふつうの平らなシール・右＝背面に印刷した3Dシール。同じ12枚。カメラが横へ回ると、右だけ、つやが動いて、中の絵が奥でずれて見える"""
+    sora("#EAF7F3", "#BFE4DC", .28, False); box((0, 0, -.06), (30, 30, .1), mat("tukue", "#A9DACF", .85), bev=0); daishi(-1.40, "ふつうのシール", "#8A9A97", "平ら・つやなし"); daishi(1.40, "3Dシール", "#177083", "裏に印刷・ぷっくり")
     for j, c in enumerate(NARABI):
         x, y = (j % 3 - 1) * .80, 1.12 - (j // 3) * .98
-        for x0, t in ((-1.40, 0), (1.40, .21)): e = seal_men(c, .68, .86, t, t > 0, .10 if t == 0 and j in (2, 9) else 0); e.location = (x0 + x, y, .036)
+        e = seal_men(c, .68, .86, 0, False, .10 if j in (2, 9) else 0); e.location = (-1.40 + x, y, .036); e = seal_ura(c, .68, .86, .25); e.location = (1.40 + x, y, .036)
     a = lerp(-.42, .42, u); aka((-2.6, 3.2, 3.6), (.6, 0, 0), 150, "#FFFFFF", .7, 3.4); aka((3.8, 2.2, 3.0), (.8, -.3, 0), 110, "#FFFFFF", .5, 2.6); aka((0, -4.0, 5.0), (0, 0, 0), 60, "#E4F6FF", 3); cam((6.6 * math.sin(a), -6.0 * math.cos(a), 8.4), (0, -.08, .05), 56, 8)
 def s_yori(u=.5):
-    """寄り: 平らな「中」と、ぷっくりした「中」"""
-    sora("#EAF7F3", "#BFE4DC", .22, False); box((0, 0, -.06), (30, 30, .1), mat("tukueS", "#FBFEFD", .35, coat=.4), bev=0)
-    for x, t in ((-.62, 0), (.62, .25)): e = seal_men("z7", 1.02, 1.30, t, t > 0, .16 if t == 0 else 0); e.location = (x, .05, .002)
-    a = lerp(-.60, .60, u); aka((-2.0, 2.6, 2.4), (.4, 0, 0), 70, "#FFFFFF", .5, 2.6); aka((3.0, 1.4, 1.8), (.5, 0, 0), 46, "#FFFFFF", .35, 2.0); aka((0, -3.0, 4.0), (0, 0, 0), 26, "#E4F6FF", 2.4); cam((4.3 * math.sin(a), -3.9 * math.cos(a), 3.3), (0, -.02, .04), 62, 5)
+    """寄り: 平らな「中」と、背面に印刷した3Dシールの「中」"""
+    sora("#EAF7F3", "#BFE4DC", .22, False); box((0, 0, -.06), (30, 30, .1), mat("tukueS", "#2F8F8C", .60, coat=.2), bev=0)
+    e = seal_men("z7", 1.02, 1.30, 0, False, .16); e.location = (-.62, .05, .002); e = seal_ura("z7", 1.02, 1.30, .42); e.location = (.62, .05, .002)
+    a = lerp(-.60, .60, u); aka((-2.0, 2.6, 2.4), (.4, 0, 0), 105, "#FFFFFF", .5, 2.6); aka((3.0, 1.4, 1.8), (.5, 0, 0), 46, "#FFFFFF", .35, 2.0); aka((0, -3.0, 4.0), (0, 0, 0), 26, "#E4F6FF", 2.4); cam((4.3 * math.sin(a), -4.1 * math.cos(a), 2.75), (0, -.04, .08), 64, 5)
 # ---- 2 しかけ絵本 ----
 FU = "CZ_FUDE"
 def tatsu_(P, x, y, col, a, z=.10, d=.035, e_=None, w=1.0):
