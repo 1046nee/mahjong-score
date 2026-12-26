@@ -132,13 +132,13 @@ def k_ten(u):
 HAI_CUT = .545      # 「4枚ずつ、」の頭で、手もとの寄りに変える
 def _tori(v):
     """4枚（2枚・2段）を、つかんで持ってくる。自分の前には、もう8枚"""
-    studio(**KOMARU); r, B = taku_(); K = SM; w, l, h = X.TW * K, X.TL * K, X.TT * K; [bpy.data.objects.remove(o, do_unlink=True) for i in range(4) for o in list(B[f"yama{i}"].children_recursive)]
+    studio(**KOMARU, k=.42); r, B = taku_(); K = SM; w, l, h = X.TW * K, X.TL * K, X.TT * K; [bpy.data.objects.remove(o, do_unlink=True) for i in range(4) for o in list(B[f"yama{i}"].children_recursive)]
     for i in range(9): [X.tile("z5", (-.262 + i * w * 1.01, .150, TOPM + h * (j + .5)), (math.pi, 0, 0), K) for j in range(2)]      # 奥の山（右のほうは、もう取った）
     for k, c in enumerate(("m2", "m3", "p4", "p5", "s3", "s7", "z1", "z6")): X.tile(c, (-.150 + k * w * 1.02, -.190, TOPM + l / 2), (math.pi / 2 - .22, 0, 0), K)
     q0 = ease(min(1, v / .26)); q1 = ease(min(1, max(0, (v - .34) / .58))); x0 = -.262 + 9.5 * w * 1.01; P0 = V3((x0, .150, TOPM)); P1 = V3((.105, -.085, TOPM + .085)); P = P0.lerp(P1, q1) + V3((0, 0, .055 * math.sin(math.pi * q1)))
     for a in (0, 1): [X.tile("z5", P + V3(((a - .5) * w * 1.01, 0, h * (j + .5))), (math.pi, 0, 0), K) for j in range(2)]
     H = P + V3((.066, -.036, h * 2 + .006 + .10 * (1 - q0))); SK.te2(H, math.pi + .95, .140, SK.SODE[0], 1, .10, 4.4, .75)
-    X.light((-.5, -.9, 1.7), (0, .0, .78), 20, "#FFE2B8", .5); cam_((-.04, -.98, 1.50), (-.02, .005, .770), 96, 6)
+    X.light((-.5, -.9, 1.7), (0, .0, .78), 8, "#FFE2B8", .5); cam_((-.04, -.98, 1.50), (-.02, .005, .770), 96, 6)
 def k_hai_ng(u):
     """配牌は、まだ手で。時計の針が、どんどん回る → 4枚ずつ取る手もとに寄る"""
     if u >= HAI_CUT: return _tori((u - HAI_CUT) / (1 - HAI_CUT))

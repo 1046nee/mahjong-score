@@ -167,7 +167,7 @@ def s_ban(u=.8):
     n = min(4, int(max(0, u - .14) / .055)); g = ji(BAN[0][0][:max(1, n)], (0, -.095, 0), .92, "#FFE27A", 7); n and par(g); [setattr(g, "hide_render", True)] if not n else None; e.location = (0, 0, z); e.scale = (kk,) * 3; e.rotation_euler = (0, 0, .10 * math.sin(u * 3))
     for i, (no, v) in enumerate((("0417", 1000), ("0418", 1000), ("0419", 1000))):
         q = smooth((u - .54 - .07 * i) / .12)
-        if q > .01: x = 2.6 * (1 - q); zz = 1.42 - .46 * i; bo(v, (x - .46, 0, zz), 1.25, (math.pi / 2, 0, 0), "suke"); chip((x - .46, 0, zz), 1.2, True); ji(no, (x + .72, -.05, zz), .52, "#FFE27A", 5)
+        if q > .01: x = 2.6 * (1 - q); zz = 1.64 - .38 * i; bo(v, (x - .46, 0, zz), 1.25, (math.pi / 2, 0, 0), "suke"); chip((x - .46, 0, zz), 1.2, True); ji(no, (x + .72, -.05, zz), .52, "#FFE27A", 5)
     lights(1.0); point((-1.6, -1.6, z + 1.2), 30, "#FFE0B0", .2); cam((.25, -6.2, 1.75), (0, 0, 1.36), 76, 7)
 def s_henji(u=.55):
     """ICチップが1つずつ目をさまして、番号を電波で返す → 下の読み取り機に、番号がならぶ"""
