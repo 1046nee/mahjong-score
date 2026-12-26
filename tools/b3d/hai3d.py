@@ -9,10 +9,11 @@ def kawa():
     """4人の捨て牌（自分は8枚・ほかの3人は9枚）。136枚の中で、数が合うように選ぶ（中はまだ出ていない）"""
     rd = random.Random(8); Y = [c for c in [f"{x}{i}" for x in "mps" for i in range(2, 9)] for _ in range(4)] + [f"z{i}" for i in (1, 2, 3, 4, 5) for _ in range(2)] + ["m1", "p9", "s1", "p1"]; Y.remove("s6"); rd.shuffle(Y); return [[Y.pop() for _ in range(n)] for n in (8, 9, 9, 9)]
 def sage(d=.10): sc.camera.data.shift_y = d      # 絵を少し下げる（点数の表示が、字幕の下に隠れないように）
-def takumen(naka=1.0):
+PTS0, PTS1 = (18600, 31400, 27800, 22200), (50600, 15400, 19800, 14200)      # 対局の途中の点数（自分・右・向かい・左）→ 国士無双をツモったあと（親＝右の人が16,000点・ほかの2人が8,000点ずつ払う）。始めを25,000点ずつにしない（2026-12-26 ユーザーの指定）
+def takumen(naka=1.0, led=PTS0):
     """あなたの目から見た、対局の途中の卓: 決まった形のわく（takukata.py）・まん中の台・山・王牌・ドラ表示牌・捨て牌。山は、自分の山の右はしの5つまでが、もう引かれている"""
     import takukata as TK
-    L = TK.waku(on=True); L.scale = (10,) * 3; box((0, 0, -.10), (7.6, 7.6, .2), TK.FELTM, bev=0); D = TK.dai(); D.scale = (10,) * 3; w = TW * KT * 1.012
+    L = TK.waku(led, on=True, kichafuda=2); L.scale = (10,) * 3; box((0, 0, -.10), (7.6, 7.6, .2), TK.FELTM, bev=0); D = TK.dai(); D.scale = (10,) * 3; w = TW * KT * 1.012
     for r, nokori in ((0, range(0, 12)), (3, range(5, 17))):      # 席 r の人から見て、左から i 番目。r＝3（左の人の山）は、右から 5つが生きた山・次の7つが王牌・残りは引かれた
         q = Matrix.Rotation(r * math.pi / 2, 3, "Z")
         for i in nokori:
@@ -44,25 +45,43 @@ def s_op(u=.4):
     if u < KIRI["op"]:
         v = u / KIRI["op"]; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((v - .10) / .84); p, a, b = tsumo(e); hand(p, a, b) if e > 0 else hand(V3(AT) + V3((.0, -.25 * (1 - v / .10), .5 * (1 - v / .10))), 0, 0); hikari_te(); point(p + V3((0, -.9, .5)), 12 * b, "#FFD9A0", .2); z = smooth(v); cam(V3(ME[0]).lerp(V3((.10, -8.5, 5.4)), z), V3(ME[1]).lerp(V3((.06, -2.45, .35)), z), lerp(ME[2], 57, z)); sage(.16); return
     chun((u - KIRI["op"]) / (1 - KIRI["op"]))
+def mawari(t): return 2.3 * (t - .35 * (1 - math.exp(-t / .35)))      # 「中」の回る角度（t＝まわりが消えてからの秒）。正面から始まって、1周と少し
+CHUN_T = .94      # まわりが消えてから、くずれ始めるまでの秒
 def chun(v, o=None):
-    """闇の中に「中」だけ。後ろに、光の輪"""
-    sora("#030C0F", "#0E3A44", .30, False); f = 1 - smooth(v / .30); K = 3.0 * (1 + .16 * f); C = V3((0, 0, .90)); face("z7", C, (.10 * (1 - v), -1, .02), k=K) if o is None else None; m = mat("wahikari", "#FFC24A", .5, lerp(3.0, 14, f)); nazuke(fuchi((0, 1.4, .90), lerp(1.55, 1.15, f), m, .018 + .05 * f, 72, (math.pi / 2, 0, 0)), "wa_")
-    light((-3, -4.5, 4.5), C, 460 + 900 * f, "#FFE9C8", 1.6); light((3.6, -2.5, 2.0), C, 200, "#8FDCF0", 1.4); light((0, 3, 3.5), C, 620, "#FFB347", 1.6); cam((lerp(.0, .22, v * .4), lerp(-5.9, -5.5, v), 1.20), (0, 0, .84), 88)
+    """闇の中に「中」だけ。ゆっくり回って、厚み・背中の黄色・角の丸みが見える（正面だけだと、牌に見えない。うしろの光の輪は、やめた。2026-12-26 ユーザーの指定）"""
+    sora("#030C0F", "#0E3A44", .30, False); f = 1 - smooth(v / .30); K = 3.0 * (1 + .16 * f); C = V3((0, 0, .90)); a = mawari(v * CHUN_T); face("z7", C, (math.sin(a), -math.cos(a), .0), k=K) if o is None else None
+    light((-3, -4.5, 4.5), C, 460 + 900 * f, "#FFE9C8", 1.6); light((3.6, -2.5, 2.0), C, 260, "#8FDCF0", 1.4); light((0, 3, 3.5), C, 620, "#FFB347", 1.6); cam((lerp(.0, .22, v * .4), lerp(-5.9, -5.5, v), 1.55), (0, 0, .84), 88)
 def s_kuzu(u=.45):
-    """闇の中の「中」が、上から粉になって、くずれ落ちる。粒は、牌の中の自分の高さに順番が来たら、重力で落ちて、床に山になる"""
-    chun(1.0, 0); C = V3((0, 0, .90)); k = 3.0; T_ = 2.21; H = TL * k; fr = lambda q: .56 - 1.14 * smooth((q - .02) / .84) ** .85; q = fr(u); ZF = -.62; cyl((0, 0, ZF - .03), 5, .04, mat("kuroyuka", "#06161A", .28), 64, 0)
-    if q > -.5: o = tile(cut("z7", (0, q * TL, 0), (0, 1, 0), f"{q:.4f}") if q < .5 else "z7", C); M = (V3((0, -1, 0)), V3((0, 0, 1))); z = M[0]; y = M[1]; o.rotation_euler = Matrix((y.cross(z), y, z)).transposed().to_euler(); o.scale = (k,) * 3; o.name = "chun"
-    rd = random.Random(5); G3 = {c: ([], []) for c in (IV, KI, "#C8241E")}; R0 = .95; pz = lambda r: ZF + .52 * smooth(u / .95) * max(0, 1 - r) ** 1.2
-    for i in range(30000):
-        x, w, h = rd.uniform(-.5, .5), rd.uniform(-.5, .5), rd.uniform(-.5, .5); vx, vy, vz, r_, a_ = rd.gauss(x * .8, .16), rd.gauss(w * .5 - .12, .14), rd.uniform(-.05, .75), rd.random() ** .5, rd.uniform(0, TAU); lo, hi = 0.0, 1.0
+    """回り続ける「中」が、上から、ぼろぼろと欠けて、かけらと粉になって落ちる。かけら（7×5×12のます）ごとに、くずれる時がちがうので、ふちがぎざぎざになる。粒は、くずれた時の牌の向きから落ちて、床に山になる"""
+    chun(1.0, 0); C = V3((0, 0, .90)); k = 3.0; T_ = 2.43; H = TL * k; fr = lambda q: .62 - 1.26 * smooth((q - .02) / .84) ** .85; ZF = -.62; cyl((0, 0, ZF - .03), 5, .04, mat("kuroyuka", "#06161A", .28), 64, 0); N_ = (7, 5, 12); MU = .17; A = lambda q: mawari(CHUN_T + q * T_); a_now = A(u)
+    rn = random.Random(9); NO = [[[rn.uniform(0, MU) for _ in range(N_[2])] for _ in range(N_[1])] for _ in range(N_[0])]; bw, bt, bh = TW * k / N_[0], TT * k / N_[1], H / N_[2]
+    aka_ = lambda x, h: abs(x) < .34 and abs(h) < .36 and (abs(x) < .07 or abs(abs(h) - .16) < .06 and abs(x) < .30 or abs(abs(x) - .27) < .05 and abs(h) < .20)
+    def itu(h):      # 高さ h が、くずれる割合
+        lo, hi = 0.0, 1.0
         for _ in range(12): mi = (lo + hi) / 2; lo, hi = (mi, hi) if fr(mi) > h else (lo, mi)
-        t = (u - lo) * T_
+        return lo
+    R_ = lambda a, x, y: V3((x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), 0)); q = min(.5, math.floor((fr(u) - MU * .0) * N_[2] + 6) / N_[2] - .5); q = fr(u) - .02; q = (math.floor((q + .5) * N_[2] - .001)) / N_[2] - .5      # ここより下は、まだ1つも欠けていない
+    if q > -.5: o = tile(cut("z7", (0, q * TL, 0), (0, 1, 0), f"{q:.4f}") if q < .5 else "z7", C); z = V3((math.sin(a_now), -math.cos(a_now), 0)); y = V3((0, 0, 1)); o.rotation_euler = Matrix((y.cross(z), y, z)).transposed().to_euler(); o.scale = (k,) * 3; o.name = "chun"
+    rd = random.Random(5); G_ = 6.4; ms = {c: mat("ko" + c, c, .7) for c in (IV, KI, "#C8241E")}
+    for i in range(N_[0]):      # かけら
+        for j in range(N_[1]):
+            for l in range(N_[2]):
+                x, w, h = (i + .5) / N_[0] - .5, (j + .5) / N_[1] - .5, (l + .5) / N_[2] - .5; vx, vz, sp = rd.uniform(-.35, .35), rd.uniform(.1, .7), rd.uniform(-6, 6); ku = rd.random() < .62
+                if h < q: continue
+                lo = itu(h - NO[i][j][l]); t = (u - lo) * T_; c = KI if w > .12 else "#C8241E" if j == 0 and aka_(x, h) else IV; s = 1.0
+                if t <= 0: p = C + R_(a_now, x * TW * k, w * TT * k) + V3((0, 0, h * H)); ro = (0, 0, a_now)
+                elif ku and t < .75: a = A(lo); p = C + R_(a, x * TW * k, w * TT * k) + V3((0, 0, h * H)) + R_(a, vx + x, w - .1) * t * .8 + V3((0, 0, vz * t - G_ * t * t / 2)); ro = (sp * t, sp * .7 * t, a); s = 1 - .75 * smooth(t / .75)
+                else: continue
+                if p.z > ZF + .05: b = box(p, (bw * s, bt * s, bh * s), ms[c], ro, bev=.008); b.name = f"kake{i}_{j}_{l}"
+    G3 = {c: ([], []) for c in ms}; R0 = .95; pz = lambda r: ZF + .52 * smooth(u / .95) * max(0, 1 - r) ** 1.2
+    for i in range(26000):
+        x, w, h = rd.uniform(-.5, .5), rd.uniform(-.5, .5), rd.uniform(-.5, .5); vx, vy, vz, r_, a_ = rd.gauss(x * .8, .16), rd.gauss(w * .5 - .12, .14), rd.uniform(-.05, .75), rd.random() ** .5, rd.uniform(0, TAU); lo = itu(h - NO[int((x + .5) * N_[0])][int((w + .5) * N_[1])][int((h + .5) * N_[2])]) + rd.uniform(0, .10); t = (u - lo) * T_
         if t <= 0: continue
-        p0 = C + V3((x * TW * k, w * TT * k, h * H)); G_ = 6.4; zf = pz(r_); tf = (vz + math.sqrt(max(0, vz * vz + 2 * G_ * (p0.z - zf)))) / G_
+        p0 = C + R_(A(lo), x * TW * k, w * TT * k) + V3((0, 0, h * H)); zf = pz(r_); tf = (vz + math.sqrt(max(0, vz * vz + 2 * G_ * (p0.z - zf)))) / G_
         if t < tf: p = V3((p0.x + vx * t, p0.y + vy * t, p0.z + vz * t - G_ * t * t / 2))
         else: m_ = smooth((t - tf) / .18); a0 = p0 + V3((vx * tf, vy * tf, 0)); p = V3((lerp(a0.x, r_ * R0 * math.cos(a_), m_), lerp(a0.y, r_ * R0 * math.sin(a_) * .8, m_), pz(r_)))
-        c = KI if w > .12 else "#C8241E" if w < -.36 and abs(x) < .34 and abs(h) < .36 and (abs(x) < .07 or abs(abs(h) - .16) < .06 and abs(x) < .30 or abs(abs(x) - .27) < .05 and abs(h) < .20) else IV; G3[c][0].append(p); G3[c][1].append(i)      # 表の「中」の形の所だけ、赤い粉
-    for c, (P, I) in G3.items(): P and tsubu(P, .0115, mat("ko" + c, c, .8), ids=I)
+        c = KI if w > .12 else "#C8241E" if w < -.36 and aka_(x, h) else IV; G3[c][0].append(p); G3[c][1].append(i)
+    for c, (P, I) in G3.items(): P and tsubu(P, .0115, ms[c], ids=I)
 def yama(C, R, H, seed, n=15000):
     rd = random.Random(seed); P = []
     for _ in range(n): r, a = rd.random() ** .5, rd.uniform(0, TAU); h = H * max(0, 1 - r) ** 1.15 * (1 + .10 * math.sin(3 * a + seed)); P.append((C[0] + R * r * math.cos(a), C[1] + R * r * math.sin(a), C[2] + h + rd.uniform(-.02, .012)))
@@ -100,19 +119,48 @@ def s_ami(u=.72):
             age = now - max(t, Q[w][1]); k = smooth(age / .35)
             if k > .02: h = p.lerp(Q[w][0], k); g = 1 - smooth((age - .5) / 1.3); n_ = "_%d%d%d%d" % (*q, d.index(1)); bou(p, h, .042, r).name = "sen" + n_; (setattr(bou(p, h, .042 + .010 * g, hi), "name", "hika" + n_), setattr(tama((p + h) / 2, .085 * g, hi), "name", "tama" + n_) if z and g > .1 else None) if g > .02 else None
     point((0, -1.2, 2.6), 60, "#FFB040", .3); yuki(90, ((-2, 2), (-1.6, 2), (0, 4.4)), 3, (.006, .018)); cam((1.5, -7.0, 2.1), (0, 0, 1.75), 66, 6)
-def s_choco(u=.75):
-    room("#4A2418", "#1C0D0B", .7, "#5B3A2A", -.12, .5); hot = mat("nessen", "#FF5A1A", .5, 6); cyl((0, .2, 0), 1.75, .16, mat("ita", "#2A2C30", .3, metal=.6), 96, .04); [fuchi((0, .2, .085), r, hot, .035, 90) for r in (.45, .8, 1.15, 1.5)]; ch = mat("choco", "#4A2415", .18, coat=.8); s = smooth(u)
-    face("z6", (.62, .15, .12 + TL * 1.35), (-.18, -1, 0), k=2.7); C = V3((-.62, .1, .1)); h = lerp(.86, .22, s); box(C + V3((0, 0, h / 2)), (.62 + .12 * s, .42 + .1 * s, h), ch, (0, 0, .15), .12 + .06 * s)
-    rd = random.Random(3); [tama(C + V3((math.cos(a) * r_, -.1 + math.sin(a) * r_ * .8, .0)), rr, ch, (1.3, 1.2, .26)) for a, r_, rr in [(rd.uniform(0, TAU), rd.uniform(.1, .62) * s, rd.uniform(.18, .34)) for _ in range(26)]]; [tama(C + V3((.18 * (i - 1), -.24 - .03 * i, h * .5)), .085, ch, (1, .7, 2.6)) for i in range(3)]
-    [yuge(-.5 + i * .5, .9, .3, u, 1.7, .040, i) for i in range(3)]
-    lights(1.0, "#FFD9A8"); point((0, -.9, .5), 25, "#FF7A30", .3); cam((.2, -5.2, 2.3), (0, 0, .50), 74, 5)
+KK = 5.0; KW, KL, KT_ = TW * KK, TL * KK, TT * KK; KZ0 = .10      # 型の場面の牌の大きさ・型の底の高さ
+def mizo_(c, k, m, fuka):
+    """mizo の表と横の面を、1つの親にまとめる"""
+    a = set(sc.objects); mizo(c, k, m, fuka); e = add(bpy.data.objects.new("mizoE", None)); [setattr(o, "parent", e) for o in list(sc.objects) if o not in a and o is not e]; return e
+DEP = .032      # でっぱりの高さ（牌の幅 .26 に対して。見て分かるように、本物より高い）
+def deppari(e):
+    """でっぱった所だけを、金色にする（高さで分ける）"""
+    o = next(q for q in e.children if q.name.startswith("mizo")); me = o.data; z = np.array([v.co.z for v in me.vertices]); q = np.clip((z - TT * KK) / (DEP * KK) * 1.6 - .25, 0, 1)[:, None]; C = np.array(hx("#59636A")[:3]) * (1 - q) + np.array(hx("#FFC24A")[:3]) * q; a = me.color_attributes.new("iro", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.concatenate([C, np.ones((len(z), 1))], 1).astype(np.float32).ravel())
+    m = mat("deppari", "#FFC24A", .32, 0, metal=.45); nt = m.node_tree; v = nt.nodes.new("ShaderNodeVertexColor"); v.layer_name = "iro"; nt.links.new(v.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"]); me.materials[0] = m
+def kata_(netsu=0.0, glyph=True):
+    """牌1枚分の、下の型。底に、「中」の形のでっぱり（牌のみぞの、逆の形）。手前の壁は、中が見えるように、すけた板"""
+    st, dk = mat("hagane", "#9AA4A9", .28, metal=.9), mat("hagane2", "#59636A", .36, metal=.9); hot = mat("kataN%.2f" % netsu, "#B9A48C", .35, 0, metal=.6); b = hot.node_tree.nodes["Principled BSDF"].inputs; b["Emission Color"].default_value = hx("#FF3A08"); b["Emission Strength"].default_value = .55 * netsu
+    w, l, h = KW + .03, KL + .03, KT_ * 1.35; box((0, 0, -.45), (3.3, 3.0, .9), dk, bev=.04); [box((s * (w / 2 + .32), 0, h / 2 + .02), (.64, l + 1.0, h), st if netsu < .05 else hot, bev=.03) for s in (-1, 1)]; box((0, l / 2 + .25, h / 2 + .02), (w, .50, h), st if netsu < .05 else hot, bev=.0)
+    box((0, -l / 2 - .035, h / 2 + .02), (w, .06, h), glass("kabeS", "#CFE6EA", .90, .03), bev=0)
+    if glyph: e = mizo_("z7", KK, mat("sokoK", "#6E787E", .34, metal=.85) if netsu < .05 else hot, -DEP); netsu < .05 and deppari(e); e.location = (0, 0, KZ0 - KT_); e.scale = (-1, 1, 1)      # 左右は逆（押すと、牌では正しい向きになる）
+    return h
+def kona_(z, u, ara=1.0):
+    """型の中の粉のかたまり（高さ z まで）。ara＝表面のでこぼこ"""
+    if z <= .01: return
+    m = mat("ko1", IV, .85); box((0, 0, KZ0 + z / 2), (KW, KL, z), m, bev=.02)
+    if ara > .02: rd = random.Random(6); tsubu([(rd.uniform(-.49, .49) * KW, rd.uniform(-.49, .49) * KL, KZ0 + z + ara * rd.uniform(-.02, .06)) for _ in range(5200)], .020, m); tsubu([(rd.uniform(-.49, .49) * KW, -KL / 2 + .002, KZ0 + rd.random() * z) for _ in range(2600)], .015 * ara + .001, m)
+KCAM = ((.55, -4.9, 4.2), (0, -.05, .42), 62)
+def s_kata(u=.7):
+    """空っぽの型をのぞきこむ。底に「中」の形が、でっぱっている（横からの光が、でっぱりの上を通る）"""
+    room("#2E4A52", "#0C1A20", .5, "#26333A", -.9, .5); kata_(); a = lerp(-1.0, 1.0, u); light((2.6 * a, -.6, 1.75), (0, 0, KZ0), 90, "#FFE6BE", .25); light((-3, -5, 5), (0, 0, .3), 330, "#FFF0DC", 2); light((3.5, -3, 4), (0, 0, .3), 200, "#BFE6FF", 2); z = smooth(u / .8); cam(V3((.2, -4.2, 5.0)).lerp(V3((.45, -3.1, 3.0)), z), V3((0, 0, .30)).lerp(V3((0, .02, .14)), z), 62, 7)
+def s_press(u=.45):
+    """粉が上から入る → 上の型が下りて、押す → 型全体が熱くなる（赤い光）。牌は、型の中にあるまま"""
+    room("#3A2017", "#120A08", .5, "#2A2320", -.9, .5); T_ = 3.41; t = u * T_; full = KT_ * 1.24; ire = smooth(t / 1.15); osu = smooth((t - 1.55) / .75); n = smooth((t - 1.75) / .8); h = kata_(round(n, 2)); z = full * ire * (1 - osu) + KT_ * osu; kona_(z, u, 1 - osu)
+    rd = random.Random(2); m = mat("ko1", IV, .85); P, I = [], []
+    for i in range(5200):
+        t0 = rd.uniform(-.25, 1.02); s = t - t0; x, y = rd.gauss(0, .13), rd.gauss(0, .17); vx, vy = rd.gauss(0, .35), rd.gauss(0, .42); zz = 3.1 - .8 * s - 3.4 * s * s
+        if s > 0 and zz > KZ0 + z: P.append((max(-KW / 2, min(KW / 2, x + vx * s)), max(-KL / 2, min(KL / 2, y + vy * s)), zz)); I.append(i)
+    P and tsubu(P, .020, m, ids=I)
+    st = mat("hagane", "#9AA4A9", .28, metal=.9); dk = mat("hagane2", "#59636A", .36, metal=.9); zb = lerp(3.6, KZ0 + KT_ + .005, osu) + (.6 * (1 - smooth((t - 1.1) / .4))); box((0, 0, zb + .60), (KW - .01, KL - .01, 1.2), st, bev=.02); box((0, 0, zb + 1.55), (3.0, 2.7, .8), dk, bev=.05)
+    point((0, -1.2, .7), 40 * n, "#FF6A20", .3); [yuge(x, -.9, 1.3, u, 1.5, .030, j) for j, x in enumerate((-.75, .05, .78))] if n > .6 else None; light((-3, -5, 4.5), (0, 0, .6), 380, "#FFE2C0", 2); light((3.5, -4, 2), (0, 0, .8), 200, "#9CC8FF", 2); cam(V3((.8, -5.2, 3.1)), (0, 0, .62), 60, 7)
 SHIRO = lambda: mat("shiroji", "#F3EFE4", .32, coat=.25, sss=.1)
-def s_mizo(u=.5):
-    room("#2C7F8C", "#0C3A45", .7, "#1D6673", 0, .5); k = 9.0; mizo("p1", k, SHIRO(), .013); light((-4.5, .8, 2.2), (0, 0, 1.4), 520, "#FFE2B0", .7); light((4, -4, 6), (0, 0, 1), 120, "#BFE6FF", 2); light((0, 5, 4), (0, 0, 1.5), 160, "#FFFFFF", 1); cam((lerp(-.5, .5, u), -3.6, 4.6), (0, -.05, 1.35), 50, 7)
+def s_mizo(u=.8):
+    """上の型はもう無い。固まった牌が、型から持ち上がって、くるっと表を見せる → 「中」のみぞ。下の型には、同じ形のでっぱりが見える（熱の光は無い）"""
+    room("#2C6F7C", "#0C303A", .6, "#1B4A55", -.9, .5); kata_(); T_ = 3.52; t = u * T_; a = smooth(t / .9); b = smooth((t - .75) / .95); e = mizo_("z7", KK, SHIRO(), .026); g = add(bpy.data.objects.new("mizoG", None)); e.parent = g; e.location = (0, 0, -KT_ / 2); g.location = (0, lerp(0, .12, b), KZ0 + KT_ / 2 + 1.75 * a + .02 * math.sin(t * 3) * b); g.rotation_euler = (math.pi - (math.pi - 1.02) * b, 0, 0)
+    light((-3.2, -1.2, 4.2), (0, 0, 2.2), 330, "#FFE2B0", .5); light((3.5, -4, 4), (0, 0, 1), 190, "#BFE6FF", 2); light((2.4 * math.sin(t * 1.4), -.8, 1.7), (0, 0, KZ0), 60, "#FFE6BE", .25); z = smooth((t - .3) / 1.4); cam(V3((.8, -5.2, 3.1)).lerp(V3((.55, -5.7, 3.9)), z), V3((0, 0, .62)).lerp(V3((0, 0, 1.28)), z), 58, 8)
 SUKE = lambda: glass("suke", "#DFF3F0", .92, .03)
 def jishaku(p, rot=(math.pi / 2, 0, 0), k=1.0): o = cyl(p, .055 * k, .028 * k, mat("jis", "#C7D0D6", .22, metal=.9), 48, .006 * k); o.rotation_euler = rot; f = fuchi(p, .058 * k, mat("jisw", "#7FE3FF", .5, 5), .006 * k, 48, rot); return o
-def s_jishaku(u=.6):
-    room("#1A4F63", "#07202B", .6, "#123F50", 0, .25); k = 6.2; z = TL * k / 2; o = face(nuri("p5", SUKE(), "sk"), (0, 0, z), (-.22, -1, 0), k=k); jishaku((0, 0, z), (math.pi / 2, 0, -.22), k); jiba((0, 0, z), k * (.7 + .3 * u), n=3, axis=(0, 0, -.22)); lights(.8); point((0, -.5, z), 14, "#7FE3FF", .2); face("s8", (1.35, .9, TL * 2.6 / 2), (.3, -1, 0), k=2.6); cam((-.3, -6.6, 1.5), (.05, 0, 1.05), 64, 6)
 AKA, AO = "#FF5A3C", "#3C8BFF"      # 磁石の2つの極（説明のための色。どちらが何極かは言わない）
 def futairo(p, r, h, ue=AKA, k=1.0, name="jf", yaw=0.0):
     """2色の磁石（上が ue の色）。yaw＝前後の軸でまわす角度"""
@@ -122,6 +170,30 @@ def futairo(p, r, h, ue=AKA, k=1.0, name="jf", yaw=0.0):
 def oshi(x, z0, z1, q, col, n=3, r=.34):
     """押し合う力の輪（2つの面の間）。q＝強さ 0〜1"""
     for i in range(n): z = lerp(z0, z1, (i + 1) / (n + 1)); fuchi((x, 0, z), r * (.72 + .28 * abs(i - (n - 1) / 2)), mat("osi" + col, col, .5, 6), .004 + .016 * q, 64).name = f"osi{i}"
+def ya(p, d, r, m, name="ya"):
+    """矢印の先（小さな円すい）"""
+    d = V3(d).normalized(); o = bou(V3(p) - d * r * 1.3, V3(p) + d * r * 1.5, r, m, .001); o.name = name; return o
+def jibaya(k, t, n=2, L0=.30, par=None, tag="jy", futo=.0055):
+    """磁石のまわりの、磁力の流れ: 赤い極から出て、ぐるっと回って、青い極へ入る線と、その上を流れる矢印（色＝出る側は赤・入る側は青）。磁石の軸は z（赤が上）。返すのは親"""
+    e = add(bpy.data.objects.new(tag, None)); mr, mb = mat("jyR", "#FF3A1C", .5, 1.5), mat("jyB", "#1F6BFF", .5, 1.8)
+    for i in range(n):
+        R = L0 * (1 + .62 * i) * k; f = lambda a: V3((R * math.sin(a) ** 3, 0, R * math.sin(a) ** 2 * math.cos(a) * 1.5)); B = np.linspace(.30, math.pi - .30, 41)
+        for s in (-1, 1):
+            g = lambda a: (lambda q: V3((s * q.x, 0, q.z)))(f(a))
+            for P, m in ((B[:21], mr), (B[20:], mb)): sen([g(a) for a in P], futo * k, m).parent = e
+            for j in range(3 + i): x = (t * .32 + j / (3 + i)) % 1; a = lerp(.34, math.pi - .34, x); q = min(1, x / .08, (1 - x) / .08); o = ya(g(a), g(a + .02) - g(a - .02), max(.001, .030 * k * q), mr if x < .5 else mb, f"{tag}{i}{s}{j}"); o.parent = e
+    e.parent = par; return e
+def s_jishaku(u=.6):
+    """すけた牌が、正面から横へ向く → 中に、赤と青の磁石。赤から青へ、磁力の矢印が流れる"""
+    room("#1A4F63", "#07202B", .6, "#123F50", 0, .25); T_ = 2.18; t = u * T_; k = 5.2; z = 1.62 + .02 * math.sin(t * 2); a = lerp(.15, 1.12, smooth(t / .75)); n = V3((-math.sin(a), -math.cos(a), 0)); face(nuri("p5", SUKE(), "sk"), (0, 0, z), n, k=k)
+    e = futairo((0, 0, 0), .088 * k, .085 * k, AKA, name="jsk"); e.rotation_mode = "QUATERNION"; e.rotation_quaternion = n.to_track_quat("Z", "Y"); e.location = (0, 0, z); q = smooth((t - .60) / .35)
+    if q > .02: g = add(bpy.data.objects.new("jskG", None)); g.location = (0, 0, z); g.rotation_euler = (0, -math.pi / 2, -.12); jibaya(k * lerp(.6, 1, q), t, 2, .26, g, "js_")
+    lights(1.0); point((0, -1.2, z), 12, "#BFE9FF", .2); cam((0, -7.0, 2.0), (0, 0, 1.52), 58, 8)
+def oshiya(z0, z1, q, t, x=0.0):
+    """押し合う力: 下の磁石から上へ・上の磁石から下へ、赤い矢印がのびて、間でぶつかる"""
+    m = mat("oshiM", "#FF4A14", .5, 2.0); mi = (z0 + z1) / 2; h = (z1 - z0) / 2; pu = 1 + .10 * math.sin(t * 13)
+    for i, dx in enumerate((-.62, 0, .62)):
+        for s in (-1, 1): b = z0 if s > 0 else z1; L = max(.02, h * .80 * q * pu); p0 = V3((x + dx, -.72, b)); p1 = p0 + V3((0, 0, s * L)); bou(p0, p1, .050 * q + .001, m).name = f"oy{i}{s}"; ya(p1, (0, 0, s), .125 * q + .001, m, f"oz{i}{s}")
 def hane(t, f=2.6, d=4.2): return math.exp(-d * t) * math.cos(TAU * f * t) if t > 0 else 1.0      # ばねのゆれ（だんだん小さく）
 def s_kyoku(u=.7):
     """赤と赤を近づける → ぐいっと押しもどされて、ゆれる"""
@@ -138,10 +210,10 @@ def taku_naka(x, q=0.0):
 OMC = ((1.0, -7.4, 2.45), (0, 0, 1.17), 74, 11)
 def s_omote(u=.8):
     """表向きの牌の下へ、卓の磁石がすべってくる → 赤と赤が、向き合って光る"""
-    room("#1D6A5B", "#07231F", .6, "#123F50", 0, .35); x = lerp(-1.95, 0, smooth((u - .22) / .42)); q = smooth((u - .60) / .18); z = LZ + TT * KY / 2; yoko(0, z); taku_naka(x); oshi(0, LZ - .20, z - .24, q, "#FFB08A", 3, .40); lights(1.0); point((0, -1.0, LZ), 14 * q, "#FF8A5A", .2); cam(*OMC)
+    room("#1D6A5B", "#07231F", .6, "#123F50", 0, .35); x = lerp(-1.95, 0, smooth((u - .22) / .42)); q = smooth((u - .60) / .18); z = LZ + TT * KY / 2 + .10 * q; yoko(0, z); taku_naka(x); q > .02 and oshiya(LZ - .34, z - .10, q, u * 2.72); lights(1.0); point((0, -1.0, LZ), 14 * q, "#FF8A5A", .2); cam(*OMC)
 def s_ura(u=.6):
     """押し返されて浮く → ためらう → 半回転 → ぱたんと下りる"""
-    room("#1D6A5B", "#07231F", .6, "#123F50", 0, .35); a, r, b = smooth(u / .26), smooth((u - .34) / .34), smooth((u - .70) / .14); w, t = TW * KY, TT * KY; th = math.pi * r; z = LZ + t / 2 + .66 * a * (1 - b) + (abs(math.sin(th)) * w / 2 + abs(math.cos(th)) * t / 2 - t / 2) * .55; yoko(th, z); taku_naka(0); q = (1 - r) ** 2; q > .02 and oshi(0, LZ - .20, max(LZ, z - .60), q, "#FFB08A", 3, .40); lights(1.0); point((0, -1.0, LZ), 14 * q, "#FF8A5A", .2); cam(*OMC)
+    room("#1D6A5B", "#07231F", .6, "#123F50", 0, .35); a, r, b = smooth(u / .26), smooth((u - .34) / .34), smooth((u - .70) / .14); w, t = TW * KY, TT * KY; th = math.pi * r; z = LZ + t / 2 + .66 * a * (1 - b) + (abs(math.sin(th)) * w / 2 + abs(math.cos(th)) * t / 2 - t / 2) * .55; yoko(th, z); taku_naka(0); q = (1 - r) ** 2; q > .02 and oshiya(LZ - .34, max(LZ + .3, z - .60), q, u * 1.68); lights(1.0); point((0, -1.0, LZ), 14 * q, "#FF8A5A", .2); cam(*OMC)
 def s_hiku(u=.8):
     """下になった青と、卓の赤が引き合う → カチッ。卓の磁石がゆれても、牌は動かない"""
     room("#1D6A5B", "#07231F", .6, "#123F50", 0, .35); t = TT * KY; p = smooth((u - .34) / .10); s = cl((u - .60) / .34); x = .30 * math.sin(TAU * 1.5 * s) * math.sin(math.pi * s); z = LZ + t / 2 + .07 * (1 - p); e = yoko(math.pi, z); k = .05 * math.sin(math.pi * cl((u - .42) / .12)); e.scale = (1 + k, 1, 1 - k); taku_naka(x); m = mat("hikuG", "#8FE3FF", .5, 5)
@@ -161,14 +233,14 @@ def s_zenbu(u=.5):
         if .02 < f < .98: g = math.sin(math.pi * f); [setattr(fuchi((x, y, .05 + j * .10), (.16 + .05 * j) * (.4 + .6 * g), wm, .008 * g + .0005, 40), "name", f"wa{i}_{j}") for j in range(3)]
     lights(1.15); cam((0, -5.4, 4.6), (0, .30, .20), 58, 7)
 def s_ue(u=1.0):
-    """正しい向きと逆さまの「一萬」→ 小さく上へ。下に、すけた牌を2枚: 左＝磁石がまん中・右＝まん中から、ずらした磁石（どちらへずらすかは、資料で分かれるので、すけた牌に絵は入れない）"""
-    room("#255F78", "#0B2738", .65, "#184A5E", 0, .35); k = 4.0; a = smooth((u - .30) / .16); d = .025 * k * smooth((u - .66) / .20); g = smooth((u - .34) / .16); z = TL * k / 2 - 1.9 * (1 - g); w = mat("moji", "#FFFFFF", .4, .5); r = mat("aka_", "#FF5A3C", .4, 4)
-    for x, ro, t0 in ((-1, 0.0, .02), (1, math.pi, .10)): q = smooth((u - t0) / .12); K = lerp(3.7, 1.75, a); face("m1", (x * lerp(.62, .34, a), .1 * a, lerp(.98, 1.86, a) + 1.6 * (1 - q)), (0, -1, 0), k=K, roll=ro * smooth((u - .12) / .14))
-    if g > .01:
-        for x, d_ in ((-.60, 0.0), (.60, d)): face(nuri("z5", SUKE(), "sk"), (x, 0, z), (0, -1, 0), k=k); jishaku((x, 0, z + d_), k=k); bou((x - .46, -.40, z), (x + .46, -.40, z), .006, w)
-        for i in range(29): h = z - TL * k / 2 + i * TL * k / 28; bou((0 - (.09 if i % 5 == 0 else .05), -.41, h), (0 + (.09 if i % 5 == 0 else .05), -.41, h), .006, w)
-        if d > .004: bou((.60 + .30, -.41, z), (.60 + .30, -.41, z + d), .016, r); [bou((.60 + .21, -.41, h), (.60 + .39, -.41, h), .010, r) for h in (z, z + d)]      # あとから出る物は最後に作る（前に作ると、目もりの名前が1つずつずれて、動きの検査が取りちがえる）
-    lights(.9); point((.6, -.6, z), 8, "#7FE3FF", .2); cam((0, -6.2, 1.30), (0, 0, 1.02), 78, 7)
+    """すけた牌を2枚、少しななめから。中に、赤と青の磁石（赤から青へ、磁力の矢印）。白い線＝牌のまん中。右の牌だけ、磁石が、すっと2ミリ上へ動く（オレンジの線と、ずれの幅）"""
+    room("#255F78", "#0B2738", .65, "#184A5E", 0, .35); T_ = 3.81; t = u * T_; k = 4.3; zu = .030 * k; d = zu * smooth((t - 1.35) / .45); w = mat("moji", "#FFFFFF", .4, 2.2); r = mat("aka_", "#FF7A10", .4, 1.8); z = 1.22; ya_ = .42; n = V3((-math.sin(ya_), -math.cos(ya_), 0)); X_ = .72
+    for i, (x, d_) in enumerate(((-X_, 0.0), (X_, d))):
+        g = smooth((t + .15 - .18 * i) / .30); zi = z - 1.6 * (1 - g); face(nuri("z5", SUKE(), "sk"), (x, 0, zi), n, k=k); e = futairo((0, 0, 0), .080 * k, .085 * k, AKA, name=f"uej{i}"); e.rotation_mode = "QUATERNION"; e.rotation_quaternion = n.to_track_quat("Z", "Y"); e.location = (x, 0, zi + d_)
+        G = add(bpy.data.objects.new(f"ueG{i}", None)); G.location = (x, 0, zi + d_); G.rotation_mode = "QUATERNION"; G.rotation_quaternion = n.to_track_quat("Z", "Y"); jibaya(k * .62, t + i * .3, 1, .30, G, f"ue{i}_", .0065).rotation_euler = (0, 0, math.pi / 2)
+        L = .62 * smooth((t - .45) / .3); L > .02 and bou((x - L, -.62, z), (x + L, -.62, z), .011, w).__setattr__("name", f"maru{i}")
+    if d > .004: q = d / zu; bou((X_ - .58, -.63, z + d), (X_ + .58, -.63, z + d), .012, r); bou((X_ + .52, -.64, z), (X_ + .52, -.64, z + d), .018, r)
+    lights(1.0); point((0, -1.4, z), 12, "#DFF3FF", .2); cam((0, -6.6, 1.55), (0, 0, 1.14), 70, 9)
 def s_seki(u=.55):
     """帯の上を流れる牌のうち、逆さまの「一萬」だけが、門で光に当たって、表を見せたまま外へはじかれる"""
     room("#2B5E50", "#0C2A26", .65, "#17473C", -.6, .6); st = mat("hagane", "#8D979C", .28, metal=.9); g = mat("mon", "#F0A21C", .3, coat=.4); hit = smooth((u - .26) / .05) * (1 - smooth((u - .46) / .12)); wm = mat("jiw", "#7FE3FF", .5, 3); K = 2.0; zb = TT * K / 2 - .04; dx = .66; mv = 1.25 * smooth(u / .27) + 1.5 * smooth((u - .52) / .48); box((0, .0, -.12), (6.4, .78, .16), mat("beruto", "#1B2B30", .7), bev=.03); [box((0, y, .02), (6.4, .06, .16), st, bev=.02) for y in (-.40, .40)]
@@ -180,13 +252,15 @@ def s_seki(u=.55):
     x0 = 1.62 - 3 * dx + min(1.25, mv) * dx * .75; q = cl((u - .30) / .62); h = math.sin(math.pi * q); p = V3((x0 - .25 * q, -1.18 * q, zb + .80 * h - .30 * q)); o = tile("m1", p, (0, 0, 0), K); o.rotation_euler = (Matrix.Rotation(.92 * smooth(q * 1.8), 3, "X") @ Matrix.Rotation(math.pi + .16 * math.sin(math.pi * q), 3, "Z")).to_euler()
     hit > .05 and [sen([p + V3((s_ * (.34 + .10 * j), .10, -.10 + .20 * j)), p + V3((s_ * (.44 + .13 * j), .10, -.02 + .26 * j))], .012, mat("hajiku", "#FFFFFF", .5, 3)) for s_ in (-1, 1) for j in range(2)]; lights(1.1); cam((.25, -5.2, 3.7), (.05, -.30, .40), 74, 6)
 def s_se(u=1.0):
-    """右: 骨と竹が、左右から来て合わさる → 芽が出る。左: 今の牌が、横を向いて2色を見せる"""
-    room("#C9A66B", "#6E4A24", .75, "#A97C45", 0, .7); K = 4.8; z = TL * K / 2; j = smooth((u - .22) / .30); me_ = smooth((u - .62) / .20); yw = lerp(1.15, 0, smooth(u / .34)); o = tile("z6", (-.66, 0, z), (0, 0, 0), K); y, zz = V3((0, 0, 1)), Matrix.Rotation(yw, 3, "Z") @ V3((-.96, -.28, 0)).normalized(); o.rotation_euler = Matrix((y.cross(zz), y, zz)).transposed().to_euler()
-    e = add(bpy.data.objects.new("old", None)); e1, e2 = (add(bpy.data.objects.new(n, None)) for n in ("ho", "tk")); e1.parent = e2.parent = e; e1.location = (-.42 * (1 - j), -.5 * (1 - j), 0); e2.location = (.62 * (1 - j), .1 * (1 - j), 0); w, t = TW * K, TT * K; bn = mat("hone", "#EFE3C4", .45, sss=.15); tk = mat("take", "#C98F3E", .4); td = mat("take2", "#8F5E22", .5)
-    box((-t * .22, 0, z), (t * .5, w, TL * K), bn, bev=.05, par=e1); box((t * .26, 0, z), (t * .46, w, TL * K), tk, bev=.05, par=e2); [box((t * .492, w * q, z), (.012, .012, TL * K * .94), td, bev=0, par=e2) for q in (-.35, -.18, .02, .2, .36)]; [box((t * .26, -w * .502, h * TL * K), (t * .44, .012, .02), td, bev=0, par=e2) for h in (.3, .72)]; [bou((-t * .02, y_ - .10, h), (-t * .02 + .16, y_ + .10, h), .025, td, None, e2) for y_ in (-w / 2,) for h in (.5, 1.2)]; tama((-t * .475, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), e1); e.location = (.66, .05, 0); e.rotation_euler = (0, 0, .30)
-    L = mat("happa", "#4E9A3A", .5, sss=.2)
-    if me_ > .02: q = bou((.86, 0, TL * K - .02), (.86, 0, TL * K + .16 * me_), .022, L); [tama(V3((.86 + .22 * s_ * me_, .0, TL * K + .16 * me_ + .05)), .17 * me_, L, (1.5, .30, .5)).__setattr__("rotation_euler", (0, -s_ * (.6 + .10 * math.sin(u * 14)), .2)) for s_ in (-1, 1)]
-    lights(1.0); cam((0, -6.4, 1.6), (.03, 0, .90), 72, 6)
+    """①骨（白）と竹（茶色）の2枚が、はなれて並ぶ → 合わさって、昔の牌になる ②昔の牌が左へよって、右に、真っ白な今の牌が来る ③昔の竹と同じ所に、上から黄色がぬられて、同じ2色になる。物どうしは、重ねない・芽は出さない（2026-12-26 ユーザーの指定）"""
+    room("#C9A66B", "#6E4A24", .75, "#A97C45", 0, .7); T_ = 5.5; t = u * T_; K = 4.9; w, tt_, H = TW * K, TT * K, TL * K; z = H / 2; j = smooth((t - 1.15) / .55); y_ = smooth((t - 2.75) / .5); s = smooth((t - 3.55) / 1.0); YW = -.50
+    bn, tk, td = mat("hone", "#EFE3C4", .45, sss=.15), mat("take", "#C98F3E", .4), mat("take2", "#8F5E22", .5); e = add(bpy.data.objects.new("old", None)); e1, e2 = (add(bpy.data.objects.new(n, None)) for n in ("ho", "tk")); e1.parent = e2.parent = e; e1.location = (-.40 * (1 - j), 0, 0); e2.location = (.40 * (1 - j), 0, 0)
+    tb = tt_ * .54; tk_ = tt_ * .42; box((-tt_ / 2 + tb / 2, 0, z), (tb, w, H), bn, bev=.05, par=e1); box((tt_ / 2 - tk_ / 2, 0, z), (tk_, w, H), tk, bev=.05, par=e2); [box((tt_ / 2 + .001, w * q, z), (.010, .012, H * .90), td, bev=0, par=e2) for q in (-.34, -.17, .02, .2, .35)]; [box((tt_ / 2 - tk_ / 2, -w / 2 - .001, h * H), (tk_ * .92, .010, .02), td, bev=0, par=e2) for h in (.32, .70)]; tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), e1)      # 表の赤い丸（一筒）
+    e.location = (lerp(0, -.72, y_), 0, .0); e.rotation_euler = (0, 0, YW)
+    if y_ > .01:      # 今の牌: 白だけの形 → 背中のがわに、上から黄色
+        g = add(bpy.data.objects.new("ima", None)); shi = mat("shiroI", "#F7F4EA", .25, coat=.4); kin = mat("kiI", KI, .25, coat=.4); hy = H * s; box((-tt_ / 2 + tb / 2, 0, z), (tb, w, H), shi, bev=.05, par=g); box((tt_ / 2 - tk_ / 2 - .010, 0, z), (tk_ + .02, w, H), shi, bev=.05, par=g); s > .01 and box((tt_ / 2 - tk_ / 2 + .004, 0, H - hy / 2 + .003), (tk_, w + .012, hy + .006), kin, bev=.05, par=g); tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), g); g.location = (.72 + 2.4 * (1 - y_), 0, 0); g.rotation_euler = (0, 0, YW)
+        if 0 < s < 1: ha = add(bpy.data.objects.new("hake", None)); ha.parent = g; box((0, 0, 0), (tk_ * 1.05, .10, .16), mat("hakeK", "#F6D98A", .7), bev=.03, par=ha); box((0, 0, .17), (tk_ * 1.10, .12, .18), mat("hakeG", "#C7CED2", .25, metal=.8), bev=.02, par=ha); bou((0, 0, .25), (.10, -.10, 1.25), .055, mat("hakeE", "#8A4E22", .4, coat=.3), .075, ha); ha.location = (tt_ / 2 - tk_ / 2, -w / 2 - .06, H - hy + .10)
+    lights(1.05); z_ = smooth((t - 2.6) / .8); cam(V3((0, -5.6, 1.75)).lerp(V3((0, -6.6, 1.75)), z_), (0, 0, .86), 66, 7)
 def s_migaku(u=.5):
     """たるの中（物理の計算の、ある瞬間）"""
     room("#6B3F22", "#1E1009", .55); R, W_ = 1.55, 1.7; f = arg("--sim", ""); wd = mat("taru", "#9A6432", .55); wd2 = mat("taru2", "#7E4E24", .6); ir = mat("tetsu", "#58636A", .35, metal=.9); C = V3((0, 0, 1.55))
@@ -232,6 +306,21 @@ def s_agari(u=.7):
         x, y, t0, v, w = rd.uniform(-2.2, 2.2), rd.uniform(-3.8, -1.6), rd.uniform(.60, .80), rd.uniform(1.2, 3.2), rd.gauss(0, .5); s_ = t - t0
         if s_ > 0 and (z := .1 + v * s_ - 1.9 * s_ * s_) > .05: P.append((x + w * s_, y, z)); I.append(i)
     P and tsubu(P, .016, mat("kinko", "#FFD36A", .4, 6), ids=I); z = smooth(t / 1.6); cam(V3((.10, -8.5, 5.4)).lerp(V3((0, -8.0, 7.0)), z), V3((.06, -2.45, .35)).lerp(V3((0, -2.35, .10)), z), lerp(56, 58, z)); sage()
+HYO = (0, -4.42, -.42)      # 自分の点数の表示の、真ん中のあたり
+def ten_(q): d = [round(v * q / 100) * 100 for v in (-16000, -8000, -8000)]; return (PTS0[0] - sum(d), *[a + b for a, b in zip(PTS0[1:], d)])
+def s_harau(u=.6):
+    """3人から、点棒が飛んでくる（右の親＝10,000・5,000・1,000点棒、ほかの2人＝5,000点棒1本と1,000点棒3本ずつ）→ 自分の表示の数字が、18,600 → 50,600 へ増える。カメラは、表示へ寄る"""
+    import tenbo3d as TN
+    T_ = 3.58; t = u * T_; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); q = smooth((t - .85) / 1.35); takumen(led=ten_(q)); tehai(lambda i: 1.0, (0, 0, 1.0)); hikari_te(1.0); n = 0
+    for s, L in ((1, (10000, 5000, 1000)), (2, (5000, 1000, 1000, 1000)), (3, (5000, 1000, 1000, 1000))):
+        for i, v in enumerate(L):
+            t0 = .10 + .13 * n * .75; n += 1; f = cl((t - t0) / .75); 
+            if f <= 0 or f >= 1: continue
+            a = V3({1: (3.7, -.6 + .22 * i, .5), 2: (-.5 + .3 * i, 3.4, .5), 3: (-3.7, -.4 + .22 * i, .5)}[s]); b = V3((-1.0 + .19 * n, -4.05, .15)); p = a.lerp(b, f) + V3((0, 0, 1.9 * math.sin(math.pi * f))); o = TN.bo(v, (0, 0, 0), .90); o.location = p; o.rotation_euler = (5.0 * f * (1 if n % 2 else -1), 2.6 * (1 - f), 1.2 * (1 - f) * (-1) ** n); o.name = f"tb{n}"
+    z = smooth((t - .5) / 1.7); g = math.sin(math.pi * cl((t - .85) / 1.5)); point(V3(HYO) + V3((0, -.7, .5)), 14 * g, "#FFB060", .2); cam(V3((0, -8.0, 7.0)).lerp(V3((0, -9.3, 3.7)), z), V3((0, -2.35, .10)).lerp(V3((0, -4.40, -.45)), z), lerp(58, 74, z)); sage(lerp(.10, .0, z))
+def s_nyu(u=.6):
+    """harau のつづき。カメラが少し下を向いて、点数の表示が画面の上へ → 下のあいた所に、スマホが出る（スマホと字は clip_hai.py）"""
+    t = u * 3.94; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(led=PTS1); tehai(lambda i: 1.0, (0, 0, 1.0)); hikari_te(.8); z = smooth(t / .55); cam((0, -9.3, 3.7), (0, -4.40, -.45), 74); sage(lerp(0, -.60, z))
 KIRI["op"] = .60
-SH = dict(op=s_op, kuzu=s_kuzu, kona=s_kona, press=s_press, choco=s_choco, mizo=s_mizo, jishaku=s_jishaku, omote=s_omote, ura=s_ura, zenbu=s_zenbu, ue=s_ue, seki=s_seki, se=s_se, migaku=s_migaku, iro=s_iro, me=s_me, sorou=s_sorou, te=s_te, agari=s_agari)      # 分子の場面（s_seibun・s_ami）と、磁石の決まりの場面（s_kyoku・s_hiku）は、2026-12-26 に台本から外した
+SH = dict(op=s_op, kuzu=s_kuzu, kona=s_kona, kata=s_kata, press=s_press, mizo=s_mizo, jishaku=s_jishaku, omote=s_omote, ura=s_ura, zenbu=s_zenbu, ue=s_ue, seki=s_seki, se=s_se, migaku=s_migaku, iro=s_iro, me=s_me, sorou=s_sorou, te=s_te, agari=s_agari, harau=s_harau, nyu=s_nyu)      # 分子の場面（s_seibun・s_ami）と、磁石の決まりの場面（s_kyoku・s_hiku）は、2026-12-26 に台本から外した
 if __name__ == "__main__": main(SH, {})
