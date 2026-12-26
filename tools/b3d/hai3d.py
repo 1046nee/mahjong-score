@@ -42,7 +42,7 @@ def hand(p, a, b, nige=0.0):
 def s_op(u=.4):
     """国士無双まであと1枚。山から1枚を引いて、目の前でめくる → 中。その瞬間に、まわりが全部消える"""
     if u < KIRI["op"]:
-        v = u / KIRI["op"]; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((v - .10) / .84); p, a, b = tsumo(e); hand(p, a, b) if e > 0 else hand(V3(AT) + V3((.0, -.25 * (1 - v / .10), .5 * (1 - v / .10))), 0, 0); hikari_te(); point(p + V3((0, -.9, .5)), 12 * b, "#FFD9A0", .2); z = smooth(v); cam(V3(ME[0]).lerp(V3((.10, -8.5, 5.4)), z), V3(ME[1]).lerp(V3((.06, -2.45, .35)), z), lerp(ME[2], 57, z)); return; sage(.13)
+        v = u / KIRI["op"]; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((v - .10) / .84); p, a, b = tsumo(e); hand(p, a, b) if e > 0 else hand(V3(AT) + V3((.0, -.25 * (1 - v / .10), .5 * (1 - v / .10))), 0, 0); hikari_te(); point(p + V3((0, -.9, .5)), 12 * b, "#FFD9A0", .2); z = smooth(v); cam(V3(ME[0]).lerp(V3((.10, -8.5, 5.4)), z), V3(ME[1]).lerp(V3((.06, -2.45, .35)), z), lerp(ME[2], 57, z)); sage(.16); return
     chun((u - KIRI["op"]) / (1 - KIRI["op"]))
 def chun(v, o=None):
     """闇の中に「中」だけ。後ろに、光の輪"""
