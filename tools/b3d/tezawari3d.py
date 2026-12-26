@@ -4,7 +4,8 @@
 牌は3Dの牌（tile）と、その絵（assets/tiles3d/big）だけ。シールの絵柄・台紙・ケースは、自分たちの形"""
 from kagaku3d import *
 from mathutils import Quaternion
-BIG = os.path.join(T3, "big"); LOGO = os.path.join(HERE, "..", "..", "assets", "favicon.png")
+BIG = os.path.join(T3, "big"); ART = arg("--art", "")      # 牌を正面から見た絵（--shomen で作る）
+LOGO = os.path.join(HERE, "..", "..", "assets", "favicon.png")
 def jyushi(name, col="#FFFFFF", ior=1.30, rough=.02):
     """すける樹脂（つやつや）"""
     m = mat(name, col, rough, coat=1.0); b = m.node_tree.nodes["Principled BSDF"].inputs; b["Transmission Weight"].default_value = 1.0; b["IOR"].default_value = ior; return m
@@ -42,25 +43,52 @@ def aka(p, tgt, e, col, size, sy=None):
     o = light(p, tgt, e, col, size)
     if sy: o.data.shape = "RECTANGLE"; o.data.size_y = sy
     return o
+# ---- 牌を正面から見た絵（3Dの牌を、まっすぐ正面から、影なしで写す）----
+def shomen(out):
+    """34種＋赤5の、正面の絵。<牌>.png＝表の面だけ（白い地つき）・<牌>_ji.png＝絵の所だけ（地はすける。すける牌に使う）"""
+    from PIL import Image
+    os.makedirs(out, exist_ok=True); sc.render.engine = "CYCLES"; sc.cycles.samples = 16; sc.cycles.use_denoising = True; sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.render.resolution_x, sc.render.resolution_y = 600, 800
+    for c in [f"{x}{i}" for x in "mps" for i in range(1, 10)] + [f"z{i}" for i in range(1, 8)] + ["m5r", "p5r", "s5r"]:
+        if arg("--dore", c) and c not in arg("--dore", c).split(",") or os.path.exists(os.path.join(out, c + "_ji.png")): continue
+        kesu(); o = tile(c, (0, 0, 0)); w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+        cd = bpy.data.cameras.new("c"); cd.type = "ORTHO"; cd.ortho_scale = TL * .90; k = add(bpy.data.objects.new("c", cd)); k.location = (0, 0, 2); sc.camera = k; f = os.path.join(out, c + ".png"); sc.render.filepath = f; bpy.ops.render.render(write_still=True)
+        im = np.asarray(Image.open(f).convert("RGB")).astype(float) / 255; ji = np.percentile(im.reshape(-1, 3), 80, 0); im = np.clip(im / ji, 0, 1); d = np.clip((1 - im.min(2)) * 1.9 - .16, 0, 1); Image.fromarray((np.clip(im * np.array([1.0, .995, .97]), 0, 1) * 255).astype(np.uint8)).save(f); rgb = np.where(d[..., None] > .02, 1 - (1 - im) / np.maximum(d[..., None], .25), im); Image.fromarray((np.dstack([np.clip(rgb, 0, 1), d]) * 255).astype(np.uint8), "RGBA").save(f[:-4] + "_ji.png")
 # ---- 1 ボンボンドロップシール ----
-def seal_hai(c, k=1.0, seed=1):
-    """牌のシール: 白いふち → 牌の絵 → ラメ → ぷっくりした樹脂"""
-    e = add(bpy.data.objects.new("seal_" + c, None)); w, h = .74, .93; nuki(kaku(w + .08, h + .08, .15), 0, mat("shiro", "#FFFFFF", .5), .018, e); e_ita(os.path.join(BIG, c + ".webp"), w, h, (0, 0, .022), par=e); P = kaku(w + .05, h + .05, .14); rame(P, .27, 70, seed, e, .010); puku(P, .27, jyushi("jyu"), e); e.scale = (k,) * 3; return e
-def seal_iro(P, col, seed, h=.20, me=None):
-    """色のついた樹脂の粒（星・ハート・サイコロ・点棒）"""
-    e = add(bpy.data.objects.new("iro", None)); nuki([(x * 1.09, y * 1.09) for x, y in P], 0, mat("shiro", "#FFFFFF", .5), .018, e); nuki(P, .020, mat("so" + col, col, .5), .004, e); me and me(e); rame(P, h, 90, seed, e, .011); puku(P, h, jyushi("jy" + col, col, 1.30), e); return e
-def ten_(L, r, col): return lambda e: [setattr(cyl((x, y, .028), r, .006, mat("ten" + col, col, .5), 24), "parent", e) for x, y in L]
-def s_seal(u=.56):
-    """台紙にならんだ、牌のボンボンドロップシール。指が「中」を、ゆっくりはがす"""
-    sora("#EAF7F3", "#CDEBE4", .42, False); box((0, 0, -.06), (30, 30, .1), mat("tukue", "#BFE4DC", .85), bev=0); nuki([(x, y + .20) for x, y in kaku(4.1, 4.86, .22)], .0, mat("daishi", "#FBFEFD", .22, coat=.8), .035); nuki([(x, y + 2.27) for x, y in kaku(3.9, .56, .16)], .037, mat("obi", "#177083", .35, coat=.6), .006); moji("麻雀ボンボンドロップシール", (.36, 2.27, .046), .50, "#FFFFFF")
-    q = smooth((u - .10) / .62); L = [("z7", -1.42, 1.32), ("z6", -.48, 1.32), ("z5", .46, 1.32), ("p1", 1.42, 1.32), ("s1", -1.42, .12), ("m1", -.48, .12), ("m5r", .46, .12), ("z1", 1.42, .12), ("p5r", -1.42, -1.08), ("s8", 1.42, -1.08)]
-    for i, (c, x, y) in enumerate(L):
-        if c == "z7": continue
-        e = seal_hai(c, 1.0, i + 1); e.location = (x, y, .036)
-    for i, (P, col, x, y, r, me) in enumerate(((hoshi_(.44), "#FFC93C", -.48, -.92, .15, None), (kaku(.66, .66, .16), "#FF7E6B", .46, -.98, -.10, ten_([(-.15, .15), (.15, -.15), (0, 0)], .062, "#FFFFFF")), (kaku(1.72, .26, .10), "#3E8DE0", -.94, -1.84, .0, ten_([(0, 0)], .062, "#FFFFFF")), (kaku(1.72, .26, .10), "#E5483B", .98, -1.86, .0, ten_([(x_, 0) for x_ in (-.36, -.18, 0, .18, .36)], .045, "#FFFFFF")), (hoshi_(.15), "#8FE3F2", 0, -1.45, .3, None), (heart(.17), "#FF9EC4", -.01, -.98, .1, None), (hoshi_(.15), "#FFC93C", -.95, .72, .2, None), (hoshi_(.15), "#FF9EC4", .94, .72, -.2, None), (hoshi_(.15), "#8FE3F2", -.01, -.48, .2, None), (hoshi_(.15), "#C9B6FF", -.95, -.50, .0, None), (hoshi_(.15), "#FFC93C", .94, -.50, .3, None))): e = seal_iro(P, col, 40 + i, .17 if len(P) > 40 else .15, me); e.location = (x, y, .036); e.rotation_euler = (0, 0, r)
-    nuki([(x - 1.42, y + 1.32) for x, y in kaku(.86, 1.05, .16)], .036, mat("ato", "#E3F1EE", .3, coat=.6), .002); e = seal_hai("z7", 1.0, 0); a = 1.05 * q; e.rotation_euler = (a, 0, -.10 * q); y0 = 1.32 - .50 + 1.0 * 0; e.location = (-1.42 + .05 * q, 1.32 - .50 * (1 - math.cos(a)) * -1 * .2 - .10 * q, .036 + .50 * math.sin(a) + .10 * q)
-    h = te(V3(e.location) + Matrix.Rotation(a, 3, "X") @ V3((.05, .50, .10)) + V3((.05, .02, .30)), .92, -.5, True)
-    aka((-3.2, 2.6, 5.5), (0, 0, 0), 235, "#FFFFFF", 2.6, 1.0); aka((3.6, -1.5, 4.5), (0, 0, 0), 105, "#FFF0DC", 1.6, 3.0); aka((0, -5, 5), (0, 0, 0), 70, "#E4F6FF", 4); cam((lerp(.5, -.3, u), -4.9, 9.2), (0, .28, .10), 76, 8)
+def insatsu(path, kira=True):
+    """**手前のふくらんだ面**に印刷した絵＋ホログラムのラメ。ラメの1粒ずつは向きがちがう鏡なので、見る角度が変わると、光る粒が入れかわる"""
+    n = ("k_" if kira else "f_") + os.path.basename(path); m = bpy.data.materials.get(n)
+    if m: return m
+    m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; N, L = t.nodes, t.links; b = N["Principled BSDF"]; i = N.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(path, check_existing=True); i.extension = "EXTEND"
+    if not kira: L.new(i.outputs["Color"], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .55; return m
+    b.inputs["Roughness"].default_value = .28; b.inputs["Coat Weight"].default_value = 1.0; b.inputs["Coat Roughness"].default_value = .015; b.inputs["Coat IOR"].default_value = 1.6
+    tc = N.new("ShaderNodeTexCoord"); v = N.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 62; L.new(tc.outputs["Object"], v.inputs["Vector"]); sep = N.new("ShaderNodeSeparateColor"); L.new(v.outputs["Color"], sep.inputs["Color"])
+    kazu = N.new("ShaderNodeMath"); kazu.operation = "GREATER_THAN"; kazu.inputs[1].default_value = .66; L.new(sep.outputs["Red"], kazu.inputs[0]); oki = N.new("ShaderNodeMath"); oki.operation = "LESS_THAN"; oki.inputs[1].default_value = .40; L.new(v.outputs["Distance"], oki.inputs[0]); ms = N.new("ShaderNodeMath"); ms.operation = "MULTIPLY"; L.new(kazu.outputs[0], ms.inputs[0]); L.new(oki.outputs[0], ms.inputs[1])
+    hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Color"].default_value = hx("#FF6FB0"); hs.inputs["Saturation"].default_value = .75; hs.inputs["Value"].default_value = 1.5; L.new(sep.outputs["Green"], hs.inputs["Hue"]); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(ms.outputs[0], mx.inputs["Factor"]); L.new(i.outputs["Color"], mx.inputs[6]); L.new(hs.outputs["Color"], mx.inputs[7]); L.new(mx.outputs[2], b.inputs["Base Color"]); L.new(ms.outputs[0], b.inputs["Metallic"])
+    g = N.new("ShaderNodeNewGeometry"); sub = N.new("ShaderNodeVectorMath"); sub.operation = "SUBTRACT"; sub.inputs[1].default_value = (.5, .5, .5); L.new(v.outputs["Color"], sub.inputs[0]); sk = N.new("ShaderNodeVectorMath"); sk.operation = "SCALE"; L.new(sub.outputs[0], sk.inputs[0]); mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; mu.inputs[1].default_value = 1.25; L.new(ms.outputs[0], mu.inputs[0]); L.new(mu.outputs[0], sk.inputs["Scale"]); ad = N.new("ShaderNodeVectorMath"); L.new(g.outputs["Normal"], ad.inputs[0]); L.new(sk.outputs[0], ad.inputs[1]); no = N.new("ShaderNodeVectorMath"); no.operation = "NORMALIZE"; L.new(ad.outputs[0], no.inputs[0]); L.new(no.outputs[0], b.inputs["Normal"]); L.new(g.outputs["Normal"], b.inputs["Coat Normal"]); return m
+def seal_men(c, w, h, taka, kira=True, sori=0.0):
+    """1枚のシール。taka＝ふくらみの高さ（0＝ふつうの平らなシール。sori＝かどの、めくれ）。絵は、表の面に沿って曲がる"""
+    e = add(bpy.data.objects.new("seal_" + c, None)); art = os.path.join(ART, c + ".png"); ry = .19 * min(w, h); P = kaku(w, h, ry, 10); n = len(P)
+    if taka > 0: S_ = [1, .996, .985, .965, .935, .89, .83, .75, .65, .52, .36, .18]; Z = [.012 + taka * (1 - s ** 2.9) ** .5 for s in S_]; top = .012 + taka
+    else: S_ = [1, .8, .55, .28]; Z = [.012] * 4; top = .012
+    V = [(x * s, y * s, z) for s, z in zip(S_, Z) for x, y in P] + [(0, 0, top)]; V = [(x, y, z + sori * max(0, (x / w + y / h) - .55) ** 2 * 3) for x, y, z in V]; F = [(a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i) for a in range(len(S_) - 1) for i in range(n)] + [((len(S_) - 1) * n + i, (len(S_) - 1) * n + (i + 1) % n, len(V) - 1) for i in range(n)]
+    me = bpy.data.meshes.new("men"); me.from_pydata(V, [], F); uv = me.uv_layers.new(); [setattr(uv.data[l], "uv", (.5 + V[me.loops[l].vertex_index][0] / (w * 1.02), .5 + V[me.loops[l].vertex_index][1] / (h * 1.02))) for l in range(len(me.loops))]; me.materials.append(insatsu(art, kira)); [setattr(f, "use_smooth", True) for f in me.polygons]; o = add(bpy.data.objects.new("men", me)); o.parent = e
+    if taka > 0: q = nuki([(x * (1 + .05 / w), y * (1 + .05 / h)) for x, y in P], 0, jyushi("fuchiJ", "#FFFFFF", 1.2, .03), .030, e); q.visible_shadow = False
+    return e
+NARABI = ("z7", "z6", "z5", "m1", "p1", "s1", "m5r", "p5r", "s5r", "z1", "p9", "s8")
+def daishi(x0, dai, col, sub):
+    W_, H_ = 2.62, 4.75; nuki([(x + x0, y) for x, y in kaku(W_, H_, .18)], 0, mat("daishi", "#FBFEFD", .30, coat=.5), .035); nuki([(x + x0, y + 2.03) for x, y in kaku(W_ - .16, .52, .13)], .036, mat("obi" + col, col, .4, coat=.4), .006); moji(dai, (x0, 2.10, .045), .48, "#FFFFFF"); moji(sub, (x0, 1.88, .045), .31, "#FFFFFF")
+def s_seal(u=.5):
+    """左＝ふつうの平らなシール・右＝ボンボンドロップシール。同じ12枚。低いカメラが横へ回ると、右だけ、つやが動いて、ラメが光る"""
+    sora("#EAF7F3", "#BFE4DC", .28, False); box((0, 0, -.06), (30, 30, .1), mat("tukue", "#A9DACF", .85), bev=0); daishi(-1.40, "ふつうのシール", "#8A9A97", "平ら・つやなし"); daishi(1.40, "ボンボンドロップ", "#177083", "ぷっくり・キラキラ")
+    for j, c in enumerate(NARABI):
+        x, y = (j % 3 - 1) * .80, 1.12 - (j // 3) * .98
+        for x0, t in ((-1.40, 0), (1.40, .21)): e = seal_men(c, .68, .86, t, t > 0, .10 if t == 0 and j in (2, 9) else 0); e.location = (x0 + x, y, .036)
+    a = lerp(-.42, .42, u); aka((-2.6, 3.2, 3.6), (.6, 0, 0), 150, "#FFFFFF", .7, 3.4); aka((3.8, 2.2, 3.0), (.8, -.3, 0), 110, "#FFFFFF", .5, 2.6); aka((0, -4.0, 5.0), (0, 0, 0), 60, "#E4F6FF", 3); cam((6.6 * math.sin(a), -6.0 * math.cos(a), 8.4), (0, -.08, .05), 56, 8)
+def s_yori(u=.5):
+    """寄り: 平らな「中」と、ぷっくりした「中」"""
+    sora("#EAF7F3", "#BFE4DC", .22, False); box((0, 0, -.06), (30, 30, .1), mat("tukueS", "#FBFEFD", .35, coat=.4), bev=0)
+    for x, t in ((-.62, 0), (.62, .25)): e = seal_men("z7", 1.02, 1.30, t, t > 0, .16 if t == 0 else 0); e.location = (x, .05, .002)
+    a = lerp(-.60, .60, u); aka((-2.0, 2.6, 2.4), (.4, 0, 0), 70, "#FFFFFF", .5, 2.6); aka((3.0, 1.4, 1.8), (.5, 0, 0), 46, "#FFFFFF", .35, 2.0); aka((0, -3.0, 4.0), (0, 0, 0), 26, "#E4F6FF", 2.4); cam((4.3 * math.sin(a), -3.9 * math.cos(a), 3.3), (0, -.02, .04), 62, 5)
 # ---- 2 しかけ絵本 ----
 FU = "CZ_FUDE"
 def tatsu_(P, x, y, col, a, z=.10, d=.035, e_=None, w=1.0):
@@ -96,20 +124,40 @@ def s_ehon(u=1.0):
 def kusari(P, r, m):
     """玉の鎖"""
     [ball(p, r, m, 16) for p in P]; sen(P, r * .30, m)
-def s_click(u=.46):
-    """牌がそのままボタンの、カチカチ押すキーホルダー（大三元）。押した牌は沈んで、下が光る"""
-    sora("#D9F3EA", "#A9DFD0", .6, False); box((0, 0, -.06), (30, 30, .1), mat("mint", "#A9DFD0", .85), bev=0); g = add(bpy.data.objects.new("cl", None)); a_ = set(sc.objects); W_ = 3.62; ko = jyushi("koushi", "#FFB9CB", 1.12, .06)
-    [setattr(o, "visible_shadow", True) for o in ()]; F_ = nuki(kaku(W_, 1.66, .34, 12), 0, ko, .62); b = F_.modifiers.new("b", "BEVEL"); b.width = .07; b.segments = 4; nuki(kaku(W_ - .16, 1.50, .28, 12), .03, mat("kiban3", "#FFFFFF", .5), .05); fr = mat("wakuW", "#FFFFFF", .3, coat=.7)
-    N_ = (.18, .46, .74); tm = [cl(1 - abs(u - t) / .085) for t in N_]; k = 3.55
-    for i, (c, x) in enumerate(zip(("z5", "z6", "z7"), (-1.13, 0, 1.13))):
-        q = smooth(tm[i]); z = .62 + TT * k / 2 - .02 - .30 * q; tile(c, (x, 0, z), (0, 0, 0), k); box((x, 0, .20), (.62, .62, .24), mat("sw", "#F6FAFA", .4), bev=.04); sp = mat("bane3", "#E8EEF0", .2, metal=.95); sen([(x + .15 * math.cos(t), .15 * math.sin(t), .30 + (z - TT * k / 2 - .30) * t / (TAU * 4)) for t in np.linspace(0, TAU * 4, 70)], .020, sp); [box((x + (dx or 0), 0, .22), s_, mat("jiku", "#FF7E6B", .4), bev=.01) for dx, s_ in ((0, (.26, .09, .34)), (0, (.09, .26, .34)))]
-        li = mat(f"led{int(q * 20)}", "#FFF2B0", .4, .2 + 9 * q); [box((x, sy * .60, .10), (.50, .07, .05), li, bev=.01) for sy in (-1, 1)]; q > .02 and point((x, 0, .16), 26 * q, "#FFE27A", .12); nuki([(x + a, b) for a, b in kaku(.98, 1.27, .10)], .612, mat("ana", "#E88BA6", .4), .012)
-        for j in range(3):      # カチッの線
-            w = tm[i]; w > .55 and [bou((x + s * (.30 + .16 * j) * 1.0, .80, 1.05), (x + s * (.36 + .20 * j), 1.02 - .04 * j, 1.12), .020, mat("senP", "#E5483B", .6), None) for s in (-1, 1)]
-    st = mat("kin3", "#F5F0E2", .18, metal=.95); nuki([(x * 1.0 - W_ / 2 - .12, y) for x, y in kaku(.50, .52, .18, 10)], .20, ko, .24); fuchi((-W_ / 2 - .22, 0, .34), .30, st, .045, 60, (0, math.pi / 2 - .35, 0)); kusari([tuple((1 - t) ** 3 * a_1 + 3 * (1 - t) ** 2 * t * a_2 + 3 * (1 - t) * t * t * a_3 + t ** 3 * a_4 for a_1, a_2, a_3, a_4 in zip((-W_ / 2 - .40, -.10, .12), (-W_ / 2 - 1.35, .1, .085), (-W_ / 2 - .9, 1.55, .085), (-W_ / 2 + .35, 1.62, .085))) for t in np.linspace(0, 1, 27)], .066, st); fuchi((-W_ / 2 + .72, 1.66, .10), .36, st, .055)
-    e = add(bpy.data.objects.new("lg", None)); nuki(kaku(.62, .62, .16), 0, mat("lgw", "#FFFFFF", .4), .03, e); e_ita(LOGO, .54, .54, (0, 0, .034), par=e); puku(kaku(.60, .60, .15), .11, jyushi("jyu"), e); e.location = (-W_ / 2 + 1.55, 1.86, .02); e.rotation_euler = (0, 0, -1.02 + .15); fuchi((-W_ / 2 + 1.13, 1.72, .06), .12, st, .024)
-    [setattr(o, "parent", g) for o in list(sc.objects) if o not in a_ and o.parent is None and o.type != "LIGHT"]; g.rotation_euler = (0, 0, 1.02); g.location = (.55, .25, 0)
-    aka((-3.6, 1.6, 5.0), (0, 0, .3), 270, "#FFFFFF", 2.2, 1.0); aka((3.8, -2.6, 4.2), (0, 0, .3), 150, "#FFE6C4", 2.6); aka((0, 4, 5), (0, 0, 0), 120, "#DFF4FF", 3); cam((lerp(-.8, -.4, u), -5.8, 6.8), (-.12, .10, .25), 62, 7)
+def haguruma(p, r, n, h, m, a=0.0):
+    """歯車"""
+    P = [(q * math.cos(t), q * math.sin(t)) for i in range(n) for t, q in ((TAU * (i + .00) / n + a, r * .82), (TAU * (i + .22) / n + a, r * .82), (TAU * (i + .32) / n + a, r), (TAU * (i + .68) / n + a, r), (TAU * (i + .78) / n + a, r * .82))]; o = nuki(P, 0, m, h); o.location = p; ax = cyl((p[0], p[1], p[2] + h / 2), r * .22, h * 2.2, mat("jiku2", "#EDEFF0", .2, metal=.95), 24); return o
+def ji_ita(c, w, h, par, z, hikari=0.0, col="#FFFFFF"):
+    """すける牌の表の字（彫った所だけ色が入る）。押すと、字が光る"""
+    path = os.path.join(ART, c + "_ji.png"); n = f"ji_{c}{int(hikari * 20)}"; m = bpy.data.materials.get(n)
+    if not m:
+        m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; b = t.nodes["Principled BSDF"]; i = t.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(path, check_existing=True); t.links.new(i.outputs["Color"], b.inputs["Base Color"]); t.links.new(i.outputs["Alpha"], b.inputs["Alpha"]); t.links.new(i.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .25 + 7.0 * hikari; b.inputs["Roughness"].default_value = .4
+    me = bpy.data.meshes.new("jiita"); me.from_pydata([(-w / 2, -h / 2, z), (w / 2, -h / 2, z), (w / 2, h / 2, z), (-w / 2, h / 2, z)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); [setattr(uv.data[k], "uv", q) for k, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(m); o = add(bpy.data.objects.new("jiita", me)); o.parent = par; return o
+def sukehai(c, k, q, col):
+    """すける牌（形は本物の牌と同じ角の丸み。中は空で、上に字・下に色のうすい背の層）"""
+    e = add(bpy.data.objects.new("suke_" + c, None)); w, h, t = TW * k, TL * k, TT * k; g = jyushi("haiG", "#F6FCFF", 1.045, .01); g.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 1.0
+    o = nuki(kaku(w, h, .13, 10), -t / 2, g, t, e); b = o.modifiers.new("b", "BEVEL"); b.width = .07; b.segments = 5; b.limit_method = "ANGLE"; [setattr(f, "use_smooth", True) for f in o.data.polygons]; o.visible_shadow = False
+    se = nuki(kaku(w * .97, h * .97, .12, 10), -t / 2 + .015, jyushi("seG" + col, col, 1.03, .05), t * .20, e); se.visible_shadow = False; c != "z5" and ji_ita(c, w * .86, h * .86, e, t / 2 + .004, q); c == "z5" and [setattr(bou((sx * w * .33, sy * h * .35, t / 2 + .004), (sx2 * w * .33, sy2 * h * .35, t / 2 + .004), .014, mat(f"hakuW{int(q * 20)}", "#6FC3FF", .4, .5 + 7 * q)), "parent", e) for sx, sy, sx2, sy2 in ((-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1))]; return e
+def s_click(u=.50):
+    """すける牌の、大三元クリッカー。中のばね・軸・歯車・金の接点まで見える。押すと、カチッと沈んで、その牌の色に光る"""
+    sora("#0A2A33", "#12505C", .22, False); box((0, 0, -.06), (30, 30, .1), mat("tukueK", "#123F49", .42, coat=.3), bev=0); g = add(bpy.data.objects.new("cl", None)); a_ = set(sc.objects); W_ = 4.05; H1 = .98; ko = jyushi("koushiT", "#EEF9FF", 1.035, .01); st = mat("kin3", "#F5F0E2", .18, metal=.95); au = mat("ougon", "#E9B949", .22, metal=.95); cu = mat("dou3", "#D98A4A", .25, metal=.95); hg = mat("hagane3", "#C9D2D6", .22, metal=.95)
+    F_ = nuki(kaku(W_, 1.72, .34, 12), 0, ko, H1); b = F_.modifiers.new("b", "BEVEL"); b.width = .07; b.segments = 4; b.limit_method = "ANGLE"; F_.visible_shadow = False; nuki(kaku(W_ - .20, 1.52, .26, 12), .05, mat("kibanM", "#0E6B57", .4, coat=.4), .05); rd = random.Random(3)
+    for j in range(16): x, y = rd.uniform(-1.8, 1.8), rd.choice((-1, 1)) * rd.uniform(.50, .70); sen([(x, y, .106), (x + rd.uniform(-.4, .4), y, .106), (x + rd.uniform(-.4, .4), y * .8, .106)], .009, au)
+    k = 3.70; LC = ("#7CCBFF", "#3FE08A", "#FF4D3D")
+    for i, (c, x) in enumerate(zip(("z5", "z6", "z7"), (-1.24, 0, 1.24))):
+        tm = (.18, .50, .82)[i]; d = u - tm; q = smooth((d + .055) / .045) if d < 0 else 1 - smooth((d - .04) / .10); hi = smooth((d + .02) / .03) * math.exp(-max(0, d - .06) * 7.5) if d > -.02 else 0.0; z = H1 + TT * k / 2 + .10 - .26 * q
+        e = sukehai(c, k, hi, LC[i]); e.location = (x, 0, z); zb = z - TT * k / 2
+        box((x, 0, .34), (.66, .62, .44), jyushi("swG", "#FFE3EA", 1.03, .03), bev=.05).visible_shadow = False      # スイッチの箱（すける）
+        zz = zb - .02; [box((x, 0, (.36 + zz) / 2 + .02), s_, mat("jikuK", "#FF6F61", .35, coat=.5), bev=.015) for s_ in ((.24, .085, zz - .30), (.085, .24, zz - .30))]; box((x, 0, .34 - .16 * q), (.34, .34, .10), mat("jikuK", "#FF6F61", .35, coat=.5), bev=.02)
+        sen([(x + .20 * math.cos(t), .20 * math.sin(t), .13 + (.30 - .16 * q - .13) * t / (TAU * 4)) for t in np.linspace(0, TAU * 4, 80)], .020, hg); sen([(x + .40 * math.cos(t), .40 * math.sin(t), .58 + (zb - .58) * t / (TAU * 3)) for t in np.linspace(0, TAU * 3, 80)], .024, hg)      # 中のばね・牌を持ち上げる外のばね
+        for s in (-1, 1): sen([(x + s * .36, -.16, .10), (x + s * .36, -.16, .42), (x + s * (.27 - .05 * q), -.16, .50), (x + s * (.30 - .05 * q), -.16, .60)], .020, au); haguruma((x + s * .37, .56, .13), .17, 10, .06, au if s > 0 else cu, s * (.25 + 1.3 * q)); haguruma((x + s * .37, -.56, .13), .13, 8, .06, hg, -s * (.1 + 1.7 * q))      # 金の接点と、いっしょに回る歯車
+        m = mat(f"ledK{i}{int(hi * 25)}", LC[i], .4, .4 + 26 * hi); [box((x + sx * .16, sy * .40, .135), (.14, .10, .05), m, bev=.015) for sx in (-1, 1) for sy in (-1, 1)]; hi > .01 and [setattr(o_, v_, False) for o_ in (point((x, 0, .24), 190 * hi, LC[i], .16), point((x, 0, z + .05), 60 * hi, LC[i], .18)) for v_ in ("visible_camera", "visible_transmission", "visible_glossy")]; [setattr(point((x, sy * .95, .75), 9, "#FFF4E0", .20), "visible_camera", False) for sy in (-1,)]
+        if hi > .15:      # 光の輪
+            r = .75 + .9 * (1 - hi); [setattr(fuchi((x, 0, H1 + .02), r, mat(f"waK{i}{int(hi * 25)}", LC[i], .4, 4 * hi), .010 * hi, 72), "name", f"waK{i}")]
+    [cyl((sx * 1.86, sy * .70, H1 / 2 + .02), .055, H1 - .05, hg, 24) for sx in (-1, 1) for sy in (-1, 1)]; [cyl((sx * 1.86, sy * .70, H1 + .012), .085, .03, hg, 6) for sx in (-1, 1) for sy in (-1, 1)]
+    nuki([(x_ - W_ / 2 - .12, y) for x_, y in kaku(.50, .52, .18, 10)], .34, ko, .24); fuchi((-W_ / 2 - .22, 0, .46), .30, st, .045, 60, (0, math.pi / 2 - .35, 0)); kusari([tuple((1 - t) ** 3 * a_1 + 3 * (1 - t) ** 2 * t * a_2 + 3 * (1 - t) * t * t * a_3 + t ** 3 * a_4 for a_1, a_2, a_3, a_4 in zip((-W_ / 2 - .40, -.10, .20), (-W_ / 2 - 1.35, .1, .085), (-W_ / 2 - .9, 1.55, .085), (-W_ / 2 + .35, 1.72, .085))) for t in np.linspace(0, 1, 28)], .066, st); fuchi((-W_ / 2 + .72, 1.76, .10), .36, st, .055)
+    [setattr(o, "parent", g) for o in list(sc.objects) if o not in a_ and o.parent is None]; g.rotation_euler = (0, 0, .92); g.location = (.32, .18, 0)
+    aka((-3.6, 1.6, 5.0), (0, 0, .5), 190, "#FFFFFF", 2.2, .8); aka((4.0, 1.4, 3.4), (0, 0, .5), 150, "#BFEAFF", 1.2, 2.6); aka((0, -5, 3), (0, 0, .4), 120, "#FFE6C4", 2.4); cam((lerp(-1.5, -.5, u), -6.6, 6.0), (-.12, .16, .46), 66, 7)
 # ---- 4 シャカシャカケース ----
 def s_shaka(u=1.0):
     """すけたケースを、ふる → 小さな牌と点棒が舞って、落ちる（物理の計算）"""
@@ -130,5 +178,5 @@ def s_shaka(u=1.0):
     st = mat("kin3", "#F5F0E2", .18, metal=.95); box((0, 0, H / 2 + .34), (.62, .30, .34), wk, bev=.10); fuchi((0, 0, H / 2 + .62), .26, st, .045, 60, (math.pi / 2, 0, .5)); ku = [(.02 * math.sin(k * 1.3) + .85 * math.sin(k / 23 * 1.25) ** 2, .05, H / 2 + .92 + .105 * k * math.cos(k / 23 * .9)) for k in range(20)]; kusari(ku, .062, st)
     [setattr(o, "parent", c) for o in list(sc.objects) if o not in a_ and o.parent is None and o.type != "LIGHT"]; c.location = (hx_, 0, hz_); c.rotation_euler = (0, .10 * hx_ / .42, -.22 + .10 * math.sin(u * 3))
     aka((-3.4, -4.4, 4.2), (0, 0, 0), 340, "#FFFFFF", 2.0, 3.0); aka((3.8, -3.4, 1.0), (0, 0, 0), 150, "#FFE3EE", 2.4); aka((0, 3.5, 4.0), (0, 0, 0), 160, "#FFFFFF", 2.4); aka((0, -5.5, -1.0), (0, 0, -1), 60, "#DFF4FF", 3); cam((lerp(-.6, .5, u), -10.6, .9), (0, 0, .42), 68, 8)
-SH = dict(seal=s_seal, ehon=s_ehon, click=s_click, shaka=s_shaka)
-if __name__ == "__main__": main(SH, {})
+SH = dict(seal=s_seal, yori=s_yori, ehon=s_ehon, click=s_click, shaka=s_shaka)
+if __name__ == "__main__": shomen(arg("--shomen", "")) if "--shomen" in sys.argv else main(SH, {})

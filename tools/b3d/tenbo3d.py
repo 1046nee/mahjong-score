@@ -53,7 +53,7 @@ def s_op(u=.45):
     """25,000点分の13本が、いっきに点棒箱へなだれ落ちる。数字は1本ごとに増える。終わりに、1本がはね上がって、こちらへ飛んでくる"""
     room("#16606E", "#0B3440", .65, "#135260", 0, .5); k = smooth((u - .62) / .38); takubako(u, -.09, .034, taka=.62, d_=.15, kiza=13); q = cl((u - .60) / .40)
     if q > 0: p = V3((.42, -.10, 1.05)).lerp(V3((0, -4.35, 4.15)), q ** 1.25) + V3((0, 0, .9 * math.sin(math.pi * q) * (1 - q))); nazuke(bo(1000, p, .52 + .30 * q, (lerp(.7, math.pi / 2 - .62, smooth(q)) + TAU * 1.0 * smooth(q), 0, .5 * (1 - smooth(q)))), "tobi")
-    lights(1.1); e = smooth(u / .55); cam((lerp(.9, 0, e), lerp(-5.0, -6.0, e), lerp(4.5, 5.2, e)), (0, lerp(-.15, .10, e), lerp(.95, .86, e)), 88, 9 if u < .6 else lerp(9, 5, q))
+    lights(1.1); e = smooth(u / .50); w = smooth((u - .42) / .58); cam((lerp(1.0, -.45, e) + .45 * w, lerp(-5.0, -6.0, e) + .55 * w, lerp(4.4, 5.2, e) - .35 * w), (0, lerp(-.15, .10, e) - .10 * w, lerp(.95, .86, e) + .10 * w), lerp(84, 90, u), 9 if u < .6 else lerp(9, 5, q))
 def s_naka(u=.7):
     """飛んできた1本が、目の前で止まる → すけて、中で何かが光る → かくれるように消える"""
     room("#143B52", "#071C2A", .6, "#0F3246", 0, .3); z = 1.25; a = 1 - (1 - cl(u / .28)) ** 3; suke = u > .34; on = .50 < u < .90; rx = math.pi / 2 - .9 * (1 - a); P = (0, -.9 * (1 - a), z + .35 * (1 - a)); nazuke(bo(1000, P, lerp(3.4, 2.4, a), (rx, 0, .25 * (1 - a)), "suke" if suke else "iro"), "naka"); suke and chip((0, 0, z), 2.3, on); f = math.exp(-14 * (u - .34)) if u > .34 else 0
@@ -151,8 +151,8 @@ def s_mitsu(u=.8):
     """同じ形の箱が3つ。上から順に明かりがともる（重さ → 電気 → ICチップ）"""
     room("#17424F", "#081E27", .6, "#113642", -.6, .4); t = u * 2.94
     for i, (how, tx) in enumerate((("omosa", "重さ"), ("denki", "電気"), ("ic", "ICチップ"))):
-        q = smooth((t - 1.60 - .34 * i) / .18); a_ = set(sc.objects); yomibako(how, max(0, t - 1.50 - .34 * i) * 1.5, prefix=f"m{i}"); e = add(bpy.data.objects.new(f"mi{i}", None)); [setattr(o, "parent", e) for o in list(sc.objects) if o not in a_ and o.parent is None and o != e]; e.scale = (.70,) * 3; Z0 = 2.62 - 1.36 * i; e.location = (.62, 0, Z0); point((.58, -1.3, Z0 + 1.0), 60 * q, "#FFE9C0", .4); o = ji(tx, (-.86, -.2, Z0 + .62), 1.15 if i < 2 else .78, "#FFFFFF" if q > .5 else "#4F7580", .9 if q > .5 else .1); o.scale = (1 + .25 * math.sin(math.pi * cl((t - 1.60 - .34 * i) / .25)),) * 3; o.name = f"mji{i}"
-    lights(.45); cam((lerp(.5, .1, u), -7.6, 3.0), (.06, 0, 1.84), 62, 8)
+        q = smooth((t - 1.60 - .34 * i) / .18); a_ = set(sc.objects); yomibako(how, max(0, t - 1.50 - .34 * i) * 1.5, prefix=f"m{i}"); e = add(bpy.data.objects.new(f"mi{i}", None)); [setattr(o, "parent", e) for o in list(sc.objects) if o not in a_ and o.parent is None and o != e]; e.scale = (.62,) * 3; Z0 = 2.78 - 1.16 * i; e.location = (.62, 0, Z0); point((.58, -1.3, Z0 + 1.0), 60 * q, "#FFE9C0", .4); o = ji(tx, (-.86, -.2, Z0 + .62), 1.15 if i < 2 else .78, "#FFFFFF" if q > .5 else "#4F7580", .9 if q > .5 else .1); o.scale = (1 + .25 * math.sin(math.pi * cl((t - 1.60 - .34 * i) / .25)),) * 3; o.name = f"mji{i}"
+    lights(.45); cam((lerp(.5, .1, u), -7.6, 3.0), (.06, 0, 1.66), 60, 8)
 def s_omosa(u=.7):
     """1本落ちるたびに、底の板が、重さの分だけ沈む → 針が下がって、数字が出る"""
     room("#2A5C74", "#0B2432", .7, "#1D4A60", 0, .4); suji(yomibako("omosa", u * 2.52)); lights(1.0); YCAM(u)
