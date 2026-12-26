@@ -82,7 +82,7 @@ def oshi(x, z0, z1, q, col, n=3, r=.34):
 def hane(t, f=2.6, d=4.2): return math.exp(-d * t) * math.cos(TAU * f * t) if t > 0 else 1.0      # ばねのゆれ（だんだん小さく）
 def s_kyoku(u=.7):
     """赤と赤を近づける → ぐいっと押しもどされて、ゆれる"""
-    room("#1A4F63", "#07202B", .6, "#123F50", 0, .35); a = smooth((u - .10) / .38); t = max(0, u - .50) * 3.4; z1 = lerp(2.55, 1.42, a) if u < .50 else 1.42 + .62 * (1 - hane(t)); futairo((0, 0, .42), .78, .56, AKA, name="sita"); futairo((0, 0, z1), .78, .56, AO, name="ue", yaw=.05 * math.sin(t * 9) * math.exp(-2 * t) if u > .5 else 0)
+    room("#1A4F63", "#07202B", .6, "#123F50", 0, .35); a = smooth((u - .10) / .38); t = max(0, u - .50) * 3.4; z1 = lerp(2.34, 1.42, a) if u < .50 else 1.42 + .62 * (1 - hane(t)); futairo((0, 0, .42), .78, .56, AKA, name="sita"); futairo((0, 0, z1), .78, .56, AO, name="ue", yaw=.05 * math.sin(t * 9) * math.exp(-2 * t) if u > .5 else 0)
     q = cl((2.35 - z1) / .9); oshi(0, .72, z1 - .30, q, "#FFB08A", 3, .62); lights(1.1); point((0, -1.0, 1.0), 16 * q, "#FF8A5A", .2); cam((.9, -6.4, 2.1), (0, 0, 1.18), 70, 7)
 KY = 6.6; LZ = 1.08      # LZ＝円ばんの面の高さ（下の磁石が、床にかくれないように）
 def yoko(yaw, z, x=0.0, sx=1.0):
