@@ -152,8 +152,8 @@ def mi1(th, F):      # ① ことりが、大きく立つ
 def mi2(th, F):      # ② 中が3つ
     sou_(1.55, th, lambda e, s, z: (ten(e, s, 2.5, .70, "#FFE3A6"), kami(e, s, maru_(0, 1.25, .95, 60), .022, "#FFC24A", .02)), F); sou_(1.0, th, lambda e, s, z: oka(e, s, 4.6, .8, 3.0, 5, "#E9A53C"), F); sou_(.50, th, lambda e, s, z: ([e_kami(e, s, "z7", 1.55, x, .10, 0, False) for x in (-1.32, 1.32)], kusa(e, s, 2.2, "#D98A3A")), F); sou_(-.35, th, lambda e, s, z: (e_kami(e, s, "z7", 2.05, 0, .08, 0, False), kusa(e, s, 1.1, "#C9742E")), F)
 def mi3(th, F):      # ③ 筒子の1・2・3が、階段に
-    dan = lambda e, s, x, h: kami(e, s, [(x - .62, 0), (x + .62, 0), (x + .62, h), (x - .62, h)], 0, "#F6D9C8")
-    sou_(1.55, th, lambda e, s, z: (ten(e, s, 2.5, .80, "#CFE4F7"), kumo_(e, s, -1.4, 2.0), kumo_(e, s, .3, 2.25, .7)), F); sou_(1.0, th, lambda e, s, z: oka(e, s, 4.7, .9, 2.6, 8, "#7FA9D6"), F); sou_(.45, th, lambda e, s, z: (dan(e, s, 1.40, .85), e_kami(e, s, "p3", 1.35, 1.40, .86), dan(e, s, -1.40, .20), e_kami(e, s, "p1", 1.05, -1.40, .22), kusa(e, s, 2.2, "#5B86B8")), F); sou_(-.20, th, lambda e, s, z: (kami(e, s, [(-.62, 0), (.62, 0), (.62, .42), (-.62, .42)], 0, "#F2C4AC"), e_kami(e, s, "p2", 1.45, 0, .43), kusa(e, s, 1.1, "#4A74A6", .035)), F)
+    dan = lambda e, s, x, h: kami(e, s, [(x - .62, 0), (x + .62, 0), (x + .62, h), (x - .62, h)], 0, "#3F6FA6")
+    sou_(1.55, th, lambda e, s, z: (ten(e, s, 2.5, .80, "#CFE4F7"), kumo_(e, s, -1.4, 2.0), kumo_(e, s, .3, 2.25, .7)), F); sou_(1.0, th, lambda e, s, z: oka(e, s, 4.7, .9, 2.6, 8, "#7FA9D6"), F); sou_(.45, th, lambda e, s, z: (dan(e, s, 1.40, .85), e_kami(e, s, "p3", 1.35, 1.40, .86), dan(e, s, -1.40, .20), e_kami(e, s, "p1", 1.05, -1.40, .22), kusa(e, s, 2.2, "#5B86B8")), F); sou_(-.20, th, lambda e, s, z: (kami(e, s, [(-.62, 0), (.62, 0), (.62, .42), (-.62, .42)], 0, "#335F94"), e_kami(e, s, "p2", 1.45, 0, .43), kusa(e, s, 1.1, "#4A74A6", .035)), F)
 def mi4(th, F):      # ④ ことり（竹の1）と、竹の2・3
     sou_(1.55, th, lambda e, s, z: (ten(e, s, 2.55, .75, "#CDEBC9"), kami(e, s, maru_(0, 2.0, .42), .022, "#FFC24A", .02, .3)), F); sou_(1.05, th, lambda e, s, z: (take_(e, s, [(x, 1.5 + .35 * math.sin(x * 5), i % 2) for i, x in enumerate(np.linspace(-2.2, 2.2, 7))], ("#7FBF8A", "#9ACFA0")), oka(e, s, 4.6, .5, 3.0, 4, "#3E8F74")), F); sou_(.45, th, lambda e, s, z: (e_kami(e, s, "s2", 1.75, -1.45, .10), e_kami(e, s, "s3", 1.75, 1.45, .10), kusa(e, s, 2.2, "#5FA58A")), F); sou_(-.35, th, lambda e, s, z: (e_kami(e, s, "s1", 2.25, 0, .06), kusa(e, s, 1.1)), F)
 MI = ((mi1, ("まーじゃんむらに、", ""), ("ことりが", "いました。")), (mi2, ("おなじ かおが、3つ。", ""), ("おなじ", "なかま！")), (mi3, ("1、2、3と、", "つづくと、"), ("じゅんばん", "なかま！")), (mi4, ("ことりは、たけの 1。", ""), ("1、2、3！", "そろったよ。")))
@@ -165,13 +165,15 @@ def s_popup(u=1.0):
     sora("#CFE3F0", "#5E8FA8", .50, False); box((0, 0, -.16), (40, 40, .2), mat("tukueP", "#8A5A38", .5, coat=.2), bev=0); pm = mat("page", "#FBF3E0", .95); hy = mat("hyoshiP", "#177083", .5, coat=.3)
     for s in (-1, 1): e = add(bpy.data.objects.new("pg", None)); e.rotation_euler = (0, -s * th0, 0); box((s * 1.56, 0, -.02), (3.12, 4.3, .06), hy, bev=.02, par=e); box((s * 1.51, 0, .085), (2.98, 4.1, .145), pm, bev=.01, par=e)      # 表紙と、ページのたば
     cyl((0, 0, -.01), .09, 4.3, hy, 24).rotation_euler = (math.pi / 2, 0, 0)
-    def ji(par, s, L): [moji(tx, (s * 1.62, (-1.42, -1.76)[q], .188), .25, "#3A2A20", font=FU, par=par, ext=.002) for q, tx in enumerate(L) if tx]
+    def ji(par, s, L, z=.188): [moji(tx, (s * 1.62, (-1.42, -1.76)[q], z), .25, "#3A2A20", font=FU, par=par, ext=.002) for q, tx in enumerate(L) if tx]
     for k, (f, l, r) in enumerate(MI):      # 見開き k: 左のページの角度 a・右のページの角度 b（開いて平らな時が 0）
         a = th0 if k == 0 else math.pi - ph[k - 1]; b = th0 if k == 0 and ph[0] == 0 else ph[k] if k < 3 else 0.0
         if a + b > math.radians(176): continue      # 閉じている
-        F = add(bpy.data.objects.new(f"mi{k}", None)); F.rotation_euler = (0, (a - b) / 2, 0); th = max(0.0, (a + b) / 2); f(th, F)
-        for s, L in ((-1, l), (1, r)): g = add(bpy.data.objects.new(f"mij{k}{s}", None)); g.parent = F; g.rotation_euler = (0, -s * th, 0); ji(g, s, L)
-        if k < 3 and 0 < ph[k] < math.pi: g = add(bpy.data.objects.new(f"meku{k}", None)); g.rotation_euler = (0, -ph[k], 0); box((1.50, 0, .165), (2.96, 4.08, .014), pm, bev=0, par=g)      # めくっている1まい
+        F = add(bpy.data.objects.new(f"mi{k}", None)); H = 0 if k == 0 and ph[0] == 0 else .168; F.location = (0, 0, H); F.rotation_euler = (0, (a - b) / 2, 0); _ = 0      # H＝めくる紙のとじ目の高さ（字と絵が、めくっている紙からはなれない）
+        th = max(0.0, (a + b) / 2)
+        q = 1 - .36 * smooth(cl((a + b - math.radians(70)) / math.radians(80))); P_ = add(bpy.data.objects.new(f"mip{k}", None)); P_.parent = F; P_.scale = (q, q, q); P_.location = (0, 0, .16 * (1 - q) if not H else -.16 * math.cos(th) * q - .008); a + b < math.radians(166) and f(th, P_)      # ほぼ閉じたら出さない（めくっている紙を、つきぬける）。 たたまれている間は、少し小さく（紙が、本の外へはみ出さない）
+        for s, L in ((-1, l), (1, r)): g = add(bpy.data.objects.new(f"mij{k}{s}", None)); g.parent = F; g.rotation_euler = (0, -s * th, 0); ji(g, s, L, .188 - H)
+        if k < 3 and 0 < ph[k] < math.pi: g = add(bpy.data.objects.new(f"meku{k}", None)); g.location = (0, 0, .168); g.rotation_euler = (0, -ph[k], 0); box((1.50, 0, 0), (2.96, 4.08, .014), pm, bev=0, par=g)      # めくっている1まい
     aka((-3.8, -4.2, 5.6), (0, .2, .8), 420, "#FFF0D8", 1.8); aka((4.2, -3.4, 3.4), (0, 0, .9), 170, "#DCEBFF", 2.6); aka((0, 4.6, 4.8), (0, .6, 1.2), 170, "#FFF3DC", 2.2); cam((lerp(1.6, -.6, smooth(u)), -9.9, 5.0), (0, .05, lerp(1.20, .86, hira)), 54, 7)
 SH.clear(); SH.update(case=s_case, keyc=s_keyc, keyw=s_keyw, popup=s_popup)
 if __name__ == "__main__": main(SH, {})
