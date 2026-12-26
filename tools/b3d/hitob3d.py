@@ -167,18 +167,13 @@ def k_owari(u):
     """締め: できあがった卓を囲んで、4人が笑う。牌が1枚、卓に着地する"""
     studio(k=1.05); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); a = u * 24; narabu4(((FURU(1, a), L0), (FURU(1, a + 1), FURU(-1, a)), (FURU(1, a + 2), FURU(-1, a + 1)), (R0, FURU(-1, a + 2))), u=u); t = min(1, u / .22); z = .55 * (1 - t * t) + .06 * abs(math.sin(math.pi * min(1, max(0, (u - .22) / .10)))); o = X.tile("z7", C + V3((.22, -.13, T_ + X.TT * SM * .75 + z)), (.8 * (1 - t), .5 * (1 - t), .4), SM * 1.5); cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 def k_hai_owari(u):
-    """締め: 牌を手に、4人が笑う。白を引いた人だけ、牌をじっと見ている"""
-    studio(k=1.05); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); H = V3((.13, -.60, 1.20)); a = u * 10; J = V3((.22 + .015 * math.sin(a), -.70, 1.38)); narabu4(((J, L0), (J, L0), (H, L0), (J, L0)), ("smile", "joy", "n", "joy"), (0, 0, -.10, 0), (0, 0, .16, 0), u=max(0, u - .2))
+    """締め: 牌を手に、4人が笑う。中で役満をアガった人が、中を高く上げる"""
+    studio(k=1.05); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); a = u * 10; H = V3((.20 + .02 * math.sin(a * 1.6), -.66, 1.50 + .02 * math.sin(a))); J = V3((.22 + .015 * math.sin(a), -.70, 1.38)); narabu4(((J, L0), (J, L0), (H, L0), (J, L0)), ("smile", "joy", "joy", "smile"), u=max(0, u - .2))
     for i, c, o_ in ((0, "s1", (0, .03, .055)), (1, "m5r", (0, .03, .055)), (3, "p1", (0, .03, .055))): motsu(i, tate(c), "R", o_, SM * 3.0)
-    r = motsu(2, tate("z5"), "R", (0, .045, .05), SM * 3.0); cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
+    r = motsu(2, tate("z7"), "R", (0, .045, .055), SM * 3.6); cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 def k_tenbo_owari(u):
-    """締め: 点棒を箱へ流しこんで、4人が笑う。最後の1本が、ふちに引っかかる"""
-    studio(k=1.05); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); k = .33; bz = T_ + .035; oku_(lambda: TB_.hako((0, 0, .08)), C + V3((0, -.02, T_)), k); rd = random.Random(5); V = (10000, 5000, 5000, 1000, 1000, 1000, 1000, 500, 100, 100, 100, 100, 100) * 2
-    for j, v in enumerate(V): oku_(lambda: TB_.bo(v, (0, 0, 0), 1.0), C + V3((rd.uniform(-.045, .045), rd.uniform(-.09, .09), bz + .012 * (j // 5) + .004)), k * .95, rd.uniform(-.35, .35))
-    for j in range(12):      # 手から、流れ落ちてくる
-        q = (j / 12 + u * 1.6) % 1; s = -1 if j % 2 else 1; p = C + V3((s * lerp_(.36, .05, q), -.10 + .08 * q, T_ + .19 - .13 * q * q)); e, _ = oku_(lambda: TB_.bo(V[j], (0, 0, 0), 1.0), p, k * .72 * min(1, 8 * q, 8 * (1 - q))); e.rotation_euler = (q * 2 + j, (.35 + q * .6) * s, .3 * s)
-    e, _ = oku_(lambda: TB_.bo(1000, (0, 0, 0), 1.0), C + V3((-.215, -.10, T_ + .125)), k * .95); e.rotation_euler = (0, -.75, .2)
-    a = u * 12; J = V3((.10, -.50, 1.16 + .02 * math.sin(a))); J2 = V3((-.10, -.50, 1.16 - .02 * math.sin(a))); narabu4(((FURU(1, a * 2), L0), (J, J2), (J, J2), (R0, FURU(-1, a * 2))), ("joy", "smile", "smile", "joy"), u=0); [motsu(i, lambda v=v: TB_.bo(v, (0, 0, 0), 1.0), sd, (0, .03, .05), .30, (math.pi / 2, .5, 0)) for i, sd, v in ((0, "R", 10000), (3, "L", 5000))]; cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
+    """締め: 卓を囲んで、4人が手をふって笑う。点棒は、もう点棒箱の中（手に持たない・空中に出さない）"""
+    studio(k=1.05); C = V3((0, -1.16, 0)); taku_(C, top=.56); a = u * 24; narabu4(((FURU(1, a), L0), (FURU(1, a + 1), FURU(-1, a)), (FURU(1, a + 2), FURU(-1, a + 1)), (R0, FURU(-1, a + 2))), ("joy", "smile", "joy", "smile"), u=u); cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 def lerp_(a, b, k): return a + (b - a) * k
 BA = {"shinka.te": k_te, "shinka.te_ng": k_te_ng, "shinka.han_ng": k_han_ng, "shinka.zen": k_zen, "shinka.ten": k_ten, "shinka.hai_ng": k_hai_ng, "shinka.nokoru": k_nokoru, "shinka.owari": k_owari, "hai.owari": k_hai_owari, "tenbo.owari": k_tenbo_owari}
 U0 = {"shinka.ten": .75, "shinka.hai_ng": .85, "shinka.zen": .5, "shinka.han_ng": .7, "shinka.te_ng": .6, "shinka.nokoru": .11}; W0 = sc.world
