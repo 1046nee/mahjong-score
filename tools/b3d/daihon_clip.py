@@ -45,6 +45,7 @@ def crisp(im, A):
         if k in A: quad(im, screen(A[k][0]), A[k][1])
     phones(im, A)
 def has(a, b): return np.where((FN >= a * FPS - .01) & (FN < b * FPS))[0]
+import koma; NEED = koma.Need()      # 動画のコマごとに、ちょうどその秒の3Dの絵を使ったか（2コマごとの荒い見本では「無い所」が出る）
 def near(t, a, b): m = has(a, b); assert len(m), ("コマが無い", t); return FR[m[np.abs(FN[m] - t * FPS).argmin()]][1]      # 同じ場面のコマの中で、いちばん近い1枚
 def app_bg():
     """アプリの画面のうしろ: その前にいちばん近い3Dの場面を、ぼかして緑をかけた絵"""
@@ -122,7 +123,7 @@ def comp(t):
     chuui = lambda im: note(im, NOTE[k], u - NOTEAT.get(k, .35)) if k in NOTE else None
     if k in APPS and k != "ap_end": im = app_bg(); APPS[k](im, u, d); chuui(im); return im.convert("RGB")
     if k == "sheet": im = sheet_(t, a, b); subtitle(im, t, {**s, "ng": True}); return im.convert("RGB")
-    p = near(t, a, b); im = load(p); j = p[:-4] + ".json"; A = json.load(open(j)) if os.path.exists(j) else {}; crisp(im, A)
+    p = near(t, a, b); NEED.got(t, koma.num(p, FPS), FPS); im = load(p); j = p[:-4] + ".json"; A = json.load(open(j)) if os.path.exists(j) else {}; crisp(im, A)
     if k == "ap_end": endcard(im, u, T=END_T); return im.convert("RGB")
     bubs(im, s, u, d, A)
     if not OVER(im, k, u, d, A, s): subtitle(im, t, s)
@@ -148,5 +149,5 @@ def main():
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VD, "voice", f"s{q:02d}_{j}.wav")) for s in TL for a, d, c, q, j in s["say"]]); tempo_(); dark_check(dict(FR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VD, "voice", f"s{q:02d}_{j}.wav")) for s in TL for a, d, c, q, j in s["say"]]); tempo_(); dark_check(dict(FR)); cut_check([f for _, f in FR]); NEED.report(); print("ok", round(END, 1), "秒")
 if __name__ == "__main__": main()
