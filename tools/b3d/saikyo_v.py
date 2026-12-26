@@ -73,11 +73,11 @@ def nadare(t):
     """額縁のなだれ（saikyo_sim.py の計算）。t＝戸が開き始めてからの秒"""
     P, Q = koma.sim_koma(GAKU["pos"], GAKU["rot"], max(0.0, t) * 30)
     for i, e in enumerate(LAS): on = t > float(GAKU["t0"][i]) + .034; e.rotation_mode = "QUATERNION"; e.location = V3(P[i]) + V3((0, 0, FL)) if on else V3((0, 0, -60)); e.rotation_quaternion = Quaternion(Q[i]) if on else Quaternion()
-SC_ = {"ore": ("agari", 1.0), "reki": ("yori", 1.0), "app": ("yoko", .8), "ai": ("mawari", .9), "yara": ("zoom", 1.0), "damaru": ("sagari", .8), "settai": ("yoko", .8), "wasure": ("yori", 1.0), "hibi": ("tome", 1.0), "top": ("mawari_", .9), "yappari": ("yori", .8), "ap_end": ("hiki", .6)}
+SC_ = {"ore": ("agari", 1.0), "reki": ("yori", 1.0), "app": ("yoko", .8), "ai": ("mawari", .9), "yara": ("zoom", 1.0), "damaru": ("sagari", .8), "settai": ("agari", .5), "wasure": ("yori", 1.0), "hibi": ("tome", 1.0), "top": ("mawari_", .9), "yappari": ("yori", .8), "ap_end": ("hiki", .6)}
 def cut_at(k, j): s = next(x for x in _TL if x["key"] == k); return (SAY[k][j] - .06) / (s["t"][1] - s["t"][0])
 CUTS = {"app": [(cut_at("app", 2), STILL["saikyo.app"][1], ("yori", .8), dict(must=(0,)))], "wasure": [(cut_at("wasure", 2) - .02, STILL["saikyo.wasure"][1], ("hiki", 1.2), dict(must=(0,)))], "hibi": [(cut_at("hibi", 2), STILL["saikyo.hibi"][1], ("yori", 1.2), dict(must=(0,)))]}
 CAM0 = {"app": ((-1.30, -4.30, 1.70), (-.66, -1.40, 1.20), 96, 5.6), "wasure": ((-.62, .10, 1.62), (.14, 2.60, 1.62), 60, 6.3), "hibi": ((1.10, 1.05, 1.86), (1.36, 2.50, 1.72), 66, 8)}
-MUST = {"ore": (0,), "reki": (2, 3), "app": (1,), "ai": (), "yara": (0,), "damaru": (1, 2, 3), "settai": (0, 1), "wasure": (0,), "hibi": (), "top": (0,), "yappari": (0,), "ap_end": (0, 1, 2, 3)}
+MUST = {"ore": (0,), "reki": (2, 3), "app": (1,), "ai": (), "yara": (0,), "damaru": (1, 2, 3), "settai": (0, 1, 2, 3), "wasure": (0,), "hibi": (), "top": (0,), "yappari": (0,), "ap_end": (0, 1, 2, 3)}
 SCN = {k: dict(go=globals()[f"v_{k}"], cam=CAM0.get(k, STILL["saikyo." + k][1]), move=m, must=MUST[k], **({"cuts": CUTS[k]} if k in CUTS else {}), **({"free": (0, 1, 2, 3)} if k == "ai" else {}), **({"top": .432} if k == "ap_end" else {})) for k, m in SC_.items()}
 def floor_(): return [[TC[0] + V3((a, b, TOP)) for a, b in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]] if not KOT[0][0].hide_render else []
 daihon_run("saikyo", SCN, heads2, setup=lambda k: before("saikyo." + k), done=lambda k: after("saikyo." + k), floor=floor_, things={"ロボット": ROB, **{f"札{k}": FUDA[k] for k in range(3)}})
