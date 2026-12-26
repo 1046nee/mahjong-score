@@ -153,6 +153,8 @@ def k_yara():
     three(); boss(BX + .56, BY, (.0, -5.8), "n", (V3((-.135, -.470, 1.215)), KUMU[1]), turn=.50, nod=.06); put(ROB, (-.50, -2.86, FL), .95, 0, 0, 1.2); ROBA["h"].rotation_euler = (math.radians(20), 0, 0); [put(FUDA[k], p, a, 0, r_, .80) for k, (*p, a, r_) in enumerate(FYA)]; miru(BX, BY)
 SUKUME = (V3((.250, -.640, 1.13)), V3((-.250, -.640, 1.13)))      # 首をすくめて、両手を開く
 def k_damaru(): three(("n", "worry", "n"), hands=(SUKUME,) * 3); boss(.66, .75, (.2, -5.0), "joy", nod=-.10); [PEOPLE[NM[i]]["body"]["head"].rotation_euler.__setitem__(2, a) for i, a in ((1, -.62), (3, .62))]; kao("k"); put(ROB, (-.40, -2.80, FL), .10, 0, 0, 1.10); [setattr(ROBA[n], "rotation_euler", (math.radians(-52), s * 1.0, 0)) for n, s in (("r", 1), ("l", -1))]
+SEB = (.06, -2.62)      # 接待される上司（少し高いカメラで、うしろの3人の拍手する顔が、上司の頭の上に見える）
+def k_settai(): three(("joy",) * 3, hands=(PACHI,) * 3); boss(*SEB, (.10, -5.8), "smile", KUMU, turn=-.16, nod=-.10); miru(*SEB); kin(); put(ROB, (-.66, -2.62, FL), .30, 0, 0, .95); [setattr(ROBA[n], "rotation_euler", (math.radians(-80), s * .75, 0)) for n, s in (("r", -1), ("l", 1))]
 def k_wasure():
     boss(-1.18, Y1 - .42, (-.7, -2.0), "worry", (V3((.31, -.80, 1.22)), V3((-.31, -.80, 1.22))), nod=.03); FUSU[1].location.x = OX + OW / 4 - .52; kin()
     t_ = .80; P_, Q_ = koma.sim_koma(GAKU["pos"], GAKU["rot"], t_ * 30)      # 額縁のなだれは、物理の計算（saikyo_sim.py）。静止画は、落ちている途中
@@ -168,7 +170,7 @@ def k_ap_end():
     vis(HIBI + BAN, True); put(ZOU, (.20, -.62, FL)); put(ROB, (-.72, -2.25, FL), -.14, 0, 0, 1.05); ROBA["r"].rotation_euler = (math.radians(-150), .5, 0)
 OREC = ((-.42, -6.00, 1.62), (.08, -1.2, 1.24), 90, 6.3)      # この場面のファイルのレンズは、36mm が画面の幅にあたる（sensor_fit が横）ので、縦の動画では長めにする
 STILL.clear(); STILL.update({"saikyo.ore": (k_ore, OREC, (0,), 1), "saikyo.reki": (k_reki, ((.06, -4.70, 1.98), (-.02, -.40, 1.30), 57, 6.3), (0,), 1), "saikyo.app": (k_app, ((.10, -6.00, 1.74), (.02, -1.4, 1.36), 90, 6.3), (0,), .9), "saikyo.ai": (k_ai, ((-.60, -5.30, 1.80), (.0, -2.35, .68), 62, 5.6), (0,), 1),
-    "saikyo.yara": (k_yara, ((.05, -6.00, 1.75), (-.08, -1.6, 1.24), 92, 6.3), (0,), 1), "saikyo.damaru": (k_damaru, ((-.15, -5.35, 1.98), (.02, -1.35, 1.06), 66, 6.3), (0,), 1), "saikyo.wasure": (k_wasure, ((.10, -1.75, 1.72), (-.44, 2.0, 1.10), 74, 6.3), (), 1), "saikyo.hibi": (k_hibi, ((.70, -1.05, 1.60), (1.00, 1.9, 1.56), 70, 10), (), 1),
+    "saikyo.yara": (k_yara, ((.05, -6.00, 1.75), (-.08, -1.6, 1.24), 92, 6.3), (0,), 1), "saikyo.damaru": (k_damaru, ((-.15, -5.35, 1.98), (.02, -1.35, 1.06), 66, 6.3), (0,), 1), "saikyo.settai": (k_settai, ((-.30, -5.75, 2.95), (.02, -1.75, .92), 88, 6.3), (0,), 1), "saikyo.wasure": (k_wasure, ((.10, -1.75, 1.72), (-.44, 2.0, 1.10), 74, 6.3), (), 1), "saikyo.hibi": (k_hibi, ((.70, -1.05, 1.60), (1.00, 1.9, 1.56), 70, 10), (), 1),
     "saikyo.top": (k_top, ((-.45, -5.60, 1.02), (.04, -2.5, 1.06), 70, 6.3), (0,), 1), "saikyo.yappari": (k_yappari, ((.40, -1.60, 1.50), (.50, 1.6, .70), 58, 64), (), 1), "saikyo.ap_end": (k_ap_end, ((0, -6.3, 1.75), (.05, -1.9, 1.18), 73, 7), (), 1)})
 HAKO = [o for o in OSHO if o.name.startswith("kj")]; _bf = before
 def before(nm):

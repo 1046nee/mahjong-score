@@ -5,7 +5,7 @@
 borrow("jansou3d.py", ["feet"]); REST = lambda i: tuple(PEOPLE[NM[i]]["body"]["R"]["rest"]); WALLP, RIVP = tuple(TB(.14, -.30, TOP + .10)), tuple(TB(-.02, -.29, TOP + .09)); borrow("sasou_v.py", ["uchi", "wv"]); T_ = lambda p: tuple(p); R0T, L0T = T_(R0), T_(L0); KU = tuple(map(tuple, KUMU))
 import daihon as _dh
 _TL = json.load(open(arg("--timeline", ""), encoding="utf-8"))
-MV_ = dict(ore=.35, reki=.30, app=.62, ai=.35, yara=.45, damaru=.45, wasure=.55, ap_calc=.25, ap_in=.45, ap_rank=.45, hibi=.50, top=.45, yappari=.60, ap_end=.72)
+MV_ = dict(ore=.35, reki=.30, app=.62, ai=.35, yara=.45, damaru=.45, settai=.55, wasure=.55, ap_calc=.25, ap_in=.45, ap_rank=.45, hibi=.50, top=.45, yappari=.60, ap_end=.72)
 _dh.MOVE.setdefault("saikyo", MV_)      # 声のあとに、動きとふきだしを見せる秒（clip_saikyo.py も、この1行を読む）
 _WP, _TA = _dh.retime("saikyo", _TL, [s["key"] for s in _TL if not s["key"].startswith("ap_") or s["key"] == "ap_end"]); SAY = {s["key"]: [_WP.old(x[0]) - s["old"][0] for x in s["say"]] for s in _TA}      # 言い始めの秒（詰めたあとの声に合うように、作った時の長さに直した物。場面の頭から）
 FR_B = th_((BX, BY), (-.1, -5.8)); _H = lambda i: PEOPLE[NM[i]]["body"]["head"]
@@ -51,6 +51,9 @@ def v_damaru(u, d):      # 顔を見合わせる → 3人とロボットが、�
     b = SAY["damaru"][1] - .10; Q = [ease(sg(u, b + .10 * j, b + .10 * j + .24)) for j in range(4)]; rest = (REST(1), tuple(PEOPLE[NM[1]]["body"]["L"]["rest"])); SU_ = tuple(map(tuple, SUKUME)); san(u, ("n", "worry" if Q[1] > .5 else "n", "n"), tuple(both((REST(i), tuple(PEOPLE[NM[i]]["body"]["L"]["rest"])), SU_, Q[j]) for j, i in enumerate((1, 2, 3))))
     for j, (i, a) in enumerate(((1, -.62), (2, .55), (3, .62))): x = ease(sg(u, .05 + .08 * j, .35 + .08 * j)); _H(i).rotation_euler[2] = mix(0.0, a, x) * (1 - (.9 if i == 2 else 0) * Q[1]) + kyoro(u, i, .05); _H(i).rotation_euler[1] = .10 * Q[j] * (1 if i != 3 else -1)
     bossv(u, .66, .75, th_((.66, .75), (.2, -5.0)), "joy", KUMU, nod=-.10 - un(u, .10, 5, .15, .36)); kao("k"); robo_((-.40, -2.80, FL), .10, 1.10, (.12 * Q[3], .2 * Q[3]), (math.radians(-52 * Q[3]), 1.0 * Q[3]), (math.radians(-52 * Q[3]), -1.0 * Q[3]), u)
+def v_settai(u, d):      # 3人が、にこにこ拍手。上司は、ぐっと胸をはって、うんうん。前を向いているすきに、3人は、ふっと真顔（拍手はつづく）→ また笑顔
+    c = lambda i: tuple(map(V3, clap(u, i))); m = SAY["settai"][1] + .55; f = tuple("n" if m + .06 * j < u < m + .62 + .06 * j else "joy" for j in range(3)); san(u, f, (c(1), c(2), c(3)), tgt=(*SEB, 0), nod=tuple(.05 * abs(math.sin(5.6 * u + j)) for j in range(3))); kin()
+    bossv(u, *SEB, th_(SEB, (.10, -5.8)), "smile" if u < m - .2 else "joy", KUMU, turn=-.16 + .08 * math.sin(u * 1.8), nod=-.10 - un(u, .25, 4, .10, .42)); k = abs(math.sin(5.6 * u)); robo_((-.66, -2.62, FL), .30, .95, (.05, 0), (math.radians(-80), -.75 - .22 * k), (math.radians(-80), .75 + .22 * k), u)
 def v_wasure(u, d):      # 金の額をほれぼれと見る → 戸が開いて、ラスの日の額がなだれ落ちる → 背中で戸をおさえる
     t = SAY["wasure"][2] - .15; q, e = ease(sg(u, t - .10, t + .14)), ease(sg(u, t + .10, t + .46)); a, b = (-.02, 1.75), (-1.18, Y1 - .42); x, y = mix(a, b, e); th0, th1 = th_(a, (.33, Y1)), th_(b, (-.7, -2.0)); O_ = ((.31, -.80, 1.22), (-.31, -.80, 1.22)); W0 = ((.10, -.56, 1.10), (-.10, -.56, 1.10))
     boss_h = both(both((R0T, L0T), W0, ease(sg(u, .1, .4))), O_, e); stand_(0, x, y, muki(th0, th1, e), "joy" if q < .4 else "wow" if u < t + .75 else "worry", boss_h, 0.0, mix(.22, .03, q) + iki(u, 0), .16 * math.sin(math.pi * e)); FUSU[1].location.x = OX + OW / 4 - .52 * q; kin(); nadare(u - t + .10)
@@ -70,11 +73,11 @@ def nadare(t):
     """額縁のなだれ（saikyo_sim.py の計算）。t＝戸が開き始めてからの秒"""
     P, Q = koma.sim_koma(GAKU["pos"], GAKU["rot"], max(0.0, t) * 30)
     for i, e in enumerate(LAS): on = t > float(GAKU["t0"][i]) + .034; e.rotation_mode = "QUATERNION"; e.location = V3(P[i]) + V3((0, 0, FL)) if on else V3((0, 0, -60)); e.rotation_quaternion = Quaternion(Q[i]) if on else Quaternion()
-SC_ = {"ore": ("agari", 1.0), "reki": ("yori", 1.0), "app": ("yoko", .8), "ai": ("mawari", .9), "yara": ("zoom", 1.0), "damaru": ("sagari", .8), "wasure": ("yori", 1.0), "hibi": ("tome", 1.0), "top": ("mawari_", .9), "yappari": ("yori", .8), "ap_end": ("hiki", .6)}
+SC_ = {"ore": ("agari", 1.0), "reki": ("yori", 1.0), "app": ("yoko", .8), "ai": ("mawari", .9), "yara": ("zoom", 1.0), "damaru": ("sagari", .8), "settai": ("yoko", .8), "wasure": ("yori", 1.0), "hibi": ("tome", 1.0), "top": ("mawari_", .9), "yappari": ("yori", .8), "ap_end": ("hiki", .6)}
 def cut_at(k, j): s = next(x for x in _TL if x["key"] == k); return (SAY[k][j] - .06) / (s["t"][1] - s["t"][0])
 CUTS = {"app": [(cut_at("app", 2), STILL["saikyo.app"][1], ("yori", .8), dict(must=(0,)))], "wasure": [(cut_at("wasure", 2) - .02, STILL["saikyo.wasure"][1], ("hiki", 1.2), dict(must=(0,)))], "hibi": [(cut_at("hibi", 2), STILL["saikyo.hibi"][1], ("yori", 1.2), dict(must=(0,)))]}
 CAM0 = {"app": ((-1.30, -4.30, 1.70), (-.66, -1.40, 1.20), 96, 5.6), "wasure": ((-.62, .10, 1.62), (.14, 2.60, 1.62), 60, 6.3), "hibi": ((1.10, 1.05, 1.86), (1.36, 2.50, 1.72), 66, 8)}
-MUST = {"ore": (0,), "reki": (2, 3), "app": (1,), "ai": (), "yara": (0,), "damaru": (1, 2, 3), "wasure": (0,), "hibi": (), "top": (0,), "yappari": (0,), "ap_end": (0, 1, 2, 3)}
+MUST = {"ore": (0,), "reki": (2, 3), "app": (1,), "ai": (), "yara": (0,), "damaru": (1, 2, 3), "settai": (0, 1), "wasure": (0,), "hibi": (), "top": (0,), "yappari": (0,), "ap_end": (0, 1, 2, 3)}
 SCN = {k: dict(go=globals()[f"v_{k}"], cam=CAM0.get(k, STILL["saikyo." + k][1]), move=m, must=MUST[k], **({"cuts": CUTS[k]} if k in CUTS else {}), **({"free": (0, 1, 2, 3)} if k == "ai" else {}), **({"top": .432} if k == "ap_end" else {})) for k, m in SC_.items()}
 def floor_(): return [[TC[0] + V3((a, b, TOP)) for a, b in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]] if not KOT[0][0].hide_render else []
 daihon_run("saikyo", SCN, heads2, setup=lambda k: before("saikyo." + k), done=lambda k: after("saikyo." + k), floor=floor_, things={"ロボット": ROB, **{f"札{k}": FUDA[k] for k in range(3)}})

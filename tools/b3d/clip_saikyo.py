@@ -4,7 +4,7 @@ import re as _re
 daihon.MOVE.setdefault("saikyo", eval(_re.search(r"^MV_ = (dict\(.*?\))$", open(os.path.join(HERE, "saikyo_v.py"), encoding="utf-8").read(), _re.M).group(1)))      # 声のあとに見せる秒は、3Dと同じ表（saikyo_v.py の MV_）
 WP, TL = daihon.retime(NAME, json.load(open(os.path.join(VD, "tl.json"), encoding="utf-8"))); K = {s["key"]: s for s in TL}; END = TL[-1]["t"][1]; END_T = end_times([[c, d] for _, d, c, _, _ in K["ap_end"]["say"]], LEAD)
 SAY_ = lambda k, j: K[k]["say"][j][0] - K[k]["t"][0]      # 場面の頭から、j 個目の言い始めまでの秒
-BUB = {("app", 0): (9, 0, 54), ("yara", 0): (9, 0, 54), ("yappari", 0): (9, 0, 54), ("damaru", 0): (.36, -165, 64), ("wasure", 0): (.66, -165, 66), ("hibi", 0): (.56, -165, 70), ("top", 0): ((SAY_("top", 1) + .25) / (K["top"]["t"][1] - K["top"]["t"][0]), -165, 60)}      # 9＝ここでは出さない（OVER の fuki で、場所を決めて出す）
+BUB = {("app", 0): (9, 0, 54), ("yara", 0): (9, 0, 54), ("yappari", 0): (9, 0, 54), ("damaru", 0): (.36, -165, 64), ("settai", 0): (.12, -165, 60), ("wasure", 0): (.66, -165, 66), ("hibi", 0): (.56, -165, 70), ("top", 0): ((SAY_("top", 1) + .25) / (K["top"]["t"][1] - K["top"]["t"][0]), -165, 60)}      # 9＝ここでは出さない（OVER の fuki で、場所を決めて出す）
 SUBY = {"damaru": "上", "hibi": "上", "yappari": "上"}      # 下に出すと、ロボット・上司の顔・スマホがかくれる場面
 BUCHO, T13 = "木村部長", SAY_("top", 1) - .06      # T13＝13で、アプリの画面から3Dの絵へ切り替わる秒
 def fuki(im, p, tx, u, z, dy, right):
@@ -43,6 +43,6 @@ def OVER(im, k, u, d, A, s):
     return False
 def CUES():
     c = [FO.cue(old_("ore", .30), "布", -3)] + [FO.cue(at_("reki", .05 + .085 * i), "めくる", -6) for i in range(9)] + [FO.cue(at_("app") + SAY_("app", j) + .30, "置く", -5) for j in (2, 3, 4)] + [FO.cue(at_("ai", x), "鉛筆", -3) for x in (.06, .34, .62)] + [FO.cue(at_("yara", .20), "布", -2)]
-    c += [FO.cue(at_("wasure") + SAY_("wasure", 2) + x, "倒牌", g) for x, g in ((.15, -3), (.65, -5))] + [FO.cue(at_("ap_in") + .10 + .085 * n + .05 * (n // 3), "タップ", -5) for n in range(META["in_n"])] + [FO.cue(at_("hibi") + SAY_("hibi", 1) + .12, "棒", 2), FO.cue(at_("top") + .08, "タップ", 2), FO.cue(at_("top") + T13 + .05, "拍手", -4)]
+    c += [FO.cue(at_("wasure") + SAY_("wasure", 2) + x, "倒牌", g) for x, g in ((.15, -3), (.65, -5))] + [FO.cue(at_("ap_in") + .10 + .085 * n + .05 * (n // 3), "タップ", -5) for n in range(META["in_n"])] + [FO.cue(at_("hibi") + SAY_("hibi", 1) + .12, "棒", 2), FO.cue(at_("top") + .08, "タップ", 2), FO.cue(at_("top") + T13 + .05, "拍手", -4), FO.cue(at_("settai") + .05, "拍手", -6)]
     return c
-ACTION = ("ore", "reki", "app", "ai", "yara", "damaru", "wasure", "ap_in", "ap_rank", "hibi", "top", "yappari")
+ACTION = ("ore", "reki", "app", "ai", "yara", "damaru", "settai", "wasure", "ap_in", "ap_rank", "hibi", "top", "yappari")

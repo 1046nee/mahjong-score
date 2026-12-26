@@ -70,7 +70,41 @@ SUKE = lambda: glass("suke", "#DFF3F0", .92, .03)
 def jishaku(p, rot=(math.pi / 2, 0, 0), k=1.0): o = cyl(p, .055 * k, .028 * k, mat("jis", "#C7D0D6", .22, metal=.9), 48, .006 * k); o.rotation_euler = rot; f = fuchi(p, .058 * k, mat("jisw", "#7FE3FF", .5, 5), .006 * k, 48, rot); return o
 def s_jishaku(u=.6):
     room("#1A4F63", "#07202B", .6, "#123F50", 0, .25); k = 6.2; z = TL * k / 2; o = face(nuri("p5", SUKE(), "sk"), (0, 0, z), (-.22, -1, 0), k=k); jishaku((0, 0, z), (math.pi / 2, 0, -.22), k); jiba((0, 0, z), k * (.7 + .3 * u), n=3, axis=(0, 0, -.22)); lights(.8); point((0, -.5, z), 14, "#7FE3FF", .2); face("s8", (1.35, .9, TL * 2.6 / 2), (.3, -1, 0), k=2.6); cam((-.3, -6.6, 1.5), (.05, 0, 1.05), 64, 6)
-def s_ura(u=.5):
+AKA, AO = "#FF5A3C", "#3C8BFF"      # 磁石の2つの極（説明のための色。どちらが何極かは言わない）
+def futairo(p, r, h, ue=AKA, k=1.0, name="jf", yaw=0.0):
+    """2色の磁石（上が ue の色）。yaw＝前後の軸でまわす角度"""
+    e = add(bpy.data.objects.new(name, None)); sita = AO if ue == AKA else AKA
+    for z, c in ((h / 4, ue), (-h / 4, sita)): o = cyl((0, 0, z), r, h / 2, mat("kyo" + c, c, .35, .35, coat=.4), 64, .012 * k); o.parent = e
+    e.location = p; e.rotation_euler = (0, yaw, 0); return e
+def oshi(x, z0, z1, q, col, n=3, r=.34):
+    """押し合う力の輪（2つの面の間）。q＝強さ 0〜1"""
+    for i in range(n): z = lerp(z0, z1, (i + 1) / (n + 1)); fuchi((x, 0, z), r * (.72 + .28 * abs(i - (n - 1) / 2)), mat("osi" + col, col, .5, 6), .004 + .016 * q, 64).name = f"osi{i}"
+def hane(t, f=2.6, d=4.2): return math.exp(-d * t) * math.cos(TAU * f * t) if t > 0 else 1.0      # ばねのゆれ（だんだん小さく）
+def s_kyoku(u=.7):
+    """赤と赤を近づける → ぐいっと押しもどされて、ゆれる"""
+    room("#1A4F63", "#07202B", .6, "#123F50", 0, .35); a = smooth((u - .10) / .38); t = max(0, u - .50) * 3.4; z1 = lerp(2.55, 1.42, a) if u < .50 else 1.42 + .62 * (1 - hane(t)); futairo((0, 0, .42), .78, .56, AKA, name="sita"); futairo((0, 0, z1), .78, .56, AO, name="ue", yaw=.05 * math.sin(t * 9) * math.exp(-2 * t) if u > .5 else 0)
+    q = cl((2.35 - z1) / .9); oshi(0, .72, z1 - .30, q, "#FFB08A", 3, .62); lights(1.1); point((0, -1.0, 1.0), 16 * q, "#FF8A5A", .2); cam((.9, -6.4, 2.1), (0, 0, 1.18), 70, 7)
+KY = 6.6; LZ = 1.08      # LZ＝円ばんの面の高さ（下の磁石が、床にかくれないように）
+def yoko(yaw, z, x=0.0, sx=1.0):
+    """すけた牌を、真横から（絵の面が上）。中の磁石は、上が青・下が赤。背の色の板で、表と裏が分かる"""
+    e = add(bpy.data.objects.new("yoko", None)); w, h, t = TW * KY, TL * KY, TT * KY; g = SUKE(); box((0, 0, t * .13), (w, h, t * .74), g, bev=.10).parent = e; box((0, 0, -t * .375), (w, h, t * .25), glass("sukeki", "#FFC23C", .85, .05), bev=.08).parent = e
+    o = tile("z7", (0, 0, 0), (0, 0, 0), KY * .985); o.parent = e; o.scale = (o.scale[0], o.scale[1], o.scale[2] * .02); o.location = (0, 0, t * .505); j = futairo((0, 0, 0), .40, .50, AO, name="naka"); j.parent = e; e.location = (x, 0, z); e.rotation_euler = (0, yaw, 0); return e
+def taku_naka(x, q=0.0):
+    """卓の円ばん（すける）と、その下をすべる磁石（赤が上）"""
+    box((0, .2, LZ - .07), (4.4, 2.6, .12), glass("banS", "#9FE0D0", .80, .06), bev=.03); box((0, .2, LZ - .92), (4.4, 2.6, .10), mat("banU", "#0E3A33", .7), bev=.02); futairo((x, 0, LZ - .47), .62, .56, AKA, name="taku_jis")
+OMC = ((1.0, -7.4, 2.45), (0, 0, 1.17), 74, 11)
+def s_omote(u=.8):
+    """表向きの牌の下へ、卓の磁石がすべってくる → 赤と赤が、向き合って光る"""
+    room("#1D6A5B", "#07231F", .6, "#123F50", 0, .35); x = lerp(-1.95, 0, smooth((u - .22) / .42)); q = smooth((u - .60) / .18); z = LZ + TT * KY / 2; yoko(0, z); taku_naka(x); oshi(0, LZ - .20, z - .24, q, "#FFB08A", 3, .40); lights(1.0); point((0, -1.0, LZ), 14 * q, "#FF8A5A", .2); cam(*OMC)
+def s_ura(u=.6):
+    """押し返されて浮く → ためらう → 半回転 → ぱたんと下りる"""
+    room("#1D6A5B", "#07231F", .6, "#123F50", 0, .35); a, r, b = smooth(u / .26), smooth((u - .34) / .34), smooth((u - .70) / .14); w, t = TW * KY, TT * KY; th = math.pi * r; z = LZ + t / 2 + .66 * a * (1 - b) + (abs(math.sin(th)) * w / 2 + abs(math.cos(th)) * t / 2 - t / 2) * .55; yoko(th, z); taku_naka(0); q = (1 - r) ** 2; q > .02 and oshi(0, LZ - .20, max(LZ, z - .60), q, "#FFB08A", 3, .40); lights(1.0); point((0, -1.0, LZ), 14 * q, "#FF8A5A", .2); cam(*OMC)
+def s_hiku(u=.8):
+    """下になった青と、卓の赤が引き合う → カチッ。卓の磁石がゆれても、牌は動かない"""
+    room("#1D6A5B", "#07231F", .6, "#123F50", 0, .35); t = TT * KY; p = smooth((u - .34) / .10); s = cl((u - .60) / .34); x = .30 * math.sin(TAU * 1.5 * s) * math.sin(math.pi * s); z = LZ + t / 2 + .07 * (1 - p); e = yoko(math.pi, z); k = .05 * math.sin(math.pi * cl((u - .42) / .12)); e.scale = (1 + k, 1, 1 - k); taku_naka(x); m = mat("hikuG", "#8FE3FF", .5, 5)
+    for i, a in enumerate((-.45, -.15, .15, .45)): q = cl((u - .16 - .03 * i) / .20); q > .02 and sen([(lerp(a + x, a * .8, h), -.44, lerp(LZ - .20, lerp(LZ - .20, z - .24, q), h)) for h in np.linspace(0, 1, 9)], .016, m).__setattr__("name", f"hiku{i}")
+    lights(1.0); point((0, -1.0, LZ), 12 * p, "#7FD0FF", .2); cam(*OMC)
+def s_zenbu(u=.5):
     room("#1D6A5B", "#0A2C2A", .65); cyl((0, .4, -.10), 2.5, .20, mat("enban", "#175A4B", .85), 128, .05); fuchi((0, .4, 0), 2.5, mat("fuchi", "#C08A3A", .3, metal=.7), .07, 128); rd = random.Random(12); wm = mat("jiw", "#7FE3FF", .5, 3); K = 1.75; P = []
     for i in range(8): a = TAU * (i / 8 - u * 1.2); p = V3((1.45 * math.cos(a), .4 + 1.45 * math.sin(a), .012)); [fuchi(p, r, wm, .010, 48) for r in (.16, .28)]
     for _ in range(4000):
@@ -150,5 +184,5 @@ def s_te(u=.8):
         x, y, t0, v = rd.gauss(0, .22), -.1 + rd.gauss(0, .12), rd.uniform(.40, 1.05), rd.uniform(.0, .4); t = (u - t0) * 2.25
         if t >= 0 and (z := p.z - TL * K / 2 - v * t - 2.6 * t * t) > -.05: P.append((x, y, z)); I.append(i)
     P and tsubu(P, .010, mat("ko" + IV, IV, .8), ids=I); lights(1.0); cam((-.1, -6.0, 1.7), (0, 0, 1.20), 72, 5)
-SH = dict(op=s_op, kona=s_kona, seibun=s_seibun, press=s_press, ami=s_ami, choco=s_choco, mizo=s_mizo, jishaku=s_jishaku, ura=s_ura, ue=s_ue, seki=s_seki, se=s_se, migaku=s_migaku, iro=s_iro, me=s_me, sorou=s_sorou, te=s_te)
+SH = dict(op=s_op, kona=s_kona, seibun=s_seibun, press=s_press, ami=s_ami, choco=s_choco, mizo=s_mizo, jishaku=s_jishaku, kyoku=s_kyoku, omote=s_omote, ura=s_ura, hiku=s_hiku, zenbu=s_zenbu, ue=s_ue, seki=s_seki, se=s_se, migaku=s_migaku, iro=s_iro, me=s_me, sorou=s_sorou, te=s_te)
 if __name__ == "__main__": main(SH, {})

@@ -7,7 +7,7 @@ def OVER(im, k, u, d, A, s):
     if k == "op": title(im, "全自動卓の、50年", u + .4, WHITE, 88, 352, INK)
     if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 84, 352)
     if k in SHOW: title(im, SHOW[k], u - .05, OR, 72, 352)
-    if k == "ten_gi": n = 0 if u < .92 else 1 if u < 1.61 else 2; title(im, ("重さ", "電気", "2002年　電波")[n], u - (.10, .92, 1.61)[n], GR, 84, 352)
+    if k == "ten_gi": n = 0 if u < .92 else 1 if u < 1.61 else 2; title(im, ("重さ", "電気", "2002年　ICチップ")[n], u - (.10, .92, 1.61)[n], GR, 84, 352)
     return False
 def CUES():
     c = [FO.cue(at_("op") + 1.04, "ブーン", -2)] + [FO.cue(at_("te", x), "倒牌", -3) for x in (.02, .48)] + [FO.cue(at_("te_ng") + 1.58, "牌", 2), FO.cue(at_("han") + 1.73, "倒牌", 2), FO.cue(at_("han_gi") + .10, "ブーン", 2)] + [FO.cue(at_("han_gi", x), "牌", -6) for x in (.42, .52, .60, .70, .80)]

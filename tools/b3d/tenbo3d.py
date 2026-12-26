@@ -157,14 +157,41 @@ def s_yudo(u=.72):
     if on:
         k = smooth((u - .62) / .08); tsubu([(sx * 1.7 * (.42 if j % 2 else rd.uniform(0, .42)), -.05, zs + rd.choice((-1, 1)) * .055 * rd.uniform(.6, 1)) for j in range(70) for sx in (-1, 1)], .012 * k, mat("tb_", "#FFE27A", .4, 8), ids=range(140)); point((0, -.5, zs), 25 * k, "#FFC860", .1); [bou((.16 * math.cos(a), -.14, zs + .16 * math.sin(a)), ((.16 + .13 * k) * math.cos(a), -.14, zs + (.16 + .13 * k) * math.sin(a)), .010, mat("hika", "#FFE27A", .4, 8)) for a in np.linspace(0, TAU, 10, endpoint=False)]
     point((0, -.2, .5), 10, "#FF9A3C", .2); lights(1.0); cam((.35, -6.6, 2.7), (0, 0, 1.22), 70, 6)
+BAN = (("0417", 1000), ("0532", 5000), ("0108", 10000))      # 見本の番号と、点数
+def s_ban(u=.8):
+    """ICチップへ、ぐっと寄る: 中の細かい回路と、覚えている番号 → となりに、番号のちがう棒が3本"""
+    room("#143B52", "#071C2A", .6, "#0F3246", 0, .3); b = smooth((u - .50) / .16); kk = lerp(1.0, .50, b); z = lerp(1.50, 2.28, b); e = add(bpy.data.objects.new("bigchip", None)); par = lambda o: setattr(o, "parent", e); kin_ = mat("chipkin", "#E8B84A", .28, .5, metal=.9)
+    par(box((0, 0, 0), (1.70, .16, 1.24), mat("chipkuro", "#17252C", .35, coat=.5), bev=.05)); [par(box((sx * .95, 0, (r - 1.5) * .28), (.24, .06, .13), kin_, bev=.015)) for sx in (-1, 1) for r in range(4)]; rd = random.Random(9); ln = mat("kairo", "#2FA0B0", .4, 1.6)
+    for r in range(9):
+        for sx in (-1, 1): y0 = (r - 4) * .125; x1 = rd.uniform(.50, .62) if abs(y0) < .30 else rd.uniform(.12, .5); par(sen([(sx * .78, -.088, y0), (sx * x1, -.088, y0), (sx * x1, -.088, y0 * .82)], .007, ln))
+    n = min(4, int(max(0, u - .14) / .055)); g = ji(BAN[0][0][:max(1, n)], (0, -.095, 0), .92, "#FFE27A", 7); n and par(g); [setattr(g, "hide_render", True)] if not n else None; e.location = (0, 0, z); e.scale = (kk,) * 3; e.rotation_euler = (0, 0, .10 * math.sin(u * 3))
+    for i, (no, v) in enumerate((("0417", 1000), ("0418", 1000), ("0419", 1000))):
+        q = smooth((u - .54 - .07 * i) / .12)
+        if q > .01: x = 2.6 * (1 - q); zz = 1.42 - .46 * i; bo(v, (x - .46, 0, zz), 1.25, (math.pi / 2, 0, 0), "suke"); chip((x - .46, 0, zz), 1.2, True); ji(no, (x + .72, -.05, zz), .52, "#FFE27A", 5)
+    lights(1.0); point((-1.6, -1.6, z + 1.2), 30, "#FFE0B0", .2); cam((.25, -6.2, 1.75), (0, 0, 1.36), 76, 7)
 def s_henji(u=.55):
-    room("#12304F", "#050F1E", .55, "#0D2740", 0, .3); L = (1000, 5000, 10000); n = 1 + int(u * 2.99)
-    for i, v in enumerate(L):
-        z = 2.35 - .58 * i; bo(v, (-.15, 0, z), 1.6, (math.pi / 2, 0, 0), "suke"); chip((-.15, -.0, z), 1.55, i < n)
+    """ICチップが1つずつ目をさまして、番号を電波で返す → 下の読み取り機に、番号がならぶ"""
+    room("#12304F", "#050F1E", .55, "#0D2740", 0, .3); n = 1 + int(u * 2.99)
+    for i, (no, v) in enumerate(BAN):
+        z = 2.35 - .52 * i; bo(v, (-.15, 0, z), 1.6, (math.pi / 2, 0, 0), "suke"); chip((-.15, -.0, z), 1.55, i < n)
         for j in range(3):      # 返事の波: 棒の右の端から、1つずつ外へ広がる
             q = (u * 2.99 - i) * 1.35 - .16 * j
             if 0 < q < 1: sen([(.72 + .52 * q + .16 * math.cos(a), -.1, z + (.13 + .20 * q) * math.sin(a)) for a in np.linspace(-1.0, 1.0, 20)], .016 * usui(q), mat("he", "#FFD35A", .4, 6)).name = f"he{i}_{j}"
-    hyouji(sum(L[:n]), (0, -.25, .58), .95); lights(1.0); [point((-.15, -.5, 2.35 - .58 * i), 7, "#FFC860", .1) for i in range(n)]; cam((.2, -6.6, 2.0), (.03, 0, 1.50), 62, 6)
+    box((0, -.20, .72), (2.1, .08, .50), mat("hy", "#11181B", .3, coat=.5), bev=.05); [ji(BAN[i][0], (-.66 + .66 * i, -.255, .72), .50, "#FFE27A", 6) for i in range(n)]; lights(1.0); [point((-.15, -.5, 2.35 - .52 * i), 7, "#FFC860", .1) for i in range(n)]; cam((.2, -6.6, 2.0), (.03, 0, 1.50), 62, 6)
+def s_hyou(u=.8):
+    """番号と点数の表: 返ってきた番号の行が、1つずつ光って、下の合計が増える"""
+    room("#143B52", "#071C2A", .6, "#0F3246", 0, .3); n = 0 if u < .10 else 1 if u < .28 else 2 if u < .46 else 3; kb = mat("hyban", "#F2EFE6", .5); box((0, .08, 1.80), (2.30, .08, 1.62), kb, bev=.06); ji("番号", (-.62, .03, 2.44), .34, "#4C5B58"); ji("点数", (.52, .03, 2.44), .34, "#4C5B58")
+    for i, (no, v) in enumerate(BAN):
+        z = 2.12 - .40 * i; on = i < n; now = i == n - 1 and u < .62; box((0, .035, z), (2.12, .03, .34), mat("gyo" + ("n" if now else "o" if on else "f"), "#FFD35A" if now else "#CFE9DE" if on else "#E3E0D6", .5, .6 if now else 0), bev=.03); ji(no, (-.62, .01, z), .50, "#17373E"); bou((-.18, .01, z), (.02, .01, z), .012, mat("yaj", "#177083", .5)) if on else None; on and ji(f"{v:,}", (.52, .01, z), .50, "#17373E")
+    q = smooth((u - .62) / .16); t = sum(v for _, v in BAN[:n]) if u >= .62 else 0; hyouji(int(round(t * q / 1000)) * 1000, (0, -.15, .58), .95); lights(1.2); cam((.25, -6.6, 1.95), (.0, 0, 1.45), 62, 7)
+def s_card(u=.7):
+    """改札の読み取り部に、ICカードがふれる → 輪が広がって光る。カードの中に、ICチップとアンテナ"""
+    room("#2A6C7A", "#0B2E38", .65, "#1C5866", 0, .4); a = smooth((u - .10) / .34); on = u > .46; wh = mat("kaisatu", "#DDE4E3", .35, coat=.4); box((0, .3, .50), (1.75, 2.2, 1.0), wh, bev=.14); box((0, -.82, .55), (1.4, .04, .5), mat("kaiS", "#24434B", .5), bev=.02); T = Matrix.Rotation(.24, 3, "X"); C0 = V3((0, -.05, 1.10)); pd = box(C0, (1.24, 1.10, .16), mat("pad" + str(on), "#3BB4E8" if on else "#2B4A57", .3, 2.6 if on else .2), (.24, 0, 0), .10); w = mat("padW", "#EAF7FA", .4, 1.2 if on else .2)
+    [setattr(fuchi(C0 + T @ V3((0, 0, .086)), r, w, .012, 64, (.24, 0, 0)), "name", f"padw{k}") for k, r in enumerate((.16, .28, .40))]
+    e = add(bpy.data.objects.new("card", None)); cg = glass("cardG", "#5FC7A4", .55, .10); box((0, 0, 0), (1.30, .82, .035), cg, bev=.06).parent = e; cu = mat("cdou" + str(on), "#FF9A3C", .25, 2.4 if on else .15, metal=.0 if on else .9); [setattr(sen([(sx * (.58 - .030 * k), sy * (.34 - .030 * k), .004) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], .0065, cu, True), "parent", e) for k in range(4)]; box((.34, .12, .008), (.17, .15, .03), mat("cchip" + str(on), "#FFE08A" if on else "#E8B84A", .3, 7 if on else .4), bev=.01).parent = e
+    P = C0 + T @ V3((0, .02, .30)); e.location = P + V3((1.7 * (1 - a), -.5 * (1 - a), 1.35 * (1 - a) - .10 * math.sin(math.pi * cl((u - .42) / .10)))); e.rotation_euler = (.24 + .5 * (1 - a), -.5 * (1 - a), .3 * (1 - a) - .06)
+    if on: [setattr(fuchi(C0 + V3((0, 0, .10 + 1.5 * q)), .50 + .75 * q, mat("nmc%03d" % int(99 * (1 - q)), "#7FE3FF", .5, .6 + 5 * (1 - q)), .016 * usui(q), 72), "name", f"namic{k}") for k in range(3) for q in [(u - .46) / .30 - .34 * k] if 0 < q < 1]
+    lights(1.15); on and point((0, -.6, 1.6), 14, "#7FD8FF", .2); cam((1.5, -5.8, 3.7), (0, 0, 1.12), 74, 7)
 def s_dakara(u=1.0): room("#1D7484", "#0B3642", .7, "#177083", 0, .5); takubako(u, .04, .058, True); nami((0, -.74, .46), .3 + u * .9, 2, "#7FE3FF", .34, (.82, 0, 0)); lights(1.2); cam((.0, -6.0, 5.2), (0, .10, .86), 88, 9)
 def s_owari(u=.42):
     """竹の棒 → うしろから白い棒と電波の棒が出てくる → 3本が重なって、同じ形"""
@@ -173,5 +200,5 @@ def s_owari(u=.42):
     if a > .001: chip((0, -.16, 1.5 - .75 * g), 1.9, on)
     if on: q = (t - 2.55) / .87; fuchi((0, -.16, 1.5), .5 + 1.5 * q, mat("nmo%03d" % int(99 * (1 - q)), "#7FE3FF", .5, .6 + 5 * (1 - q)), .012 * usui(min(.98, q + .08)), 72, (math.pi / 2, 0, 0)).name = "nami_o"
     point((0, -.7, 1.5 - .75 * g), 14 if on else 3, "#FFC860", .1); lights(1.0); cam((0, -6.4, 1.8), (0, 0, 1.48), 76, 7)
-SH = dict(op=s_op, naka=s_naka, take=s_take, ten=s_ten, ten8=s_ten8, iro=s_iro, omosa=s_omosa, omosa_ng=s_omosa_ng, denki=s_denki, denki_ng=s_denki_ng, ic=s_ic, yudo=s_yudo, henji=s_henji, dakara=s_dakara, owari=s_owari)
+SH = dict(op=s_op, naka=s_naka, take=s_take, ten=s_ten, ten8=s_ten8, iro=s_iro, omosa=s_omosa, omosa_ng=s_omosa_ng, denki=s_denki, denki_ng=s_denki_ng, ic=s_ic, ban=s_ban, yudo=s_yudo, henji=s_henji, hyou=s_hyou, card=s_card, dakara=s_dakara, owari=s_owari)
 if __name__ == "__main__": main(SH, {})

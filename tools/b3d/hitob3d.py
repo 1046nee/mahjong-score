@@ -52,9 +52,38 @@ def tameiki(p, d, u):
     m = X.mat("tameiki", "#FFFFFF", .9, .5); p, d = V3(p), V3(d); [X.tama(p + d * (.05 + .10 * u + .055 * j) + V3((0, 0, .012 * math.sin(j * 2 + u * 5))), (.030 - .005 * j) * min(1, u * 3), m, (1.2, 1, .85)) for j in range(3)]
 # ---------------- 全自動卓の50年 ----------------
 KOMARU = dict(c="#A85C38", c2="#43200F", floor="#8E4C2E", warm="#FFD0A0")      # 困った場面の色
+def ie_(ki="#7A5236"):
+    """手積みの家: たたみ・低い卓"""
+    KG.room(ki, "#24140C", .7); fz = TOPM - 1.35 * SM / .5; k = SM / .5; oku_(lambda: SK.tatami(), (0, 0, TOPM), k); wd = X.mat("ki_", "#8A5A30", .45, coat=.3); oku_(lambda: (X.box((0, 0, -.16), (4.15, 4.15, .24), wd, bev=.07), X.box((0, 0, -.02), (3.62, 3.62, .06), X.mat("mat_", "#1C7A57", .95), bev=.02), [X.box((sx * 1.75, sy * 1.75, -.8), (.26, .26, 1.1), wd, bev=.04) for sx in (-1, 1) for sy in (-1, 1)]), (0, 0, TOPM), k); return fz
+ZABU = ("#3D6E9E", "#C28A2E", "#7A3340", "#6A8E4E")
+def agura(s, fz, y=.70):
+    """席 s の、ざぶとんと、あぐらの足（無いと、畳から浮いて見える）"""
+    M = lambda q: Rz(s) @ V3((-q[0], -q[1], q[2])); zb = X.mat("zabu" + str(s), ZABU[s], .9); pt = X.mat("zubon", "#2B3138", .8); X.box(M((0, y, fz + .022)), (.50, .46, .044), zb, (0, 0, s * math.pi / 2), .02)
+    [(X.bou(M((q * .06, y + .03, fz + .090)), M((q * .205, y - .125, fz + .082)), .058, pt, .050), X.tama(M((q * .205, y - .125, fz + .082)), .052, pt), X.bou(M((q * .205, y - .125, fz + .078)), M((-q * .02, y - .18 + .035 * (q + 1), fz + .072)), .048, pt, .040)) for q in (-1, 1)]
+def maekagami(i, s, face, hands, lean=.34, yoru=.10, fz=None, **k):
+    """低い卓に体を寄せて、前かがみで座る（短い腕でも、手が牌に届く）"""
+    B = PEOPLE[NM[i]]["body"]; o = B.get("lean_max"); B["lean_max"] = lean
+    try: suwaru(i, s, face, tuple(V3(h) - V3((0, yoru, 0)) for h in hands), back=-yoru, stool=False, ashi=False, **k)
+    finally: B.pop("lean_max") if o is None else B.__setitem__("lean_max", o)
+    agura(s, fz, .70 - yoru)
+def k_te(u):
+    """手で混ぜて → 手で積む（言葉に合わせて、絵を替える）。4人とも、体ごと卓を囲む（腕だけを長くのばさない。2026-12-26 ユーザーの指定）"""
+    fz = ie_(); K = SM; w = X.TW * K; h = X.TT * K; cu = SK.TE_CUT
+    if u < cu:      # 牌も手も、home_sim.py の物理計算の道
+        import home_sim as HS; PP, QQ, _ = KG.butsuri(arg("--home", "")); f = u / cu * (len(PP) - 1); t = f / 30; P, Q = KG.koma_(PP, QQ, f); [SK.oku(SK.C34[i // 4], V3([float(v) for v in P[i]]) + V3((0, 0, TOPM - (HS.TOP if P[i][2] > .5 else 0))), Q[i], K) for i in range(136)]
+        for i in range(4): hs = [TB(x, y, TOPM + .062 + .006 * math.sin(t * 19 + i * 2 + q)) for q, (x, y) in enumerate((HS.hand(i, 1, t), HS.hand(i, -1, t)))]; maekagami(i, i, ("smile", "n", "joy", "smile")[i], hs, fz=fz, lean=(.05, .20, .14, .20)[i], yoru=(-.06, .13, .15, .13)[i], nod=.10 + .03 * math.sin(t * 5 + i), turn=.05 * math.sin(t * 3 + i * 2))
+        X.light((-1.6, -1.8, 3.0), (0, 0, .85), 150, "#FFDDA8", .9); X.light((1.6, 1.2, 2.8), (0, 0, .85), 80, "#FFE8C8", 1.1); cam_(*MAZEC)
+    else:      # 奥の人が、17枚の列を両手ではさんで持ち上げ、もう1列の上に乗せる
+        v = (u - cu) / (1 - cu); q = ease(sg(v, .10, .72)); z = lerp_(0, h, ease(min(1, q * 2.2))) + .016 * math.sin(math.pi * q); y1 = .285; y = lerp_(y1 - .050, y1, ease(sg(q, .15, .90))); G = lambda i, yy, zz, n: setattr(X.tile("z5", ((i - 8) * w * 1.01, yy, TOPM + .001 + h / 2 + zz), (math.pi, 0, 0), K), "name", n)
+        [(G(i, y1, 0, f"sita{i}"), G(i, y, z, f"ue{i}")) for i in range(17)]
+        for s_, ns in ((1, (17, 9)), (3, (17, 17)), (0, (17, 17))): Rm = Matrix.Rotation(s_ * math.pi / 2, 3, "Z"); [X.tile("z5", Rm @ V3(((i - 8) * w * 1.01, -.285, TOPM + .001 + h * (j + .5))), (math.pi, 0, s_ * math.pi / 2), K) for j, n in enumerate(ns) for i in range(n)]
+        e_ = 8.5 * w + .020; maekagami(2, 2, "smile", (TB(e_, -y - .012, TOPM + h + z + .012), TB(-e_, -y - .012, TOPM + h + z + .012)), fz=fz, yoru=.12, nod=.10)
+        for i in (1, 3): r_ = .010 * math.sin(v * 7 + i); maekagami(i, i, "n", (TB(.12, -.33 + r_, TOPM + .070), TB(-.12, -.33 - r_, TOPM + .070)), fz=fz, yoru=.08, nod=.10)
+        X.light((-1.6, -2.4, 2.6), (0, .1, .85), 135, "#FFDDA8", .9); X.light((1.8, -1.8, 1.7), (0, .1, .85), 62, "#FFE8C8", 1.1); X.light((.3, 1.9, 2.2), (0, .3, 1.0), 70, "#FFC98A", .9); cam_(*TSUMC)
+MAZEC = ((.10, -1.62, 3.05), (0, -.05, .78), 76, 7); TSUMC = ((.12, -2.30, 2.05), (0, .16, .80), 68, 6)
 def k_te_ng(u):
     """手積みの時代: 1人だけ、赤く光る牌をえらんで積む"""
-    KG.room("#7A5236", "#24140C", .7); fz = TOPM - 1.35 * SM / .5; k = SM / .5; oku_(lambda: SK.tatami(), (0, 0, TOPM), k); wd = X.mat("ki_", "#8A5A30", .45, coat=.3); oku_(lambda: (X.box((0, 0, -.16), (4.15, 4.15, .24), wd, bev=.07), X.box((0, 0, -.02), (3.62, 3.62, .06), X.mat("mat_", "#1C7A57", .95), bev=.02)), (0, 0, TOPM), k)
+    fz = ie_()
     K = SM; w = X.TW * K; h = X.TT * K; rd = random.Random(4); red = X.mat("akahi", "#FF2E1E", .4, 5); AK = {(6, 1), (8, 1), (10, 1)}
     for i in range(17):
         for j in range(2):
@@ -63,10 +92,9 @@ def k_te_ng(u):
             if (i, j) in AK: X.box(p, (w * 1.04, X.TL * K * 1.03, h * 1.05), KG.glass("akag", "#FF5A40", .85, .1), bev=.002); [hibi([(p.x + sx * w * .5, p.y - X.TL * K * .52, p.z + sz * h * .5) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], red, .0014)]
     for i in range(46): a, r = rd.uniform(0, math.tau), .20 * rd.random() ** .5; X.tile("z5", (r * math.cos(a), -.06 + r * .75 * math.sin(a), TOPM + h * .5 + (h if rd.random() < .3 else 0)), (math.pi, 0, rd.uniform(0, 6)), K)
     q = ease(min(1, u * 1.3)); hx = (12 - 8) * w; H = V3((-hx, -.8 + .8 + (-.262 + .0) , 0)); tp = V3((hx, .262, TOPM + .020 + h * 1.5 + .10 * (1 - q))); B0 = suwaru(2, 2, "smile", (TB(.16, -.30, TOPM + .05), TB(-hx - .004, -.262 - .035, TOPM + h * 2 + .050 + .10 * (1 - q))), turn=.20, nod=.02, stool=False, yuka=0.0, ashi=False)
-    zb = X.mat("zabu", "#7A3340", .9); pt = X.mat("zubon", "#2B3138", .8); X.box((0, .70, fz + .022), (.50, .46, .044), zb, bev=.02); [(X.bou((s * .06, .73, fz + .090), (s * .205, .575, fz + .082), .058, pt, .050), X.tama((s * .205, .575, fz + .082), .052, pt), X.bou((s * .205, .575, fz + .078), (-s * .02, .520 + .035 * (s + 1), fz + .072), .048, pt, .040)) for s in (-1, 1)]      # ざぶとんと、あぐらの足（無いと、畳から浮いて見える）
+    agura(2, fz)
     o = X.tile("z7", tp, (math.radians(62), 0, 0), K * 1.5); X.point(tp + V3((0, -.06, .03)), 1.2, "#FF4A30", .02); [hibi([tp + V3((math.cos(a) * r, -.02, math.sin(a) * r)) for r in (.055, .075)], red, .0018) for a in [math.tau * t / 10 for t in range(10)]]
-    for s, c, x0 in ((1, 1, .30), (3, 3, -.30)):      # 何も知らずに積んでいる、左右の人の手
-        for j in (-1, 1): e = SK.te2((0, 0, 0), (math.pi / 2 if s == 1 else -math.pi / 2) + math.pi, .175, SK.SODE[c], j, .08, 5, 1.2); e.location = V3((x0 + (.02 if s == 1 else -.02) + .01 * math.sin(u * 9 + j), -.02 + j * .085, TOPM + .055 + .008 * math.sin(u * 11 + j)))
+    for i in (1, 3): maekagami(i, i, "n", tuple(TB(g * .085, -.30 + .010 * math.sin(u * 9 + g), TOPM + .055 + .008 * math.sin(u * 11 + g)) for g in (1, -1)), fz=fz, yoru=.08, nod=.12)      # 何も知らずに積んでいる、左右の人
     X.light((-1.6, -2.4, 2.6), (0, .1, .85), 135, "#FFDDA8", .9); X.light((1.8, -1.8, 1.7), (0, .1, .85), 62, "#FFE8C8", 1.1); X.light((.3, 1.9, 2.2), (0, .3, 1.0), 70, "#FFC98A", .9); cam_((.10, -1.95, 1.62), (.0, .20, .95), 58, 5)
 def handai(C=(0, 0, 0)):      # 半自動卓（木のわく・緑の布）
     def f(): X.box((0, 0, -.06), (3.5, 3.5, .12), X.mat("mat2", "#15724F", .95), bev=.01); SK.fuchi4(1.72, .28, X.mat("aka70", "#7A2A22", .35, coat=.5)); X.box((0, 0, -.55), (3.0, 3.0, .85), X.mat("dk70", "#3A221A", .5), bev=.08); X.box((0, 0, -2.0), (.7, .7, 2.6), X.mat("dk71", "#241612", .5), bev=.05); X.box((0, 0, -3.35), (2.3, 2.3, .16), X.mat("dk71", "#241612", .5), bev=.05); X.tama((1.45, -2.02, .10), .06, X.mat("lampG", "#5CF0A0", .4, 7))
@@ -152,7 +180,7 @@ def k_tenbo_owari(u):
     e, _ = oku_(lambda: TB_.bo(1000, (0, 0, 0), 1.0), C + V3((-.215, -.10, T_ + .125)), k * .95); e.rotation_euler = (0, -.75, .2)
     a = u * 12; J = V3((.10, -.50, 1.16 + .02 * math.sin(a))); J2 = V3((-.10, -.50, 1.16 - .02 * math.sin(a))); narabu4(((FURU(1, a * 2), L0), (J, J2), (J, J2), (R0, FURU(-1, a * 2))), ("joy", "smile", "smile", "joy"), u=0); [motsu(i, lambda v=v: TB_.bo(v, (0, 0, 0), 1.0), sd, (0, .03, .05), .30, (math.pi / 2, .5, 0)) for i, sd, v in ((0, "R", 10000), (3, "L", 5000))]; cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 def lerp_(a, b, k): return a + (b - a) * k
-BA = {"shinka.te_ng": k_te_ng, "shinka.han_ng": k_han_ng, "shinka.zen": k_zen, "shinka.ten": k_ten, "shinka.hai_ng": k_hai_ng, "shinka.nokoru": k_nokoru, "shinka.owari": k_owari, "hai.owari": k_hai_owari, "tenbo.owari": k_tenbo_owari}
+BA = {"shinka.te": k_te, "shinka.te_ng": k_te_ng, "shinka.han_ng": k_han_ng, "shinka.zen": k_zen, "shinka.ten": k_ten, "shinka.hai_ng": k_hai_ng, "shinka.nokoru": k_nokoru, "shinka.owari": k_owari, "hai.owari": k_hai_owari, "tenbo.owari": k_tenbo_owari}
 U0 = {"shinka.ten": .75, "shinka.hai_ng": .85, "shinka.zen": .5, "shinka.han_ng": .7, "shinka.te_ng": .6, "shinka.nokoru": .11}; W0 = sc.world
 def kesu():
     """前のコマの物を、全部消す"""
@@ -165,6 +193,6 @@ def haichi(nm, u):
     [vis(L, False) for L in HOMEB]
     BA[nm](u); sc.view_settings.exposure = 0; bpy.context.view_layer.update(); bodies_check(PEOPLE)
 if arg("--tl", ""):      # 動き: --video <hai|tenbo|shinka> --tl <表>。機械の場面と同じ道具（kagaku3d.py の ugokasu）で、人の場面のコマだけを描く
-    vd = arg("--video", ""); KG.OUT = OUT; KG.KIRI.update(ten=TEN_CUT, hai_ng=HAI_CUT); KG.ugokasu(lambda k, u: haichi(f"{vd}.{'owari' if k == 'ap_end' else k}", u), {q.split(".")[1].replace("owari", "ap_end") for q in BA if q.startswith(vd + ".")}, heads_); sys.exit(0)
+    vd = arg("--video", ""); KG.OUT = OUT; KG.KIRI.update(te=SK.TE_CUT, ten=TEN_CUT, hai_ng=HAI_CUT); KG.ugokasu(lambda k, u: haichi(f"{vd}.{'owari' if k == 'ap_end' else k}", u), {q.split(".")[1].replace("owari", "ap_end") for q in BA if q.startswith(vd + ".")}, heads_); sys.exit(0)
 for q_ in (arg("--frames", "") or ",".join(BA)).split(","):
     nm, u_ = (q_.split("@") + [None])[:2]; t0 = time.time(); haichi(nm, float(u_) if u_ else U0.get(nm, .5)); fp = os.path.join(OUT, q_.replace(".", "_", 1).replace("@", "_") + ".png"); json.dump(heads_(), open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", q_, round(time.time() - t0), flush=True)

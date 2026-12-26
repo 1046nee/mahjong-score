@@ -184,5 +184,5 @@ def s_matome(u=.45):
     if .05 < u < .85:
         for i in range(26): a = rd.uniform(0, TAU); r0 = rd.uniform(2.0, 2.9); z = rd.uniform(.2, 5.6); s_ = rd.random() + u * 2; s = s_ % 1; r = r0 * (1 - .45 * s); l = .28 + .3 * rd.random(); u - s / 2 < .72 and setattr(bou((r * math.cos(a), r * math.sin(a), z), ((r + l) * math.cos(a), (r + l) * math.sin(a), z + .12 * (z - 2) * l), .009 * max(.02, min(1, s / .15, (1 - s) / .25, (u - .05) / .06, (.85 - u) / .06)), w), "name", f"suji{i}_{int(s_)}")
     n = smooth((u - .80) / .15); akari((0, 0, 2.4), 1.7, 1.5 + .4 * n); point((0, -2.6, 2.6), 50, "#FFD9A0", .4); a = lerp(.75, -.15, smooth(u)); R = lerp(13.4, 11.8, u); cam((R * math.sin(a), -R * math.cos(a), lerp(6.6, 5.4, u)), (0, 0, lerp(2.55, 1.55, smooth(u))), 70, 9)
-SH = dict(op=s_op, te=s_te, han=s_han, han_gi=s_han_gi, zen_gi=s_zen_gi, ana_ng=s_ana_ng, ana=s_ana, dice=s_dice, ten_gi=s_ten_gi, hai=s_hai, jou_ng=s_jou_ng, jou=s_jou, matome=s_matome)
-if __name__ == "__main__": KIRI["te"] = TE_CUT; main(SH, {})
+SH = dict(op=s_op, han=s_han, han_gi=s_han_gi, zen_gi=s_zen_gi, ana_ng=s_ana_ng, ana=s_ana, dice=s_dice, ten_gi=s_ten_gi, hai=s_hai, jou_ng=s_jou_ng, jou=s_jou, matome=s_matome)
+if __name__ == "__main__": main(SH, {})      # 手積み（te）は、人の出る場面（hitob3d.py）
