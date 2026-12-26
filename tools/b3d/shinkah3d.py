@@ -379,10 +379,10 @@ TEN_A, TEN_B = .358, .574; KIRE["ten"] = Kire((TEN_A, TEN_B)); FUDA3D["ten"] = [
 SOROE = [(v, a, n) for a, L in enumerate(((10000, 5000, 5000, 5000), (1000,) * 5, (500, 500), (100, 100))) for n, v in enumerate(L)]
 def s_ten(u):
     t = u * 3.756; mise("94", 8.6); on = u >= TEN_B; taku_(led=(31200, 24300, 18500, 26000), on=on, sage=[1] * 4)
+    bpy.context.view_layer.update(); e = next(o for o in bpy.data.objects if o.name.startswith("tslpkt0") and not o.hide_render); [bpy.data.objects.remove(o, do_unlink=True) for o in list(e.children) if o.name.startswith(("tboxkt0s", "tboxkt0d"))]      # 自分の箱は、はじめは空
     if u < TEN_A:      # ten_ng と同じ席・同じ向き。卓だけが新しい
         v = u / TEN_A; kw, H = _kiku(v, .05, .45); mae_isu(2, 2, "94", "wow" if v > .30 else "n", H, lean=.20, yoru=.06, **kw); q = ease(sg(v, .25, .75))
         mae_isu(1, 1, "94", "smile", (te_(.11, -.36, .06).lerp(te_(.05, -.44, .02), q) + V3((0, 0, .02 * math.sin(math.pi * q))), te_(-.13, -.42, .03)), lean=.22, yoru=.04, nod=.10 + .10 * q, turn=-.10); cam2(*TEN_CAM, ease(v), 8); return
-    v = (u - TEN_A) / (1 - TEN_A); bpy.context.view_layer.update(); e = next(o for o in bpy.data.objects if o.name.startswith("tslpkt0") and not o.hide_render); [bpy.data.objects.remove(o, do_unlink=True) for o in list(e.children) if o.name.startswith(("tboxkt0s", "tboxkt0d"))]
     T0, DT, D = TEN_A + .012, .0105, .050
     for i, (n_, a, n) in enumerate(SOROE):      # 自分の点棒箱へ、手から、しゃらっと入る
         q = sg(u, T0 + DT * i, T0 + DT * i + D); p = TM.TK.bou_iti(a, n); r = (.9, -.7, .5, -1.1)[i % 4]
@@ -411,7 +411,7 @@ def yon(s, tag, codes, c0, k0, w):
     dn = ease(sg(w, 0, .20)); up = ease(sg(w, .84, 1)); return V3((lerp_(P.x, xb, r) + .010, P.y - .034 - .012 * r, P.z + TTm * 2 + .022 + .05 * (1 - dn) + .025 * up))
 def s_hai_ng(u):
     t = u * 2.502; mise("00", 6.2); r, B = taku_(led=(25000,) * 4); kara_(B); c = KIRE["hai_ng"] <= u; a, b = ((0, HN[0]), HN, (HN[1], 1))[c]; w = (u - a) / (b - a); g = lambda i: .008 * math.sin(t * 6 + i * 2)
-    # もう取った列（右から）。自分は3・4列目、次は11・12列目。左の人は、左の山の1・2列目（親から順に、時計まわりに山がなくなる）
+    # もう取った列（右から0番で数える）。自分は3・4番、次は11・12番。左の人は、左の山の0・1番（親から順に、時計まわりに山がなくなる）
     gone0 = {0: {3, 4}, 1: set(range(3, 13)), 2: set(range(3, 17))}[c]; gone3 = {0: set(), 1: set(), 2: {0, 1}}[c]; no = lambda S: {(16 - x, j) for x in S for j in (0, 1)}
     yama_(0, 17, 17, -.262, nashi=no(gone0)); yama_(1, 17, 17, -.262); yama_(2, 17, 17, -.262); yama_(3, 17, 17, -.262, nashi=no(gone3))
     n_ = (0, 4, 8)[c]; [hai(f"jt{k}", TEH[k], seki(0, *te_hai(k)), (math.pi / 2, 0, 0)) for k in range(n_)]; tatteru(1, (0, 4, 8)[c]); tatteru(2, (0, 4, 8)[c]); tatteru(3, (0, 4, 4)[c])
@@ -459,7 +459,7 @@ def s_jou_ng(u):
     mae_isu(0, 0, "00", "n", (te_(X_ + .030 + .02 * ot, TY - .042 - .03 * ot, .030 + .050 * up + .02 * math.sin(math.pi * q)), te_(-.40, -.78, -.12)), lean=.16, yoru=.05)
     g = lambda i: .010 * math.sin(t * 7 + i * 2)
     for i in (1, 2, 3): mae_isu(i, i, "00", "worry", (te_(.08 + g(i), -.385, .045 + g(i)), te_(-.13, -.385, .04)), lean=.16, yoru=.05, nod=.22, turn=.10 * math.sin(t * 2 + i))
-    jibun(0); vis([x for x in UDE0 if x.name in UDE0N], False); cam2(((-.10, -.83, 1.20), (-.030, -.265, .835), 82), ((.03, -.81, 1.18), (.0, -.275, .835), 84), ease(u), 7)
+    jibun(0); vis([x for x in UDE0 if x.name in UDE0N], False); cam2(((-.10, -.83, 1.20), (-.012, -.245, .835), 65), ((.03, -.81, 1.18), (.004, -.255, .835), 67), ease(u), 7)
 # ================= nokoru 残った仕事は、スコア計算、だけ =================
 FUDA3D["nokoru"] = [("手で書く、スコア", (0, -1.42, 1.02), .30, .97)]; NY, NZ = -1.40, .345; NH = NZ + .655      # NH＝体の座標での、机の高さ
 def s_nokoru(u):
