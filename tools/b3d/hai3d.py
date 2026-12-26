@@ -8,6 +8,7 @@ KT = 1.10; TE_Y, YAMA_Y = -3.34, -2.62; AT = (3 * TW * KT * 1.012, YAMA_Y, TT * 
 def kawa():
     """4人の捨て牌（自分は8枚・ほかの3人は9枚）。136枚の中で、数が合うように選ぶ（中はまだ出ていない）"""
     rd = random.Random(8); Y = [c for c in [f"{x}{i}" for x in "mps" for i in range(2, 9)] for _ in range(4)] + [f"z{i}" for i in (1, 2, 3, 4, 5) for _ in range(2)] + ["m1", "p9", "s1", "p1"]; Y.remove("s6"); rd.shuffle(Y); return [[Y.pop() for _ in range(n)] for n in (8, 9, 9, 9)]
+def sage(d=.10): sc.camera.data.shift_y = d      # 絵を少し下げる（点数の表示が、字幕の下に隠れないように）
 def takumen(naka=1.0):
     """あなたの目から見た、対局の途中の卓: 決まった形のわく（takukata.py）・まん中の台・山・王牌・ドラ表示牌・捨て牌。山は、自分の山の右はしの5つまでが、もう引かれている"""
     import takukata as TK
@@ -41,7 +42,7 @@ def hand(p, a, b, nige=0.0):
 def s_op(u=.4):
     """国士無双まであと1枚。山から1枚を引いて、目の前でめくる → 中。その瞬間に、まわりが全部消える"""
     if u < KIRI["op"]:
-        v = u / KIRI["op"]; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((v - .10) / .84); p, a, b = tsumo(e); hand(p, a, b) if e > 0 else hand(V3(AT) + V3((.0, -.25 * (1 - v / .10), .5 * (1 - v / .10))), 0, 0); hikari_te(); point(p + V3((0, -.9, .5)), 12 * b, "#FFD9A0", .2); z = smooth(v); cam(V3(ME[0]).lerp(V3((.10, -8.5, 5.4)), z), V3(ME[1]).lerp(V3((.06, -2.45, .35)), z), lerp(ME[2], 57, z)); return
+        v = u / KIRI["op"]; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((v - .10) / .84); p, a, b = tsumo(e); hand(p, a, b) if e > 0 else hand(V3(AT) + V3((.0, -.25 * (1 - v / .10), .5 * (1 - v / .10))), 0, 0); hikari_te(); point(p + V3((0, -.9, .5)), 12 * b, "#FFD9A0", .2); z = smooth(v); cam(V3(ME[0]).lerp(V3((.10, -8.5, 5.4)), z), V3(ME[1]).lerp(V3((.06, -2.45, .35)), z), lerp(ME[2], 57, z)); return; sage(.13)
     chun((u - KIRI["op"]) / (1 - KIRI["op"]))
 def chun(v, o=None):
     """闇の中に「中」だけ。後ろに、光の輪"""
@@ -219,7 +220,7 @@ def s_sorou(u=.62):
     lights(1.3); cam((0, -8.6, 4.3), (0, 1.15, .10), 56, 9)      # 136枚が全部入る広さ
 def s_te(u=.6):
     """始めと同じ卓・同じ目線。136枚の旅を終えた1枚を引いて、めくる → 中"""
-    room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((u - .06) / .70); p, a, b = tsumo(e); hand(p, a, b); hikari_te(); g = smooth((u - .62) / .20); point(p + V3((0, -.9, .5)), 12 * b + 14 * g, "#FFC860", .2); z = smooth(u / .85); cam(V3(ME[0]).lerp(V3((.10, -8.5, 5.4)), z), V3(ME[1]).lerp(V3((.06, -2.45, .35)), z), lerp(ME[2], 57, z))
+    room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((u - .06) / .70); p, a, b = tsumo(e); hand(p, a, b); hikari_te(); g = smooth((u - .62) / .20); point(p + V3((0, -.9, .5)), 12 * b + 14 * g, "#FFC860", .2); z = smooth(u / .85); cam(V3(ME[0]).lerp(V3((.10, -8.5, 5.4)), z), V3(ME[1]).lerp(V3((.06, -2.45, .35)), z), lerp(ME[2], 57, z)); sage()
 def s_agari(u=.7):
     """中を右はしに置く → 13枚が、左から順に、ぱたぱたと開く。卓に光の輪が広がる"""
     room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); T_ = 1.80; t = u * T_; o_ = smooth(t / .20); k = lambda i: (lambda q: 1.0 if q >= 1 else q * q)(cl((t - .32 - .030 * i) / .22)); hane = .10 * abs(math.sin(math.pi * cl((t - .30) / .24))) * (1 - cl((t - .30) / .24)); tehai(k, (0, .9 * (1 - o_) ** 1.6 + hane, k(13)))
@@ -229,7 +230,7 @@ def s_agari(u=.7):
     for i in range(420):
         x, y, t0, v, w = rd.uniform(-2.2, 2.2), rd.uniform(-3.8, -1.6), rd.uniform(.60, .80), rd.uniform(1.2, 3.2), rd.gauss(0, .5); s_ = t - t0
         if s_ > 0 and (z := .1 + v * s_ - 1.9 * s_ * s_) > .05: P.append((x + w * s_, y, z)); I.append(i)
-    P and tsubu(P, .016, mat("kinko", "#FFD36A", .4, 6), ids=I); z = smooth(t / 1.6); cam(V3((.10, -8.5, 5.4)).lerp(V3((0, -8.0, 7.0)), z), V3((.06, -2.45, .35)).lerp(V3((0, -2.35, .10)), z), lerp(56, 58, z))
+    P and tsubu(P, .016, mat("kinko", "#FFD36A", .4, 6), ids=I); z = smooth(t / 1.6); cam(V3((.10, -8.5, 5.4)).lerp(V3((0, -8.0, 7.0)), z), V3((.06, -2.45, .35)).lerp(V3((0, -2.35, .10)), z), lerp(56, 58, z)); sage()
 KIRI["op"] = .60
 SH = dict(op=s_op, kuzu=s_kuzu, kona=s_kona, press=s_press, choco=s_choco, mizo=s_mizo, jishaku=s_jishaku, omote=s_omote, ura=s_ura, zenbu=s_zenbu, ue=s_ue, seki=s_seki, se=s_se, migaku=s_migaku, iro=s_iro, me=s_me, sorou=s_sorou, te=s_te, agari=s_agari)      # 分子の場面（s_seibun・s_ami）と、磁石の決まりの場面（s_kyoku・s_hiku）は、2026-12-26 に台本から外した
 if __name__ == "__main__": main(SH, {})
