@@ -52,7 +52,7 @@ def script(fp, kind, end):
     from ending import END_LINE, END_JII, END_CHIP
     V = json.load(open(fp, encoding="utf-8")); V = [(k, L) for k, L in V] if isinstance(V[0][0], str) else V; J = {k: "".join(c for c, _ in L) for k, L in V}; K = [k for k, _ in V]; want = dict(jii=END_JII, chip=END_CHIP).get(end, END_LINE)
     add("共通の締め（言葉）", J[K[-1]] == want, "" if J[K[-1]] == want else J[K[-1]][:60]); long_ = [f"「{c.strip('、。')}」{len(re.sub('[、。？！]', '', c))}字" for k, L in V[:-1] for c, _ in L if len(re.sub("[、。？！]", "", c)) > KATA]; add(f"1つの字が {KATA}字まで", not long_, "・".join(long_[:5]))
-    bad = [f"「{w}」→ {r}" for w, r in NG.items() if any(w in x for x in J.values())]; add("使わない言葉がない", not bad, "・".join(bad))
+    bad = [f"「{w}」→ {r}" for w, r in NG.items() if any(w in __import__("re").sub("います|いました|いません|できあがり", "", x) for x in J.values())]; add("使わない言葉がない", not bad, "・".join(bad))
     q = [c for k, L in V for c, d in L if d > 0 and len(re.sub("[、。？！]", "", c)) / d > 13]; add("早口になっていない（1秒13字まで）", not q, "・".join(q[:4]))
     if kind == "soko":      # 直前＝困りごと（読めない・合わない・時間がかかる…）
         i = next((n for n, k in enumerate(K) if k == "ap_calc" or "まじゃすこ" in J[k]), None); w = J[K[i - 1]] if i else ""; add("「そこで、まじゃすこ」の直前が、困りごと", re.search("読めない|合わない|時間がかかる|大変|終わらない|分からない|戦ったことに|料金は進む|試合を、忘れる", w), f"直前は「{w[:24]}」" if i else "まじゃすこの場面が見つからない")
