@@ -23,12 +23,24 @@ def v_ore(u, d):      # 親指で自分をさす → 腕を組む。「俺だ」
     t = SAY["ore"][1]; a, b = ease(sg(u, .05, .30)), ease(sg(u, t + .35, t + .65)); me = ((.055, -.590, 1.135), L0T); h = both(both((R0T, L0T), me, a), KU, b); ku = ease(sg(u, d - .75, d - .45)); san(u, tgt=(BX, BY, 0), k=1 - .9 * ku); [setattr(_H(i), "rotation_euler", (_H(i).rotation_euler[0], 0, mix(_H(i).rotation_euler[2], x, ku))) for i, x in ((1, -1.0), (3, 1.0))]
     bossv(u, BX, BY, FR_B, "smile", h, turn=.10 * math.sin(u * 1.7) * (1 - b), nod=.02 + .10 * b - .06 * tap(u, t + .62, .3), z=hop(u, t + .30, .05)); kin()
 def v_reki(u, d):      # カレンダーが1枚ずつ飛んで、足もとに積もる。紙が顔の前を通るたびに、上司が年を取る
-    n = 9; t0, t1 = .08, d - .55; st = (t1 - t0) / n; K = [t0 + st * k for k in range(n)]; now = sum(u >= x + .10 for x in K); y = min((2006, 2010, 2014, 2018, 2022, 2026), key=lambda v: abs(v - (2006 + now * 20 / n))); who = 4 if u < K[3] + .525 else 5 if u < K[6] + .525 else 0
+    n = 9; t0, t1 = .08, d - .55; st = (t1 - t0) / n; K = [t0 + st * k for k in range(n)]; now = sum(u >= x + .10 for x in K); y = min((2006, 2010, 2014, 2018, 2022, 2026), key=lambda v: abs(v - (2006 + now * 20 / n))); who = 4 if u < K[2] + .525 else 5 if u < K[6] + .525 else 0; TK = [K[k_] + .525 for k_ in (2, 4, 6)]      # 時代が変わる秒（紙が、顔や物の前を通る時）
     uchi(u, who, 2, "n" if who != 0 or u < d - .7 else "smile", nod=-.04); uchi(u, 2, 1, "n", tsumo=False, turn=-.2); uchi(u, 3, 3, "n", tsumo=False, turn=.2); put(CAL, (-.05, Y1 - .16, FL + 1.70)); [vis([o], q == y) for q, o in YEARS.items()]; r = random.Random(5)
     for k in range(n):      # 飛ぶ道: カレンダー → 顔の前 → 手前の畳
         x = sg(u, K[k], K[k] + 1.05); e = (r.uniform(-.95, .95), r.uniform(-3.05, -2.55), FL + .012 + .006 * k); face = k in (3, 6); m = (.02 if face else r.uniform(-.55, .55), -1.12 if face else r.uniform(-.6, .4), 1.31 if face else r.uniform(1.55, 2.05)); a = (-.05, Y1 - .20, FL + 1.70); sp = (r.uniform(-1.6, 1.6), r.uniform(-.8, .8))
         if x <= 0: put(PAGE[k], (0, 0, -60)); continue
         q = tuple((1 - x) ** 2 * p0 + 2 * x * (1 - x) * p1 + x * x * p2 for p0, p1, p2 in zip(a, (m[0] * 2 - (a[0] + e[0]) / 2, m[1] * 2 - (a[1] + e[1]) / 2, m[2] * 2 - (a[2] + e[2]) / 2), e)); put(PAGE[k], q, sp[0] * x, math.radians(-90) * ease(sg(x, .35, 1.0)) + .5 * math.sin(6 * x) * (1 - x), sp[1] * math.sin(math.pi * x), .62)
+_v_reki = v_reki
+def v_reki(u, d):
+    """部屋も、時代ごとに変わる: 道具は、その時代の間だけ、すっと下りてきて、すっと消える。壁・畳・ふすま・こたつ・服の色も、昔 → 今へ。最後は、今の部屋に、ロボット掃除機が走る"""
+    _v_reki(u, d); n = 9; t0, t1 = .08, d - .55; st = (t1 - t0) / n; T = [t0 + st * k + .525 for k in (2, 4, 6)]; q = sum(ease(sg(u, t - .12, t + .12)) for t in T); jidai_(q)
+    e_ = [(-9, T[0]), (T[0], T[1]), (T[1], T[2]), (T[2], 99)]
+    for k, e in enumerate(JDAI):
+        a, b = e_[k]; on = a - .02 <= u < b
+        if not on: continue
+        vis(e.children_recursive, True)
+        if k < 3: z = .16 * (1 - ease(sg(u, a, a + .20))) if k else 0; put(e, (0, 0, z))
+        else: w = sg(u, a + .05, d); put(e, (mix(1.75, .30, w), -2.95 + .18 * math.sin(3.2 * w), FL + .035), 1.9 - .5 * w)
+    vis([ZOU, *ZOU.children_recursive], u >= T[2]); vis(HIBI + BAN, False)
 def v_app(u, d):      # 前半: 若手が、スマホをぐいっと見せる。後半: 札が画面から飛び出して、上にならぶ。出そろったら、若手のふきだし（札と頭の間）
     s = SAY["app"]; q = ease(sg(u, .10, .42)); PH_ = (V3(mix(REST(1), tuple(PHN[0]), q)), None); th = th_((APX, BY), (0, -5.8)); san(u, ("joy", "n", "n"), (PH_, None, None), (APX, BY, 0)); hold(1, (0, .006, .072), 62, True); vis(PHONE[1], q > .02); w = ease(sg(u, s[2] + .3, s[2] + .6)); bossv(u, APX, BY, th, "n", KUMU, turn=.22 * math.sin(u * 1.2) + .30 * w * math.sin((u - s[2]) * 1.25), nod=.04); p0 = RT(1).matrix_basis @ (HAND(1) + V3((0, .02, .09)))
     for k in range(3):

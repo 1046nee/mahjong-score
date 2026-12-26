@@ -32,8 +32,9 @@ def hanko(im, x, y, tx, q, col, rot=-7):
     e = ease(q); k = 1 + .8 * (1 - e); z = 128 if len(tx) < 4 else 84; w2 = int(tw(tx, z) / 2 + 34); h2 = int(z * .5 + 32); a, b = w2 + 40, h2 + 50; m = Image.new("RGBA", (2 * a, 2 * b), (0, 0, 0, 0)); ImageDraw.Draw(m).rounded_rectangle((a - w2, b - h2, a + w2, b + h2), 24, fill=(255, 255, 255, 245), outline=(*col, 255), width=11); _ct(m, a, b - 4, tx, z, (*col, 255), 900)
     m = m.rotate(rot, resample=Image.BICUBIC).resize((int(2 * a * k), int(2 * b * k)), Image.LANCZOS); m.putalpha(m.getchannel("A").point(lambda v: int(v * min(1, q * 2.5)))); im.alpha_composite(m, (int(x - m.width / 2), int(y - m.height / 2))) if m.width < W else None
 def rank_(im, u, d):      # 成績表が流れる → 通算スコアの順位で止まる
-    c = d * .56
-    if u < c: scr(im, "c_grid" if u < c * .42 else "c_grid2" if u < c * .72 else "c_grid3"); head(im, "いろんな成績", "17の項目を、自動で計算", u)
+    g, c = SAY_("ap_rank", 1) - .05, d * .66
+    if u < g: scr(im, "c_games" if u < g * .55 else "c_games2"); head(im, "これまでの成績を、全部", "いつ・だれと・何点か、試合ごとに残る", u)
+    elif u < c: scr(im, "c_grid" if u - g < (c - g) * .40 else "c_grid2" if u - g < (c - g) * .72 else "c_grid3"); head(im, "全部、管理できる", "17の項目を、自動で計算", u - g)
     else: P = scr(im, "c_score", 0, 0, (*TAB["score"], (u - c) / .2)); jun(im, P, 3, u - c - .12); head(im, "では、順位は？", "通算スコアの順位", u - c)
 SAG = [("avg", 1, 3, "4位", 0), ("las", 2, 3, "4位", 0), ("pmin", 3, 0, "1位？", 1)]      # 項目・何個目の言葉で押すか・上司の行・はんこ
 def saga(im, u, d):
@@ -43,7 +44,7 @@ def saga(im, u, d):
     head(im, "1位の項目を、探せ", ("通算スコアは、4位", "平均着順も、4位", "ラス回避も、4位", "最低点数＝いちばん低い点" )[i], u)
 APPS = {"ap_calc": calc, "ap_in": in_, "ap_mina": mina, "ap_rank": rank_, "ap_saga": saga}
 def tel_e():      # 14のスマホの画面: 本物の順位の画面に、上司の行の赤い枠
-    if "_telp" not in PC: s = screen("c_score").copy(); ImageDraw.Draw(s).rounded_rectangle((8, int(371 * KS), 772, int(423 * KS)), 22, outline=RED, width=12); PC["_telp"] = phone(s, PW)
+    if "_telp" not in PC: s = screen("c_score").copy(); y = GY(3); ImageDraw.Draw(s).rounded_rectangle((8, int(y * KS), 772, int((y + 49.5) * KS)), 22, outline=RED, width=12); PC["_telp"] = phone(s, PW)
     return PC["_telp"]
 def OVER(im, k, u, d, A, s):
     if k == "ore":

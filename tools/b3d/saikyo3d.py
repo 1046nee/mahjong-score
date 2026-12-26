@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """「いちばん強いのは、だれ？」（2026-12-24 ユーザーの案。docs/video-ideas.md の1・台本は daihon.py の saikyo）。scene.py --scene saikyo
 場所は上司の家の居間。部屋・こたつ・人・座り方は sasou3d.py（＝hachinin3d.py の家）を読んで、4人の見た目と、床の間・押し入れ・小物だけを替える。
-人: 0＝上司（会社の動画の部長と同じ顔。家なので、はんてん）・1＝若手・2＝総務・3＝課長／4・5＝若いころの上司（髪だけちがう。カレンダーの場面）
+人: 0＝上司（会社の動画の部長と同じ顔。家なので、はんてん）・1＝若手・2＝総務・3＝課長／4・5＝若いころの上司（2006年＝紺のジャージ・2012〜18年＝会社の灰色のスーツ。カレンダーの場面）
   … scene.py --scene saikyo --gaku <saikyo_sim.py の npz> --frames "ore,hibi" … で静止画（出力は <出力先>/saikyo/<場面>.png）。--timeline を付けると動画（動きは saikyo_v.py・枠は daihon3d.py）
 新しく作った物: 金の像（上司と同じ形を写して金にする）・ひび・ばんそうこう・大きなカレンダー・数字の札・小さなロボット・牌譜・押し入れ・額縁
 """
 JOSHI = '''[dict(P_(["#6E2A34"] * 2, ("side_part", "#4A4643"), "pachi"), uniform=("suit", ["#6E2A34", "#1C1E22", "#E9E4D8", "#E9E4D8"]), collar="#1C1E22", sleeve="#6E2A34"),
  P_(["#3F6FB5"] * 2, ("short_messy", "#3A2A20"), "pachi"), P_(["#E8A05A"] * 2, ("bob", "#5A3A26"), "matsuge", True, glasses="#B5483C"), P_(["#7F9A6A"] * 2, ("center", "#1E1A18"), "tare"),
- dict(P_(["#6E2A34"] * 2, ("short_messy", "#1E1A18"), "pachi"), uniform=("suit", ["#6E2A34", "#1C1E22", "#E9E4D8", "#E9E4D8"]), collar="#1C1E22", sleeve="#6E2A34"),
- dict(P_(["#6E2A34"] * 2, ("side_part", "#24201D"), "pachi"), uniform=("suit", ["#6E2A34", "#1C1E22", "#E9E4D8", "#E9E4D8"]), collar="#1C1E22", sleeve="#6E2A34")]'''
+ P_(["#2B3F78"] * 2, ("short_messy", "#1E1A18"), "pachi"),
+ dict(P_(["#6A727C"] * 2, ("side_part", "#24201D"), "pachi"), uniform=("suit", ["#6A727C", "#2C5A8C", "#F2F4F6", "#F2F4F6"]), collar="#F2F4F6", sleeve="#6A727C")]'''
 _q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sasou3d.py"), encoding="utf-8").read(); _a = "exec(compile(_s[:_s.index(\"from framefit import Fit\")]"; assert _q.count(_a) == 1
 _q = _q.replace(_a, "for _x, _y in (('for i_, (p_, u_) in MLG.items(): FOLK[i_]', 'FOLK[:6] = eval(JOSHI)\\nfor i_, (p_, u_) in (): FOLK[i_]'), ('enumerate(\"謹賀新年\")', 'enumerate(\"天下無敵\")')): assert _s.count(_x) == 1, _x; _s = _s.replace(_x, _y)\n" + _a)
 _e = "if arg(\"--timeline\", \"\"):"; assert _q.count(_e) == 1; exec(compile(_q[:_q.index(_e)], "sasou3d.py", "exec"))      # 書き出しの前まで（部屋・人・置き方の関数）
@@ -93,6 +93,57 @@ def nen(name, y, par):      # 1枚の年（赤い見出し＋大きな数字）
     o = fitg(text3d(name, str(y), V3((0, -.0105, -.10)), .34, SUMI, ext=.0015), .68); o.parent = par; q = fitg(text3d(name + "b", "麻雀歴", V3((0, -.020, .38)), .10, M_WHITE, ext=.0015), .34); q.parent = par; return o
 YEARS = {y: nen(f"cy{y}", y, CAL) for y in (2006, 2010, 2014, 2018, 2022, 2026)}
 for k in range(9): e = koro(f"pg{k}", (0, 0, -60), 0); bbox("pg1", (.80, .004, .96), V3((0, 0, 0)), KAMI, parent=e, r=.005); bbox("pg2", (.80, .006, .20), V3((0, 0, .38)), RED2, parent=e, r=.005); o = fitg(text3d(f"pgt{k}", str(2006 + k * 2), V3((0, -.004, -.10)), .34, SUMI, ext=.001), .68); o.parent = e; PAGE.append(e)
+# ---- 時代の道具（カレンダーの場面。2026-12-26 ユーザーの指定「古い部屋から新しい部屋に変わっていく感じ」） ----
+# 金の像の場所と、こたつの右・左の畳に、その時代の物を置く。最後（2026年）は、ほかの場面と同じ今の部屋になる
+def _kuro(n, c, r=.45, m=0.0): return pmat("jd_" + n, c, r, .03, metal=m)
+JDAI = [koro(f"jd{k}", (0, 0, -60), 0) for k in range(4)]; TKZ = FL + .12      # TKZ＝床の間の上
+def jidai():
+    kuro, hai, shiro, ki = _kuro("k", "#23262B"), _kuro("h", "#8E9298", .4), _kuro("s", "#EEF1F2", .35), _kuro("ki", "#6B4526", .5); gin = _kuro("g", "#C9CED2", .25, .85); bur, eki, eki2 = glow("jd_br", "#8FB8A8", 1.6), glow("jd_ek", "#5FA8E8", 1.8), glow("jd_e2", "#4FD0B0", 2.0); hi, aka_ = glow("jd_hi", "#FF7A2A", 6), glow("jd_ak", "#FF5A2A", 5); mido = glow("jd_md", "#5FE08A", 5)
+    e = JDAI[0]      # 2006年: ブラウン管のテレビ（アンテナつき）・ビデオ・石油ストーブとやかん・ラジカセ・黒電話
+    B = lambda s, p, m, r=.1, rot=(0, 0, 0): bbox("jd", s, V3(p), m, rot, e, r=r); C = lambda r, h, p, m, rot=(0, 0, 0): cyl_p("jd", r, h, V3(p), m, e, rot); X90 = (math.radians(90), 0, 0)
+    x, y, z = 1.36, Y1 - .52, TKZ; B((.98, .50, .22), (x, y, z + .11), ki, .06); B((.56, .02, .10), (x - .12, y - .255, z + .11), kuro, .1); B((.86, .20, .70), (x, y - .14, z + .60), kuro, .12); B((.62, .34, .52), (x, y + .10, z + .60), kuro, .15); B((.60, .03, .48), (x - .08, y - .24, z + .62), bur, .30); [C(.030, .03, (x + .33, y - .25, z + .80 - .11 * k), hai, X90) for k in range(2)]; B((.09, .02, .22), (x + .33, y - .24, z + .46), hai, .1)
+    [cyl_p("jd", .006, .55, V3((x + sx * .13, y, z + 1.18)), gin, e, (0, sx * .50, 0)) for sx in (-1, 1)]; fsphere("jd", .05, V3((x, y, z + .95)), kuro, (1, 1, .5), e)
+    x, y, z = 1.36, .55, FL; B((.52, .40, .05), (x, y, z + .03), gin, .2); C(.17, .34, (x, y, z + .23), hi); [cyl_p("jd", .006, .42, V3((x + .20 * math.cos(q * math.tau / 10), y + .20 * math.sin(q * math.tau / 10), z + .26)), gin, e) for q in range(10)]; C(.21, .05, (x, y, z + .46), gin); B((.05, .36, .56), (x + .25, y, z + .30), _kuro("sb", "#B5A78A"), .2); B((.05, .36, .56), (x - .25, y, z + .30), _kuro("sb", "#B5A78A"), .2)
+    fsphere("jd", .13, V3((x, y, z + .58)), gin, (1, 1, .78), e); C(.05, .03, (x, y, z + .69), kuro); cyl_p("jd", .018, .14, V3((x - .15, y, z + .62)), gin, e, (0, -.9, 0)); cyl_p("jd", .012, .22, V3((x, y, z + .76)), kuro, e, (0, math.radians(90), 0))
+    x, y, z = -1.36, .70, FL; B((.60, .18, .30), (x, y, z + .16), _kuro("rk", "#A8ADB3", .35), .12); [C(.105, .02, (x + sx * .19, y - .09, z + .15), kuro, X90) for sx in (-1, 1)]; [C(.035, .03, (x + sx * .19, y - .095, z + .15), hai, X90) for sx in (-1, 1)]; B((.13, .02, .09), (x, y - .09, z + .13), hai, .1); B((.20, .02, .04), (x, y - .09, z + .27), bur, .1); B((.46, .04, .03), (x, y, z + .37), kuro, .3); [B((.03, .04, .08), (x + sx * .22, y, z + .34), kuro, .2) for sx in (-1, 1)]; cyl_p("jd", .005, .42, V3((x + .24, y, z + .50)), gin, e, (0, .45, 0))
+    e = JDAI[1]      # 2012年: 薄いテレビ・電気ヒーター・ノートパソコン
+    x, y, z = 1.36, Y1 - .52, TKZ; B((1.04, .42, .16), (x, y, z + .08), ki, .06); B((.94, .06, .58), (x, y - .05, z + .56), kuro, .12); B((.86, .02, .48), (x, y - .085, z + .57), eki, .05); B((.10, .08, .10), (x, y - .04, z + .22), kuro, .1); B((.40, .20, .03), (x, y - .04, z + .175), kuro, .2)
+    x, y, z = 1.36, .55, FL; B((.50, .22, .05), (x, y, z + .03), hai, .2); B((.50, .14, .62), (x, y, z + .36), shiro, .12); B((.42, .02, .44), (x, y - .07, z + .38), kuro, .06); [cyl_p("jd", .016, .38, V3((x, y - .088, z + .26 + .12 * k)), hi, e, (0, math.radians(90), 0)) for k in range(3)]
+    x, y, z = -1.36, .60, FL; B((.62, .42, .03), (x, y, z + .22), ki, .1); [B((.04, .04, .20), (x + sx * .26, y + sy * .16, z + .11), ki, .1) for sx in (-1, 1) for sy in (-1, 1)]; B((.40, .28, .02), (x, y - .03, z + .25), gin, .1); bbox("jd", (.40, .02, .27), V3((x, y + .14, z + .38)), gin, (math.radians(-14), 0, 0), e, r=.1); bbox("jd", (.36, .01, .23), V3((x, y + .128, z + .38)), eki, (math.radians(-14), 0, 0), e, r=.04)
+    e = JDAI[2]      # 2018年: 大きな薄いテレビ（壁いっぱい）・空気清浄機・タブレット
+    x, y, z = 1.40, Y1 - .52, TKZ; B((1.20, .36, .12), (x, y, z + .06), shiro, .1); B((1.24, .03, .72), (x, y, z + .62), kuro, .1); B((1.20, .01, .68), (x, y - .018, z + .62), eki2, .04); [B((.03, .20, .14), (x + sx * .42, y, z + .19), gin, .1) for sx in (-1, 1)]
+    x, y, z = 1.36, .55, FL; B((.36, .26, .62), (x, y, z + .33), shiro, .22); [B((.24, .01, .012), (x, y - .132, z + .16 + .035 * k), hai, .1) for k in range(7)]; B((.10, .01, .02), (x, y - .133, z + .54), mido, .3); B((.26, .16, .01), (x, y, z + .645), kuro, .2)
+    x, y, z = -1.36, .60, FL; bbox("jd", (.34, .02, .25), V3((x, y, z + .14)), kuro, (math.radians(-22), 0, .25), e, r=.1); bbox("jd", (.31, .01, .22), V3((x + .003, y - .012, z + .142)), eki2, (math.radians(-22), 0, .25), e, r=.05)
+    e = JDAI[3]      # 2026年: ロボット掃除機（手前の畳を走る）
+    C(.19, .075, (0, 0, .045), shiro); C(.192, .012, (0, 0, .052), hai); C(.055, .03, (0, 0, .092), hai); C(.030, .012, (0, 0, .110), mido); B((.20, .02, .035), (0, -.182, .04), kuro, .2)
+jidai()
+SOME = {}      # 色の重ね: 部屋の材質に、時代の色をかける（1,1,1 なら、今のまま）
+def some(name):
+    m = bpy.data.materials.get(name)
+    if m is None: return
+    t = m.node_tree; b = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED"); i = b.inputs["Base Color"]; x = t.nodes.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = 1.0; A, B_ = x.inputs[6], x.inputs[7]
+    if i.is_linked: k = i.links[0]; t.links.new(k.from_socket, A); t.links.remove(k)
+    else: A.default_value = i.default_value[:]
+    B_.default_value = (1, 1, 1, 1); t.links.new(x.outputs[2], i); SOME[name] = B_
+#        2006年              2012年             2018年
+IRO = {"h_wall": ((.62, .46, .27), (.80, .68, .50), (.93, .88, .80)), "sk_fsm": ((.66, .50, .30), (.84, .74, .56), (.95, .92, .86)), "rs_tatami": ((.72, .50, .28), (.88, .74, .50), (.96, .90, .78)), "h_ceilm": ((.50, .40, .32), (.72, .64, .56), (.9, .87, .82)), "h_paper": ((.86, .68, .42), (.94, .86, .70), (.98, .95, .9)), "tkw": ((.95, .55, .35), (.9, .8, .7), (1, .95, .9)),
+       "fut0m": ((.42, .52, .30), (.50, .62, 1.0), (.95, .80, .55))}
+for _k in IRO: some(_k)
+def shima(name, c1, c2=None, n=9):
+    """服の布。c2 があれば、横じま"""
+    m = pmat("jdf_" + name, c1, .85, .05)
+    if c2:
+        t = m.node_tree; N = t.nodes; b = next(x for x in N if x.type == "BSDF_PRINCIPLED"); g = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); a = N.new("ShaderNodeMath"); a.operation = "MULTIPLY"; a.inputs[1].default_value = n * math.tau; q = N.new("ShaderNodeMath"); q.operation = "SINE"; k = N.new("ShaderNodeMath"); k.operation = "GREATER_THAN"; k.inputs[1].default_value = .1; x = N.new("ShaderNodeMix"); x.data_type = "RGBA"; x.inputs[6].default_value = (*hexc(c1)[:3], 1); x.inputs[7].default_value = (*hexc(c2)[:3], 1)
+        t.links.new(g.outputs["Generated"], sp.inputs[0]); t.links.new(sp.outputs[2], a.inputs[0]); t.links.new(a.outputs[0], q.inputs[0]); t.links.new(q.outputs[0], k.inputs[0]); t.links.new(k.outputs[0], x.inputs[0]); t.links.new(x.outputs[2], b.inputs["Base Color"])
+    return m
+FUKU = {}      # 両どなりの2人の服: 2006年＝しまのセーター・2012年・2018年＝無地・2026年＝今の服
+for _jd1, _jd2 in ((202, (("#6E4426", "#E8D6AC"), ("#D58CA0", None), ("#2F8F8A", None))), (203, (("#8A2F2A", "#EADFC8"), ("#2C4472", None), ("#D6A233", None)))):
+    _jd3 = [(o, j) for o in bpy.data.objects if o.type == "MESH" for j, m in enumerate(o.data.materials) if m and m.name.split(".")[0] in (f"uni{_jd1}", f"sleeve{_jd1}")]; assert _jd3; FUKU[_jd1] = ([(o, j, o.data.materials[j]) for o, j in _jd3], [shima(f"{_jd1}{k}", *c) for k, c in enumerate(_jd2)])
+def jidai_(q=3.0, u=0.0):
+    """q＝時代（0＝2006年・1＝2012年・2＝2018年・3＝今。間は、色だけがなめらかに混ざる）"""
+    k = min(3, int(q + 1e-6)); f = q - k
+    for L, M in FUKU.values(): [o.data.materials.__setitem__(j, m if q > 2.5 else M[min(2, int(q + .5))]) for o, j, m in L]
+    for n, s_ in SOME.items(): c = [*IRO[n], (1, 1, 1)]; a, b = c[k], c[min(3, k + 1)]; s_.default_value = (*(p0 + (p1 - p0) * f for p0, p1 in zip(a, b)), 1)
 # ---- 数字の札（アプリの成績） ----
 def fuda(name, t, v, col):
     e = koro(name, (0, 0, -60), 0); m = pmat("sk_" + name, col, .45, .02); bbox(name + "0", (.46, .020, .26), V3((0, .006, 0)), glow("sk_fuda", "#F7FBFC", .55), parent=e, r=.10); bbox(name + "1", (.46, .024, .082), V3((0, .004, .090)), m, parent=e, r=.14); a = fitg(text3d(name + "2", t, V3((0, -.010, .090)), .058, M_WHITE, ext=.0015), .058 * len(t) * .92); b = fitg(text3d(name + "3", v, V3((0, -.007, -.040)), .12, m, ext=.002), .34); a.parent = b.parent = e; return e
@@ -186,7 +237,7 @@ STILL.clear(); STILL.update({"saikyo.ore": (k_ore, OREC, (0,), 1), "saikyo.reki"
     "saikyo.top": (k_top, ((-.45, -5.60, 1.02), (.04, -2.5, 1.06), 70, 6.3), (0,), 1), "saikyo.yappari": (k_yappari, ((.40, -1.60, 1.50), (.50, 1.6, .70), 58, 64), (), 1), "saikyo.ap_end": (k_ap_end, ((0, -6.3, 1.75), (.05, -1.9, 1.18), 73, 7), (), 1)})
 HAKO = [o for o in OSHO if o.name.startswith("kj")]; _bf = before
 def before(nm):
-    _bf(nm); vis(SKP, False); vis([ZOU, *ZOU.children_recursive, *OSHI], True); vis(HIBI + BAN, False); [put(e, (0, 0, -60)) for e in TEL]; vis(TVS + KAZ, False); vis(HAKO, True); put(ZOU, (1.36, Y1 - .52, FL + .12)); put(ZFU, (0, -.232, .195), 0, 0, math.radians(-5)); FUSU[1].location.x = OX + OW / 4; [setattr(a, "rotation_euler", (0, 0, 0)) for a in ROBA.values()]; [setattr(e, "rotation_mode", "XYZ") for e in LAS]; [put(e, (0, 0, -60)) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([e, *e.children_recursive], True) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([o], False) for o in YEARS.values()]; [vis([e, *e.children_recursive], True) for e in TEL]; kao("n")
+    _bf(nm); vis(SKP, False); vis([ZOU, *ZOU.children_recursive, *OSHI], True); vis(HIBI + BAN, False); [put(e, (0, 0, -60)) for e in TEL]; vis(TVS + KAZ, False); vis(HAKO, True); put(ZOU, (1.36, Y1 - .52, FL + .12)); put(ZFU, (0, -.232, .195), 0, 0, math.radians(-5)); FUSU[1].location.x = OX + OW / 4; [setattr(a, "rotation_euler", (0, 0, 0)) for a in ROBA.values()]; [setattr(e, "rotation_mode", "XYZ") for e in LAS]; [put(e, (0, 0, -60)) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([e, *e.children_recursive], True) for e in KIN + LAS + PAGE + FUDA + [CAL, ROB, HAIFU]]; [vis([o], False) for o in YEARS.values()]; [vis([e, *e.children_recursive], True) for e in TEL]; kao("n"); jidai_(3.0); [(put(e, (0, 0, -60)), vis(e.children_recursive, False)) for e in JDAI]
     vis([o for e in NUO for o in e], False); vis(TANA, False)
 def after(nm, dim=None):
     _, _, tl, d_ = STILL[nm]; dim = d_ if dim is None else dim; [vis(KTM[k], k in tl) for k in (0, 1)]; vis(KOT[1], False); vis([LAPS[1, s] for s in range(4)], False); vis(KOT[0], bool(tl))

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """「全自動卓の、50年」の、この動画だけの所（daihon_clip.py が読む）。絵は shinka3d.py（機械）と、人の出る場面 shinkah3d.py・hitob3d.py（shinka.*）
 上に出し続ける物: ①6つの仕事の表（手 → 機械 と変わる。時代ごとのちがいが、ひと目で分かる）②その下の札（赤だいだい＝困りごと・緑＝変えた所と年・紺＝しくみ）"""
-BUB = {("te_ng", 0): (.34, -128, 70), ("ten_ng", 0): (.10, -165, 70)}
+BUB = {("te_ng", 0): (.34, -128, 70), ("ten_ng", 0): (.10, -120, 66)}
 SIGOTO = ("裏返す", "混ぜる", "積む", "数える", "配る", "そろえる")
 KIKAI = {0: ("han", 1.35), 1: ("han", 1.75), 2: ("zen", 1.90), 3: ("ten", 2.20), 4: ("hai", 1.75), 5: ("jou", 2.90)}      # 機械に変わる場面と、その秒
 NAVY = (24, 52, 78)
@@ -23,7 +23,8 @@ def OVER(im, k, u, d, A, s):
         title(im, tx, u - t0, c, 60, 478)
     if k == "op": title(im, "全自動卓の、50年", u + .4, WHITE, 76, 486, INK)
     for tx, (x, y, a) in ((q.split("\u200b")[0], v) for q, v in (A.get("fuda3d") or {}).items()):      # 部品の名札（3Dの部品の場所に、短い線でつなぐ）
-        if a > 0: px, py = x * W, y * H; q = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + q), SAFE[2] - q); cy = py - 104; ImageDraw.Draw(im).line((px, py, cx, cy + 34), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * q, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
+        if k == "hai_ng": break      # 声と同じ言葉なので出さない
+        if a > 0: px, py = x * W, y * H; q = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + q), SAFE[2] - q); cy = py - 104 if py - 104 > 575 else py + 104; ImageDraw.Draw(im).line((px, py, cx, cy + (34 if cy < py else -34)), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * q, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
     return False
 def CUES():
     c = [FO.cue(at_("op") + .55, "ドン", 1), FO.cue(at_("op") + .60, "ブーン", 0)] + [FO.cue(at_("te", x), "倒牌", -3) for x in (.02, .40)] + [FO.cue(at_("te", x), "牌", -2) for x in (.70, .80, .90)] + [FO.cue(at_("te_ng") + 1.55, "牌", 2), FO.cue(at_("han") + 1.3, "倒牌", 2), FO.cue(at_("han_gi") + .10, "ブーン", 2)] + [FO.cue(at_("han_gi", x), "牌", -6) for x in (.55, .65, .75, .85)]
