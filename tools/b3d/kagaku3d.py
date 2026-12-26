@@ -125,7 +125,7 @@ def komawari(TL, keys, part="0/1", only=""):
     for f in range(int(TL[-1]["t"][1] * 30)):
         s = next((s for s in TL if f / 30 < s["t"][1] - 1e-6), TL[-1])
         if s["key"] in keys and (not only or s["key"] in only.split(",")): R.append((f, s["key"], cl((f / 30 - s["t"][0]) / (s["t"][1] - s["t"][0]))))
-    return [q for n, q in enumerate(R) if (n // 12) % m == i]
+    t = int(arg("--tobi", "1")); return [q for n, q in enumerate(R) if (n // 12) % m == i and q[0] % t == 0]      # --tobi 2 … 荒い見本（2コマごと）
 KIRI = {}      # 場面の中で、絵を切りかえる所 {場面: 割合}（わざと切るので、検査では別の場面として見る）
 def ugokasu(F, keys, info=None):
     """--tl <daihon.retime の表> のとおりに、コマ f0000.png を描く（--part 0/4・--only 場面）。--yure <npz> … 絵は描かずに、全部の物の画面の中の場所を記録する（kg_yure.py が見る）。info()＝コマの横の .json に残す物（人の顔の場所。ふきだしを出す）"""

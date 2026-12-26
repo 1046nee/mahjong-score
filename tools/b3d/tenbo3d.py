@@ -182,7 +182,7 @@ def s_hyou(u=.8):
     """番号と点数の表: 返ってきた番号の行が、1つずつ光って、下の合計が増える"""
     room("#143B52", "#071C2A", .6, "#0F3246", 0, .3); n = 0 if u < .10 else 1 if u < .28 else 2 if u < .46 else 3; kb = mat("hyban", "#F2EFE6", .5); box((0, .08, 1.80), (2.30, .08, 1.62), kb, bev=.06); ji("番号", (-.62, .03, 2.44), .34, "#4C5B58"); ji("点数", (.52, .03, 2.44), .34, "#4C5B58")
     for i, (no, v) in enumerate(BAN):
-        z = 2.12 - .40 * i; on = i < n; now = i == n - 1 and u < .62; box((0, .035, z), (2.12, .03, .34), mat("gyo" + ("n" if now else "o" if on else "f"), "#FFD35A" if now else "#CFE9DE" if on else "#E3E0D6", .5, .6 if now else 0), bev=.03); ji(no, (-.62, .01, z), .50, "#17373E"); bou((-.18, .01, z), (.02, .01, z), .012, mat("yaj", "#177083", .5)) if on else None; on and ji(f"{v:,}", (.52, .01, z), .50, "#17373E")
+        z = 2.12 - .40 * i; on = i < n; now = i == n - 1 and u < .62; box((0, .035, z), (2.12, .03, .34), mat("gyo" + ("n" if now else "o" if on else "f"), "#FFD35A" if now else "#CFE9DE" if on else "#E3E0D6", .5, .6 if now else 0), bev=.03); setattr(ji(no, (-.62, .01, z), .50, "#17373E"), "name", f"bango{i}"); on and (setattr(bou((-.18, .01, z), (.02, .01, z), .012, mat("yaj", "#177083", .5)), "name", f"yaj{i}"), setattr(ji(f"{v:,}", (.52, .01, z), .50, "#17373E"), "name", f"tensu_{i}"))
     q = smooth((u - .62) / .16); t = sum(v for _, v in BAN[:n]) if u >= .62 else 0; hyouji(int(round(t * q / 1000)) * 1000, (0, -.15, .58), .95); lights(1.2); cam((.25, -6.6, 1.95), (.0, 0, 1.45), 62, 7)
 def s_card(u=.7):
     """改札の読み取り部に、ICカードがふれる → 輪が広がって光る。カードの中に、ICチップとアンテナ"""
