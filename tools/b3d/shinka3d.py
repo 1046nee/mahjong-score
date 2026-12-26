@@ -229,10 +229,10 @@ def s_hensen(u=.5):
         if n == 1: furui(); w_ = moku(); [o.data.materials.__setitem__(i, w_) for o in G["ue"].children_recursive if o.type == "MESH" for i, m_ in enumerate(o.data.materials) if m_ and m_.name.startswith("tb_body")]
         N = [o for o in bpy.data.objects if o.name.startswith("lidp")]; kakusu(N); rise = (TOP - ZW) * up; n == 2 and [o.data.materials.__setitem__(i, mat("mukasi", "#B9A27A", .5)) for o in G["ue"].children_recursive if o.type == "MESH" for i, m_ in enumerate(o.data.materials) if m_ and m_.name.startswith("tb_body")]
         yama4(ZW + rise, KI)
-    k = 1 + .10 * math.exp(-8 * v) * math.cos(16 * v) * (n > 0)      # 変わった瞬間だけ、ぽんと大きくなる
+    k = 1 + .09 * math.exp(-8 * v) * (n > 0)      # 変わった瞬間だけ大きくなって、なめらかに戻る（行ったり来たりさせると、震えに見える）
     q = t / SEC["hensen"]; kam(meguru((0, 0, .70), lerp(1.52, 1.44, q) / k, lerp(-1.05, -.62, q), lerp(.86, .62, smooth(q))), (0, 0, .735), 42, 6, sh=-.13); f = math.exp(-9 * v) * (n > 0)
     lt(meguru((0, 0, 1.0), 1.7, -1.0, 1.2), (0, 0, .75), 14 + 60 * f, "#FFE2B8", .5); lt((0, 1.5, 1.5), (0, 0, .8), 8 * (1 - q) + 40 * f, "#FFD9A0", .4)
-FUDA3D["hensen"] = []
+FUDA3D["hensen"] = []; K3.KIRI["hensen"] = HEN[1:]
 def mag(t, fi=0.0, dame=()):
     """表向きの牌が、磁石で次々に裏返る（物理の計算 mag）。fi＝全体の回り"""
     Z = npz("mag"); q = max(0, min(len(Z["yaw"]) - 1.001, t * 30)); a = int(q); w = q - a; m = lambda k: Z[k][a] * (1 - w) + Z[k][a + 1] * w; P, F = m("pos"), m("flip"); Y = Z["yaw"][a] + ((Z["yaw"][a + 1] - Z["yaw"][a])) * w; d = yama_c(8); R = Quaternion((0, 0, 1), fi); o = {}
