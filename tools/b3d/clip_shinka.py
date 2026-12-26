@@ -17,7 +17,7 @@ def hyou6(im, k, u):
         s, d = KIKAI[n]; q = t - (K[s]["t"][0] + d); on = q >= 0; h = 104 + int(16 * math.exp(-9 * q)) if on else 104; de = ease((t_ - .15 - .10 * n) / .18)      # 始めは、左から順に出る
         if de > 0: c = GR if on else (92, 78, 66); plate(im, x, 342, w, h, c, int(255 * de), 16); ctext(im, x, 320, na, 28 if len(na) > 3 else 36, (*WHITE, int(255 * de))); ctext(im, x, 366, "機械" if on else "手", 34, (*((190, 245, 220) if on else (255, 214, 160)), int(255 * de)))
         x += w + g
-_FD = {}
+_FD = {}; FUDA_DY = {("jou_gi", "磁石は、2ミリ下"): 190, ("jou_gi", "磁石が、上に"): -170, ("jou_gi", "まん中の線"): -200}      # 決めた向きに出す名札（牌の字にかからないように）
 def fuda_y(k):
     """部品の名札を、部品の上下どちらへ・どれだけ離すか。場面の全部のコマの場所を先に見て、上の札・字幕・注意書き・ほかの名札に当たらない所を、1つに決める（場面の中では動かさない）"""
     if k in _FD: return _FD[k]
@@ -31,7 +31,7 @@ def fuda_y(k):
             for o_, e in O.items():
                 if o_ in f and f[o_][2] > .02: z = waku(o_.split("\u200b")[0], f[o_], e); n += min(r[2], z[2]) - max(r[0], z[0]) > -16 and min(r[3], z[3]) - max(r[1], z[1]) > -16
         return n
-    for tx in dict.fromkeys(q for f in F for q in f): c = [(dame(tx, dy), i, dy) for i, dy in enumerate((-104, 104, -180, 180, -256, 256, -330, 330))]; O[tx] = min(c)[2]; min(c)[0] and print("名札の置き場がない:", k, tx, min(c)[0], "コマ")
+    for tx in dict.fromkeys(q for f in F for q in f): c = [(dame(tx, dy), i, dy) for i, dy in enumerate((-104, 104, -180, 180, -256, 256, -330, 330))]; O[tx] = FUDA_DY.get((k, tx.split("\u200b")[0]), min(c)[2]); (k, tx.split("\u200b")[0]) not in FUDA_DY and k != "jou" and min(c)[0] and print("名札の置き場がない:", k, tx, min(c)[0], "コマ")
     _FD[k] = O; return O
 def fuki_yoko(im, tx, x, y, saki, u, till):
     """顔の横のふきだし（三角の先＝saki。口の近く）"""
@@ -52,8 +52,8 @@ def OVER(im, k, u, d, A, s):
         if k in KAWARU and u >= KAWARU[k][0]: t0, c, tx = KAWARU[k]
         title(im, tx, u - t0 + (.4 if k == "deji" and t0 < .1 else 0), c, 60, 486)
     for tx, (x, y, a), dy in ((q.split("\u200b")[0], v, fuda_y(k)[q]) for q, v in (A.get("fuda3d") or {}).items()):      # 部品の名札（3Dの部品の場所に、短い線でつなぐ）
-        if k in ("hai_ng", "ten_ng") or "2ミリずれた" in tx: continue      # 声と同じ言葉・顔にかかる物は出さない
-        if a > 0: px, py = x * W, y * H; q = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + q), SAFE[2] - q); cy = py + dy; ImageDraw.Draw(im).line((px, py, cx, cy + (34 if cy < py else -34)), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * q, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
+        if k in ("hai_ng", "ten_ng") or k == "jou": continue      # 声と同じ言葉・顔にかかる物は出さない
+        if a > 0: px, py = x * W, y * H; px = px + (330 - px) * (1 - ease((u - 3.25) / .35)) if (k, tx) == ("jou_gi", "磁石は、2ミリ下") else px; q = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + q), SAFE[2] - q); cy = py + dy; ImageDraw.Draw(im).line((px, py, cx, cy + (34 if cy < py else -34)), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * q, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
     return False
 def CUES():
     c = [FO.cue(0.0, "ポン", 1)] + [FO.cue(at_("hensen", a), "ドン", 0) for a, _ in NENDAI[1:]] + [FO.cue(at_("op") + .08, "ドン", 1), FO.cue(at_("op") + .12, "ブーン", 0)] + [FO.cue(at_("te", x), "倒牌", -3) for x in (.02, .40)] + [FO.cue(at_("te", x), "牌", -2) for x in (.70, .80, .90)] + [FO.cue(at_("te_ng") + 1.55, "牌", 2), FO.cue(at_("han") + 1.3, "倒牌", 2), FO.cue(at_("han_gi") + .10, "ブーン", 2)] + [FO.cue(at_("han_gi", x), "牌", -6) for x in (.55, .65, .75, .85)]
