@@ -4,7 +4,7 @@
   SC_AT="場面:割合,…" で、その場面の1枚だけを書く（確かめ用）
 clip_<動画>.py に書く物（この中の関数と同じ場所で読まれる。無い物は、ふつうの形になる）:
   BUB  {(場面, 何個目): (出す割合, 頭からの高さ, 字の大きさ[, 消す割合])}   … ふきだし。無ければ順に出す
-  NOTEAT {場面: 秒}                                               … 台本の note（注意書き）を出す秒。字幕のすぐ上の、小さな黒い札（無ければ 0.35秒）
+  NOTEAT {場面: 秒}                                               … 台本の note（注意書き）を出す秒。**字幕のすぐ下**の、小さな黒い札（無ければ 0.35秒）
   APP  {場面: 関数(im, u, d)}                                     … アプリの画面の場面（scr・ring・head・gyou を使う）
   OVER 関数(im, k, u, d, A, s)                                    … 3Dの絵の上に足す物（題字・表・札）。True を返すと、字幕を出さない
   SUBY {場面: 高さ}                                               … 字幕を下に出すと、顔や手がかくれる場面
@@ -107,8 +107,13 @@ def subtitle(im, t, s):
     y = SAFE[1] + (z + 72) / 2 + 2 if y == "上" else y; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s["ng"] else GR, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)
 # ---- 動画ごとの所 ----
 BUB, APPS, SUBY, ACTION, CUES, HK, NOTEAT = {}, {}, {}, (), None, None, {}; NOTE = daihon.D[NAME].get("note") or {}; [print(f"× 注意書きが長い {k_}「{v_}」") for k_, v_ in NOTE.items() if tw(v_, 40, 700) + 50 > SAFE[2] - SAFE[0]]      # NOTE＝台本の注意書き（説がある・例である、など。言い切りにしないため、かならず出す）
+def note(im, tx, u=1):
+    """補足（小さい黒い札）。**字幕のすぐ下**に置く"""
+    q = ease(u / .25)
+    if q > 0: plate(im, W / 2, 1462, tw(tx, 40, 700) + 50, 74, (16, 22, 26), int(205 * q), 12); ctext(im, W / 2, 1460, tx, 40, (255, 255, 255, int(255 * q)), 700)
 def OVER(im, k, u, d, A, s): return False
 _f = os.path.join(HERE, f"clip_{NAME}.py"); exec(compile(open(_f, encoding="utf-8").read(), _f, "exec")); APPS = {k: v for k, v in {"ap_calc": calc_, **APPS}.items() if v}      # 3Dの絵で見せる時は、clip_ の側で "ap_calc": None
+SUBY = {**{k_: 1326 for k_ in NOTE}, **SUBY}      # 補足のある場面は、字幕を少し上げて、その下に補足を置く（2026-12-27 ユーザーの指定）
 if "sheet" in K:
     from sheet_hook import Hook
     HK = Hook(os.environ["SHEET_HOOK"])

@@ -16,7 +16,7 @@ def OVER(im, k, u, d, A, s):
         for i_, (v, T_) in enumerate(((10000, (1.0,)), (5000, (1.14, 2.15, 2.35)), (1000, (1.28, 2.29, 2.43, 2.57, 2.49, 2.63, 2.77)))):
             n = sum(u >= x for x in T_); x, y = A["pt"][f"narabi{v}"]; x0 = max((x for x in T_ if u >= x), default=9)
             if not n: continue
-            s_ = f"{v:,}点×{n}"; z = 38 + 8 * math.exp(-9 * (u - x0)); cx = W * .5 + (i_ - 1) * 290; cy = y * H - 74      # 札は等間隔にならべ、線で点棒とつなぐ
+            s_ = f"{v:,}点×{n}"; z = 38 + 8 * math.exp(-9 * (u - x0)); cx = W * .5 + (i_ - 1) * 276; cy = y * H - 74      # 札は等間隔にならべ、線で点棒とつなぐ
             ImageDraw.Draw(im).line((cx + max(-100, min(100, x * W - cx)), cy + 28, x * W, y * H - 8), fill=(18, 52, 59, 255), width=5)
             plate(im, cx, cy, tw("10,000点×1", 38) + 26, 58, (18, 52, 59), 240, 14); ctext(im, cx, cy - 2, s_, int(z), WHITE)
     if k == "top": title(im, "+32,000点", u - 1.0, (184, 134, 11), 96, 1420)      # 点棒箱の、すぐ下に
