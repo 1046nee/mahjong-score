@@ -258,8 +258,8 @@ def s_se(u=1.0):
     tb = tt_ * .54; tk_ = tt_ * .42; box((-tt_ / 2 + tb / 2, 0, z), (tb, w, H), bn, bev=.05, par=e1); box((tt_ / 2 - tk_ / 2, 0, z), (tk_, w, H), tk, bev=.05, par=e2); [box((tt_ / 2 + .001, w * q, z), (.010, .012, H * .90), td, bev=0, par=e2) for q in (-.34, -.17, .02, .2, .35)]; [box((tt_ / 2 - tk_ / 2, -w / 2 - .001, h * H), (tk_ * .92, .010, .02), td, bev=0, par=e2) for h in (.32, .70)]; tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), e1)      # 表の赤い丸（一筒）
     e.location = (lerp(0, -.72, y_), 0, .0); e.rotation_euler = (0, 0, YW)
     if y_ > .01:      # 今の牌: 白だけの形 → 背中のがわに、上から黄色
-        g = add(bpy.data.objects.new("ima", None)); shi = mat("shiroI", "#F7F4EA", .25, coat=.4); kin = mat("kiI", KI, .25, coat=.4); hy = H * s; box((-tt_ / 2 + tb / 2, 0, z), (tb, w, H), shi, bev=.05, par=g); box((tt_ / 2 - tk_ / 2 - .010, 0, z), (tk_ + .02, w, H), shi, bev=.05, par=g); s > .01 and box((tt_ / 2 - tk_ / 2 + .004, 0, H - hy / 2 + .003), (tk_, w + .012, hy + .006), kin, bev=.05, par=g); tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), g); g.location = (.72 + 2.4 * (1 - y_), 0, 0); g.rotation_euler = (0, 0, YW)
-        if 0 < s < 1: ha = add(bpy.data.objects.new("hake", None)); ha.parent = g; box((0, 0, 0), (tk_ * 1.05, .10, .16), mat("hakeK", "#F6D98A", .7), bev=.03, par=ha); box((0, 0, .17), (tk_ * 1.10, .12, .18), mat("hakeG", "#C7CED2", .25, metal=.8), bev=.02, par=ha); bou((0, 0, .25), (.10, -.10, 1.25), .055, mat("hakeE", "#8A4E22", .4, coat=.3), .075, ha); ha.location = (tt_ / 2 - tk_ / 2, -w / 2 - .06, H - hy + .10)
+        g = add(bpy.data.objects.new("ima", None)); shi = mat("shiroI", "#F7F4EA", .25, coat=.4); kin = mat("kiI", KI, .25, coat=.4); hy = H * s; box((-tt_ / 2 + tb / 2, 0, z), (tb, w, H), shi, bev=.05, par=g); box((tt_ / 2 - tk_ / 2 - .010, 0, z), (tk_ + .02, w, H), shi, bev=.05, par=g); s > .01 and box((tt_ / 2 - tk_ / 2 + .004, 0, H - hy / 2 + .003), (tk_, w + .012, hy + .006), kin, bev=.05, par=g).__setattr__("name", "kiiro"); tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), g); g.location = (.72 + 2.4 * (1 - y_), 0, 0); g.rotation_euler = (0, 0, YW)
+        if 0 < s < 1: ha = add(bpy.data.objects.new("hake", None)); ha.parent = g; box((0, 0, 0), (tk_ * 1.05, .10, .16), mat("hakeK", "#F6D98A", .7), bev=.03, par=ha); box((0, 0, .17), (tk_ * 1.10, .12, .18), mat("hakeG", "#C7CED2", .25, metal=.8), bev=.02, par=ha); bou((0, 0, .25), (.10, -.10, 1.25), .055, mat("hakeE", "#8A4E22", .4, coat=.3), .075, ha); ha.location = (tt_ / 2 - tk_ / 2, -w / 2 - .06, H - hy + .10); nazuke(ha, "hake_")
     lights(1.05); z_ = smooth((t - 2.6) / .8); cam(V3((0, -5.6, 1.75)).lerp(V3((0, -6.6, 1.75)), z_), (0, 0, .86), 66, 7)
 def s_migaku(u=.5):
     """たるの中（物理の計算の、ある瞬間）"""
@@ -308,19 +308,20 @@ def s_agari(u=.7):
     P and tsubu(P, .016, mat("kinko", "#FFD36A", .4, 6), ids=I); z = smooth(t / 1.6); cam(V3((.10, -8.5, 5.4)).lerp(V3((0, -8.0, 7.0)), z), V3((.06, -2.45, .35)).lerp(V3((0, -2.35, .10)), z), lerp(56, 58, z)); sage()
 HYO = (0, -4.42, -.42)      # 自分の点数の表示の、真ん中のあたり
 def ten_(q): d = [round(v * q / 100) * 100 for v in (-16000, -8000, -8000)]; return (PTS0[0] - sum(d), *[a + b for a, b in zip(PTS0[1:], d)])
+def hako_kara(): bpy.data.batch_remove([o for o in bpy.data.objects if o.name.startswith("tboxkt") and o.name[7:8] in ("s", "d")])      # 点棒箱の棒は、この向きからは見えない（点数が増える途中で、本数がちらつくので置かない）
 def s_harau(u=.6):
     """3人から、点棒が飛んでくる（右の親＝10,000・5,000・1,000点棒、ほかの2人＝5,000点棒1本と1,000点棒3本ずつ）→ 自分の表示の数字が、18,600 → 50,600 へ増える。カメラは、表示へ寄る"""
     import tenbo3d as TN
-    T_ = 3.58; t = u * T_; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); q = smooth((t - .85) / 1.35); takumen(led=ten_(q)); tehai(lambda i: 1.0, (0, 0, 1.0)); hikari_te(1.0); n = 0
+    T_ = 3.58; t = u * T_; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); q = smooth((t - .85) / 1.35); takumen(led=ten_(q)); hako_kara(); tehai(lambda i: 1.0, (0, 0, 1.0)); hikari_te(1.0); n = 0
     for s, L in ((1, (10000, 5000, 1000)), (2, (5000, 1000, 1000, 1000)), (3, (5000, 1000, 1000, 1000))):
         for i, v in enumerate(L):
             t0 = .10 + .13 * n * .75; n += 1; f = cl((t - t0) / .75); 
             if f <= 0 or f >= 1: continue
-            a = V3({1: (3.7, -.6 + .22 * i, .5), 2: (-.5 + .3 * i, 3.4, .5), 3: (-3.7, -.4 + .22 * i, .5)}[s]); b = V3((-1.0 + .19 * n, -4.05, .15)); p = a.lerp(b, f) + V3((0, 0, 1.9 * math.sin(math.pi * f))); o = TN.bo(v, (0, 0, 0), .90); o.location = p; o.rotation_euler = (5.0 * f * (1 if n % 2 else -1), 2.6 * (1 - f), 1.2 * (1 - f) * (-1) ** n); o.name = f"tb{n}"
+            a = V3({1: (3.7, -.6 + .22 * i, .5), 2: (-.5 + .3 * i, 3.4, .5), 3: (-3.7, -.4 + .22 * i, .5)}[s]); b = V3((-1.0 + .19 * n, -4.05, .15)); p = a.lerp(b, f) + V3((0, 0, 1.9 * math.sin(math.pi * f))); o = TN.bo(v, (0, 0, 0), .90); o.location = p; o.rotation_euler = (5.0 * f * (1 if n % 2 else -1), 2.6 * (1 - f), 1.2 * (1 - f) * (-1) ** n); nazuke(o, f"tb{n}_")
     z = smooth((t - .5) / 1.7); g = math.sin(math.pi * cl((t - .85) / 1.5)); point(V3(HYO) + V3((0, -.7, .5)), 14 * g, "#FFB060", .2); cam(V3((0, -8.0, 7.0)).lerp(V3((0, -9.3, 3.7)), z), V3((0, -2.35, .10)).lerp(V3((0, -4.40, -.45)), z), lerp(58, 74, z)); sage(lerp(.10, .0, z))
 def s_nyu(u=.6):
     """harau のつづき。カメラが少し下を向いて、点数の表示が画面の上へ → 下のあいた所に、スマホが出る（スマホと字は clip_hai.py）"""
-    t = u * 3.94; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(led=PTS1); tehai(lambda i: 1.0, (0, 0, 1.0)); hikari_te(.8); z = smooth(t / .55); cam((0, -9.3, 3.7), (0, -4.40, -.45), 74); sage(lerp(0, -.60, z))
+    t = u * 3.94; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(led=PTS1); hako_kara(); tehai(lambda i: 1.0, (0, 0, 1.0)); hikari_te(.8); z = smooth(t / .55); cam((0, -9.3, 3.7), (0, -4.40, -.45), 74); sage(lerp(0, -.60, z))
 KIRI["op"] = .60
 SH = dict(op=s_op, kuzu=s_kuzu, kona=s_kona, kata=s_kata, press=s_press, mizo=s_mizo, jishaku=s_jishaku, omote=s_omote, ura=s_ura, zenbu=s_zenbu, ue=s_ue, seki=s_seki, se=s_se, migaku=s_migaku, iro=s_iro, me=s_me, sorou=s_sorou, te=s_te, agari=s_agari, harau=s_harau, nyu=s_nyu)      # 分子の場面（s_seibun・s_ami）と、磁石の決まりの場面（s_kyoku・s_hiku）は、2026-12-26 に台本から外した
 if __name__ == "__main__": main(SH, {})
