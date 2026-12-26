@@ -34,9 +34,9 @@ def rank_(im, u, d):      # 成績表が流れる → 通算スコアの順位�
     c = d * .56
     if u < c: scr(im, "c_grid" if u < c * .42 else "c_grid2" if u < c * .72 else "c_grid3"); head(im, "いろんな成績", "17の項目を、自動で計算", u)
     else: P = scr(im, "c_score", 0, 0, (*TAB["score"], (u - c) / .2)); jun(im, P, 3, u - c - .12); head(im, "では、順位は？", "通算スコアの順位", u - c)
-SAG = [("avg", 1, 3, "4位", 0), ("las", 3, 3, "4位", 0), ("pmin", 5, 0, "1位？", 1)]      # 項目・何個目の言葉で押すか・上司の行・はんこ
+SAG = [("avg", 1, 3, "4位", 0), ("las", 2, 3, "4位", 0), ("pmin", 3, 0, "1位？", 1)]      # 項目・何個目の言葉で押すか・上司の行・はんこ
 def saga(im, u, d):
-    s = [("score", 0.0, 3, "", 0)] + [(m, SAY_("ap_saga", j) - .02, n, t, c) for m, j, n, t, c in SAG]; i = max(k for k, x in enumerate(s) if u >= x[1]); m, t, n, tx, c = s[i]; v = u - t; no = SAY_("ap_saga", 7)
+    s = [("score", 0.0, 3, "", 0)] + [(m, SAY_("ap_saga", j) - .02, n, t, c) for m, j, n, t, c in SAG]; i = max(k for k, x in enumerate(s) if u >= x[1]); m, t, n, tx, c = s[i]; v = u - t; no = SAY_("ap_saga", 4)
     P = scr(im, "c_" + (m if v > .10 or i == 0 else s[i - 1][0]), 0, 0, (*TAB[m], v / .28) if i else None); q = u - no; jun(im, P, n, v - .14 if i else u)
     if i: x, y = P(250, 223.3 + 49.75 * n + 24); hanko(im, x, y, tx if q < 0 or i < 3 else "それじゃない", (v - .34) / .16 if q < 0 or i < 3 else q / .16, RED if (c == 0 or q >= 0) else GR)
     head(im, "1位の項目を、探せ", ("通算スコアは、4位", "平均着順も、4位", "ラス回避も、4位", "最低点数＝いちばん低い点" )[i], u)
@@ -58,6 +58,6 @@ def OVER(im, k, u, d, A, s):
     return False
 def CUES():
     c = [FO.cue(old_("ore", .30), "布", -3)] + [FO.cue(at_("reki", .05 + .085 * i), "めくる", -6) for i in range(9)] + [FO.cue(at_("app") + SAY_("app", j) + .30, "置く", -5) for j in (2, 3, 4)] + [FO.cue(at_("ai", x), "鉛筆", -3) for x in (.06, .34, .62)] + [FO.cue(at_("yara", .20), "布", -2)]
-    c += [FO.cue(at_("wasure") + SAY_("wasure", 2) + x, "倒牌", g) for x, g in ((.15, -3), (.65, -5))] + [FO.cue(at_("ap_in") + .10 + .085 * n + .05 * (n // 3), "タップ", -5) for n in range(META["in_n"])] + [FO.cue(at_("hibi") + SAY_("hibi", 1) + .12, "棒", 2), FO.cue(at_("top") + .08, "タップ", 2), FO.cue(at_("top") + .52, "ドン", -1), *[FO.cue(at_("ap_saga") + SAY_("ap_saga", j) + x, w, g) for j in (1, 3, 5) for x, w, g in ((0, "タップ", 0), (.36, "置く", 3))], FO.cue(at_("ap_saga") + SAY_("ap_saga", 7) + .05, "棒", 1), FO.cue(at_("top") + T13 + .05, "拍手", -4), FO.cue(at_("settai") + .05, "拍手", -6)]
+    c += [FO.cue(at_("wasure") + SAY_("wasure", 2) + x, "倒牌", g) for x, g in ((.15, -3), (.65, -5))] + [FO.cue(at_("ap_in") + .10 + .085 * n + .05 * (n // 3), "タップ", -5) for n in range(META["in_n"])] + [FO.cue(at_("hibi") + SAY_("hibi", 1) + .12, "棒", 2), FO.cue(at_("top") + .08, "タップ", 2), FO.cue(at_("top") + .52, "ドン", -1), *[FO.cue(at_("ap_saga") + SAY_("ap_saga", j) + x, w, g) for j in (1, 2, 3) for x, w, g in ((0, "タップ", 0), (.36, "置く", 3))], FO.cue(at_("ap_saga") + SAY_("ap_saga", 4) + .05, "棒", 1), FO.cue(at_("top") + T13 + .05, "拍手", -4), FO.cue(at_("settai") + .05, "拍手", -6)]
     return c
 ACTION = ("ore", "reki", "app", "ai", "yara", "damaru", "settai", "wasure", "ap_in", "ap_rank", "ap_saga", "hibi", "top", "yappari")
