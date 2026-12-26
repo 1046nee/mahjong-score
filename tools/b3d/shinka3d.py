@@ -223,7 +223,7 @@ def s_hensen(u=.5):
     """0.0秒から、同じ場所で、卓が年代順に4回、入れ変わる（木の卓・牌を裏返す → 山が出る → 点数が出る → 今の卓）。最後の形は、次の op の始めと同じ"""
     t = u * SEC["hensen"]; n = max(i for i, x in enumerate(HEN) if u >= x); v = (u - HEN[n]) * SEC["hensen"]; up = 1 - math.exp(-9 * (v + (.25 if n == 0 else 0))); iro(); mise(.85, ())
     m = pmat("chair_m", "#2B3A44", .6, .1); [J["chair"](f"chM{s}", Rz(s) @ V3((0, -.42, 0)), s, m) for s in (1, 2, 3)]
-    if n == 0: dodai(); mag(.35 + t * 1.6)
+    if n == 0: dodai(); mag(.45 + t * 1.0)
     else:
         G = takudai(); kikai()
         if n == 1: furui(); w_ = moku(); [o.data.materials.__setitem__(i, w_) for o in G["ue"].children_recursive if o.type == "MESH" for i, m_ in enumerate(o.data.materials) if m_ and m_.name.startswith("tb_body")]
