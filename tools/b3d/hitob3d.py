@@ -2,13 +2,13 @@
 """「なるほど」の動画（牌ができるまで＝hai・点棒＝tenbo・全自動卓の50年＝shinka）の、人が出る場面。scene.py --scene hitob
 機械だけの場面（hai3d.py・tenbo3d.py・shinka3d.py）と同じ色のスタジオに、いつもの体の4人（scene.py の HITO）と、同じ模型の卓（takumodel.py）を置く
   … scene.py --scene hitob --frames "shinka.zen,shinka.owari@.6" … で静止画（出力は <出力先>/<動画>_<場面>.png と、頭の場所の .json）
-人: 0＝青緑・1＝黄・2＝紫（めがね）・3＝緑。服の色は shinka3d.py の SODE（手だけの場面の袖）と同じ
+人: 0＝青緑・1＝黄・2＝紫（めがね）・3＝緑。服の色は shinka_buhin.py の SODE（手だけの場面の袖）と同じ
 1コマごとに、物を全部作って、描いたら消す。**同じ秒なら、いつ描いても同じ絵**（人の形は、毎コマ置き直す）"""
 YONIN = '''[P_(["#177083"] * 2, ("short_messy", "#3A2A20"), "pachi"), P_(["#D9A72E"] * 2, ("bob", "#5A3A26"), "matsuge", True), P_(["#8A5AA8"] * 2, ("mush", "#1E1A18"), "tare", glasses="#2A2A2A"), P_(["#4E9A5A"] * 2, ("wavy", "#6B4226"), "nikkori")]'''
 _q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sasou3d.py"), encoding="utf-8").read(); _a = "exec(compile(_s[:_s.index(\"from framefit import Fit\")]"; assert _q.count(_a) == 1
 _q = _q.replace(_a, "for _x, _y in (('for i_, (p_, u_) in MLG.items(): FOLK[i_]', 'FOLK[:4] = eval(YONIN)\\nfor i_, (p_, u_) in (): FOLK[i_]'),): assert _s.count(_x) == 1, _x; _s = _s.replace(_x, _y)\n" + _a)
 _e = "if arg(\"--timeline\", \"\"):"; assert _q.count(_e) == 1; exec(compile(_q[:_q.index(_e)], "sasou3d.py", "exec"))      # 書き出しの前まで（人・置き方の関数）。家の部屋は、この動画では出さない
-import importlib; os.environ["XMAS_LIB"] = os.environ["KAGAKU_LIB"] = "1"; X = importlib.import_module("xmas3d"); X.sc = sc; KG = importlib.import_module("kagaku3d"); TB_ = importlib.import_module("tenbo3d"); TM = importlib.import_module("takumodel"); SK = importlib.import_module("shinka3d")
+import importlib; os.environ["XMAS_LIB"] = os.environ["KAGAKU_LIB"] = "1"; X = importlib.import_module("xmas3d"); X.sc = sc; KG = importlib.import_module("kagaku3d"); TB_ = importlib.import_module("tenbo3d"); TM = importlib.import_module("takumodel"); SK = importlib.import_module("shinka_buhin")
 for m_ in (KG, TB_, SK): m_.sc = sc
 def _kids(o): return [o] + list(o.children_recursive)
 bpy.context.view_layer.update(); HITO_O = {o.name for i in range(8) for o in _kids(RT(i))}; MOTO = {o.name for o in bpy.data.objects}; IE_O = [o for o in bpy.data.objects if o.name not in HITO_O]

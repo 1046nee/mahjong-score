@@ -134,9 +134,23 @@ def ugokasu(F, keys, info=None):
         if not yu and os.path.exists(fp): continue
         t0 = time.time(); F(k, u)
         if yu: K.append((f, k + "'" * (k in KIRI and u >= KIRI[k]), atena())); continue
-        if info: json.dump(info(), open(fp[:-4] + ".json", "w"))
+        d = dict(info()) if info else {}; fu = fuda_(k, u)
+        if fu: d["fuda3d"] = fu
+        if d: json.dump(d, open(fp[:-4] + ".json", "w"), ensure_ascii=False)
         sc.render.filepath = fp[:-4] + "_.png"; bpy.ops.render.render(write_still=True); os.replace(fp[:-4] + "_.png", fp); print("KOMA", f, k, round(time.time() - t0, 1), flush=True)
     if yu: import pickle; pickle.dump(K, open(yu, "wb")); print("KIROKU", len(K))
+FUDA = {}      # 部品の名札 {場面: [(字, 世界の座標, 出る割合[, 消える割合])]}。動画のプログラムが入れると、コマの横の json の fuda3d に、画面の中の場所（0〜1。左上が 0,0）と濃さで入る
+def fuda_(k, u):
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    bpy.context.view_layer.update(); L = {}
+    for n, q in enumerate(FUDA.get(k, [])):
+        a = min(cl((u - q[2]) / .04), cl((q[3] - u) / .04) if len(q) > 3 else 1); v = wc(sc, sc.camera, V3(q[1]))
+        if a > 0 and 0 < v.x < 1 and 0 < v.y < 1: L[q[0] + "\u200b" * n] = [round(v.x, 4), round(1 - v.y, 4), round(a, 2)]      # 同じ字が2つあっても、別々に出す
+    J = list(L)
+    for i, p in enumerate(J):      # 近くに次の札が出たら、前の札は消える（重ならないように）
+        for q in J[i + 1:]:
+            if abs(L[p][0] - L[q][0]) < .35 and abs(L[p][1] - L[q][1]) < .05: L[p][2] = round(L[p][2] * (1 - L[q][2]), 2)
+    return L
 def atena():
     """全部の物の、画面の中の場所（幅1080の px）。粒の集まりは、20個だけ見る"""
     from bpy_extras.object_utils import world_to_camera_view as wc

@@ -22,7 +22,7 @@ def OVER(im, k, u, d, A, s):
         if k in KAWARU and u >= KAWARU[k][0]: t0, c, tx = KAWARU[k]
         title(im, tx, u - t0, c, 60, 478)
     if k == "op": title(im, "全自動卓の、50年", u + .4, WHITE, 76, 486, INK)
-    for tx, (x, y, a) in (A.get("fuda3d") or {}).items():      # 部品の名札（3Dの部品の場所に、短い線でつなぐ）
+    for tx, (x, y, a) in ((q.split("\u200b")[0], v) for q, v in (A.get("fuda3d") or {}).items()):      # 部品の名札（3Dの部品の場所に、短い線でつなぐ）
         if a > 0: px, py = x * W, y * H; q = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + q), SAFE[2] - q); cy = py - 104; ImageDraw.Draw(im).line((px, py, cx, cy + 34), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * q, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
     return False
 def CUES():
