@@ -35,7 +35,7 @@ def hand(p, a, b, nige=0.0):
 def s_op(u=.4):
     """国士無双まであと1枚。山から1枚を引いて、目の前でめくる → 中。その瞬間に、まわりが全部消える"""
     if u < KIRI["op"]:
-        v = u / KIRI["op"]; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((v - .10) / .84); p, a, b = tsumo(e); hand(p, a, b) if e > 0 else hand(V3(AT) + V3((.0, -.25 * (1 - v / .10), .5 * (1 - v / .10))), 0, 0); hikari_te(); point(p + V3((0, -.9, .5)), 22 * b, "#FFD9A0", .2); z = smooth(v); cam(V3(ME[0]).lerp(V3((.10, -7.2, 3.75)), z), V3(ME[1]).lerp(V3((.06, -2.1, .60)), z), lerp(ME[2], 52, z)); return
+        v = u / KIRI["op"]; room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((v - .10) / .84); p, a, b = tsumo(e); hand(p, a, b) if e > 0 else hand(V3(AT) + V3((.0, -.25 * (1 - v / .10), .5 * (1 - v / .10))), 0, 0); hikari_te(); point(p + V3((0, -.9, .5)), 12 * b, "#FFD9A0", .2); z = smooth(v); cam(V3(ME[0]).lerp(V3((.10, -7.2, 3.75)), z), V3(ME[1]).lerp(V3((.06, -2.1, .60)), z), lerp(ME[2], 52, z)); return
     chun((u - KIRI["op"]) / (1 - KIRI["op"]))
 def chun(v, o=None):
     """闇の中に「中」だけ。後ろに、光の輪"""
@@ -43,7 +43,7 @@ def chun(v, o=None):
     light((-3, -4.5, 4.5), C, 460 + 900 * f, "#FFE9C8", 1.6); light((3.6, -2.5, 2.0), C, 200, "#8FDCF0", 1.4); light((0, 3, 3.5), C, 620, "#FFB347", 1.6); cam((lerp(.0, .22, v * .4), lerp(-5.9, -5.5, v), 1.20), (0, 0, .84), 88)
 def s_kuzu(u=.45):
     """闇の中の「中」が、上から粉になって、くずれ落ちる。粒は、牌の中の自分の高さに順番が来たら、重力で落ちて、床に山になる"""
-    chun(1.0, 0); C = V3((0, 0, .90)); k = 3.0; T_ = 2.30; H = TL * k; fr = lambda q: .56 - 1.14 * smooth((q - .02) / .84) ** .85; q = fr(u); ZF = -.62; cyl((0, 0, ZF - .03), 5, .04, mat("kuroyuka", "#06161A", .28), 64, 0)
+    chun(1.0, 0); C = V3((0, 0, .90)); k = 3.0; T_ = 2.21; H = TL * k; fr = lambda q: .56 - 1.14 * smooth((q - .02) / .84) ** .85; q = fr(u); ZF = -.62; cyl((0, 0, ZF - .03), 5, .04, mat("kuroyuka", "#06161A", .28), 64, 0)
     if q > -.5: o = tile(cut("z7", (0, q * TL, 0), (0, 1, 0), f"{q:.4f}") if q < .5 else "z7", C); M = (V3((0, -1, 0)), V3((0, 0, 1))); z = M[0]; y = M[1]; o.rotation_euler = Matrix((y.cross(z), y, z)).transposed().to_euler(); o.scale = (k,) * 3; o.name = "chun"
     rd = random.Random(5); G3 = {c: ([], []) for c in (IV, KI, "#C8241E")}; R0 = .95; pz = lambda r: ZF + .52 * smooth(u / .95) * max(0, 1 - r) ** 1.2
     for i in range(30000):
@@ -213,12 +213,12 @@ def s_sorou(u=.62):
     lights(1.3); cam((0, -8.6, 4.3), (0, 1.15, .10), 56, 9)      # 136枚が全部入る広さ
 def s_te(u=.6):
     """始めと同じ卓・同じ目線。136枚の旅を終えた1枚を引いて、めくる → 中"""
-    room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((u - .06) / .70); p, a, b = tsumo(e); hand(p, a, b); hikari_te(); g = smooth((u - .62) / .20); point(p + V3((0, -.9, .5)), 22 * b + 30 * g, "#FFC860", .2); z = smooth(u / .85); cam(V3(ME[0]).lerp(V3((.10, -7.2, 3.75)), z), V3(ME[1]).lerp(V3((.06, -2.1, .60)), z), lerp(ME[2], 52, z))
+    room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); tehai(); e = cl((u - .06) / .70); p, a, b = tsumo(e); hand(p, a, b); hikari_te(); g = smooth((u - .62) / .20); point(p + V3((0, -.9, .5)), 12 * b + 14 * g, "#FFC860", .2); z = smooth(u / .85); cam(V3(ME[0]).lerp(V3((.10, -7.2, 3.75)), z), V3(ME[1]).lerp(V3((.06, -2.1, .60)), z), lerp(ME[2], 52, z))
 def s_agari(u=.7):
     """中を右はしに置く → 13枚が、左から順に、ぱたぱたと開く。卓に光の輪が広がる"""
-    room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); T_ = 2.3; t = u * T_; o_ = smooth(t / .20); k = lambda i: (lambda q: 1.0 if q >= 1 else q * q)(cl((t - .32 - .030 * i) / .22)); hane = .10 * abs(math.sin(math.pi * cl((t - .30) / .24))) * (1 - cl((t - .30) / .24)); tehai(k, (0, .9 * (1 - o_) ** 1.6 + hane, k(13)))
+    room("#1A3A40", "#0A1B20", .5, "#5B4636", -.9, .8); takumen(); T_ = 1.80; t = u * T_; o_ = smooth(t / .20); k = lambda i: (lambda q: 1.0 if q >= 1 else q * q)(cl((t - .32 - .030 * i) / .22)); hane = .10 * abs(math.sin(math.pi * cl((t - .30) / .24))) * (1 - cl((t - .30) / .24)); tehai(k, (0, .9 * (1 - o_) ** 1.6 + hane, k(13)))
     hikari_te(1.0); x_ = 6.5 * TW * KT + .10; nige = smooth((t - .18) / .30); nige < 1 and hand(V3((x_, TE_Y, .35 + .9 * (1 - o_))), .5, .3, nige); r = cl((t - .62) / .9)
-    if r > 0: w = .06 * (1 - r) + .002; nazuke(fuchi((0, TE_Y + .5, .06), .3 + 4.6 * smooth(r) ** .8, mat("kin", "#FFC24A", .4, 9), w, 90), "kinwa"); point((0, -3.2, 2.0), 200 * math.exp(-2.6 * r), "#FFD070", .5)
+    if r > 0: w = .06 * (1 - r) + .002; nazuke(fuchi((0, TE_Y + .5, .06), .3 + 4.6 * smooth(r) ** .8, mat("kin", "#FFC24A", .4, 9), w, 90), "kinwa"); point((0, -3.2, 2.4), 90 * math.exp(-2.6 * r), "#FFD070", .5)
     rd = random.Random(3); P, I = [], []
     for i in range(420):
         x, y, t0, v, w = rd.uniform(-2.2, 2.2), rd.uniform(-3.0, -.6), rd.uniform(.60, .80), rd.uniform(1.2, 3.2), rd.gauss(0, .5); s_ = t - t0
