@@ -213,7 +213,7 @@ def check(names=None):
             for k in ("pic", "aim", "fun"):
                 if not s[k]: e(f"{s['key']}: {k} が空")
             for w, r in NG.items():
-                if any(w in str(s[k]) for k in ("say", "name", "bub")): e(f"{s['key']}: 「{w}」→ {r}")
+                if any(w in re.sub("います|いました|いません|できあがり", "", str(s[k])) for k in ("say", "name", "bub")): e(f"{s['key']}: 「{w}」→ {r}")
             for _, b in s["bub"]:
                 if len(b) > 13: e(f"{s['key']}: ふきだしが長い「{b}」")
     if sum(D[n]["scenes"][0]["say"].endswith("？") for n in ORDER) > 1: bad.append("問いかけで始まる動画が2本以上ある")
