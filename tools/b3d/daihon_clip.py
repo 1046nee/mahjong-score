@@ -148,6 +148,9 @@ def audio(path):
 def tempo_(): return tempo_check({k: s["t"] for k, s in K.items()}, [(a, d, c, s["key"]) for s in TL for a, d, c, _, _ in s["say"]], ACTION)
 def main():
     only = os.environ.get("SC_AT", "")
+    if only == "oto":      # 音だけ作って、声が効果音にかくれていないかを見る（1分以内）
+        audio(OUTMP4 + ".wav"); m = OUTMP4 + ".oto.m4a"; subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", OUTMP4 + ".wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", m], check=True); os.remove(OUTMP4 + ".wav")
+        SK.voice_check(m, [(a, d, c, os.path.join(VD, "voice", f"s{q:02d}_{j}.wav")) for s in TL for a, d, c, q, j in s["say"]]); return
     if only:
         for x in only.split(","): k, u = (x.split(":") + [".6"])[:2]; a, b = K[k]["t"]; comp(a + (b - a) * float(u)).resize((432, 768)).save(os.path.join(os.path.dirname(OUTMP4), f"sc_{k}_{u}.png"))
         G.report(); tempo_(); print(round(END, 1)); return
