@@ -447,7 +447,7 @@ def s_hai(u):
     g = lambda i: .006 * math.sin(t * 5 + i); X_ = 6.5 * TWm * 1.02 + .026
     for i in range(4):
         m = ease(sg(u, .50 + .015 * i, .63 + .015 * i)); y, h, a = okosu(O_(i)); H = [te_(s_ * lerp_(.27, X_, m), lerp_(-.45, y - .018, m), lerp_(.03, h + .012, m) + .05 * math.sin(math.pi * m) + (g(i) if m < .1 else 0)) for s_ in (1, -1)]; f = "n" if u < .30 else "wow" if u < .56 else "n" if u < HAI_O[1] else "joy"
-        mae_isu(i, i, "00", f, tuple(H), lean=(.16, .03, .16, .03)[i], yoru=(.05, -.05, .05, -.05)[i], nod=(.05 if u < .3 else .16) if i else 0, turn=(0, .04, 0, -.04)[i] * math.sin(t * 1.5 + i))
+        mae_isu(i, i, "00", f, tuple(H), lean=(.16, .03, .16, .03)[i], yoru=(.05, -.05, .05, -.05)[i], nod=(.05 + .11 * ease(sg(u, .26, .44))) if i else 0, turn=(0, .04, 0, -.04)[i] * math.sin(t * 1.5 + i))
     jibun(0); cam2(((.0, -.98, 1.50), (0, .14, .84), 50), ((.0, -.90, 1.30), (0, -.04, .82), 58), ease(sg(u, .05, .95)), 8)
 BA.update(ten_ng=s_ten_ng, ten=s_ten, hai_ng=s_hai_ng, hai=s_hai)
 # ================= jou_ng 牌の上下は、ばらばら =================
