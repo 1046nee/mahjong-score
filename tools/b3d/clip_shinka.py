@@ -2,7 +2,7 @@
 """「全自動卓の、変遷50年」の、この動画だけの所（daihon_clip.py が読む）。絵は shinka3d.py（機械）と、人の出る場面 shinkah3d.py・hitob3d.py（shinka.*）
 上に出し続ける物: ①6つの仕事の表（手 → 機械 と変わる。時代ごとのちがいが、ひと目で分かる）②その下の札（赤だいだい＝困りごと・緑＝変えた所と年・紺＝しくみ）"""
 BUB = {("te_ng", 0): (.34, -128, 70, .0), ("ten_ng", 0): (.10, -82, 60)}      # te_ng は、上の札の裏にかくれるので、OVER で顔の横に出す
-SUBY = {k_: 1340 for k_ in NOTE}      # 補足（説がある、など）のある場面は、字幕を少し上げて、その下に補足を置く（2026-12-27 ユーザーの指定）
+SUBY = {k_: 1326 for k_ in NOTE}      # 補足（説がある、など）のある場面は、字幕を少し上げて、その下に補足を置く（2026-12-27 ユーザーの指定）
 def note(im, tx, u=1):
     """補足（小さい黒い札）。**字幕のすぐ下**に置く"""
     q = ease(u / .25)
@@ -27,7 +27,7 @@ _FD = {}; FUDA_DY = {("jou_gi", "磁石は、2ミリ下"): 190, ("jou_gi", "磁�
 def fuda_y(k):
     """部品の名札を、部品の上下どちらへ・どれだけ離すか。場面の全部のコマの場所を先に見て、上の札・字幕・注意書き・ほかの名札に当たらない所を、1つに決める（場面の中では動かさない）"""
     if k in _FD: return _FD[k]
-    a, b = K[k]["t"]; F = [json.load(open(FR[m][1][:-4] + ".json")).get("fuda3d") or {} for m in has(a, b) if os.path.exists(FR[m][1][:-4] + ".json")]; O = {}; shita = 1244 if k in NOTE else 1312
+    a, b = K[k]["t"]; F = [json.load(open(FR[m][1][:-4] + ".json")).get("fuda3d") or {} for m in has(a, b) if os.path.exists(FR[m][1][:-4] + ".json")]; O = {}; shita = 1230 if k in NOTE else 1312
     def waku(tx, v, dy): q = tw(tx, 46) / 2 + 20; cx = min(max(v[0] * W, SAFE[0] + q), SAFE[2] - q); cy = v[1] * H + dy; return cx - q, cy - 35, cx + q, cy + 35
     def dame(tx, dy):
         n = 0
