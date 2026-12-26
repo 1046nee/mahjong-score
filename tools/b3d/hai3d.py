@@ -200,9 +200,23 @@ def s_kyoku(u=.7):
     room("#1A4F63", "#07202B", .6, "#123F50", 0, .35); a = smooth((u - .10) / .38); t = max(0, u - .50) * 3.4; z1 = lerp(2.34, 1.42, a) if u < .50 else 1.42 + .62 * (1 - hane(t)); futairo((0, 0, .42), .78, .56, AKA, name="sita"); futairo((0, 0, z1), .78, .56, AO, name="ue", yaw=.05 * math.sin(t * 9) * math.exp(-2 * t) if u > .5 else 0)
     q = cl((2.35 - z1) / .9); oshi(0, .72, z1 - .30, q, "#FFB08A", 3, .62); lights(1.1); point((0, -1.0, 1.0), 16 * q, "#FF8A5A", .2); cam((.9, -6.4, 2.1), (0, 0, 1.18), 70, 7)
 KY = 6.6; LZ = 1.08      # LZ＝円ばんの面の高さ（下の磁石が、床にかくれないように）
+def nisyoku(name, m1, m2, sakai, jiku="Z", ue=None):
+    """1つの体に、2つの材質（境目は、物の座標 jiku＝sakai の面。境目より下が m2）。**表の白と背の色は、同じ仲間のプラスチックを、型の中で1つに固めた物なので、すき間もみぞも無い**（2026-12-27 ユーザーの指摘。大洋技研の工場の記事）。ue＝この高さ（Z）より上だけを m2 にする（途中まで色が付いた形）"""
+    n = f"{name}{sakai:.4f}{jiku}{'' if ue is None else f'{ue:.4f}'}"; m = bpy.data.materials.get(n)
+    if m: return m
+    m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; [nt.nodes.remove(q) for q in list(nt.nodes)]; B = []
+    for s in (m1, m2):      # 2つの材質の、値を写す
+        b = nt.nodes.new("ShaderNodeBsdfPrincipled"); q = s.node_tree.nodes["Principled BSDF"]
+        for a_ in b.inputs:
+            c_ = q.inputs.get(a_.name)
+            if c_ is not None and hasattr(a_, "default_value") and a_.type != "STRING": a_.default_value = c_.default_value[:] if hasattr(c_.default_value, "__len__") else c_.default_value
+        B.append(b)
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sp.inputs[0]); k = nt.nodes.new("ShaderNodeMath"); k.operation = "LESS_THAN" if jiku == "Z" else "GREATER_THAN"; k.inputs[1].default_value = sakai; nt.links.new(sp.outputs[jiku], k.inputs[0]); f = k.outputs[0]
+    if ue is not None: h = nt.nodes.new("ShaderNodeMath"); h.operation = "GREATER_THAN"; h.inputs[1].default_value = ue; nt.links.new(sp.outputs["Z"], h.inputs[0]); x = nt.nodes.new("ShaderNodeMath"); x.operation = "MULTIPLY"; nt.links.new(f, x.inputs[0]); nt.links.new(h.outputs[0], x.inputs[1]); f = x.outputs[0]
+    mx = nt.nodes.new("ShaderNodeMixShader"); o = nt.nodes.new("ShaderNodeOutputMaterial"); nt.links.new(f, mx.inputs[0]); nt.links.new(B[0].outputs[0], mx.inputs[1]); nt.links.new(B[1].outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); return m
 def yoko(yaw, z, x=0.0, sx=1.0):
     """すけた牌を、真横から（絵の面が上）。中の磁石は、上が青・下が赤。背の色の板で、表と裏が分かる"""
-    e = add(bpy.data.objects.new("yoko", None)); w, h, t = TW * KY, TL * KY, TT * KY; g = SUKE(); box((0, 0, t * .13), (w, h, t * .74), g, bev=.10).parent = e; box((0, 0, -t * .375), (w, h, t * .25), glass("sukeki", "#FFC23C", .85, .05), bev=.08).parent = e
+    e = add(bpy.data.objects.new("yoko", None)); w, h, t = TW * KY, TL * KY, TT * KY; g = SUKE(); o = box((0, 0, 0), (w, h, t), nisyoku("sukeN", SUKE(), glass("sukeki", "#FFC23C", .85, .05), t * -.25), bev=.10); o.parent = e
     o = tile("z7", (0, 0, 0), (0, 0, 0), KY * .985); o.parent = e; o.scale = (o.scale[0], o.scale[1], o.scale[2] * .02); o.location = (0, 0, t * .505); j = futairo((0, 0, 0), .40, .50, AO, name="naka"); j.parent = e; e.location = (x, 0, z); e.rotation_euler = (0, yaw, 0); return e
 def taku_naka(x, q=0.0):
     """卓の円ばん（すける）と、その下をすべる磁石（赤が上）"""
@@ -252,14 +266,13 @@ def s_seki(u=.55):
     x0 = 1.62 - 3 * dx + min(1.25, mv) * dx * .75; q = cl((u - .30) / .62); h = math.sin(math.pi * q); p = V3((x0 - .25 * q, -1.18 * q, zb + .80 * h - .30 * q)); o = tile("m1", p, (0, 0, 0), K); o.rotation_euler = (Matrix.Rotation(.92 * smooth(q * 1.8), 3, "X") @ Matrix.Rotation(math.pi + .16 * math.sin(math.pi * q), 3, "Z")).to_euler()
     hit > .05 and [sen([p + V3((s_ * (.34 + .10 * j), .10, -.10 + .20 * j)), p + V3((s_ * (.44 + .13 * j), .10, -.02 + .26 * j))], .012, mat("hajiku", "#FFFFFF", .5, 3)) for s_ in (-1, 1) for j in range(2)]; lights(1.1); cam((.25, -5.2, 3.7), (.05, -.30, .40), 74, 6)
 def s_se(u=1.0):
-    """①骨（白）と竹（茶色）の2枚が、はなれて並ぶ → 合わさって、昔の牌になる ②昔の牌が左へよって、右に、真っ白な今の牌が来る ③昔の竹と同じ所に、上から黄色がぬられて、同じ2色になる。物どうしは、重ねない・芽は出さない（2026-12-26 ユーザーの指定）"""
+    """①骨（白）と竹（茶色）の2枚が、はなれて並ぶ → 合わさって、昔の牌になる ②昔の牌が左へよって、右に、真っ白な今の牌が来る ③昔の竹と同じ所が、上から黄色に変わって、同じ2色になる（**1つの体のまま、色だけが変わる。境目に、すき間は無い**）。物どうしは、重ねない・芽は出さない（2026-12-26 ユーザーの指定）"""
     room("#C9A66B", "#6E4A24", .75, "#A97C45", 0, .7); T_ = 5.5; t = u * T_; K = 4.9; w, tt_, H = TW * K, TT * K, TL * K; z = H / 2; j = smooth((t - 1.15) / .55); y_ = smooth((t - 2.75) / .5); s = smooth((t - 3.55) / 1.0); YW = -.50
     bn, tk, td = mat("hone", "#EFE3C4", .45, sss=.15), mat("take", "#C98F3E", .4), mat("take2", "#8F5E22", .5); e = add(bpy.data.objects.new("old", None)); e1, e2 = (add(bpy.data.objects.new(n, None)) for n in ("ho", "tk")); e1.parent = e2.parent = e; e1.location = (-.40 * (1 - j), 0, 0); e2.location = (.40 * (1 - j), 0, 0)
-    tb = tt_ * .54; tk_ = tt_ * .42; box((-tt_ / 2 + tb / 2, 0, z), (tb, w, H), bn, bev=.05, par=e1); box((tt_ / 2 - tk_ / 2, 0, z), (tk_, w, H), tk, bev=.05, par=e2); [box((tt_ / 2 + .001, w * q, z), (.010, .012, H * .90), td, bev=0, par=e2) for q in (-.34, -.17, .02, .2, .35)]; [box((tt_ / 2 - tk_ / 2, -w / 2 - .001, h * H), (tk_ * .92, .010, .02), td, bev=0, par=e2) for h in (.32, .70)]; tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), e1)      # 表の赤い丸（一筒）
+    tb = tt_ * .54; tk_ = tt_ * .42; tb += tt_ * .04; box((-tt_ / 2 + tb / 2, 0, z), (tb, w, H), bn, bev=.018, par=e1); box((tt_ / 2 - tk_ / 2, 0, z), (tk_, w, H), tk, bev=.018, par=e2); [box((tt_ / 2 + .001, w * q, z), (.010, .012, H * .90), td, bev=0, par=e2) for q in (-.34, -.17, .02, .2, .35)]; [box((tt_ / 2 - tk_ / 2, -w / 2 - .001, h * H), (tk_ * .92, .010, .02), td, bev=0, par=e2) for h in (.32, .70)]; tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), e1)      # 表の赤い丸（一筒）
     e.location = (lerp(0, -.72, y_), 0, .0); e.rotation_euler = (0, 0, YW)
     if y_ > .01:      # 今の牌: 白だけの形 → 背中のがわに、上から黄色
-        g = add(bpy.data.objects.new("ima", None)); shi = mat("shiroI", "#F7F4EA", .25, coat=.4); kin = mat("kiI", KI, .25, coat=.4); hy = H * s; box((-tt_ / 2 + tb / 2, 0, z), (tb, w, H), shi, bev=.05, par=g); box((tt_ / 2 - tk_ / 2 - .010, 0, z), (tk_ + .02, w, H), shi, bev=.05, par=g); s > .01 and box((tt_ / 2 - tk_ / 2 + .004, 0, H - hy / 2 + .003), (tk_, w + .012, hy + .006), kin, bev=.05, par=g).__setattr__("name", "kiiro"); tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), g); g.location = (.72 + 2.4 * (1 - y_), 0, 0); g.rotation_euler = (0, 0, YW)
-        if 0 < s < 1: ha = add(bpy.data.objects.new("hake", None)); ha.parent = g; box((0, 0, 0), (tk_ * 1.05, .10, .16), mat("hakeK", "#F6D98A", .7), bev=.03, par=ha); box((0, 0, .17), (tk_ * 1.10, .12, .18), mat("hakeG", "#C7CED2", .25, metal=.8), bev=.02, par=ha); bou((0, 0, .25), (.10, -.10, 1.25), .055, mat("hakeE", "#8A4E22", .4, coat=.3), .075, ha); ha.location = (tt_ / 2 - tk_ / 2, -w / 2 - .06, H - hy + .10); nazuke(ha, "hake_")
+        g = add(bpy.data.objects.new("ima", None)); shi = mat("shiroI", "#F7F4EA", .25, coat=.4); kin = mat("kiI", KI, .25, coat=.4); box((0, 0, z), (tt_, w, H), nisyoku("ima", shi, kin, tt_ / 2 - tk_, "X", H / 2 - (H + .02) * s), bev=.05, par=g); tama((-tt_ / 2, 0, z), .20, mat("beni", "#B8322A", .5), (.10, 1, 1), g); g.location = (.72 + 2.4 * (1 - y_), 0, 0); g.rotation_euler = (0, 0, YW)
     lights(1.05); z_ = smooth((t - 2.6) / .8); cam(V3((0, -5.6, 1.75)).lerp(V3((0, -6.6, 1.75)), z_), (0, 0, .86), 66, 7)
 def s_migaku(u=.5):
     """たるの中（物理の計算の、ある瞬間）"""

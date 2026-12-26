@@ -503,7 +503,11 @@ def s_deji(u):
     if kawatta: bpy.context.view_layer.update(); from bpy_extras.object_utils import world_to_camera_view as wc; o, w_, h_, y_ = SMH_ALL[-1]; Q = [wc(sc, cam, o.matrix_world @ V3((x_ * w_ / 2, y_, z_ * h_ / 2))) for x_, z_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; DG["q"] = [[round(p.x, 5), round(1 - p.y, 5)] for p in Q]; DG["n"] = round((o.matrix_world.to_3x3() @ V3((0, -1, 0))).normalized().dot((M.translation - o.matrix_world.translation).normalized()), 4)
 nami_ = lambda x: x * x * (3 - 2 * x)
 _heads = heads_
-def heads_(): return {**_heads(), **({"digi": DG["q"], "digin": DG["n"]} if "q" in DG else {})}
+PTW = {}      # 名前 → 世界の座標。コマの .json の pt に、画面の中の場所（0〜1）で残す（字や枠をのせるため）
+def pt_():
+    if not PTW: return {}
+    from bpy_extras.object_utils import world_to_camera_view as wc; bpy.context.view_layer.update(); return {"pt": {k: [round(v.x, 4), round(1 - v.y, 4)] for k, p in PTW.items() for v in [wc(sc, cam, V3(p))]}}
+def heads_(): return {**_heads(), **pt_(), **({"digi": DG["q"], "digin": DG["n"]} if "q" in DG else {})}
 # ================= ap_end 締め =================
 def s_ap_end(u):
     t = u * 5.062; mise("00", 9.6); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); a = t * 4.8; k = 1 - ease(sg(u, .80, 1)) * .5; F = lambda s, p: FURU(s, a + p)
@@ -511,15 +515,16 @@ def s_ap_end(u):
     v = min(1, u / .20); z = .50 * (1 - v * v) + .05 * abs(math.sin(math.pi * sg(u, .20, .29))) + .012 * abs(math.sin(math.pi * sg(u, .29, .34))); o = hai("chaku", "z7", C + V3((.0, -.335, T_ + TLm * .5 + z)), (math.pi / 2 + .9 * (1 - v), .5 * (1 - v), .6 * (1 - v))); [vis(_kids(o_), False) for o_ in HEYA["00"] if o_.name.startswith("wakiz")]; X.point(C + V3((0, -.42, T_ + .10)), .5 * ease(sg(u, .19, .24)) * (1 - .6 * ease(sg(u, .3, .6))), "#FFE2A0", .05)
     cam2(((.0, -5.1, 1.95), (0, -.70, 1.08), 82), ((.0, -4.9, 1.90), (0, -.70, 1.08), 82), ease(u), 8)
 BA.update(jou_ng=s_jou_ng, nokoru=s_nokoru, deji=s_deji, ap_end=s_ap_end)
+if arg("--video", "") == "hai": exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hai_hito.py"), encoding="utf-8").read(), "hai_hito.py", "exec"))      # 「麻雀牌ができるまで」の、卓と人のいる場面
 # ================= 描く =================
 _q = _h[_j:_k]      # 消す所だけ、まとめて消す形に（1つずつ消すと、1コマに2秒かかる。消える物は同じ）
 for _a, _b in (("[bpy.data.objects.remove(o, do_unlink=True) for o in [o for o in bpy.data.objects if o.name not in MOTO]]", "bpy.data.batch_remove([o for o in bpy.data.objects if o.name not in MOTO])"),
     ("[bpy.data.meshes.remove(m) for m in [m for m in bpy.data.meshes", "bpy.data.batch_remove([m for m in bpy.data.meshes"), ('not m.name.startswith("wa0")]]', 'not m.name.startswith("wa0")])')): assert _q.count(_a) == 1, _a; _q = _q.replace(_a, _b)
 exec(compile("W0 = sc.world\n" + _q, "hitob3d.py", "exec")); _haichi = haichi
-EXPO = dict(te=.15, te_ng=.25, han_ng=.05, zen=.25)
+EXPO = {} if arg("--video", "") == "hai" else dict(te=.15, te_ng=.25, han_ng=.05, zen=.25)
 _BCg = bbox.__globals__["_BC"]; _BC0 = dict(_BCg)      # 角を丸めた箱の、使い回しの形（前のコマで消えた物は、忘れる）
-SAGE = dict(te=.27, te_ng=.10, han_ng=.20, zen=.13, ten_ng=.14, hai_ng=.29, hai=.21, ten=lambda u: .14 if u < TEN_A else 0 if u < TEN_B else .32)      # 絵を下げる量（上の「6つの仕事の表」と札が、人の顔に重ならないように）
-def haichi(nm, u): DG.clear(); _BCg.clear(); _BCg.update(_BC0); modosu(); _haichi(nm, u); sc.view_settings.exposure = EXPO.get(nm, .30); g = SAGE.get(nm, 0); cam.data.shift_y = g(u) if callable(g) else g
+SAGE = SAGE_H if arg("--video", "") == "hai" else dict(te=.27, te_ng=.10, han_ng=.20, zen=.13, ten_ng=.14, hai_ng=.29, hai=.21, ten=lambda u: .14 if u < TEN_A else 0 if u < TEN_B else .32)      # 絵を下げる量（上の「6つの仕事の表」と札が、人の顔に重ならないように）
+def haichi(nm, u): DG.clear(); PTW.clear(); _BCg.clear(); _BCg.update(_BC0); modosu(); _haichi(nm, u); sc.view_settings.exposure = EXPO.get(nm, .30); g = SAGE.get(nm, 0); cam.data.shift_y = g(u) if callable(g) else g
 KG.KIRI.clear(); KG.KIRI.update(KIRE)
 if arg("--fuda", ""):      # 札の、画面の中の場所（0〜1。左上が 0,0）を、1コマごとに書き出す: --tl <表> --fuda <出力.json>
     from bpy_extras.object_utils import world_to_camera_view as _w2; TL_ = json.load(open(arg("--tl", ""), encoding="utf-8")); D_ = {}
