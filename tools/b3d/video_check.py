@@ -33,7 +33,7 @@ def moves(F, fps=30):
             a = None
     add("止まったままの絵が、2秒以上つづかない", not L, "・".join(L[:6]))
     e = np.abs(F[2:] - F[:-2]).reshape(len(F) - 2, -1).mean(1); fl = [i + 1 for i in range(len(e)) if m[i] > 9 and m[i + 1] > 9 and e[i] < .30 * min(m[i], m[i + 1])]; add("1コマだけのちらつきがない", not fl, "・".join(f"{i / fps:.2f}秒" for i in fl[:8]))
-    n = int(cut[:3 * fps].sum()); add("始まりの3秒が、よく動く", n >= 1 or m[:3 * fps].mean() > 1.2, f"カット {n + 1}・動き {m[:3 * fps].mean():.1f}"); c = np.flatnonzero(cut); c = c[np.insert(np.diff(c) > 3, 0, True)] if len(c) else c; return len(c) + 1
+    n = int(cut[:3 * fps].sum()); sec = [float(m[i * fps:(i + 1) * fps].mean()) for i in range(3)]; hd = float(m[:fps // 2].mean()); add("始まりの3秒が、よく動く（0.0秒から動いている・1秒ごとに変化）", (n >= 1 or m[:3 * fps].mean() > 1.2) and hd > .5 and min(sec) > .7 and F[0].mean() > 12, f"カット {n + 1}・始めの0.5秒 {hd:.1f}・1秒ごと " + "/".join(f"{x:.1f}" for x in sec) + ("" if F[0].mean() > 12 else "・1コマ目が黒い")); c = np.flatnonzero(cut); c = c[np.insert(np.diff(c) > 3, 0, True)] if len(c) else c; return len(c) + 1
 def furue(mp4, w=270, h=480, fps=30):
     """**震え**（1コマおきに行ったり来たりする所）: 続く4コマが A・B・A・B と、同じ絵を交互に出す場所。画面を 18×30 の升に分けて見るので、店の奥の小さい人でも分かる。
     静止画では分からない（2026-12-24 雀荘の本番で、奥の人が毎コマ左右へ動いていたのを、静止画の見直しでは見つけられなかった）"""

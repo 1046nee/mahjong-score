@@ -18,6 +18,18 @@ for i, c in ((0, "#2E2A27"), (4, "#1E1A18"), (5, "#24201D")):      # こい眉�
     hd = bpy.data.objects[f"headroot{200 + i}"]; m = pmat("sk_mayu" + c, c, .8, .02); L = [_line(f"my{i}{sx}", hd, [(sx * (.024 + .050 * q / 6), .034 + .017 * q / 6 - .006 * (q / 6) ** 2) for q in range(7)], m, .0066) for sx in (-1, 1)]
     if i == 0: L += [fsphere(f"hg{sx}", .021, V3((sx * .019, .1120, -.040)), m, (1.18, .45, .52), hd) for sx in (-1, 1)]
     MAYU[i] = L
+def boushi(i):
+    """黒いハット（中折れ帽）。上司だけがかぶるので、遠くの絵でも、だれが上司かすぐ分かる（2026-12-26 ユーザーの指定）。頭の部品につけるので、首の動きについてくる。像も同じ形"""
+    hd = bpy.data.objects[f"headroot{200 + i}"]; blk, obi = pmat("sk_hat", "#17181B", .62, .05), pmat("sk_obi", "#5B2029", .5, .03); e = bpy.data.objects.new(f"hat{i}", None); add(e); e.parent = hd; e.location = (0, -.010, .088); e.rotation_euler = (math.radians(7), 0, 0); n = 56
+    def men(nm, P, m, close=True):      # 輪を重ねた面
+        me = bpy.data.meshes.new(nm); V = [tuple(p) for r in P for p in r]; F = [(a * n + q, a * n + (q + 1) % n, (a + 1) * n + (q + 1) % n, (a + 1) * n + q) for a in range(len(P) - 1) for q in range(n)]; me.from_pydata(V, [], F + ([tuple(range((len(P) - 1) * n, len(P) * n))] if close else [])); me.materials.append(m); [setattr(f, "use_smooth", True) for f in me.polygons]; o = bpy.data.objects.new(nm, me); add(o); o.parent = e; return o
+    wa = lambda r, z, f=lambda t: (1, 0): [(r * math.sin(t) * .97 * f(t)[0], r * math.cos(t) * 1.04 * f(t)[0], z + f(t)[1]) for t in (math.tau * q / n for q in range(n))]
+    sori = lambda t: (1, .020 * abs(math.sin(t)) ** 2 - .010 * max(0, math.cos(t)))      # つば: 横が反って、前が下がる
+    men(f"hatb{i}", [wa(.146, .004), wa(.205, .002, sori), wa(.213, .006, sori), wa(.205, .010, sori), wa(.146, .014)], blk, False)
+    kubo = lambda k: (lambda t: (1 - .10 * k * max(0, math.cos(t)) * abs(math.sin(t)) * 2, .016 * k * (abs(math.sin(t)) - .5)))      # 上は、前がつままれて、まん中がへこむ
+    men(f"hatc{i}", [wa(.152, .004), wa(.151, .050), wa(.146, .100, kubo(.4)), wa(.136, .135, kubo(.9)), wa(.118, .150, kubo(1)), wa(.085, .143, kubo(1)), wa(.040, .128), wa(.008, .124)], blk)
+    men(f"hato{i}", [wa(.1535, .012), wa(.1545, .014), wa(.1540, .042), wa(.1525, .044)], obi, False)
+[boushi(i) for i in (0, 4, 5)]      # 20年前から、同じハット
 def hide(pre): return [o for o in bpy.data.objects if o.name.startswith(pre)]
 def fitg(o, w):      # fit と同じ。字は太いゴシックのまま
     k = o.data.extrude; o.data.size = 4; o.data.resolution_u = 4; bpy.context.view_layer.update(); z = w / max(o.dimensions[:2]); o.scale = (z, z, z); o.data.extrude = k / z; return o

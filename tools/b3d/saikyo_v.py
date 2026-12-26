@@ -5,7 +5,7 @@
 borrow("jansou3d.py", ["feet"]); REST = lambda i: tuple(PEOPLE[NM[i]]["body"]["R"]["rest"]); WALLP, RIVP = tuple(TB(.14, -.30, TOP + .10)), tuple(TB(-.02, -.29, TOP + .09)); borrow("sasou_v.py", ["uchi", "wv"]); T_ = lambda p: tuple(p); R0T, L0T = T_(R0), T_(L0); KU = tuple(map(tuple, KUMU))
 import daihon as _dh
 _TL = json.load(open(arg("--timeline", ""), encoding="utf-8"))
-MV_ = dict(ore=.35, reki=.30, app=.62, ai=.35, yara=.45, damaru=.45, settai=.55, wasure=.55, ap_calc=.25, ap_in=.45, ap_rank=.45, hibi=.50, top=.45, yappari=.60, ap_end=.72)
+MV_ = dict(ore=.35, reki=.30, app=.62, ai=.35, yara=.45, damaru=.45, settai=.55, wasure=.55, ap_calc=.25, ap_in=.45, ap_rank=.45, hibi=.50, ap_saga=.35, top=.45, yappari=.60, ap_end=.72)
 _dh.MOVE.setdefault("saikyo", MV_)      # 声のあとに、動きとふきだしを見せる秒（clip_saikyo.py も、この1行を読む）
 _WP, _TA = _dh.retime("saikyo", _TL, [s["key"] for s in _TL if not s["key"].startswith("ap_") or s["key"] == "ap_end"]); SAY = {s["key"]: [_WP.old(x[0]) - s["old"][0] for x in s["say"]] for s in _TA}      # 言い始めの秒（詰めたあとの声に合うように、作った時の長さに直した物。場面の頭から）
 FR_B = th_((BX, BY), (-.1, -5.8)); _H = lambda i: PEOPLE[NM[i]]["body"]["head"]
