@@ -399,5 +399,5 @@ def kesu():
     bpy.data.batch_remove([m for m in bpy.data.meshes if m.users == 0 and m.as_pointer() not in nk] + [c for c in bpy.data.curves if c.users == 0] + [c for c in bpy.data.lights if c.users == 0] + [c for c in bpy.data.cameras if c.users == 0] + [w for w in bpy.data.worlds if w != sc.world])
 K3.kesu = kesu
 SH = {k: globals()["s_" + k] for k in ("op", "han", "han_gi", "zen_ma", "zen_su", "zen_tu", "ana_ng", "ana", "dice", "hai_gi", "jou", "matome")}      # A の12場面だけ（ほかの部品の s_te などを、まぎれこませない）
-K3.FUDA.update(FUDA3D)
+K3.FUDA.update({k: v for k, v in FUDA3D.items() if k not in ("han", "matome")})      # 上の札・表と同じ言葉の名札は出さない
 if __name__ == "__main__": main(SH, {})

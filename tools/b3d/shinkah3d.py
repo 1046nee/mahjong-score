@@ -485,7 +485,8 @@ for _a, _b in (("[bpy.data.objects.remove(o, do_unlink=True) for o in [o for o i
 exec(compile("W0 = sc.world\n" + _q, "hitob3d.py", "exec")); _haichi = haichi
 EXPO = dict(te=.15, te_ng=.25, han_ng=.05, zen=.25)
 _BCg = bbox.__globals__["_BC"]; _BC0 = dict(_BCg)      # 角を丸めた箱の、使い回しの形（前のコマで消えた物は、忘れる）
-def haichi(nm, u): _BCg.clear(); _BCg.update(_BC0); modosu(); _haichi(nm, u); sc.view_settings.exposure = EXPO.get(nm, .30)
+SAGE = dict(te=.27, te_ng=.10, han_ng=.20, zen=.13, ten_ng=.14, hai_ng=.29, hai=.21, ten=lambda u: .14 if u < TEN_A else 0 if u < TEN_B else .32)      # 絵を下げる量（上の「6つの仕事の表」と札が、人の顔に重ならないように）
+def haichi(nm, u): _BCg.clear(); _BCg.update(_BC0); modosu(); _haichi(nm, u); sc.view_settings.exposure = EXPO.get(nm, .30); g = SAGE.get(nm, 0); cam.data.shift_y = g(u) if callable(g) else g
 KG.KIRI.clear(); KG.KIRI.update(KIRE)
 if arg("--fuda", ""):      # 札の、画面の中の場所（0〜1。左上が 0,0）を、1コマごとに書き出す: --tl <表> --fuda <出力.json>
     from bpy_extras.object_utils import world_to_camera_view as _w2; TL_ = json.load(open(arg("--tl", ""), encoding="utf-8")); D_ = {}
@@ -493,7 +494,7 @@ if arg("--fuda", ""):      # 札の、画面の中の場所（0〜1。左上が 
         L_ = [q for q in FUDA3D.get(k_, []) if q[2] <= u_ <= q[3]]
         if L_: haichi(k_, u_); D_[f_] = [(q[0], round(v.x, 4), round(1 - v.y, 4)) for q in L_ for v in [_w2(sc, cam, V3(q[1]))]]
     json.dump(D_, open(arg("--fuda", ""), "w"), ensure_ascii=False); sys.exit(0)
-KG.FUDA.update(FUDA3D)
+KG.FUDA.update({k: v for k, v in FUDA3D.items() if k in ("ten_ng", "hai_ng")})      # 声や上の札と同じ言葉の名札は出さない（字が3つ重なって読みにくい）
 if arg("--tl", ""): KG.OUT = OUT; KG.ugokasu(haichi, BA, heads_); sys.exit(0)
 for q_ in (arg("--frames", "") or ",".join(BA)).split(","):
     nm, u_ = (q_.split("@") + [None])[:2]; t0 = time.time(); haichi(nm, float(u_) if u_ else .5); fp = os.path.join(OUT, q_.replace("@", "_") + ".png"); json.dump(heads_(), open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); print("STILL", q_, round(time.time() - t0), flush=True)
