@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """「全自動卓の、変遷50年」の、この動画だけの所（daihon_clip.py が読む）。絵は shinka3d.py（機械）と、人の出る場面 shinkah3d.py・hitob3d.py（shinka.*）
 上に出し続ける物: ①6つの仕事の表（手 → 機械 と変わる。時代ごとのちがいが、ひと目で分かる）②その下の札（赤だいだい＝困りごと・緑＝変えた所と年・紺＝しくみ）"""
-BUB = {("te_ng", 0): (.34, -128, 70, .0), ("ten_ng", 0): (.10, -100, 62)}      # te_ng は、上の札の裏にかくれるので、OVER で顔の横に出す
+BUB = {("te_ng", 0): (.34, -128, 70, .0), ("ten_ng", 0): (.10, -82, 60)}      # te_ng は、上の札の裏にかくれるので、OVER で顔の横に出す
 SIGOTO = ("裏返す", "混ぜる", "積む", "数える", "配る", "そろえる")
 KIKAI = {0: ("han", 1.35), 1: ("han", 1.75), 2: ("zen", 1.90), 3: ("ten", 2.20), 4: ("hai", 1.75), 5: ("jou", 1.95)}      # 機械に変わる場面と、その秒
 NAVY = (24, 52, 78)
@@ -53,12 +53,12 @@ def OVER(im, k, u, d, A, s):
         title(im, tx, u - t0 + (.4 if k == "deji" and t0 < .1 else 0), c, 60, 486)
     for tx, (x, y, a), dy in ((q.split("\u200b")[0], v, fuda_y(k)[q]) for q, v in (A.get("fuda3d") or {}).items()):      # 部品の名札（3Dの部品の場所に、短い線でつなぐ）
         if k in ("hai_ng", "ten_ng") or k == "jou": continue      # 声と同じ言葉・顔にかかる物は出さない
-        if a > 0: px, py = x * W, y * H; px = px + (330 - px) * (1 - ease((u - 3.25) / .35)) if (k, tx) == ("jou_gi", "磁石は、2ミリ下") else px; q = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + q), SAFE[2] - q); cy = py + dy; ImageDraw.Draw(im).line((px, py, cx, cy + (34 if cy < py else -34)), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * q, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
+        if a > 0: px, py = x * W, y * H; px = px + (330 - px) * (1 - ease((u - 3.25) / .35)) if (k, tx) == ("jou_gi", "磁石は、2ミリ下") else px; q = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + q), SAFE[2] - q); cy = py + dy; cx = min(cx, BTN[0] - q - 4) if cy > BTN[1] - 40 else cx; ImageDraw.Draw(im).line((px, py, cx, cy + (34 if cy < py else -34)), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * q, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
     return False
 def CUES():
-    c = [FO.cue(0.0, "ポン", 1)] + [FO.cue(at_("hensen", a), "ドン", 0) for a, _ in NENDAI[1:]] + [FO.cue(at_("op") + .08, "ドン", 1), FO.cue(at_("op") + .12, "ブーン", 0)] + [FO.cue(at_("te", x), "倒牌", -3) for x in (.02, .40)] + [FO.cue(at_("te", x), "牌", -2) for x in (.70, .80, .90)] + [FO.cue(at_("te_ng") + 1.55, "牌", 2), FO.cue(at_("han") + 1.3, "倒牌", 2), FO.cue(at_("han_gi") + .10, "ブーン", 2)] + [FO.cue(at_("han_gi", x), "牌", -6) for x in (.55, .65, .75, .85)]
+    c = [FO.cue(0.0, "ポン", 1)] + [FO.cue(at_("hensen", a), "ドン", 0) for a, _ in NENDAI[1:]] + [FO.cue(at_("op") + .02, "ドン", -6), FO.cue(at_("op") + .60, "ブーン", -3)] + [FO.cue(at_("te", x), "倒牌", -3) for x in (.02, .40)] + [FO.cue(at_("te", x), "牌", -2) for x in (.70, .80, .90)] + [FO.cue(at_("te_ng") + 1.55, "牌", 2), FO.cue(at_("han") + 1.3, "倒牌", 2), FO.cue(at_("han_gi") + .10, "ブーン", 2)] + [FO.cue(at_("han_gi", x), "牌", -6) for x in (.55, .65, .75, .85)]
     c += [FO.cue(at_("zen") + 1.70, "ドン", -1), FO.cue(at_("zen_ma") + .10, "倒牌", -3)] + [FO.cue(at_("zen_su", x), "牌", -3) for x in (.30, .45, .60, .75)] + [FO.cue(at_("zen_tu", x), "置く", 0) for x in (.45, .80)] + [FO.cue(at_("ana_ng", x), "置く", -5) for x in (.2, .4, .6, .8)] + [FO.cue(at_("ana") + 1.0, "ポン", 1)]
     c += [FO.cue(at_("dice", x), "牌", g) for x, g in ((.15, -2), (.28, -5), (.60, -3))] + [FO.cue(at_("ten") + 1.2, "棒", 0), FO.cue(at_("ten") + 2.20, "ピッ", 2)] + [FO.cue(at_("hai_ng", x), "牌", -1) for x in (.25, .50, .75)] + [FO.cue(at_("hai") + 1.60, "ドン", -3), FO.cue(at_("hai_gi", .5), "牌", -2)]
-    c += [FO.cue(at_("jou_ng", x), "牌", -3) for x in (.3, .7)] + [FO.cue(at_("jou_gi") + 2.35, "棒", 0), FO.cue(at_("jou_gi") + 3.9, "めくる", 2), FO.cue(at_("jou") + 1.82, "ポン", 1), FO.cue(at_("matome") + 1.9, "ドン", 0), FO.cue(at_("nokoru") + .20, "鉛筆", -7), FO.cue(at_("deji") + .15, "紙", 4), FO.cue(at_("deji") + .45, "めくる", 3), FO.cue(at_("deji") + DEJI_T, "キラ", 5), FO.cue(at_("deji") + 2.95, "ピッ", 3)] + [FO.cue(at_("deji") + 1.40 + .12 * j, "タップ", -4) for j in range(META["in_n"] + 1)] + [FO.cue(at_(s) + d, "キラ", -4) for s, d in KIKAI.values()]
+    c += [FO.cue(at_("jou_ng", x), "牌", -3) for x in (.3, .7)] + [FO.cue(at_("jou_gi") + 2.35, "棒", 0), FO.cue(at_("jou_gi") + 3.9, "めくる", 2), FO.cue(at_("jou") + 1.82, "ポン", 1), FO.cue(at_("matome") + 1.9, "ドン", -6), FO.cue(at_("nokoru") + .20, "鉛筆", -7), FO.cue(at_("deji") + .15, "紙", 4), FO.cue(at_("deji") + .45, "めくる", 3), FO.cue(at_("deji") + DEJI_T, "キラ", 5), FO.cue(at_("deji") + 2.95, "ピッ", 3)] + [FO.cue(at_("deji") + 1.40 + .12 * j, "タップ", -4) for j in range(META["in_n"] + 1)] + [FO.cue(at_(s) + d, "キラ", -4) for s, d in KIKAI.values()]
     return c
 ACTION = ("hensen", "jou_gi", "deji", "op", "te", "han", "han_gi", "zen", "zen_ma", "zen_su", "zen_tu", "ana", "dice", "ten", "hai", "hai_gi", "jou", "matome")
