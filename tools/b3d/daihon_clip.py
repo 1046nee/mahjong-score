@@ -114,6 +114,8 @@ def note(im, tx, u=1):
     if q > 0: plate(im, W / 2, 1462, tw(tx, 40, 700) + 50, 74, (16, 22, 26), int(205 * q), 12); ctext(im, W / 2, 1460, tx, 40, (255, 255, 255, int(255 * q)), 700)
 def OVER(im, k, u, d, A, s): return False
 _f = os.path.join(HERE, f"clip_{NAME}.py"); exec(compile(open(_f, encoding="utf-8").read(), _f, "exec")); APPS = {k: v for k, v in {"ap_calc": calc_, **APPS}.items() if v}      # 3Dの絵で見せる時は、clip_ の側で "ap_calc": None
+for s_ in TL:      # 声を出す時を、場面の中で後ろへずらす（clip_ の KOE = {"場面": (1つ目の秒, 2つ目の秒, …)}）
+    if s_["key"] in globals().get("KOE", {}): s_["say"] = [[x[0] + z_, *x[1:]] for x, z_ in zip(s_["say"], KOE[s_["key"]], strict=True)]
 SUBY = {**{k_: 1326 for k_ in NOTE}, **SUBY}      # 補足のある場面は、字幕を少し上げて、その下に補足を置く（2026-12-27 ユーザーの指定）
 if "sheet" in K:
     from sheet_hook import Hook
