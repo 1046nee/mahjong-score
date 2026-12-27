@@ -14,7 +14,7 @@ from catchy import CENTER_JS, OVERLAP_JS  # noqa: E402
 import note_urasuji_sheet as U  # noqa: E402
 from note_urasuji_sheet import tl, big, card, RED, ORG, GRN, PUR, TEAL  # noqa: E402
 
-OUT = os.path.join(MC.ROOT, "まじゃすこ素材", "x", "note-yakuhai"); MC.CHECKED = "2026年12月26日"
+OUT = os.path.join(MC.ROOT, "まじゃすこ素材", "x", "note-yakuhai"); MC.CHECKED = "2026年12月26日"; NAME = "note-yakuhai.png"
 AI = (("ミズチ", "#B0740E"), ("ウロボロス", "#2B2B38"), ("アナンタ", "#7A62C4"))      # 色は、公式のキャラの体の色
 NG = pathlib.Path(MC.ROOT, "assets", "naga").as_uri()      # 公式のキャラクター（ガイドラインで、商用も可。2026-12-26 ユーザー「NAGAのキャラは全て使用していい」）
 def ch(k, w, st=""): return f'<img class="ch_" src="{NG}/type-{("mizuchi", "ouroboros", "ananta")[k]}.webp" style="width:{w}px;{st}" alt="">'
@@ -69,7 +69,7 @@ def render():
           for (const e of document.body.querySelectorAll('.tile, .tb')) { const R = e.getBoundingClientRect(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.right > R.right - 3 || q.left < R.left + 3 || q.bottom > R.bottom + 3) { o.push('外 ' + n.textContent.trim().slice(0, 14) + ' ' + [R.right - q.right, q.left - R.left, R.bottom - q.bottom].map(Math.round)); break; } } }
           return o.slice(0, 20); }""")
         print("高さ", h, "比", round(794 / h, 3), "字体", g.evaluate("[document.fonts.check('900 20px \"Noto Sans JP\"','裏'),document.fonts.check('900 20px Montserrat')]"), "\nずれ", g.evaluate(CENTER_JS)[:14], "\n重なり", g.evaluate(OVERLAP_JS), "\nはみ出し", over)
-        g.screenshot(path=os.path.join(OUT, "note-yakuhai.png"), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()
+        g.screenshot(path=os.path.join(OUT, NAME), clip={"x": 0, "y": 0, "width": 794, "height": h}); b.close()
     os.remove(hp)
 
 if __name__ == "__main__":
