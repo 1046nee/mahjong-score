@@ -141,6 +141,7 @@ def yomibako(how, t, ng=False, A=0.0, sabi=0.0, tome=None, prefix=""):
                 r0, yy, zz, k_ = rd.random(), rd.uniform(-.05, .05), rd.uniform(-.03, .03), rd.random(); g_ = r0 + q * 1.5 if not ng else r0 + 9 + t * 1.5; x = g_ % 1
                 if not ng and g_ < 1: x = g_ if r0 < 0 else None
                 if x is None: continue
+                if ng and i == 2 and int(g_) == int(r0 + 9 + 1.725) and (r0 + 9 + 1.725) % 1 > .80: continue      # 青い棒が入った瞬間（1.15秒）に、右の端にいた粒は出さない（1コマだけ光って消える）
                 if ng and tome and (tk := tome(k_)) is not None and t >= (tw_ := (math.ceil(r0 + 9 + tk * 1.5) - r0 - 9) / 1.5): x = min((t - tw_) * 1.5, .02 + .10 * k_); g_ = 900 * (x > -1)      # サビが出たあとに入ってきた粒は、左でつかえる（先に入っていた粒は、そのまま流れきる）
                 L_.append(((x - .5) * 1.94, y0 + yy, z + .055 + zz)); I_.append(j + 1000 * int(g_))
             L_ and N(tsubu(L_, .017, tb, ids=I_), f"nagare{i}")
