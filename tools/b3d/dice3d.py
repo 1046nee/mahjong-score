@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """アプリの「サイコロ」の画面の絵（2026-12-24 ユーザーの指定「卓の絵に、もう少しリアルさと楽しさを」）。scene.py --scene dice から読む。
 自分の席から見下ろした、家の麻雀マット。まわりに3人（右・対面・左。架空の人）・マットの上に牌の山。サイコロは描かない（assets/dice.js が、同じカメラで上に描く）。
-  <bpy> scene.py --scene dice --roster … --tiles3d … --size 1200x980 --samples 64 --out <出力> [--only base,noback,j1,j2,j3]
-base＝ふだん／noback＝三麻（対面がいない）／j1・j2・j3＝右・対面・左の人が、よろこんでいる絵（あとで人のまわりだけ切り抜く）
+  <bpy> scene.py --scene dice --roster … --tiles3d … --size 1200x980 --samples 64 --out <出力> [--only b0,b1,n0,j02,s0006,…] [--part 0/4]
+**当たった人が手前に来るように、卓ごと回る**（2026-12-27 ユーザーの指定）。f＝手前の人（0〜3＝A〜D）・p＝画面の場所（0手前 1右 2対面 3左。人＝(f+p)%4）
+b{f}＝ふだん／n{f}＝三麻（C がいない）／j{f}{p}＝場所 p の人がよろこんでいる絵（あとで人のまわりだけ切り抜く）／s{角度4桁}・t{角度4桁}＝回っている途中（四麻・三麻。--size は小さくてよい）
 カメラの数字は <出力>/cam.json（assets/dice.js の CAM に写す）
 """
 import ast
@@ -88,7 +89,8 @@ fl_ = bpy.data.lights.new("dfill", "AREA"); fl_.energy = 16; fl_.size = 2.4; fl_
 cd_ = bpy.data.cameras.new("dcam"); cd_.sensor_fit = "HORIZONTAL"; cd_.sensor_width = 36; cam = bpy.data.objects.new("dcam", cd_); add(cam); sc.camera = cam
 CL, CT, CF = [eval(x) for x in arg("--cam", "(0,-4.024,4.375)|(0,-.15,.76)|82").split("|")]; cam.location = CL; cam.rotation_euler = (V3(CT) - V3(CL)).to_track_quat("-Z", "Y").to_euler(); cd_.lens = CF
 r = sc.render; r.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 6; r.resolution_x, r.resolution_y = W0, H0; r.resolution_percentage = 100; r.image_settings.file_format = "PNG"; r.use_persistent_data = True; sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = 0.0
-BORD = dict(j0=[.30, .52, .74, 1], j1=[.60, .18, 1, .72], j2=[.28, 0, .72, .42], j3=[0, .18, .42, .72], noback=[.28, 0, .76, .42])      # 描く所（左・上・右・下）。残りは base と同じ
+_BO = {0: [.30, .52, .74, 1], 1: [.60, .18, 1, .72], 2: [.28, 0, .72, .42], 3: [0, .18, .42, .72]}; BORD = {f"j{f}{p}": v for f in range(4) for p, v in _BO.items()}      # 描く所（左・上・右・下）。残りは b{f} と同じ
+BORD.update({f"n{f}": ([.28, 0, .76, .42] if (2 - f) % 4 == 2 else _BO[(2 - f) % 4]) for f in (0, 1, 3)})
 def heads():
     o = {}
     for i in FOLK:
@@ -98,14 +100,25 @@ bpy.context.view_layer.update(); print("HEADS", heads(), "TOP", TOP, flush=True)
 
 HU, HJ, HY, HZ = [[float(x) for x in y.split(",")] for y in arg("--head", "8,16,18,16|26,14,16,14|20,40,-3,-40|0,46,5,-46").split("|")]      # 顔の向き: 上（カメラの方）へ起こす角度のふだん｜よろこぶ・横へ回す角度のふだん｜よろこぶ
 TURN = float(arg("--turn", "165"))      # 自分（手前。ふだんは後ろ向き）が選ばれた時は、こちらへふり向いて、顔を見せる
-def pose(i, act):
-    q = PEOPLE[f"c{i}"]; B = q["body"]; h = B["head"]; b_ = Rz(i) @ V3((0, -.8 + SHIFT - BACK[i], 0)); place_body(q, b_, i * math.pi / 2 + (math.radians(TURN) if i == 0 and act == "joy" else 0), Z0[i])
-    B["lean_max"] = 0 if act == "joy" else .05
-    if act == "joy": pose_body(B, *((V3((.255, -.735, 1.40)), V3((-.255, -.735, 1.40))) if i in (0, 2) else (V3((.24, -.52, 1.45)), V3((-.24, -.52, 1.45))))); h.rotation_euler = (math.radians(HJ[i]), 0, math.radians(HZ[i])); face_set(FACES, 200 + i, "joy")
-    else: pose_body(B, V3(B["R"]["rest"]), None); h.rotation_euler = (math.radians(HU[i]), 0, math.radians(HY[i])); face_set(FACES, 200 + i, "smile")
-for nm in arg("--only", "base,noback,j0,j1,j2,j3").split(","):
-    for i in FOLK: pose(i, "joy" if nm == f"j{i}" else "n"); vis([ob for ob in kids(PEOPLE[f"c{i}"]["root"]) if ob not in GONE], True); face_set(FACES, 200 + i, "joy" if nm == f"j{i}" else "smile")
-    if nm == "noback": vis(kids(PEOPLE["c2"]["root"]), False)
+# 卓（机・マット・牌の山）は1つにまとめて回す
+GRP = bpy.data.objects.new("takugrp", None); add(GRP)
+for ob in list(bpy.data.objects):
+    if ob.parent is None and ob.name.startswith(("dtop", "dskirt", "dleg", "dmat", "drim", "yama")): ob.parent = GRP
+def per(L, x): k = int(math.floor(x)); u = x - k; return L[k % 4] * (1 - u) + L[(k + 1) % 4] * u      # 場所ごとの数を、場所の間でなめらかにつなぐ
+ZH = {i: ZB[i].scale.z for i in FOLK}
+def pose(i, act, x):
+    """i＝人・x＝画面の場所（0手前 1右 2対面 3左。回っている途中は小数）"""
+    q = PEOPLE[f"c{i}"]; B = q["body"]; h = B["head"]; bk, up = per(BACK, x), per(UPZ, x); b_ = Rz(x) @ V3((0, -.8 + SHIFT - bk, 0)); p = round(x) % 4; joy = act == "joy"
+    place_body(q, b_, x * math.pi / 2 + (math.radians(TURN) if p == 0 and joy else 0), Z0[i] - UPZ[i] + up); B["lean_max"] = 0 if joy else .05
+    z_ = ZB[i]; z_.location = Rz(x) @ V3((0, -.80 + SHIFT + .03 - bk, FZ + .055 + up / 2)); z_.rotation_euler = (0, 0, x * math.pi / 2); z_.scale.z = ZH[i] * (.10 + up) / (.10 + UPZ[i])
+    if joy: pose_body(B, *((V3((.255, -.735, 1.40)), V3((-.255, -.735, 1.40))) if p in (0, 2) else (V3((.24, -.52, 1.45)), V3((-.24, -.52, 1.45))))); h.rotation_euler = (math.radians(HJ[p]), 0, math.radians(HZ[p])); face_set(FACES, 200 + i, "joy")
+    else: pose_body(B, V3(B["R"]["rest"]), None); h.rotation_euler = (math.radians(per(HU, x)), 0, math.radians(per(HY, x))); face_set(FACES, 200 + i, "smile")
+ALL = [f"b{f}" for f in range(4)] + [f"n{f}" for f in (0, 1, 3)] + [f"j{f}{p}" for f in range(4) for p in range(4)]; NL = (arg("--only", "") or ",".join(ALL)).split(","); PT = [int(v) for v in arg("--part", "0/1").split("/")]
+for nm in NL[PT[0]::PT[1]]:
+    if os.path.exists(os.path.join(OUT, f"{nm}.png")): continue
+    f = int(nm[1:]) / 90 if nm[0] in "st" else int(nm[1]); GRP.rotation_euler = (0, 0, -f * math.pi / 2)
+    for i in FOLK: jo = nm[0] == "j" and (f + int(nm[2])) % 4 == i; pose(i, "joy" if jo else "n", (i - f) % 4); vis([ob for ob in kids(PEOPLE[f"c{i}"]["root"]) if ob not in GONE], True); face_set(FACES, 200 + i, "joy" if jo else "smile")
+    if nm[0] in "nt": vis(kids(PEOPLE["c2"]["root"]), False)
     b = BORD.get(nm); r.use_border = bool(b); r.use_crop_to_border = False
     if b: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = b[0], b[2], 1 - b[3], 1 - b[1]
-    bpy.context.view_layer.update(); r.filepath = os.path.join(OUT, f"{nm}.png"); bpy.ops.render.render(write_still=True); print("DICE", nm, flush=True)
+    bpy.context.view_layer.update(); r.filepath = os.path.join(OUT, f"{nm}_.png"); bpy.ops.render.render(write_still=True); os.replace(r.filepath, os.path.join(OUT, f"{nm}.png")); print("DICE", nm, flush=True)
