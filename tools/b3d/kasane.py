@@ -16,6 +16,7 @@ def quad(im, s, q, k=.955, holes=()):
         m = Image.new("L", a.size, 255); d = ImageDraw.Draw(m); [d.polygon([(x * W - x0, y * H - y0) for x, y in P], fill=0) for P in holes if len(P) > 2]; a = ImageChops.multiply(a, m.filter(ImageFilter.GaussianBlur(1.5)))
     g.putalpha(a); im.paste(g, (x0, y0), g)
 def phone_tex(n):
+    n = n.split(".")[0]      # Blender は、同じ名前の材料を2つ作ると「cam.001」にする
     if n not in _P:      # 角の外は透明にする（スマホの枠: 角＝幅×15%）
         s = Image.open(os.path.join(SDIR, f"sp_{n}.png")).convert("RGBA"); m = Image.new("L", (s.width * 2, s.height * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, m.width - 1, m.height - 1), s.width * .30, fill=255); s.putalpha(m.resize(s.size, Image.LANCZOS)); _P[n] = s
     return _P[n]

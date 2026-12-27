@@ -12,6 +12,7 @@ NENDAI = ((0, "1970年代"), (.27, "1976年ごろ"), (.52, "1994年"), (.77, "20
 DT0, DT1 = 2.11, 3.45      # 点数を打ち始める秒・順位が出る秒
 DEJI_T = .157 * 5.03      # 紙が、スマホに変わる秒
 KAWARU = {"deji": (DEJI_T, GR, "スコア計算　スマホで、自動"), "dice": (1.30, GR, "変えた所　ケースに、入れた")}      # 場面のとちゅうで、札が変わる
+SHIMA = ("ana_ng", "ana", "jou_gi", "jou")      # 歯車の歯・ベルトの板・円盤のふちが速く流れる場面: ちらつきを消す（shima.py）
 def hyou6(im, k, u):
     t = K[k]["t"][0] + u; t_ = t - K["op"]["t"][0]; w, g = 132, 8; x = 540 - (6 * w + 5 * g) / 2 + w / 2; now = max((n for n, (s, d) in KIKAI.items() if t >= K[s]["t"][0] + d), default=-1)
     for n, na in enumerate(SIGOTO):
