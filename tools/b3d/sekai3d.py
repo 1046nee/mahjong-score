@@ -110,8 +110,8 @@ def s_op(u=.4):
     if up < 1: te((xh, .02, z + TL * H + .36 + 3.4 * up), 1.9, 0, True)
     a = t - D; hj = hop(a, 0, .40, .62) + hop(a, .40, .20, .12); sz = 0
     for t0 in (1.62, 2.18, 2.62): sz += hop(t, t0, .40, TL * (H - K) + .05)      # 香港の牌と同じ高さまで、ぴょんと背のび
-    ya = .16 * math.exp(-3 * max(0, a)) * math.sin(14 * a) if a > 0 else 0; tatsu("z7", xj, 0, K, hj + sz, -.35 * T(t, 1.05, .25) * (1 - T(t, 1.55, .2)), ya * 1.3, name="jp")
-    hahen((xh, -.1, 0), a, 110, 1, 1.3, .026); wa((xh, 0, .02), a, 1.7); [moji(tx, (x, -.62, .03), .30, tt_, "#FFFFFF", .8, (.25, 0, 0)) for tx, x, tt_ in (("日本", xj, t + .3), ("香港", xh, a))]
+    ya = .16 * math.exp(-3 * max(0, a)) * math.sin(14 * a) if a > 0 else 0; ot = cl(t / .20); od = 1.5 * (1 - ot * ot) + hop(t, .20, .22, .16); tatsu("z7", xj, 0, K, hj + sz + od, -.35 * T(t, 1.05, .25) * (1 - T(t, 1.55, .2)), ya * 1.3, name="jp")
+    hahen((xj, -.1, 0), t - .20, 80, 2, 1.0, .024); wa((xj, 0, .02), t - .20, 1.1, .5, name="wa_j"); hahen((xh, -.1, 0), a, 110, 1, 1.3, .026); wa((xh, 0, .02), a, 1.7); [moji(tx, (x, -.62, .03), .30, tt_, "#FFFFFF", .8, (.25, 0, 0)) for tx, x, tt_ in (("日本", xj, t + .3), ("香港", xh, a))]
     lights(1.25); q = smooth(t / 3.3); cam((lerp(-.9, .35, q), -6.6, lerp(1.5, 2.1, q)), (-.04, 0, .62), lerp(74, 84, q), 6)
 # ---- 2 香港: 高いビルの間の部屋で、背くらべ ----
 def s_hk(u=.75):

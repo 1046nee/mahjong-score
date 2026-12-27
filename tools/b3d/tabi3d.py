@@ -76,9 +76,9 @@ def s_op(u=.4):
     for i, c in enumerate(TE14):
         if i != HERO: T(f"te{i}", c, (XT(i), 0, TL * KT_ / 2), RX(-.14) @ TATSU, KT_)
     F = lambda v: michi(v, (0, (XT(HERO), -.20, .62)), (.13, (-.25, -.95, 1.30)), (.40, (.12, -1.55, 1.50)), (.72, (-.10, -1.75, 1.62)), (1.0, (.55, -1.5, 2.25)))
-    a = kugiri(u, (.0, 0), (.10, 0), (.62, TAU * 2), (1, TAU * 2 + .35)); kami = a > TAU * 1.25; k = kugiri(u, (0, 1.35), (.24, 3.3), (1, 3.5)); shu(F(u), RZ(a) @ RY(.10 * math.sin(u * 9)), k, dict(ima=0 if kami else 1, kami=1 if kami else 0), smooth(u / .14), u * 30); ato(F, u, .30)
+    a = kugiri(u, (.0, 0), (.10, 0), (.62, TAU * 2), (1, TAU * 2 + .35)); kami = a > TAU * 1.25; k = kugiri(u, (0, 1.35), (.24, 3.3), (1, 3.5)); shu(F(u), RZ(a) @ RY(.10 * math.sin(u * 9) + .16 * math.sin(u * 60) * (1 - smooth(u / .12))), k, dict(ima=0 if kami else 1, kami=1 if kami else 0), .45 + .55 * smooth(u / .10), u * 30); ato(F, u, .30)
     g = mat("hikaru_op", "#FFD98A", .5, 4); [wa(f"wa{j}", F(.47) + V3((0, .25, 0)), 1.0 + .35 * j, (u - .44 - .04 * j) / .30, g, (math.pi / 2, 0, 0)) for j in range(2)]
-    akari((0, -.6, .9), 1.0, 1.0); c = kugiri(u, (0, 0), (1, 1)); cam((lerp(-.7, .5, c), -6.4, lerp(1.7, 2.2, c)), (0, -.7, lerp(.72, 1.28, smooth(u / .5))), 60, 6)
+    akari((0, -.6, .9), 1.0, 1.0); c = kugiri(u, (0, 0), (1, 1)); z_ = smooth(u / .36); cam((lerp(XT(HERO) - .25, .5, z_), lerp(-4.6, -6.4, z_), lerp(1.15, 2.2, z_)), (lerp(XT(HERO), 0, z_), -.7 * z_, lerp(.40, 1.28, z_)), lerp(98, 60, z_), 6)      # 1コマ目から、羽ばたく一索の寄り → 引いて、手牌の全部
 # ---- 2 400年ほど前の、紙の札 ----
 def lampu(p, u, k=1.0):
     """油の灯り（小さな皿と、ゆれる火）"""
