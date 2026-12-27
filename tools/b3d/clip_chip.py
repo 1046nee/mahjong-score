@@ -16,7 +16,7 @@ def OVER(im, k, u, d, A, s):
 def new_(im, u, d): iri(im, "new", u); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
 def omosa_(im, u, d):
     P = scr(im, "omosa"); head(im, "好きな比率で、そろえる", "スコア1ptと、チップ1枚の重さを決めるだけ", u)
-    for j, (x, y, w, h) in enumerate(META["seg"]): ring(im, P, x - 8, y - 14, x + w + 8, y + h + 14, OR, ease((u - SAY_("ap_omosa", 1) - .35 * j) / .2))
+    for j, (x, y, w, h) in enumerate(META["seg"]): ring(im, P, x - 8, y - 24, x + w + 8, y + h + 6, OR, ease((u - SAY_("ap_omosa", 1) - .80 * j) / .2))
 def g_(im, u, d):
     a, b = SAY_("ap_g", 0) + .35, SAY_("ap_g", 1) + .30; n = "g_score" if u < a else "g_chip" if u < b else "g_all"; scr(im, n); head(im, "スコアの順位" if n == "g_score" else "チップの順位" if n == "g_chip" else "どちらも、G に", "1位は、たくみ" if n == "g_score" else "1位は、れん" if n == "g_chip" else "同じ単位で、1つの順位に", u if u < a else u - a if u < b else u - b)
 def rank_(im, u, d): P = scr(im, "g_all"); r = META["g_all"][0]; ring(im, P, 5, r[0] + 1, META["vw"] - 5, r[0] + r[1] - 1, OR, ease((u - SAY_("ap_rank", 1)) / .2)); head(im, "合わせた1位は、もも", "スコアもチップも2位なのに、合わせると1位", u)
@@ -28,5 +28,5 @@ def CUES():
     c += [FO.cue(at_("yakuman") + .05, "倒牌", 3)] + [FO.cue(at_("yakuman") + .35 + .24 * j, "棒", -5) for j in range(11)] + [FO.cue(at_("betsu") + .55 + .4 * j, "棒", -5) for j in range(8)] + [FO.cue(at_("dare") + SAY_("dare", 3), "ポン", -2)]
     c += [FO.cue(at_("ap_omosa") + SAY_("ap_omosa", 1), "タップ"), FO.cue(at_("ap_omosa") + SAY_("ap_omosa", 1) + .35, "タップ"), FO.cue(at_("ap_g") + SAY_("ap_g", 0) + .35, "タップ"), FO.cue(at_("ap_g") + SAY_("ap_g", 1) + .30, "タップ"), FO.cue(at_("ap_rank") + SAY_("ap_rank", 1), "キラ", -2)]
     return c + [FO.cue(at_("yaru") + .3 + .13 * j, "棒", -5) for j in range(9)]
-KOE = {"betsu": (.12,) * 4, "yaru": (.12,) * 4}
+KOE = {"yakuman": (.09,) * len(K["yakuman"]["say"]), "ap_g": (.10,) * len(K["ap_g"]["say"]), "ap_rank": (.12,) * len(K["ap_rank"]["say"])}      # 前の場面の声を少し後ろへ（声のない間を 0.70秒までにする）
 ACTION = ("nage", "nani", "itsu", "ura", "ron", "aka", "yakuman", "betsu", "dare", "ap_calc", "ap_omosa", "ap_g", "ap_rank", "yaru")
