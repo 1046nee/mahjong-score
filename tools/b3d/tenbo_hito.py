@@ -10,11 +10,12 @@ def kawa2_():
 KAWA = kawa2_(); HAD, TOD = 2.23, 2.62
 def s_t_zen(u):
     """青い棒が3本、点棒箱へすべりこむ。1本ごとに、上の数字が増える（21,600 → 24,600）"""
-    t = u * 2.59; mise("00", 8.2); A = (.55, .95, 1.35); n = sum(t >= a + .30 for a in A); e = ba((21600 + 1000 * n, 32200 - 1000 * (n > 0), 27900 - 1000 * (n > 1), 18300 - 1000 * (n > 2))); b0 = list(BOX0); b0[2] -= 3; d = hako(e, tuple(b0)); te_narabu(); bpy.context.view_layer.update(); M = e.matrix_world
+    t = u * 2.72; mise("00", 8.2); A = (.55, .95, 1.35); n = sum(t >= a + .30 for a in A); e = ba((21600 + 1000 * n, 32200 - 1000 * (n > 0), 27900 - 1000 * (n > 1), 18300 - 1000 * (n > 2))); b0 = list(BOX0); b0[2] -= 3; d = hako(e, tuple(b0)); te_narabu(); bpy.context.view_layer.update(); M = e.matrix_world
     for i, a in enumerate(A):
         f = nami_(sg(t, a, a + .32)); p0 = seki(0, .02, -.372 - .012 * i, .0045 + .0002 * i); b = M @ TM.TK.bou_iti(1, d.get(1, 0) + i); o = bo_(f"ze{i}", 1000, .078, 1.2); o.location = p0.lerp(b, f) + V3((0, -.02 * math.sin(math.pi * f), .05 * math.sin(math.pi * f))); o.rotation_euler = (M.to_euler().x * f, 0, 0)
     aite(lambda i: "n", t=t); X.point(M @ V3((0, .048, .10)), .20, "#FF7A4A", .05); cam2(((0, -1.06, 1.24), (0, -.365, .765), 62), ((0, -1.12, 1.11), (0, -.455, .705), 84), nami_(sg(t, 0, 1.6)), 9)
-# ---- 昔の家（op・gomu・hako・ten8・iro） ----
+# ---- 昔の家（mukashi・kazoe・iro） ----
+KZ_D = 3.09      # kazoe の長さ（秒）
 TE_O = ("m2", "m3", "m4", "p6", "p7", "p8", "s2", "s2", "s3", "s4", "s5"); PON = "p3"      # 喰いタンの1,500点（親・30符1翻）
 KH = V3((.385, -.590, 0)); KW, KD, KT, KN = .150, .104, .026, 4      # 黒い箱の場所（席0・床の上）・横・奥行き・高さ・しきりの数
 kz = lambda z: V3((KH.x, KH.y, FZ + z))
@@ -57,15 +58,6 @@ def s_t_op(u):
     h = lambda dx: V3((-(P.x + dx), -(P.y + .004), P.z - T0_ + .010)); back = nami_(sg(t, 1.35, 1.9)); ie_hito(t, (te_(*h(-.085)).lerp(te_(.13, -.36, .03), back), te_(*h(.085)).lerp(te_(-.13, -.36, .03), back)), "smile" if t < 1.6 else "n", .16)
     k = 1.75; tl = math.radians(lerp_(38, 48, b)); S_ = Matrix.Diagonal((k, k, k, 1)); taba("ta", Matrix.Translation(P + V3((0, -.012 * k, 0))) @ Matrix.Rotation(tl, 4, "X") @ S_); o = sh("sen1", 1000); o.matrix_world = Matrix.Translation(P + V3((0, .020 * k, .002))) @ Matrix.Rotation(tl, 4, "X") @ S_ @ Matrix.Diagonal((.080, .080, .080, 1))
     m = nami_(sg(t, 1.45, 2.3)); m > 0 and nagaude(V3((.34, -.95, .06)).lerp(V3((P.x + .100, P.y - .040, P.z - T0_ - .012)), m), SODE_IE); cam2(((.03, -.52, 1.33), (.0, .13, .90), 52), ((.02, -.56, 1.33), (.0, .0, .86), 52), nami_(sg(t, .3, 2.5)), 8)
-GO = V3((0, -.262, .190))      # 目の前で束ねる場所（席0・卓の面から）
-def s_t_gomu(u):
-    """100点棒が5本、1本ずつならぶ → 輪ゴムが、ぱちんとしまって、束になる"""
-    t = u * 3.71; ie_taku(u, t, False); ie_hito(t); C = V3((.0, -.660, 1.32)); G0 = seki(0, *GO); d = (C - G0).normalized(); R = Matrix((V3((1, 0, 0)), V3((1, 0, 0)).cross(d) * -1, d)).transposed().to_4x4(); K = 2.05; M = Matrix.Translation(G0) @ R; s_ = nami_(sg(t, 2.02, 2.22)); Q = ((-1, 0), (0, 0), (1, 0), (-.5, 1), (.5, 1))
-    for i, (a, b) in enumerate(Q):      # 始めは、たてに5本ならべる（数えられる）→ しまる時に、3本と2本に重なる
-        q = nami_(sg(t, .10 + .30 * i, .42 + .30 * i)); y0 = (2 - i) * TB_W * 1.30; y1 = a * TB_W; z1 = (b - .5) * TB_H; o = sh(f"go{i}", 100); o.matrix_world = M @ Matrix.Diagonal((K, K, K, 1)) @ Matrix.Translation((.26 * (1 - q) * (1 if i % 2 else -1), lerp_(y0, y1, s_), lerp_(0, z1, s_) + .02 * math.sin(math.pi * q))) @ Matrix.Rotation(1.4 * (1 - q), 4, "Z") @ Matrix.Diagonal((.080, .080, .080, 1))
-    g = nami_(sg(t, 1.55, 1.98)); bu = 1 + .10 * math.exp(-9 * max(0, t - 2.22)) * math.sin(38 * max(0, t - 2.22))
-    if g > 0: e = wagomu("gog", (0, 0, 0), TB_W * 3 + .002, TB_H * 2 + .002); w_ = lerp_(2.9, 1.0, s_) * bu; e.matrix_world = M @ Matrix.Diagonal((K, K, K, 1)) @ Matrix.Translation((lerp_(.20, .017, g), 0, 0)) @ Matrix.Diagonal((1, w_, lerp_(3.0, 1, s_) * bu, 1))
-    p = M @ V3((.084 * K * .62, -.004, -.012)); nagaude(p - V3((0, 0, T0_)), SODE_IE); X.point(G0 + d * .16 + V3((-.10, 0, .06)), .5, "#FFE2B0", .05); cam2(((.0, -.660, 1.32), G0 + V3((0, 0, .006)), 52), ((.0, -.655, 1.315), G0 + V3((0, 0, .006)), 56), u, 9)
 def nakami(u=1.0, iro=None, taba_=2):
     """箱の中身。iro(番号)＝色が付いたか（0〜1）"""
     n = 0
@@ -78,23 +70,10 @@ def hiza_(sx):
     for n, a, b, r0 in (("momo", (sx * .05, -1.16, FZ + .125), K, .054), ("sune", K, (-sx * .04, -.555, FZ + .080), .042)): a, b = V3(a), V3(b); d = b - a; o = X.cyl((a + b) / 2, r0, d.length, m, 32, 0); o.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); o.name = f"{n}{sx}"
     o = X.tama(K, .056, m); o.name = f"hizag{sx}"
 HIZA = lambda: ([X.box((0, -.68, FZ + .022), (.50, .46, .044), X.mat("zabu", "#6A3F7A", .95), bev=.02).__setattr__("name", "zabuton")], [hiza_(sx) for sx in (-1, 1)])
-def s_t_hako(u):
-    """手が、卓の下へおりる → ひざの横の黒い箱へ、束と棒を入れる"""
-    t = u * 2.57; ie_taku(u, t); ie_hito(t); HIZA(); bako(); nakami(); taba("tb0", Matrix.Translation(slot(3, 0) * .5 + slot(3, 1) * .5 + V3((0, 0, .004))) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Diagonal((1, .92, 1, 1)))
-    q = nami_(sg(t, .10, 1.35)); D = (slot(3, 4) + slot(3, 5)) * .5 + V3((0, 0, .0035)); A = seki(0, .07, -.30, .12); p = A.lerp(D, q) + V3((.05 * math.sin(math.pi * q), 0, .05 * math.sin(math.pi * q))); f = nami_(sg(t, 1.35, 1.52)); p = p + V3((0, 0, .020 * (1 - f) * (q >= 1) + .020 * (q < 1))); taba("ta", Matrix.Translation(p) @ Matrix.Rotation(math.pi / 2 * nami_(sg(t, .3, 1.2)), 4, "Z"))
-    D1 = slot(2, 4); q1 = nami_(sg(t, .16, 1.42)); f1 = nami_(sg(t, 1.48, 1.64)); o = sh("sen1", 1000); o.location = (A + V3((0, .03, 0))).lerp(D1, q1) + V3((.03 * math.sin(math.pi * q1), 0, .05 * math.sin(math.pi * q1) + .022 * (1 - f1))); o.rotation_euler = (0, 0, math.pi / 2 * nami_(sg(t, .3, 1.2)))
-    r = nami_(sg(t, 1.72, 2.25)); H = (p + V3((-.012, -.030, .034))) if r <= 0 else (D + V3((-.012, -.030, .034))).lerp(V3((.42, -1.00, FZ + .30)), r); r < 1 and nagaude(H - V3((0, 0, T0_)), (.40, -1.10, .28)); X.point(kz(.30) + V3((-.10, -.05, 0)), 1.3 * q, "#FFE2B0", .10)
-    c = nami_(sg(t, .15, 1.5)); cam2(((.03, -.64, 1.36), (.06, -.22, .80), 50), ((.36, -.80, FZ + .50), kz(.0) + V3((-.004, .012, 0)), 60), c, 9)
 HCAM = ((.372, -.725, FZ + .285), (.385, -.582, FZ + .012), 60)
-def s_t_ten8(u):
-    """黒い箱から、赤い点1つの棒と、黒い点8つの棒が、1本ずつ持ち上がる"""
-    t = u * 3.39; ie("", t, .55, 8.55); HIZA(); bako(); nakami(); taba("tb0", Matrix.Translation((slot(3, 0) + slot(3, 1)) * .5 + V3((0, 0, .004))) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Diagonal((1, .92, 1, 1))); C = V3(HCAM[0]); T_ = V3(HCAM[1]); d = (C - T_).normalized(); up = V3((1, 0, 0)).cross(d) * -1
-    for n, (v, a, s0, y) in enumerate(((1000, .05, slot(2, 4), .034), (100, 1.55, (slot(3, 4) + slot(3, 5)) * .5, -.020))):
-        q = nami_(sg(t, a, a + .38)); p = s0.lerp(T_ + d * .110 + up * y, q); o = sh(f"up{v}", v); R = Matrix((V3((1, 0, 0)), up, d)).transposed(); o.location = p; o.rotation_euler = Matrix.Rotation(math.pi / 2, 3, "Z").to_quaternion().slerp(R.to_quaternion(), q).to_euler(); o.scale = (.080 * lerp_(1, 1.12, q),) * 3; PTW[f"v{v}"] = p + up * .016
-    X.point(T_ + d * .22 + V3((-.10, 0, .05)), .55, "#FFE9C8", .06); cam2(HCAM, (HCAM[0], HCAM[1], 63), u, 18)
 def s_t_iro(u):
     """白い棒に、1本ずつ色が付く → 輪ゴムがはじけて、5本の束が、緑の500点棒1本に"""
-    t = u * 3.19; ie("", t, .55, 8.55); HIZA(); bako(); iro = lambda n: sg(t, .25 + .085 * n, .52 + .085 * n); nakami(1, iro); B = (slot(3, 0) + slot(3, 1)) * .5 + V3((0, 0, .004)); a = 1.45; q = nami_(sg(t, a - .35, a)); C = V3(HCAM[0]); T_ = V3(HCAM[1]); d = (C - T_).normalized(); up = V3((1, 0, 0)).cross(d) * -1; R = Matrix((V3((1, 0, 0)), up, d)).transposed().to_quaternion(); R0 = Matrix.Rotation(math.pi / 2, 3, "Z").to_quaternion(); p = B.lerp(T_ + d * .085 + up * .004, q); Rm = R0.slerp(R, q).to_matrix().to_4x4(); e = sg(t, a, a + .30)
+    t = u * 2.54; ie("", t, .55, 8.55); HIZA(); bako(); iro = lambda n: sg(t, .25 + .085 * n, .52 + .085 * n); nakami(1, iro); B = (slot(3, 0) + slot(3, 1)) * .5 + V3((0, 0, .004)); a = 1.45; q = nami_(sg(t, a - .35, a)); C = V3(HCAM[0]); T_ = V3(HCAM[1]); d = (C - T_).normalized(); up = V3((1, 0, 0)).cross(d) * -1; R = Matrix((V3((1, 0, 0)), up, d)).transposed().to_quaternion(); R0 = Matrix.Rotation(math.pi / 2, 3, "Z").to_quaternion(); p = B.lerp(T_ + d * .085 + up * .004, q); Rm = R0.slerp(R, q).to_matrix().to_4x4(); e = sg(t, a, a + .30)
     if e <= 0: taba("tb0", Matrix.Translation(p) @ Rm)
     else:
         for i, (x, y) in enumerate(((-1, 0), (0, 0), (1, 0), (-.5, 1), (.5, 1))):      # 5本が真ん中へ集まって、1本になる
@@ -105,5 +84,13 @@ def s_t_iro(u):
         w = t - a      # はじけた輪ゴム
         if w < .8: g = wagomu("tb0g", (0, 0, 0), TB_W * 3 + .002, TB_H * 2 + .002); g.matrix_world = Matrix.Translation(p + V3((.16 * w, .10 * w, 1.05 * w - 2.4 * w * w)) + d * .16 * w) @ Rm @ Matrix.Rotation(9 * w, 4, "Y") @ Matrix.Translation((.017, 0, 0)) @ Matrix.Diagonal((1, 1 + 1.6 * min(1, w * 8), 1 + 2.6 * min(1, w * 8), 1))
     PTW["v500"] = T_ + d * .085 + up * .022; X.point(T_ + d * .22 + V3((-.10, 0, .05)), .55, "#FFE9C8", .06); cam2((HCAM[0], HCAM[1], 63), (V3(HCAM[0]) + V3((.012, .004, .004)), HCAM[1], 60), u, 16)
-BA.clear(); BA.update(op=s_t_op, gomu=s_t_gomu, hako=s_t_hako, ten8=s_t_ten8, iro=s_t_iro, zen=s_t_zen, harau=s_h_harau, top=s_h_top, nyu=s_h_nyu)
-SAGE_H.update(op=.12, zen=.02, gomu=.06); [SAGE_H.pop(k) for k in ("te", "agari")]; EXPO_T = dict(op=.35, gomu=.35, hako=.40, ten8=.45, iro=.45)
+KZ_T = tuple(.30 + .29 * i for i in range(9)); KZ_V = (10000, 5000, 5000, 1000, 1000, 1000, 1000, 500, 500)      # 数える順（箱の左から）と、その点。合計 25,000点
+def s_t_kazoe(u):
+    """黒い箱の中の白い棒が、数える順に、1本ずつひょいと持ち上がる（上の数字は clip_tenbo.py が足していく）。4つ目のしきりは、100点棒の束（言葉ではふれない）"""
+    t = u * KZ_D; ie("", t, .55, 8.55); HIZA(); bako(); hop = lambda n: math.sin(math.pi * sg(t, KZ_T[n], KZ_T[n] + .40)) ** 2; n = 0
+    for i, v, m in NAKAMI:
+        for k in range(m): o = sh(f"nk{n}", v); o.location = slot(i, k) + V3((0, -.006 * hop(n), .034 * hop(n))); o.rotation_euler = (.35 * hop(n), 0, math.pi / 2); n += 1
+    for j in (0, 1): taba(f"tb{j}", Matrix.Translation((slot(3, 4 * j) + slot(3, 4 * j + 1)) * .5 + V3((0, -.006 * hop(n), .0035 + .034 * hop(n)))) @ Matrix.Rotation(.35 * hop(n), 4, "X") @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Diagonal((1, .92, 1, 1))); n += 1
+    C, T_ = V3(HCAM[0]), V3(HCAM[1]); X.point(T_ + (C - T_).normalized() * .22 + V3((-.10, 0, .05)), .55, "#FFE9C8", .06); cam2((V3(HCAM[0]) + V3((-.010, -.006, .012)), HCAM[1], 58), (HCAM[0], HCAM[1], 63), nami_(u), 18)
+BA.clear(); BA.update(mukashi=s_t_op, kazoe=s_t_kazoe, iro=s_t_iro, zen=s_t_zen, harau=s_h_harau, top=s_h_top, nyu=s_h_nyu)
+SAGE_H.pop("op", None); SAGE_H.update(mukashi=.12, zen=.02); [SAGE_H.pop(k) for k in ("te", "agari")]; EXPO_T = dict(mukashi=.35, kazoe=.45, iro=.45)

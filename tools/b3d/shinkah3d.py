@@ -436,12 +436,15 @@ def s_hai_ng(u):
 FUDA3D["hai"] = [("13枚が、並んで出てくる", (0, -.30, T0_ + .11), .42, .97)]
 TEJ = ("m2", "m3", "m4", "m7", "p3", "p5", "p7", "s2", "s4", "s6", "z1", "z6", "z7")
 YAY, FUY = -.245, -.342      # 配牌まで出す卓の、山のふたの場所・手牌のふたの場所（席の手前 −y）
-def taku00(q=1.0, up=1.0):
-    """配牌まで出す卓: 山は42列（84枚）。**せり上がる所のふたは、山と手牌の幅に、それぞれ合わせる**（17列分の長いふたは、この卓には無い。黒いすき間も出さない。2026-12-27 ユーザーの指定）"""
-    r, B = taku_(led=(25000,) * 4); kara_(B); [bpy.data.objects.remove(o, do_unlink=True) for o in list(B["nuno"].children)[1:]]; su, fu = X.mat("sujiG", "#0F5C44", .95), X.mat("futaG", "#1A8560", .92)
+def taku00(q=1.0, up=1.0, led=(25000,) * 4, C=(0, 0, 0), top=None, te=False):
+    """配牌まで出す卓: 山は42列（84枚）。**せり上がる所のふたは、山と手牌の幅に、それぞれ合わせる**（17列分の長いふたは、この卓には無い。黒いすき間も出さない。2026-12-27 ユーザーの指定）。te＝伏せた配牌13枚×4も置く。C・top＝卓の場所と高さ"""
+    r, B = taku_(led=led) if top is None else taku_(C, top=top, led=led); kara_(B); mae = set(bpy.data.objects.keys()); [bpy.data.objects.remove(o, do_unlink=True) for o in list(B["nuno"].children)[1:]]; su, fu = X.mat("sujiG", "#0F5C44", .95), X.mat("futaG", "#1A8560", .92)
     for s, n in enumerate((11, 11, 10, 10)):
         [hai(f"y{s}_{i}_{j}", "z5", seki(s, (i - (n - 1) / 2) * TWm * 1.01, YAY, TTm * (j + .5) - (1 - up) * .06), (math.pi, 0, s * math.pi / 2)) for i in range(n) for j in (0, 1)]
         for nm, y, w in (("yama", YAY, n * TWm * 1.01), ("te", FUY, 13 * TWm * 1.02)): a, b = (X.box(seki(s, 0, y, z), (w + d, TLm + d, .002), m, (0, 0, s * math.pi / 2), 0) for z, d, m in ((.0002, .014, su), (.0010, .008, fu))); a.name, b.name = f"suji{nm}{s}", f"futa{nm}{s}"      # ふたと、まわりの細いすじ
+        te and [hai(f"tf{s}_{k}", "z5", seki(s, (k - 6) * TWm * 1.02, FUY, TTm * .5 + .0014), (math.pi, 0, s * math.pi / 2)) for k in range(13)]
+    if top is not None:
+        for o in [o for o in bpy.data.objects if o.name not in mae and o.parent is None]: o.location = o.location + V3(C) + V3((0, 0, top - T0_))
     return B
 HAI_A, HAI_O = (.195, .415), (.665, .800)      # 伏せた13枚が、せり上がる割合・起こす割合
 def okosu(q):
@@ -480,7 +483,7 @@ def s_jou_ng(u):
 # ================= nokoru 残った仕事は、スコア計算、だけ =================
 FUDA3D["nokoru"] = [("手で書く、スコア", (0, -1.42, 1.02), .30, .97)]; NY, NZ = -1.40, .345; NH = NZ + .655      # NH＝体の座標での、机の高さ
 def s_nokoru(u):
-    t = u * 2.421; mise("00", 9.4); taku_(led=(31200, 24300, 18500, 26000)); g = .5 + .5 * math.sin(t * 5.5); X.point((0, -.02, 1.02), 1.5 + 2.0 * g, "#9FE8FF", .15)
+    t = u * 2.421; mise("00", 9.4); taku00(led=(31200, 24300, 18500, 26000), te=True); g = .5 + .5 * math.sin(t * 5.5); X.point((0, -.02, 1.02), 1.5 + 2.0 * g, "#9FE8FF", .15)
     for s in (1, 2, 3): o = isu_((0, 0, 0), s, "00", .05)
     wd = pmat("nk_ki", "#A9794C", .5, .2, 12, .3, dark="#7E5532"); hako_((0, NY, NZ - .02), (1.40, .52, .04), wd, .06); hako_((0, NY, NZ - .07), (1.30, .42, .06), wd, .05); [hako_((x, y, (NZ - .06) / 2), (.045, .045, NZ - .06), wd, .1) for x in (-.63, .63) for y in (NY - .20, NY + .20)]
     kami4((0, NY + .075, NZ + .002), 1.05); kk = X.mat("dentaku", "#2B3034", .45); hako_((.43, NY - .06, NZ + .012), (.085, .13, .020), kk, .2, (0, 0, -.2)); hako_((.436, NY - .022, NZ + .023), (.066, .028, .003), X.mat("dentakuM", "#A9C2A8", .3), .2, (0, 0, -.2)); [hako_((.43 + (c - 1.5) * .017 + r * .004, NY - .052 - r * .018, NZ + .024), (.012, .012, .005), X.mat("dentakuB", "#D9D9D4", .5), .3, (0, 0, -.2)) for c in range(4) for r in range(4)]
@@ -494,7 +497,7 @@ DEJI = (.026, .230, .157); DGW = .335; DGY = .492      # 紙が浮く・スマ�
 DG = {}
 def s_deji(u):
     """nokoru のつづき（同じ机・同じ4人・同じカメラ）。手書きの表が、机から浮いて回る → 真横を向いた瞬間にスマホに変わって、正面で止まる → 4人が喜ぶ。画面の中身は clip_shinka.py が、4すみ（DG["q"]）に重ねる"""
-    t = u * 5.03; mise("00", 9.4); taku_(led=(31200, 24300, 18500, 26000)); [isu_((0, 0, 0), s, "00", .05) for s in (1, 2, 3)]; X.point((0, -.02, 1.02), 1.5, "#9FE8FF", .15)
+    t = u * 5.03; mise("00", 9.4); taku00(led=(31200, 24300, 18500, 26000), te=True); [isu_((0, 0, 0), s, "00", .05) for s in (1, 2, 3)]; X.point((0, -.02, 1.02), 1.5, "#9FE8FF", .15)
     wd = pmat("nk_ki", "#A9794C", .5, .2, 12, .3, dark="#7E5532"); hako_((0, NY, NZ - .02), (1.40, .52, .04), wd, .06); hako_((0, NY, NZ - .07), (1.30, .42, .06), wd, .05); [hako_((x, y, (NZ - .06) / 2), (.045, .045, NZ - .06), wd, .1) for x in (-.63, .63) for y in (NY - .20, NY + .20)]
     cam2(((.10, -3.24, 1.80), (0, -1.14, .48), 64), ((.06, -3.16, 1.78), (0, -1.14, .50), 64), ease(u), 9); bpy.context.view_layer.update(); M = cam.matrix_world; k = cam.data.lens / 36
     q = nami_(sg(u, DEJI[0], DEJI[1])); d = 1.62; w = DGW * d / k; h = w * 2.06; kawatta = u >= DEJI[2]; m = M @ Matrix.Translation((0, (.5 - DGY - .0) * (16 / 9) * d / k, -d)) @ Matrix.Rotation(math.radians(-90), 4, "X"); P1 = m.translation + V3((0, 0, .006 * math.sin(t * 2.2) * sg(u, .3, .5)))
@@ -519,9 +522,9 @@ def pt_():
 def heads_(): return {**_heads(), **pt_(), **({"digi": DG["q"], "digin": DG["n"]} if "q" in DG else {})}
 # ================= ap_end 締め =================
 def s_ap_end(u):
-    t = u * 5.062; mise("00", 9.6); C = V3((0, -1.16, 0)); T_ = .56; taku_(C, top=T_); a = t * 4.8; k = 1 - ease(sg(u, .80, 1)) * .5; F = lambda s, p: FURU(s, a + p)
+    t = u * 5.062; mise("00", 9.6); C = V3((0, -1.16, 0)); T_ = .56; taku00(led=(31200, 24300, 18500, 26000), C=C, top=T_, te=True); a = t * 4.8; k = 1 - ease(sg(u, .80, 1)) * .5; F = lambda s, p: FURU(s, a + p)
     narabu4(((F(1, 0), L0), (F(1, 1), F(-1, 0)), (F(1, 2), F(-1, 1)), (R0, F(-1, 2))), u=u * 1.0)
-    v = min(1, u / .20); z = .50 * (1 - v * v) + .05 * abs(math.sin(math.pi * sg(u, .20, .29))) + .012 * abs(math.sin(math.pi * sg(u, .29, .34))); o = hai("chaku", "z7", C + V3((.0, -.335, T_ + TLm * .5 + z)), (math.pi / 2 + .9 * (1 - v), .5 * (1 - v), .6 * (1 - v))); [vis(_kids(o_), False) for o_ in HEYA["00"] if o_.name.startswith("wakiz")]; X.point(C + V3((0, -.42, T_ + .10)), .5 * ease(sg(u, .19, .24)) * (1 - .6 * ease(sg(u, .3, .6))), "#FFE2A0", .05)
+    v = min(1, u / .20); z = .50 * (1 - v * v) + .05 * abs(math.sin(math.pi * sg(u, .20, .29))) + .012 * abs(math.sin(math.pi * sg(u, .29, .34))); o = hai("chaku", "z7", C + V3((.0, -.392, T_ + TLm * .5 + z)), (math.pi / 2 + .9 * (1 - v), .5 * (1 - v), .6 * (1 - v))); [vis(_kids(o_), False) for o_ in HEYA["00"] if o_.name.startswith("wakiz")]; X.point(C + V3((0, -.42, T_ + .10)), .5 * ease(sg(u, .19, .24)) * (1 - .6 * ease(sg(u, .3, .6))), "#FFE2A0", .05)
     cam2(((.0, -5.1, 1.95), (0, -.70, 1.08), 82), ((.0, -4.9, 1.90), (0, -.70, 1.08), 82), ease(u), 8)
 BA.update(jou_ng=s_jou_ng, nokoru=s_nokoru, deji=s_deji, ap_end=s_ap_end)
 for _f in dict(hai=("hai_hito.py",), tenbo=("hai_hito.py", "tenbo_hito.py")).get(arg("--video", ""), ()): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f), encoding="utf-8").read(), _f, "exec"))      # 「麻雀牌ができるまで」の、卓と人のいる場面

@@ -119,6 +119,15 @@ def kumi(P, Q, bk=None, seed=11, tag="A", dame=(), kae={}):
 def yama4(z, bk=None, tag="Y", seats=range(4), seed=12):
     """できあがった山（17枚2段が4つ。裏が上）。z＝台の上の高さ"""
     d = yama_c(seed); return [hai(d[i], *J["wall_slot"](i // 34, (i % 34) // 2, 1 - i % 2, z), bk, f"{tag}{i}") for i in range(136) if i // 34 in seats]
+YAY, FUY = -.245, -.342      # 配牌まで出す卓の、山と、伏せた手牌の場所（shinkah3d.py の taku00 と同じ）
+def yama00(z, zt=None, bk=None, ita=False, zu=0.0):
+    """今の卓: 山は42列（84枚）と、**伏せた配牌13枚×4**。z＝山の台の高さ・zt＝手牌の台の高さ。ita＝手牌の下に、せり上げる板も描く（卓が分かれて見える時）。zu＝天板が浮いている高さ。
+    せり上がる所のふたは、山と手牌の幅に合わせる（昔の卓の、17列分の長い穴は、布でふさぐ）"""
+    zt = z if zt is None else zt; su, fu = mat("sujiG", "#0F5C44", .95), mat("futaG", "#1A8560", .92)
+    for s, n in enumerate((11, 11, 10, 10)):
+        q = Rz(s); f = lambda x, y, z_: (q @ V3((x, y, z_)), q @ Quaternion((1, 0, 0), math.pi)); [hai("z5", *f((i - (n - 1) / 2) * tw * 1.01, YAY, z + tt * (l + .5) + .0004 * l), bk, f"Y{s}_{i}_{l}") for i in range(n) for l in (0, 1)]; [hai("z5", *f((i - 6) * tw * 1.02, FUY, zt + tt * .5), bk, f"T{s}_{i}") for i in range(13)]
+        for nm, y_, w, d, dz, m_ in (("ana", -WY, 17 * tw, .022, .0004, J["FELTM"]), ("sy", YAY, n * tw * 1.01, .014, .0010, su), ("fy", YAY, n * tw * 1.01, .008, .0016, fu), ("st", FUY, 13 * tw * 1.02, .014, .0010, su), ("ft", FUY, 13 * tw * 1.02, .008, .0016, fu)): o = bbox(f"{nm}{s}", (w + d, tl + d, .0016), (0, 0, 0), m_, r=.02); o.location = q @ V3((0, y_, TOP + zu + dz)); o.rotation_euler = (0, 0, s * math.pi / 2)
+        if ita: o = bbox(f"teita{s}", (13 * tw * 1.02 + .012, .040, .008), (0, 0, 0), J["STEEL"], r=.05); o.location = q @ V3((0, FUY, zt - .0045)); o.rotation_euler = (0, 0, s * math.pi / 2)
 # ---- 店 ----
 def mise(akari=1.0, isu=(1, 2, 3), hoka=True, sora_="#141C33", k=.45):
     """雀荘の中（jansou3d.room の壁・腰板・額・時計・棚・じゅうたん・天井の灯り）と、奥のほかの卓。akari＝店の灯りの強さ・isu＝主役の卓の、いすを置く席。
@@ -188,7 +197,7 @@ def shikomi(n=1.0, k=1.0):
     """機械の中の小さい灯り（すき間からもれる光）"""
     for o in J["MLS"]: o.data.energy = {"hikari0": .55, "hikari1": .45, "hikari2": .55, "hikari3": .35, "hikari4": .3}[o.name] * k * n
 # ================= 場面 =================
-def bunkai(E, t, ts, rise, akari, neji=0.0):
+def bunkai(E, t, ts, rise, akari, neji=0.0, rise2=None):
     """卓を、まとまりごとに持ち上げて分けた形。E＝まとまりごとの割合（0＝組み上がり・1＝分かれた形）。t＝時間・ts＝計算の秒・rise＝山のせり上がり"""
     def senkesi(): kakusu([o for o in bpy.data.objects if o.name.startswith("wire")])      # 箱が分かれると、宙に浮いた線に見えるので、線は出さない
     iro(); mise(akari, ()); m = pmat("chair_m", "#2B3A44", .6, .1); D_ = dict(futa=.62, ue=.47, dan=.47, michi=.075, sara=.0, dai=-.10)
@@ -201,7 +210,7 @@ def bunkai(E, t, ts, rise, akari, neji=0.0):
     for i, e in enumerate(G["ita"]):      # 箱の板: 外へ開いて、下がる
         k = E["ita"]; q = Rz(i); e.location = q @ V3((0, -.20 * k, 0)) + V3((0, 0, -.13 * k)); e.rotation_euler = (Matrix.Rotation(i * math.pi / 2, 3, "Z") @ Matrix.Rotation(.10 * k, 3, "X")).to_euler()
     up = (TOP - ZW) * rise; [setattr(e.location, "z", ZW + up + z["dan"] + (z["ue"] - z["dan"]) * .0) for e in N["dan"]]; kakusu(N["kuchi"]) if rise > .02 else None
-    for e in yama4(ZW + up + z["dan"], KI): pass
+    r2 = rise if rise2 is None else rise2; yama00(ZW + up + z["dan"], ZW + (TOP - ZW) * r2 + z["dan"], KI, True, z["ue"]); kakusu(N["kuchi"])      # 今の卓（配牌まで出る）
     for i, o in kumi(P, Q, MID).items(): o.location.z += lerp(z["sara"], z["michi"], smooth((P[i][2] - .575) / .05))
     kakusu([bpy.data.objects["lidp"]]); ex = E["michi"]; shikomi(1, 3 + 9 * ex); [setattr(o.location, "z", o.location.z + z["michi"]) for o in N["mls"]]
     if neji: 
@@ -228,7 +237,7 @@ def s_hensen(u=.5):
         G = takudai(); kikai()
         if n == 1: furui(); w_ = moku(); [o.data.materials.__setitem__(i, w_) for o in G["ue"].children_recursive if o.type == "MESH" for i, m_ in enumerate(o.data.materials) if m_ and m_.name.startswith("tb_body")]
         N = [o for o in bpy.data.objects if o.name.startswith("lidp")]; kakusu(N); rise = (TOP - ZW) * up; n == 2 and [o.data.materials.__setitem__(i, mat("mukasi", "#B9A27A", .5)) for o in G["ue"].children_recursive if o.type == "MESH" for i, m_ in enumerate(o.data.materials) if m_ and m_.name.startswith("tb_body")]
-        yama4(ZW + rise, KI)
+        yama00(ZW + rise, None, KI) if n == 3 else yama4(ZW + rise, KI)      # 2020年の卓だけ、伏せた配牌も出る
     k = 1 + .09 * math.exp(-8 * v) * (n > 0)      # 変わった瞬間だけ大きくなって、なめらかに戻る（行ったり来たりさせると、震えに見える）
     q = t / SEC["hensen"]; kam(meguru((0, 0, .70), lerp(1.52, 1.44, q) / k, lerp(-1.05, -.62, q), lerp(.86, .62, smooth(q))), (0, 0, .735), 42, 6, sh=-.13); f = math.exp(-9 * v) * (n > 0)
     lt(meguru((0, 0, 1.0), 1.7, -1.0, 1.2), (0, 0, .75), 14 + 60 * f, "#FFE2B8", .5); lt((0, 1.5, 1.5), (0, 0, .8), 8 * (1 - q) + 40 * f, "#FFD9A0", .4)
@@ -416,9 +425,9 @@ def s_jou(u=.5):
     shikomi(1, 4.5); lt((-.5, -.9, 1.35), (0, -.2, .66), 6, "#FFEBCF", .3); lt((.6, -.8, .9), (0, -.2, .66), 2.4, "#CFEBFF", .25); a = lerp(-.42, .14, smooth(u)); k = smooth((t - .4) / 1.2) * (1 - smooth((t - TB - .02) / .55)); kam(V3((XG, -WY + .02, zb)) + V3((math.sin(a), -math.cos(a), 0)) * lerp(.27, .150, k) + V3((0, 0, lerp(.34, .205, k))), V3((XG, -.205, zb - .01)).lerp(V3((XG, -WY + .010, zb + .018)), k), 42, 9, sh=.02)
 FUDA3D["jou"] = [("まん中から2ミリずれた磁石", (0, -.267, .69), .27), ("逆さま", (0, -.262, .76), .55)]
 def s_matome(u=.5):
-    """op の逆回し: 空中の部品が、年の順に戻ってきて、カチッと1台に組み上がる → 山がせり上がる"""
+    """op の逆回し: 空中の部品が、年の順に戻ってきて、カチッと1台に組み上がる → 山と、伏せた配牌が、せり上がる"""
     t = u * SEC["matome"]; q = lambda a, d=.34: 1 - (lambda k: k * k * (2.7 * k - 1.7) if k < 1 else 1)(sg(t, a, a + d)); E = dict(dai=q(.10), sara=0, michi=q(.38), dan=q(.62), ita=q(.86), ue=q(1.12, .36), futa=q(1.34, .34)); hi = smooth((t - 1.45) / .6)
-    r = smooth((t - 1.95) / .55); bunkai(E, t, 13.0 + t * 1.1, r, lerp(.34, .95, hi), cl(t - 1.50, .001)); a = lerp(.42, -.30, smooth(u)) ; R = lerp(1.80, 1.40, smooth((t - .9) / 1.7)); kam(meguru((0, 0, .70), R, a, lerp(.58, .74, smooth(u))), (0, 0, lerp(.82, .74, smooth((t - .8) / 1.4))), 41, 6, sh=.02)
+    r = smooth((t - 1.72) / .48); bunkai(E, t, 13.0 + t * 1.1, r, lerp(.34, .95, hi), cl(t - 1.50, .001), smooth((t - 1.90) / .48)); a = lerp(.42, -.30, smooth(u)) ; R = lerp(1.80, 1.40, smooth((t - .9) / 1.7)); kam(meguru((0, 0, .70), R, a, lerp(.58, .74, smooth(u))), (0, 0, lerp(.82, .74, smooth((t - .8) / 1.4))), 41, 6, sh=.02)
     lt(meguru((0, 0, 1.0), 1.7, -1.0, 1.2), (0, 0, .75), 28, "#FFE2B8", .5); lt(meguru((0, 0, .7), 1.9, 1.3, .5), (0, 0, .7), 14, "#BFE6FF", .4); lt((0, 1.5, 1.5), (0, 0, .8), 20, "#FFD9A0", .4)
 FUDA3D["matome"] = [("裏返す・混ぜる", (0, 0, .58), .10), ("積む", (0, -.262, .70), .25), ("サイコロ", (0, 0, .80), .52), ("点数", (0, -.52, .70), .48)]
 def kesu():

@@ -115,6 +115,7 @@ class Fit:
 
     def settle(s, key, S_, o):
         """測った箱 S_ から、画角と「その場面だけ出さない人」を決めて、res に入れる"""
+        if o.get("nashi"): s.res[key] = (1.0, 0.0, 0.0, [], dict(free=sorted(n for x in S_ for n in x), go={})); print(f"画角 {key:10s} そのまま（引かない・人を消さない）", flush=True); return      # nashi＝上から見た引きの絵・画面への寄りで、うしろの小さい人が端で切れてもよい場面
         k, dx, dy = s.solve(S_, **o); H = set(o.get("hide", ())); keep = s.main | set(o.get("free", ())) | set(o.get("must") or ())
         for x in S_: H |= {n for n in s.cutlist({m: b for m, b in x.items() if m not in keep and m[:2] != "字:"}, k, dx, dy, .05, .015)}
         go = {n: [round(v, 3) for v in b[6]] for n, b in S_[-1].items() if n[:2] != "字:" and any(n in x and math.dist(b[6], x[n][6]) > .15 for x in S_)}      # 場面の中で歩く人の、着く場所
