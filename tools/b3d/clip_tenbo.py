@@ -14,8 +14,9 @@ def suuji(im, A, k, tx, u, dy=0):
     if u <= 0 or k not in A.get("pt", {}): return
     x, y = A["pt"][k]; z = 74 + 26 * math.exp(-9 * u) * math.cos(16 * u); plate(im, x * W, y * H + dy, tw(tx, 74) + 60, 104, (18, 52, 59), 245, 20); ctext(im, x * W, y * H + dy - 2, tx, int(z), WHITE)
 def OVER(im, k, u, d, A, s):
-    if k == "op": title(im, "点棒は、なぜ読める？", u + .4, WHITE, 84, 352, INK); bubble(im, (.285, .50), "はい、1,500点！", u - .10, 62, -150, till=1.25)
-    if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 80, 352)
+    if k == "op" and u < 1.62: title(im, "点棒は、なぜ読める？", u + .4, WHITE, 84, 352, INK)      # このあと、カメラが動いて顔が題の高さへ来る
+    if k == "op": bubble(im, (.285, .50), "はい、1,500点！", u - .10, 62, -150, till=1.25)
+    if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 80, 800 if k == "gomu" else 352)      # 輪ゴムの場面は、上に相手の顔があるので、束の上に出す
     if k in DAN: dan(im, DAN[k], k.endswith("_ng"), u if not k.endswith("_ng") else 9)
     if k == "ten8": suuji(im, A, "v1000", "1,000点", u - .95, -70); suuji(im, A, "v100", "100点", u - 2.55, -70)
     if k == "iro": suuji(im, A, "v500", "500点", u - 2.02, -70)
