@@ -58,9 +58,10 @@ EDGE_JS = r"""() => {
     if (r.width < 1 || r.height < 1) continue;
     for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) { const b = p.getBoundingClientRect(); L = Math.max(L, b.left); R = Math.min(R, b.right); }
     if (R - L < 1 || (L > G && R < W - G)) continue;
+    if (e.matches('#view-setup .ru-dock')) continue; // 下に貼り付いた開始ボタンの、白くぼかす地（ボタンは余白の内側）
     if (e.matches('.clx-mat')) continue; // コレクションの牌のケースは、端から端まで敷くのが決まり（中の字は余白の内側）
     const why = [];
-    const sep = e.matches('.card, .ms-card, .seg.tabbar, #end-game-wrap');
+    const sep = e.matches('.card, .ms-card, .seg.tabbar, #end-game-wrap, .ru-sec');
     for (const d of ['Top', 'Bottom', 'Left', 'Right']) if (!(sep && d === 'Top') && parseFloat(s['border' + d + 'Width']) > 0 && s['border' + d + 'Style'] !== 'none' && alpha(s['border' + d + 'Color']) > .04) why.push('線');
     if (alpha(s.backgroundColor) > .04 && !white(s.backgroundColor)) why.push('地の色');
     if (s.backgroundImage !== 'none' && !/calc\(100% - /.test(s.backgroundSize)) why.push('地の絵');

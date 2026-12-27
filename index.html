@@ -681,12 +681,10 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .submit-btn:disabled { background: #aaa !important; cursor: not-allowed; }
 
 /* メンバータグ入力（Walica風） */
-#member-input { flex: 1; }
 .add-member-btn { background: var(--pc); color: #fff; border: none; border-radius: 8px; padding: 0 20px; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
 .add-member-btn:disabled { background: #aaa; cursor: not-allowed; }
-.member-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .member-tags:empty { display: none; }
 /* 前に使った名前: 列に並べたボタン。押すとメンバーに入り、もう一度押すと外れる（並びは動かさない＝押しまちがえない） */
-.nm-picks { margin-top: 12px; } .nm-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin: 0 0 6px; font-size: 13px; font-weight: 800; color: #33413E; }
+.nm-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin: 0 0 6px; font-size: 13px; font-weight: 800; color: #33413E; }
 .nm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .nm-b { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 10px; background: var(--pc-fill); color: #1F2A28; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.3; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .nm-b > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .nm-b.lg { font-size: 12px; }
 .nm-b[aria-pressed=true] { background: var(--pc-tint); box-shadow: inset 0 0 0 2px var(--pc); color: var(--pc); font-weight: 800; } .nm-b:active { background: var(--pc-line); }
@@ -696,8 +694,6 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .nm-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #E1EAE8; } .nm-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 700; } .nm-row button { flex: none; min-width: 40px; min-height: 40px; } .nm-row button:disabled { opacity: .35; }
 .nm-dock { position: sticky; bottom: 0; margin: 0 -4px; padding: 12px 4px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #fff 10px); } .nm-dock .confirm-btn { width: 100%; background: var(--pc); }
 .nm-more { width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--pc); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; } .nm-none { margin: 0; font-size: 13px; color: #5F6E6B; }
-.member-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--pc-wash); color: var(--pc); border-radius: 20px; padding: 8px 8px 8px 14px; font-size: 14px; font-weight: 600; }
-.member-tag button { background: var(--pc-a15); border: none; color: var(--pc); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 13px; line-height: 0; padding: 0; display: inline-grid; place-items: center; }
 
 /* グループ作成完了・共有画面 */
 #view-share { background: #DBF4F9; }
@@ -3130,7 +3126,6 @@ body.sheet-open:has(.zone.active) > .view.active { transform-origin: 50% calc(va
 #view-watch .watch-badge { margin-left: var(--fw); margin-right: var(--fw); }
 /* 白い紙: 始まる所だけ角を丸く */
 :is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body, #view-setup .form-body) { margin-top: 10px; padding: 0 0 110px; gap: 0; background: #fff; border-radius: var(--fr) var(--fr) 0 0; box-shadow: 0 -4px 18px rgba(18,63,74,.07); }
-#view-setup .form-body { padding-bottom: 8px; }
 /* 試合の画面: 白い紙は「仲間ページに追加する」の段で終わり、その下は上と同じ地の色（四麻＝水色・三麻＝薄い青）。引っぱって見える画面の外も同じ色（2026-12-25 ユーザーの指定） */
 :is(#view-game .game-body, #view-detail .detail-body, #view-watch .detail-body) { flex: 0 0 auto; padding-bottom: 10px; border-radius: var(--fr); }
 #view-game { padding-bottom: calc(104px + env(safe-area-inset-bottom)); } #view-detail, #view-watch { padding-bottom: 40px; }
@@ -3353,12 +3348,13 @@ label.ru-swr { display: flex; align-items: center; justify-content: space-betwee
 .ru-fig { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: calc(100% - 32px); min-height: 44px; margin: 0 16px; padding: 0; border: 0; background: none; color: #1F2A28; font: inherit; font-size: 13.5px; font-weight: 800; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ru-fig span { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px 0 12px; border-radius: 15px; background: #fff; color: var(--pc); font-size: 13px; } .ru-fig .ico { transform: rotate(90deg); transition: transform .15s; } .ru-fig[aria-expanded=true] .ico { transform: rotate(-90deg); }
 .ru-figb .ru-bars { margin-top: 0; }
-#s-plate, #ge-plate { margin: 0 0 4px; border-radius: 12px; } #s-plate { margin-bottom: 14px; } #ge-plate .ru-fig, #s-plate .ru-fig { width: calc(100% - 24px); margin: 0 12px; } :is(#ge-plate, #s-plate) .ru-bars { margin-left: 12px; margin-right: 12px; }
-/* ゲームの設定は1つの画面: 名前と日付は横に並べ（2日以上のときは縦）、保存はいつも下に見える */
-.ge-nd { display: grid; grid-template-columns: minmax(0, 1fr) 148px; gap: 4px 10px; } .ge-nd .field { min-width: 0; } .ge-nd .dr-multi { grid-column: 1 / -1; } .ge-nd > .field:has(.dr-row) { display: contents; } .ge-nd > .field:has(.dr-row) > label:first-child { grid-column: 2; grid-row: 1; font-size: 13.5px; font-weight: 800; color: #1F2A28; } .ge-nd .dr-row { grid-column: 2; grid-row: 2; } .ge-nd > .field:first-child { display: contents; } .ge-nd #e-name { grid-column: 1; grid-row: 2; }
-.ge-nd:has(#e-multi:checked) { grid-template-columns: minmax(0, 1fr); } .ge-nd:has(#e-multi:checked) > * > *, .ge-nd:has(#e-multi:checked) #e-name { grid-column: 1 !important; grid-row: auto !important; }
-@media (max-width: 359px) { .ge-nd { grid-template-columns: minmax(0, 1fr); } .ge-nd > * > *, .ge-nd #e-name { grid-column: 1 !important; grid-row: auto !important; } }
-.ru .ru-h .edit-tab { flex: none; } :is(.ru-h, .nm-top, .nm-h, #view-setup .field) .edit-tab { position: relative; } :is(.ru-h, .nm-top, .nm-h) .edit-tab::after, #view-setup .field .edit-tab[onclick^=openPlayers]::after { content: ''; position: absolute; inset: -7px 0; } #e-members .ru-mem.hid { display: none; } .e-picks { grid-column: 1 / -1; scroll-margin-bottom: 96px; padding: 8px 10px 10px; border-radius: 10px; background: var(--pc-tint); } .e-picks .nm-h { margin-bottom: 4px; } .e-picks .nm-b { background: #fff; } #ge-sheet .ru-dock { position: sticky; bottom: 0; z-index: 2; padding-top: 12px; background: linear-gradient(transparent, #fff 10px); }
+#s-plate, #ge-plate { margin: 0 0 4px; border-radius: 12px; } #ge-plate .ru-fig, #s-plate .ru-fig { width: calc(100% - 24px); margin: 0 12px; } :is(#ge-plate, #s-plate) .ru-bars { margin-left: 12px; margin-right: 12px; }
+/* ゲームを作る画面（#view-setup）と、設定の編集（#ge-sheet）は、同じ部品・同じ字の大きさ・同じ並び（2026-12-27 ユーザーの指定。片方だけに決まりを足さない）
+   名前と日付は横に並べ（2日以上のときは縦）、保存はいつも下に見える */
+.ge-nd { display: grid; grid-template-columns: minmax(0, 1fr) 148px; gap: 4px 10px; } .ge-nd .field { min-width: 0; } .ge-nd :is(.dr-multi, .dr-note) { grid-column: 1 / -1; } .ge-nd > .field:has(.dr-row) { display: contents; } .ge-nd > .field:has(.dr-row) > label:first-child { grid-column: 2; grid-row: 1; font-size: 13.5px; font-weight: 800; color: #1F2A28; } .ge-nd .dr-row { grid-column: 2; grid-row: 2; } .ge-nd > .field:first-child { display: contents; } .ge-nd :is(#e-name, #s-name) { grid-column: 1; grid-row: 2; }
+.ge-nd:has(:is(#e-multi, #s-multi):checked) { grid-template-columns: minmax(0, 1fr); } .ge-nd:has(:is(#e-multi, #s-multi):checked) > * > *, .ge-nd:has(:is(#e-multi, #s-multi):checked) :is(#e-name, #s-name) { grid-column: 1 !important; grid-row: auto !important; }
+@media (max-width: 359px) { .ge-nd { grid-template-columns: minmax(0, 1fr); } .ge-nd > * > *, .ge-nd :is(#e-name, #s-name) { grid-column: 1 !important; grid-row: auto !important; } }
+.ru .ru-h .edit-tab { flex: none; } :is(.ru-h, .nm-top, .nm-h) .edit-tab { position: relative; } :is(.ru-h, .nm-top, .nm-h) .edit-tab::after { content: ''; position: absolute; inset: -7px 0; } .mem-tiles .ru-mem.hid { display: none; } .e-picks { grid-column: 1 / -1; scroll-margin-bottom: 96px; padding: 8px 10px 10px; border-radius: 10px; background: var(--pc-tint); } .e-picks .nm-h { margin-bottom: 4px; } .e-picks .nm-b { background: #fff; } :is(#ge-sheet, #view-setup) .ru-dock { position: sticky; bottom: 0; z-index: 2; padding-top: 12px; background: linear-gradient(transparent, #fff 10px); }
 .ru-sec.rl { gap: 12px; }
 /* 持ち点と返し点の図: 持ち点から返し点までの差が、人数分集まって1着のオカになる絵 */
 .ru-bars { display: grid; margin: 10px 16px 0; padding-bottom: 12px; --o: #D4A017; }
@@ -3379,15 +3375,18 @@ label.ru-swr { display: flex; align-items: center; justify-content: space-betwee
 .er-pick { flex: none; min-height: 44px; padding: 0 13px; border: 0; border-radius: 8px; background: var(--pc-fill); color: var(--pc); font: inherit; font-size: 14px; font-weight: 800; white-space: nowrap; cursor: pointer; } .er-pick.on { background: var(--pc-tint); box-shadow: inset 0 0 0 2px var(--pc); color: var(--pc); }
 /* メンバー・名前と日付 */
 /* メンバーは2列（縦に長くしない）。番号と×は、名前の欄の中に置く */
-#e-members { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; } #e-members > :is(.mr-note, .mr-add, .nm-more, .ru-mem.w) { grid-column: 1 / -1; } #e-members > .mr-add { min-height: 44px; }
+.mem-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; } .mem-tiles > :is(.mr-note, .nm-more, .ru-mem.w) { grid-column: 1 / -1; } :is(.mem-tiles, #member-count-hint):empty { display: none; }
+.mem-add { display: flex; gap: 8px; } .ru .mem-add input[type=text] { flex: 1; width: auto; min-width: 0; }
+#view-setup .ru, #form-modal #ge-sheet { --sg: #DBF4F9; } #view-setup.sanma .ru, #form-modal #ge-sheet.sanma { --sg: #EAF0FB; } :is(#view-setup, #ge-sheet) .ru-sec + .ru-sec { border-top-width: 4px; }
+#view-setup .form-body { padding-bottom: 0; overflow: visible; } #view-setup .submit-btn { width: 100%; margin: 0; }
 .ru-mem { position: relative; min-width: 0; } .ru-mem > i { position: absolute; left: 8px; top: 50%; display: grid; place-items: center; min-width: 20px; height: 20px; margin-top: -10px; padding: 0 3px; border-radius: 10px; background: var(--pc); color: #fff; font-style: normal; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
 .ru-x { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #5F6E6B; cursor: pointer; }
-.ru :is(.ru-mem, .field, .dr-row) :is(input[type=text], input[type=date]) { width: 100%; height: 46px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--pc-fill); color: #1F2A28; font: inherit; font-size: 16px; font-weight: 700; }
+.ru :is(.ru-mem, .field, .dr-row, .mem-add) :is(input[type=text], input[type=date]) { width: 100%; height: 46px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--pc-fill); color: #1F2A28; font: inherit; font-size: 16px; font-weight: 700; }
 .ru .ru-mem input[type=text] { height: 44px; padding: 0 8px 0 34px; text-overflow: ellipsis; } .ru .ru-mem:has(.ru-x) input[type=text] { padding-right: 40px; }
 .ru .dr-row input[type=date] { padding: 0 8px; min-width: 0; -webkit-appearance: none; appearance: none; } .ru .field { gap: 6px; margin: 0; } .ru .field > label:first-child { font-size: 13.5px; font-weight: 800; color: #1F2A28; }
 .ru .dr-multi { flex-direction: row-reverse; justify-content: space-between; min-height: 48px; margin: 4px 0 0; font-size: 15px !important; font-weight: 800 !important; color: #1F2A28; }
-.ru #e-team-fields .edit-tab { min-height: 44px; border-radius: 22px; }
-.ru #e-team-fields .team-chip { min-height: 44px; display: inline-flex; align-items: center; } .ru .team-box-head .round-del-btn { min-width: 44px; min-height: 44px; margin: -2px 0; } .ru .team-box-head input { min-height: 44px; }
+.ru .team-fields .edit-tab { min-height: 44px; border-radius: 22px; }
+.ru .team-fields .team-chip { min-height: 44px; display: inline-flex; align-items: center; } .ru .team-box-head .round-del-btn { min-width: 44px; min-height: 44px; margin: -2px 0; } .ru .team-box-head input { min-height: 44px; }
 /* 一覧: ルール1つ＝札1枚（四麻は緑・三麻は青）。どの札も同じ高さ */
 .mr-lead { font-size: 13px; color: #4C5B58; line-height: 1.8; margin: 0 0 12px; } .mr-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .mr-list .mr-lead { margin: 0; }
 .mr-row { position: relative; border-radius: 12px; background: var(--pc-tint); color: #1F2A28; }
@@ -4382,66 +4381,38 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="page-title-row">
     <h1>ゲーム設定</h1>
   </div>
-  <div class="form-body">
-    <div class="card">
-      <div class="field">
-        <label>ゲーム名</label>
-        <input type="text" id="s-name" placeholder="まじゃすこ学園サッカー部" maxlength="40">
+  <div class="form-body ru">
+    <div class="ru-sec ge-top">
+      <div class="ge-nd" id="s-nd"></div>
+      <p class="ru-h" id="s-mem"><span id="s-mem-n">メンバー</span><button type="button" class="edit-tab" onclick="openPlayersManage('s')">登録名の管理</button></p>
+      <div class="mem-add"><input type="text" id="member-input" placeholder="山田先輩" autocomplete="off" aria-label="追加する人の名前" maxlength="16" onfocus="openNamePicks('s')" oninput="renderNamePicks('s')"
+        onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addMember();}"><button type="button" class="add-member-btn" id="member-add-btn" onclick="addMember()">追加</button></div>
+      <div class="e-picks" id="name-picks" hidden></div>
+      <div class="mem-tiles" id="member-tags"></div>
+      <div class="mr-note" id="member-count-hint" role="status"></div>
+      <p class="ru-h" style="margin-top:8px">試合形式</p>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn active" id="mode-4" onclick="setGameMode(4)">四麻（4人麻雀）</button>
+        <button type="button" class="toggle-btn" id="mode-3" onclick="setGameMode(3)">三麻（3人麻雀）</button>
       </div>
-      <div id="s-date-field"></div>
-      <div class="field">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <label>メンバー名（最大100人）</label>
-          <button type="button" class="edit-tab" onclick="openPlayersManage('s')" style="flex-shrink:0">登録名の管理</button>
+      <label class="ru-swr">チーム戦<input type="checkbox" class="ru-sw" role="switch" id="vs-team" onchange="setMatchType(this.checked)"></label>
+      <div class="team-fields" id="s-team-fields" style="display:none">
+        <div id="s-team-editor"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button type="button" class="edit-tab" onclick="addTeam()">＋ チームを追加</button>
+          <button type="button" class="edit-tab" onclick="randomizeTeams()"><svg class="ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-dice"/></svg>ランダム編成</button>
         </div>
-        <div style="display:flex;gap:8px">
-          <input type="text" id="member-input" placeholder="山田先輩" autocomplete="off" oninput="renderNamePicks()" maxlength="16"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();addMember();}">
-          <button class="add-member-btn" id="member-add-btn" onclick="addMember()">追加</button>
-        </div>
-        <div class="nm-picks" id="name-picks" hidden></div>
-        <div class="member-tags" id="member-tags"></div>
-        <div class="chips-hint" id="member-count-hint" style="margin-top:10px;margin-bottom:0">メンバーを追加してください</div>
-      </div>
-      <div class="field" style="margin-bottom:0">
-        <label>試合形式</label>
-        <div class="toggle-group">
-          <button type="button" class="toggle-btn active" id="mode-4" onclick="setGameMode(4)">四麻（4人麻雀）</button>
-          <button type="button" class="toggle-btn" id="mode-3" onclick="setGameMode(3)">三麻（3人麻雀）</button>
-        </div>
-        <div class="toggle-group" style="margin-top:8px">
-          <button type="button" class="toggle-btn active" id="vs-solo" onclick="setMatchType(false)">個人戦</button>
-          <button type="button" class="toggle-btn" id="vs-team" onclick="setMatchType(true)">チーム戦</button>
-        </div>
-        <div id="s-team-fields" style="display:none;margin-top:12px">
-          <div class="chips-hint" style="margin-bottom:8px">メンバーをチームに分けて、合計スコアでチーム順位を競います。追加した人は自動で振り分けられます</div>
-          <div id="s-team-editor"></div>
-          <div style="display:flex;gap:8px;margin-top:8px">
-            <button type="button" class="edit-tab" onclick="addTeam()">＋ チームを追加</button>
-            <button type="button" class="edit-tab" onclick="randomizeTeams()"><svg class="ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-dice"/></svg>ランダム編成</button>
-          </div>
-          <div class="chips-hint" style="margin-top:8px;margin-bottom:0">名前を押すと次のチームへ移ります</div>
-        </div>
+        <div class="mr-note" style="margin-top:8px">名前を押すと次のチームへ移ります</div>
       </div>
     </div>
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div class="card-title" style="margin-bottom:0">ルール設定</div>
-        <button type="button" class="edit-tab" id="s-myrule-btn" style="display:none" onclick="openMyRules('setup')">マイルールから</button></div>
+    <div class="ru-sec rl">
+      <p class="ru-h">ルール<button type="button" class="edit-tab" id="s-myrule-btn" style="display:none" onclick="openMyRules('setup')">マイルールから</button></p>
       <div class="ru-plate" id="s-plate"></div>
       <div class="rule-pts" id="s-rule-pts" oninput="syncRule('s')" onchange="syncRule('s')"></div>
     </div>
-    <div class="card">
-      <!-- オプションはデフォルトで閉じた状態。右上のトグルで開閉する -->
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <div class="card-title" style="margin-bottom:0">オプション</div>
-        <button type="button" class="card-collapse" id="setup-options-toggle" onclick="toggleSetupOptions()" aria-label="表示切替">▸</button>
-      </div>
-      <div id="setup-options-body" style="display:none;margin-top:12px">
-      <div id="s-opts"></div>
-      </div>
-    </div>
+    <div class="ru-sec"><p class="ru-h">オプション<small>押すとオン・オフ</small></p><div id="s-opts"></div></div>
+    <div class="ru-dock"><button class="submit-btn" id="setup-submit" onclick="startGame()" disabled>ゲームを作成</button></div>
   </div>
-  <button class="submit-btn" id="setup-submit" onclick="startGame()" disabled>ゲームを作成</button>
 </div>
 
 <!-- SHARE (グループ作成完了・URL共有) -->
@@ -10580,21 +10551,11 @@ function todayStr() {
   const youbi = ['日','月','火','水','木','金','土'][d.getDay()];
   return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}（${youbi}）`;
 }
-// セットアップ画面「オプション」カードの開閉（デフォルトは閉じた状態・右上トグル）
-function setSetupOptions(open) {
-  document.getElementById('setup-options-body').style.display = open ? '' : 'none';
-  document.getElementById('setup-options-toggle').textContent = open ? '▾' : '▸';
-}
-function toggleSetupOptions() {
-  setSetupOptions(document.getElementById('setup-options-body').style.display === 'none');
-}
 function initSetupForm() {
-  setSetupOptions(false); // 画面を開くたびに閉じた状態へ戻す
   // ゲーム名は今日の日付を初期値にする（そのまま作成してもよく、消して書き換えてもよい。
   // 全部消したまま作成した場合もstartGameが日付名にフォールバックする）
-  document.getElementById('s-name').value = todayStr();
-  document.getElementById('s-date-field').innerHTML = dateRangeFieldHtml('s', ymdLocal(new Date()), '', '過去の試合をあとから入力するときは、打った日にしてください。成績の期間はこの日で分けます。');
-  setupMembers = [];
+  document.getElementById('s-nd').innerHTML = nameDateHtml('s', todayStr(), ymdLocal(new Date()), '', '過去の試合をあとから入力するときは、打った日にしてください。成績の期間はこの日で分けます。');
+  setupMembers = []; setupMembersAll = false; delete document.getElementById('name-picks').dataset.on;
   document.getElementById('member-input').value = '';
   numPlayers = 4;
   document.getElementById('mode-4').classList.add('active');
@@ -10613,14 +10574,37 @@ function initSetupForm() {
 // 押すとメンバーに入り、もう一度押すと外れる。ブラウザの候補の一覧（datalist）は、縦に長く押しにくいので使わない
 let namesCtx = 's', namesEdit = false, namesQ = '';
 function nameBtnHtml(name, i, on, off) { return `<button type="button" class="nm-b${name.length > 6 ? ' lg' : ''}" data-i="${i}" aria-pressed="${on}"${off ? ' disabled title="対局した人は外せません"' : ''} onclick="toggleSavedPlayer(${i})"><span>${esc(name)}</span></button>`; }
-function renderPlayerOptions() { renderNamePicks(); }
-// 名前の欄に字を打っている間だけ、その字が入る登録名を欄の下に出す
-function renderNamePicks() {
-  const box = document.getElementById('name-picks'), q = document.getElementById('member-input').value.trim().toLowerCase(); if (!box) return;
-  const hit = q ? (appState.players || []).map((name, i) => [name, i]).filter(([name]) => name.toLowerCase().includes(q)).slice(0, 6) : [];
-  box.hidden = !hit.length;
-  box.innerHTML = hit.length ? `<div class="nm-grid">${hit.map(([name, i]) => nameBtnHtml(name, i, setupMembers.includes(name))).join('')}</div>` : '';
+function renderPlayerOptions() { renderNamePicks('s'); }
+// 「名前を入れて追加」の欄（ゲームを作る 's'・設定の編集 'e' で同じ）: 欄を押すと、前に使った名前の候補を下に出す。もうメンバーにいる人は出さない。字を打つと、その字が入る名前だけ
+const NAME_PICKS_MAX = 9;
+const memInputOf = p => document.getElementById(p === 'e' ? 'e-member-input' : 'member-input');
+const namePicksOf = p => document.getElementById(p === 'e' ? 'e-name-picks' : 'name-picks');
+function openNamePicks(p) { const b = namePicksOf(p), o = document.getElementById('e-picks'); if (o) o.remove(); b.dataset.on = '1'; renderNamePicks(p); }
+function namePicksHtml(p, hit, call) {
+  return `<div class="nm-h"><span>前に使った名前</span>${hit.length > NAME_PICKS_MAX ? `<button type="button" class="edit-tab" onclick="openPlayersManage('${p}')">すべて見る（${hit.length}人）</button>` : ''}</div><div class="nm-grid">${hit.slice(0, NAME_PICKS_MAX).map(([name, i]) => `<button type="button" class="nm-b${name.length > 6 ? ' lg' : ''}" onmousedown="event.preventDefault()" onclick="${call(i)}"><span>${esc(name)}</span></button>`).join('')}</div>`;
 }
+function renderNamePicks(p) {
+  const box = namePicksOf(p), input = memInputOf(p); if (!box || !input) return;
+  if (p === 'e') captureEditMembers();
+  const q = input.value.trim().toLowerCase(), used = new Set(p === 'e' ? editMembersState.map(m => m.name.trim()) : setupMembers);
+  const hit = q || box.dataset.on ? (appState.players || []).map((name, i) => [name, i]).filter(([name]) => !used.has(clampName(name, MAX_NAME_LEN)) && (!q || name.toLowerCase().includes(q))) : [];
+  box.hidden = !hit.length;
+  box.innerHTML = hit.length ? namePicksHtml(p, hit, i => `pickNewName('${p}',${i})`) : '';
+}
+function pickNewName(p, i) { if (addNameTo(p, appState.players[i])) { memInputOf(p).value = ''; renderNamePicks(p); hapticOnce(); } }
+// メンバーに1人足す。足せたら true
+function addNameTo(p, raw) {
+  const name = clampName(raw, MAX_NAME_LEN); if (!name) return false;
+  if (p === 'e') captureEditMembers();
+  const now = p === 'e' ? editMembersState.map(m => m.name.trim()) : setupMembers;
+  if (now.length >= MAX_MEMBERS) { showToast(`メンバーは${MAX_MEMBERS}人までです`); return false; }
+  if (now.includes(name)) { showToast('同じ名前がすでに追加されています'); return false; }
+  if (p === 'e') { editMembersState.push({ orig: null, name }); editMembersAll = true; refreshEditMembers(); } else { setupMembers.push(name); setupMembersAll = true; renderMembers(); }
+  return true;
+}
+function submitNewName(p) { const input = memInputOf(p); if (input.value.trim() && !addNameTo(p, input.value)) return; if (!input.disabled) input.value = ''; renderNamePicks(p); input.focus(); }
+// 欄に打ったまま「追加」を押していない名前があれば、知らせて止める
+function nameLeft(p) { const input = memInputOf(p), v = input && !input.disabled ? input.value.trim() : ''; if (!v) return false; input.focus(); showToast(`「${v}」がまだ追加されていません。「追加」を押すか、消してください`, 4000); return true; }
 // 今のメンバー [{ name, locked }]（locked＝対局したので外せない）
 function namesNow() {
   if (namesCtx === 's') return setupMembers.map(name => ({ name }));
@@ -10633,7 +10617,7 @@ function toggleSavedPlayer(i) {
   const now = namesNow(), pos = now.findIndex(m => m.name === name || m.name === appState.players[i]);
   if (pos < 0 && now.filter(m => m.name).length >= MAX_MEMBERS) { showToast(`メンバーは${MAX_MEMBERS}人までです`); return; }
   if (ctx === 's') {
-    if (pos >= 0) setupMembers.splice(pos, 1); else { setupMembers.push(name); if (!open) document.getElementById('member-input').value = ''; }
+    if (pos >= 0) setupMembers.splice(pos, 1); else setupMembers.push(name);
     renderMembers();
   } else if (pos >= 0) {
     if (now[pos].locked) { showToast('対局した人は外せません'); return; }
@@ -10716,16 +10700,12 @@ function clampName(v, max) {
   const g = imgGraphemes(s);
   return g.length <= max ? s : g.slice(0, max).join('');
 }
-function addMember() {
-  const input = document.getElementById('member-input');
-  const name = clampName(input.value, MAX_NAME_LEN);
-  if (!name) return;
-  if (setupMembers.length >= MAX_MEMBERS) { showToast(`メンバーは${MAX_MEMBERS}人までです`); return; }
-  if (setupMembers.includes(name)) { showToast('同じ名前がすでに追加されています'); return; }
-  setupMembers.push(name);
-  input.value = '';
+function addMember() { submitNewName('s'); }
+// 足した人の名前を、欄の中で直す（空・同じ名前なら元に戻す）
+function renameMember(i, v) {
+  const name = clampName(v, MAX_NAME_LEN);
+  if (name && name !== setupMembers[i]) { if (setupMembers.includes(name)) showToast('同じ名前がすでに追加されています'); else setupMembers[i] = name; }
   renderMembers();
-  input.focus();
 }
 function removeMember(i) {
   setupMembers.splice(i, 1);
@@ -10754,17 +10734,23 @@ function setGameMode(n) {
 let setupTeamMode = false;
 function setMatchType(team) {
   setupTeamMode = team;
-  document.getElementById('vs-solo').classList.toggle('active', !team);
-  document.getElementById('vs-team').classList.toggle('active', team);
+  document.getElementById('vs-team').checked = team;
   document.getElementById('s-team-fields').style.display = team ? 'block' : 'none';
   if (team) initSetupTeamEditor();
 }
+let setupMembersAll = false;
+// メンバーの欄（番号・名前・×）。人数が多いときは、はじめは8人まで見せる（欄は置いたまま、見せ方だけ変える）。ゲームを作る画面と設定の編集で同じ
+function memTileHtml(pos, name, all, n, attrs, del, id = '') {
+  return `<div class="ru-mem${name.length > 8 ? ' w' : ''}${!all && n > EDIT_MEM_MIN + 2 && pos >= EDIT_MEM_MIN ? ' hid' : ''}"><i aria-hidden="true">${pos + 1}</i><input type="text"${id ? ` id="${id}"` : ''} value="${esc(name)}" maxlength="${MAX_NAME_LEN}" aria-label="${pos + 1}人目の名前" placeholder="名前" autocomplete="off" ${attrs}>${del ? `<button type="button" class="ru-x" onclick="${del}" aria-label="${pos + 1}人目を外す" title="外す">${ico('close', 18)}</button>` : ''}</div>`;
+}
+function memMoreHtml(n, all, call) { return n > EDIT_MEM_MIN + 2 ? `<button type="button" class="nm-more" onclick="${call}">${all ? '少なく表示' : `あと${n - EDIT_MEM_MIN}人を表示`}</button>` : ''; }
+function memCountText(n) { return n ? `メンバー ${n}人` : 'メンバー'; }
 function renderMembers() {
   queueMicrotask(() => renderGEach('s')); // 人ごとのGの欄もメンバーに合わせて描き直す
-  document.getElementById('member-tags').innerHTML = setupMembers.map((m, i) =>
-    `<span class="member-tag">${esc(m)}<button onclick="removeMember(${i})" aria-label="削除">${ico('close', 10)}</button></span>`
-  ).join('');
-  renderNamePicks();
+  document.getElementById('member-tags').innerHTML = setupMembers.map((m, i) => memTileHtml(i, m, setupMembersAll, setupMembers.length, `onchange="renameMember(${i},this.value)"`, `removeMember(${i})`)).join('')
+    + memMoreHtml(setupMembers.length, setupMembersAll, 'setupMembersAll=!setupMembersAll;renderMembers()');
+  document.getElementById('s-mem-n').textContent = memCountText(setupMembers.length);
+  renderNamePicks('s');
   const n = setupMembers.length;
   // チーム戦のエディタ表示中はメンバーの増減を編成に同期する
   if (setupTeamMode) initSetupTeamEditor();
@@ -10778,9 +10764,7 @@ function renderMembers() {
   document.getElementById('member-input').disabled = full;
   document.getElementById('member-add-btn').disabled = full;
   document.getElementById('member-count-hint').textContent =
-    need > 0 ? `ゲームを開始するにはあと${need}名必要です（${numPlayers === 3 ? '三麻' : '四麻'}）`
-    : full ? `メンバーは${MAX_MEMBERS}人までです`
-    : `現在 ${n}人 / 最大${MAX_MEMBERS}人 — このメンバーでゲームを作成できます`;
+    need > 0 ? `${numPlayers === 3 ? '三麻' : '四麻'}を開始するには、あと${need}人必要です` : full ? `メンバーは${MAX_MEMBERS}人までです` : '';
 }
 // ---- 設定の部品（ゲームを作る s・設定の編集 e・マイルール r で共通。2026-12-25 案A「ルールの札」） ----
 // 1回押すだけで選べるボタンの並び。items＝[値, 字, 下の小さい字]・call＝押したときの処理（値は this.dataset.v）
@@ -11018,6 +11002,7 @@ function onSetupDateChange() {
   if (/^\d{4}\.\d{2}\.\d{2}（.）$/.test(nm.value.trim())) nm.value = `${y}.${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')}（${YOUBI[dt.getDay()]}）`;
 }
 async function startGame() {
+  if (nameLeft('s')) return;
   // 開始条件: 3人麻雀は3名以上、4人麻雀は4名以上（最大 MAX_MEMBERS 名）
   if (setupMembers.length < numPlayers) { showToast(`ゲームを開始するにはあと${numPlayers - setupMembers.length}名必要です`); return; }
   if (setupMembers.length > MAX_MEMBERS) { showToast(`メンバーは${MAX_MEMBERS}人までです`); return; }
@@ -11267,7 +11252,6 @@ function applyRuleToSetup(r) {
   setGameMode(r.numPlayers);
   renderSetupRule(r);
   document.getElementById('s-opts').innerHTML = optsHtml('s', r);
-  if (r.bonusEnabled || r.yakitori || r.chombo || r.tobi || (RATE_FEATURE && r.rate > 0)) setSetupOptions(true);
   showToast(`「${r.name}」のルールを入れました`);
 }
 // ゲームを作る画面の「ルール設定」の右のボタン（ログインしているときだけ）
@@ -15060,31 +15044,30 @@ function renderEditMembers() {
     const locked = m.orig !== null && played.has(m.orig);
     const tooFew = editMembersState.length <= minMembers;
     // 対局した人と、最低人数のときは消せない（消すボタンを出さない）
-    const del = locked || tooFew ? '' : `<button type="button" class="ru-x" onclick="removeEditMember(${pos})" aria-label="${pos + 1}人目を外す" title="外す">${ico('close', 18)}</button>`;
-    return `<div class="ru-mem${m.name.length > 8 ? ' w' : ''}${!editMembersAll && editMembersState.length > EDIT_MEM_MIN + 2 && pos >= EDIT_MEM_MIN ? ' hid' : ''}"><i aria-hidden="true">${pos + 1}</i><input type="text" id="e-p-${pos}" value="${esc(m.name)}" maxlength="${MAX_NAME_LEN}" aria-label="${pos + 1}人目の名前" placeholder="名前" autocomplete="off" onfocus="showEditPicks(${pos},'')" oninput="showEditPicks(${pos},this.value)">${del}</div>`;
+    return memTileHtml(pos, m.name, editMembersAll, editMembersState.length, `onfocus="showEditPicks(${pos},'')" oninput="showEditPicks(${pos},this.value)"`, locked || tooFew ? '' : `removeEditMember(${pos})`, 'e-p-' + pos);
   }).join('');
   const note = editMembersState.length > minMembers && editMembersState.some(m => m.orig !== null && played.has(m.orig)) ? '<div class="mr-note">対局した人は外せません</div>' : '';
-  const n = editMembersState.length, el = document.getElementById('ge-mem-n'); if (el) el.textContent = `メンバー ${n}人`;
-  const more = n > EDIT_MEM_MIN + 2 ? `<button type="button" class="nm-more" onclick="captureEditMembers();editMembersAll=!editMembersAll;renderEditMembers()">${editMembersAll ? '少なく表示' : `あと${n - EDIT_MEM_MIN}人を表示`}</button>` : '';
-  wrap.innerHTML = rows + more + note + (editMembersState.length < MAX_MEMBERS ? '<button type="button" class="mr-add" onclick="addEditMember()">＋ メンバーを追加</button>' : '');
+  const n = editMembersState.length, el = document.getElementById('ge-mem-n'); if (el) el.textContent = memCountText(n);
+  wrap.innerHTML = rows + memMoreHtml(n, editMembersAll, 'captureEditMembers();editMembersAll=!editMembersAll;renderEditMembers()') + note;
+  ['e-member-input', 'e-member-add'].forEach(id => { document.getElementById(id).disabled = n >= MAX_MEMBERS; });
+  renderNamePicks('e');
 }
 // 名前の欄を押すと、その行のすぐ下に、前に使った名前の候補を出す（もうメンバーにいる人は出さない。字を打つと、その字が入る名前だけ）。押すと、その欄に入る（2026-12-27 ユーザーの指定）
-const EDIT_PICKS_MAX = 9;
 function showEditPicks(pos, typed) {
   const wrap = document.getElementById('e-members'), row = document.getElementById('e-p-' + pos); if (!wrap || !row) return;
-  captureEditMembers();
+  captureEditMembers(); { const nb = namePicksOf('e'); delete nb.dataset.on; nb.hidden = true; } // 候補は1か所だけ
   const used = new Set(editMembersState.filter((m, i) => i !== pos).map(m => m.name.trim())), q = typed.trim().toLowerCase(), cur = row.value.trim();
   const hit = (appState.players || []).map((name, i) => [name, i]).filter(([name]) => !used.has(name) && name !== cur && (!q || name.toLowerCase().includes(q)));
   let box = document.getElementById('e-picks'); if (!hit.length) { if (box) box.remove(); return; }
   if (!box) { box = document.createElement('div'); box.id = 'e-picks'; box.className = 'e-picks'; }
-  box.innerHTML = `<div class="nm-h"><span>前に使った名前から選ぶ</span>${hit.length > EDIT_PICKS_MAX ? `<button type="button" class="edit-tab" onclick="openPlayersManage('e')">すべて見る（${hit.length}人）</button>` : ''}</div><div class="nm-grid">${hit.slice(0, EDIT_PICKS_MAX).map(([name, i]) => `<button type="button" class="nm-b${name.length > 6 ? ' lg' : ''}" onmousedown="event.preventDefault()" onclick="pickEditName(${pos},${i})"><span>${esc(name)}</span></button>`).join('')}</div>`;
+  box.innerHTML = namePicksHtml('e', hit, i => `pickEditName(${pos},${i})`);
   const mem = row.parentNode, last = [...wrap.querySelectorAll('.ru-mem')].filter(e => e.offsetTop === mem.offsetTop && e.offsetParent).pop() || mem; // その行の、いちばん右の欄のあと
   if (last.nextElementSibling !== box) last.after(box);
   if (!typed) box.scrollIntoView({ block: 'nearest' });
 }
 function pickEditName(pos, i) {
   captureEditMembers(); editMembersState[pos].name = clampName(appState.players[i], MAX_NAME_LEN);
-  hapticOnce(); refreshEditMembers(); // 候補は消える。続けて足すときは「＋ メンバーを追加」
+  hapticOnce(); refreshEditMembers(); // 候補は消える
 }
 function captureEditMembers() {
   editMembersState.forEach((m, pos) => {
@@ -15092,13 +15075,7 @@ function captureEditMembers() {
     if (el) m.name = el.value;
   });
 }
-function addEditMember() {
-  captureEditMembers();
-  editMembersState.push({ orig: null, name: '' }); editMembersAll = true;
-  refreshEditMembers();
-  const el = document.getElementById('e-p-' + (editMembersState.length - 1));
-  if (el) el.focus();
-}
+function addEditMember() { submitNewName('e'); }
 function removeEditMember(pos) {
   captureEditMembers();
   editMembersState.splice(pos, 1);
@@ -15129,15 +15106,21 @@ function applyEditDate(settings, p) {
 function fmtYmd(v) { const [y, m, d] = String(v).split('-').map(Number); return v ? fmtDay(new Date(y, m - 1, d, 12).getTime(), true) : 'なし'; }
 function fmtYmdRange(st) { return st.playDate ? fmtYmd(st.playDate) + (st.playDateEnd ? '〜' + fmtYmd(st.playDateEnd) : '') : 'なし'; }
 // 1つの画面に、名前・日付 → メンバー（チーム戦）→ ルール → オプション の順（ゲームを作る画面と同じ。タブに分けない。2026-12-27 ユーザーの指定）
+// ゲーム名と対局日（ゲームを作る 's'・設定の編集 'e' で同じ）
+function nameDateHtml(p, name, start, end, note) {
+  return `<div class="field"><label for="${p}-name">ゲーム名</label><input type="text" id="${p}-name" value="${esc(name)}" placeholder="まじゃすこ学園サッカー部" maxlength="${MAX_GROUP_LEN}"></div>${dateRangeFieldHtml(p, start, end, note).replace('type="checkbox"', 'type="checkbox" class="ru-sw" role="switch"')}`;
+}
 function settingsFormHtml(name, s) {
   const n = s.numPlayers;
-  return `<div class="sheet-body ru ${ruleColor(n)}" id="ge-sheet" role="dialog" aria-modal="true" aria-label="ゲームの設定" tabindex="-1" oninput="syncRule('e')" onchange="syncRule('e')">
-    <div class="ru-head"><b class="ru-t" role="heading" aria-level="2">ゲームの設定</b>${ruCloseHtml()}</div>
-    <div class="ru-sec ge-top"><div class="ge-nd"><div class="field"><label for="e-name">ゲーム名</label><input type="text" id="e-name" value="${esc(name)}" maxlength="${MAX_GROUP_LEN}"></div>
-      ${dateRangeFieldHtml('e', editDateDefault, editDateEndDefault).replace('type="checkbox"', 'type="checkbox" class="ru-sw" role="switch"')}</div>
-      <p class="ru-h" id="ge-mem"><span id="ge-mem-n">メンバー</span><button type="button" class="edit-tab" onclick="openPlayersManage('e')">登録名の管理</button></p><div id="e-members"></div>
+  return `<div class="sheet-body ru ${ruleColor(n)}" id="ge-sheet" role="dialog" aria-modal="true" aria-label="ゲーム設定" tabindex="-1" oninput="syncRule('e')" onchange="syncRule('e')">
+    <div class="ru-head"><b class="ru-t" role="heading" aria-level="2">ゲーム設定</b>${ruCloseHtml()}</div>
+    <div class="ru-sec ge-top"><div class="ge-nd">${nameDateHtml('e', name, editDateDefault, editDateEndDefault)}</div>
+      <p class="ru-h" id="ge-mem"><span id="ge-mem-n">メンバー</span><button type="button" class="edit-tab" onclick="openPlayersManage('e')">登録名の管理</button></p>
+      <div class="mem-add"><input type="text" id="e-member-input" placeholder="山田先輩" autocomplete="off" aria-label="追加する人の名前" maxlength="${MAX_NAME_LEN}" onfocus="openNamePicks('e')" oninput="renderNamePicks('e')" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addEditMember();}"><button type="button" class="add-member-btn" id="e-member-add" onclick="addEditMember()">追加</button></div>
+      <div class="e-picks" id="e-name-picks" hidden></div>
+      <div class="mem-tiles" id="e-members"></div>
       <label class="ru-swr">チーム戦<input type="checkbox" class="ru-sw" role="switch" id="e-team" ${s.teamMode ? 'checked' : ''} onchange="onEditTeamToggle()"></label>
-      <div id="e-team-fields" style="display:${s.teamMode ? 'block' : 'none'}">
+      <div class="team-fields" id="e-team-fields" style="display:${s.teamMode ? 'block' : 'none'}">
         <div id="e-team-editor"></div>
         <div style="display:flex;gap:8px;margin-top:8px">
           <button type="button" class="edit-tab" onclick="addTeam()">＋ チームを追加</button>
@@ -15220,7 +15203,7 @@ function openGameEdit() {
   editBase = { name: activeGame.name, settings: JSON.parse(JSON.stringify(s)) };
   setEditDateDefaults(activeGame);
   gameEditSig = null; editMembersAll = false;
-  document.getElementById('form-modal-title').textContent = 'ゲームの設定';
+  document.getElementById('form-modal-title').textContent = 'ゲーム設定';
   document.getElementById('form-modal-body').innerHTML = settingsFormHtml(activeGame.name, s);
   renderEditMembers();
   if (s.teamMode) initEditTeamEditor();
@@ -15229,6 +15212,7 @@ function openGameEdit() {
   syncRule('e'); focusRuleSheet();
 }
 async function saveGameEdit() {
+  if (nameLeft('e')) return;
   const s = activeGame.settings;
   const n = s.numPlayers;
   captureEditMembers();
@@ -16838,7 +16822,7 @@ function dateRangeFieldHtml(p, start, end, note) {
     <div class="dr-row"><input type="date" id="${p}-date" value="${start}"${p === 's' ? ' onchange="onSetupDateChange()"' : ''}>
       <span class="dr-to" id="${p}-to"${end ? '' : ' hidden'}>〜</span><input type="date" id="${p}-date-end" value="${end || ''}"${end ? '' : ' hidden'}></div>
     <label class="dr-multi"><input type="checkbox" id="${p}-multi"${end ? ' checked' : ''} onchange="toggleDateEnd('${jsq(p)}')">2日以上にわたる（大会など）</label>
-    ${note ? `<div style="font-size:11px;color:#5F6E6B;margin-top:4px">${note}</div>` : ''}</div>`;
+    ${note ? `<div class="mr-note dr-note">${note}</div>` : ''}</div>`;
 }
 function toggleDateEnd(p) {
   const on = document.getElementById(p + '-multi').checked;

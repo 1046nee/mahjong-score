@@ -180,7 +180,7 @@ with sync_playwright() as p:
     pg3 = b.new_page(viewport={"width": 320, "height": 900})
     pg3.goto(BASE); pg3.wait_for_timeout(2000)
     bad = pg3.evaluate("""() => { showView('setup'); if (!document.getElementById('s-g-opt')) return ['欄が無い'];
-      setSetupOptions(true); const out = [], el = document.getElementById('s-g-rate'), chip = document.getElementById('s-g-chip-row');
+      const out = [], el = document.getElementById('s-g-rate'), chip = document.getElementById('s-g-chip-row');
       const cb = document.getElementById('s-g'); cb.checked = true; cb.onchange();
       if (chip.offsetHeight) out.push('チップなしなのにチップの行がある');
       const bo = document.getElementById('s-bonus'); bo.checked = true; bo.onchange();
