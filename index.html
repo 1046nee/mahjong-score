@@ -1316,6 +1316,9 @@ select.cs-role { flex: none; box-sizing: border-box; width: 114px; height: 30px;
 /* 先頭列（試合結果=試合番号・個人成績=項目）: 両表で同じ体裁にそろえ、横スクロール時も固定表示。
    ラベルはどのズームの度合いでも省略しない（ellipsis禁止） */
 .rounds-table th.sticky-col, .rounds-table td.sticky-col { position: sticky; left: 0; z-index: 1; text-align: left; padding-left: 8px; }
+/* 1試合目の前の案内: 名前の行だけが横に動き、文章は見えている幅の真ん中に残る（表と一緒に動くと、左の固定の列の下を文章が通りぬけて見えた。2026-12-28） */
+#rounds-wrap { container-type: inline-size; } .rounds-table tr.rt-none td { padding: 0; }
+.rt-none div { position: sticky; left: 0; width: 100%; width: min(100%, 100cqw); box-sizing: border-box; padding: 18px 12px; text-align: center; font-size: 12px; line-height: 1.8; color: #5F6E6B; white-space: normal; } .rt-none b { color: #E75620; }
 .rounds-table td.sticky-col { background: #fff; font-weight: 600; font-size: 12px; white-space: nowrap; }
 /* チーム戦: プレイヤー名の上のチーム名行（colspanでまとめる）とチーム境目の縦区切り線
    （区切り線は本文の横罫線 #eee と同じ1px。太くしない） */
@@ -14119,7 +14122,7 @@ function renderGame() {
     tableHtml += roundsTotalRowHtml(activeGame);
   } else {
     // 作りたてのグループはここが最初に目に入るので、次にどこを押せばいいかまで書く
-    tableHtml += `<tr><td colspan="${s.playerNames.length + 1}" style="color:#aaa;padding:18px 12px;font-size:12px;line-height:1.8">まだ試合がありません<br>下の<b style="color:#E75620">「＋ 点数入力」</b>から1試合目を記録できます</td></tr>`;
+    tableHtml += `<tr class="rt-none"><td colspan="${s.playerNames.length + 1}"><div>まだ試合がありません<br>下の<b>「＋ 点数入力」</b>から1試合目を記録できます</div></td></tr>`;
   }
   tableHtml += '</tbody>';
   wrap.innerHTML = `<table class="rounds-table" id="rounds-table" style="${tableStyleFor(s.playerNames.length)}">${tableHtml}</table>`;
