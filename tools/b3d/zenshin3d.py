@@ -14,7 +14,7 @@ def box_of(root):
     """描く部品の、上下と左右の端"""
     bpy.context.view_layer.update(); P = [q.matrix_world @ v.co for q in root.children_recursive if q.type == "MESH" and not q.hide_render for v in q.data.vertices]; return min(p.z for p in P), max(p.z for p in P), min(p.x for p in P), max(p.x for p in P)
 CAMERA = scene_()      # 大きさは全員同じ（背の差を残す）
-_R["people"].update(gm=dict(name="", team="t01", gender="m", hair=[arg("--kami_m", "two_block"), "#4A3428"], eyes="pachi", mouth="smile"), gf=dict(name="", team="t01", gender="f", hair=[arg("--kami_f", "long"), "#6A4630"], eyes="matsuge", mouth="smile"))      # だれでもない人（ユニフォームだけを選ぶ時。gm:t03:2018-19 / gf:…）
+_R["people"].update(gm=dict(name="", team="t01", gender="m", hair=[arg("--kami_m", "short_bangs"), "#1E1A18"], eyes="pachi", mouth="smile"), gf=dict(name="", team="t01", gender="f", hair=[arg("--kami_f", "ponytail"), "#3A2A22"], eyes="matsuge", mouth="smile", strands=True))      # だれでもない人（ユニフォームだけを選ぶ時。gm:t03:2018-19 / gf:…）
 for n, w_ in enumerate(arg("--who", "").split(",")):
     a = w_.split(":"); pid, season = ":".join(a[:-1]), a[-1]; SEASON = season; P_ = person(_R, pid); nm = f"w{n}"; idx = 300 + n; old = set(bpy.data.objects)
     PRE[nm] = (idx, build_player(idx, P_)); root = place_player(nm, Vector((0, 0, 0)), math.pi, 1.0, "talk", desk=False, chair=False, stand=True)
