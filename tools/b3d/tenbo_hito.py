@@ -70,7 +70,7 @@ def nakami(u=1.0, iro=None, taba_=2):
     """箱の中身。iro(番号)＝色が付いたか（0〜1）"""
     n = 0
     for i, v, m in NAKAMI:
-        for k in range(m): q = iro(n) if iro else 0.0; o = sh(f"nk{n}", v, kind="iro" if q > .5 else "shiro"); o.location = slot(i, k) + V3((0, 0, .018 * math.sin(math.pi * q))); o.rotation_euler = (0, math.pi * nami_(q) if q < 1 else 0, math.pi / 2); n += 1
+        for k in range(m): q = iro(n) if iro else 0.0; o = sh(f"nk{n}" + ("c" if q > .5 else ""), v, kind="iro" if q > .5 else "shiro"); o.location = slot(i, k) + V3((0, 0, .020 * math.sin(math.pi * q) ** 2)); o.rotation_euler = (0, math.pi * (nami_(q) - (q > .5)), math.pi / 2); n += 1      # 真横を向いた所で色の棒に替え、表を上にして止める（1回転のあとで向きを戻すと、点の模様が飛ぶ）
     return n
 def hiza_(sx):
     """あぐらの、ひざ（ジーンズ）。丸いひざ頭から、すねが内がわへ"""
