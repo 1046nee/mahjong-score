@@ -828,26 +828,30 @@ def main():
           const r = myRules[ids[0]]; picks[0].click();
           const ok = readStart('e') === r.startPoints && readReturn('e') === r.returnPoints && document.getElementById('e-bonus').checked === r.bonusEnabled && document.getElementById('e-start-chips').value === String(r.startChips);
           return ok ? r.startChips : '欄に入らない'; }""")
-        # 3つのタブ・変えた時だけの注意・矢印キー・ウマの「ほか」・棒の読み上げ（2026-12-25 案A）
+        # 1つの画面・変えた時だけの注意・矢印キー・ウマの「ほか」・棒の読み上げ（2026-12-25 案A）
         r12n = pm2.evaluate("""async () => { const out = [], $ = s => document.querySelector(s), ok = (n, c) => { if (!c) out.push(n); };
           const save = activeGame.rounds; activeGame.rounds = [{ points: [50000, 35000, 20000], members: [0, 1, 2], scores: [25, 0, -25] }];
           closeFormModal(); openGameEdit(); const first = $('#e-bars').dataset.say;
-          ok('開いた時は注意なし', $('#ge-warn').hidden && $('#ge-save').hidden);
+          ok('開いた時は注意なし', $('#ge-warn').hidden);
           pickUma('e', '30-0-30'); ok('変えたら注意（試合の数）', !$('#ge-warn').hidden && $('#ge-warn').textContent.includes('これまでの1試合')); ok('棒が変わる ' + $('#e-bars').dataset.say, $('#e-bars').dataset.say.startsWith('1着 +30、2着 ±0、3着 −30'));
           pickUma('e', '10-0-10'); ok('元に戻したら注意が消える', $('#ge-warn').hidden && $('#e-bars').dataset.say === first);
           pickUma('e', 'etc'); ok('ほか＝今のウマから', $('#e-uma').value === 'custom' && $('#e-uma-c-0').value === '10'); $('#e-uma-custom .ns-b.up').click(); ok('＋で5', readUma('e', 3).join() === '15,0,-10');
           pickUma('e', 'cond'); ok('切りかえ', !!readUmaCond('e', 3) && !$('#e-cv').hidden);
           $('#e-start-seg .on').focus(); $('#e-start-seg .on').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); ok('矢印で選ぶ', readStart('e') === 30000 && document.activeElement.dataset.v === '30000');
-          ['mem', 'name', 'rule'].forEach(k => { $('#ge-t-' + k).click(); ok('タブ ' + k, ['mem', 'name', 'rule'].every(x => $('#ge-p-' + x).hidden === (x !== k))); });
-          // 図は、はじめは開いている・タブとチーム戦では閉じない・押した時だけ閉じる（2026-12-27）
-          const fig = () => !!$('#e-bars').offsetParent; ok('図は開いている', fig()); $('#ge-t-mem').click(); ok('メンバーのタブでも図は開いたまま', fig());
+          ok('1つの画面に全部ある', ['#e-name', '#e-date', '#e-members', '#e-team', '#e-bars', '#e-rule-pts', '#e-opts'].every(x => !!$(x).offsetParent));
+          // 登録名の管理: 前に使った名前を押すと入り、もう一度押すと外れる・対局した人は外せない
+          { const n0 = editMembersState.length; appState.players = [activeGame.settings.playerNames[0], 'テスト花子', 'テスト太郎']; $('#ge-mem .edit-tab').click(); const B = () => [...document.querySelectorAll('#names-body .nm-b')];
+            ok('登録名が開く', $('#names-modal').classList.contains('open') && B().length === 3 && B()[0].disabled); B()[1].click(); ok('押すと入る', editMembersState.length === n0 + 1 && $('#e-p-' + n0).value === 'テスト花子' && B()[1].getAttribute('aria-pressed') === 'true');
+            B()[1].click(); ok('もう一度で外れる', editMembersState.length === n0); closePlayersManage(); ok('下の設定は開いたまま', $('#form-modal').classList.contains('open') && !$('#names-modal').classList.contains('open')); }
+          // 図は、はじめは開いている・チーム戦では閉じない・押した時だけ閉じる（2026-12-27）
+          const fig = () => !!$('#e-bars').offsetParent; ok('図は開いている', fig());
           $('#e-team').click(); ok('チーム戦を入れても図は開いたまま', fig()); $('#e-team').click();
           { const m = document.querySelectorAll('#e-members .ru-mem'); ok('メンバーは2列', m[0].offsetTop === m[1].offsetTop && m[2].offsetTop > m[0].offsetTop); }
-          $('#e-fig').click(); ok('押すと図が閉じる', !fig()); $('#ge-t-rule').click(); ok('閉じたらタブを変えても閉じたまま', !fig()); $('#e-fig').click(); ok('もう一度押すと開く', fig());
+          $('#e-fig').click(); ok('押すと図が閉じる', !fig()); $('#e-fig').click(); ok('もう一度押すと開く', fig());
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-          $('#ge-t-rule').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); ok('Escで閉じる', !$('#form-modal').classList.contains('open'));
+          $('#ge-sheet').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); ok('Escで閉じる', !$('#form-modal').classList.contains('open'));
           activeGame.rounds = save; openGameEdit(); applyRuleToEdit(myRuleList().find(([, r]) => r.numPlayers === 3)[0]); ok('入れたルールに印', !!$('#e-myrules .er-pick.on')); return out; }""")
-        results.append(("[12n] ゲームの設定: 注意は変えた時だけ・棒が動く・ウマの「ほか」・タブ・矢印とEsc", True, not r12n or r12n))
+        results.append(("[12n] ゲームの設定: 注意は変えた時だけ・棒が動く・ウマの「ほか」・登録名・矢印とEsc", True, not r12n or r12n))
         pm2.evaluate("saveGameEdit()")
         pm2.wait_for_timeout(800)
         results.append(("[12m] ゲームの設定の「マイルールから入れる」で、同じ形式（三麻）のルールを欄に入れて保存できる", True,
