@@ -53,7 +53,7 @@ def ie_hito(t, H2=None, f2="n", nod2=.10):
 SODE_IE = (.30, -1.02, .02)
 def s_t_op(u):
     """向かいの人が、赤い点1つの白い棒と、輪ゴムの束を差し出す → 卓の上を、こちらへ"""
-    t = u * 2.59; ie_taku(u, t); a = nami_(sg(t, .0, .50)); b = nami_(sg(t, .90, 1.75)); P = seki(0, 0, lerp_(.300, .235, a), .062).lerp(seki(0, .010, -.175, .060), b) + V3((0, 0, .035 * math.sin(math.pi * b)))
+    t = u * 2.59; ie_taku(u, t); a = nami_(sg(t, .0, .50)); b = nami_(sg(t, .90, 1.75)); P = seki(0, 0, lerp_(.300, .235, a), .062).lerp(seki(0, .010, -.085, .095), b) + V3((0, 0, .035 * math.sin(math.pi * b)))
     h = lambda dx: V3((-(P.x + dx), -(P.y + .004), P.z - T0_ + .010)); back = nami_(sg(t, 1.35, 1.9)); ie_hito(t, (te_(*h(-.085)).lerp(te_(.13, -.36, .03), back), te_(*h(.085)).lerp(te_(-.13, -.36, .03), back)), "smile" if t < 1.6 else "n", .16)
     k = 1.75; tl = math.radians(lerp_(38, 48, b)); S_ = Matrix.Diagonal((k, k, k, 1)); taba("ta", Matrix.Translation(P + V3((0, -.012 * k, 0))) @ Matrix.Rotation(tl, 4, "X") @ S_); o = sh("sen1", 1000); o.matrix_world = Matrix.Translation(P + V3((0, .020 * k, .002))) @ Matrix.Rotation(tl, 4, "X") @ S_ @ Matrix.Diagonal((.080, .080, .080, 1))
     m = nami_(sg(t, 1.45, 2.3)); m > 0 and nagaude(V3((.34, -.95, .06)).lerp(V3((P.x + .100, P.y - .040, P.z - T0_ - .012)), m), SODE_IE); cam2(((.03, -.52, 1.33), (.0, .13, .90), 52), ((.02, -.56, 1.33), (.0, .0, .86), 52), nami_(sg(t, .3, 2.5)), 8)
@@ -91,7 +91,7 @@ def s_t_ten8(u):
     t = u * 3.39; ie("", t, .55, 8.55); HIZA(); bako(); nakami(); taba("tb0", Matrix.Translation((slot(3, 0) + slot(3, 1)) * .5 + V3((0, 0, .004))) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Diagonal((1, .92, 1, 1))); C = V3(HCAM[0]); T_ = V3(HCAM[1]); d = (C - T_).normalized(); up = V3((1, 0, 0)).cross(d) * -1
     for n, (v, a, s0, y) in enumerate(((1000, .05, slot(2, 4), .034), (100, 1.55, (slot(3, 4) + slot(3, 5)) * .5, -.020))):
         q = nami_(sg(t, a, a + .38)); p = s0.lerp(T_ + d * .110 + up * y, q); o = sh(f"up{v}", v); R = Matrix((V3((1, 0, 0)), up, d)).transposed(); o.location = p; o.rotation_euler = Matrix.Rotation(math.pi / 2, 3, "Z").to_quaternion().slerp(R.to_quaternion(), q).to_euler(); o.scale = (.080 * lerp_(1, 1.12, q),) * 3; PTW[f"v{v}"] = p + up * .016
-    X.point(T_ + d * .22 + V3((-.10, 0, .05)), .55, "#FFE9C8", .06); cam2(HCAM, (HCAM[0], HCAM[1], 63), u, 7)
+    X.point(T_ + d * .22 + V3((-.10, 0, .05)), .55, "#FFE9C8", .06); cam2(HCAM, (HCAM[0], HCAM[1], 63), u, 18)
 def s_t_iro(u):
     """白い棒に、1本ずつ色が付く → 輪ゴムがはじけて、5本の束が、緑の500点棒1本に"""
     t = u * 3.19; ie("", t, .55, 8.55); HIZA(); bako(); iro = lambda n: sg(t, .25 + .085 * n, .52 + .085 * n); nakami(1, iro); B = (slot(3, 0) + slot(3, 1)) * .5 + V3((0, 0, .004)); a = 1.45; q = nami_(sg(t, a - .35, a)); C = V3(HCAM[0]); T_ = V3(HCAM[1]); d = (C - T_).normalized(); up = V3((1, 0, 0)).cross(d) * -1; R = Matrix((V3((1, 0, 0)), up, d)).transposed().to_quaternion(); R0 = Matrix.Rotation(math.pi / 2, 3, "Z").to_quaternion(); p = B.lerp(T_ + d * .085 + up * .004, q); Rm = R0.slerp(R, q).to_matrix().to_4x4(); e = sg(t, a, a + .30)
@@ -104,6 +104,6 @@ def s_t_iro(u):
         if z > 0: o = sh("mido", 500, kind="iro"); o.matrix_world = Matrix.Translation(p) @ Rm @ Matrix.Rotation(math.pi * (1 - z), 4, "X") @ Matrix.Diagonal((*((.080 * 1.12 * lerp_(.8, 1, z),) * 3), 1)); X.point(p + d * .10, .5 * math.exp(-5 * max(0, t - a - .35)), "#9CFFC0", .04)
         w = t - a      # はじけた輪ゴム
         if w < .8: g = wagomu("tb0g", (0, 0, 0), TB_W * 3 + .002, TB_H * 2 + .002); g.matrix_world = Matrix.Translation(p + V3((.16 * w, .10 * w, 1.05 * w - 2.4 * w * w)) + d * .16 * w) @ Rm @ Matrix.Rotation(9 * w, 4, "Y") @ Matrix.Translation((.017, 0, 0)) @ Matrix.Diagonal((1, 1 + 1.6 * min(1, w * 8), 1 + 2.6 * min(1, w * 8), 1))
-    PTW["v500"] = T_ + d * .085 + up * .022; X.point(T_ + d * .22 + V3((-.10, 0, .05)), .55, "#FFE9C8", .06); cam2((HCAM[0], HCAM[1], 63), (V3(HCAM[0]) + V3((.012, .004, .004)), HCAM[1], 60), u, 7)
+    PTW["v500"] = T_ + d * .085 + up * .022; X.point(T_ + d * .22 + V3((-.10, 0, .05)), .55, "#FFE9C8", .06); cam2((HCAM[0], HCAM[1], 63), (V3(HCAM[0]) + V3((.012, .004, .004)), HCAM[1], 60), u, 16)
 BA.clear(); BA.update(op=s_t_op, gomu=s_t_gomu, hako=s_t_hako, ten8=s_t_ten8, iro=s_t_iro, zen=s_t_zen, harau=s_h_harau, top=s_h_top, nyu=s_h_nyu)
 SAGE_H.update(op=.12, zen=.02, gomu=.06); [SAGE_H.pop(k) for k in ("te", "agari")]; EXPO_T = dict(op=.35, gomu=.35, hako=.40, ten8=.45, iro=.45)

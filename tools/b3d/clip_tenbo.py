@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """「点棒は、なぜ読める？」の、この動画だけの所（daihon_clip.py が読む）。絵は、家と卓の場面＝tenbo_hito.py・すけた点棒箱の中＝tenbo3d.py・締め＝hitob3d.py の tenbo.owari"""
-FUDA = {"gomu": ("100点棒 × 5本 ＝ 500点", 2.10), "hako": ("足元の、黒い箱", 1.15), "ten8": ("昔は、点の模様", .05), "iro": ("今は、色で分かる", .55), "zen": ("今は、入れるだけ", .10), "mitsu": ("点棒箱の、中を見る", .20), "yudo": ("電池なしで、動く", .10), "henji": ("番号を、返す", .10), "card": ("改札と、同じ", .10), "dakara": ("ゆれても、汚れても", .10)}
+FUDA = {"gomu": ("100点棒 × 5本 ＝ 500点", 2.10), "iro": ("今は、色で分かる", .55), "zen": ("今は、入れるだけ", .10), "mitsu": ("点棒箱の、中を見る", .20), "yudo": ("電池なしで、動く", .10), "henji": ("番号を、返す", .10), "card": ("改札と、同じ", .10), "dakara": ("ゆれても、汚れても", .10)}
 DAN = {"omosa": 0, "omosa_ng": 0, "denki": 1, "denki_ng": 1, "ic": 2}      # 読み方の段（上に、重さ → 電気 → ICチップ を出し続けて、今どれかを光らせる）
 SUBY = {"harau": "上", "top": "上"}
 borrow("clip_hai.py", {"nyu_"}); NYU = (.82, .105)      # 終わりは、牌の動画と同じ形（表示の数字が光る → 同じ数字がスマホに入る）
@@ -14,7 +14,7 @@ def suuji(im, A, k, tx, u, dy=0):
     if u <= 0 or k not in A.get("pt", {}): return
     x, y = A["pt"][k]; z = 74 + 26 * math.exp(-9 * u) * math.cos(16 * u); plate(im, x * W, y * H + dy, tw(tx, 74) + 60, 104, (18, 52, 59), 245, 20); ctext(im, x * W, y * H + dy - 2, tx, int(z), WHITE)
 def OVER(im, k, u, d, A, s):
-    if k == "op": title(im, "点棒は、なぜ読める？", u + .4, WHITE, 84, 352, INK); bubble(im, (.66, .47), "はい、1,500点！", u - .10, 66, -150, till=1.25)
+    if k == "op": title(im, "点棒は、なぜ読める？", u + .4, WHITE, 84, 352, INK); bubble(im, (.285, .50), "はい、1,500点！", u - .10, 62, -150, till=1.25)
     if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 80, 352)
     if k in DAN: dan(im, DAN[k], k.endswith("_ng"), u if not k.endswith("_ng") else 9)
     if k == "ten8": suuji(im, A, "v1000", "1,000点", u - .95, -70); suuji(im, A, "v100", "100点", u - 2.55, -70)
