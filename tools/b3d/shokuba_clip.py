@@ -34,6 +34,7 @@ def crisp(im, A):
     for k in ("_scr", "_pc"):
         if k in A: quad(im, screen(A[k][0]), A[k][1])
     phones(im, A)
+import koma; NEED = koma.Need()      # 動画のコマごとに、ちょうどその秒の絵を使ったか
 def near(t, a, b):      # 同じ場面のコマの中で、いちばん近い1枚
     m = np.where((FN >= a * FPS - .01) & (FN < b * FPS))[0]; assert len(m), ("コマが無い", t); return FR[m[np.abs(FN[m] - t * FPS).argmin()]][1]
 def subtitle(im, t, s):
@@ -43,7 +44,7 @@ def subtitle(im, t, s):
     while tw(tx, z) > 760: z -= 2
     y = SAFE[1] + (z + 72) / 2 + 2; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s["ng"] else GR, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 天井の所（下に出すと、人の顔とスマホがかくれる）
 # ふきだし: (出す割合, 頭からの高さ, 字の大きさ)。スクリーンの字にかからないよう、小さめにして、出る時をずらす
-BUB = {("kiku", 0): (.02, -128, 58), ("kiku", 1): (.52, -120, 58), ("tanomu", 0): (.04, -128, 58), ("tanomu", 1): (.46, -150, 58), ("nyu", 0): (.10, -88, 48), ("keisan", 0): (.46, -165, 72), ("awateru", 0): (.03, -128, 58), ("awateru", 1): (.48, -140, 58), ("qr", 0): (.58, -88, 50), ("mina", 0): (.40, -140, 60), ("uteru", 0): (.55, -150, 64)}
+BUB = {("kiku", 0): (.02, -128, 58), ("kiku", 1): (.52, -120, 58), ("tanomu", 0): (.04, -128, 58), ("tanomu", 1): (.46, -150, 58), ("nyu", 0): (.10, -88, 48), ("keisan", 0): (.46, -112, 64), ("awateru", 0): (.03, -128, 58), ("awateru", 1): (.48, -140, 58), ("qr", 0): (.58, -88, 50), ("mina", 0): (.40, -140, 60), ("uteru", 0): (.55, -150, 64)}
 META = json.load(open(os.path.join(APP, "meta.json"))); KS = 780 / META["vw"]; PW, PY = PHONE_W, PHONE_CY; QR_UP = .86      # KS＝アプリの画面の1px → 絵のpx
 def app_bg():
     global BG
@@ -82,7 +83,7 @@ def comp(t):
     global K_
     s = next((s for s in TL if s["t"][0] <= t < s["t"][1]), TL[-1]); k = s["key"]; a, b = s["t"]; u, d = t - a, b - a; K_ = k
     if k in ("ap_calc", "ap_tie", "ap_team", "ap_same"): return app(k, u, d).convert("RGB")
-    p = near(t, a, b); im = load(p); A = json.load(open(p[:-4] + ".json")); crisp(im, A)
+    p = near(t, a, b); NEED.got(t, koma.num(p, FPS), FPS); im = load(p); A = json.load(open(p[:-4] + ".json")); crisp(im, A)
     if k == "ap_end": endcard(im, u, T=END_T); return im.convert("RGB")
     for j, (who, tx) in enumerate(s["bub"]):
         q, dy, z = BUB[k, j]; end = next((BUB[k, i][0] for i in range(j + 1, len(s["bub"]))), 9) * d - .05

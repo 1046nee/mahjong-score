@@ -263,7 +263,7 @@ def butai():
     """締めの絵の、後ろの列が乗る低い台"""
     bbox("bt_", (2.5, .80, STG), V3((0, 9.35, STG / 2)), pmat("kd_c", "#FFFFFF", .85, .03, 20, .05), r=.02); bbox("bt_t", (2.54, .84, .03), V3((0, 9.35, STG - .014)), OAK, r=.03); [bbox(f"bt_r{j}", (.156, .008, .16), V3((-1.17 + j * .334, 8.944, STG - .13)), RED_, r=.02) for j in range(8)]
 STG = .36; prop("ap_end", butai)
-UCH = []; prop("uteru", lambda: UCH.append(_tl("uch", "z7", KC + V3((0, 0, 1)))))      # 新人が切る牌
+UCH = []; prop("uteru,kiku", lambda: UCH.append(_tl("uch", "z7", KC + V3((0, 0, 1)))))      # 新人が切る牌
 # ================= 人の動き =================
 def facing(p, q): return math.atan2(-(q[0] - p[0]), q[1] - p[1])
 FR = math.pi
@@ -322,9 +322,14 @@ def walk_to(i, x0, x1, y, th, u, t1, hands, face, bow):
     k = min(1.0, u / t1); g = abs(x1 - x0) * k; go = k < 1; b = ease(sg(u, t1 - .05, t1 + .35)); e = ease(sg(u, t1 - .15, t1 + .15)); a0 = math.pi / 2 if x1 < x0 else -math.pi / 2; dth = (th - a0 + math.pi) % math.tau - math.pi; sw = .13 * S_(g * 9) * (1 - e)
     h0 = ((.178, -.775 + sw, .91), (-.178, -.775 - sw, .91)); h1 = hands or (R0, L0); stand(i, x0 + (x1 - x0) * k, y, a0 + dth * e, (lerp3(h0[0], h1[0], b), lerp3(h0[1], h1[1], b)), face, bow * b, 0.0, feet(g, abs(x1 - x0)) if go else None)
 # ================= 場面（u＝場面の頭からの秒・d＝長さ） =================
-def v_kiku(u, d):      # 社長と部長が、左右から新人の机へ来る
-    crowd(u); j = .012 * S_(u * 23) * sg(u, .9, 1.1); at_desk(0, "worry", R=lerp3((.130, -.545, 1.00 + .012 * S_(u * 15)), (.145, -.560, 1.13), ease(sg(u, .75, 1.0))), L=lerp3((-.100, -.520, .985 + .012 * S_(u * 15 + 2)), (-.145, -.560, 1.13), ease(sg(u, .75, 1.0))), turn=-.05 + .42 * ease(sg(u, .45, .70)) * (1 - 2 * ease(sg(u, 1.45, 1.75))) + j)
-    walk_to(1, -1.40, -.86, D_ + .34, FR + .55, u + .25, .75, ((.05, -.56, 1.0), (-.05, -.56, .97)), "n", 4); walk_to(3, 1.66, .86, D_ + .34, FR - .55, u, 1.25, None, "n", 4)
+def temae(u, d):
+    """始まりの3秒で、麻雀の動画だと分かるように: いちばん手前の卓で、1人が牌を切る → 2人とも、固まった新人のほうへふり返る"""
+    global KC
+    KC0, KC = KC, V3((0, 7.30, 0)); kyaku((1, 3)); k = ease(sg(u, .12, .62)); g = 1 - ease(sg(u, .66, .95)); p = RV[0].lerp(RV[1], k) + V3((0, 0, .085 * S_(math.pi * k))); UCH[0].location = KC + Rz(3) @ p; UCH[0].rotation_euler = (math.radians(90 * (1 - k)), 0, 3 * math.pi / 2); L_ = TB(-.048, -.455, TOP + .03); h = V3(TB(.048, -.455, TOP + .03)).lerp(TB(p.x, p.y - .045, p.z + .030), g); m = ease(sg(u, 1.0, 1.35)); n = ease(sg(u, 1.15, 1.5))
+    seat_k(5, 3, "n" if m > .5 else "smile", tuple(h), .85 * m + .05 * S_(u * 3), nod=.12 * (1 - m), left=tuple(L_)); seat_k(12, 1, "n" if n > .5 else "smile", tuple(TB(.048, -.455, TOP + .03)), -.85 * n + .05 * S_(u * 2.6 + 1), nod=.12 * (1 - n), left=tuple(L_)); KC = KC0
+def v_kiku(u, d):      # 社長と部長が、左右から新人の机へ来る（手前の卓では、対局の途中）
+    crowd(u); temae(u, d); j = .012 * S_(u * 23) * sg(u, .9, 1.1); at_desk(0, "worry", R=lerp3((.130, -.545, 1.00 + .012 * S_(u * 15)), (.145, -.560, 1.13), ease(sg(u, .75, 1.0))), L=lerp3((-.100, -.520, .985 + .012 * S_(u * 15 + 2)), (-.145, -.560, 1.13), ease(sg(u, .75, 1.0))), turn=-.05 + .42 * ease(sg(u, .45, .70)) * (1 - 2 * ease(sg(u, 1.45, 1.75))) + j)
+    walk_to(1, -1.40, -.70, D_ + .50, FR + .55, u + .25, .75, ((.05, -.56, 1.0), (-.05, -.56, .97)), "n", 4); walk_to(3, 1.66, .70, D_ + .50, FR - .55, u, 1.25, None, "n", 4)
 def v_zen(u, d): crowd(u, (), False)
 def v_tanomu(u, d):      # 課長が肩ごしに頼む → 新人が手を上げる（スクリーンの「集計係 未定」が「新人」に変わり、そのあと表が映る）
     crowd(u); k = ease(sg(u, d * .42, d * .42 + .35)); at_desk(0, "joy" if k > .3 else "smile", R=lerp3((.130, -.545, 1.00 + .012 * S_(u * 15)), (.36 + .015 * S_(u * 7), -.56, 1.40), k), L=(-.100, -.520, .985 + .012 * S_(u * 15 + 2) * (1 - k)), turn=-.28 * (1 - k) + .10 * k); b = .5 + .5 * S_(u * 5.2)
@@ -428,7 +433,7 @@ if not TLN:
 def pose_t(t): s = next((s for s in TLN if s["t"][0] <= t < s["t"][1]), TLN[-1]); return pose(s["key"], t - s["t"][0], s["t"][1] - s["t"][0])
 from onaji import Modosu; MD = Modosu(PEOPLE, (), globals()); pose_t = MD.wrap(pose_t)      # どの順に描いても、同じ秒は同じ絵にする（毎コマ、始めの形に戻してから作る。onaji.py）
 FIT = Fit(sc, cam, {**PEOPLE, **clone_people()}, texts={"スクリーン": rect_of(SCREEN, on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end")), "横断幕": rect_of(bpy.data.objects["bnt"], on=lambda: NOW[0] not in ("keisan", "ss_same", "ap_end", "zen")), "パソコン": rect_of(PCS, on=lambda: NOW[0] in ("keisan", "ss_same")), "賞品の札": rect_of(bpy.data.objects["kf1"], on=lambda: NOW[0] == "ap_end"), "新人のスマホ": rect_of(bpy.data.objects[f"hp0{(0, -.530, 1.135)}b"], on=lambda: NOW[0] == "mina")})
-FITO = {"ap_end": dict(must=("c0", "c1", "c2", "c3", "c5", "c6", "c7", "c8"), top=.432), "keisan": dict(must=("c0",)), "ss_same": dict(must=()), "mina": dict(must=("c0", "c1", "c3", "c5", "c8")), "kiku": dict(must=("c0", "c1", "c3"))}
+FITO = {"ap_end": dict(must=("c0", "c1", "c2", "c3", "c5", "c6", "c7", "c8"), top=.432), "keisan": dict(must=("c0",)), "ss_same": dict(must=()), "mina": dict(must=("c0", "c1", "c3", "c5", "c8")), "kiku": dict(must=("c0", "c1", "c3", "c5", "c12"))}
 FIT.plan([(s["key"], *s["t"]) for s in TLN], pose_t, OUT, FITO, at=(.34, .50, .66, .82, .97), part=arg("--fit_only", ""))
 if arg("--fit_only", ""): sys.exit(0)
 def write(fp, t):
