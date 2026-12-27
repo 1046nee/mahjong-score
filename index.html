@@ -18794,11 +18794,12 @@ function loadFun() {
   if (window.Fun) return Promise.resolve(window.Fun);
   return funP || (funP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/fun.js'; sc.onload = () => ok(window.Fun); sc.onerror = () => { funP = null; ng(); }; document.head.appendChild(sc); }));
 }
-// サイコロ（ゲーム画面の総合順位の右上。部品は /assets/dice.js・開いた時に読み込む）。合計の目から「自分・右の人・対面・左の人」。振った記録は、ページを開いている間だけゲームごとに覚える
+// サイコロ（ゲーム画面の総合順位の右上。部品は /assets/dice.js・開いた時に読み込む）。手前の人が振って、当たった人が次に手前へ回ってくる。振った記録は、ページを開いている間だけゲームごとに覚える
 let diceP = null; const diceLog = {};
 function loadDice() {
   if (window.Dice) return Promise.resolve(window.Dice);
-  return diceP || (diceP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/dice.js'; sc.onload = () => ok(window.Dice); sc.onerror = () => { diceP = null; ng(); }; document.head.appendChild(sc); }));
+  return diceP || (diceP = new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = '/assets/dice.js?v=3'; // 絵の名前を変えたら、数字を上げる（古い物が残っている端末のため）
+     sc.onload = () => ok(window.Dice); sc.onerror = () => { diceP = null; ng(); }; document.head.appendChild(sc); }));
 }
 async function openDice() {
   const g = activeGame; if (!g) return;
