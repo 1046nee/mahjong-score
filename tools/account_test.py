@@ -246,6 +246,12 @@ def main():
         results.append(("[5e] タブで通算順位・成績表・総当たり表（下に対戦成績のカードは出ない）・試合・名簿を切り替えて見られる", True,
                         "通算順位" in tabs["rank"] and "むにぃ" in tabs["rank"] and "平均着順" in tabs["grid"] and "トップ率" in tabs["grid"]
                         and "対戦成績" not in tabs["h2h"] and "総当たり表" in tabs["h2h"] and "金曜会1" in tabs["games"] and "名簿（5人）" in tabs["people"]))
+        # 総当たり表の切り替え（勝ち-負け｜試合した回数）と、画像がその時の表示になること（2026-12-27）
+        mxr = pg.evaluate("""async () => { circleTab = 'h2h'; renderCircle(); const shot = async () => { let lb = ''; const o = buildTablesCanvas; buildTablesCanvas = (...a) => { lb = a[3][0].label + '|' + a[3][0].html; return null; }; await showCircleMatrixImage(); buildTablesCanvas = o; return lb; };
+          const T = () => [...document.querySelectorAll('#circle-body .h2h-matrix tbody td:not(.mx-rh):not(.mx-self)')].map(e => e.textContent.trim());
+          const r0 = T(), i0 = await shot(); document.querySelectorAll('#circle-body .mx-seg button')[1].click(); const r1 = T(), i1 = await shot(); document.querySelectorAll('#circle-body .mx-seg button')[0].click(); const r2 = T(); circleTab = 'rank'; renderCircle(); return [r0, r1, r2, i0.split('|')[0], i1.split('|')[0], /\\d-\\d/.test(i1.split('|')[1])]; }""")
+        results.append(("[5e2] 総当たり表は、ボタン1つで勝ち-負けと試合した回数が切り替わり、画像も同じ表示になる", True,
+                        any("-" in x for x in mxr[0]) and all(x.isdigit() for x in mxr[1]) and mxr[2] == mxr[0] and "勝ち-負け" in mxr[3] and "回数" in mxr[4] and not mxr[5]))
         pg.evaluate("openCircleMember(Object.keys(circleData.roster).find(m => circleData.roster[m].name === 'たろう'))")
         mt = pg.evaluate("document.getElementById('form-modal-body').innerText")
         pg.evaluate("closeFormModal()")
@@ -833,6 +839,11 @@ def main():
           pickUma('e', 'cond'); ok('切りかえ', !!readUmaCond('e', 3) && !$('#e-cv').hidden);
           $('#e-start-seg .on').focus(); $('#e-start-seg .on').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); ok('矢印で選ぶ', readStart('e') === 30000 && document.activeElement.dataset.v === '30000');
           ['mem', 'name', 'rule'].forEach(k => { $('#ge-t-' + k).click(); ok('タブ ' + k, ['mem', 'name', 'rule'].every(x => $('#ge-p-' + x).hidden === (x !== k))); });
+          // 図は、はじめは開いている・タブとチーム戦では閉じない・押した時だけ閉じる（2026-12-27）
+          const fig = () => !!$('#e-bars').offsetParent; ok('図は開いている', fig()); $('#ge-t-mem').click(); ok('メンバーのタブでも図は開いたまま', fig());
+          $('#e-team').click(); ok('チーム戦を入れても図は開いたまま', fig()); $('#e-team').click();
+          { const m = document.querySelectorAll('#e-members .ru-mem'); ok('メンバーは2列', m[0].offsetTop === m[1].offsetTop && m[2].offsetTop > m[0].offsetTop); }
+          $('#e-fig').click(); ok('押すと図が閉じる', !fig()); $('#ge-t-rule').click(); ok('閉じたらタブを変えても閉じたまま', !fig()); $('#e-fig').click(); ok('もう一度押すと開く', fig());
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
           $('#ge-t-rule').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); ok('Escで閉じる', !$('#form-modal').classList.contains('open'));
           activeGame.rounds = save; openGameEdit(); applyRuleToEdit(myRuleList().find(([, r]) => r.numPlayers === 3)[0]); ok('入れたルールに印', !!$('#e-myrules .er-pick.on')); return out; }""")
