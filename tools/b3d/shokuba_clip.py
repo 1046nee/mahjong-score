@@ -44,7 +44,7 @@ def subtitle(im, t, s):
     while tw(tx, z) > 760: z -= 2
     y = SAFE[1] + (z + 72) / 2 + 2; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s["ng"] else GR, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)      # 天井の所（下に出すと、人の顔とスマホがかくれる）
 # ふきだし: (出す割合, 頭からの高さ, 字の大きさ)。スクリーンの字にかからないよう、小さめにして、出る時をずらす
-BUB = {("kiku", 0): (.02, -128, 58), ("kiku", 1): (.52, -120, 58), ("tanomu", 0): (.04, -128, 58), ("tanomu", 1): (.46, -150, 58), ("nyu", 0): (.10, -88, 48), ("keisan", 0): (.46, -112, 64), ("awateru", 0): (.03, -128, 58), ("awateru", 1): (.48, -140, 58), ("qr", 0): (.58, -88, 50), ("mina", 0): (.40, -140, 60), ("uteru", 0): (.55, -150, 64)}
+BUB = {("kiku", 0): (.02, -128, 58), ("kiku", 1): (.52, -120, 58), ("tanomu", 0): (.04, -128, 58), ("tanomu", 1): (.46, -150, 58), ("nyu", 0): (.10, -88, 48), ("keisan", 0): (.46, -90, 62), ("awateru", 0): (.03, -128, 58), ("awateru", 1): (.48, -140, 58), ("qr", 0): (.58, -88, 50), ("mina", 0): (.40, -140, 60), ("uteru", 0): (.55, -150, 64)}
 META = json.load(open(os.path.join(APP, "meta.json"))); KS = 780 / META["vw"]; PW, PY = PHONE_W, PHONE_CY; QR_UP = .86      # KS＝アプリの画面の1px → 絵のpx
 def app_bg():
     global BG
@@ -112,4 +112,4 @@ if __name__ == "__main__":
     wav = OUTMP4 + ".wav"; audio(wav)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(RATE), "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "veryfast", "-r", "30", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUTMP4], stdin=subprocess.PIPE)
     for f in range(int(END * RATE)): ff.stdin.write(comp(f / RATE).tobytes())
-    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VD, "voice", f"s{q:02d}_{j}.wav")) for s in TL for a, d, c, q, j in s["say"]]); tempo_(); dark_check(dict(FR)); cut_check([f for _, f in FR]); print("ok", round(END, 1), "秒")
+    ff.stdin.close(); assert ff.wait() == 0; os.remove(wav); G.report(); SK.voice_check(OUTMP4, [(a, d, c, os.path.join(VD, "voice", f"s{q:02d}_{j}.wav")) for s in TL for a, d, c, q, j in s["say"]]); tempo_(); dark_check(dict(FR)); cut_check([f for _, f in FR]); NEED.report(); print("ok", round(END, 1), "秒")
