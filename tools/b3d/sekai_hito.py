@@ -12,7 +12,7 @@ def hk2(u):
     H = [sekai(p) for _, _, p, _ in TE_L]; t = u * SW.SEC["hk2"]
     for j, (s, kao) in enumerate(((0, "n"), (2, "smile"), (1, "n"), (3, "smile"))):
         q = V3(Rz(s).inverted() @ H[j]); f = KG.cl((q.y + .50) / .30); suwaraseru(s, s, kao, {1: Rz(s) @ V3((.14, max(-.50, min(-.36, q.y)), TOPM + .06 + .16 * f))}, .05 + .10 * f, .02 if s else -.06, nod=.05 + .07 * f)
-    miru((0, -.06 - .03 * u, TOPM), 1.86 - .06 * u, 58, 10 - 14 * u)
+    miru((0, -.06 - .03 * u, TOPM), 1.86 - .06 * u, 58, 10 - 14 * u, -.055); X.light((0, -2.6, 2.6), (0, 0, .9), 60, "#FFE2C0", 1.6)
 def ochi(u):
     """7人が、1つの丸い卓に。それぞれの道具を出すけれど、だれも始められない"""
     t = u * SW.SEC["ochi"]; H = [sekai(p) for _, _, p, _ in TE_L]; F = ("n", "smile", "n", "smile", "n", "smile", "n"); G = ("worry", "wow", "worry", "smile", "worry", "wow", "worry")
@@ -23,7 +23,7 @@ def jp(u):
     """向かいの人の河に、曲がった牌が1枚。4人が同時に身を乗り出して、向かいの人が直す"""
     t = u * SW.SEC["jp"]; g = KG.smooth((t - .90) / .32) * (1 - KG.smooth((t - 1.62) / .35)); d = KG.smooth((t - 1.55) / .2)
     for s in range(4): suwaraseru(s, s, "wow" if .95 < t < 1.6 else ("n", "smile", "smile", "smile")[s], {1: Rz(s) @ V3((.13 - .08 * g, -.50 + (.20 if s == 2 else .11) * g, TOPM + .04 + .05 * g))}, .05 + .26 * g, (0 if s else -.10) + .10 * g, nod=.05 + .12 * g)
-    miru((0, .02, TOPM), 2.0 - .06 * u, 60)
+    miru((0, .02, TOPM), 2.0 - .06 * u, 60, 0, -.055); X.light((0, -2.6, 2.6), (0, 0, .9), 45, "#FFFFFF", 1.6)
 CAM.update(jp=jp, hk2=hk2, ochi=ochi)
 def owari(u):
     """締め: 牌尺・茶わん・香港の牌を手に。卓の上に、大きさのちがう白"""

@@ -247,9 +247,9 @@ def machi_no_akari(on, k=6.0):
 def s_akari(u=.8):
     sora("#050A18", "#16264A", .35, False); O = (0, -2.05)
     def on(x, y, a, b): r = math.hypot(x - O[0], y - O[1]) / 5.0; return smooth((u - (.10 + .62 * r ** .55 + .06 * a)) / .06)
-    machi_no_akari(on, 3.6); tama((O[0], O[1], .16), .07, mat("hajime", "#FFE3A0", .5, 12), (max(.001, smooth(u / .08) * (1 - smooth((u - .3) / .1))),) * 3)
+    machi_no_akari(on, 3.6); tama((O[0], O[1], .16), .07, mat("hajime", "#FFE3A0", .5, 12), (max(.001, (.5 + .5 * smooth(u / .08)) * (1 - smooth((u - .3) / .1))),) * 3)
     F = lambda v: michi(v, (0, (-1.3, -3.0, .9)), (.16, (-.2, -2.5, .95)), (.34, (.9, -1.6, 1.3)), (.52, (.2, -.2, 1.7)), (.70, (-1.0, .8, 1.9)), (.86, (-1.75, 2.0, 1.9)), (1, (-1.2, 3.3, 1.9))); q = smooth((u - .05) / .72); shu(F(u), RX(-lerp(.35, 1.45, q)) @ RY(.3 * math.sin(u * 6)), lerp(2.0, 1.9, q), "furu", 1, u * 34); ato(F, u, .30, .022)
-    light((-4, -5, 8), (0, 0, 0), 700, "#8FB0FF", 4); point(F(u) + V3((-.3, -.7, 1.1)), 45, "#FFE2B8", .3); cam((0, lerp(-7.0, -1.2, q), lerp(2.6, 14.4, q)), (0, lerp(-1.6, .28, q), lerp(.5, 0, q)), lerp(58, 84, q))
+    light((-4, -5, 8), (0, 0, 0), 1150, "#8FB0FF", 4); point(F(u) + V3((-.3, -.7, 1.1)), 45, "#FFE2B8", .3); cam((0, lerp(-7.0, -1.2, q), lerp(2.6, 14.4, q)), (0, lerp(-1.6, .28, q), lerp(.5, 0, q)), lerp(58, 84, q))
 SAIGO = 20 + 11 * NX      # 最後まで残る1軒
 def s_kieru(u=.5):
     sora("#04070F", iro("#142240", "#0A1222", u), .35, False); (sx, sy), sh = machinami()[SAIGO][:2]

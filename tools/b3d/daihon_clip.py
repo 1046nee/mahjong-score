@@ -103,7 +103,9 @@ def sheet_(t, a, b):
 def subtitle(im, t, s):
     x = next((x for x in s["say"] if x[0] <= t < x[0] + x[1] + .10), None)
     if not x: return
-    tx = x[2].rstrip("、。"); z = 78; y = SUBY.get(s["key"], 1410)
+    tx = x[2].rstrip("、。"); w_ = globals().get("WARU", {}).get((s["key"], s["say"].index(x))); z = 78
+    if w_: r_ = np.cumsum([len(v) for v in w_]) / sum(len(v) for v in w_); tx = w_[int(np.searchsorted(r_, min(.999, max(0, (t - x[0]) / x[1])), "right"))]      # WARU＝長い言葉の字幕を、声の進みに合わせて分ける
+    y = SUBY.get(s["key"], 1410)
     while tw(tx, z) > (760 if y == "上" else 700): z -= 2      # 下では、右のボタン（x 930〜）にかからない幅
     y = SAFE[1] + (z + 72) / 2 + 2 if y == "上" else y; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s["ng"] else GR, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)
 # ---- 動画ごとの所 ----

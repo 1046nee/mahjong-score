@@ -38,7 +38,7 @@ def miru(t, w, el, az=0.0, sh=.035, k=3.2, fs=8.0):
     e, a = math.radians(el), math.radians(az); D = w * k; t = V3(t); cam.location = t + V3((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) * D; cam.rotation_euler = (math.pi / 2 - e, 0, a); cam_data.lens = 36 * D / w; cam_data.sensor_width = 36; cam_data.shift_x = 0; cam_data.shift_y = -sh * 16 / 9; cam_data.dof.focus_distance = D; cam_data.dof.aperture_fstop = fs; sc.camera = cam
 def owari4(u, f=None, H=None, haikei={}, T_=.56):
     """締め（全動画で同じ形）: 卓を囲んで、4人が手をふって笑う。f(C, T_)＝卓の上の物・H＝{人: (右手, 左手)} 物を持つ人の手"""
-    studio(**dict(dict(k=1.05), **haikei)); C = V3((0, -1.16, 0)); taku_(C, top=T_, led=(25000,) * 4); a = u * 24; h = [(FURU(1, a), L0), (FURU(1, a + 1), FURU(-1, a)), (FURU(1, a + 2), FURU(-1, a + 1)), (R0, FURU(-1, a + 2))]
+    studio(**dict(dict(k=1.05, c="#2F98A8", c2="#17606E"), **haikei)); C = V3((0, -1.16, 0)); taku_(C, top=T_, led=(25000,) * 4); a = u * 24; h = [(FURU(1, a), L0), (FURU(1, a + 1), FURU(-1, a)), (FURU(1, a + 2), FURU(-1, a + 1)), (R0, FURU(-1, a + 2))]
     for i, v in (H or {}).items(): h[i] = v
     narabu4(tuple(h), ("joy", "smile", "joy", "smile"), u=u); f and f(C, T_); cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
 MOTU = lambda s, a=0.0: V3((s * (.31 + .012 * math.sin(a)), -.68, 1.30 + .015 * math.sin(a * 1.3)))      # 物を高く持つ手

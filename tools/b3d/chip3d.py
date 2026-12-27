@@ -153,5 +153,9 @@ def egaku(names, out):
     for nm in names: t0 = time.time(); cam_data.shift_y = -AGE.get(nm, 0) * (16 / 9 if cam_data.sensor_fit == "HORIZONTAL" else 1); o = still(nm); fp = os.path.join(out, nm + ".png"); json.dump(o, open(fp[:-4] + ".json", "w")); r_.filepath = fp; bpy.ops.render.render(write_still=True); H_o[nm] = o; print("STILL", nm, round(time.time() - t0), flush=True)
     return H_o
 if not _KURI_ON:
+    if arg("--timeline", ""):      # 動画（daihon.py chip --timeline の出力）。動きは chip_v.py
+        from ugoki import *
+        for f_ in ("daihon3d.py", "chip_v.py"): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f_), encoding="utf-8").read(), f_, "exec"))
+        sys.exit(0)
     if arg("--kuri", ""): kuri(globals(), os.path.join(os.path.dirname(os.path.abspath(__file__)), "chip3d.py"), arg("--kuri", ""), "egaku"); sys.exit(0)
     egaku([n for n in (arg("--frames", "") or ",".join(STILL)).split(",") if n in STILL], os.path.join(OUT, "chip"))

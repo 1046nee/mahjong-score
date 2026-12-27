@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """「麻雀が日本に来るまで」の、この動画だけの所（daihon_clip.py が読む）。絵は tabi3d.py"""
-FUDA = {"fuda": ("400年ほど前", 1.47), "hone": ("いろいろな説があります", 1.07), "umi": ("1909年ごろ", 1.30), "yuki": ("雪の、樺太", 1.45), "america": ("1920年代", 1.32), "akari": ("1937年ごろ", 1.60), "kotatsu": ("1960年代から", 1.05)}      # 上に出す札と、出す秒（字幕に同じ言葉が出ている間は、出さない）
+FUDA = {"fuda": ("400年ほど前", 1.47), "umi": ("1909年ごろ", 1.30), "yuki": ("雪の、樺太", 1.45), "america": ("1920年代", 1.32), }      # 上に出す札と、出す秒（字幕に同じ言葉が出ている間は、出さない）
 def OVER(im, k, u, d, A, s):
     if k == "op": title(im, "麻雀が日本に来るまで", u + .4, WHITE, 78, 352, INK)      # 動画の題は、1コマ目から
     if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 66 if k == "hone" else 80, 352)
@@ -15,4 +15,6 @@ def CUES():
     c += [FO.cue(at_("machi", .30), "牌", 2), FO.cue(at_("machi", .42), "倒牌", 1), FO.cue(at_("akari", .10), "ピッ", -4), FO.cue(at_("akari", .55), "キラ")]      # 灯りが消える場面は、音を足さない
     c += [FO.cue(at_("riichi", .31), "牌", 3), FO.cue(at_("riichi", .43), "棒"), FO.cue(at_("riichi", .61), "牌", 1), FO.cue(at_("kotatsu", .30), "布"), FO.cue(at_("kotatsu", .53), "ドン", -4), FO.cue(at_("kotatsu", .66), "倒牌", -4), FO.cue(at_("ima", .60), "牌", 4), FO.cue(at_("ima", .78), "倒牌", 1)]
     return c
-ACTION = ("op", "zeni", "hone", "yuki", "machi", "akari", "kieru", "kotatsu", "ima")
+ACTION = ("op", "fuda", "zeni", "hone", "umi", "yuki", "america", "cafe", "machi", "akari", "kieru", "riichi", "kotatsu", "ima")
+WARU = {("umi", 1): ("先生のかばんに入って", "日本へ")}      # 長い言葉の字幕を、2つに分けて出す
+KOE = {"akari": (.13, .13, .13), "kieru": (.12, .12,)}      # 声を少し後ろへ（動きを見せる場面のあとの、声のない間を 0.70秒までにする）
