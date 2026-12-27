@@ -209,6 +209,10 @@ def main():
         # ---- 4. 点数入力（3人分＋残り1人自動入力）→ スコア表示 ----
         page.click(".fab")
         page.wait_for_selector("#si-0", state="visible", timeout=10000)
+        try:  # 開いて少しあとに、最初の欄へカーソルが移る。その前に打つと、混んでいる時に、2人目の数字が1人目の欄に入る（2026-12-27）
+            page.wait_for_function("document.activeElement && /^si-/.test(document.activeElement.id)", timeout=3000)
+        except Exception:
+            pass
         for i, val in enumerate(["483", "267", "182"]):
             page.fill(f"#si-{i}", val)
         page.click("#auto-btn")

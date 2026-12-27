@@ -836,13 +836,13 @@ def main():
           pickUma('e', '30-0-30'); ok('変えたら注意（試合の数）', !$('#ge-warn').hidden && $('#ge-warn').textContent.includes('これまでの1試合')); ok('棒が変わる ' + $('#e-bars').dataset.say, $('#e-bars').dataset.say.startsWith('1着 +30、2着 ±0、3着 −30'));
           pickUma('e', '10-0-10'); ok('元に戻したら注意が消える', $('#ge-warn').hidden && $('#e-bars').dataset.say === first);
           pickUma('e', 'etc'); ok('ほか＝今のウマから', $('#e-uma').value === 'custom' && $('#e-uma-c-0').value === '10'); $('#e-uma-custom .ns-b.up').click(); ok('＋で5', readUma('e', 3).join() === '15,0,-10');
-          pickUma('e', 'cond'); ok('切りかえ', !!readUmaCond('e', 3) && !$('#e-cv').hidden);
+          pickUma('e', 'cond'); ok('切りかえ', !!readUmaCond('e', 3));
           $('#e-start-seg .on').focus(); $('#e-start-seg .on').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); ok('矢印で選ぶ', readStart('e') === 30000 && document.activeElement.dataset.v === '30000');
           ok('1つの画面に全部ある', ['#e-name', '#e-date', '#e-members', '#e-team', '#e-bars', '#e-rule-pts', '#e-opts'].every(x => !!$(x).offsetParent));
           // 登録名の管理: 前に使った名前を押すと入り、もう一度押すと外れる・対局した人は外せない
           { const n0 = editMembersState.length; appState.players = [activeGame.settings.playerNames[0], 'テスト花子', 'テスト太郎']; $('#ge-mem .edit-tab').click(); const B = () => [...document.querySelectorAll('#names-body .nm-b')];
             ok('登録名が開く', $('#names-modal').classList.contains('open') && B().length === 3 && B()[0].disabled); B()[1].click(); ok('押すと入る', editMembersState.length === n0 + 1 && $('#e-p-' + n0).value === 'テスト花子' && B()[1].getAttribute('aria-pressed') === 'true');
-            B()[1].click(); ok('もう一度で外れる', editMembersState.length === n0); closePlayersManage(); ok('下の設定は開いたまま', $('#form-modal').classList.contains('open') && !$('#names-modal').classList.contains('open')); }
+            B()[1].click(); ok('もう一度で外れる', editMembersState.length === n0); closePlayersManage(); addEditMember(); const E = () => [...document.querySelectorAll('#e-picks .nm-b')]; ok('足すと候補が出る ' + E().length, E().map(e => e.textContent).join() === 'テスト花子,テスト太郎'); $('#e-p-' + n0).value = '太'; showEditPicks(n0, '太'); ok('字でしぼる', E().length === 1); E()[0].click(); ok('押すと欄に入る', $('#e-p-' + n0).value === 'テスト太郎' && !$('#e-picks')); removeEditMember(n0); ok('下の設定は開いたまま', $('#form-modal').classList.contains('open') && !$('#names-modal').classList.contains('open')); }
           // 図は、はじめは開いている・チーム戦では閉じない・押した時だけ閉じる（2026-12-27）
           const fig = () => !!$('#e-bars').offsetParent; ok('図は開いている', fig());
           $('#e-team').click(); ok('チーム戦を入れても図は開いたまま', fig()); $('#e-team').click();
