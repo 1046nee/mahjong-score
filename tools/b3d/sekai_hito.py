@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """「世界の麻雀を、1周」の人（hitoire.py が読む）。場面は sekai3d.py。人が出るのは hk2（捨て牌を、ぽいっ）・jp（曲がった1枚を、4人が同時に直そうとする）・ochi（7人が1つの卓に）・ap_end。ほかは道具と牌だけ"""
-SW = yomu("sekai3d", [("Q = (0, 9); D = 1.36", "Q = (2, 9); D = 1.36")]); EXPO = {}; NOW = [""]; HITOBA = ("hk2", "jp", "ochi"); _te2 = KG.te2
+SW = yomu("sekai3d", [("Q = (0, 9); D = 1.36", "Q = (2, 9); D = 1.36"), ("isu_take((0, 2.45 + 1.0 * se_, -1.35), .55 * se_, 1.25); isu_take((2.55, .1, -1.35), -math.pi / 2, 1.2); isu_take((-2.55, -.1, -1.35), math.pi / 2, 1.2)", "0")]); EXPO = {}; NOW = [""]; HITOBA = ("hk2", "jp", "ochi", "sc"); _te2 = KG.te2
 def te2(p, *a, **k):
     if NOW[0] not in HITOBA: return _te2(p, *a, **k)
     TE_L.append((len(TE_L), 1, V3(p), None)); return add(bpy.data.objects.new("te_nashi", None))
 SW.te2 = te2
 for _n, _f in list(SW.SH.items()): SW.SH[_n] = (lambda n, f: lambda u: (NOW.__setitem__(0, n), f(u))[1])(_n, _f)
-KKS.update(hk2=.170, jp=TKK, ochi=.250)
+KKS.update(sc=.250, hk2=.170, jp=TKK, ochi=.250)
 def hk2(u):
     """4人が、まん中へ牌を投げる。手前の人は、うしろ姿"""
     H = [sekai(p) for _, _, p, _ in TE_L]; t = u * SW.SEC["hk2"]
@@ -22,9 +22,16 @@ def ochi(u):
 def jp(u):
     """向かいの人の河に、曲がった牌が1枚。4人が同時に身を乗り出して、向かいの人が直す"""
     t = u * SW.SEC["jp"]; g = KG.smooth((t - .90) / .32) * (1 - KG.smooth((t - 1.62) / .35)); d = KG.smooth((t - 1.55) / .2)
-    for s in range(4): suwaraseru(s, s, "wow" if .95 < t < 1.6 else ("n", "smile", "smile", "smile")[s], {1: Rz(s) @ V3((.13 - .08 * g, -.50 + (.20 if s == 2 else .11) * g, TOPM + .04 + .05 * g))}, .05 + .26 * g, (0 if s else -.10) + .10 * g, nod=.05 + .12 * g)
+    for s in range(4): suwaraseru(s, s, "wow" if .95 < t < 1.6 else ("n", "smile", "smile", "smile")[s], {1: Rz(s) @ V3((.13 - .08 * g, -.50 + (.20 if s == 2 else .11) * g, TOPM + .04 + .05 * g))}, .05 + .12 * g, (0 if s else -.10) + .04 * g, nod=.05 + .05 * g)
     miru((0, .02, TOPM), 2.0 - .06 * u, 60, 0, -.055); X.light((0, -2.6, 2.6), (0, 0, .9), 45, "#FFFFFF", 1.6)
-CAM.update(jp=jp, hk2=hk2, ochi=ochi)
+def sc_(u):
+    """四川: 向かいの1人がアガって、席を離れる。残りの3人は、捨てつづける"""
+    t = u * SW.SEC["sc"]; H = [sekai(p) for _, _, p, _ in TE_L]; g = KG.smooth((t - 1.35) / .25); se = KG.smooth((t - 1.90) / .55)
+    for j, s in enumerate((0, 1, 3)): q = V3(Rz(s).inverted() @ H[j]); suwaraseru(s, s, "n" if t < 1.5 else "worry" if s == 1 else "smile", {1: Rz(s) @ V3((.13, max(-.50, min(-.34, q.y)), TOPM + .06))}, .06, -.08 if s == 0 else 0, nod=.06)
+    suwaraseru(2, 2, "n" if t < 1.4 else "wow" if t < 1.7 else "smile", {sd: V3((-.16 * sd, .42 + .34 * se - .02 * g, TOPM + .06 + .26 * g * (1 - .4 * se))) for sd in (1, -1)}, .06 - .04 * g, 0, C=(0, .34 * se, 0))
+    a = KG.smooth((t - .9) / .6); miru((0, lerp(.02, .10, a), TOPM + .04), lerp(1.80, 2.06, a), lerp(44, 54, a), lerp(-6, 5, u), -.03); X.light((0, -2.6, 2.6), (0, 0, .9), 60, "#FFF0D0", 1.6)
+lerp = KG.lerp if hasattr(KG, "lerp") else lambda a, b, k: a + (b - a) * k
+CAM.update(sc=sc_, jp=jp, hk2=hk2, ochi=ochi)
 def owari(u):
     """締め: 牌尺・茶わん・香港の牌を手に。卓の上に、大きさのちがう白"""
     a = u * 24

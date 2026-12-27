@@ -111,7 +111,10 @@ def s_op(u=.4):
     a = t - D; hj = hop(a, 0, .40, .62) + hop(a, .40, .20, .12); sz = 0
     for t0 in (1.62, 2.18, 2.62): sz += hop(t, t0, .40, TL * (H - K) + .05)      # 香港の牌と同じ高さまで、ぴょんと背のび
     ya = .16 * math.exp(-3 * max(0, a)) * math.sin(14 * a) if a > 0 else 0; ot = cl(t / .20); od = 1.5 * (1 - ot * ot) + hop(t, .20, .22, .16); tatsu("z7", xj, 0, K, hj + sz + od, -.35 * T(t, 1.05, .25) * (1 - T(t, 1.55, .2)), ya * 1.3, name="jp")
-    hahen((xj, -.1, 0), t - .20, 80, 2, 1.0, .024); wa((xj, 0, .02), t - .20, 1.1, .5, name="wa_j"); hahen((xh, -.1, 0), a, 110, 1, 1.3, .026); wa((xh, 0, .02), a, 1.7); [moji(tx, (x, -.62, .03), .30, tt_, "#FFFFFF", .8, (.25, 0, 0)) for tx, x, tt_ in (("日本", xj, t + .3), ("香港", xh, a))]
+    hahen((xj, -.1, 0), t - .20, 80, 2, 1.0, .024); wa((xj, 0, .02), t - .20, 1.1, .5, name="wa_j"); hahen((xh, -.1, 0), a, 110, 1, 1.3, .026); wa((xh, 0, .02), a, 1.7); [moji(tx, (x, -.66, .17), .36, tt_, "#FFFFFF", .8, (.60, 0, 0)) for tx, x, tt_ in (("日本", xj, t + .3), ("香港", xh, a))]
+    box((0, 1.75, .56), (9, .9, 1.12), mat("dan_op", "#14606A", .7), bev=.04)
+    for j, (n_, x, c) in enumerate((("us", -1.22, "p1"), ("sc", -.60, "s1"), ("vn", .02, "z6"), ("tw", .64, "m1"), ("cn", 1.26, "z1"))):      # 「どちらも、麻雀です」: うしろに、ほかの国の牌が次々に落ちてくる
+        b = t - 1.75 - .16 * j; b > 0 and (tatsu(back(c, SE[n_]), x, 1.60, 1.75, 1.13 + (1 - cl(b / .26) ** 2) * 2.6 + hop(b, .26, .24, .16), .12 * (2 - j), name=f"kuni{j}"), hahen((x, 1.45, 1.14), b - .26, 30, 10 + j, .8, .022))
     lights(1.25); q = smooth(t / 3.3); cam((lerp(-.9, .35, q), -6.6, lerp(1.5, 2.1, q)), (-.04, 0, .62), lerp(74, 84, q), 6)
 # ---- 2 香港: 高いビルの間の部屋で、背くらべ ----
 def s_hk(u=.75):
@@ -123,7 +126,7 @@ def s_hk(u=.75):
     for s, n, t0, c, x in ((-1, 26, .72, "#FFC23C", -.62), (1, 37, .98, "#33C878", .50)):
         g = T(t, t0, .25)
         if g > .01: h = n * mm + .012; X0 = s * 1.30; box((X0 - s * .75 * g * .9, .37, h), (1.35 * g, .02, .030), mat("sen_" + c, c, .4, 3), bev=0).name = f"line{n}"; moji(f"{n}mm", (x, .34, h + .15), .20, t - t0 - .1, "#2A1A14", 0)
-    ju = hop(t, 1.62, .36, .22) + hop(t, 2.05, .36, .30) + hop(t, 2.46, .36, .34); tatsu("z6", -.62, 0, K, ju, .0, .10 * math.sin(t * 9) * cl((t - 1.6) * 3) * .4, name="jp"); tatsu(back("z6", SE["hk"]), .46, 0, H, name="hk")
+    tatsu("z6", -.62, 0, K, 0, .0, 0, name="jp"); tatsu(back("z6", SE["hk"]), .46, 0, H, hop(t, 1.62, .34, .12), name="hk")
     ita("約1.4倍", (0, .30, 1.90), .38, 1.75, t - 1.55, emit=1.5)
     rd = random.Random(5); k = glass("kumo", "#E8ECFF", .0, .9); k.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .22
     for i in range(16): x, y, z, r = rd.uniform(-3, 3), rd.uniform(-15, -9), rd.uniform(3, 8), rd.uniform(.5, 1.1); t < .75 and setattr(tama((x + (1 if x > 0 else -1) * 1.4 * T(t, 0, .7), y, z), r, k, (1.6, 1, .6)), "name", f"kumo{i}")
@@ -305,25 +308,24 @@ def s_jp2(u=.7):
     if x_ > .01:
         m = a.lerp(b, .5) + V3((0, -.12, .62)); r_ = .26 * pop(t - 1.20); X_ = mat("batsu", "#FF2A1A", .4, .8); [bou(m + V3((-r_, 0, -s * r_)), m + V3((r_, 0, s * r_)), .055, X_).__setattr__("name", f"batsu{s}") for s in (-1, 1)]; moji("フリテン", (0, .1, 1.78), .50, t - 1.32, "#FFE27A", 1.5)
     # 相手の「中」が出ても、ロンの手は、引っこむ
-    q = 1 - (1 - cl((t - .75) / .3)) ** 3; tile("z7", (-.62, 2.35 - .15 * q + 1.6 * (1 - q), TT * K / 2 + .5 * (1 - q)), (0, 0, math.pi + .1), K).name = "aite"
+    q = 1 - (1 - cl((t - .75) / .3)) ** 3; t > .75 and tile("z7", (-.62, 2.20 + .75 * (1 - q), TT * K / 2 + .5 * (1 - q)), (0, 0, math.pi + .1), K).__setattr__("name", "aite")
     f = T(t, .92, .24) - .85 * T(t, 1.26, .25); te2((1.12, -1.75 + 1.05 * f, .42 + .16 * f), math.pi + .22, .60, SODE[0], -1, -.15, 6, 1.2)
     lights(1.15, "#FFD9B0"); cam((lerp(.5, -.25, u), -5.4, 3.3), (0, .30, .55), 65, 7)
 # ---- 12 山場: 枚数の塔 ----
 TOU = (("sc", 108, -2.44, 0), ("jp", 136, -1.28, 0), ("hk", 144, -.06, 0), ("us", 152, 1.16, 0), ("vn", 160, 2.32, 0), ("tw", 144, -.72, 1.5), ("cn", 144, .56, 1.5)); TOT = dict(sc=.62, jp=.86, hk=1.12, us=1.38, vn=1.66, tw=1.20, cn=1.30)      # 積み終わる秒
 def s_tou(u=.75):
-    """名前と枚数の札は、clip_sekai.py の TOU_FUDA（同じカメラの式で、塔の上に出す）。1段12枚（横3・奥行き4）で、立てて積む。段の高さは、本物の牌のたての長さの比のまま"""
+    """名前と枚数の札は、clip_sekai.py の TOU_FUDA（同じカメラの式で、塔の上に出す）。1段8枚（横2・奥行き4）で、立てて積む。牌の大きさは全部同じ（高さの順が、枚数の順になる）"""
     room("#3A2A7A", "#0E0A34", .7, "#2A2060", 0, .7); t = u * SEC["tou"]; Z_ = .92
     for g, (nm, n, x0, y0) in enumerate(TOU):
-        k = OK_[nm] * Z_; w, h, d = TW * k, TL * k, TT * k; se = SE[nm]; rd = random.Random(70 + g); cs = [c for c in C34 if not (nm == "sc" and c[0] == "z")]; te_ = TOT[nm]; ts = -.15; col = se or "#E0A21E"
+        k = .935 * Z_; w, h, d = TW * k, TL * k, TT * k; se = SE[nm]; rd = random.Random(70 + g); cs = [c for c in C34 if not (nm == "sc" and c[0] == "z")]; te_ = TOT[nm]; ts = -.15; col = se or "#E0A21E"
         cyl((x0, y0, .02), .56 if y0 == 0 else .5, .04, mat("sima" + col, col, .5, .25), 64, .01)
         for i in range(n):
-            l, j = divmod(i, 12); a, b = j % 3, j // 3; an, r_, spin, c = rd.uniform(0, TAU), rd.uniform(.6, 1.35), rd.uniform(-3, 3), cs[(i * 7 + g) % len(cs)]; sl = l * 12 + j; t1 = ts + .22 + (te_ - ts) * (sl + 1) / n; q = cl((t - t1 + .55) / .55); e = smooth(q)
-            if j in (4, 7) and l * 12 + 12 < n and e >= 1: continue      # 中に入って見えない牌は、描かない
+            l, j = divmod(i, 8); a, b = j % 2 + .5, j // 2; an, r_, spin, c = rd.uniform(0, TAU), rd.uniform(.6, 1.35), rd.uniform(-3, 3), cs[(i * 7 + g) % len(cs)]; sl = i; t1 = ts + .22 + (te_ - ts) * (sl + 1) / n; q = cl((t - t1 + .55) / .55); e = smooth(q)
             goal = V3((x0 + (a - 1) * w * 1.01, y0 + (b - 1.5) * d * 1.01, .04 + h * (l + .5))); st_ = V3((x0 + r_ * math.cos(an), y0 - .5 + r_ * .9 * math.sin(an), .04 + d * .5 + .12 * (l % 5))); sw = (1 - e) * e * 4 * .55; p = st_.lerp(goal, e) + V3((sw * math.cos(an + 3 * e), sw * math.sin(an + 3 * e) - .3 * sw, 1.1 * sw)); M = Matrix.Rotation(spin * (1 - e), 3, "Z") @ Matrix.Rotation(lerp(0, math.pi / 2, e) + TAU * 0, 3, "X")
             o = tile(back(c, se), p, (0, 0, 0), k); o.rotation_euler = M.to_euler(); o.name = f"{nm}{i}"
         q = (t - te_ - .22) / .5; 0 < q < 1 and wa((x0, y0, .06), t - te_ - .22, .55, .5, "#FFE27A", f"wa_{nm}", .016)
     # 日本の塔だけ、低いけれど、ぴしっとまっすぐ（下から上へ、光が走る）
-    z = (t - 2.35) / .6 * 3.6; 0 < z < 3.6 and setattr(fuchi((-1.28, 0, z), .52, mat("hikariJ", "#FFF3C0", .5, 7), .018, 60), "name", "hikariJ")
+    z = (t - 2.35) / .6 * 4.7; 0 < z < 4.7 and setattr(fuchi((-1.28, 0, z), .52, mat("hikariJ", "#FFF3C0", .5, 7), .018, 60), "name", "hikariJ")
     light((-4, -6, 7), (0, 0, 2.4), 1100, "#FFE2B8", 2.6); light((5, -5, 4), (0, 0, 2.4), 520, "#C8B8FF", 2.4); light((1, 5, 7), (0, 0, 3), 500, "#FFFFFF", 2); q = smooth(t / 1.9); a = lerp(-.30, .12, smooth(u)); R = lerp(12.0, 13.6, q); cam((R * math.sin(a), -R * math.cos(a), lerp(8.0, 3.6, q)), (0, 0, lerp(.3, 2.75, q)), 68, 11)
 # ---- 13 オチ: 1つの卓に、7つの道具 ----
 def s_ochi(u=.7):

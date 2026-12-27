@@ -173,10 +173,10 @@ def s_op(u=.55):
     """手牌の一筒の丸が、ぬけ出して、くるっと回ると、銅の銭。光の羽が生えて、飛び立つ"""
     t = u * D["op"]; yami("#03050D", "#16264E", .55); yuka("#0C1530", -1.25, "#16264E", .55); q = st(t, .04, 1.05); f = st(t, 2.05, 3.3); K = 3.7; C = V3((0, 0, -1.25 + TL * K / 2)); n = V3((-.10 + .12 * math.sin(t * .8), -1, .04)).normalized(); top = C + n * (TT / 2 * K - .035)
     for c, x, y, k, r in (("m1", -.98, .55, 2.3, .30), ("s5", .98, .55, 2.3, -.30), ("z7", -.52, 1.5, 2.3, .16), ("z6", .52, 1.5, 2.3, -.16)): face(c, (x, y, -1.25 + TL * k / 2), (r, -1, 0), k=k)
-    mizohai("p1", C, n, K); a = TAU * 1.5 * st(t, 1.15, 2.05); F = lambda x: top + V3((0, -.75, 1.30)) * st(x, .60, 1.45) + V3((0, 0, .06 * math.sin(x * 4))) * st(x, .6, 1.45) + V3((.10, -.25, .16 + .05 * math.sin(x * 9))) * st(x, 2.05, 3.3); p = F(t); d = (n * (1 - q) + V3((-.16, -1, .06)) * q).normalized(); d = Matrix.Rotation(a, 3, "Z") @ d; R = lerp(.080 * K, .52, q)
+    mizohai("p1", C, n, K); a = TAU * 2 * st(t, 1.05, 2.05); F = lambda x: top + V3((0, -.75, 1.30)) * st(x, .60, 1.45) + V3((0, 0, .06 * math.sin(x * 4))) * st(x, .6, 1.45) + V3((.10, -.25, .16 + .05 * math.sin(x * 9))) * st(x, 2.05, 3.3); p = F(t); d = (n * (1 - q) + V3((-.16, -1, .06)) * q).normalized(); d = Matrix.Rotation(a, 3, "Z") @ d; R = lerp(.080 * K, .52, q)
     if a < math.pi / 2: kiri("p1", p, d, R / .080, .25 + 1.3 * yama1((t - .1) / .9) + .3 * q, tag="op", atsu=.018, name="maru")
     else: e = zeni(p, R, d, e=.16 + .35 * yama1((t - 1.3) / .7), roll=.12 * math.sin(t * 5) * f); tsubasa(e, t, R, HM(), st(t, 1.80, 2.35))
-    kasa(C + V3((0, -.42, 0)), .55, KIN, .7 * yama1((t - .40) / 1.6), 3, "ana"); kasa(p + V3((0, 1.2, 0)), 1.5, "#FF9A4A", .55 * q, .9, "ushiro"); obi(F, .1, 3.3, t, 600, chi=.14, life=.7); hokori(t, ((-1.6, 1.6), (-1.0, 3), (-1.1, 2.6)), 200, 3); akari_((0, 0, .2), 1.0); z_ = smooth(t / 1.5); cam((lerp(-.75, .22, z_), lerp(-4.9, -6.4, z_), lerp(.35, .75, z_)), (0, 0, lerp(-.45, -.02, z_)), lerp(80, 74, z_), 4)
+    kasa(C + V3((0, -.42, 0)), .55, KIN, .7 * yama1((t - .40) / 1.6), 3, "ana"); kasa(p + V3((0, 1.2, 0)), 1.5, "#FF9A4A", .55 * q, .9, "ushiro"); obi(F, .1, 1.7, t, 600, chi=.14, life=.7); hokori(t, ((-1.6, 1.6), (-1.0, 3), (-1.1, 2.6)), 200, 3); akari_((0, 0, .2), 1.0); z_ = smooth(t / 1.5); cam((lerp(-.75, .22, z_), lerp(-4.9, -6.4, z_), lerp(.35, .75, z_)), (0, 0, lerp(-.45, -.02, z_)), lerp(80, 74, z_), 4)
 def waku9(i): x, y = i % 3 - 1, 1 - i // 3; return (x * .30 - .150, x * .30 + .150, y * .30 - .150, y * .30 + .150)
 def nakami(c, w):
     """切りぬく範囲の絵の、まん中の場所と半分の高さ（牌の大きさ1の時）"""
@@ -256,7 +256,7 @@ def s_bai(u=.95):
     ALL = st(t, 2.05, 2.5); fl = [on[i] * (.25 + .6 * yama1((t - T3[i]) / .8) + .25 * ALL) for i in range(3)]; zz = [(H_[0] + 1.12), (H_[1] + 1.62), (H_[2] + 1.36)]; W2 = (-.25, .25, .02, .5)
     for i, (c, wk, kk) in enumerate((("p1", None, 3.1), ("s2", W2, 4.6), ("m1", (-.5, .5, -.5, .13), 4.2))): k = kk * on[i] * (1 + .06 * ALL * math.sin(t * 7 - i)); k > .05 and (kiri(c, (X_[i], -.1, zz[i] + .03 * math.sin(t * 2.4 + i)), (.12 * math.sin(t * 1.5 + i), -1, 0), k, fl[i], waku=wk, naka=True, tag=f"bai{i}", kin=.85 * (i == 2), col="#C00E08"), kasa((X_[i], .5, zz[i]), .62 * on[i], (("#5C8CFF", HISUI, "#FF6A3A")[i]), .5 * on[i], 1.0, f"kasa{i}"))
     G = lambda x: V3((lerp(-.98, .98, cl((x - .3) / 1.6)), -.7, lerp(-.5, .55, cl((x - .3) / 1.6)) + .28 * abs(math.sin(math.pi * cl((x - .3) / 1.6) * 2)))); obi(G, .3, 1.9, t, 500, chi=.10, life=1.0, name="michi"); hokori(t, ((-1.8, 1.8), (-1.3, 3), (-1.5, 2.4)), 200, 9); akari_((0, 0, 0), 1.25)
-    p1, p2 = st(t, .45, 1.15), st(t, 1.5, 2.4); y = lerp(lerp(-3.9, -4.9, p1), -7.0, p2); cam((lerp(-.9, .15, p1), y, lerp(.35, .55, p2)), (lerp(lerp(-.80, .32, st(t, .45, 1.35)), 0, p2), 0, lerp(lerp(-.55, .10, st(t, .45, 1.35)), -.20, p2)), 66, 6)
+    p1, p2 = st(t, .45, 1.15), st(t, 1.5, 2.4); y = lerp(lerp(-3.9, -4.9, p1), -7.0, p2); cam((lerp(-.9, .15, p1), y, lerp(.35, .55, p2)), (lerp(lerp(-.80, .32, st(t, .45, 1.35)), 0, p2), 0, lerp(lerp(-.85, -.20, st(t, .45, 1.35)), -.38, p2)), 66, 6)
 def ji_(tx, p, size, col=KIN, e=2.0): return moji(tx, V3(p), size, hik(col, e, "ji" + tx), (0, -1, 0), .03, False)
 def kapuseru(name, L, n=(300, 420), th=.5, futo=0.0, atsu=.03):
     """丸い棒（x0, y0, x1, y1, 太さ0, 太さ1）を合わせた、影絵の形。futo＝ふちを太らせる"""
@@ -317,17 +317,17 @@ def mushi(p, k, t, yaw=0.0, pitch=0.0, hira=0.0, name="mushi", col=AO, e=1.0):
     g.rotation_euler = (Matrix.Rotation(yaw, 3, "Y") @ Matrix.Rotation(math.pi / 2 - pitch, 3, "X")).to_euler(); return g
 def s_seifu(u=.7):
     """昔の牌の、虫の絵が光って飛び立つ → 箱の中の銭が、虫について、手のひらへ帰ってくる"""
-    t = u * D["seifu"]; yami("#020612", "#12305E", .6); K = 4.6; w = st(t, 1.05, 1.70); C = V3((0, .6, .30)).lerp(V3((.0, 2.2, .95)), w); furuhai("z5", C, (math.pi / 2, 0, 0), K); wood, wd2 = mat("hako", "#7A4A26", .6), mat("hako2", "#4A2A14", .6); B = V3((.78, .1, -1.16)); H = V3((-.50, -.35, -.98)); a_ = st(t, .95, 1.55); dz = lambda x: -2.5 * (1 - x)
+    t = u * D["seifu"]; yami("#020612", "#12305E", .6); K = 4.6; w = st(t, 1.05, 1.70); C = V3((0, .6, .30)).lerp(V3((.0, 2.2, .95)), w); furuhai("z5", C, (math.pi / 2, 0, 0), K); wood, wd2 = mat("hako", "#7A4A26", .6), mat("hako2", "#4A2A14", .6); B = V3((.78, .1, -1.16)); H = V3((-.50, -.35, -.98)); a_ = st(t, .95, 1.55); dz = lambda x: -4.5 * (1 - x)
     def M_(x):      # 虫の道: 牌 → 箱の上 → 手の上
         a, b, c_ = V3((0, .6 - TT / 2 * K - .06, .30)), V3((.72, -.35, .10)), V3((-.42, -.55, .35)); q = st(x, 1.15, 1.80); r = st(x, 1.80, 2.95); return a.lerp(b, q).lerp(c_, r) + V3((0, -.35 * yama1(q), .30 * yama1(q) + .45 * yama1(r) + .05 * math.sin(x * 5) * q))
-    fl = st(t, 1.0, 1.3); m = M_(t); mushi(m, lerp(1.35, .95, w), t, .30 * math.sin(t * 3) * fl - .5 * yama1((t - 1.8) / 1.1), .35 * fl, fl, e=.55 + .9 * yama1((t - .1) / 1.0) * (1 - fl) + .35 * fl); kasa((0, .6 - TT / 2 * K - .02, .30), .95, AO, .5 * yama1((t - .1) / 1.4), 1.2, "e")
+    fl = st(t, 1.0, 1.3); m = M_(t); mushi(m, lerp(1.35, .95, w), t, .30 * math.sin(t * 3) * fl - .5 * yama1((t - 1.8) / 1.1), .35 * fl, max(fl, .12 + .10 * math.sin(t * 9)), e=.55 + .9 * yama1((t - .1) / 1.0) * (1 - fl) + .35 * fl); kasa((0, .6 - TT / 2 * K - .02, .30), .95, AO, .5 * yama1((t - .1) / 1.4), 1.2, "e")
     z = dz(a_)      # 箱と手は、下から入ってくる
     b = add(bpy.data.objects.new("hako", None)); b.location = B + V3((0, 0, z)); [box(q, s, wood, bev=.012, par=b) for q, s in (((0, -.33, .20), (.80, .04, .40)), ((0, .33, .20), (.80, .04, .40)), ((-.40, 0, .20), (.04, .70, .40)), ((.40, 0, .20), (.04, .70, .40)), ((0, 0, .02), (.80, .70, .04)))]; [box((x, -.36, .20), (.05, .03, .42), wd2, bev=.006, par=b) for x in (-.32, .32)]; q = rng(6); r_, an = q.rand(60) ** .5 * .28, q.rand(60) * TAU; zenis(np.stack([r_ * np.cos(an) * 1.2, r_ * np.sin(an), .10 + .16 * q.rand(60)], 1) + np.array(b.location), mawasu(q.randn(60, 3) * (1, 1, .1), q.randn(60) * .35), .11, dou(.05), "nakami")
     e = te(H + V3((0, 0, z)), 1.45, 1.30); bou((0, 1.25, -.24), (0, 6, -.95), .24, mat("sode", "#177083", .8), .30, e).name = "sode2"
     for i in range(7):
         t0 = 1.75 + .13 * i; s = cl((t - t0) / .95); a, c_ = B + V3((-.05 + .03 * (i % 3), 0, .30)), H + V3((-.10 + .10 * (i % 3), -.06 + .10 * (i % 2), .07 + .028 * i)); s2 = smooth(s); p = a.lerp(c_, s2) + V3((0, -.25 * yama1(s), (1.15 + .10 * (i % 3)) * yama1(s))); o = zeni(p + V3((0, 0, z if s <= 0 else 0)), .135, Matrix.Rotation(TAU * s2, 3, "X") @ V3((0, -.12 * (i % 3 - 1), 1)), (0, 1, 0), e=.08 + .5 * yama1(s), name=f"kaeru{i}", ji=False)
         G = lambda x, a=a, c_=c_, i=i, t0=t0: a.lerp(c_, smooth(cl((x - t0) / .95))) + V3((0, -.25 * yama1((x - t0) / .95), (1.15 + .10 * (i % 3)) * yama1((x - t0) / .95))); obi(G, t0, t0 + .95, t, 60, 30 + i, KIN, .035, .5, .013, name=f"ato{i}")
-    obi(M_, 1.05, 3.6, t, 420, 9, "#8FD8FF", .09, .8, .014, name="mushimichi"); hokori(t, ((-1.8, 1.8), (-1.3, 3), (-2.0, 2.4)), 200, 13, "#8FC8FF"); akari_((0, 0, -.2), 1.1, "#FFE0B8", "#6FA8FF"); point(m + V3((0, -.4, .1)), 9, AO, .2); cam((lerp(.35, -.25, u), -6.8, 1.15), (0, 0, -.14), 71, 6)
+    obi(M_, 1.05, 3.6, t, 420, 9, "#8FD8FF", .09, .8, .014, name="mushimichi"); hokori(t, ((-1.8, 1.8), (-1.3, 3), (-2.0, 2.4)), 200, 13, "#8FC8FF"); akari_((0, 0, -.2), 1.1, "#FFE0B8", "#6FA8FF"); point(m + V3((0, -.4, .1)), 9, AO, .2); cam((lerp(.35, -.25, u), -6.8, 1.15), (0, 0, -.55), 73, 6)
 def takenoko(p, k, name="takenoko"):
     """タケノコ（皮が重なる）"""
     g = add(bpy.data.objects.new(name, None)); g.location = p; g.scale = (k,) * 3
@@ -361,7 +361,7 @@ def s_naka(u=.9):
             x = st(t, 1.75 + .12 * j + .05 * i, 2.75 + .05 * j)
             if .02 < x: e = x; s0 = max(0, x * 1.35 - .55); P = [V3((R * (1 - v) * math.cos(a0 + 2.0 * v + .25 * j) + .0, R * (1 - v) * math.sin(a0 + 2.0 * v + .25 * j), z0 + .12 + .16 * j + .35 * v)) for v in np.linspace(s0, min(1, max(s0 + .02, e)), 26)]; himo(P, .012, hik(h, 3.5, f"kaze{i}"), f"kaze{i}{j}", hosoku(26))
     K = 3.1; z = lerp(.05, lerp(z0 + TL * 2.2 / 2, -.16, f), w); k = lerp(4.4, lerp(2.2, 3.1, f), w); P = V3((0, lerp(-.6, -.30 * f, w), z)); n_ = V3((.22 * math.sin(t * 1.7), -1, .28 * w)).normalized(); face("z7", P, n_, k=k); kiri("z7", P + n_ * (TT / 2 * k + .004), n_, k, .06 + .22 * yama1((t - .1) / 1.2) - .05 * f, tag="naka", kin=.8 * w, col="#C4100A", atsu=.008); kasa(P + V3((0, .5, 0)), lerp(1.4, 1.0, w), "#FF4A2E", lerp(.55, .25, w) + .3 * f, 1.0, "ushiro"); hashira((0, .10, z0), .30 * f, 4.6, "#FF4A2E", .55 * f, 1.8)
-    hokori(t, ((-1.8, 1.8), (-1.6, 3), (-1.0, 2.6)), 160, 15); akari_((0, 0, -.2), 1.3, "#FFF0DC", "#9AB4FF"); cam((lerp(.3, -.2, u), lerp(-6.4, -5.0, w), lerp(.6, 5.2, w)), (0, lerp(0, .12, w), lerp(-.05, -.76, w)), lerp(70, 70, w), 7)
+    hokori(t, ((-1.8, 1.8), (-1.6, 3), (-1.0, 2.6)), 160, 15); akari_((0, 0, -.2), 1.3, "#FFF0DC", "#9AB4FF"); cam((lerp(.3, -.2, u), lerp(-6.4, -5.0, w), lerp(.6, 5.2, w)), (0, lerp(0, -.22, w), lerp(-.05, -.76, w)), lerp(70, 73, w), 7)
 def eda_():
     """光の木の枝: [(始まり, 終わり, 太さ, のび始める割合, のび終わる割合)]"""
     q = random.Random(17); L = []

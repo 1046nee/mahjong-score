@@ -4,8 +4,8 @@ FUDA = {"pin": ("筒子 ＝ 銅のコイン", 1.22), "so": ("索子 ＝ 100枚�
 def OVER(im, k, u, d, A, s):
     if k == "op": title(im, "牌の絵の、正体", u + .4, WHITE, 96, 352, INK)      # 動画の題は、1コマ目から
     if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 80, 352)
-    if k == "seifu": bubble(im, (.70, .575), "え、もどってきた", u - 2.55, 60, -150)      # 銭が出おわった、箱の上（手にのる銭をかくさない）
-    if k == "ima": bubble(im, (.50, .315), "ツモ！", u - 2.10, 74, -150)
+    if k == "seifu": bubble(im, (.74, .50), "え、もどってきた", u - 2.75, 60, -150)      # 銭が出おわった、箱の上（手にのる銭をかくさない）
+    if k == "ima": bubble(im, (.80, .60), "ツモ！", u - 2.10, 74, -60)
     return False
 def CUES():
     c = [FO.cue(at_("op") + .60, "牌", -2), FO.cue(at_("op") + 1.45, "キラ", -3)] + [FO.cue(at_("pin") + .15 + .16 * i, "棒", -7) for i in range(4)] + [FO.cue(at_("pin") + 2.49, "ピッ", -4), FO.cue(at_("so") + .75, "シュー", -5)] + [FO.cue(at_("so") + 1.0 + .22 * i, "棒", -8 + i * .5) for i in range(6)]

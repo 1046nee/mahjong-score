@@ -175,6 +175,8 @@ def s_ie(u=.6):
 def s_maze(u=.5):
     """真上。表の牌が、順に裏返る → 8本の手が、伏せた牌をぐるぐる混ぜる。最後の1枚は、右どなりの人が指で返す"""
     ba("ie"); q = 2.6 * u + .3; rd = random.Random(12); O = {i: .06 + .30 * rd.random() for i in rd.sample(range(136), 26)}; O[84] = .52; L = bara(q)
+    A_ = smooth(u / .30); rm = random.Random(31); Z = [(rm.uniform(0, TAU), rm.uniform(.12, .42), rm.uniform(-1.4, 1.4), rm.choice((-1, 1))) for _ in L]      # 手でかき混ぜて、輪の並びがくずれていく
+    L = [(P[0] + V3((A_ * r_ * math.cos(p_ + 5 * u * g_), A_ * r_ * math.sin(p_ + 5 * u * g_), A_ * TT * .55 * (i % 3))), P[1], P[2] + A_ * (w_ + 1.6 * u * g_)) for i, (P, (p_, r_, w_, g_)) in enumerate(zip(L, Z))]
     for i, P in enumerate(L):
         f = smooth((u - O[i]) / .14) if i in O else 1.0; T(DECK[POS[i]] if i != 84 else "z7", (P[0] + V3((0, 0, .32 * math.sin(PI * f))), PI * f, P[2]), nm(POS[i]))
     for s in range(4):
@@ -252,12 +254,12 @@ def s_dora(u=.6):
     k = smooth((u - .20) / .12) - smooth((u - .56) / .14); ude(0, 2 * PX + .22, lerp(-4.4, -2.98, k), .62 + .16 * math.sin(PI * f), "te", 1, .55, .12, L=16, ag=5)
 def s_rin(u=.6):
     """切れ目のはしの、上の1枚（嶺上牌）を、下の段の横へ下ろす → 下ろさなかった時: すけた牌が、ころげ落ちて表が見えてしまう"""
-    ba("ie", .30, 1.1); q = cl((u - .26) / .27); yamas((), 1.0, 1.0, q); sima("fu", 1.0, x0=-PX - .30); r = kam((.15, -2.55, .18), 2.7, 32, -26); P = orosu(q)[0]; h = POP(u - .03, .05) * (1 - smooth((u - .26) / .05)); h > .02 and setattr(maru("！", (P.x, P.y - .1, .62), .11, r, "bk", h, "#E8722A"), "name", "bk")
+    ba("ie", .30, 1.1); q0 = cl((u - .26) / .27); v = smooth((u - .57) / .05) * (1 - smooth((u - .84) / .04)); q = q0 if u < .57 else 0 if u < .84 else cl((u - .84) / .12); yamas({(0, 9, 1)} if v > .02 else (), 1.0, 1.0, q); sima("fu", 1.0, x0=-PX - .30); r = kam((.15, -2.55, .18), 2.7, 32, -26); P = orosu(q)[0]; h = POP(u - .03, .05) * (1 - smooth((u - .26) / .05)); h > .02 and setattr(maru("！", (P.x, P.y - .1, .62), .11, r, "bk", h, "#E8722A"), "name", "bk")
     k = smooth((u - .14) / .10) - smooth((u - .54) / .12); ude(0, P.x + .10, lerp(-4.4, -2.93, k), P.z + .26, "te", 1, .55, .10, L=16, ag=5); moji("嶺上牌", (-PX * .6, -WL + .36, .50), .22, r, "rs", POP(u - .40, .06) * (1 - smooth((u - .53) / .04)), "#A8FFCB")
-    t = cl((u - .60) / .22); v = smooth((u - .57) / .05) * (1 - smooth((u - .90) / .08))
+    t = cl((u - .61) / .17)
     if v > .02:      # もし下ろさなかったら（すけた赤い牌）
-        A = st(0, 9, 1)[0]; e = smooth(t); z = lerp(A.z, TT / 2, t * t) + .22 * math.sin(PI * t); T("z7", (V3((A.x - .02, A.y - .72 * e, z)), PI + PI * e, 0), "yu2", v); moji("下ろさないと…", (.15, -WL + .78, .50), .19, r, "ym", v, "#FF9C86")
-        moji("×", (A.x - .02, A.y - 1.06, .22), .24, r, "bt", POP(u - .82, .05) * v, "#FF6A4A")
+        A = st(0, 9, 1)[0]; e = smooth(t); z = lerp(A.z, TT / 2, t * t) + .22 * math.sin(PI * t); T("z7", (V3((A.x - .02, A.y - .72 * e, z)), PI + PI * e, 0), "yu2", 1.0); moji("下ろさないと…", (.15, -WL + .78, .50), .19, r, "ym", v, "#FF9C86")
+        moji("×", (A.x - .02, A.y - 1.06, .22), .24, r, "bt", POP(u - .76, .05) * v, "#FF6A4A")
 def haru(u, t0, dt, d, end=48, dora=1.0, op=1.0, kazu_=True, rot=None):
     """配牌の動き: かたまり b（4枚＝2トン）が、親 → 右 → 向かい → 左の順に、切れ目から時計回りに減る山から、手元へ"""
     got = set()
@@ -346,7 +348,7 @@ def s_jan_dice(u=.6):
     """まん中のボタンを押す → すけたふたの中で、サイコロがはねる → 4＋5＝9"""
     S = .46; e = add(bpy.data.objects.new("heya", None)); jan(e, hane=cl((u - .33) / .33), kicha=None); akari((0, 1, 0), S, 1.1); yamas(); r = kam((0, .10, .0), lerp(3.7, 3.3, u), 52); point((0, -.1, .9), 14, "#FFF6E6", .2)
     k = smooth((u - .10) / .17); d = .07 * math.sin(PI * cl((u - .26) / .10)); b = smooth((u - .42) / .16); ude(0, .72, lerp(-3.4, -1.06, k) - 2.4 * b, .42 - d + .5 * b + .5 * (1 - k), "te", 1, .62, .05, pitch=.25, L=14, ag=4.2); g = smooth((u - .30) / .05) * (1 - smooth((u - .50) / .10)); g > .02 and setattr(fuchi((.66, -.66, .16), .12 + .25 * cl((u - .30) / .3), mat("btH", "#FFD84A", .5, 5), .02 * g, 40), "name", "bth")
-    moji("4＋5＝9", (0, -.98, .5), .30, r, "wa", POP(u - .66, .05)); [fuda(i, (x, 1.50, .02), .62, cl((u - t) / .12)) for i, x, t in ((3, -.92, .58), (4, .92, .74))]
+    moji("4＋5＝9", (0, -.98, .5), .30, r, "wa", POP(u - .66, .05)); [fuda(i, (x, -1.50, .02), .50, cl((u - t) / .12)) for i, x, t in ((3, -.80, .58), (4, .80, .74))]
 def s_jan_toru(u=.6):
     """家と同じ動きを、2倍の速さで: ドラをめくる → 4枚ずつ3周 → 親は2枚・子は1枚"""
     ba("jan"); r = kam((0, -.35, 0), lerp(9.3, 9.0, u), 57, -8); haru(u, .34, .034, .13, 53, dora=cl((u - .10) / .16), kazu_=False)
@@ -428,7 +430,7 @@ def s_kazu(u=.9):
         mini(n, (-3.10 - 3 * (1 - q), 0, z + .2), .225, u); box((1.15 + 7 * (1 - q), .15, z - 1.0), (5.5, .9, .14), mat("tana" + n, dict(ie="#9A6432", jan="#DCE4DF", shin="#39508F")[n], .7), bev=.04)
         for k in range(7): fuda(k, (-1.22 + .735 * k + 7 * (1 - q) + .35 - .35, .10, z - .93), .70, 1.0, cl((u - t - .10 - .012 * k) / .10) * (k in ta))
         moji(f"{num}つ", (3.1 if i else 3.1, -.5, z + 1.02), .72, r, f"nn{i}", POP(u - t - (.12 if i == 0 else .20), .06), "#FFE27A")
-    light((0, -9, 4), (0, 0, 0), 900, "#FFF4E2", 5); kam((0, 0, .1), 9.4, 4, 0, d=30)
+    light((0, -9, 4), (0, 0, 0), 900, "#FFF4E2", 5); kam((0, 0, -.65), 9.8, 4, 0, d=30)
 def s_nokoru(u=.6):
     """部屋は3つとも流れて変わるのに、手前の紙と、書く手だけは同じ。最後の1人の点数が「？」のまま"""  # 人（3つの部屋の主役が、頭をかく）
     p = smooth((u - .30) / .11) + smooth((u - .60) / .11); D = 14.0; HB[0] = D

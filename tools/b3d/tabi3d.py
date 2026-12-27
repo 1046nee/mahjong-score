@@ -133,7 +133,7 @@ def s_hone(u=.5):
     for j, (a, r, s, y) in enumerate(P): o = box(C + V3((math.cos(a) * r * smooth(t * 1.2), y, math.sin(a) * r * smooth(t * 1.2) - .6 * t * t)), (.09, .012, .06), mat("kamikire" + str(j % 2), ("#EAD8A8", "#C99A52")[j % 2], .8), (a + t * 7, t * 5, a), 0); o.name = f"kire{j}"; o.scale = (max(.001, s * math.sin(math.pi * t)),) * 3
     for j, c in enumerate(("m1", "p1", "z6", "s5", "z1", "p8")):      # 「麻雀になった」: ほかの牌も、下からならぶ
         q = smooth((u - .60 - .03 * j) / .14); x = (-1.12, -.78, -.44, .44, .78, 1.12)[j]; T(f"nk{j}", furu(c), (x * 1.02, .75, lerp(-.5, TL * 1.8 / 2, q)), RX(-.10) @ TATSU, 1.35 * 1.0)
-    akari(C, .95, 1.1, "#FFD9A0"); point(C + V3((0, -.8, .2)), 90 * math.sin(math.pi * cl((u - A) / .25)), "#FFE0A0", .3); cam((lerp(.8, -.5, u), -6.4, 1.9), (0, 0, 1.22), 66, 7)
+    akari(C, .95, 1.1, "#FFD9A0"); point(C + V3((0, -.8, .2)), 90 * math.sin(math.pi * cl((u - A) / .25)), "#FFE0A0", .3); cam((lerp(.8, -.5, u), -6.4, 1.9), (0, 0, .92), 66, 7)
 # ---- 5 かばんに入って、海を渡る ----
 def umi(u, c="#1C6E8C", z=0.0, amp=.07, sp=9.0, dx=0.0):
     """波の立つ海（格子の高さを、式で決める）"""
@@ -173,7 +173,7 @@ def ie(p, w, d, h, c, k=1.0, yaw=0.0):
 def s_yuki(u=.6):
     sora("#54708F", "#C9D8E8", .75, False); yukihara(0, 3, 50); [ie((x, y, 0), w, 1.1, h, c, 1.0, r) for x, y, w, h, c, r in ((-1.7, 5.4, 2.0, 1.2, "#7A5236", .15), (1.5, 6.0, 2.6, 1.5, "#6A4630", -.10), (-4.2, 7.5, 2.2, 1.3, "#7F5A3C", .2), (4.4, 8.0, 2.4, 1.2, "#7A5236", -.2))]
     k = add(bpy.data.objects.new("kbO", None)); k.location = (-.10, .20, .02 + ochi(u / .13, .55, .05)); k.rotation_euler = (0, 0, .16); aki = kugiri(u, (.24, 0), (.42, 1)); kaban(k, aki, 1.35)
-    F = lambda v: michi(v, (0, (-.10, .15, .42)), (.30, (-.10, .12, .46)), (.46, (-.05, -.30, 1.95)), (.62, (.05, -.70, 2.05)), (.80, (.10, -.95, 1.80)), (1, (.60, -1.1, 2.15))); a = kugiri(u, (.32, 0), (.66, TAU)); shu(F(u), RZ(a) @ RY(.08 * math.sin(u * 12)), kugiri(u, (0, 1.6), (.30, 1.6), (.52, 3.5), (1, 3.7)), "furu", smooth((u - .32) / .12), u * 26); ato(F, u, .26, k=smooth((u - .30) / .08))
+    F = lambda v: michi(v, (0, (-.10, .15, .42)), (.30, (-.10, .12, .46)), (.46, (-.05, -.30, 1.95)), (.62, (.05, -.70, 2.05)), (.80, (.10, -.95, 1.80)), (1, (.60, -1.1, 2.15))); a = kugiri(u, (.32, 0), (.66, TAU)); shu(F(u), RZ(a) @ RY(.08 * math.sin(u * 12)), kugiri(u, (0, .001), (.25, .001), (.33, 1.6), (.52, 3.5), (1, 3.7)), "furu", smooth((u - .32) / .12), u * 26); ato(F, u, .26, k=smooth((u - .30) / .08))
     for j, c in enumerate(("m5", "z7", "p5", "z6", "s8", "p1")): t = cl((u - .36 - .02 * j) / .42); an = (-1.05, 1.15, -.70, .85, -1.25, 1.35)[j]; g = smooth(t / .12); T(f"tobi{j}", furu(c), (-.10 + an * .95 * t, .15 - .75 * t, .40 + 2.9 * t * (1 - t) + (TT * 1.5 / 2 + .02 - .40) * t), RZ(an * 2 * t) @ RX(TAU * smooth(t)), max(.001, 1.5 * g))
     yukifuri(u, 420, ((-3.4, 3.0), (-2.6, 6), (-.2, 5.4)), .024, 2, .45, .5); light((-4, -5, 6), (0, 0, 1), 520, "#FFE9CC", 2.5); light((4, -4, 3), (0, 0, 1), 300, "#AFCBFF", 2.5); point((-.1, .1, .9), 30 * aki, "#FFD08A", .2); cam((lerp(-.6, .5, u), -7.4, 2.5), (0, 0, 1.22), 64, 6)
 # ---- 7 アメリカでも、大流行 ----
@@ -245,7 +245,7 @@ def machi_no_akari(on, k=6.0):
     for (x, y), h, d, c, a, b in L: g = on(x, y, a, b); e = d > .16; w = (.074 if e else .034) * g; B.append((x, y, h * .6, max(1e-4, w), max(1e-4, w), h * .4 + .012 if g > .02 else 1e-4)); C.append(np.clip(np.clip(c, 0, 1) ** 2.6 * 1.3 + .01, 0, 1) if e else warm * .55)
     hako_mesh("akari", B, m, C); box((0, 0, -.06), (40, 40, .1), mat("jimen_y", "#0C1424", .9), bev=0)
 def s_akari(u=.8):
-    sora("#050A18", "#16264A", .35, False); O = (0, -2.05)
+    sora("#010205", "#010205", .35, False); O = (0, -2.05)
     def on(x, y, a, b): r = math.hypot(x - O[0], y - O[1]) / 5.0; return smooth((u - (.10 + .62 * r ** .55 + .06 * a)) / .06)
     machi_no_akari(on, 3.6); tama((O[0], O[1], .16), .07, mat("hajime", "#FFE3A0", .5, 12), (max(.001, (.5 + .5 * smooth(u / .08)) * (1 - smooth((u - .3) / .1))),) * 3)
     F = lambda v: michi(v, (0, (-1.3, -3.0, .9)), (.16, (-.2, -2.5, .95)), (.34, (.9, -1.6, 1.3)), (.52, (.2, -.2, 1.7)), (.70, (-1.0, .8, 1.9)), (.86, (-1.75, 2.0, 1.9)), (1, (-1.2, 3.3, 1.9))); q = smooth((u - .05) / .72); shu(F(u), RX(-lerp(.35, 1.45, q)) @ RY(.3 * math.sin(u * 6)), lerp(2.0, 1.9, q), "furu", 1, u * 34); ato(F, u, .30, .022)
@@ -261,7 +261,7 @@ def s_riichi(u=.6):
     room("#C98F5A", "#4A5E7A", .75, "#8A6A48", -.5, .75); box((0, 0, -.14), (6, 6, .28), mat("rasha1", "#2B7A58", .95), bev=.03); K = 1.62; w, l, d = TW * K * 1.03, TL * K * 1.05, TT * K; Z = d / 2 + .003
     for i, c in enumerate(("z4", "m9", "p1", "z3", "s9")): T(f"kawa{i}", furu(c), ((i - 3.0) * w, -.95, Z), None, K)
     x1 = 2.0 * w + (TL - TW) * K / 2 + .02; q = smooth((u - .10) / .16); yk = smooth((u - .27) / .10); F = lambda v: michi(v, (0, (-1.0, -2.3, 1.4)), (.10, (-.2, -2.1, 1.15)), (.24, (x1, -1.05, .50)), (.31, (x1, -.95, Z)), (.32, (x1, -.95, Z)), (1, (x1, -.95, Z))); M = RX(-math.pi / 2 * smooth((u - .08) / .18)); shu(F(u) if u < .31 else V3((x1, -.95, Z)), RZ(math.pi / 2 * yk) @ M, K, "furu", 1 - smooth((u - .20) / .10), u * 34); ato(F, min(u, .31), .20, k=1 - smooth((u - .28) / .10))
-    t = (u - .33) / .10; bo(1000, (-.1, -1.62, .04 + ochi(t, 5.5, .05)), 1.25, (0, 0, .04 + .9 * (1 - cl(t)))).name = "ribou"; g = mat("wa_r", "#FFB040", .5, 4); wa("waR", (x1, -.95, .05), .62, (u - .36) / .22, g)
+    t = smooth((u - .22) / .13); bo(1000, (-.1, lerp(-4.6, -1.62, t), .04), 1.25, (0, 0, .04 + .5 * (1 - t))).name = "ribou"; g = mat("wa_r", "#FFB040", .5, 4); wa("waR", (x1, -.95, .05), .62, (u - .36) / .22, g)
     for i in range(7):      # 王牌。左から3列目の上が、めくれて、ドラ表示牌
         for j in (0, 1):
             dora = i == 2 and j == 1; f = smooth((u - .47) / .15) if dora else 0; T(f"wan{i}_{j}", furu("p7" if dora else "z5"), ((i - 3) * w, .55 , Z + d * j + (.55 * math.sin(math.pi * f) if dora else 0)), RX(math.pi * (1 - f)), K)
@@ -276,8 +276,8 @@ def s_kotatsu(u=.6):
             for i in range(5): q = RZ(s * math.pi / 2) @ V3((-1.3 + .65 * i, -2.12 + .21 * j - .04, -.80 + .16 * j + .02)); o = tama(q, .085, fu2, (1, 1, 1)); o.scale = (1, .35, 1) if s % 2 == 0 else (.35, 1, 1)
     f = smooth((u - .27) / .24); z = .10 + 1.35 * math.sin(math.pi * cl((u - .22) / .32)) ** 1.2 if .22 < u < .54 else .10; R = RX(-math.pi * f); e = add(bpy.data.objects.new("tenban", None)); e.location = (0, 0, z); e.rotation_euler = R.to_euler(); S_ = 3.0; box((0, 0, .02), (S_, S_, .09), mat("tenban_", "#8E5B32", .45, coat=.2), bev=.03, par=e); box((0, 0, -.035), (S_ - .22, S_ - .22, .04), mat("rasha2", "#1E8A5A", .95), bev=.005, par=e); [box((x, y, -.045), d_, mat("tenban_", "#8E5B32", .45, coat=.2), bev=.02, par=e) for x, y, d_ in ((0, S_ / 2 - .055, (S_, .11, .06)), (0, -S_ / 2 + .055, (S_, .11, .06)), (S_ / 2 - .055, 0, (.11, S_, .06)), (-S_ / 2 + .055, 0, (.11, S_, .06)))]
     top = .10 + .065; mk, hp = mat("mikan", "#F08A1C", .45), mat("heta", "#3F7A32", .6)      # みかん: 1つずつ、天板からころがって落ちる
-    for i, (x, y, sg) in enumerate(((.45, .20, 1), (.78, .05, 1), (.60, -.20, 1))): t = cl((u - .14 - .03 * i) / .26); r = .17; xx = lerp(x, 1.84, t ** 1.4); g_ = cl((xx - 1.52) / .32); zz = lerp(top + r, -.47 + r, g_ ** 1.6); yy = y + (1 - i) * .42 * t; o = add(bpy.data.objects.new(f"mi{i}", None)); o.location = (xx, yy, zz); o.rotation_euler = (0, (xx - x) / r, 0); tama((0, 0, 0), r, mk, (1, 1, .88), o).name = f"mik{i}"; tama((0, 0, r * .86), .03, hp, (1, 1, .5), o).name = f"het{i}"
-    K = 1.12; F = lambda v: michi(v, (0, (-.45, -.25, top + TL * 1.9 / 2)), (.20, (-.45, -.25, top + TL * 1.9 / 2 + .03)), (.38, (-.30, -.85, 2.25)), (.52, (0, -.75, 2.05)), (.62, (0, -.35, 1.15)), (.72, (0, -.20, top + TL * 1.0)), (1, (0, -.20, top + TL * 1.0))); shu(F(u), RZ(kugiri(u, (.22, 0), (.62, TAU))) @ RX(-.10), kugiri(u, (0, 1.9), (.40, 2.6), (.62, 2.6), (.74, 2.0), (1, 2.0)), dict(furu=0 if u > .42 else 1, ima=1 if u > .42 else 0), kugiri(u, (.12, .5), (.26, 1), (.68, 1), (.80, .6)), u * 30); ato(F, u, .20, k=smooth((u - .2) / .1) * (1 - smooth((u - .66) / .1)))
+    for i, (x, y, sg) in enumerate(((.45, .20, 1), (.78, .05, 1), (.60, -.20, 1))): t = cl((u - .02 - .02 * i) / .18); r = .17; xx = lerp(x, 1.84, t ** 1.4); g_ = cl((xx - 1.52) / .32); zz = lerp(top + r, -.47 + r, g_ ** 1.6); yy = y + (1 - i) * .42 * t; o = add(bpy.data.objects.new(f"mi{i}", None)); o.location = (xx, yy, zz); o.rotation_euler = (0, (xx - x) / r, 0); tama((0, 0, 0), r, mk, (1, 1, .88), o).name = f"mik{i}"; tama((0, 0, r * .86), .03, hp, (1, 1, .5), o).name = f"het{i}"
+    K = 1.12; F = lambda v: michi(v, (0, (-.45, -.25, top + TL * 1.9 / 2)), (.12, (-.45, -.25, top + TL * 1.9 / 2 + .03)), (.20, (-.45, -1.1, 1.75)), (.28, (-.40, -2.2, 2.15)), (.40, (-.30, -2.35, 2.25)), (.50, (0, -2.1, 2.2)), (.62, (0, -.6, 1.25)), (.72, (0, -.20, top + TL * 1.0)), (1, (0, -.20, top + TL * 1.0))); shu(F(u), RZ(kugiri(u, (.22, 0), (.62, TAU))) @ RX(-.10), kugiri(u, (0, 1.9), (.40, 2.6), (.62, 2.6), (.74, 2.0), (1, 2.0)), dict(furu=0 if u > .42 else 1, ima=1 if u > .42 else 0), kugiri(u, (.12, .5), (.26, 1), (.68, 1), (.80, .6)), u * 30); ato(F, u, .20, k=smooth((u - .2) / .1) * (1 - smooth((u - .66) / .1)))
     k2 = .62      # 山が、4辺にぱたぱたとならぶ（17枚・2段）
     for s in range(4):
         for i in range(17):

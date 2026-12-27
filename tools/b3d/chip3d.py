@@ -84,6 +84,11 @@ def dodai():      # 表彰台（店の通路）。スコア・？・チップ
         if tx: o = text3d("ddt" + tx, tx, V3((x, y - .325, h / 2 - .005)), .19, pmat("dd_w", "#F6F4EE", .5, .03), ext=.004)
 sprop("dare,ap_end", dodai); sprop("dare", lambda: text3d("hatena", "？", V3((0, -3.30, 1.66)), 1.7, pmat("ch_gold", "#FFC93A", .35, .03), ext=.045)); sprop("ap_end", lambda: text3d("no1", "1", V3((0, -3.625, .245)), .80, pmat("dd_w", "#F6F4EE", .5, .03), ext=.004))
 # ---- 人 ----
+for _o in PEOPLE["c1"]["root"].children_recursive:      # もも: 白っぽい服は、明るい店の光で肌の色に見える → もも色の服
+    if _o.type == "MESH":
+        for _i, _m in enumerate(_o.data.materials):
+            if _m and _m.name.startswith("uni"): _o.data.materials[_i] = pmat("momo_fuku", "#E8687E", .75, .02)
+            elif _m and _m.name.startswith("collar"): _o.data.materials[_i] = pmat("momo_eri", "#FFF4EE", .7, .02)
 MOMO, TAKU, HINA, REN = "c1", "c2", "c3", "c0"; ALLT = [o for o in (*SETA, *SETB) if o.type == "MESH"]; SAIK = [o for o in bpy.data.objects if o.name.startswith("dice")]; YOTSU = ("c0", "c1", "c2", "c3")
 def hitori(nm, face="joy", up=True, turn=0.0, hands=None):
     """奥の席に1人だけ（こちら向き）"""

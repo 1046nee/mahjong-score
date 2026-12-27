@@ -3,8 +3,10 @@
 SW = yomu("suwaru3d")
 EXPO = {}; NOW = [""]; UU = [0.0]; _ude, _kam = SW.ude, SW.kam
 # 引いた絵: (横幅, 見下ろす角度, 見る所の奥行き)。4人の頭が、左右の端で切れない幅にする
-HIKI = {k: (16.8, 60, .7) for k in "op ie maze start jan shin hiku nokoru mata kari oya kubaru meguru jan_toru jan_next rure".split()}; HIKI["nokoru"] = (12.2, 58, 1.5); JIBUN = set(HIKI) - {"nokoru"}; OOKI = 1.28      # OOKI＝引いた分、数字の丸と字を大きく
+HIKI = {k: (16.8, 60, .7) for k in "op ie maze start jan shin hiku nokoru mata kari oya kubaru meguru jan_toru jan_next rure".split()}; HIKI.update({k: (15.4, 85, .1) for k in ("jan_toru", "rure", "hiku")}); HIKI["nokoru"] = (8.4, 56, -1.5); JIBUN = set(HIKI) - {"nokoru"}; OOKI = 1.28      # OOKI＝引いた分、数字の丸と字を大きく
+SAGE = {"nose": (.76, .10), "owari": (.42, .02)}      # 仕事が終わったら、引いた絵になる前に手を下げる（引いた絵に、腕だけが長くのびるのを防ぐ）
 def ude(s, x, y, z, n, side=1, k=1.25, yaw=0.0, roll=0.0, pitch=0.0, L=8, ag=1.6, par=None):
+    if s == 0 and NOW[0] in SAGE: y -= 40 * KG.smooth((UU[0] - SAGE[NOW[0]][0]) / SAGE[NOW[0]][1])
     if s == 0 and NOW[0] not in JIBUN: return _ude(s, x, y, z, n, side, k, yaw, roll, pitch, L, ag, par)
     oboeru(s, SW.W_(s, (max(-2.4, min(2.4, x)), y, z)), side, par); return None
 def kam(t, w, el, az=0.0, sh=.035, f=None, d=None):

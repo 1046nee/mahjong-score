@@ -39,7 +39,7 @@ ROUND = "async a => { openSheet(-1); await new Promise(r => setTimeout(r, 15)); 
 def play(g, table, pts):      # 席は名前の順に並ぶので、点もその順に並べ直す
     s = sorted(table); g.evaluate(ROUND, {"s": s, "p": [str(pts[table.index(i)]) for i in s[:3]]})
 def at(g, sel, name, dy=-20):
-    assert g.evaluate("([s, dy]) => { const e = document.querySelector(s); if (!e || !e.offsetParent) return false; e.scrollIntoView({block: 'start'}); window.scrollBy(0, dy); return true; }", [sel, dy]), sel
+    assert g.evaluate("([s, dy]) => { const e = document.querySelector(s); if (!e || !e.offsetParent) return false; window.scrollTo({top: e.getBoundingClientRect().top + window.scrollY + dy, behavior: 'instant'}); return true; }", [sel, dy]), sel
     g.wait_for_timeout(350); g.screenshot(path=os.path.join(OUT, name + ".png"))
 def setup(g, names, title, teams=None):
     g.evaluate("showView('setup')"); g.evaluate("applyMode(4)"); g.evaluate("a => { setupMembers = a.m; renderMembers(); document.getElementById('s-name').value = a.n; }", {"m": names, "n": title}); g.wait_for_timeout(150)
@@ -72,7 +72,7 @@ with sync_playwright() as p:
         AT = lambda sel, n, dy=-150: at(g, sel, n, dy); g.evaluate("showView('setup')"); g.evaluate("applyMode(4)"); g.evaluate("a => { setupMembers = a; renderMembers(); document.getElementById('s-name').value = 'いつもの4人'; }", NAMES); g.wait_for_timeout(200)
         g.evaluate("() => { let e = document.getElementById('s-bonus'); while (e && e !== document.body) { if (e.tagName === 'DETAILS') e.open = true; if (getComputedStyle(e).display === 'none') e.style.display = 'block'; e = e.parentElement; } }"); AT("#s-bonus", "new0") if g.evaluate("!!document.getElementById('s-bonus').offsetParent") else None
         for i in ("s-bonus", "s-g"): g.evaluate("i => { const e = document.getElementById(i); if (!e.checked) e.click(); }", i); g.wait_for_timeout(250)
-        print("設定", g.evaluate("() => ['s-g-rate', 's-g-chip'].map(i => document.getElementById(i).value)")); g.evaluate("() => { document.getElementById('s-g').closest('.opt-item').id = 'optg'; }"); AT("#s-bonus", "new"); AT("#optg", "omosa", -170); MT["seg"] = g.evaluate("() => ['s-g-rate-seg', 's-g-chip-seg'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })")
+        print("設定", g.evaluate("() => ['s-g-rate', 's-g-chip'].map(i => document.getElementById(i).value)")); g.evaluate("() => { document.getElementById('s-g').closest('.opt-item').id = 'optg'; }"); AT("#s-bonus", "new"); AT("#s-g-rate-seg", "omosa", -330); MT["seg"] = g.evaluate("() => ['s-g-rate-seg', 's-g-chip-seg'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })")
         start(g, 0); g.add_style_tag(content=HIDE); L = search(lambda: [([0, 1, 2, 3], four_pts([20, 45, -55, -10])) for _ in range(6)], lambda L: (lambda t: 26 < t[0] < 44 and 12 < t[1] - t[0] < 25 and -34 < t[3] < -14 and t[2] < -44)(total(L)), 200000)
         G_ = [9, -7, 14, -16]; C = []      # 6試合の、チップの増減（合計 もも+9・たくみ-7・れん+14・ひなた-16。1試合ごとに合計0）
         for r in range(6): q = [round(v * (r + 1) / 6) - round(v * r / 6) + (R.randrange(-2, 3) if r < 5 else 0) for v in G_]; C.append(q)
