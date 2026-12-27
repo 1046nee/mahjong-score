@@ -139,7 +139,7 @@ def shigoto():
     bbox("cbz", (.46, 2.5, .74), V3((RX - .32, 8.55, .37)), cb, r=.02); bbox("cbzt", (.48, 2.52, .024), V3((RX - .32, 8.55, .752)), dk, r=.03); [bbox(f"cbzl{q}", (.006, .012, .68), V3((RX - .552, 7.72 + q * .83, .37)), PCG, r=.1) for q in range(3)]; files("fz", (RX - .30, 9.62, .765), -math.pi / 2, 7, 31); laptop("lz", (RX - .32, 8.62, .765), -math.pi / 2 + .1, "graph"); mug("gz", (RX - .40, 8.22, .765), "#D9728A"); trays("tz", (RX - .30, 7.72, .765), -math.pi / 2)
     hako("hk4", (-1.46, 10.98, 0), .10); hako("hk5", (-1.44, 10.98, .302), -.12, (.38, .28, .22), "備品"); hako("hk6", (-1.04, 11.05, 0), -.08, (.34, .26, .24), "資料")      # スクリーンの下の両わき: 段ボールと、電話・ファイルの載った低い棚（スクリーンの下のふち .80 より低く）
     bbox("cbs", (.80, .40, .42), V3((1.36, 11.08, .21)), cb, r=.02); bbox("cbst", (.82, .42, .024), V3((1.36, 11.08, .430)), dk, r=.03); [bbox(f"cbsh{q}", (.16, .014, .018), V3((1.16 + q * .40, 10.872, .32)), PCB, r=.2) for q in range(2)]; denwa("dsn", (1.60, 11.04, .443), .05); files("fsn", (1.00, 11.08, .443), 0, 5, 17)
-    for q, (x, y, a, c) in enumerate(((1.18, 4.75, .3, "#2B2F36"), (-1.22, 4.55, -.4, "#5A3A26"), (1.24, 5.60, .2, "#2B3A56"), (-1.16, 5.90, -.2, "#2B2F36"))):      # 床に置いた通勤かばん
+    for q, (x, y, a, c) in enumerate(((2.72, 5.05, 1.5, "#2B2F36"), (-2.78, 4.80, 1.4, "#5A3A26"), (2.70, 5.75, 1.7, "#2B3A56"), (-2.74, 5.60, 1.6, "#2B2F36"))):      # 床に置いた通勤かばん
         e = koro(f"kb{q}", (x, y, 0), a); bbox(f"kb1{q}", (.36, .11, .26), V3((0, 0, .13)), pmat("kbn" + c, c, .5, .04), parent=e, r=.12); curve_line(f"kb2{q}", [V3((-.075 + .15 * w / 8, 0, .255 + .055 * math.sin(math.pi * w / 8))) for w in range(9)], .009, pmat("kbn" + c, c, .5, .04)).parent = e
 def banner():
     """横断幕（紅白のふち）。天井からひもで下げる"""
@@ -257,13 +257,13 @@ def medal():
     e = koro("kf", (0, 0, 0)); e.parent = RT(0); e.location = (0, -.600, .985); e.rotation_euler = (math.radians(6), 0, math.pi)
     parented(e, lambda: (bbox("kf1", (.56, .014, .33), V3((0, 0, 0)), pmat("ky", "#F9C62E", .5, .02), r=.03), bbox("kf2", (.515, .016, .285), V3((0, -.001, 0)), WTX, r=.02), [fit(text3d(f"kf3{j}", tx, V3((0, -.011, dz)), .1, m_, ext=.001), w_) for j, (tx, dz, w_, m_) in enumerate((("特別休暇", .062, .42, INK_), ("1日", -.066, .20, RED_)))]))
     r = random.Random(5)
-    for q in range(170): c = TCOL[q % 8]; bbox(f"cf{q}", (.052, .036, .003), V3((r.uniform(-1.6, 1.6), r.uniform(6.6, 9.9), r.uniform(.3, 4.6))), pmat("cf" + c, c, .6, 0), (r.uniform(0, 3), r.uniform(0, 3), r.uniform(0, 3)), r=.05)
+    for q in range(170): c = TCOL[q % 8]; bbox(f"cf{q}", (.052, .036, .003), V3((r.uniform(-1.6, 1.6), r.uniform(3.6, 6.9), r.uniform(.3, 4.6))), pmat("cf" + c, c, .6, 0), (r.uniform(0, 3), r.uniform(0, 3), r.uniform(0, 3)), r=.05)
 prop("ap_end", medal)
 prop("mina", lambda: [phone_(0, (0, -.530, 1.135), 12, True, 0, 2.0, case="#1F2A28"), phone_(3, (0, -.500, 1.115), -18), *[phone_(i) for i in (1, 13, 8)]])      # 新人は、画面をこちらへ見せる
 prop("awateru", lambda: phone_(1, img="sheet")); prop("nyu", lambda: [phone_(5, rz=50, img="sheet"), phone_(12, rz=-50, img="sheet")]); prop("qr", lambda: [phone_(i, (.10, -.50, 1.30), -8, k=1.6, img="cam") for i in (5, 12)])      # 横を向いて座る2人のスマホは、画面が少しこちらへ向く
 def butai():
     """締めの絵の、後ろの列が乗る低い台"""
-    bbox("bt_", (2.5, .80, STG), V3((0, 9.35, STG / 2)), pmat("kd_c", "#FFFFFF", .85, .03, 20, .05), r=.02); bbox("bt_t", (2.54, .84, .03), V3((0, 9.35, STG - .014)), OAK, r=.03); [bbox(f"bt_r{j}", (.156, .008, .16), V3((-1.17 + j * .334, 8.944, STG - .13)), RED_, r=.02) for j in range(8)]
+    bbox("bt_", (2.5, .80, STG), V3((0, 6.45, STG / 2)), pmat("kd_c", "#FFFFFF", .85, .03, 20, .05), r=.02); bbox("bt_t", (2.54, .84, .03), V3((0, 6.45, STG - .014)), OAK, r=.03); [bbox(f"bt_r{j}", (.156, .008, .16), V3((-1.17 + j * .334, 6.044, STG - .13)), RED_, r=.02) for j in range(8)]
 STG = .36; prop("ap_end", butai)
 UCH = []; prop("uteru,kiku", lambda: UCH.append(_tl("uch", "z7", KC + V3((0, 0, 1)))))      # 新人が切る牌
 # ================= 人の動き =================
@@ -296,7 +296,7 @@ def desk_pc():
     """新人の机: ノートパソコン（画面は新人の側。映す絵は場面ごとに PCS で替える）・マグカップ・電卓。幅をせまくして、左右に立つ人の手が天板にもぐらないようにする"""
     bbox("pdt", (.98, .62, .04), SD + V3((0, 0, TOP - .02)), WHT, r=.05); [cyl_p(f"pdl{a}{b}", .018, TOP - .04, SD + V3((a * .44, b * .25, (TOP - .04) / 2)), STEEL) for a in (-1, 1) for b in (-1, 1)]; laptop("PC", SD + V3((-.02, .02, TOP)), math.pi, "ss_in0"); mug("pdm", SD + V3((.40, -.20, TOP)), "#E8792B"); kami("pdk", SD + V3((-.34, .06, TOP + .003)), (0, 0, 3.3), .72)
     c = koro("pdc", SD + V3((.32, .12, TOP + .012)), math.pi + .15); parented(c, lambda: (bbox("pc0", (.13, .19, .022), V3((0, 0, 0)), pmat("dtk", "#30363C", .45, .03), r=.1), bbox("pc1", (.108, .040, .006), V3((0, .062, .012)), pmat("lcd", "#B9CDA8", .3, .02), r=.05), [bbox(f"pck{q}", (.021, .019, .008), V3((-.040 + (q % 4) * .027, .022 - (q // 4) * .027, .013)), WHT if q % 4 < 3 else ORG, r=.2) for q in range(16)]))
-prop("kiku,zen,tanomu,nyu,awateru,ss_tie,keisan,ss_same,qr,mina,uteru", desk_pc); PCS, PCO, PDC, PDK = (bpy.data.objects[k] for k in ("PC3", "PC", "pdc", "pdk"))
+prop("kiku,zen,tanomu,nyu,awateru,ss_tie,keisan,ss_same,qr,mina,uteru,ap_end", desk_pc); PCS, PCO, PDC, PDK = (bpy.data.objects[k] for k in ("PC3", "PC", "pdc", "pdk"))
 def desk_home():
     """机の上の物を、いつもの場所へ"""
     PCO.location = SD + V3((-.02, .02, TOP)); PCO.rotation_euler = (0, 0, math.pi); PDC.location = SD + V3((.30, .10, TOP + .012)); PDC.rotation_euler = (0, 0, math.pi + .15); PDK.location = SD + V3((-.34, .06, TOP + .003))
@@ -347,24 +347,24 @@ def v_qr(u, d):      # 画面がまじゃすこの色に変わる → 2人がス
         bpy.data.objects[f"hp{i}{(.10, -.50, 1.30)}b"].data.materials[0] = sumaho_mat("team" if u > d * .56 + p * .6 else "cam")
 def v_mina(u, d):      # スクリーンに順位。新人は、スマホの画面をこちらへ見せる。部長だけ、遠くに離して見ている
     crowd(u)
-    for n, (i, x, y, f, h) in enumerate(((13, -.86, 8.95, "smile", HOLDP), (1, -.47, 8.62, "n", HOLDP), (0, 0, 8.36, "joy", ((.098, -.585, 1.075), (-.098, -.585, 1.075))), (3, .47, 8.62, "smile", FAR_), (8, .86, 8.95, "joy", HOLDP))):
+    for n, (i, x, y, f, h) in enumerate(((13, -.86, 9.10, "smile", HOLDP), (1, -.47, 8.84, "n", HOLDP), (0, 0, 8.62, "joy", ((.098, -.585, 1.075), (-.098, -.585, 1.075))), (3, .47, 8.84, "smile", FAR_), (8, .86, 9.10, "joy", HOLDP))):
         e = ease(sg(u, .25 + .12 * n, .55 + .12 * n)); b = .004 * S_(u * 4 + n); stand(i, x, y, FR + x * .14, tuple((p[0], p[1], p[2] + b) for p in h), f if e > .5 else "n", 0, .10 * S_(u * 2.1 + n * 1.3) + (-.35 if n == 1 else 0) * ease(sg(u, d * .5, d * .5 + .3)), nod=(0 if i in (0, 3) else -.12) + .05 * S_(u * 2.6 + n))
 RV = (V3((.194, -.335, TOP + TL / 2)), V3((.021, -.206, TOP + TT / 2 + .001)))      # 切る牌: 手牌の右端 → 河
 def v_uteru(u, d):      # 新人が、牌を1枚切る → 両手を上げて喜ぶ。両どなりが拍手
     crowd(u); g = ease(sg(u, 0, .28)); k = ease(sg(u, .34, .98)); p = RV[0].lerp(RV[1], k) + V3((0, 0, .085 * S_(math.pi * k))); UCH[0].location = KC + Rz(2) @ p; UCH[0].rotation_euler = (math.radians(90 * (1 - k)), 0, math.pi)
     h = V3(TB(.048, -.455, TOP + .03)).lerp(TB(p.x, p.y - .045, p.z + .030), g * (1 - ease(sg(u, 1.02, 1.40)))); r = ease(sg(u, d * .50, d * .50 + .46)); w_ = .02 * S_(u * 9); seat_k(0, 2, "joy" if u > 1.0 else "smile", tuple(h.lerp(V3((.36, -.58, 1.42 + w_)), r)), .08 * S_(u * 3), nod=.14 * (1 - ease(sg(u, 1.0, 1.25))), left=tuple(V3(TB(-.048, -.455, TOP + .03)).lerp(V3((-.36, -.58, 1.42 - w_)), r)))
     c = ease(sg(u, 1.05, 1.30)); a, b = clap(u), clap(u, 1.1); rs = (TB(.048, -.455, TOP + .03), TB(-.048, -.455, TOP + .03)); seat_k(12, 1, "smile", tuple(V3(rs[0]).lerp(V3(a[0]), c)), -.30 + .06 * S_(u * 3), left=tuple(V3(rs[1]).lerp(V3(a[1]), c))); seat_k(5, 3, "joy" if c > .5 else "smile", tuple(V3(rs[0]).lerp(V3(b[0]), c)), .30 + .06 * S_(u * 2.6), left=tuple(V3(rs[1]).lerp(V3(b[1]), c)))
-def v_end(u, d):      # 若手の4人が、見ている卓のうしろで前、上司たちが後ろの台の上から拍手。紙ふぶきは落ちて、床に残る
-    crowd(u); r = .030 * abs(S_(u * 3.4)); stand(0, 0, 8.02, FR, ((.262, -.600, .985 + r), (-.262, -.600, .985 + r)), "joy", 0, .10 * S_(u * 2.2)); KF.location.z = .985 + r      # 札は手と一緒に動く
+def v_end(u, d):      # 若手の4人が前（見ている卓の手前の、広く空いた所で集合写真）、上司たちが後ろの台の上から拍手。紙ふぶきは落ちて、床に残る
+    crowd(u); away(12); r = .030 * abs(S_(u * 3.4)); stand(0, 0, 5.22, FR, ((.262, -.600, .985 + r), (-.262, -.600, .985 + r)), "joy", 0, .10 * S_(u * 2.2)); KF.location.z = .985 + r      # 札は手と一緒に動く
     for o, (x0, y0, z0), (a0, b0, c0) in CONF: t1 = max(0, (z0 - .012) / .62); q = min(u, t1); e = 1 if u < t1 else 0; o.location = (x0 + .06 * S_(q * 2.2 + z0 * 9), y0, max(.006, z0 - .62 * q)); o.rotation_euler = ((a0 + q * 2.3) * e, (b0 + q * 1.7) * e, c0)
-    for n, (i, x, y, f, z) in enumerate(((5, -.50, 8.34, "joy", 0), (6, .50, 8.34, "smile", 0), (7, -.96, 8.62, "smile", 0), (8, .96, 8.62, "joy", 0), (1, 0, 9.35, "joy", STG), (2, -.62, 9.35, "smile", STG), (3, .62, 9.35, "smile", STG))): stand(i, x, y, FR + x * .10, clap(u, n * .9), f, 0, .08 * S_(u * 2 + n)); PEOPLE[NM[i]]["root"].location.z += z
+    for n, (i, x, y, f, z) in enumerate(((5, -.50, 5.54, "joy", 0), (6, .50, 5.54, "smile", 0), (7, -.96, 5.80, "smile", 0), (8, .96, 5.80, "joy", 0), (1, 0, 6.45, "joy", STG), (2, -.62, 6.45, "smile", STG), (3, .62, 6.45, "smile", STG))): stand(i, x, y, FR + x * .10, clap(u, n * .9), f, 0, .08 * S_(u * 2 + n)); PEOPLE[NM[i]]["root"].location.z += z
 # ================= カメラ・映す絵 =================
 CK = (V3((0, 4.35, 2.85)), V3((0, 11.3, 1.05)), 66, 9); CS = (V3((0, 3.60, 2.30)), V3((0, 11.3, 1.115)), 70, 9)      # 前のスクリーンを見る目（立つ人の頭が、スクリーンにかからない高さ）。CS＝卓の2人ごし
 PCN = V3((0, math.cos(math.radians(18)), math.sin(math.radians(18)))); PCC = SD + V3((-.02, -.129, TOP + .1206))      # パソコンの画面の、正面の向きと、真ん中
 #        場面: (動き, カメラ (場所, 見る所, レンズ, しぼり), 寄る割合, 静止画の時の長さ)
 SCN = {"kiku": (v_kiku, CK, .03, 3.06), "zen": (v_zen, (V3((0, -4.6, 11.2)), V3((0, 3.55, .5)), 60, 11), .04, 3.3), "tanomu": (v_tanomu, CK, .03, 3.75), "nyu": (v_nyu, CS, .04, 3.03), "ss_tie": (v_tie, CK, .05, 2.73),
        "keisan": (v_keisan, (V3((-1.72, 9.19, 1.24)), V3((.10, 9.25, .97)), 50, 7), .05, 2.27), "awateru": (v_awateru, CK, .03, 2.66), "ss_same": (v_same, (PCC + PCN * .50, PCC, 52, 8), .05, 3.88), "qr": (v_qr, CS, .04, 2.95), "mina": (v_mina, CK, .03, 2.86),
-       "uteru": (v_uteru, (V3((.12, 3.75, 2.15)), V3((0, 11.3, 1.16)), 70, 7), .05, 2.31), "ap_end": (v_end, (V3((0, 3.95, 1.95)), V3((0, 11.3, 1.95)), 62, 9), .02, 7.0)}
+       "uteru": (v_uteru, (V3((.12, 3.75, 2.15)), V3((0, 11.3, 1.16)), 70, 7), .05, 2.31), "ap_end": (v_end, (V3((0, 1.45, 2.55)), V3((0, 8.1, 1.62)), 58, 9), .02, 7.0)}
 def seqs(nm, u, d):
     """(スクリーンの絵, パソコンの絵)。前の場面の終わりの絵から始める"""
     e = ("ss_err", "ss_er2")[int(u / .55) % 2]; q = lambda a, b: f"ss_in{max(0, min(5, int((u - a) / (b - a) * 6)))}"
@@ -392,9 +392,9 @@ def pose(nm, u, d):
     if pk: PCS.data.materials[0] = SMT[pk]
     for r2, pr, i, t, q in CL: r2.location.z = -SIT_DROP
     for L in PROPS.values(): vis(L, False)
-    vis(PROPS.get(nm, []), True); vis(ROOM, True); vis(CEIL, nm != "zen"); vis(FRONT, nm != "zen"); bpy.data.objects["banner"].location = (0, Y1 - .16, 2.915); vis(BAN, True); vis(WB, True); vis(STOOL, nm != "ap_end"); vis(GLOOM, False); vis(ODO, False); vis(HIGE, True); vis(BADGE, False)
+    vis(PROPS.get(nm, []), True); vis(ROOM, True); vis(CEIL, nm != "zen"); vis(FRONT, nm != "zen"); bpy.data.objects["banner"].location = (0, Y1 - .16, 2.915); vis(BAN, True); vis(WB, True); vis(STOOL, True); vis(GLOOM, False); vis(ODO, False); vis(HIGE, True); vis(BADGE, False)
     for L in CHR.values(): vis(L, True)
-    vis(CHR[9, 0], nm == "zen")      # 見ている卓の、カメラのすぐ前のいすだけは、上から見る時にしか出さない
+    vis(CHR[9, 0], nm == "zen"); vis(CHR[9, 2], nm != "mina"); vis(CHR[7, 2], nm != "ap_end")      # 見ている卓の、カメラのすぐ前のいすだけは、上から見る時にしか出さない。新人が、自分の席の所に立つ時は、いすを引いてある
     for q in PEOPLE.values(): q["root"].scale = (1, 1, 1)
     for i in range(16): vis(HACHI[i], i != 4)
     desk_home(); stool.location = SD + V3((0, .56, 0)); go(u, d); sync(); loc = V3(loc).lerp(V3(tgt), push_ * k); ko.location = V3((-.8, min(loc[1], 6.2), 2.75)) if nm != "keisan" else V3((-2.0, 7.75, 2.5))
