@@ -2480,6 +2480,8 @@ button.ios-row:active { background: #F2F6F5; }
 .edit-tab.img-only, .btn-tint.img-only { padding: 0 !important; gap: 0 !important; width: 32px; min-width: 32px; font-size: 0; }
 #view-game .card .edit-tab.img-only, #view-detail .card .edit-tab.img-only { width: 30px; min-width: 30px; }
 .img-only .ico { margin: 0 !important; width: 16px; height: 16px; }
+/* カードの右上の「1枚で見る」: そのカードの中身を、1枚の画像で大きく見せる（保存・共有もそこから）。まとめの画像は、画面の下の「結果を画像にする」 */
+.see-one { display: inline-flex; align-items: center; justify-content: center; gap: 4px !important; flex: none; height: 30px; min-height: 30px; padding: 0 10px 0 9px !important; font-size: 12px !important; font-weight: 800; line-height: 1; white-space: nowrap; } .see-one .ico { margin: 0 !important; width: 12px; height: 12px; } @media (max-width: 359px) { .see-one { padding: 0 8px !important; } .see-one .ico { display: none; } }
 @media (max-width: 374px) { .act-row small { display: none; } .act-row .chev { margin-left: auto; } } /* 狭い画面は用途の小さな字を消して、名前を全部見せる */
 /* 総合順位の見出しの横のタブ：狭い画面は「画像」を絵だけにして、タブを少し細く */
 @media (max-width: 374px) {
@@ -3426,6 +3428,7 @@ label.ru-swr { display: flex; align-items: center; justify-content: space-betwee
   <symbol id="i-trash" viewBox="0 0 48 48"><rect x="12" y="15" width="24" height="26" rx="4" fill="var(--i1)"/><rect x="8" y="10" width="32" height="5" rx="2.5" fill="var(--i2)"/><rect x="19" y="6" width="10" height="5" rx="2" fill="var(--i2)"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M19.5 21 V35"/><path d="M28.5 21 V35"/></g></symbol>
   <symbol id="i-eye" viewBox="0 0 48 48"><path d="M4 24 C11 13 18 10 24 10 C30 10 37 13 44 24 C37 35 30 38 24 38 C18 38 11 35 4 24 Z" fill="#fff" stroke="var(--i1)" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="var(--i1)"/><circle cx="27" cy="21" r="2.6" fill="#fff"/></symbol>
   <symbol id="i-qr" viewBox="0 0 48 48"><path d="M7 7h13v13H7zM28 7h13v13H28zM7 28h13v13H7z" fill="none" stroke="var(--i1)" stroke-width="4" stroke-linejoin="round"/><path d="M12 12h3v3h-3zM33 12h3v3h-3zM12 33h3v3h-3z" fill="var(--i1)"/><path d="M28 28h5v5h-5zM36 28h5v5h-5zM32 33h4v4h-4zM28 37h5v4h-5zM36 37h5v4h-5z" fill="var(--i2)"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 48 48"><path d="M28 7H41V20M41 7L28 20M20 41H7V28M7 41L20 28" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-image" viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="5" fill="#fff" stroke="var(--i1)" stroke-width="4"/><path d="M9 36 L19 24 L27 32 L32 27 L39 36 Z" fill="var(--i2)"/><circle cx="33" cy="18" r="3.6" fill="var(--i4)"/></symbol>
   <symbol id="i-help" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#fff" stroke="var(--i1)" stroke-width="4"/><path d="M18.3 19.4a5.8 5.8 0 1 1 8.7 5c-2.2 1.3-3 2.3-3 4.5" fill="none" stroke="var(--i1)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="34.8" r="2.7" fill="var(--i1)"/></symbol>
   <symbol id="i-lock" viewBox="0 0 48 48"><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="var(--i1)" stroke-width="5" stroke-linecap="round"/><rect x="9" y="20" width="30" height="23" rx="6" fill="var(--i1)"/><circle cx="24" cy="31" r="3.6" fill="var(--i3)"/></symbol>
@@ -4476,7 +4479,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div class="card-title" style="margin-bottom:0">チーム順位</div>
         <div style="display:flex;gap:6px;align-items:center">
-          <button class="edit-tab img-only" aria-label="画像にする" title="画像にする" id="team-img-btn" onclick="showResultImage(activeGame,'team')" style="display:none"><svg class="ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></button>
+          <button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" id="team-img-btn" onclick="showResultImage(activeGame,'team')" style="display:none"><svg class="ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg>1枚で見る</button>
           <span id="team-collapse"></span>
         </div>
       </div>
@@ -4490,7 +4493,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="card-title" style="margin-bottom:0">試合結果</div>
         <div style="display:flex;gap:6px;align-items:center">
           <button class="edit-tab" id="log-btn" onclick="showLogModal('game')" style="display:none">履歴</button>
-          <button class="edit-tab img-only" aria-label="画像にする" title="画像にする" id="img-btn" onclick="showResultImage(activeGame,'rounds')" style="display:none"><svg class="ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></button>
+          <button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" id="img-btn" onclick="showResultImage(activeGame,'rounds')" style="display:none"><svg class="ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg>1枚で見る</button>
           <span id="rounds-collapse"></span>
         </div>
       </div>
@@ -4502,7 +4505,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div class="card-title" style="margin-bottom:0">個人成績</div>
         <div style="display:flex;gap:6px;align-items:center">
-          <button class="edit-tab img-only" aria-label="画像にする" title="画像にする" id="rank-img-btn" onclick="showResultImage(activeGame,'stats')" style="display:none"><svg class="ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></button>
+          <button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" id="rank-img-btn" onclick="showResultImage(activeGame,'stats')" style="display:none"><svg class="ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg>1枚で見る</button>
           <span id="rank-collapse"></span>
         </div>
       </div>
@@ -4512,7 +4515,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div class="card-title" id="chart-title" style="margin-bottom:0">スコア推移</div>
         <div style="display:flex;gap:6px;align-items:center">
-          <button class="edit-tab img-only" aria-label="画像にする" title="画像にする" id="chart-img-btn" onclick="showResultImage(activeGame,'chart')" style="display:none"><svg class="ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></button>
+          <button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" id="chart-img-btn" onclick="showResultImage(activeGame,'chart')" style="display:none"><svg class="ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg>1枚で見る</button>
           <span id="chart-collapse"></span>
         </div>
       </div>
@@ -4522,7 +4525,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div class="card-title" style="margin-bottom:0">個人スコア推移</div>
         <div style="display:flex;gap:6px;align-items:center">
-          <button class="edit-tab img-only" aria-label="画像にする" title="画像にする" id="ichart-img-btn" onclick="showResultImage(activeGame,'ichart')" style="display:none"><svg class="ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></button>
+          <button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" id="ichart-img-btn" onclick="showResultImage(activeGame,'ichart')" style="display:none"><svg class="ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg>1枚で見る</button>
           <span id="ichart-collapse"></span>
         </div>
       </div>
@@ -4533,7 +4536,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div class="card-title" style="margin-bottom:0">総当たり表</div>
         <div style="display:flex;gap:6px;align-items:center">
-          <button class="edit-tab img-only" aria-label="画像にする" title="画像にする" id="mx-img-btn" onclick="showMatrixImage(activeGame)" style="display:none"><svg class="ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-image"/></svg></button>
+          <button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" id="mx-img-btn" onclick="showMatrixImage(activeGame)" style="display:none"><svg class="ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg>1枚で見る</button>
           <span id="mx-collapse"></span>
         </div>
       </div>
@@ -4615,7 +4618,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div id="ms-top"></div>
   <div class="page-title-row ch-title-row">
     <h1>自分の成績</h1>
-    <div class="title-actions"><button class="btn-tint" id="mystats-img-btn" onclick="showMyStatsImage()" style="display:none"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-image"/></svg>プレビュー</button></div>
+    <div class="title-actions"><button class="btn-tint see-one" id="mystats-img-btn" onclick="showMyStatsImage()" aria-label="1枚の画像で見る" title="1枚の画像で見る" style="display:none"><svg class="ico" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg>1枚で見る</button></div>
   </div>
   <div class="detail-body" id="mystats-body"></div>
 </div>
@@ -6232,7 +6235,7 @@ function renderCircle() {
   else if (!gids.length && !['rank', 'grid', 'h2h'].includes(circleTab)) html += noGames;
   else if (circleTab === 'grid') {
     if (!gids.length) html += noGames; // 試合が無くても、表の形（空）は下に出す（2026-10-09）
-    html += `<div class="card">${circleCardHead('成績表', `<button class="btn-tint img-only" aria-label="画像にする" title="画像にする" onclick="showCircleImage()">${ico('image', 16)}</button>`, 'period')}${modeChips}${circleKindSegHtml()}
+    html += `<div class="card">${circleCardHead('成績表', `<button class="btn-tint see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showCircleImage()">${ico('expand', 13)}1枚で見る</button>`, 'period')}${modeChips}${circleKindSegHtml()}
       ${st.list.length ? '' : noBind}${circleGridHtml(st)}${`<div class="h2h-note">列＝メンバー（通算スコア順）。<span class="best-swatch"></span>＝その項目でいちばん良い値。スコアは各ゲームのルールで計算した値の合計です。</div>`}</div>`;
   } else if (circleTab === 'h2h') html += (gids.length ? '' : noGames) + circleH2HTabHtml(st, noBind);
   else html += (gids.length ? '' : noGames) + circleRankTabHtml(st, modeChips, noBind);
@@ -6483,7 +6486,7 @@ function h2hEmptyGridHtml(keys, nameOf, avOf) {
       <div class="hg-pct"><span>勝率 <b>—</b></span></div><div class="hg-meta"><span>0試合</span><span>差 <b>—</b></span></div><div class="hg-meta"><span>着順</span><span><b>—</b></span></div></div>`).join('')}</div>`;
 }
 function circleRankTabHtml(st, modeChips, noBind) {
-  const head = circleCardHead('通算順位', `<button class="btn-tint img-only" aria-label="画像にする" title="画像にする" onclick="showCircleRankImage()">${ico('image', 16)}</button>`, 'period');
+  const head = circleCardHead('通算順位', `<button class="btn-tint see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showCircleRankImage()">${ico('expand', 13)}1枚で見る</button>`, 'period');
   if (!st.list.length) { // 数える試合が無くても、指標のピルと説明は残す（2026-10-08）
     const m0 = circleMetricsFor(st).some(([k]) => k === circleMetric) ? circleMetric : 'score';
     return `<div class="card rank-card">${head}${modeChips}${circleKindSegHtml()}<div class="pill-row" role="tablist" aria-label="指標">${circleMetricsFor(st).map(([k, l]) =>
@@ -6654,7 +6657,7 @@ function circleH2HTabHtml(st, noBind) {
   circleKeys = ks.slice();
   if (ks.length < 2) return `<div class="card">${circleCardHead('総当たり表', '', 'period')}${circleKindSegHtml()}${noBind || '<div class="empty-note">2人以上の成績があると、ここに勝ち-負けの表が出ます。</div>'}</div>`;
   if (!st.list.length) return `<div class="card">${circleCardHead('総当たり表', '', 'period')}${circleKindSegHtml()}${noBind}${mxLegendHtml('', circleMode === '3')}${mxTableHtml(ks, k => rosterName(k), () => null, my, null)}</div>`; // 今の条件で試合が無くても、空の表は残す
-  return `<div class="card">${circleCardHead('総当たり表', `<button class="btn-tint img-only" aria-label="画像にする" title="画像にする" onclick="showCircleMatrixImage()">${ico('image', 16)}</button>`, 'period')}${circleKindSegHtml()}${mxLegendHtml('マスを押すと2人の試合', circleMode === '3')}${circleMatrixHtml(st)}
+  return `<div class="card">${circleCardHead('総当たり表', `<button class="btn-tint see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showCircleMatrixImage()">${ico('expand', 13)}1枚で見る</button>`, 'period')}${circleKindSegHtml()}${mxLegendHtml('マスを押すと2人の試合', circleMode === '3')}${circleMatrixHtml(st)}
     ${mxMode === 'cnt' ? '' : '<div class="h2h-note">勝ち・負け＝同じ試合で相手より上・下の着順だった回数。</div>'}</div>`;
 }
 // 目線（だれの成績として見るか）は2026-10-07にやめた（「対戦を見る」に置き換え）。呼んでいる所が多いので、いつも名簿のあなたを返す形で残す
@@ -6853,7 +6856,7 @@ function circlePeopleTabHtml(st) {
       <span class="pp-av" style="background:${avColor(mid)}">${avInner(mid, r.name)}${r.uid ? `<i class="pp-ok" role="img" aria-label="確認済み">${ico('verified', 12)}</i>` : ''}</span>
       <span class="pp-main"><span class="pp-nm">${esc(r.name)}</span><span class="pp-sub2">${sub}</span>${sub2 ? `<span class="pp-sub2">${sub2}</span>` : ''}</span></button>`;
   }).join('');
-  return `<div class="card">${circleCardHead(`名簿（${ents.length}人）`, `<button class="btn-tint img-only" aria-label="画像にする" title="画像にする" onclick="showCircleRosterImage()">${ico('image', 16)}</button>`, 'period')}${circleKindSegHtml()}
+  return `<div class="card">${circleCardHead(`名簿（${ents.length}人）`, `<button class="btn-tint see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showCircleRosterImage()">${ico('expand', 13)}1枚で見る</button>`, 'period')}${circleKindSegHtml()}
     ${cells ? `<div class="pp-grid">${cells}</div>` : '<div style="font-size:13px;color:#5F6E6B">まだ誰もいません。試合を追加すると、試合の名前から名簿ができます。</div>'}
     <div class="h2h-note"><span class="pp-ok-lg">${ico('verified', 12)}</span>＝確認済み（その人がログインして「これは私」と確かめた人）。名前を押すと、その人の成績・対戦成績が開きます。</div></div>
     <details class="mp-join log" style="margin-top:0"><summary>変更の履歴${ico('chevron', 14)}</summary><div style="padding-bottom:12px">${circleLogHtml()}</div></details>`;
@@ -11912,7 +11915,7 @@ function scoreMainHtml(g) {
   const seg = (!collapsed && hasRounds && (s.bonusEnabled || gOn(s))) ? metricToggleHtml(s) : '';
   let html = `<div class="rk-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:${collapsed ? '0' : '8px'}">
     <div style="display:flex;align-items:center;gap:8px;min-width:0"><div class="card-title" style="margin-bottom:0;flex-shrink:0">総合順位</div></div>
-    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${g === activeGame && !isGameEnded(g) && !isGameLocked(g) ? `<button class="edit-tab img-only help-btn" aria-label="ヘルプ（初心者向け・役の一覧と点数表）" title="ヘルプ（初心者向け・役の一覧と点数表）" onclick="openHelp()">${ico('help', 17)}</button><button class="edit-tab img-only dice-btn" aria-label="サイコロ" title="サイコロ" onclick="openDice()"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="#C92F42"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor"/></svg></button>` : ''}${(collapsed || !hasRounds) ? '' : `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(${g === activeGame ? 'activeGame' : 'detailGame'},'score')">${ico('image', 15)}</button>`}${collapseBtnHtml('score')}</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${g === activeGame && !isGameEnded(g) && !isGameLocked(g) ? `<button class="edit-tab img-only help-btn" aria-label="ヘルプ（初心者向け・役の一覧と点数表）" title="ヘルプ（初心者向け・役の一覧と点数表）" onclick="openHelp()">${ico('help', 17)}</button><button class="edit-tab img-only dice-btn" aria-label="サイコロ" title="サイコロ" onclick="openDice()"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="#C92F42"/><circle cx="15.5" cy="15.5" r="1.8" fill="currentColor"/></svg></button>` : ''}${(collapsed || !hasRounds) ? '' : `<button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showResultImage(${g === activeGame ? 'activeGame' : 'detailGame'},'score')">${ico('expand', 13)}1枚で見る</button>`}${collapseBtnHtml('score')}</div>
   </div>`;
   if (collapsed) return html;
   // 「内訳」は切り替えの行の左に置く（カードの下に足すと、Gにしたときだけカードが大きくなる。2026-12-04 ユーザーの指定）
@@ -12912,7 +12915,7 @@ async function shareCanvasImage(canvas, g, label) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   showToast('画像を保存しました');
 }
-// カードの「画像」ボタン → まずプレビューを出す（保存はその中から選べる）
+// カードの「1枚で見る」ボタン → まずプレビューを出す（保存はその中から選べる）
 async function showResultImage(g, kind) {
   if (!g || !(g.rounds || []).length) return;
   const canvas = buildResultCanvas(g, kind);
@@ -15965,7 +15968,7 @@ function myH2HCardHtml(rerender = 'renderMyStats()') {
   const seg = false ? `<div class="seg xs" role="tablist" aria-label="形式" style="margin:14px 0 0">${[['all', 'すべて'], ['4', '四麻'], ['3', '三麻']].map(([k, l]) =>
     `<button type="button" role="tab" data-np="${k}" class="${myH2HMode === k ? 'on' : ''}" aria-selected="${myH2HMode === k}" onclick="myH2HMode='${jsq(k)}';renderMyStats()">${l}</button>`).join('')}</div>` : '';
   // 仲間ページの「対戦成績」と同じカード（見出し・合計・並び順・相手ごとのカード・説明）2026-10-07
-  const head = `<div class="card-head-row"><div class="card-title">対戦成績</div>${keys.length ? `<button class="btn-tint img-only" aria-label="画像にする" title="画像にする" onclick="showMyH2HImage()">${ico('image', 16)}</button>` : ''}</div>${cardCondSegHtml()}`;
+  const head = `<div class="card-head-row"><div class="card-title">対戦成績</div>${keys.length ? `<button class="btn-tint see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showMyH2HImage()">${ico('expand', 13)}1枚で見る</button>` : ''}</div>${cardCondSegHtml()}`;
   if (!keys.length) return `${seg}<div class="card my-h2h">${head}${h2hEmptyBodyHtml('あなた', rerender)}</div>`;
   const nameOf = k => disp[k], avOf = k => avColor(disp[k]);
   return `${seg}<div class="card my-h2h">${head}
@@ -16227,7 +16230,7 @@ function msCompareHtml(np) {
   const t = msCompareTableHtml(np);
   if (!t) return '';
   // 画像はくらべる表だけを1枚に（2026-10-07。成績カードの下にあった「画像で見る」の代わり）
-  return `<div class="ms-card"><div class="ms-h ms-h-row"><span>成績表</span><span class="cc-head-r"><button type="button" class="btn-tint img-only" aria-label="画像にする" title="画像にする" onclick="showCompareImage(${np})">${ico('image', 16)}</button></span></div>
+  return `<div class="ms-card"><div class="ms-h ms-h-row"><span>成績表</span><span class="cc-head-r"><button type="button" class="btn-tint see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showCompareImage(${np})">${ico('expand', 13)}1枚で見る</button></span></div>
     ${cardCondSegHtml()}${t}
     <div class="ms-note">${(t.match(/<th title=/g) || []).length > 1 ? '個人＝自分を選んだすべての試合。仲間ページ＝そのうち、その仲間ページに入っている試合だけ。' : '自分を選んだすべての試合の成績。仲間ページに試合を入れると、仲間ページごとの列が並びます。'}</div></div>`;
 }
@@ -18566,7 +18569,7 @@ function renderDetailBody(g) {
   let html = gameStateHtml(g, false) + '<div id="detail-circles"></div>';
   // チーム順位（チーム戦が有効なグループのみ）
   if (s.teamMode && s.teams && hasRounds) {
-    const teamImgBtn = `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(detailGame,'team')">${ico('image', 15)}</button>`;
+    const teamImgBtn = `<button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showResultImage(detailGame,'team')">${ico('expand', 13)}1枚で見る</button>`;
     html += `<div class="card">${detailCardHead('チーム順位', 'team', teamImgBtn)}${collapsedCards.team ? '' : teamStandingsHtml(g)}</div>`;
   }
   // 総合順位カード（順位リスト＋スコア/チップ切替）
@@ -18574,7 +18577,7 @@ function renderDetailBody(g) {
 
   const logBtn = logEvents(g.log).length > 0
     ? `<button class="edit-tab" onclick="showLogModal('detail')">履歴</button>` : '';
-  const imgBtn = hasRounds ? `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(detailGame,'rounds')">${ico('image', 15)}</button>` : '';
+  const imgBtn = hasRounds ? `<button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showResultImage(detailGame,'rounds')">${ico('expand', 13)}1枚で見る</button>` : '';
   const rows = roundRowsWithMarks(g, visibleRoundIdx(g.rounds.length), ridx => detailRO ? '' : `openRoundMenu(${ridx},'detail')`)
     + (hasRounds ? roundsTotalRowHtml(g) : '');
   const roundsHtml = `<div class="tbl-scroll" style="overflow-x:auto" id="detail-rounds-wrap"><table class="rounds-table" style="${tableStyleFor(s.playerNames.length)}">
@@ -18588,22 +18591,22 @@ function renderDetailBody(g) {
       ? ((detailRO || (gLocked && !multiDayD)) ? '' : `<div class="rounds-foot"><span>${gLocked ? '' : '行をタップすると点数を修正できます'}</span><span class="rf-btns">${multiDayD ? `<button type="button" class="edit-tab" onclick="openDaySplit('detail')">日の区切り</button>` : ''}</span></div>`) + roundsMoreBtnHtml(g.rounds.length)
       : ''}</div>`;
   if (g.rounds.length > 0) {
-    const statsBtn = `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(detailGame,'stats')">${ico('image', 15)}</button>`;
+    const statsBtn = `<button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showResultImage(detailGame,'stats')">${ico('expand', 13)}1枚で見る</button>`;
     html += `<div class="card">${detailCardHead('個人成績', 'rank', statsBtn)}${collapsedCards.rank ? '' : rankCountHtml(g.rounds, s)}</div>`;
   }
 
   // スコア推移グラフ（局履歴の下）
   if (g.rounds.length > 0) {
-    const chartBtn = `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(detailGame,'chart')">${ico('image', 15)}</button>`;
+    const chartBtn = `<button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showResultImage(detailGame,'chart')">${ico('expand', 13)}1枚で見る</button>`;
     html += `<div class="card">${detailCardHead(s.teamMode && s.teams ? 'チームスコア推移' : 'スコア推移', 'chart', chartBtn)}${collapsedCards.chart ? '' : `<div class="chart-wrap">${chartHtml(g.rounds, s)}</div>`}</div>`;
     // 個人スコア推移（チーム戦のみ・チームスコア推移の下。要件はチームスコア推移と同じ）
     if (s.teamMode && s.teams) {
-      const ichartBtn = `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showResultImage(detailGame,'ichart')">${ico('image', 15)}</button>`;
+      const ichartBtn = `<button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showResultImage(detailGame,'ichart')">${ico('expand', 13)}1枚で見る</button>`;
       html += `<div class="card">${detailCardHead('個人スコア推移', 'ichart', ichartBtn)}${collapsedCards.ichart ? '' : `<div class="chart-wrap">${chartHtml(g.rounds, s, true)}</div>`}</div>`;
     }
 
     // 総当たり表はスコア推移の下（ゲーム画面と同じ並び・2026-11-11 ユーザーの指定）
-    const mxBtn = `<button class="edit-tab img-only" aria-label="画像にする" title="画像にする" onclick="showMatrixImage(detailGame)">${ico('image', 15)}</button>`;
+    const mxBtn = `<button class="edit-tab see-one" aria-label="1枚の画像で見る" title="1枚の画像で見る" onclick="showMatrixImage(detailGame)">${ico('expand', 13)}1枚で見る</button>`;
     if (h2hMatrixVisible(g)) html += `<div class="card">${detailCardHead('総当たり表', 'mx', mxBtn)}${collapsedCards.mx ? '' : h2hMatrixBodyHtml(g)}</div>`;
   }
 
