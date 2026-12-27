@@ -228,9 +228,18 @@ def jibun(i):
     B = PEOPLE[NM[i]]["body"]; vis([x for k in ("head", "torso", "collar") for x in _kids(B[k])], False)
 def modosu():
     """かくした頭と胴を、毎コマ始めに戻す"""
-    for i in range(4): B = PEOPLE[NM[i]]["body"]; vis([x for k in ("torso", "collar") for x in _kids(B[k])] + [x for x in UDE0 if x.name in UDE0N] + [B["head"]] + [x for x in _kids(B["head"]) if x.name in ATAMA[i]], True)
-UDE0 = [x for k in ("ua", "fa", "eb", "shd", "hand", "slv") for x in _kids(PEOPLE[NM[0]]["body"]["L"][k])]; UDE0N = {x.name for x in UDE0 if not x.hide_render}      # 自分の左腕（画面の外へおろした時に映さない）
+    for i in range(4): B = PEOPLE[NM[i]]["body"]; vis([x for k in ("torso", "collar") for x in _kids(B[k])] + [x for x in UDE0 if x.name in UDE0N] + migiude() + [B["head"]] + [x for x in _kids(B["head"]) if x.name in ATAMA[i]], True)
+UDE0 = [x for k in ("ua", "fa", "eb", "shd", "hand", "slv") for x in _kids(PEOPLE[NM[0]]["body"]["L"][k])]; UDE0R = [x.name for k in ("ua", "fa", "eb", "shd", "hand", "slv") for x in _kids(PEOPLE[NM[0]]["body"]["R"][k]) if not x.hide_render]; UDE0N = {x.name for x in UDE0 if not x.hide_render}; migiude = lambda: [o for o in map(bpy.data.objects.get, UDE0R) if o]      # 自分の左腕（画面の外へおろした時に映さない）
 ATAMA = [{x.name for x in _kids(PEOPLE[NM[i]]["body"]["head"]) if not x.hide_render} for i in range(8)]
+def nagaude(w, moto, hada=.115):
+    """自分の目で見る絵の、右手（手首 w・場所は卓の面から）。**袖が、画面の外の moto まで1本でつながる**ので、肩や腕の付け根が写らない（2026-12-27 ユーザーの指摘「腕の付け根が写っていて、ちょっと怖い」）。手は体の部品の写し。体のほうの腕は消す"""
+    vis([x for x in UDE0 if x.name in UDE0N] + migiude(), False); A = PEOPLE[NM[0]]["body"]["R"]; h = A["hand"]; sk, sd = h.data.materials[0], A["slv"].data.materials[0]; a, b = seki(0, *w), seki(0, *moto); d = (a - b).normalized(); L = (a - b).length
+    e = add(bpy.data.objects.new("nagaude", None)); e.location = a; e.rotation_euler = d.to_track_quat("Y", "Z").to_euler()
+    for i, o in enumerate([h, *h.children]):
+        if o.name not in UDE0R: continue
+        c = add(bpy.data.objects.new(f"nagate{i}", o.data)); c.parent = e; c.matrix_local = Matrix.Diagonal((*h.scale, 1)) if o is h else Matrix.Diagonal((*h.scale, 1)) @ o.matrix_parent_inverse @ o.matrix_basis
+    for n, r, y0, y1, m in (("hada", .0265, 0, hada + .02, sk), ("sode", .043, hada, L, sd)): o = X.cyl((0, -(y0 + y1) / 2, 0), r, y1 - y0, m, 40, 0); o.rotation_euler = (math.pi / 2, 0, 0); o.parent = e; o.name = "naga" + n
+    return e
 def chabu():
     """手積みの低い卓: 木のわくと、緑の布"""
     k = SM / .5; wd = pmat("ch_ki", "#84532C", .42, .28, 14, .3, dark="#5A3419")
@@ -467,7 +476,7 @@ def s_jou_ng(u):
     mae_isu(0, 0, "00", "n", (te_(X_ + .030 + .02 * ot, TY - .042 - .03 * ot, .030 + .050 * up + .02 * math.sin(math.pi * q)), te_(-.40, -.78, -.12)), lean=.16, yoru=.05)
     g = lambda i: .010 * math.sin(t * 7 + i * 2)
     for i in (1, 2, 3): mae_isu(i, i, "00", "worry", (te_(.08 + g(i), -.385, .045 + g(i)), te_(-.13, -.385, .04)), lean=.16, yoru=.05, nod=.22, turn=.10 * math.sin(t * 2 + i))
-    jibun(0); vis([x for x in UDE0 if x.name in UDE0N], False); cam2(((-.10, -.83, 1.20), (-.012, -.245, .835), 65), ((.03, -.81, 1.18), (.004, -.255, .835), 67), ease(u), 7)
+    jibun(0); legs(0, False); vis([x for x in UDE0 if x.name in UDE0N], False); cam2(((-.10, -.83, 1.20), (-.012, -.245, .835), 65), ((.03, -.81, 1.18), (.004, -.255, .835), 67), ease(u), 7)
 # ================= nokoru 残った仕事は、スコア計算、だけ =================
 FUDA3D["nokoru"] = [("手で書く、スコア", (0, -1.42, 1.02), .30, .97)]; NY, NZ = -1.40, .345; NH = NZ + .655      # NH＝体の座標での、机の高さ
 def s_nokoru(u):

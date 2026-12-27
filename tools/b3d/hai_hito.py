@@ -42,9 +42,10 @@ def hiku_(e):
 def jibun_te():
     """自分は、右手だけを映す（左手・足は、点棒箱をかくすので映さない）"""
     jibun(0); legs(0, False); vis([x for x in UDE0 if x.name in UDE0N], False)
-def migite(p, a, b, u, hanasu=0.0):
-    """引く手（右手）と、ひざの左手"""
-    h = V3((p.x + lerp_(.012, .030, b), p.y - lerp_(.020, .004, b), p.z + lerp_(.030, -.046, b))); mae_isu(0, 0, "00", "n", (te_(*h).lerp(te_(.22, -.42, .04), hanasu), te_(-.24, -.44, .03)), lean=.20, yoru=.05); jibun_te()
+SODE_M = (.235, -1.03, .10)      # 袖の、画面の外の端（卓の面から。カメラのすぐ下）
+def migite(p, a, b, u):
+    """引く手（右手）。手は、牌からはなれない"""
+    mae_isu(0, 0, "00", "n", (te_(.22, -.42, .04), te_(-.24, -.44, .03)), lean=.20, yoru=.05); jibun_te(); nagaude(p + V3((.014, -.018, .024)).lerp(V3((.046, -.014, -.022)), a).lerp(V3((.030, -.004, -.046)), b), SODE_M)
 def s_h_op(u):
     t = u * 1.40; mise("00", 8.2); e = ba(hiku=u < .10); hako(e, BOX0); te_narabu(); E = max(0, min(1, (u - .10) / .84)); aite(lambda i: "n", t=t)
     if E > 0: p, a, b = hiku_(E)
@@ -57,7 +58,7 @@ def s_h_agari(u):
     """「中」を右はしに置く → 13枚が、左から順に、ぱたぱたと開く → ほかの3人がおどろく"""
     t = u * 1.80; mise("00", 8.2); e = ba(); hako(e, BOX0); o_ = nami_(sg(t, 0, .20)); k = lambda i: (lambda q: 1.0 if q >= 1 else q * q)(sg(t, .32 + .030 * i, .54 + .030 * i)); h_ = .010 * abs(math.sin(math.pi * sg(t, .30, .54))) * (1 - sg(t, .30, .54)); te_narabu(k, (.09 * (1 - o_) ** 1.6 + h_, k(13)))
     m = nami_(sg(t, .55, .85)); aite(lambda i: "n" if t < .50 else "wow", {i: tuple(te_(s_ * .14, -.40, .03).lerp(V3((s_ * .25, -.70, 1.30)), m) for s_ in (1, -1)) for i in (1, 2, 3)}, t=t)
-    n = nami_(sg(t, .18, .50)); x = 6.5 * w_ + .010; n < 1 and mae_isu(0, 0, "00", "n", (te_(x + .010, -.345, .050 + .09 * (1 - o_)).lerp(te_(.26, -.44, .04), n), te_(-.24, -.44, .03)), lean=.20, yoru=.05); n < 1 and jibun_te(); r = sg(t, .62, 1.52)
+    n = nami_(sg(t, .18, .50)); x = 6.5 * w_ + .010; n < 1 and (mae_isu(0, 0, "00", "n", (te_(.22, -.42, .04), te_(-.24, -.44, .03)), lean=.20, yoru=.05), jibun_te(), nagaude(V3((x + .010, -.345, .050 + .09 * (1 - o_))).lerp(V3((.36, -1.00, .12)), n), V3(SODE_M).lerp(V3((.42, -1.35, .10)), n))); r = sg(t, .62, 1.52)
     if r > 0: KG.fuchi(seki(0, 0, -.28, .006), .03 + .46 * nami_(r) ** .8, X.mat("kin", "#FFC24A", .4, 6), .006 * (1 - r) + .0003, 90).name = "kinwa"
     cam2(*AGC, nami_(sg(t, .1, 1.7)), 8)
 NARA = {10000: (-.150, 0), 5000: (-.050, 0), 1000: (.050, 0)}      # わくの手前の平らな所に、種類ごとに並べる場所（x・列）
