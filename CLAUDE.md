@@ -58,6 +58,7 @@
 3h. **レート（G）・総合順位の見方・チップの集計を触ったら `python tools/rate_test.py`**（スタブ）
 3j. **画像（Canvas）の文字・帯を触ったら `python tools/img_text_test.py`**（スタブ。maxWidth 付きの fillText＝細長い字がないこと・長い条件で帯が折り返すこと）
 3k. **結果をまとめた画像（assets/share-img.js）・選ぶ画面・成績表の項目を触ったら `python tools/share_img_test.py`**（スタブ。15通りの人数と試合数で、1枚・3:4・はみ出し）
+3p. **総当たり表を触ったら `python tools/matrix_test.py`**（スタブ・数秒。同じチームは「—」、まだ当たっていない組は0）
 3l. **点数入力の画面を触ったら `python tools/sheet_test.py`**（スタブ・約35秒。チップ・焼き鳥・チョンボ・トビ賞・チーム戦・三麻・修正・320px・キーボード）
 3m. **サイコロの画面（assets/dice.js・assets/dice/・openDice）を触ったら `python tools/dice_test.py`**（スタブ・約1分。出た目と3Dの面・席の数え方・記録・320〜430px）
 3o. **リンクを足したり変えたりしたら `python tools/link_test.py`**（1秒。書いてある形のまま本番にあるページか。CIでも実行）

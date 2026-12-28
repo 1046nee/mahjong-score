@@ -5726,6 +5726,7 @@ function circleStats(circle, sessions, mode, inP, perN) {
     win = {};
     Object.entries(byKey).forEach(([key, arr]) => { arr.sort((a, b) => b.t - a.t || b.i - a.i); win[key] = new Set(arr.slice(0, perN).map(x => x.id)); });
   }
+  const lines = []; // 数えた試合のあるゲームごとの、人 → チームの番号（個人戦・無所属は -1）
   ents.forEach(([sid, ge]) => {
     const g = sessions[sid];
     const kOf = keyOfIn(ge);
@@ -5733,6 +5734,11 @@ function circleStats(circle, sessions, mode, inP, perN) {
     const inWin = win ? (key, r) => !!(win[key] && win[key].has(sid + '|' + idx.get(r))) : null;
     const gF = (inP || W.length) ? { ...g, rounds: (g.rounds || []).filter(r => (!inP || inP(roundMs(g, r))) && circleWithOk(g, ge, r, W)) } : g; // 期間の外・同卓者のいない試合は数えない
     h2hAdd(acc, gF, kOf, inWin);
+    if ((gF.rounds || []).length) {
+      const ln = new Map();
+      (g.settings.playerNames || []).forEach((_, m) => { const k = kOf(m); if (k) ln.set(k, g.settings.teamMode ? memberTeamIndex(g.settings, m) : -1); });
+      lines.push(ln);
+    }
     (gF.rounds || []).forEach(r => {
       const ridx = idx.get(r);
       const mem = roundMembers(r, g.settings);
@@ -5762,7 +5768,18 @@ function circleStats(circle, sessions, mode, inP, perN) {
       });
     });
   });
-  return { list: Object.values(people).sort((a, b) => b.score - a.score), acc };
+  // いっしょに出たゲームが全部「同じチーム」だった2人（当たることがない）。1回でも別のチーム・個人戦でいっしょなら false
+  const mateOnly = (a, b) => {
+    let mate = false;
+    for (const ln of lines) {
+      if (!ln.has(a) || !ln.has(b)) continue;
+      const x = ln.get(a);
+      if (x < 0 || x !== ln.get(b)) return false;
+      mate = true;
+    }
+    return mate;
+  };
+  return { list: Object.values(people).sort((a, b) => b.score - a.score), acc, mateOnly };
 }
 
 // ---- 開いている仲間ページの状態 ----
@@ -6594,7 +6611,8 @@ function mxLegendHtml(tap = 'マスを押すと試合数', sanma = false) {
   return `${seg}<div class="mx-cap"><b>左の人</b>から見た、<b>上の人</b>との直接対決（勝ち-負け）</div>
     <div class="mx-lg"><span><i class="w"></i>勝ち越し</span><span><i class="l"></i>負け越し</span><span>${tap}</span></div>`;
 }
-function mxTableHtml(keys, nameOf, pairOf, myKey, onRow, forImage = false, onCell = null, sanma = false) {
+function mxTableHtml(keys, nameOf, pairOf, myKey, onRow, forImage = false, onCell = null, sanma = false, noPair = null) {
+  const never = (a, b) => !!(noPair && noPair(a, b)); // 当たることがない組（チーム戦の同じチーム）は、まだ当たっていない組（0・「・」）と分けて「—」
   const cnt = mxMode === 'cnt', heat = cnt ? mxHeatOf(keys, pairOf, sanma) : null;
   if (forImage) {
     // 画像用: セルの文字と地の色だけ（画像はセルの1つ目の div を文字、2つ目以降を小さな行として描く）
@@ -6606,7 +6624,7 @@ function mxTableHtml(keys, nameOf, pairOf, myKey, onRow, forImage = false, onCel
       return `<td data-pill="${pill}"><div style="color:${col};font-weight:800">${e.w}-${e.l}</div>${e.d ? `<div style="color:#5F6E6B">${e.d}分</div>` : ''}</td>`;
     };
     return `<table class="rounds-table"><thead><tr><th class="sticky-col">${cnt ? '回数' : '見る人↓ 相手→'}</th>${keys.map(k => `<th>${esc(nameOf(k))}</th>`).join('')}</tr></thead>
-      <tbody>${keys.map(a => `<tr><td class="sticky-col">${esc(nameOf(a))}</td>${keys.map(b => a === b ? '<td style="background:#F4F7F6;color:#B5C0BD">—</td>' : cell(pairOf(a, b))).join('')}</tr>`).join('')}</tbody></table>`;
+      <tbody>${keys.map(a => `<tr><td class="sticky-col">${esc(nameOf(a))}</td>${keys.map(b => a === b || (!pairOf(a, b) && never(a, b)) ? '<td style="background:#F4F7F6;color:#B5C0BD">—</td>' : cell(pairOf(a, b))).join('')}</tr>`).join('')}</tbody></table>`;
   }
   let maxLen = 3;
   keys.forEach(a => keys.forEach(b => { const e = a !== b && pairOf(a, b); if (e && !cnt) maxLen = Math.max(maxLen, `${e.w}-${e.l}`.length); }));
@@ -6615,6 +6633,7 @@ function mxTableHtml(keys, nameOf, pairOf, myKey, onRow, forImage = false, onCel
   const rows = keys.map((a, ai) => `<tr${a === myKey ? ' class="mx-me"' : ''}><td class="sticky-col mx-rh${a === myKey ? ' me' : ''}" title="${esc(nameOf(a))}"${onRow ? ` onclick="${onRow(a, ai)}"` : ''}>${esc(nameOf(a))}</td>${keys.map(b => {
     if (a === b) return '<td class="mx-self">—</td>';
     const e = pairOf(a, b);
+    if (!e && never(a, b)) return '<td class="mx-self" title="同じチームなので、当たりません">—</td>';
     if (!e) return `<td class="mx-na">${cnt ? 0 : '・'}</td>`;
     const d = e.w - e.l;
     const txt = `${nameOf(a)} → ${nameOf(b)}：${h2hRecordText(e)}（${e.n}試合）`;
@@ -6627,7 +6646,7 @@ function mxTableHtml(keys, nameOf, pairOf, myKey, onRow, forImage = false, onCel
 const MX_NOTE = '行の人から見た、列の人との直接対決（勝ち-負け）です。マスを押すと、試合数も出ます。';
 function circleMatrixHtml(st) {
   const keys = st.list.map(p => p.key);
-  return mxTableHtml(keys, k => rosterName(k), (a, b) => st.acc[a] && st.acc[a][b], circleFocus, a => `circleFocus=circleKeys[circleKeys.indexOf('${jsq(a)}')];renderCircle()`, false, (a, b) => `openCircleMatchup(['${a}','${b}'])`, circleMode === '3');
+  return mxTableHtml(keys, k => rosterName(k), (a, b) => st.acc[a] && st.acc[a][b], circleFocus, a => `circleFocus=circleKeys[circleKeys.indexOf('${jsq(a)}')];renderCircle()`, false, (a, b) => `openCircleMatchup(['${a}','${b}'])`, circleMode === '3', st.mateOnly);
 }
 function circleH2HTabHtml(st, noBind) {
   // 総当たり表だけ（その下の「対戦成績」は、中身が重なるので出さない。2026-12-23 ユーザーの指定。1人ずつの対戦成績は、メンバーの成績のシートにある）
@@ -7032,7 +7051,7 @@ async function showCircleMatrixImage() {
   const gids = Object.keys(circleData.games || {});
   const keys = st.list.map(p => p.key);
   const canvas = buildTablesCanvas(circleData.name || '仲間ページ', `${circleFilterText()} ・ ${fmtDate(new Date().toISOString())} 時点`,
-    circleMode === '3' ? '三麻' : '四麻', [{ label: mxImgLabel(), html: mxTableHtml(keys, k => rosterName(k), (a, b) => st.acc[a] && st.acc[a][b], null, null, true, null, circleMode === '3') }], circleMode === '3');
+    circleMode === '3' ? '三麻' : '四麻', [{ label: mxImgLabel(), html: mxTableHtml(keys, k => rosterName(k), (a, b) => st.acc[a] && st.acc[a][b], null, null, true, null, circleMode === '3', st.mateOnly) }], circleMode === '3');
   if (canvas === IMG_TOO_LARGE) { showToast('人数が多すぎて1枚の画像に収まりません'); return; }
   if (!canvas) return;
   track('image_preview', { kind: 'circle_matrix' });
@@ -13778,13 +13797,15 @@ function h2hGroupTableHtml(g, f, forImage = false) {
   return h2hRowsTableHtml(row, keys, k => names[k], k => teamDotHtml(s, Number(k)), forImage);
 }
 // 総当たり表（行の人から見た、列の人との直接対決）
+// 同じチームの2人（対局できない組）か
+function sameTeam(s, a, b) { const t = s.teamMode ? memberTeamIndex(s, a) : -1; return t >= 0 && t === memberTeamIndex(s, b); }
 function h2hMatrixHtml(g, forImage = false) {
   const s = g.settings, names = s.playerNames;
   const played = playedFlags(g);
   const order = memberDisplayOrder(s).filter(i => played[i]);
   const acc = h2hAdd({}, g, m => (m < names.length ? m : null));
   // 画面は勝率の表（幅が変わらない）。画像は今までどおり勝ち-負けの数（画像は横に広く取れる）
-  if (!forImage) return mxTableHtml(order, i => names[i], (a, b) => acc[a] && acc[a][b], h2hFocusOf(g), a => `setH2HFocus('${jsq(g.id)}',${a})`, false, null, s.numPlayers === 3);
+  if (!forImage) return mxTableHtml(order, i => names[i], (a, b) => acc[a] && acc[a][b], h2hFocusOf(g), a => `setH2HFocus('${jsq(g.id)}',${a})`, false, null, s.numPlayers === 3, (a, b) => sameTeam(s, a, b));
   const head = order.map(i => `<th>${teamDotHtml(s, i)}${esc(names[i])}</th>`).join('');
   const rows = order.map(a => `<tr><td class="sticky-col">${teamDotHtml(s, a)}${esc(names[a])}</td>${order.map(b => {
     if (a === b) return '<td style="color:#ccc;background:#f4f6f6">—</td>';
@@ -13848,7 +13869,7 @@ async function showMatrixImage(g) {
   const order = memberDisplayOrder(s).filter(i => played[i]);
   const acc = h2hAdd({}, g, m => (m < names.length ? m : null));
   const canvas = buildTablesCanvas(g.name || '', fmtDate(g.createdAt || new Date().toISOString()), s.numPlayers === 3 ? '三麻' : '四麻',
-    [{ label: mxImgLabel(), html: mxTableHtml(order, i => names[i], (a, b) => acc[a] && acc[a][b], null, null, true, null, s.numPlayers === 3) }], s.numPlayers === 3);
+    [{ label: mxImgLabel(), html: mxTableHtml(order, i => names[i], (a, b) => acc[a] && acc[a][b], null, null, true, null, s.numPlayers === 3, (a, b) => sameTeam(s, a, b)) }], s.numPlayers === 3);
   if (canvas === IMG_TOO_LARGE) { showToast('人数が多すぎて1枚の画像に収まりません'); return; }
   if (!canvas) return;
   track('image_preview', { kind: 'matrix' });
