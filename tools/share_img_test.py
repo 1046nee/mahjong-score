@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """結果をまとめた画像（assets/share-img.js）を確かめる（2026-12-22〜）。スタブのFirebase・本番には触らない。
-確かめること: ボタンを押すと、選ぶ画面なしで画像ができる／
+確かめること: 選ぶ画面（はじめは「まとめ」・組み合わせのボタン・入れる物の印・ミニ見本）から画像ができる／
+部品のいろいろな組み合わせで、部品が重ならない・紙の外に出ない・ミニ見本の枚数が本物と同じ／
 人数・試合数・チーム戦・三麻・チップなどの有無を変えても、文字が画像の外に出ない・縦は 3:4 に収まる（20人4チーム80試合まで）・1枚で終わる。
 実行: python tools/share_img_test.py   （IMG_OUT=フォルダ を付けると画像を書き出す）
 """
@@ -45,10 +46,27 @@ CHECK = r"""async (want) => {
     const g = mk(n, N, x), k = `${n}人${N}試合${x && x.teams ? x.teams + 'チーム' : ''}${x && x.sanma ? '三麻' : ''}${x && x.extra ? 'チップ' : ''}`;
     run('縦 ' + k, () => S.tall(g), n * N <= 1600 ? 1.35 : 1.6, 2); run('縦・結果なし ' + k, () => S.tall(g, { results: false })); }
   for (const [n, N, want2] of [[4, 8, 1], [4, 40, 1], [12, 40, 1], [20, 80, 2]]) { const q = S.tall(mk(n, N)).length; if (q !== want2) bad.push(`${n}人${N}試合: ${q}枚（${want2}枚のはず）`); }      // 自動の枚数
+  // 部品の組み合わせ: 1つだけ・よく使う組・全部・まとめから1つ抜いた形
+  for (const [n, N, x] of [[4, 1], [4, 8, { extra: 1 }], [5, 12], [8, 20, { teams: 2 }], [3, 6, { sanma: 1 }], [16, 40, { teams: 4 }], [20, 80], [30, 60]]) {
+    const g = mk(n, N, x), m = S.open(g), all = m.parts.map(p => p.k), nm = `${n}人${N}試合${x && x.teams ? 'チーム' : ''}`, sels = [...all.map(k => [k]), ...RI_SETS.map(q => riSetOf(m, q[0])), ...m.def.map(k => m.def.filter(v => v !== k)), ['rank', 'titles'], ['trend', 'mxc'], ['stats', 'trend'], ['rank', 'trend', 'titles', 'results'], ['rank', 'trend', 'mxr'], ['stats', 'trend', 'titles', 'mxr', 'mxc']];
+    for (const sel of sels) { const k = `組 ${nm} ${sel.join('+')}`; let pl; try { pl = m.plan(sel); } catch (e) { bad.push(`${k}: 並べられない ${e.message}`); continue; }
+      const got = pl.flatMap(p => p.B.map(b => b.k)); if (got.length !== sel.length || sel.some(v => !got.includes(v))) bad.push(`${k}: 部品が足りない・多い ${got}`);
+      pl.forEach((p, u) => { const R = p.B.map(b => [b.x * b.q, b.y * b.q, (b.x + b.w) * b.q, (b.y + 25 + b.h) * b.q]); R.forEach((a, i) => { if (a[0] < 0 || a[2] > p.W + .5 || a[3] > p.H + .5) bad.push(`${k}: ${u + 1}枚目の紙の外`); R.slice(i + 1).forEach(b => { if (a[0] < b[2] - .5 && b[0] < a[2] - .5 && a[1] < b[3] - .5 && b[1] < a[3] - .5) bad.push(`${k}: ${u + 1}枚目で重なる`); }); }); });
+      const sk = m.sketch(sel, 320, 206); if (sk.pages !== pl.length || /NaN|undefined|Infinity/.test(sk.svg)) bad.push(`${k}: ミニ見本がおかしい`);
+      run(k, () => m.draw(sel), 0, 4); } }
   P.fillText = org;
-  // ボタンから、選ぶ画面なしで作る
-  if (document.getElementById('compose-modal') || S.table) bad.push('選ぶ画面・横長の画像が残っている');
-  for (const [n, N, pages] of [[4, 8, 1], [20, 80, 2]]) { await makeResultImage(mk(n, N)); await wait(500); const one = document.getElementById('img-preview-img').naturalWidth > 0, many = document.querySelectorAll('#img-preview-more img').length; if (!document.getElementById('img-preview').classList.contains('open') || (pages === 1 ? !one || many : many !== pages)) bad.push(`ボタンから作れない ${n}人${N}試合`); closeImagePreview(); }
+  if (S.table) bad.push('横長の画像が残っている');
+  // 選ぶ画面: はじめは「まとめ」→ 組み合わせのボタン → 印を外す → 何も選ばないと押せない → 作る
+  for (const [n, N, x, pages] of [[4, 8, {}, 1], [20, 80, { teams: 4 }, 2]]) { const g = mk(n, N, x), k = `選ぶ画面 ${n}人${N}試合`; await openResultImage(g); await wait(500); const $ = q => document.querySelector(q), on = () => [...document.querySelectorAll('.ri-part input:checked')].map(e => e.value), set = v => $(`#ri-set button[data-v="${v}"]`);
+    if (!$('#form-modal').classList.contains('open') || !$('#ri-view svg')) { bad.push(`${k}: 開かない`); continue; }
+    if (on().join() !== S.open(g).def.join() || !set('def').classList.contains('on')) bad.push(`${k}: はじめが「まとめ」でない ${on()}`);
+    const v = $('#ri-view').getBoundingClientRect(); document.querySelectorAll('.ri-pg').forEach(e => { const b = e.getBoundingClientRect(); if (b.left < v.left || b.right > v.right + .5 || b.top < v.top || b.bottom > v.bottom + .5) bad.push(`${k}: ミニ見本がはみ出す`); });
+    const s0 = $('#ri-view').innerHTML; set('rank').click(); if ($('#ri-view').innerHTML === s0 || !on().includes('rank') || on().includes('results')) bad.push(`${k}: 「順位だけ」に変わらない`);
+    [...document.querySelectorAll('.ri-part input:checked')].forEach(e => e.click()); if (!$('#ri-go').disabled || !$('.ri-none')) bad.push(`${k}: 何も選んでいないのに押せる`);
+    $('.ri-part input[value="trend"]').click(); if ($('#ri-go').disabled || $('#ri-set button.on')) bad.push(`${k}: 1つ選んだ時の印`);
+    document.querySelectorAll('.ri-part, #ri-set button').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) bad.push(`${k}: 字がはみ出す ${e.textContent}`); });
+    set('def').click(); $('#ri-go').click(); await wait(900); const one = $('#img-preview-img').naturalWidth > 0, many = document.querySelectorAll('#img-preview-more img').length; if (!$('#img-preview').classList.contains('open') || (pages === 1 ? !one || many : many !== pages)) bad.push(`${k}: 画像ができない`);
+    closeImagePreview(); if (!$('#form-modal').classList.contains('open')) bad.push(`${k}: 画像を閉じたら選ぶ画面に戻らない`); closeFormModal(); }
   return { bad, imgs };
 }"""
 
@@ -59,7 +77,7 @@ def main():
     out = os.environ.get("IMG_OUT")
     with sync_playwright() as p:
         b = p.chromium.launch()
-        c = b.new_context(viewport={"width": 360, "height": 740}, service_workers="block")
+        c = b.new_context(viewport={"width": 320, "height": 640}, service_workers="block")
         c.route("**/*", lambda r: r.continue_() if f"127.0.0.1:{PORT}" in r.request.url else (
             r.fulfill(content_type="application/javascript", body=FIREBASE_STUB + AUTH_STUB) if "firebase" in r.request.url and r.request.url.endswith(".js") else r.abort()))
         pg = c.new_page()
