@@ -3305,6 +3305,8 @@ body:has(:is(#view-game, #view-detail, #view-watch).active) { background: var(--
 .ru-c { display: grid; gap: 4px; min-width: 0; }
 .ret-seg { display: grid; grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)); gap: 4px; }
 .ret-seg button { position: relative; min-width: 0; min-height: 44px; padding: 2px 4px; border: 0; border-radius: 8px; background: var(--pc-fill); color: #1F2A28; font: inherit; font-size: 15px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* LPのサンプルの入り口（2026-12-31） */
+.lp-try { box-sizing: border-box; width: 100%; max-width: 380px; margin: 18px auto 0; } .lp-try p { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #33413E; text-align: center; } .lp-try > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .lp-try .auto-btn { margin: 0; box-sizing: border-box; text-decoration: none; }
 /* 結果を画像にする: 上に並び方のミニ見本・下に選ぶ所（2026-12-29） */
 .ri-view { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; height: 226px; padding: 10px 12px; border-radius: 12px; background: #D3DEDB; overflow: auto hidden; overscroll-behavior-x: contain; }
 .ri-view:has(.ri-pg:nth-child(3)) { justify-content: flex-start; } .ri-pg { flex: none; display: block; border-radius: 3px; box-shadow: 0 2px 8px rgba(20,50,45,.22); }
@@ -3560,6 +3562,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <button class="cta-btn" onclick="openQuickStart()">はじめる</button>
   <p class="cta-trust"><span>完全無料</span><span>アプリDL不要</span><span>会員登録不要</span></p>
+  <div class="lp-try"><p>先に、サンプルをさわってみる</p><div><a class="auto-btn sub" href="/sample/game">ゲーム画面</a><a class="auto-btn sub" href="/sample/me">個人ページ</a></div></div>
   <div class="recent-games" id="recent-games" style="display:none">
     <p class="rg-title">最近の試合</p>
     <div id="recent-games-list"></div>
@@ -4790,6 +4793,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
+<script>if (/^\/sample(\/|$)/.test(location.pathname) || /[?&]sample=/.test(location.search)) document.write('<script src="/assets/sample.js?v=1"><\/script>'); // サンプル: 保存先を、このページの中だけの置き場に差し替える</script>
 
 <script>
 const firebaseConfig = {
@@ -19055,6 +19059,6 @@ if (urlHash === 'mypage' || urlHash === 'login') {
   refreshMyList();
 }
 </script>
-<script src="assets/ads.js" defer></script>
+<script src="/assets/ads.js" defer></script>
 </body>
 </html>

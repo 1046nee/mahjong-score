@@ -60,6 +60,7 @@
 3k. **結果をまとめた画像（assets/share-img.js）・選ぶ画面・成績表の項目を触ったら `python tools/share_img_test.py`**（スタブ。15通りの人数と試合数で、1枚・3:4・はみ出し）
 3p. **総当たり表を触ったら `python tools/matrix_test.py`**（スタブ・数秒。同じチームは「—」、まだ当たっていない組は0）
 3l. **点数入力の画面を触ったら `python tools/sheet_test.py`**（スタブ・約35秒。チップ・焼き鳥・チョンボ・トビ賞・チーム戦・三麻・修正・320px・キーボード）
+3q. **サンプル（assets/sample.js・/sample/…）や、起動・保存・Firebaseの読み書きの作りを触ったら `python tools/sample_test.py`**（スタブ・約20秒。本物の保存と本番DBに1つも触れないこと）
 3m. **サイコロの画面（assets/dice.js・assets/dice/・openDice）を触ったら `python tools/dice_test.py`**（スタブ・約1分。出た目と3Dの面・席の数え方・記録・320〜430px）
 3o. **リンクを足したり変えたりしたら `python tools/link_test.py`**（1秒。書いてある形のまま本番にあるページか。CIでも実行）
 3n. **「ヘルプ」（assets/help.js・openHelp）や、役・点数の記事の表を触ったら `python tools/help_test.py`**（スタブ。アプリの役と点数が、記事の表と同じか）

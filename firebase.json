@@ -45,6 +45,15 @@
         ]
       },
       {
+        "source": "/sample/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "**/*.mp4",
         "headers": [
           {
@@ -52,6 +61,12 @@
             "value": "public, max-age=86400"
           }
         ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/sample/**",
+        "destination": "/index.html"
       }
     ],
     "redirects": [
