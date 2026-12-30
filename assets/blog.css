@@ -1159,3 +1159,12 @@ body .blog-post .post-meta a.post-cat, .post-meta .post-cat { color: #fff !impor
   .bs-list .app-banner { margin: 0; padding: 0; }
   .bs-list .app-banner-inner { border-radius: 0; }
 }
+/* 麻雀のひろば（blog.html）の入り口（2026-12-31）: 今季のMリーグ（tools/mleague_now.py が書く）と、よく見る早見表 */
+.hb { max-width: 960px; margin: 0 auto; padding: 16px 16px 4px; }
+.hb-ml { display: block; padding: 14px 16px 12px; background: #F1EBFD; color: #1F2A28; text-decoration: none; border-radius: 12px; }
+.hb-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .hb-t b { font-size: 19px; font-weight: 900; color: #4C1D95; } .hb-t small { font-size: 12px; font-weight: 600; color: #5F6E6B; }
+.hb-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; } .hb-r > span { position: relative; display: grid; justify-items: center; gap: 1px; padding: 8px 4px; background: #fff; border-radius: 8px; } .hb-r i { position: absolute; left: 7px; top: 4px; font-style: normal; font-size: 15px; font-weight: 900; color: #4C1D95; } .hb-r img { object-fit: contain; } .hb-r em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 12px; font-weight: 800; }
+.hb .pt { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; } .hb .pt.p { color: #1A237E; } .hb .pt.m { color: #C62828; }
+.hb-p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13.5px; } .hb-p strong { font-weight: 800; } .hb-go { margin-left: auto; font-weight: 800; color: #4C1D95; }
+.hb .fc { flex: none; display: block; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 2px var(--tc); } .hb .fc img { display: block; width: 46px; height: auto; margin: 1px 0 0 -3px; }
+.hb-q { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 10px 0 0; border-top: 1px solid #DDE6E3; } .hb-q a { display: grid; place-items: center; min-height: 46px; border-bottom: 1px solid #DDE6E3; color: #136070; font-size: 13.5px; font-weight: 800; text-align: center; text-decoration: none; } .hb-q a:not(:nth-child(3n+1)) { border-left: 1px solid #DDE6E3; }

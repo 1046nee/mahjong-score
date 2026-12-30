@@ -114,7 +114,7 @@ def main():
             continue
         s = rd(f)
         name, d = THEMES[cat][0], THEMES[cat][1]
-        t = re.sub(r'(<nav class="crumbs"><a href="/">トップ</a> ＞ <a href="/blog.html">ブログ</a> ＞ )<a href="/[a-z]+/">[^<]+</a>',
+        t = re.sub(r'(<nav class="crumbs"><a href="/">トップ</a> ＞ <a href="/blog.html">麻雀のひろば</a> ＞ )<a href="/[a-z]+/">[^<]+</a>',
                    lambda x: x.group(1) + f'<a href="/{d}/">{name}</a>', s, count=1)
         assert f'<a href="/{d}/">{name}</a>' in t, "パンくずが見つからない: " + f
         if t != s:

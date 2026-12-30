@@ -23,7 +23,7 @@ FOOT = (
     '</div>'
     '<nav class="ft-cols" aria-label="サイトのリンク">'
     '<div><b>使う</b><a href="/">トップ</a><a href="/score-basics.html">スコア計算の基本</a><a href="/faq.html">よくある質問</a></div>'
-    '<div><b>読む</b><a href="/blog.html">ブログ</a><a href="/news/">お知らせ</a><a href="/news/feed.xml">お知らせRSS</a></div>'
+    '<div><b>読む</b><a href="/blog.html">麻雀のひろば</a><a href="/mleague/">今季のMリーグ</a><a href="/news/">お知らせ</a><a href="/news/feed.xml">お知らせRSS</a></div>'
     '<div><b>このサイトについて</b><a href="/about.html">運営者について</a><a href="/contact.html">お問い合わせ</a><a href="/terms.html">利用規約</a><a href="/privacy.html">プライバシーポリシー</a></div>'
     '</nav>'
     '<div class="ft-copy">© 2026 まじゃすこ</div>'

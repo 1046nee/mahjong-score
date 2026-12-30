@@ -84,7 +84,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .hdr-acct { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--pc); background: #fff; border: 1.5px solid var(--pc); border-radius: 999px; padding: 6px 13px; cursor: pointer; visibility: hidden; white-space: nowrap; }
 .hdr-acct.ready { visibility: visible; }
 .hdr-read { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 3px; height: 30px; box-sizing: border-box; font-size: 11px; font-weight: 800; line-height: 1; color: var(--pc); background: var(--pc-bg); border: 1px solid var(--pc-line2); border-radius: 999px; padding: 0 8px 0 10px; text-decoration: none; white-space: nowrap; } /* LPだけ左上に記事一覧へ（2026-11-06）。ほかの画面では showView が隠す */
-@media (max-width: 429px) { .global-header .global-logo img { height: 42px !important; } } @media (max-width: 360px) { .global-header.has-read .hdr-read { left: 6px; padding: 0 6px 0 8px; font-size: 10px; } } @media (max-width: 359px) { .global-header .global-logo img { height: 38px !important; } .global-header.has-read .global-logo { transform: translateX(8px); } } /* ロゴの大きさはどの画面もLPと同じ（2026-11-10 ユーザーの指定。マイページなどだけ大きかった） */ /* 記事へのボタン（1段）と重ならないよう、狭い画面のLPではロゴを少し小さく（文字付きのまま） */
+@media (max-width: 429px) { .global-header .global-logo img { height: 42px !important; } } @media (max-width: 360px) { .global-header.has-read .hdr-read { left: 6px; padding: 0 6px 0 8px; font-size: 10px; } .global-header.has-read .hdr-read .go { display: none; } } @media (max-width: 359px) { .global-header .global-logo img { height: 38px !important; } .global-header.has-read .global-logo { transform: translateX(8px); } } /* ロゴの大きさはどの画面もLPと同じ（2026-11-10 ユーザーの指定。マイページなどだけ大きかった） */ /* 記事へのボタン（1段）と重ならないよう、狭い画面のLPではロゴを少し小さく（文字付きのまま） */
 .hdr-read:hover { filter: brightness(.97); } .hdr-read .r { display: flex; align-items: center; gap: 2px; order: 2; } .hdr-read .go { width: 10px; height: 10px; } .hdr-read .ic { width: 16px; height: 16px; } /* 1段: 文字→矢印→マーク。高さはマイページのボタンにそろえる */
 figure[data-team-demo] .lp-shot { background: #DBF4F9; } /* 中を上下に引っぱったときに見える地もデモと同じ水色（2026-11-06） */
 .score-card.rk-hide { display: none !important; } /* 総合順位の11位以下（rk-toggle で出し入れ） */
@@ -760,6 +760,11 @@ body.sanma-mode .form-modal-box .confirm-btn { background: #4261AA; }
 .ge-row.ge-h { border-top: 0; padding-bottom: 0; font-size: 11px; font-weight: 800; color: #6B7A77; }
 .ge-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 700; }
 .ge-sel { height: 44px; border: 1.5px solid #D5DEDC; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 700; padding: 0 6px; min-width: 0; }
+/* G移動: だれから→だれへ・何G（2026-12-31） */
+.gmv { margin-top: 14px; padding-top: 12px; border-top: 1px solid #DDE6E3; } .gmv-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 800; color: #1F2A28; } .gmv-h small { min-width: 0; font-size: 11px; font-weight: 600; color: #5F6E6B; }
+.gmv ul { margin: 4px 0 0; padding: 0; list-style: none; } .gmv li { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) minmax(86px, auto); align-items: center; gap: 6px; min-height: 44px; border-top: 1px solid #EDF1F0; } .gmv li:first-child { border-top: 0; }
+.gmv b { display: flex; align-items: center; min-width: 0; font-size: 14px; font-weight: 700; color: #1F2A28; } .gmv b > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gmv i { font-style: normal; font-weight: 800; color: var(--pc); text-align: center; }
+.gmv em { text-align: right; font-style: normal; font-size: 17px; font-weight: 800; color: #1F2A28; font-variant-numeric: tabular-nums; white-space: nowrap; } .gmv em small { margin-left: 1px; font-size: 11px; } .gmv p { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: #5F6E6B; }
 .ge-tag { margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--pc-ink); background: var(--pc-tint); border-radius: 5px; padding: 1px 5px; vertical-align: 1px; }
 .ge-more { display: block; margin: 0 auto 0 0; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--pc); cursor: pointer; padding: 4px 2px; }
 .gb-sheet { font-variant-numeric: tabular-nums; --gbc: var(--pc); }
@@ -3481,7 +3486,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="global-header-wrap">
   <div class="global-header has-read">
     <button type="button" class="header-back" id="header-back" aria-label="前のページに戻る"><svg class="ico" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button>
-    <a class="hdr-read" id="hdr-read" href="/blog.html" aria-label="麻雀の記事へ移動"><span class="r"><svg class="go" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5C5.8 4.2 8.9 4.3 12 6c3.1-1.7 6.2-1.8 9-.5V19c-2.8-1.3-5.9-1.2-9 .5-3.1-1.7-6.2-1.8-9-.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="currentColor" stroke-width="2"/></svg></span><span>麻雀ブログ</span></a>
+    <a class="hdr-read" id="hdr-read" href="/blog.html" aria-label="麻雀の記事へ移動"><span class="r"><svg class="go" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5C5.8 4.2 8.9 4.3 12 6c3.1-1.7 6.2-1.8 9-.5V19c-2.8-1.3-5.9-1.2-9 .5-3.1-1.7-6.2-1.8-9-.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="currentColor" stroke-width="2"/></svg></span><span>麻雀のひろば</span></a>
     <span class="global-logo" onclick="goHome()"><img src="/assets/logo.png" alt="まじゃすこ / majasco" style="height:48px;vertical-align:middle"></span>
     <button type="button" class="hdr-acct" id="hdr-acct" onclick="hdrAcctClick()" aria-label="ログイン">ログイン</button>
   </div>
@@ -4395,7 +4400,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 
   <footer class="site-footer">
-  <div class="ft"><a class="ft-brand" href="/"><img src="/assets/favicon.png" alt="" width="40" height="40"><span><b>まじゃすこ</b><small>麻雀のスコア記録を、スマホでかんたんに</small></span></a><div class="ft-sns"><a href="https://x.com/majasco_jp" target="_blank" rel="noopener" aria-label="まじゃすこ公式X（@majasco_jp）"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/21/99/a9/2199a9db-0dc2-305f-7b8f-a5bc80258dbf/ProductionAppIcon-0-0-1x_U007emarketing-0-8-0-0-0-85-220.png/128x128bb.jpg" alt="X" width="40" height="40" loading="lazy"></a><a href="https://www.instagram.com/majasco_jp/" target="_blank" rel="noopener" aria-label="まじゃすこ公式Instagram（@majasco_jp）"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/01/2d/b1/012db1a7-249a-86e8-f025-72491c2a6475/Prod-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-85-220.png/128x128bb.jpg" alt="Instagram" width="40" height="40" loading="lazy"></a><a href="https://www.youtube.com/channel/UCtKx9P9s2Yo1hjTs0c6ytlQ" target="_blank" rel="noopener" aria-label="まじゃすこ公式YouTubeチャンネル"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/ba/d3/cfbad38b-4063-8c53-7905-955799cb51fa/logo_youtube_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/128x128bb.jpg" alt="YouTube" width="40" height="40" loading="lazy"></a><a href="https://www.tiktok.com/@majasco_jp" target="_blank" rel="noopener" aria-label="まじゃすこ公式TikTok（@majasco_jp）"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f5/0b/1e/f50b1ee7-b1a4-14f0-e9cf-3aaaa816c11b/TikTok_AppIcon26-0-0-1x_U007epad-0-1-0-85-220.png/128x128bb.jpg" alt="TikTok" width="40" height="40" loading="lazy"></a></div><nav class="ft-cols" aria-label="サイトのリンク"><div><b>使う</b><a href="/">トップ</a><a href="/score-basics.html">スコア計算の基本</a><a href="/faq.html">よくある質問</a></div><div><b>読む</b><a href="/blog.html">ブログ</a><a href="/news/">お知らせ</a><a href="/news/feed.xml">お知らせRSS</a></div><div><b>このサイトについて</b><a href="/about.html">運営者について</a><a href="/contact.html">お問い合わせ</a><a href="/terms.html">利用規約</a><a href="/privacy.html">プライバシーポリシー</a></div></nav><div class="ft-copy">© 2026 まじゃすこ</div></div>
+  <div class="ft"><a class="ft-brand" href="/"><img src="/assets/favicon.png" alt="" width="40" height="40"><span><b>まじゃすこ</b><small>麻雀のスコア記録を、スマホでかんたんに</small></span></a><div class="ft-sns"><a href="https://x.com/majasco_jp" target="_blank" rel="noopener" aria-label="まじゃすこ公式X（@majasco_jp）"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/21/99/a9/2199a9db-0dc2-305f-7b8f-a5bc80258dbf/ProductionAppIcon-0-0-1x_U007emarketing-0-8-0-0-0-85-220.png/128x128bb.jpg" alt="X" width="40" height="40" loading="lazy"></a><a href="https://www.instagram.com/majasco_jp/" target="_blank" rel="noopener" aria-label="まじゃすこ公式Instagram（@majasco_jp）"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/01/2d/b1/012db1a7-249a-86e8-f025-72491c2a6475/Prod-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-85-220.png/128x128bb.jpg" alt="Instagram" width="40" height="40" loading="lazy"></a><a href="https://www.youtube.com/channel/UCtKx9P9s2Yo1hjTs0c6ytlQ" target="_blank" rel="noopener" aria-label="まじゃすこ公式YouTubeチャンネル"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/ba/d3/cfbad38b-4063-8c53-7905-955799cb51fa/logo_youtube_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/128x128bb.jpg" alt="YouTube" width="40" height="40" loading="lazy"></a><a href="https://www.tiktok.com/@majasco_jp" target="_blank" rel="noopener" aria-label="まじゃすこ公式TikTok（@majasco_jp）"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f5/0b/1e/f50b1ee7-b1a4-14f0-e9cf-3aaaa816c11b/TikTok_AppIcon26-0-0-1x_U007epad-0-1-0-85-220.png/128x128bb.jpg" alt="TikTok" width="40" height="40" loading="lazy"></a></div><nav class="ft-cols" aria-label="サイトのリンク"><div><b>使う</b><a href="/">トップ</a><a href="/score-basics.html">スコア計算の基本</a><a href="/faq.html">よくある質問</a></div><div><b>読む</b><a href="/blog.html">麻雀のひろば</a><a href="/mleague/">今季のMリーグ</a><a href="/news/">お知らせ</a><a href="/news/feed.xml">お知らせRSS</a></div><div><b>このサイトについて</b><a href="/about.html">運営者について</a><a href="/contact.html">お問い合わせ</a><a href="/terms.html">利用規約</a><a href="/privacy.html">プライバシーポリシー</a></div></nav><div class="ft-copy">© 2026 まじゃすこ</div></div>
 </footer>
 </div>
 
@@ -11879,6 +11884,26 @@ function metricToggleHtml(s) {
     ${gOn(s) ? `<button type="button" role="tab" class="${m === 'g' ? 'on' : ''}" aria-selected="${m === 'g'}" onclick="setMetric('g')">G</button>` : ''}
   </div>`;
 }
+// ---- G移動（2026-12-31 ユーザーの指定）: 合計のGを、だれからだれへ何G動かせば全員0になるか。端数の切り捨ては付けない ----
+// ちょうど同じ数の2人を先に組み、残りは大きい人同士から順に＝動かす回数が少なくなる。返り値 { moves: [{from, to, g}], rest: 相手がいなくて残ったG }
+function gMoves(tot) {
+  const P = tot.map((v, i) => ({ i, v })).filter(x => x.v > 0), M = tot.map((v, i) => ({ i, v: -v })).filter(x => x.v > 0), moves = [];
+  const move = (m, q, g) => { moves.push({ from: m.i, to: q.i, g }); m.v -= g; q.v -= g; };
+  M.forEach(m => { const q = P.find(x => x.v === m.v && x.v > 0); if (q) move(m, q, m.v); });
+  const big = A => A.reduce((a, x) => (x.v > a.v ? x : a), { v: 0 });
+  for (;;) { const m = big(M), q = big(P); if (!m.v || !q.v) break; move(m, q, Math.min(m.v, q.v)); }
+  return { moves, rest: tot.reduce((a, v) => a + v, 0) };
+}
+// 総合順位のカードの下。レート（G）を入れたゲームだけ。画像・仲間ページには出さない
+function gMovesHtml(g) {
+  const s = g.settings;
+  if (!gOn(s) || !(g.rounds || []).length) return '';
+  const tot = gTotals(g).map(v => v.total), { moves, rest } = gMoves(tot), order = [...tot.keys()].sort((a, b) => tot[a] - tot[b]), nm = i => `<b>${teamDotHtml(s, i)}<span>${esc(s.playerNames[i])}</span></b>`;
+  moves.sort((a, b) => order.indexOf(a.from) - order.indexOf(b.from) || b.g - a.g);
+  return `<div class="gmv"><div class="gmv-h">G移動<small>${s.bonusEnabled ? 'スコアとチップを合わせたG' : esc(gRateLabel(s))}</small></div>${moves.length
+    ? `<ul>${moves.map(m => `<li>${nm(m.from)}<i aria-label="から">→</i>${nm(m.to)}<em>${m.g.toLocaleString()}<small>G</small></em></li>`).join('')}</ul>` : '<p>今は、動かすGがありません</p>'}${rest
+    ? `<p>全員の合計が0にならないので、${Math.abs(rest).toLocaleString()}G${rest > 0 ? 'の受け取りが残ります' : 'が余ります'}</p>` : ''}</div>`;
+}
 // 順位リスト本体。metric = 'score'（pts） / 'chips'（チップ最終枚数）
 function scoreCardsListHtml(g) {
   const s = g.settings;
@@ -11948,7 +11973,7 @@ function scoreMainHtml(g) {
   // 「内訳」は切り替えの行の左に置く（カードの下に足すと、Gにしたときだけカードが大きくなる。2026-12-04 ユーザーの指定）
   const geMore = metricOf(s) === 'g' && gEachOn(s) ? (gbGames[g.id || ''] = g, `<button type="button" class="ge-more" onclick="openGBreakdown('${jsq(g.id || '')}')">内訳 ›</button>`) : '';
   if (seg) html += `<div class="metric-row">${geMore}${seg}</div>`;
-  html += `<div class="score-cards score-swap">${scoreCardsListHtml(g)}</div>`;
+  html += `<div class="score-cards score-swap">${scoreCardsListHtml(g)}</div>${gMovesHtml(g)}`;
 
   return html;
 }

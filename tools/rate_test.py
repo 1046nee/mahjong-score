@@ -25,6 +25,15 @@ function mk(o) {
   return g;
 }
 const R4 = [{p: [45000, 30000, 15000, 10000]}];
+// G移動: 動かしたあと全員0・動かす回数は人数−1まで・同じ数は1回で・合計が0でない時は残りを知らせる
+{ let bad = [], sd = 5; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let k = 0; k < 400; k++) { const n = 2 + Math.floor(rnd() * 14), v = Array.from({length: n - 1}, () => Math.round((rnd() - .5) * 20000)); v.push(-v.reduce((a, b) => a + b, 0)); const { moves, rest } = gMoves(v), w = v.slice(); moves.forEach(m => { w[m.from] += m.g; w[m.to] -= m.g; if (!(m.g > 0)) bad.push('0以下'); }); if (rest || w.some(x => x)) bad.push('残り ' + w); if (moves.length > n - 1) bad.push('多い ' + moves.length); }
+  ok('G移動: 400通りで全員0・回数は人数−1まで', !bad.length, bad[0]);
+  ok('G移動: ちょうど同じ数は1回ずつ', JSON.stringify(gMoves([500, 300, -300, -500]).moves) === JSON.stringify([{from: 2, to: 1, g: 300}, {from: 3, to: 0, g: 500}]));
+  ok('G移動: 合計が0でない時は残りを返す', gMoves([100, -60]).rest === 40);
+  const q = mk({s: {rate: 50}, rounds: R4}), h = gMovesHtml(q); ok('G移動: レートあり＝3行・4位→1位', (h.match(/<li>/g) || []).length === 3 && h.includes('3,250') === false && h.includes('2,500'), h.replace(/<[^>]+>/g, ' '));
+  ok('G移動: レートなし・試合なしは出さない', gMovesHtml(mk({rounds: R4})) === '' && gMovesHtml(mk({s: {rate: 50}})) === '');
+  ok('G移動: 画像には出さない', !imgRankingRows(q, 'rank') || !JSON.stringify(imgRankingRows(q, 'rank')).includes('G移動')); }
 const tog = g => metricToggleHtml(g.settings);
 const list = (g, m) => { scoreMetric = m; const h = scoreCardsListHtml(g); return h; };
 const vals = h => [...h.matchAll(/class="score-val[^"]*">([^<]*)<span[^>]*>([^<]*)<\/span>/g)].map(x => x[1] + x[2]);
