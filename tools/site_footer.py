@@ -10,12 +10,16 @@ import io, os, re, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 X_ICON = "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/21/99/a9/2199a9db-0dc2-305f-7b8f-a5bc80258dbf/ProductionAppIcon-0-0-1x_U007emarketing-0-8-0-0-0-85-220.png/128x128bb.jpg"
 IG_ICON = "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/01/2d/b1/012db1a7-249a-86e8-f025-72491c2a6475/Prod-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-85-220.png/128x128bb.jpg"
+YT_ICON = "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/ba/d3/cfbad38b-4063-8c53-7905-955799cb51fa/logo_youtube_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/128x128bb.jpg"
+TT_ICON = "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f5/0b/1e/f50b1ee7-b1a4-14f0-e9cf-3aaaa816c11b/TikTok_AppIcon26-0-0-1x_U007epad-0-1-0-85-220.png/128x128bb.jpg"
 FOOT = (
     '<div class="ft">'
     '<a class="ft-brand" href="/"><img src="/assets/favicon.png" alt="" width="40" height="40"><span><b>まじゃすこ</b><small>麻雀のスコア記録を、スマホでかんたんに</small></span></a>'
     '<div class="ft-sns">'
     f'<a href="https://x.com/majasco_jp" target="_blank" rel="noopener" aria-label="まじゃすこ公式X（@majasco_jp）"><img src="{X_ICON}" alt="X" width="40" height="40" loading="lazy"></a>'
     f'<a href="https://www.instagram.com/majasco_jp/" target="_blank" rel="noopener" aria-label="まじゃすこ公式Instagram（@majasco_jp）"><img src="{IG_ICON}" alt="Instagram" width="40" height="40" loading="lazy"></a>'
+    f'<a href="https://www.youtube.com/channel/UCtKx9P9s2Yo1hjTs0c6ytlQ" target="_blank" rel="noopener" aria-label="まじゃすこ公式YouTubeチャンネル"><img src="{YT_ICON}" alt="YouTube" width="40" height="40" loading="lazy"></a>'
+    f'<a href="https://www.tiktok.com/@majasco_jp" target="_blank" rel="noopener" aria-label="まじゃすこ公式TikTok（@majasco_jp）"><img src="{TT_ICON}" alt="TikTok" width="40" height="40" loading="lazy"></a>'
     '</div>'
     '<nav class="ft-cols" aria-label="サイトのリンク">'
     '<div><b>使う</b><a href="/">トップ</a><a href="/score-basics.html">スコア計算の基本</a><a href="/faq.html">よくある質問</a></div>'

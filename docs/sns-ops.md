@@ -5,7 +5,9 @@
 ## アカウント
 - X: **@majasco_jp**（プロフィール文・固定ポスト設定済み。twitter:site全ページ設置済み）
 - Instagram: **@majasco_jp**（https://www.instagram.com/majasco_jp/ ・名前欄「まじゃすこ｜麻雀スコア記録アプリ」・ウェブサイト欄 https://majasco.jp）
-- YouTube・TikTok（2026-11-06 文面を用意）: 名前「まじゃすこ｜麻雀スコア記録アプリ」・ハンドル @majasco_jp 希望。画像は まじゃすこ素材/channel/（tools/make_channel_art.py）。
+- YouTube: 「まじゃすこ 麻雀スコア管理アプリ」 https://www.youtube.com/channel/UCtKx9P9s2Yo1hjTs0c6ytlQ （@majasco_jp のアドレスは無い。ハンドルは日本語なので、変わらないチャンネルIDのアドレスを使う）
+- TikTok: **@majasco_jp**（https://www.tiktok.com/@majasco_jp ・「まじゃすこ| 麻雀スコア記録アプリ」）
+- YouTube・TikTok の文面（2026-11-06）: 名前「まじゃすこ｜麻雀スコア記録アプリ」。画像は まじゃすこ素材/channel/（tools/make_channel_art.py）。
   **プロフィール文（2026-11-06 改訂・X/IG/YouTube/TikTokで同じ型）**: 1行目 ˗ˏˋ 毎月2000人が使う麻雀スコア記録アプリ ˎˊ˗（人数は実数に合わせて直す。2026-11-06 時点 2000人）→ 絵文字で5行（自動計算・URLで共有・通算成績と仲間内の順位・三麻と100人チーム戦・無料/登録不要/DL不要）→「▼ たった10秒で次の対局スタート」。
   X/IGは同じ文（150字以内）。TikTokは160字・5行までなので、真ん中の4行を2行にまとめた版、YouTubeは各行に一言ずつ足した長い版（最後に VOICEVOX:ずんだもん）
   YouTubeの説明文はチャンネルの紹介＋できること＋「符や翻からの点数計算はしない（対局後のスコア集計）」＋リンク＋**`VOICEVOX:ずんだもん`**（声を使う限りチャンネル・各動画の説明に入れる）
