@@ -36,7 +36,15 @@ def one(k):
             pg.evaluate("""async () => { openSheet(-1); await new Promise(r => setTimeout(r, 200)); sheetSelected = [0,1,2,3]; renderSheetMembers(); renderSheetInputs(); ['450','280','190'].forEach((v, i) => { document.getElementById('si-' + i).value = v; }); autoFill(); await new Promise(r => setTimeout(r, 150)); submitRound(); }"""); pg.wait_for_timeout(900)
             ok("点数を入れられる", pg.evaluate("activeGame.rounds.length") == n + 1)
             ok("共有のURLはサンプルのURL", pg.evaluate("shareUrlOf('x')").endswith("/sample/game"))
-        if k == "me":
+        if k == "me":  # タブの切り替え（ページを読み直さない・入れた点数が残る・住所と印が合う・「戻る」でも合う）
+            pg.evaluate("window.__keep = 1"); T = lambda x: (pg.click(f".smp .seg a[data-k={x}]"), pg.evaluate("""({v: activeViewName(), id: sessionId, name: activeGame && activeGame.name, h: (document.getElementById('view-game').innerText.match(/チーム戦 冬の陣/) || [''])[0], on: [...document.querySelectorAll('.smp .on')].map(a => a.dataset.k).join(), u: location.pathname, keep: window.__keep, n: activeGame && activeGame.rounds.length, y: scrollY})"""))[1]
+            a = T("team"); ok("チーム戦へすぐ変わる", a["v"] == "game" and a["h"] and a["on"] == "team" and a["u"] == "/sample/team" and a["keep"], a)
+            a = T("game"); n = a["n"]; ok("個人戦へすぐ変わる", a["v"] == "game" and a["name"] == "金曜の麻雀" and not a["h"] and a["on"] == "game" and a["u"] == "/sample/game" and a["keep"], a)
+            pg.evaluate("""async () => { openSheet(-1); await new Promise(r => setTimeout(r, 200)); sheetSelected = [0,1,2,3]; renderSheetMembers(); renderSheetInputs(); ['450','280','190'].forEach((v, i) => { document.getElementById('si-' + i).value = v; }); autoFill(); await new Promise(r => setTimeout(r, 150)); submitRound(); }"""); pg.wait_for_timeout(900)
+            a = T("me"); ok("マイページへすぐ変わる", a["v"] == "history" and a["on"] == "me" and a["u"] == "/sample/me" and a["keep"], a)
+            a = T("game"); ok("入れた点数が残る", a["n"] == n + 1, a); T("me")
+            pg.evaluate("joinSession('SampLeGm23')"); pg.wait_for_timeout(400); ok("アプリの中から開いてもタブの印が合う", pg.evaluate("document.querySelector('.smp .on').dataset.k") == "team")
+            pg.go_back(); pg.wait_for_timeout(400); ok("「戻る」でマイページへ", pg.evaluate("activeViewName() + document.querySelector('.smp .on').dataset.k + window.__keep") == "historyme1")
             y = pg.evaluate("gameYears().length")
             ok("成績が出る・4年分以上・はじめは全部の期間", "通算スコア" in pg.evaluate("document.getElementById('mp-me').innerText") and pg.evaluate("mpPeriod") == "all" and y >= 4, y)
         if k == "circle": ok("8人の名簿・45ゲーム", pg.evaluate("Object.keys(circleData.roster).length === 8 && Object.keys(circleSess).length === 45"))
@@ -45,7 +53,7 @@ def one(k):
         ok("IndexedDBを作らない", pg.evaluate("indexedDB.databases().then(d => d.length)") == 0)
         if k == "game":
             pg.goto(B + "/sample/game"); pg.wait_for_timeout(1500); ok("開き直すと元のサンプルに戻る", pg.evaluate("activeGame.rounds.length") == n)
-            pg.goto(B + "/index.html", wait_until="domcontentloaded"); pg.wait_for_timeout(600); ok("LPにボタンがあり、ふつうのページはサンプルにならない", pg.evaluate("document.querySelectorAll('.lp-try a[href^=\"/sample/\"]').length === 3 && !window.MJ_SAMPLE && !document.querySelector('.smp')"))
+            pg.goto(B + "/index.html", wait_until="domcontentloaded"); pg.wait_for_timeout(600); ok("LPの入り口は1つで、ふつうのページはサンプルにならない", pg.evaluate("document.querySelectorAll('a.lp-try[href=\"/sample/game\"]').length === 1 && !window.MJ_SAMPLE && !document.querySelector('.smp')"))
         b.close()
     return out
 

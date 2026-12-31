@@ -59,11 +59,26 @@
   if (location.hash !== tab[2]) history.replaceState(null, '', location.pathname + location.search + tab[2]);
   window.MJ_SAMPLE = tab[0];
   document.addEventListener('DOMContentLoaded', () => {
-    const st = document.createElement('style'); st.textContent = `.smp{box-sizing:border-box;padding:10px 12px;background:#FFF6DF;color:#5B4300;border-bottom:1px solid #EBD9A6}.smp-in{max-width:960px;margin:0 auto;display:grid;gap:8px}.smp p{margin:0;font-size:13px;font-weight:700;line-height:1.5;text-align:center}.smp .seg{margin:0;background:#EFE1B8}.smp .seg a{flex:1;display:grid;place-content:center;height:44px;border-radius:8px;color:#5B4300;font-size:14px;font-weight:700;line-height:1.25;text-align:center;text-decoration:none}.smp .seg small{display:block;font-size:11px;font-weight:700}.smp .seg a.on{background:#fff;color:#177083;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.14)}.smp .smp-go{justify-self:center;display:inline-flex;align-items:center;min-height:36px;color:#177083;font-size:14px;font-weight:800;text-underline-offset:3px}`; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = `.smp{box-sizing:border-box;padding:10px 12px;background:#FFF6DF;color:#5B4300;border-bottom:1px solid #EBD9A6}.smp-in{max-width:960px;margin:0 auto;display:grid;gap:8px}.smp p{margin:0;font-size:13px;font-weight:700;line-height:1.5;text-align:center}.smp .seg{margin:0;background:#EFE1B8}.smp .seg a{flex:1;display:grid;place-content:center;height:44px;border-radius:8px;color:#5B4300;font-size:14px;font-weight:700;line-height:1.25;text-align:center;text-decoration:none}.smp .seg small{display:block;font-size:11px;font-weight:700}.smp .seg a.on{background:#fff;color:#177083;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.14)}.smp .smp-go{justify-self:center;display:inline-flex;align-items:center;min-height:36px;color:#177083;font-size:14px;font-weight:800;text-underline-offset:3px}`; st.textContent += '@media (prefers-reduced-motion:no-preference){.view.smp-fade{animation:smpFade .2s ease-out}}@keyframes smpFade{from{opacity:.25}}'; document.head.appendChild(st);
     const real = /^\/sample/.test(location.pathname), url = k => real ? '/sample/' + k : location.pathname + '?sample=' + k, el = document.createElement('div'); el.className = 'smp';
-    el.innerHTML = `<div class="smp-in"><p>サンプルです。点数の入力も、自由に試せます<br>（どこにも保存されません）</p><nav class="seg" aria-label="サンプルの切り替え">${TABS.map(t => `<a href="${url(t[0])}"${t === tab ? ' class="on" aria-current="page"' : ''}>${t[1]}<small>${t[3]}</small></a>`).join('')}</nav><a class="smp-go" href="/">自分のゲームをはじめる ›</a></div>`;
+    el.innerHTML = `<div class="smp-in"><p>サンプルです。点数の入力も、自由に試せます<br>（どこにも保存されません）</p><nav class="seg" aria-label="サンプルの切り替え">${TABS.map(t => `<a href="${url(t[0])}" data-k="${t[0]}">${t[1]}<small>${t[3]}</small></a>`).join('')}</nav><a class="smp-go" href="/">自分のゲームをはじめる ›</a></div>`;
     document.body.insertBefore(el, document.body.firstChild);
-    const sv = window.showView; window.showView = function (name) { if (name === 'home' || name === 'login') { location.href = '/'; return; } return sv.apply(this, arguments); }; // トップへ戻る＝サンプルを終わる
+    // 今どのタブか（アプリの中のボタンや「戻る」で画面が変わったときも合わせる）
+    const mark = () => { const g = sess[sessionId], k = activeViewName() === 'game' ? (g && g.settings.teamMode ? 'team' : 'game') : 'me'; el.querySelectorAll('.seg a').forEach(a => { const on = a.dataset.k === k && activeViewName() !== 'circle'; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
+    // タブの切り替え: ページは読み直さず、画面だけを入れかえる（入れた点数もそのまま残る。後始末はアプリの popstate と同じ）
+    const go = t => {
+      document.querySelectorAll('.sheet.open, .modal-backdrop.open, .img-modal.open').forEach(x => x.classList.remove('open'));
+      if (activeGame) saveToLocalHistory();
+      stopListening(); activeGame = null; sessionId = null; gameReturnPushed = false; gameReturnTo = null;
+      if (t[0] === 'me') window.showView('history', true);
+      else { sessionId = t[2].slice(1); startListening(); window.showView('game', true); sessionCallback(snap('sessions/' + sessionId)); } // 中身もその場で描く（前のゲームが一瞬見えないように）
+      history.replaceState({ view: activeViewName() }, '', url(t[0]) + t[2]);
+      const v = document.querySelector('.view.active'); v.classList.remove('smp-fade'); void v.offsetWidth; v.classList.add('smp-fade');
+      if (typeof track === 'function') track('sample_tab', { page: t[0] });
+    };
+    el.addEventListener('click', e => { const a = e.target.closest('.seg a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); if (!a.classList.contains('on') || activeViewName() !== (a.dataset.k === 'me' ? 'history' : 'game')) go(TABS.find(t => t[0] === a.dataset.k)); });
+    const sv = window.showView; window.showView = function (name) { if (name === 'home' || name === 'login') { location.href = '/'; return; } const r = sv.apply(this, arguments); mark(); return r; }; // トップへ戻る＝サンプルを終わる
+    mark(); el.querySelectorAll('.seg a').forEach(a => a.classList.toggle('on', a.dataset.k === tab[0])); // 開いた直後（アプリが画面を出す前）は、住所のタブ
     window.shareUrlOf = window.viewUrlOf = () => location.origin + '/sample/game'; // 架空のゲームのURLを人に送っても開けないので、サンプルのURLにする
     if (typeof track === 'function') track('sample_open', { page: tab[0] });
   });
