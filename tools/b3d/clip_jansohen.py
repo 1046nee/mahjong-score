@@ -4,6 +4,7 @@ borrow("hen_kit.py", {"nendai", "hyou_n", "fuda_ita", "temae", "nafuda"})
 NAVY = (24, 52, 78); NA = ("店の灯り", "積む時間", "店の煙", "子どもの参加"); KK = {0: ("modoru", 1.30), 1: ("jidou", 3.10), 2: ("kinen", 2.00), 3: ("ima", 3.35)}; ATO = ("戻った", "消えた", "消えた", "教室へ")
 ITA = {"hajime": (GR, "1924年　東京に1軒"), "fue": (GR, "1937年　東京"), "sen_ng": (OR, "困りごと　灯りが消える"), "modoru": (GR, "戦後　灯りが戻る"), "te_ng": (OR, "困りごと　積む時間が長い"), "jidou": (GR, "1977年　全自動卓"), "peak": (GR, "1978年　いちばん多い年"), "kemuri_ng": (OR, "困りごと　煙"),
        "kinen": (GR, "2020年　原則、禁煙"), "heru_ng": (OR, "困りごと　店が減る"), "ima": (GR, "2026年7月　麻雀教室"), "matome": (GR, "100年が、1つの部屋に"), "nokoru": (OR, "変わらない　紙のスコア計算"), "deji": (OR, "変わらない　紙のスコア計算")}
+BUB = {("ima", 0): (9, 0, 60), ("kemuri_ng", 0): (9, 0, 60)}      # 場所を決めて出す（OVER）
 NEN = ((0, "1924年"), (.46, "1937年"), (.92, "1978年"), (1.38, "今"))
 DEJI_T = .157 * 5.03; DT0, DT1 = 2.11, 3.45; KAWARU = {"deji": (DEJI_T, GR, "スコア計算　スマホで、自動")}
 SUU = {"fue": ("東京", 1, 2000, .15, 1.75, "約"), "sen_ng": ("東京", 2000, 230, .45, 1.75, "約"), "peak": ("全国", 0, 36173, .15, 2.9, ""), "heru_ng": ("全国", 36173, 6351, .45, 3.0, "")}
@@ -16,6 +17,8 @@ def OVER(im, k, u, d, A, s):
     if k == "deji" and "digi" in A and A["digin"] > .12: quad(im, phone(screen(gamen(u)), 560), A["digi"], 1.0)
     if k != "ap_end": hyou_n(im, k, u, NA, KK, "まだ", ATO); fuda_ita(im, k, u, ITA, KAWARU)
     if k in SUU: kazu_(im, k, u)
+    if k == "ima": bubble(im, (.52, .47), "ツモ！", u - 3.25, 76, -150)
+    if k == "kemuri_ng": bubble(im, (.40, .52), "今、何切った？", u - 1.15, 64, -190)
     if k == "peak" and u > 3.35: q = min(1, (u - 3.35) / .15); plate(im, W / 2, 790, 620 * q, 84, GR, 240, 18); q >= 1 and ctext(im, W / 2, 787, "東京だけで 9,541軒", 58, WHITE)
     return False
 def CUES():

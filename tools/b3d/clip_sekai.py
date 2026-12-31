@@ -13,10 +13,11 @@ def tou_fuda(im, t):
     for nm, n, x, z, t0, dx in TOU_FUDA:
         k = ease((t - t0 - .10) / .18)
         if k <= .02: continue
-        px, py = tou_iti(t, (x, -.3, z)); w = max(tw(nm, 37), tw(n, 58)) + 14; h = 124; px = max(SAFE[0] + w / 2, min(SAFE[2] - w / 2, px + dx)); y = py - 24 - h / 2 + 30 * (1 - k); a = int(255 * k); plate(im, px, y, w, h, GR, int(240 * k), 18); ctext(im, px, y - 34, nm, 37, (*WHITE, a)); ctext(im, px, y + 22, n, 58, (255, 226, 122, a))
-borrow("hen_kit.py", {"hyou_n"}); NA7 = ("香港", "台湾", "四川", "ベトナム", "アメリカ", "中国", "日本"); KS7 = {0: ("hk", 1.4), 1: ("tw", 1.0), 2: ("sc", 1.0), 3: ("vn", 1.7), 4: ("us", 1.2), 5: ("cn", 1.8), 6: ("jp", 1.2)}; ATO7 = ("大きい", "16枚", "字牌なし", "8枚特別", "3枚交換", "8点から", "ならべる")
+        px, py = tou_iti(t, (x, -.3, z)); w = max(tw(nm, 37), tw(n, 58)) + 14; h = 124; px = max(SAFE[0] + w / 2, min(SAFE[2] - w / 2, px + dx)); y = py - 24 - h / 2 + 30 * (1 - k); a = int(255 * k); plate(im, px, y, w, h, GR, int(240 * k), 18); ctext(im, px, y - 38, nm, 37, (*WHITE, a)); ctext(im, px, y + 24, n, 58, (255, 226, 122, a))
+borrow("hen_kit.py", {"hyou_n", "sageru"}); SAGE7 = dict(hk=95, hk2=110, sc=120, cn=130, jp=110, jp2=110, tw=40); NA7 = ("香港", "台湾", "四川", "ベトナム", "アメリカ", "中国", "日本"); KS7 = {0: ("hk", 1.4), 1: ("tw", 1.0), 2: ("sc", 1.0), 3: ("vn", 1.7), 4: ("us", 1.2), 5: ("cn", 1.8), 6: ("jp", 1.2)}; ATO7 = ("大きい", "16枚", "字牌なし", "8枚特別", "3枚交換", "8点から", "ならべる")
 def OVER(im, k, u, d, A, s):
-    if k != "ap_end" and not (k == "op" and u < 2.35): hyou_n(im, k, u - (2.35 if k == "op" else 0), NA7, KS7, "？", ATO7)
+    sageru(im, SAGE7.get(k, 0))      # 人の顔と、3Dの字を、上の表と札の下へ
+    if k not in ("ap_end", "tou") and not (k == "op" and u < 2.35): hyou_n(im, k, u - (2.35 if k == "op" else 0), NA7, KS7, "？", ATO7)
     if k == "op" and u < 2.35: title(im, "世界の麻雀を、1周", u + .4, WHITE, 84, 352, INK)      # 動画の題は、1コマ目から
     if k in FUDA and not (k == "cn" and u > 2.2): title(im, FUDA[k][0], u - FUDA[k][1], GR, 70, 486)
     if k == "tou": tou_fuda(im, u / d * 3.33)
@@ -34,4 +35,5 @@ def CUES():
     return c
 BUB = {("ochi", 0): (9, 0, 60)}      # OVER で、場所を決めて出す
 ACTION = ("op", "hk", "hk2", "tw", "sc", "vn", "us", "us2", "cn", "jp", "jp2", "tou", "ochi")
+SUBY = {"hk": 1400}
 KOE = {"tou": (.12, .12, .12,)}      # 声を少し後ろへ（動きを見せる場面のあとの、声のない間を 0.70秒までにする）
