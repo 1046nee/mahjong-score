@@ -39,4 +39,8 @@ def hyou_pai(im, k, u, PAI, KK, hajime="op", t0=.15, y=356, w=96, hoka="ura"):
         x += w + g
 def sageru(im, dy):
     """絵を dy だけ下げる（上の表と札が、人の顔にかからないように）。あいた上は、絵を鏡のようにうつして続ける"""
+    if dy < 0: b = im.copy(); im.paste(b.crop((0, -dy, W, H)), (0, 0)); im.paste(b.crop((0, H + dy, W, H)).transpose(Image.FLIP_TOP_BOTTOM), (0, H + dy))      # 上げる（値段の札などが、字幕にかくれないように）
     if dy > 0: b = im.copy(); im.paste(b.crop((0, 0, W, H - dy)), (0, dy)); im.paste(b.crop((0, 0, W, dy)).transpose(Image.FLIP_TOP_BOTTOM), (0, 0))
+def kawaru_yori(im, u, L, k=.13):
+    """始めの早がわり: 変わるたびに、寄った所から、すっと引く（0秒目から、よく動く）。L＝((秒, 字), …)"""
+    v = u - [a for a, _ in L if u >= a][-1]; z = 1 + k * math.exp(-5.5 * v); w, h = int(W / z), int(H / z); x, y = (W - w) // 2, int((H - h) * .44); im.paste(im.crop((x, y, x + w, y + h)).resize((W, H), Image.BILINEAR), (0, 0))
