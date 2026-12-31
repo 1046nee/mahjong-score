@@ -534,7 +534,7 @@
 ## 28〜30　変遷の3本（2026-12-31 ユーザーの依頼。台本の正は `tools/b3d/daihon_hen.py`）
 | 動画 | 使う事実 | 元 |
 |---|---|---|
-| 28 スコア計算の、変遷60年 | 1964年の日本の電卓は 25kg・535,000円。車と同じくらいの値段 | [シャープの年表](https://jp.sharp/products/lcd/tech/dentaku/history.html)・[情報処理学会](https://museum.ipsj.or.jp/en/heritage/CS-10A.html)。「世界初」には別の説もあるので、言わない |
+| 28 スコア計算の、変遷60年 | 1964年の日本の電卓は 25kg・535,000円。車と同じくらいの値段。部品は約4,000個 | [シャープの年表](https://jp.sharp/products/lcd/tech/dentaku/history.html)・[情報処理学会](https://museum.ipsj.or.jp/en/heritage/CS-10A.html)。「世界初」には別の説もあるので、言わない |
 | 〃 | 1972年8月に 12,800円の個人用の電卓。10か月で100万台 | [情報処理学会](https://museum.ipsj.or.jp/en/heritage/Casio_Mini.html)・[現代メディア](https://gendai.media/articles/-/56433)。会社と商品の名前は出さない |
 | 〃 | 1979年に、最初と言われる表計算のソフト | [ITPro](https://www.itpro.com/uk/611644/30-years-of-the-spreadsheet)・[PC Watch](https://pc.watch.impress.co.jp/docs/column/config/20150410_697046.html) |
 | 29 麻雀牌の、変遷150年 | 骨と竹をはめ合わせた牌。竹は欠けやすく、木目が1枚ずつちがう。樹脂が広まって無くなった | [Wikipedia 麻雀牌](https://ja.wikipedia.org/wiki/麻雀牌) |
@@ -542,7 +542,9 @@
 | 〃 | 紙の札（萬の札）・1870年代の牌・磁石・2ミリ | 8番・10番・22番と同じ |
 | 30 雀荘の、変遷100年 | 1978年が店の数のいちばん多い年。全国36,173・東京9,541。2019年ごろの東京は、その4分の1より少ない | [麻雀ウォッチ](https://mj-news.net/quiz/20190121116422)。全国の数は[橋本千光年](https://note.com/hasimo1000year/n/nf7a849c68db2)も同じ |
 | 〃 | 1924年に東京の最初の店・1937年 約2,000・1942年 230あまり・全自動卓は1977年発売 | 8番・22番と同じ（どれも東京の数） |
+| 〃 | 2025年末の全国の店は 6,351軒（いちばん多い1978年の、約6分の1） | 警察庁の「風俗営業等の現状」（令和8年4月の資料）。動く数なので、出す前に新しい資料を見る |
+| 〃 | 2026年7月1日の警察庁の通達で、教える人の指導と管理の下で行う麻雀教室などは、当面、風営法の規制の対象外＝18歳未満も通える | [弁護士ドットコム](https://www.bengo4.com/c_18/n_20684/)・[法律事務所の解説](https://www.aplawjapan.com/application/files/6517/8520/2136/Newsletter_AS_038.pdf)・[業界のガイドライン](https://prtimes.jp/main/html/rd/p/000000004.000145911.html)。ふつうに打たせる店は、今も許可がいる（[熊本県警](https://www.pref.kumamoto.jp/site/police/275698.html)）ので「条件があります」と添える |
 | 〃 | 2020年4月から、多くの人が使う屋内は原則禁煙 | [厚生労働省](https://jyudokitsuen.mhlw.go.jp/overview) |
 - **ICチップ入りの牌**は、特許と研究は見つかったが、広く使われている物は確かめられなかった → 29番に入れない
 - 店の数は、東京と全国をまぜない。画面の札に「東京」と書く
-- 3Dで使い回せる物: 22番の卓・切り開いた中（shinka3d）／10番の牌・型・粉・磁石（hai3d・kagaku3d）／8番の夜の町の灯り（tabi3d）／雀荘と畳の部屋（hitob3d・xheya3d）。新しく作る物: 昔の電卓・パソコン・紙の札・骨と竹の牌・壁が開く部屋
+- 3Dで使い回せる物: 22番の卓・切り開いた中（shinka3d）／10番の牌・型・粉・磁石（hai3d・kagaku3d）／8番の夜の町の灯り（tabi3d）／雀荘と畳の部屋（hitob3d・xheya3d）。新しく作る物: 昔の電卓・パソコン（`kiroku3d.py`）・紙の札と骨と竹の牌（`paihen3d.py`）・壁が開く模型の部屋（`jansohen3d.py`）

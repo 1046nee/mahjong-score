@@ -20,6 +20,6 @@ def CUES():
     return c
 ACTION = ("op", "fuda", "zeni", "hone", "umi", "yuki", "america", "cafe", "machi", "akari", "kieru", "riichi", "kotatsu", "ima")
 WARU = {("umi", 1): ("先生のかばんに入って", "日本へ")}      # 長い言葉の字幕を、2つに分けて出す
-KOE = {"machi": (.05, .05), "akari": (.13, .13, .13), "kieru": (.12, .12,)}      # 声を少し後ろへ（動きを見せる場面のあとの、声のない間を 0.70秒までにする）
 
-MT = dict(fuda=1, umi=1, america=1)
+KOE = {"kieru": (.12,) * len(K["kieru"]["say"])}      # 声を少し後ろへ（声のない間を 0.70秒までにする）
+SUBY = {"riichi": 1540}      # 手前の右に立つ鳥を、字幕でかくさない

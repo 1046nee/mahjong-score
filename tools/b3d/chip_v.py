@@ -78,7 +78,7 @@ def v_yaru(u, d):
         C = V3(Rz(s_) @ V3((.255, -.255, 0))) + V3((0, 0, T0_))
         for i in range(10): p, q = jun(C, i, s_); ochiru(p, q, u, .06 + .085 * i + .05 * s_, .30, .24, i + 10 * s_)
 def v_ap_end(u, d): KC[0] = 2.0; _dai(u, True); p, _ = jun(V3((1.10, -3.54, .332)), 15); chip(p + V3((0, 0, .030)), (math.pi / 2, 0, u * 6.5 * math.exp(-.12 * u)))
-MOVE_ = dict(nage=("yori", 1.0), nani=("mawari", .6), itsu=("tome", 1.0), ura=("yori", .9), ron=("zoom", .6), aka=("mawari_", .5), yakuman=("hiki", .8), betsu=("yori", .9), dare=("zoom", .8), ap_calc=("yori", .3), ap_g=("mawari", .4), ap_rank=("yori", .5), yaru=("sagari", .7), ap_end=("yori", .4))
+MOVE_ = dict(nage=("yori", 1.0), nani=("mawari", .6), itsu=("tome", 1.0), ura=("yori", .9), ron=("zoom", .6), aka=("mawari_", .5), yakuman=("hiki", .8), betsu=("mawari", .7), dare=("zoom", .8), ap_calc=("yori", .3), ap_g=("mawari", .4), ap_rank=("yori", .5), yaru=("sagari", .7), ap_end=("yori", .4))
 MUST = dict(nage=(MOMO,), nani=(MOMO,), ura=(TAKU,), aka=(REN,), yakuman=(MOMO,), betsu=(REN,), dare=(TAKU, REN), ap_end=(TAKU, REN, MOMO, HINA), ron=YOTSU, yaru=YOTSU); FREE = {}
 def cam_age(nm):
     """静止画で使った「絵を上げる分」（AGE）を、見る所を下げる形に直す"""

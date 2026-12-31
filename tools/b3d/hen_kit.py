@@ -11,7 +11,7 @@ def hyou_n(im, k, u, na, kk, mae, ato, hajime="op"):
         if de > 0:
             z = 40
             while tw(tx, z) > w - 14: z -= 2
-            c = GR if on else (92, 78, 66); plate(im, x, 342, w, h, c, int(255 * de), 16); ctext(im, x, 320, tx, z, (*WHITE, int(255 * de))); sx = (ato[i] if isinstance(ato, (list, tuple)) else ato) if on else mae; ctext(im, x, 366, sx, 34 if tw(sx, 34) <= w - 12 else 28, (*((190, 245, 220) if on else (255, 214, 160)), int(255 * de)))
+            c = GR if on else (92, 78, 66); plate(im, x, 342, w, h, c, int(255 * de), 16); ctext(im, x, 314, tx, z, (*WHITE, int(255 * de))); sx = (ato[i] if isinstance(ato, (list, tuple)) else ato) if on else mae; ctext(im, x, 372, sx, 34 if tw(sx, 34) <= w - 12 else 28, (*((190, 245, 220) if on else (255, 214, 160)), int(255 * de)))
         x += w + g
 def fuda_ita(im, k, u, ITA, KAWARU={}):
     """表のすぐ下の札。KAWARU＝{場面: (秒, 色, 字)} … とちゅうで変わる"""
