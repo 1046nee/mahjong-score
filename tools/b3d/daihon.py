@@ -185,6 +185,20 @@ def chunks(line):
     return [JV.disp(c) for c in JV.chunks(line)]
 SANBYO = dict(mj="1秒までに、麻雀だと分かる物", hikkakari="2秒までの、引っかかり", henka="3秒までに起きる、思っていなかった変化", kaishu="引っかかりに、どこで答えるか")
 SUMI = ()      # この決まりより前に、できあがった動画
+# 伸びた形（docs/video-rules.md「2c」・2026-12-31）。台本に nobi=dict(…) を書く。お手本は daihon_an.py の shinka
+NOBI = dict(kawaru="入り①同じ場所のまま、次々に変わる物", hiraku="入り②その場で中を開く・分ける", kazu="全部でいくつか＋進み具合の表", kurikaeshi="(困りごと, 変えたこと, 数字) のならび", modoru="始めの絵に、どうもどるか＋残った困りごと1つ")
+NOBI_MAE = "shokuba hataraku sasou line rekishi gonin saikyo chip ehon yurai densetsu suwaru hai tenbo sekai tabi shukei yoru sanma yusho jouken machine".split()      # この決まりより前に書いた台本（新しい台本は、ここに足さない）
+def nobi_check(d, e):
+    q = d.get("nobi", {}); need = 3 if d.get("kind") == "B" else 1; ng = [bool(s["ng"]) for s in d["scenes"]]
+    for k, w in NOBI.items():
+        if not q.get(k): e(f"伸びた形: nobi['{k}']（{w}）が空")
+    r = q.get("kurikaeshi") or []
+    if len(r) < need: e(f"伸びた形: 困りごと → 変えたこと が {len(r)}回（{need}回以上）")
+    for x in r:
+        if len(x) != 3 or not all(x): e(f"伸びた形: くり返しは (困りごと, 変えたこと, 数字) の3つで書く {x}")
+        elif not re.search(r"[0-9０-９]", x[2]): e(f"伸びた形: くり返しに数字がない {x}")
+    if sum(ng) < need: e(f"伸びた形: 困りごとの場面が {sum(ng)}つ（{need}つ以上。S の最後を True に）")
+    if any(a and b for a, b in zip(ng, ng[1:])): e("伸びた形: 困りごとの場面が2つ続く（すぐ次に、答えを置く）")
 def check(names=None):
     """シリーズのルール（docs/video-sokode.md・docs/video-3d.md・docs/sound-script.md）を確かめる"""
     bad = []
@@ -194,6 +208,7 @@ def check(names=None):
         if set(WAIT[n]) != set(K): e(f"間（WAIT）と場面の名前が合わない {set(WAIT[n]) ^ set(K)}")
         for k, w in SANBYO.items():      # 最初の3秒（docs/video-rules.md「2b」）
             if n not in SUMI and not d.get("sanbyo", {}).get(k): e(f"最初の3秒: sanbyo['{k}']（{w}）が空")
+        if n not in NOBI_MAE: nobi_check(d, e)
         if K[-1] != "ap_end" or d["scenes"][-1]["say"] != d.get("end", END_LINE): e("最後が共通の締めではない")
         if d.get("kind") == "B":
             if any(k.startswith("ap_") and k != "ap_end" for k in K): e("「なるほど」型に、アプリの説明の場面がある")
