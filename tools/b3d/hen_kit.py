@@ -11,7 +11,7 @@ def hyou_n(im, k, u, na, kk, mae, ato, hajime="op"):
         if de > 0:
             z = 40
             while tw(tx, z) > w - 14: z -= 2
-            c = GR if on else (92, 78, 66); plate(im, x, 342, w, h, c, int(255 * de), 16); ctext(im, x, 320, tx, z, (*WHITE, int(255 * de))); ctext(im, x, 366, (ato[i] if isinstance(ato, (list, tuple)) else ato) if on else mae, 34, (*((190, 245, 220) if on else (255, 214, 160)), int(255 * de)))
+            c = GR if on else (92, 78, 66); plate(im, x, 342, w, h, c, int(255 * de), 16); ctext(im, x, 320, tx, z, (*WHITE, int(255 * de))); sx = (ato[i] if isinstance(ato, (list, tuple)) else ato) if on else mae; ctext(im, x, 366, sx, 34 if tw(sx, 34) <= w - 12 else 28, (*((190, 245, 220) if on else (255, 214, 160)), int(255 * de)))
         x += w + g
 def fuda_ita(im, k, u, ITA, KAWARU={}):
     """表のすぐ下の札。KAWARU＝{場面: (秒, 色, 字)} … とちゅうで変わる"""
@@ -29,3 +29,11 @@ def nafuda(im, A, noke=(), dy=-104, y0=572):
     for q, (x, y, a) in (A.get("fuda3d") or {}).items():
         tx = q.split("\u200b")[0]
         if a > 0 and tx not in noke: px, py = x * W, y * H; e = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + e), SAFE[2] - e); cy = max(y0 + 40, py + dy); ImageDraw.Draw(im).line((px, py, cx, cy + (34 if cy < py else -34)), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * e, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
+def hyou_pai(im, k, u, PAI, KK, hajime="op", t0=.15, y=356, w=96, hoka="ura"):
+    """牌がならぶ表。PAI＝牌の記号のならび・KK＝{何番目: (場面, 秒)}＝その時に、裏向きの牌が表になる"""
+    n = len(PAI); g = 14; t = K[k]["t"][0] + u; x = 540 - (n * w + (n - 1) * g) / 2 + w / 2; t_ = t - K[hajime]["t"][0]; plate(im, 540, y, n * (w + g) + 20, int(w * 1.34) + 34, INK, int(190 * ease((t_ - t0) / .2)), 20)
+    for i, c in enumerate(PAI):
+        de = ease((t_ - t0 - .07 * i) / .18); s, d = KK.get(i, (hajime, 9e9)); q = t - K[s]["t"][0] - d; f = min(1, max(0, q / .26)); on = f >= .5
+        if de > .05:
+            p = Image.open(os.path.join(HERE, "..", "..", "assets", "tiles3d", ("back" if not on else c) + ".webp")).convert("RGBA"); z = (1 + .22 * math.exp(-7 * (q - .13)) if on else 1) * de; ww = max(2, int(w * z * max(.06, abs(math.cos(math.pi * f))))); hh = int(w * z * p.height / p.width); im.alpha_composite(p.resize((ww, hh), Image.LANCZOS), (int(x - ww / 2), int(y - hh / 2)))
+        x += w + g

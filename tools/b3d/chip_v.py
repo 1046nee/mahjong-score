@@ -4,7 +4,7 @@
 import daihon as _dh
 MV_ = dict(nage=.62, nani=.45, itsu=.55, ura=.60, ron=.60, aka=.55, yakuman=.70, betsu=.45, dare=.55, ap_calc=.30, ap_omosa=.45, ap_g=.60, ap_rank=.70, yaru=.60, ap_end=.72)
 _dh.MOVE.setdefault("chip", MV_)      # 声のあとに、動きを見せる秒（clip_chip.py も、この1行を読む）
-_TL = json.load(open(arg("--timeline", ""), encoding="utf-8")); _WP, _TA = _dh.retime("chip", _TL, [s["key"] for s in _TL if not s["key"].startswith("ap_") or s["key"] == "ap_end"]); SAY = {s["key"]: [_WP.old(x[0]) - s["old"][0] for x in s["say"]] for s in _TA}
+_TL = json.load(open(arg("--timeline", ""), encoding="utf-8")); _WP, _TA = _dh.retime("chip", _TL, [s["key"] for s in _TL]); SAY = {s["key"]: [_WP.old(x[0]) - s["old"][0] for x in s["say"]] for s in _TA}
 HD = lambda n: PEOPLE[n]["body"]["head"]
 def jun(p, i, seed=0):      # 柱の i 枚目の置き場所（少しずつずれる）
     r = random.Random(seed * 100 + i); k = KC[0]; return V3(p) + V3((r.uniform(-.0012, .0012) * k, r.uniform(-.0012, .0012) * k, CH * k * (i + .5))), (0, 0, r.uniform(0, 6))
@@ -65,17 +65,24 @@ def _dai(u, end):
         q = PEOPLE[n]; z = q["root"].location.z; stand(n, (x, y), FRONT_, (wave(u, i) if "R" in hd else RH0, hidari(wave(u, i + 2)) if "L" in hd else LH0), "joy" if (i + int(u * 1.5)) % 2 else "smile", turn=kyoro(u, i, .12)); q["root"].location.z = z; HD(n).rotation_euler[0] += iki(u, i, .03)
 def v_dare(u, d):
     s = SAY["dare"]; _dai(u, False); q = ease(sg(u, s[3], s[3] + .35)); stand(MOMO, (0, -4.45), FRONT_, (V3(RH0).lerp(V3((.050, -.60, 1.16)), q), LH0), "n", turn=mix(kyoro(u, 2, .4), .32, q)); HD(MOMO).rotation_euler[0] += .12 * q + iki(u, 2, .02); o = bpy.data.objects["hatena"]; k = ease(sg(u, s[3] - .1, s[3] + .2)); o.scale = (max(.001, k * (1 + .06 * math.sin(u * 6))),) * 3; o.rotation_euler[1] = .10 * math.sin(u * 2.6)
+def v_app(n):
+    """アプリの場面のうしろ（表彰台の4人を残す。手前のスマホは clip_chip.py が重ねる）。n＝0 そこで・1 そろえる・2 合わせた1位が分かる"""
+    def f(u, d):
+        _dai(u, False); stand(MOMO, (0, -4.45), FRONT_, ((UPR, UPL) if n == 2 and u > SAY["ap_rank"][1] else (RH0, LH0)), "n" if n == 0 else "smile" if n == 1 else "joy" if u > SAY["ap_rank"][1] else "smile", turn=kyoro(u, 2, .3)); o = bpy.data.objects["hatena"]; k = 1 - ease(sg(u, SAY["ap_rank"][1] - .1, SAY["ap_rank"][1] + .15)) if n == 2 else 1; o.scale = (max(.001, k * (1 + .06 * math.sin(u * 6))),) * 3
+    return f
+v_ap_calc, v_ap_g, v_ap_rank = v_app(0), v_app(1), v_app(2)
+STILL.update({k: STILL["dare"] for k in ("ap_calc", "ap_g", "ap_rank")}); AGE.update({k: AGE.get("dare", 0) for k in ("ap_calc", "ap_g", "ap_rank")}); ONAJI = dict(ap_calc="dare", ap_g="dare", ap_rank="dare")
 def v_yaru(u, d):
     KC[0] = 2.6; s = SAY["yaru"]; ups = (2,) if u > s[2] else (); yonin(("smile", "smile", "joy", "smile"), back=.04, ups=ups); [setattr(HD(n), "rotation_euler", (HD(n).rotation_euler[0] + un(u, s[2] + .1 * j, 2, .12) + iki(u, j, .02), 0, HD(n).rotation_euler[2] + kyoro(u, j, .12))) for j, n in enumerate((REN, TAKU, MOMO, HINA))]
     for s_ in range(4):
         C = V3(Rz(s_) @ V3((.255, -.255, 0))) + V3((0, 0, T0_))
         for i in range(10): p, q = jun(C, i, s_); ochiru(p, q, u, .06 + .085 * i + .05 * s_, .30, .24, i + 10 * s_)
 def v_ap_end(u, d): KC[0] = 2.0; _dai(u, True); p, _ = jun(V3((1.10, -3.54, .332)), 15); chip(p + V3((0, 0, .030)), (math.pi / 2, 0, u * 6.5 * math.exp(-.12 * u)))
-MOVE_ = dict(nage=("yori", 1.0), nani=("mawari", .6), itsu=("tome", 1.0), ura=("yori", .9), ron=("zoom", .6), aka=("mawari_", .5), yakuman=("hiki", .8), betsu=("yori", .9), dare=("zoom", .8), yaru=("sagari", .7), ap_end=("yori", .4))
+MOVE_ = dict(nage=("yori", 1.0), nani=("mawari", .6), itsu=("tome", 1.0), ura=("yori", .9), ron=("zoom", .6), aka=("mawari_", .5), yakuman=("hiki", .8), betsu=("yori", .9), dare=("zoom", .8), ap_calc=("yori", .3), ap_g=("mawari", .4), ap_rank=("yori", .5), yaru=("sagari", .7), ap_end=("yori", .4))
 MUST = dict(nage=(MOMO,), nani=(MOMO,), ura=(TAKU,), aka=(REN,), yakuman=(MOMO,), betsu=(REN,), dare=(TAKU, REN), ap_end=(TAKU, REN, MOMO, HINA), ron=YOTSU, yaru=YOTSU); FREE = {}
 def cam_age(nm):
     """静止画で使った「絵を上げる分」（AGE）を、見る所を下げる形に直す"""
     l, t, f, a = STILL[nm][1]; l, t = V3(l), V3(t); D = (t - l).length; up = (t - l).normalized().to_track_quat("-Z", "Y") @ V3((0, 1, 0)); return tuple(l), tuple(t - up * (AGE.get(nm, 0) * D * 64 / f)), f, a
-SCN = {k: dict(go=(lambda f, k: lambda u, d: (before(k, u, d), f(u, d)))(globals()[f"v_{k}"], k), cam=cam_age(k), move=m, **({"must": MUST[k]} if k in MUST else {}), **({"free": FREE[k]} if k in FREE else {}), **({"top": .432} if k == "ap_end" else {})) for k, m in MOVE_.items()}
+SCN = {k: dict(go=(lambda f, k: lambda u, d: (before(ONAJI.get(k, k), u, d), f(u, d)))(globals()[f"v_{k}"], k), cam=cam_age(k), move=m, **({"must": MUST[k]} if k in MUST else {}), **({"free": FREE[k]} if k in FREE else {}), **({"top": .432} if k == "ap_end" else {})) for k, m in MOVE_.items()}
 def floor_(): return [[V3((a, b, TOP)) for a, b in ((-.45, -.45), (.45, -.45), (.45, .45), (-.45, .45))]]
 daihon_run("chip", SCN, heads_, floor=floor_)

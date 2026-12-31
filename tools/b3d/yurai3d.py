@@ -5,7 +5,8 @@
 場面の中の時刻は t＝u×場面の秒（rt.json の say と同じ秒）で書く"""
 from kagaku3d import *
 from PIL import Image, ImageDraw, ImageFont
-D = dict(op=3.16, pin=3.581, so=3.554, take=3.073, man=4.073, bai=4.208, eiyu=3.248, ichi=3.514, seifu=3.578, nazo=2.558, naka=3.433, hatsu=3.383, ryu=4.419, haku=3.447, shuyaku=2.80, ima=3.682)      # 場面の秒
+from tori3d import tori as _tori      # 一索の鳥は、いつも本物の3Dの鳥
+D = dict(op=4.782, pin=3.581, so=3.554, take=3.073, man=4.073, bai=4.208, eiyu=3.248, ichi=3.514, seifu=3.578, nazo=2.558, naka=3.433, hatsu=3.383, ryu=4.419, haku=3.447, shuyaku=2.80, ima=3.682)      # 場面の秒
 KIN, SHU, HISUI, DOU, AO = "#FFC65A", "#FF4A2E", "#35E0A0", "#C97A42", "#6FC8FF"      # 金・朱・翡翠・銅・青
 st = lambda t, a, b: smooth((t - a) / (b - a)); yama1 = lambda q: math.sin(math.pi * cl(q)); A3 = lambda P: np.asarray(P, float).reshape(-1, 3)
 def nijimu(tsuyosa=.55, dai=.55, shiki=1.1):
@@ -176,6 +177,9 @@ def s_op(u=.55):
     mizohai("p1", C, n, K); a = TAU * 2 * st(t, 1.05, 2.05); F = lambda x: top + V3((0, -.75, 1.30)) * st(x, .60, 1.45) + V3((0, 0, .06 * math.sin(x * 4))) * st(x, .6, 1.45) + V3((.10, -.25, .16 + .05 * math.sin(x * 9))) * st(x, 2.05, 3.3); p = F(t); d = (n * (1 - q) + V3((-.16, -1, .06)) * q).normalized(); d = Matrix.Rotation(a, 3, "Z") @ d; R = lerp(.080 * K, .52, q)
     if a < math.pi / 2: kiri("p1", p, d, R / .080, .25 + 1.3 * yama1((t - .1) / .9) + .3 * q, tag="op", atsu=.018, name="maru")
     else: e = zeni(p, R, d, e=.16 + .35 * yama1((t - 1.3) / .7), roll=.12 * math.sin(t * 5) * f); tsubasa(e, t, R, HM(), st(t, 1.80, 2.35))
+    for i in range(7):      # 「正体は、全部で、7つ」: 裏向きの7枚が、つぎつぎ立つ
+        w = st(t, 2.55 + .13 * i, 2.85 + .13 * i); an = (i - 3) * .36
+        if w > .01: o = face("z5", (1.62 * math.sin(an), 1.35 - .1 * abs(i - 3), 1.62 + .30 * math.cos(an) - .5 * (1 - w) + .03 * math.sin(t * 2.6 + i)), (.25 * math.sin(an), 1, 0), k=1.32 * w * (1 + .3 * math.sin(math.pi * w))); o.name = f"nana{i}"
     kasa(C + V3((0, -.42, 0)), .55, KIN, .7 * yama1((t - .40) / 1.6), 3, "ana"); kasa(p + V3((0, 1.2, 0)), 1.5, "#FF9A4A", .55 * q, .9, "ushiro"); obi(F, .1, 1.7, t, 600, chi=.14, life=.7); hokori(t, ((-1.6, 1.6), (-1.0, 3), (-1.1, 2.6)), 200, 3); akari_((0, 0, .2), 1.0); z_ = smooth(t / 1.5); cam((lerp(-.75, .22, z_), lerp(-4.9, -6.4, z_), lerp(.35, .75, z_)), (0, 0, lerp(-.45, -.02, z_)), lerp(80, 74, z_), 4)
 def waku9(i): x, y = i % 3 - 1, 1 - i // 3; return (x * .30 - .150, x * .30 + .150, y * .30 - .150, y * .30 + .150)
 def nakami(c, w):
@@ -300,7 +304,7 @@ def s_ichi(u=.7):
     t = u * D["ichi"]; yami("#070310", "#33205A", .6); K = 5.6; C = V3((0, .5, 0)); a = TAU * .5 * st(t, 1.15, 2.0); n = V3((math.sin(a), -math.cos(a), 0)); q = st(t, .10, .75); g = 1 - st(t, 1.15, 1.75); red = mat("himo", "#E0342A", .5, .35, sss=.1); p = C + V3((0, -(TT / 2 * K) + .03, 0)) + V3((0, -.75, .06 * math.sin(t * 6))) * q
     if a < math.pi / 2: mizohai("s1", C, n, K)
     else: furuhai("z5", C, (0, 0, 0), K); muki(bpy.data.objects[[o.name for o in bpy.data.objects if o.data and o.data.name.startswith("t_z5") or o.name.startswith("T")][-1]], -n)
-    if g > .01: o = kiri("s1", p, (.28 * math.sin(t * 3.4) * q, -1, 0), K * (1 + .05 * q), (.12 + .22 * q), roll=.06 * math.sin(t * 7) * q, tag="ichi", name="tori"); o.scale = (K * lerp(.0, 1, g) * (1 + .05 * q),) * 3
+    if g > .01: v = st(t, .02, .5); _tori(p + V3((.10 * math.sin(t * 2.6) * q, -.25 * q, -.62 - .25 * q)), Matrix.Rotation(.45 * math.sin(t * 2.2), 3, "Z"), max(.01, lerp(.35, 1.22, v) * g), hiraki=lerp(.05, .85, st(t, .15, .8)), tobi=1 - .5 * st(t, .5, .9), hane=st(t, .05, .35), mai=.25 + .75 * math.sin(t * 13), kubi=(.25 * math.sin(t * 3), 0), t=t, name="tori")      # 本物の鳥が、牌からぬけ出して、羽ばたく
     x, y, aka = tenbyo("s1", 2600); r = rng(3); s0 = 1.10 + .45 * r.rand(2600); z = sm((t - s0) / .85); Pa = np.stack([x * K, np.full(2600, p.y - .06), y * K + p.z], 1); A, B = musubi_P((0, -.45, .52), 1.15); L = A3([v[:] for v in A] + [v[:] for v in B] * 2); Pb = L[r.randint(0, len(L), 2600)] + r.randn(2600, 3) * .025; th = z * 2.6 * (1 - z) * 2; M = Pa * (1 - z[:, None]) + Pb * z[:, None]; cx, cy = M[:, 0].copy(), M[:, 1] + .45; M[:, 0], M[:, 1] = cx * np.cos(th) - cy * np.sin(th) + .5 * np.sin(math.pi * z) * r.randn(2600) * .6, cx * np.sin(th) + cy * np.cos(th) - .45 - .4 * np.sin(math.pi * z) * r.rand(2600); M[:, 2] += np.sin(math.pi * z) * r.randn(2600) * .45; S_ = .013 * np.clip((t - s0 + .15) / .15, 0, 1) * (1 - sm((t - s0 - 1.0) / .35))
     tsubus(M[aka], S_[aka], hik(SHU, 4, "aka"), "aka"); tsubus(M[~aka], S_[~aka], hik(HISUI, 3.5, "mid"), "mid"); G = st(t, 1.55, 2.75); musubi((0, -.45, .52), 1.15 * (1 + .03 * math.sin(t * 5)), G, red); kasa((0, .15, .1), 1.5, "#FF5A4A", .5 * G, 1.2, "ushiro")
     hokori(t, ((-1.8, 1.8), (-1.6, 3), (-2.2, 2.4)), 200, 12, "#E0B0FF"); akari_((0, 0, .1), 1.05, "#FFE6C8", "#9A7CFF"); cam((lerp(-.7, .5, u), -6.4, .45), (0, 0, -.02), 76, 5)
@@ -339,7 +343,7 @@ def s_nazo(u=.8):
     t = u * D["nazo"]; yami("#08040F", "#2C1B52", .6); red = mat("himo", "#E0342A", .5, .35, sss=.1); a0 = -math.pi / 2; sp = TAU * 1.25 * (1 - (1 - cl(t / 1.55)) ** 2.2); f = st(t, 1.30, 1.80)
     for i in range(4):
         a = a0 + TAU * i / 4 + sp - TAU * .25 * 5; c = V3((0.98 * math.cos(a), .35 + 1.05 * math.sin(a), -.02 + .07 * math.sin(t * 2.6 + i * 1.7))); m = .5 - .5 * math.sin(a); k = lerp(.62, 1.0, m); ki = i == 0
-        if ki: c = c.lerp(V3((0, -1.0, .05)), f); k *= 1 + .28 * f; kiri("s1", c, (.30 * math.sin(t * 3), -1, 0), 5.2 * k, .10 + .10 * m, tag="nazo", name="tori", roll=.05 * math.sin(t * 9) * f)
+        if ki: c = c.lerp(V3((0, -1.0, .05)), f); k *= 1 + .28 * f; _tori(c + V3((0, 0, -.80 * k - .10)), Matrix.Rotation(.35 * math.sin(t * 2.4), 3, "Z"), 1.02 * k, hiraki=lerp(.25, .95, f), tobi=0, hane=.35 * yama1((t - 1.3) / .8), mai=.3 + .5 * math.sin(t * 14), kubi=(.28 * math.sin(t * 2.2 + 1) * f, .12 * f), t=t, name="tori")
         elif i == 1: musubi(c + V3((0, 0, .45 * k)), .72 * k, 1, red)
         elif i == 2: mushi(c, 1.15 * k, t, .2 * math.sin(t * 3), .1, .8, e=.8)
         else: takenoko(c, 1.15 * k)

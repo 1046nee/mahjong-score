@@ -6,7 +6,7 @@ from kagaku3d import *
 import tenbo3d as TB, takumodel as TM
 bo, chochin = TB.bo, TB.chochin
 def ji(tx, p, size, *a, **k): return TB.ji(tx, p, size * 2.7, *a, **k)      # size＝字の高さくらい（この書体は、字が枠の3分の1なので）
-SEC = dict(op=3.298, hk=2.861, hk2=2.192, tw=3.922, sc=3.458, vn=2.221, us=2.839, us2=1.857, cn=3.972, jp=2.281, jp2=2.249, tou=3.33, ochi=3.413)
+SEC = dict(op=3.81, hk=2.861, hk2=2.192, tw=3.922, sc=3.458, vn=2.221, us=2.839, us2=1.857, cn=3.972, jp=2.281, jp2=2.249, tou=3.33, ochi=3.413)
 MM = dict(jp=26, hk=37, tw=36, vn=36, us=30)      # たての長さ（mm）。docs/video-ideas.md「9」の表
 OK_ = {k: v / 26 for k, v in MM.items()}; OK_.update(sc=1.30, cn=1.30)      # 四川・中国の公式は「大きめ」（数字は出さない）
 SE = dict(jp=None, hk="#1F8F5A", tw="#2A6FB8", sc="#3FA7A0", vn="#C8452E", us="#7A3E9A", cn="#1D4F8F")      # 背の色（場所の見分け。架空）
@@ -104,18 +104,24 @@ def rakku(p, yaw=0.0, L=2.3, col="#C0392B", par=None):
     """牌をのせる台（アメリカ）: 前の低い段と、うしろへ傾いた背"""
     e = add(bpy.data.objects.new("rakku", None)); m = mat("rk" + col, col, .3, coat=.5); box((0, 0, .03), (L, .34, .06), m, bev=.015, par=e); box((0, -.14, .08), (L, .05, .09), m, bev=.015, par=e); box((0, .15, .18), (L, .05, .34), m, (-.28, 0, 0), .015, e); [box((s * L / 2, .02, .10), (.06, .38, .20), mat("rkg", "#E6B64A", .3, metal=.7), bev=.015, par=e) for s in (-1, 1)]; e.location = p; e.rotation_euler = (0, 0, yaw); e.parent = par; return e
 # ---- 1 つかみ: 日本の牌のとなりに、香港の牌がドン ----
+KUNI7 = (("香港", "hk", "p1", "#2F6FA8"), ("台湾", "tw", "m1", "#C8503A"), ("四川", "sc", "s1", "#3E9A5A"), ("ベトナム", "vn", "z6", "#D9A72E"), ("アメリカ", "us", "m5", "#5A6EB0"), ("中国", "cn", "z1", "#B4453A"), ("日本", "jp", "z7", "#177083"))
+KAWARI = (("hk", "香港", 0.0), ("tw", "台湾", .50), ("vn", "ベトナム", 1.00), ("us", "アメリカ", 1.50))      # 始めの早がわり（日本の牌のとなり）
+def ougi(a0, a1, R, h, m, name):
+    """扇形の台（まん中が 0,0。上の面が z=0）"""
+    n = 14; P = [(0, 0)] + [(R * math.cos(lerp(a0, a1, i / n)), R * math.sin(lerp(a0, a1, i / n))) for i in range(n + 1)]; k = len(P); me = bpy.data.meshes.new(name); me.from_pydata([(x, y, z) for z in (0, -h) for x, y in P], [], [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(i, i + k, (i + 1) % k + k, (i + 1) % k) for i in range(k)]); me.materials.append(m); o = add(bpy.data.objects.new(name, me)); b = o.modifiers.new("b", "BEVEL"); b.width = .03; b.segments = 3; return o
 def s_op(u=.4):
-    room("#1B7F8C", "#0A3340", .7, "#1C7F78", 0, .5); t = u * SEC["op"]; K = 2.9; H = K * OK_["hk"]; D = .86; xj, xh = -.70, .56
-    f = cl((t - .50) / (D - .50)); z = (.74 + .05 * math.sin(t * 5)) * (1 - f * f); up = smooth((t - 1.10) / .5); tatsu(back("z7", SE["hk"]), xh, 0, H, z, name="hk")
-    if up < 1: te((xh, .02, z + TL * H + .36 + 3.4 * up), 1.9, 0, True)
-    a = t - D; hj = hop(a, 0, .40, .62) + hop(a, .40, .20, .12); sz = 0
-    for t0 in (1.62, 2.18, 2.62): sz += hop(t, t0, .40, TL * (H - K) + .05)      # 香港の牌と同じ高さまで、ぴょんと背のび
-    ya = .16 * math.exp(-3 * max(0, a)) * math.sin(14 * a) if a > 0 else 0; ot = cl(t / .20); od = 1.5 * (1 - ot * ot) + hop(t, .20, .22, .16); tatsu("z7", xj, 0, K, hj + sz + od, -.35 * T(t, 1.05, .25) * (1 - T(t, 1.55, .2)), ya * 1.3, name="jp")
-    hahen((xj, -.1, 0), t - .20, 80, 2, 1.0, .024); wa((xj, 0, .02), t - .20, 1.1, .5, name="wa_j"); hahen((xh, -.1, 0), a, 110, 1, 1.3, .026); wa((xh, 0, .02), a, 1.7); [moji(tx, (x, -.66, .17), .36, tt_, "#FFFFFF", .8, (.60, 0, 0)) for tx, x, tt_ in (("日本", xj, t + .3), ("香港", xh, a))]
-    box((0, 1.75, .56), (9, .9, 1.12), mat("dan_op", "#14606A", .7), bev=.04)
-    for j, (n_, x, c) in enumerate((("us", -1.22, "p1"), ("sc", -.60, "s1"), ("vn", .02, "z6"), ("tw", .64, "m1"), ("cn", 1.26, "z1"))):      # 「どちらも、麻雀です」: うしろに、ほかの国の牌が次々に落ちてくる
-        b = t - 1.75 - .16 * j; b > 0 and (tatsu(back(c, SE[n_]), x, 1.60, 1.75, 1.13 + (1 - cl(b / .26) ** 2) * 2.6 + hop(b, .26, .24, .16), .12 * (2 - j), name=f"kuni{j}"), hahen((x, 1.45, 1.14), b - .26, 30, 10 + j, .8, .022))
-    lights(1.25); q = smooth(t / 3.3); cam((lerp(-.9, .35, q), -6.6, lerp(1.5, 2.1, q)), (-.04, 0, .62), lerp(74, 84, q), 6)
+    """日本の牌のとなりで、もう1枚が 香港 → 台湾 → ベトナム → アメリカ と入れかわる → 卓が7つの扇形に分かれて、7か所の牌がならぶ"""
+    t = u * SEC["op"]; K = 2.9; q = smooth((t - 1.95) / .55); room("#1B7F8C", "#0A3340", .7, "#1C7F78" if t < 1.95 else "#123F4C", 0, .5)
+    if t < 2.12:
+        i = sum(t >= a for *_, a in KAWARI) - 1; c, na, a = KAWARI[i]; b = t - a; H = K * OK_[c]; kie = 1 - smooth((t - 1.95) / .15); ki = max(.001, kie); z = .55 * math.exp(-13 * b) * (i > 0); h = 1 + .10 * math.exp(-8 * b) * math.sin(26 * b) * (i > 0); tatsu(back(("p1", "m1", "z6", "m5")[i], SE[c]), .56, 0, H * h * ki, z, -.18, name="kawari"); tatsu("z7", -.70, 0, K * ki, hop(b, .02, .32, .34) if i else hop(t, .06, .30, .22), .20, name="jp")
+        i and wa((.56, 0, .02), b, 1.6, .45); hahen((.56, -.1, 0), b, 60, i + 1, 1.2, .024) if i else None; [moji(tx, (x, -.70, .17), .36 if len(tx) < 3 else .26, tt_, "#FFFFFF", .8, (.60, 0, 0)) for tx, x, tt_ in (("日本", -.70, t + .3), (na, .56, b + .12))] if kie > .5 else None
+    if t > 1.98:
+        s = t - 1.98; hi = smooth((s - .30) / .5)
+        for j, (na, c, p, col) in enumerate(KUNI7):
+            a0 = math.pi / 2 + TAU * (j - .5) / 7; a1 = a0 + TAU / 7; am = (a0 + a1) / 2; g = smooth(s / .30); d = .10 + .26 * hi; e = add(bpy.data.objects.new(f"ou{j}", None)); e.location = (math.cos(am) * d, math.sin(am) * d + .3, .30 + .05 * math.sin(t * 3 + j)); e.scale = (max(.001, g),) * 3; o = ougi(a0 + .02, a1 - .02, 1.62, .30, mat("ou" + col, col, .55, coat=.2), f"ouM{j}"); o.parent = e
+            v = pop(s - .42 - .075 * j); k = 1.42 * OK_.get(c, 1.0); x, y = math.cos(am) * 1.02, math.sin(am) * 1.02; m_ = tatsu(back(p, SE[c]) if c in SE else p, x, y, k * v, 0, 0, name=f"ouh{j}"); m_.parent = e if hasattr(m_, "parent") else None; w = moji(na, (x, y - .30, .10), .20, s - .50 - .075 * j, "#FFFFFF", .8, (.75, 0, 0)); w is not None and hasattr(w, "parent") and setattr(w, "parent", e)
+    lights(1.25); cam((lerp(-.7, .1, smooth(t / 3.5)), lerp(-6.6, -5.7, q), lerp(1.7, 5.6, q)), (-.04, lerp(0, .12, q), lerp(.62, .42, q)), lerp(80, 74, q), 6)
+KIRI["op"] = tuple(a / SEC["op"] for *_, a in KAWARI[1:]) + (1.98 / SEC["op"],)
 # ---- 2 香港: 高いビルの間の部屋で、背くらべ ----
 def s_hk(u=.75):
     sora("#0B1038", "#3A2A6E", .9, False); t = u * SEC["hk"]; K = 2.7; H = K * OK_["hk"]; mm = TL * K / 26
