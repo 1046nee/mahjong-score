@@ -197,6 +197,8 @@ def nobi_check(d, e):
     for x in r:
         if len(x) != 3 or not all(x): e(f"伸びた形: くり返しは (困りごと, 変えたこと, 数字) の3つで書く {x}")
         elif not re.search(r"[0-9０-９]", x[2]): e(f"伸びた形: くり返しに数字がない {x}")
+    ap = [s["key"] for s in d["scenes"] if s["key"].startswith("ap_") and s["key"] not in ("ap_calc", "ap_end")]
+    if len(ap) > 2: e(f"アプリの説明の場面が {len(ap)}つ（2つまで・全部で8秒まで。docs/video-rules.md「2d」） {ap}")
     if sum(ng) < need: e(f"伸びた形: 困りごとの場面が {sum(ng)}つ（{need}つ以上。S の最後を True に）")
     if any(a and b for a, b in zip(ng, ng[1:])): e("伸びた形: 困りごとの場面が2つ続く（すぐ次に、答えを置く）")
 def check(names=None):
