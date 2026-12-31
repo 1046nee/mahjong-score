@@ -374,7 +374,7 @@ desc: 'NAGAの使い方を実際の解析レポートで実演。雀魂の牌譜
       .site-head .hdr-acct.in { background: #EEF7F4; border-color: #B7DCCD; padding: 3px 11px 3px 3px; }
       .site-head .hdr-av { width: 26px; height: 26px; border-radius: 50%; background: #177083; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; overflow: hidden; flex-shrink: 0; }
       .site-head .hdr-av img:not(.av-ill) { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .site-head .hdr-av .av-ill { width: 76%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; } .site-head .hdr-av .av-ill.w { width: 86%; } .site-head .hdr-av .av-ill.h { transform: rotate(-7deg); }
+      .site-head .hdr-av .av-ill { width: 76%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; } .site-head .hdr-av .av-ill.w { width: 86%; } .site-head .hdr-av .av-ill.ml { width: 88%; } .site-head .hdr-av .av-ill.h { transform: rotate(-7deg); }
       @media (max-width: 380px) { .site-head .hdr-acct.in .hdr-label { display: none; } .site-head .hdr-acct.in { padding: 3px; } }
       .site-head .head-app-link { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: #177083; background: #E4F3EC; border-radius: 20px; padding: 7px 14px; text-decoration: none; }
       .cat-nav { top: var(--hh, 0px) !important; }

@@ -1,0 +1,46 @@
+# 「今季のMリーグ」（/mleague/ と、麻雀のひろばの一番上）を、毎日データから作り直して公開する（2026-12-31 ユーザーの依頼）
+# - AIは使わない。tools/mleague_now.py（Python の標準の部品だけ）が、取る → 確かめる → 書く。数字が合わない時はそこで失敗して止まり、サイトは前のまま
+# - 手で動かす: GitHub の Actions →「今季のMリーグを更新」→ Run workflow。止める: 同じ画面の「…」→ Disable workflow
+# - 変わりがなければ、コミットも公開もしない。決まりは docs/site-spec.md「今季のMリーグ」
+name: 今季のMリーグを更新
+on:
+  schedule:
+    - cron: '12 16 * * *'   # 毎日 1:12（日本時間）。GitHub の都合で遅れることがある
+  workflow_dispatch:
+  push:                     # この仕組みを直した時は、その場で1回動かして確かめる
+    branches: [main]
+    paths: ['.github/workflows/mleague.yml', 'tools/mleague_now.py']
+permissions:
+  contents: write           # 作り直したページをコミットする
+  actions: write            # 公開（firebase-hosting-merge.yml）を始める
+concurrency:
+  group: mleague-now
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.repository == '1046nee/mahjong-score'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: データを取って、確かめて、ページを作る
+        run: python3 tools/mleague_now.py
+      - name: ページの重さとリンクを点検する
+        run: |
+          python3 tools/weight_test.py
+          python3 tools/link_test.py
+      - name: 変わっていれば、コミットして公開する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add mleague/index.html blog.html sitemap.xml tools/data/mleague_now.json tools/data/mleague_yt.json
+          if git diff --cached --quiet; then echo "変わりなし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "今季のMリーグ: 最新のデータに更新（自動）"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # GITHUB_TOKEN のプッシュでは公開の仕組みが動かないので、こちらから始める（点検とスモークテストもいつもどおり通る）
+          gh workflow run firebase-hosting-merge.yml --ref main

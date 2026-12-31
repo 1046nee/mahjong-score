@@ -598,7 +598,7 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 .uav svg { color: #fff; } .uav .ico, .sw-row .sw-chip .uav .ico, .pg-top h1 .uav .ico, .mc-head .mc-scope .uav .ico { --i1: #fff; --i2: rgba(255,255,255,.6); } /* 人のマークは白（背景色が主色と同じでも見える。選んだ札・見出しのアイコンの色に負けないよう、置き場所ごとに書く。2026-12-23） */
 /* 絵は丸の幅の76%の正方形の枠に収める（縦長の牌・正方形・横長の札のどれでも）。高さの割合は入れ物の高さが決まっていないと効かず、はみ出した（2026-10-28） */
 .av-ill { width: 76%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; display: block; pointer-events: none; flex: none; filter: drop-shadow(0 calc(var(--s, 26px) * .025) calc(var(--s, 26px) * .03) rgba(10,30,34,.38)); }
-.av-ill.ml { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 0; border-radius: 50%; filter: none; } .av-me .uav.ml-b .av-ill.ml { height: 80%; margin-bottom: 13%; } .uav.ml-b .av-ill.ml { width: 84%; height: 94%; aspect-ratio: auto; object-fit: contain; object-position: 50% 50%; border-radius: 0; } .av-ill.w { width: 86%; } .av-ill.h { transform: rotate(-7deg); } /* 牌は少し傾けて、置いた感じに */
+.av-ill.ml { width: 88%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; object-position: 50% 50%; border-radius: 0; filter: none; } /* 3Dの人は、小さい丸でも全身（顔だけに切り抜かない。2026-12-31 ユーザーの指定） */ .av-me .uav.ml-b .av-ill.ml { height: 80%; margin-bottom: 13%; } .av-ill.w { width: 86%; } .av-ill.h { transform: rotate(-7deg); } /* 牌は少し傾けて、置いた感じに */
 /* アイコンと名前のシート（2026-12-24 作り直し）。見出しの帯（白）の下は、コレクションの「牌のケース」と同じ薄い緑（三麻のときは薄い青）。
    上＝左に大きなアイコン（下のふちに、選んでいる絵の名札）、その右に名前の欄と「アイテム｜牌｜背景色」の切り替え。アイコンの上と下の線に、欄と切り替えの上と下がそろう。
    下＝溝1本に1つの種類を、端から端まで均等に並べる（右に空きを作らない）。3つとも同じ高さ（6行分）なので、切り替えてもシートの高さは変わらない */
@@ -15650,7 +15650,7 @@ function avIllHtml(k) { return `<img class="av-ill${AV_ML.test(k) ? ' ml' : avIs
 // 丸いアイコン1つ（a＝{k,c}・name＝頭文字のもと・size＝px）
 function avFaceHtml(a, name, size) {
   if (!validAv(a)) return `<span class="uav" style="--s:${size}px;background-color:var(--pc)" aria-hidden="true">${ico('person', Math.round(size * 0.62))}</span>`;
-  return `<span class="uav${size >= 56 && AV_ML.test(a.k) ? ' ml-b' : ''}" style="--s:${size}px;background-color:${a.c}" aria-hidden="true">${a.k === 'ini' ? esc(avInitial(name)) : avIllHtml(a.k)}</span>`;
+  return `<span class="uav${AV_ML.test(a.k) ? ' ml-b' : ''}" style="--s:${size}px;background-color:${a.c}" aria-hidden="true">${a.k === 'ini' ? esc(avInitial(name)) : avIllHtml(a.k)}</span>`;
 }
 function myAvatarHtml(size) { return avFaceHtml(myAv, myLabel(), size); }
 // 自分のアイコンは「ほかの人に見えている形（avatars/{uid}）」と同じにする（2026-12-11 ユーザーの指摘: マイページと人から見た形が違った）。

@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:   # 毎日の自動更新（mleague.yml）が、コミットのあとにここを始める
 # 続けてpushしたとき、前のデプロイが後から終わって新しい版を古い版で上書きしないよう、
 # 同時に走るデプロイは1つだけにし、新しいpushが来たら古い方を止める（2026-10-08 実際に古い版に戻った）
 concurrency:
