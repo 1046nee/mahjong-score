@@ -37,3 +37,6 @@ def hyou_pai(im, k, u, PAI, KK, hajime="op", t0=.15, y=356, w=96, hoka="ura"):
         if de > .05:
             p = Image.open(os.path.join(HERE, "..", "..", "assets", "tiles3d", ("back" if not on else c) + ".webp")).convert("RGBA"); z = (1 + .22 * math.exp(-7 * (q - .13)) if on else 1) * de; ww = max(2, int(w * z * max(.06, abs(math.cos(math.pi * f))))); hh = int(w * z * p.height / p.width); im.alpha_composite(p.resize((ww, hh), Image.LANCZOS), (int(x - ww / 2), int(y - hh / 2)))
         x += w + g
+def sageru(im, dy):
+    """絵を dy だけ下げる（上の表と札が、人の顔にかからないように）。あいた上は、絵を鏡のようにうつして続ける"""
+    if dy > 0: b = im.copy(); im.paste(b.crop((0, 0, W, H - dy)), (0, dy)); im.paste(b.crop((0, 0, W, dy)).transpose(Image.FLIP_TOP_BOTTOM), (0, 0))
