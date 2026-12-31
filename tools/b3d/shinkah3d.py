@@ -527,15 +527,15 @@ def s_ap_end(u):
     v = min(1, u / .20); z = .50 * (1 - v * v) + .05 * abs(math.sin(math.pi * sg(u, .20, .29))) + .012 * abs(math.sin(math.pi * sg(u, .29, .34))); o = hai("chaku", "z7", C + V3((.0, -.392, T_ + TLm * .5 + z)), (math.pi / 2 + .9 * (1 - v), .5 * (1 - v), .6 * (1 - v))); [vis(_kids(o_), False) for o_ in HEYA["00"] if o_.name.startswith("wakiz")]; X.point(C + V3((0, -.42, T_ + .10)), .5 * ease(sg(u, .19, .24)) * (1 - .6 * ease(sg(u, .3, .6))), "#FFE2A0", .05)
     cam2(((.0, -5.1, 1.95), (0, -.70, 1.08), 82), ((.0, -4.9, 1.90), (0, -.70, 1.08), 82), ease(u), 8)
 BA.update(jou_ng=s_jou_ng, nokoru=s_nokoru, deji=s_deji, ap_end=s_ap_end)
-for _f in dict(hai=("hai_hito.py",), tenbo=("hai_hito.py", "tenbo_hito.py")).get(arg("--video", ""), ()): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f), encoding="utf-8").read(), _f, "exec"))      # 「麻雀牌ができるまで」の、卓と人のいる場面
+for _f in dict(hai=("hai_hito.py",), tenbo=("hai_hito.py", "tenbo_hito.py"), jansohen=("jansohen_hito.py",)).get(arg("--video", ""), ()): exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f), encoding="utf-8").read(), _f, "exec"))      # 「麻雀牌ができるまで」の、卓と人のいる場面
 # ================= 描く =================
 _q = _h[_j:_k]      # 消す所だけ、まとめて消す形に（1つずつ消すと、1コマに2秒かかる。消える物は同じ）
 for _a, _b in (("[bpy.data.objects.remove(o, do_unlink=True) for o in [o for o in bpy.data.objects if o.name not in MOTO]]", "bpy.data.batch_remove([o for o in bpy.data.objects if o.name not in MOTO])"),
     ("[bpy.data.meshes.remove(m) for m in [m for m in bpy.data.meshes", "bpy.data.batch_remove([m for m in bpy.data.meshes"), ('not m.name.startswith("wa0")]]', 'not m.name.startswith("wa0")])')): assert _q.count(_a) == 1, _a; _q = _q.replace(_a, _b)
 exec(compile("W0 = sc.world\n" + _q, "hitob3d.py", "exec")); _haichi = haichi
-EXPO = {} if arg("--video", "") == "hai" else EXPO_T if arg("--video", "") == "tenbo" else dict(te=.15, te_ng=.25, han_ng=.05, zen=.25)
+EXPO = EXPO_J if arg("--video", "") == "jansohen" else {} if arg("--video", "") == "hai" else EXPO_T if arg("--video", "") == "tenbo" else dict(te=.15, te_ng=.25, han_ng=.05, zen=.25)
 _BCg = bbox.__globals__["_BC"]; _BC0 = dict(_BCg)      # 角を丸めた箱の、使い回しの形（前のコマで消えた物は、忘れる）
-SAGE = SAGE_H if arg("--video", "") in ("hai", "tenbo") else dict(te=.27, te_ng=.10, han_ng=.20, zen=.13, ten_ng=.14, hai_ng=.29, hai=.21, ten=lambda u: .14 if u < TEN_A else 0 if u < TEN_B else .32)      # 絵を下げる量（上の「6つの仕事の表」と札が、人の顔に重ならないように）
+SAGE = SAGE_J if arg("--video", "") == "jansohen" else SAGE_H if arg("--video", "") in ("hai", "tenbo") else dict(te=.27, te_ng=.10, han_ng=.20, zen=.13, ten_ng=.14, hai_ng=.29, hai=.21, ten=lambda u: .14 if u < TEN_A else 0 if u < TEN_B else .32)      # 絵を下げる量（上の「6つの仕事の表」と札が、人の顔に重ならないように）
 def haichi(nm, u): DG.clear(); PTW.clear(); _BCg.clear(); _BCg.update(_BC0); modosu(); _haichi(nm, u); sc.view_settings.exposure = EXPO.get(nm, .30); g = SAGE.get(nm, 0); cam.data.shift_y = g(u) if callable(g) else g
 KG.KIRI.clear(); KG.KIRI.update(KIRE)
 if arg("--fuda", ""):      # 札の、画面の中の場所（0〜1。左上が 0,0）を、1コマごとに書き出す: --tl <表> --fuda <出力.json>
