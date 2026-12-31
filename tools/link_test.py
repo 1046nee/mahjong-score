@@ -6,7 +6,7 @@
 import glob, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TOP = r"blog-|news/|score-|faq|about|contact|terms|privacy"
 def main():
-    red = {r["source"] for r in json.load(open(os.path.join(ROOT, "firebase.json"), encoding="utf-8"))["hosting"].get("redirects", [])} | {"/sample/game", "/sample/me", "/sample/circle"}; bad = {}; n = 0  # /sample/… は firebase.json の rewrites で index.html が出る（assets/sample.js）
+    red = {r["source"] for r in json.load(open(os.path.join(ROOT, "firebase.json"), encoding="utf-8"))["hosting"].get("redirects", [])} | {"/sample/game", "/sample/team", "/sample/me", "/sample/circle"}; bad = {}; n = 0  # /sample/… は firebase.json の rewrites で index.html が出る（assets/sample.js）
     skip = ("lab", "docs", "tools", "まじゃすこ素材", "node_modules"); F = [f for f in glob.glob(os.path.join(ROOT, "*.html")) + glob.glob(os.path.join(ROOT, "*", "*.html")) + glob.glob(os.path.join(ROOT, "assets", "*.js")) if os.path.relpath(f, ROOT).split(os.sep)[0] not in skip]
     for f in F:
         t = open(f, encoding="utf-8").read(); L = set(re.findall(r'''href=\\?["'](/[^"'#?\\ >]*)''', t)) | set(re.findall(rf"""["'`](/(?:{TOP})[A-Za-z0-9_\-/.]*)["'`#?]""", t)) | {"/" + x for x in re.findall(rf'''href="((?:{TOP}|index)[A-Za-z0-9_\-/.]*)''', t)}

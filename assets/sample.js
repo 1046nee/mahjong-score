@@ -1,4 +1,4 @@
-/* サンプル（/sample/game・/sample/me・/sample/circle）。アプリそのものを、架空のデータで動かす。
+/* サンプル（/sample/game＝個人戦・/sample/team＝チーム戦・/sample/me＝ログインしたあとのマイページ）。アプリそのものを、架空のデータで動かす。
    端末の保存（localStorage・IndexedDB）もデータベース（Firebase）も、このページの中だけの置き場に差し替えるので、何を入れても残らない・本番には届かない。
    index.html が Firebase を読んだ直後（アプリ本体の前）に、/sample のときだけ読む。設計は docs/app-spec.md「サンプル」 */
 (function () {
@@ -25,15 +25,20 @@
       const scores = Array(np); [...pt.keys()].sort((a, b) => pt[b] - pt[a]).forEach((k, j) => { scores[k] = Math.round(((pt[k] - ret) / 1000 + uma[j] + (j ? 0 : (ret - start) * np / 1000)) * 10) / 10; });
       rounds.push({ id: id + 'r' + r, at: at(t0 + r * 40 * 6e4), points: pt, members: seat, scores });
     }
-    sess[id] = { id, name, createdAt: at(t0), settings, rounds, lockAt: daysAgo ? now - (daysAgo - 1) * DAY : now + DAY };
+    sess[id] = { id, name, createdAt: at(t0), settings, rounds, lockAt: daysAgo > 1 ? now - (daysAgo - 1) * DAY : now + DAY };
   }
   const T = (...a) => a.map(([name, members]) => ({ name, members }));
   game('SampLeGm22', '金曜の麻雀', 0, [0, 1, 2, 3, 4], 7);
-  game('SampLeGm23', 'チーム戦 冬の陣', 13, [0, 1, 2, 3, 4, 5, 6, 7], 12, { teams: T(['チーム東', [0, 5]], ['チーム南', [1, 6]], ['チーム西', [2, 7]], ['チーム北', [3, 4]]) });
+  game('SampLeGm23', 'チーム戦 冬の陣', 1, [0, 1, 2, 3, 4, 5, 6, 7], 12, { teams: T(['チーム東', [0, 5]], ['チーム南', [1, 6]], ['チーム西', [2, 7]], ['チーム北', [3, 4]]) });
   [[27, [0, 1, 2, 3], 6, '金曜の麻雀'], [41, [0, 1, 4], 8, '三麻の日', 3], [62, [0, 2, 3, 5, 6], 8, '定例会'], [90, [0, 1, 2, 4], 5, '金曜の麻雀'], [118, [0, 1, 3, 6, 7], 7, '定例会'], [149, [0, 2, 5, 7], 6, '合宿の夜'], [178, [0, 1, 3], 9, '三麻の日', 3], [205, [0, 1, 2, 3, 4], 7, '定例会'], [238, [0, 4, 5, 6], 5, '金曜の麻雀'], [270, [0, 1, 2, 7], 6, '定例会'], [301, [0, 2, 3, 6], 5, '金曜の麻雀']].forEach((a, i) => game('SampLeGm' + 'ABCDEFGHJKL'[i] + '2', a[3], a[0], a[1], a[2], { np: a[4] }));
 
+  // 昔の3年分（約1年前から4年前まで。35日おきくらいに1ゲーム）。年ごとの成績・推移のグラフが、長く続けた形で見える
+  const PLAN = [['金曜の麻雀', [0, 1, 2, 3], 5], ['定例会', [0, 1, 3, 4, 5], 7], ['金曜の麻雀', [0, 2, 4, 6], 5], ['三麻の日', [0, 1, 4], 7, 3], ['定例会', [0, 1, 2, 5, 7], 7], ['合宿の夜', [0, 2, 3, 6], 8], ['金曜の麻雀', [0, 3, 5, 7], 5], ['三麻の日', [0, 2, 6], 8, 3]], AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ', NOW_SK = SK[0];
+  for (let i = 0; i < 32; i++) { const d = 336 + i * 35 + (i * 11) % 9, [n, who, N, np] = PLAN[i % 8]; SK[0] = d > 1100 ? -.12 : d > 730 ? .02 : .13; game('SampLeP' + AB[i % 24] + AB[(i * 7) % 24] + (2 + (i / 24 | 0)), n, d, who, N, { np }); } // 自分は、はじめは負けこし → だんだん勝つ
+  SK[0] = NOW_SK;
+
   // ---- データベース（このページの中だけ） ----
-  const ids = Object.keys(sess), when = at(now - 320 * DAY), roster = {}, games = {}, groups = {}, idx = n => NM.indexOf(n);
+  const ids = Object.keys(sess), when = at(now - 1460 * DAY), roster = {}, games = {}, groups = {}, idx = n => NM.indexOf(n);
   NM.forEach((name, i) => { roster['SampLeMem' + (i + 2)] = { name, at: when, ...(i ? {} : { uid: UID }) }; });
   ids.forEach(id => { const g = sess[id], seats = {}; g.settings.playerNames.forEach((n, m) => { seats[m] = { mid: 'SampLeMem' + (idx(n) + 2), by: UID, byName: ME, at: g.createdAt }; }); games[id] = { at: g.createdAt, name: g.name, addedBy: UID, addedByName: ME, addedAt: g.createdAt, lockAt: g.lockAt, seats }; groups[id] = { at: g.createdAt, name: g.name, role: 'play', me: 0 }; });
   const STORE = { '.info': { connected: true }, sessions: sess, circles: { [CID]: { id: CID, owner: UID, createdAt: when, name: '金曜麻雀の会', roster, games } }, circleMembers: { [CID]: { [UID]: { role: 'owner', name: ME, mid: 'SampLeMem2', at: when } } }, circleSecrets: { [CID]: { code: 'SAMPLE22' } }, users: { [UID]: { listId: LID, createdAt: when, myName: ME, circles: { [CID]: { name: '金曜麻雀の会', at: when } } } }, mylists: { [LID]: { id: LID, owner: UID, createdAt: when, groups } } };
@@ -47,16 +52,16 @@
   const user = { uid: UID, displayName: ME }, AUTH = { onAuthStateChanged: cb => { setTimeout(() => cb(user), 0); return () => {}; }, getRedirectResult: () => Promise.resolve(null), setPersistence: () => Promise.resolve(), signInWithRedirect: () => Promise.resolve(), signOut: () => { location.href = '/'; return new Promise(() => {}); } }, auth = () => AUTH;
   auth.GoogleAuthProvider = function () { this.setCustomParameters = () => {}; }; auth.Auth = { Persistence: { LOCAL: 'local' } };
   window.firebase = { initializeApp: () => {}, database: () => ({ ref, goOffline: () => {}, goOnline: () => {} }), auth };
-  LS.setItem('mahjong-v3', JSON.stringify({ players: [], games: ids.map(id => sess[id]) })); LS.setItem('mahjong-mylist-id', LID); LS.setItem('mahjong-tags-v1', JSON.stringify(Object.fromEntries(ids.map(id => [id, { role: 'play', me: 0 }])))); LS.setItem('mahjong-my-name', ME);
+  LS.setItem('mahjong-v3', JSON.stringify({ players: [], games: ids.map(id => sess[id]) })); LS.setItem('mahjong-mylist-id', LID); LS.setItem('mahjong-tags-v1', JSON.stringify(Object.fromEntries(ids.map(id => [id, { role: 'play', me: 0 }])))); LS.setItem('mahjong-my-name', ME); LS.setItem('mahjong-mp-period', 'all'); // はじめは全部の年を見せる
 
   // ---- 開く画面と、上の案内 ----
-  const TABS = [['game', 'ゲーム画面', '#SampLeGm22'], ['me', '個人ページ', '#mypage'], ['circle', '仲間ページ', '#c=' + CID]], q = /^\/sample\/(\w+)/.exec(location.pathname) || /[?&]sample=(\w+)/.exec(location.search), tab = TABS.find(t => t[0] === (q && q[1])) || TABS[0];
+  const TABS = [['game', 'ゲーム画面', '#SampLeGm22', '個人戦'], ['team', 'ゲーム画面', '#SampLeGm23', 'チーム戦'], ['me', 'マイページ', '#mypage', 'ログイン後']], CIRCLE = ['circle', '', '#c=' + CID], q = /^\/sample\/(\w+)/.exec(location.pathname) || /[?&]sample=(\w+)/.exec(location.search), tab = [...TABS, CIRCLE].find(t => t[0] === (q && q[1])) || TABS[0]; // circle＝前に出した仲間ページの住所（タブには出さない）
   if (location.hash !== tab[2]) history.replaceState(null, '', location.pathname + location.search + tab[2]);
   window.MJ_SAMPLE = tab[0];
   document.addEventListener('DOMContentLoaded', () => {
-    const st = document.createElement('style'); st.textContent = `.smp{box-sizing:border-box;padding:10px 12px;background:#FFF6DF;color:#5B4300;border-bottom:1px solid #EBD9A6}.smp-in{max-width:960px;margin:0 auto;display:grid;gap:8px}.smp p{margin:0;font-size:13px;font-weight:700;line-height:1.5;text-align:center}.smp .seg{margin:0;background:#EFE1B8}.smp .seg a{flex:1;display:grid;place-items:center;height:36px;border-radius:8px;color:#5B4300;font-size:14px;font-weight:700;text-decoration:none}.smp .seg a.on{background:#fff;color:#177083;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.14)}.smp .smp-go{justify-self:center;display:inline-flex;align-items:center;min-height:36px;color:#177083;font-size:14px;font-weight:800;text-underline-offset:3px}`; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = `.smp{box-sizing:border-box;padding:10px 12px;background:#FFF6DF;color:#5B4300;border-bottom:1px solid #EBD9A6}.smp-in{max-width:960px;margin:0 auto;display:grid;gap:8px}.smp p{margin:0;font-size:13px;font-weight:700;line-height:1.5;text-align:center}.smp .seg{margin:0;background:#EFE1B8}.smp .seg a{flex:1;display:grid;place-content:center;height:44px;border-radius:8px;color:#5B4300;font-size:14px;font-weight:700;line-height:1.25;text-align:center;text-decoration:none}.smp .seg small{display:block;font-size:11px;font-weight:700}.smp .seg a.on{background:#fff;color:#177083;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.14)}.smp .smp-go{justify-self:center;display:inline-flex;align-items:center;min-height:36px;color:#177083;font-size:14px;font-weight:800;text-underline-offset:3px}`; document.head.appendChild(st);
     const real = /^\/sample/.test(location.pathname), url = k => real ? '/sample/' + k : location.pathname + '?sample=' + k, el = document.createElement('div'); el.className = 'smp';
-    el.innerHTML = `<div class="smp-in"><p>サンプルです。点数を入れたり直したり、自由に試せます<br>（どこにも保存されません）</p><nav class="seg" aria-label="サンプルの切り替え">${TABS.map(t => `<a href="${url(t[0])}"${t === tab ? ' class="on" aria-current="page"' : ''}>${t[1]}</a>`).join('')}</nav><a class="smp-go" href="/">自分のゲームをはじめる ›</a></div>`;
+    el.innerHTML = `<div class="smp-in"><p>サンプルです。点数の入力も、自由に試せます<br>（どこにも保存されません）</p><nav class="seg" aria-label="サンプルの切り替え">${TABS.map(t => `<a href="${url(t[0])}"${t === tab ? ' class="on" aria-current="page"' : ''}>${t[1]}<small>${t[3]}</small></a>`).join('')}</nav><a class="smp-go" href="/">自分のゲームをはじめる ›</a></div>`;
     document.body.insertBefore(el, document.body.firstChild);
     const sv = window.showView; window.showView = function (name) { if (name === 'home' || name === 'login') { location.href = '/'; return; } return sv.apply(this, arguments); }; // トップへ戻る＝サンプルを終わる
     window.shareUrlOf = window.viewUrlOf = () => location.origin + '/sample/game'; // 架空のゲームのURLを人に送っても開けないので、サンプルのURLにする

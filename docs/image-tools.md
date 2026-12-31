@@ -118,25 +118,7 @@
 - **カードの縁でぴったり切らない**（角の外に別の色が残る・枠の線が欠ける）。上のタブ・期間の行も入れて、周りに地の色を少し（12px）残して切る。
   `tools/shoot_feature_screens.py` の `cshot(選ぶ要素の並び, 名前)`（全部の要素と中の要素を囲む四角＋余白。中でスクロールする箱は `own=True`）。お知らせ「マイページを追加しました」の4枚はこれで撮る（assets/screens に直接 JPEG）
 - シート（結果のシート）は暗い幕の上に出るので、幕を地の色にし、画面を縦に長くして中を全部見せてから切る
-- **LPの成績の節（2〜5枚目）は画像ではなく本物のHTMLを埋めこむ**（2026-11-05〜・何度か「画像を横に広げる」「周りごと撮る」を試したがユーザーの指摘で撤回し、
-  最終的に「自分の成績」カードと同じ、本物のDOMを縮小して埋めこむ方式にした。実際に指で横スクロール・縦スクロール・スワイプができる）。
-  撮り方: `LP_PLAN=tools/shoot_lp_live_plan.py python tools/shoot_lp_screens.py まじゃすこ素材/data/circle_anon.json`（本物の仲間ページの名前を置きかえたデータが要る＝個人PCで。
-  データはリポジトリに入れない）で、成績表（合計/個人戦/チーム戦の3状態）・総当たり表（同3状態）・通算順位（通算スコア・平均着順・トップ率・ラス回避・
-  最高点数・最低点数の6指標）・過去の試合（タイル・一覧・カレンダーの3状態）・自分の成績、計15+1枚のHTMLを
-  `まじゃすこ素材/ig/shots/lp-live-*.html` に書き出す（`clone_html()`：`id`・`on*`・`data-*`・`role`・`aria-*`・`tabindex` を外した複製。
-  「画像」ボタン（`.cc-head-r`）・「個人ページに追加」「送る」ボタン（`.mp-acts-r`）は撮影時に丸ごと削除。
-  色つきの枠は `style.boxShadow='none'` を複製前に当てて消す）。そのあと `python tools/splice_lp_live.py` が index.html の該当 figure を書きかえる
-  （正規表現で `<figure>...` を丸ごと置換。もとの画像コピーと同じく、プライベート素材から公開リポジトリへの書き込みなのでユーザー確認のうえで実行）。
-  **id・onclickを外しているので、本番のアプリ関数（renderCircle等）は呼べない**（LP上の複製にはid`#circle-body`等が無く効かない上、裏に隠れている
-  本物の画面のidと衝突する危険があるため、あえて外している。合計/個人戦/チーム戦の切り替えだけは下記の`initLpKindSwap()`でLP独自に動かしている）
-- **成績表・総当たり表は本物の合計/個人戦/チーム戦ボタンをタップして切り替える**（`.lp-touch.lp-kind-wrap` > `.lp-kind-st`（`data-k="all|ind|team"`）×3を
-  重ねて `display:none`/`.on`で出し分け。`initLpKindSwap()` が `.sk-seg button` のクリックを拾い、押された位置（0/1/2）から`data-k`を決めて切り替える、
-  LP専用の軽いクリックハンドラ。2026-11-05〜。表は本物の `.tbl-scroll`/`.mx-scroll`（`overflow-x:auto`・`position:sticky`）のまま＝横スクロールも本物の動き）。
-  **枠（`.lp-shot.lp-touch`）は `overflow-y:auto; overflow-x:hidden`**（縦だけ）にして、横方向は必ず内側の表に渡す＝枠ごと指で引っぱられたり
-  縁の色が見えたりしないようにする（枠側も両軸 `overflow:auto` にしていた旧実装は、内側のネイティブな横スクロールと競合して枠自体が動くバグがあった）
-- **通算順位・過去の試合は本物のカードをスワイプで切り替える**（`.lp-touch-multi` > `.lp-live-swipe`（横スクロール＋`scroll-snap-type:x`） > `.lp-live-pane`×N。
-  指標ごと/タイル・一覧・カレンダーごとに別々に撮ったHTMLを並べるだけで、JSのタブ送りは書いていない＝ネイティブのスワイプがそのまま効く）
-- どのカードも実際の横幅(358px)を枠の幅(`--cw`)に合わせて`transform:scale()`で縮小（`fitLpLive()`。自分の成績カードと同じ仕組みを他のカードにも拡張）
+- `tools/shoot_lp_live_plan.py`・`tools/splice_lp_live.py`（LPの成績の節に本物のHTMLを埋めこむ道具）は、節を消したので使わない（2026-12-31）。`tools/shoot_team_demo.py` は記事（blog-team-league）の画面用に残す
 
 ## アプリ実画面のスクショ（IG v2・テーマWeek用）
 - `tools/shoot_app_screens.py` で撮影し `まじゃすこ素材/ig/shots/` へ。make_ig_v2.py / make_ig_team.py がこれを合成する

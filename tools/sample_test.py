@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""サンプル（/sample/game・me・circle ＝ assets/sample.js）の確かめ（python3 tools/sample_test.py・約20秒）。
+"""サンプル（/sample/game・team・me・circle ＝ assets/sample.js）の確かめ（python3 tools/sample_test.py・約20秒）。
 いちばん大事なこと: 本物の保存（localStorage・IndexedDB）を1つも読み書きしない・本番のデータベースに1つも届かない。
-ほか: 3つの画面が開く・点数を入れて直せる・スコアがアプリの計算と同じ・320pxではみ出さない・LPにボタンがある・サンプルでないページは今までどおり"""
+ほか: 3つのタブと仲間ページが開く・点数を入れて直せる・スコアがアプリの計算と同じ・320pxではみ出さない・LPにボタンがある・サンプルでないページは今までどおり"""
 import functools, http.server, os, socketserver, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
@@ -13,7 +13,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(Q, directory=ROOT)); srv.daemon_threads = True
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f"http://127.0.0.1:{srv.server_address[1]}"
-WANT = {"game": "view-game", "me": "view-history", "circle": "view-circle"}
+WANT = {"game": "view-game", "team": "view-game", "me": "view-history", "circle": "view-circle"}
 
 def one(k):
     out = []; ok = lambda n, c, i="": out.append((bool(c), f"{k}: {n}", i))
@@ -26,26 +26,29 @@ def one(k):
         pg.on("websocket", lambda w: db.append(w.url)); pg.on("dialog", lambda d: (er.append("dialog " + d.message), d.dismiss()))
         pg.goto(f"{B}/sample/{k}"); pg.wait_for_timeout(1800)
         ok("画面が開く", pg.evaluate("document.querySelector('.view.active').id") == WANT[k], pg.evaluate("document.querySelector('.view.active').id"))
-        ok("案内と切り替えがある", pg.evaluate("document.querySelectorAll('.smp .seg a').length === 3 && document.querySelector('.smp .on').textContent") == {"game": "ゲーム画面", "me": "個人ページ", "circle": "仲間ページ"}[k])
+        ok("案内と切り替えがある", pg.evaluate("document.querySelectorAll('.smp .seg a').length === 3 && ((document.querySelector('.smp .on') || {}).textContent || '')") == {"game": "ゲーム画面個人戦", "team": "ゲーム画面チーム戦", "me": "マイページログイン後", "circle": ""}[k])
         ok("横にはみ出さない", pg.evaluate("document.documentElement.scrollWidth") <= 320)
         ok("余計な知らせ・シートが開かない", pg.evaluate("!document.querySelector('.toast.show, .modal-backdrop.open, .clx-ov, .sheet.open')"), pg.evaluate("(document.querySelector('.toast.show, .modal-backdrop.open, .clx-ov, .sheet.open')||{}).textContent"))
-        if k == "game":
+        if k in ("game", "team"):
+            ok("個人戦・チーム戦のとおり", pg.evaluate("!!(activeGame.settings.teams || activeGame.teams)") == (k == "team"))
             ok("スコアがアプリの計算と同じ・点数の合計が合う", pg.evaluate("appState.games.every(g => g.rounds.every(r => JSON.stringify(roundScores(r, g.settings)) === JSON.stringify(r.scores) && r.points.reduce((a, b) => a + b, 0) === g.settings.startPoints * r.points.length))"))
             n = pg.evaluate("activeGame.rounds.length")
             pg.evaluate("""async () => { openSheet(-1); await new Promise(r => setTimeout(r, 200)); sheetSelected = [0,1,2,3]; renderSheetMembers(); renderSheetInputs(); ['450','280','190'].forEach((v, i) => { document.getElementById('si-' + i).value = v; }); autoFill(); await new Promise(r => setTimeout(r, 150)); submitRound(); }"""); pg.wait_for_timeout(900)
             ok("点数を入れられる", pg.evaluate("activeGame.rounds.length") == n + 1)
             ok("共有のURLはサンプルのURL", pg.evaluate("shareUrlOf('x')").endswith("/sample/game"))
-        if k == "me": ok("成績が出る", "通算スコア" in pg.evaluate("document.getElementById('mp-me').innerText"))
-        if k == "circle": ok("8人の名簿・13ゲーム", pg.evaluate("Object.keys(circleData.roster).length === 8 && Object.keys(circleSess).length === 13"))
+        if k == "me":
+            y = pg.evaluate("gameYears().length")
+            ok("成績が出る・4年分以上・はじめは全部の期間", "通算スコア" in pg.evaluate("document.getElementById('mp-me').innerText") and pg.evaluate("mpPeriod") == "all" and y >= 4, y)
+        if k == "circle": ok("8人の名簿・45ゲーム", pg.evaluate("Object.keys(circleData.roster).length === 8 && Object.keys(circleSess).length === 45"))
         ok("本番のデータベース・ログインに1つも届かない", not db, db[:3]); ok("エラーなし", not er, er[:3])
         pg.goto(B + "/404.html"); ok("本物の保存は1文字も変わらない", pg.evaluate("JSON.stringify(Object.entries(localStorage).sort())") == before)
         ok("IndexedDBを作らない", pg.evaluate("indexedDB.databases().then(d => d.length)") == 0)
         if k == "game":
             pg.goto(B + "/sample/game"); pg.wait_for_timeout(1500); ok("開き直すと元のサンプルに戻る", pg.evaluate("activeGame.rounds.length") == n)
-            pg.goto(B + "/index.html", wait_until="domcontentloaded"); pg.wait_for_timeout(600); ok("LPにボタンがあり、ふつうのページはサンプルにならない", pg.evaluate("document.querySelectorAll('.lp-try a[href^=\"/sample/\"]').length === 2 && !window.MJ_SAMPLE && !document.querySelector('.smp')"))
+            pg.goto(B + "/index.html", wait_until="domcontentloaded"); pg.wait_for_timeout(600); ok("LPにボタンがあり、ふつうのページはサンプルにならない", pg.evaluate("document.querySelectorAll('.lp-try a[href^=\"/sample/\"]').length === 3 && !window.MJ_SAMPLE && !document.querySelector('.smp')"))
         b.close()
     return out
 
-with ThreadPoolExecutor(3) as ex: res = [x for r in ex.map(one, WANT) for x in r]
+with ThreadPoolExecutor(4) as ex: res = [x for r in ex.map(one, WANT) for x in r]
 for c, n, i in res: print("PASS" if c else "FAIL", n, "" if c else i)
 bad = [r for r in res if not r[0]]; print("SAMPLE TEST: ALL PASS" if not bad else f"SAMPLE TEST: {len(bad)} FAIL"); sys.exit(1 if bad else 0)
