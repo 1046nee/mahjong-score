@@ -25,15 +25,15 @@ KAMI = (("ゆう", "35,000"), ("さと", "28,000"), ("けん", "21,000"), ("み�
 def kami(p, k=1.0, rot=(0, 0, 0), n=4, kotae=0, gokei=None, name="kami", chigai=False):
     """手書きのスコア表（寝かせて、字の上が +y）。1.8×2.4。n＝書けた行の数（小数＝とちゅう）・kotae＝答えの数・gokei＝合計の字"""
     e = kara(name, p, rot, None, k); hk((0, 0, 0), (1.80, 2.40, .012), "#F7F3E6", .3, e, .9, n=name + "k"); g = "#9CA7A8"; ink = mat("enpitsu_ji", "#2C3238", .8)
-    for y in (.95, .60, .18, -.24, -.66, -1.08): hk((0, y, .008), (1.62, .010, .004), g, 0, e, n="kei")
+    for y in (.95, .60, .22, -.15, -.52, -.89): hk((0, y, .008), (1.62, .010, .004), g, 0, e, n="kei")
     for x in (-.32, .30): hk((x, -.03, .008), (.010, 1.96, .004), g, 0, e, n="kei")
     for x, tx in ((-.58, "名前"), (0, "点数"), (.58, "スコア")): ji(tx, (x, .77, .012), .15, "#6B7678", rot=(0, 0, 0), par=e)
     for i, (na, te) in enumerate(KAMI):
-        y = .39 - .42 * i; q = cl(n - i)
-        if q > .05: FUDE(na, (-.58, y, .013), .30, ink, (0, 0, .03), e)
-        if q > .3: FUDE(te[:max(1, int(len(te) * sg(q, .3, 1)))], (0, y, .013), .235, ink, (0, 0, .02 * (-1) ** i), e)
-        if i < kotae: FUDE("+18.0" if chigai and i == 1 else KOTAE[i], (.58, y, .013), .26, ink, (0, 0, -.02), e)
-    if gokei: FUDE("合計", (-.02, -.87, .013), .24, ink, (0, 0, 0), e); FUDE(gokei, (.58, -.87, .013), .30, mat("aka_ji", "#C92F42", .7), (0, 0, -.03), e)
+        y = .41 - .37 * i; q = cl(n - i)
+        if q > .05: FUDE(na, (-.62, y, .013), .235, ink, (0, 0, .03), e)
+        if q > .3: FUDE(te[:max(1, int(len(te) * sg(q, .3, 1)))], (0, y, .013), .175, ink, (0, 0, .02 * (-1) ** i), e)
+        if i < kotae: FUDE("+18.0" if chigai and i == 1 else KOTAE[i], (.60, y, .013), .170, ink, (0, 0, -.02), e)
+    if gokei: FUDE("合計", (-.02, -1.03, .013), .20, ink, (0, 0, 0), e); FUDE(gokei, (.60, -1.03, .013), .23, mat("aka_ji", "#C92F42", .7), (0, 0, -.03), e)
     return e
 def enpitsu(p, rot=(0, 0, 0), k=1.0, par=None):
     e = kara("enpitsu", p, rot, par, k); bou((0, 0, .14), (0, 0, 1.55), .042, mat("enp", "#F0A21C", .4, coat=.3), None, e); bou((0, 0, 0), (0, 0, .14), .004, mat("enp2", "#E9CFA0", .7), .042, e); bou((0, 0, 1.55), (0, 0, 1.68), .044, mat("enp3", "#D86A7A", .7), None, e); return e

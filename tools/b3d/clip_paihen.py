@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """「麻雀牌の、変遷150年」の、この動画だけの所（daihon_clip.py が読む）。絵は paihen3d.py（物）と paihen_hito.py（人）"""
-borrow("hen_kit.py", {"nendai", "hyou_n", "fuda_ita", "temae", "nafuda"})
+borrow("hen_kit.py", {"nendai", "hyou_n", "fuda_ita", "temae", "nafuda", "sageru"}); SAGE5 = dict(nokoru=160, deji=110)
 NAVY = (24, 52, 78); NA = ("立てて並ぶ", "裏で分からない", "機械で裏返る", "上下がそろう"); KK = {0: ("hone", 3.85), 1: ("jushi_gi", 2.75), 2: ("jishaku_gi", 3.1), 3: ("ue", 4.32)}
 ITA = {"kami": (GR, "400年ほど前　紙の札"), "kami_ng": (OR, "困りごと　立たない"), "hone": (GR, "1870年代　骨と竹の牌"), "hone_ng": (OR, "困りごと　裏で分かる"), "jushi": (GR, "1960年代　樹脂の牌"), "jushi_gi": (NAVY, "しくみ　同じ材料で固める"), "ura_ng": (OR, "困りごと　裏返せない"),
        "jishaku": (GR, "1970年代　磁石入りの牌"), "jishaku_gi": (NAVY, "しくみ　同じ極は押し合う"), "ue_ng": (OR, "困りごと　逆さま"), "ue": (GR, "2020年　2ミリずらす"), "matome": (GR, "4つとも、直った"), "nokoru": (OR, "残った困りごと　スコア計算"), "deji": (GR, "今　スコアは、スマホで")}
@@ -8,6 +8,7 @@ NEN = ((0, "紙の札"), (.55, "骨と竹"), (1.10, "樹脂"), (1.65, "磁石入
 DT0, DT1 = 1.35, 2.75
 def gamen(u): n = META["in_n"]; j = int((u - DT0) / .12); return "in_pick4" if j < 0 else f"in_t{j:02d}" if j < n else "in_filled" if u < DT1 else "rank"
 def OVER(im, k, u, d, A, s):
+    sageru(im, SAGE5.get(k, 0))
     if k == "hensen": nendai(im, u, d, "麻雀牌の、変遷150年", NEN); return True
     if k == "deji": temae(im, gamen(u), u, .10, 400, None, 1005)
     if k != "ap_end": hyou_n(im, k, u, NA, KK, "まだ", "直った"); fuda_ita(im, k, u, ITA); nafuda(im, A)

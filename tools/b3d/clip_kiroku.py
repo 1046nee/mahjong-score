@@ -1,14 +1,18 @@
 # -*- coding: utf-8 -*-
 """「スコア計算の、変遷60年」の、この動画だけの所（daihon_clip.py が読む）。絵は kiroku3d.py（物）と kiroku_hito.py（人）。画面は daihon_appshot.py shinka と同じ（点数を入れる → 順位）"""
-borrow("hen_kit.py", {"nendai", "hyou_n", "fuda_ita", "temae", "nafuda"})
+borrow("hen_kit.py", {"nendai", "hyou_n", "fuda_ita", "temae", "nafuda", "sageru"}); SAGE5 = dict(te=170, te_ng=150, sha=170, deji=110, deji2=130, shiki=40, mini=95, den_gi=70)      # 人の顔を、上の表と札の下へ
 NAVY = (24, 52, 78); NA = ("書く", "計算する", "確かめる", "見せる", "残す"); KK = {1: ("mini", 1.35), 2: ("hyo", 3.3), 3: ("sha", 2.3), 4: ("deji2", 1.6)}
 ITA = {"te": (NAVY, "昔　全部、人の手"), "shiki": (NAVY, "スコア計算とは"), "te_ng": (OR, "困りごと　合わない"), "den": (GR, "1964年　最初のころの電卓"), "den_gi": (NAVY, "しくみ　部品が約4,000個"), "den_ng": (OR, "困りごと　持っていけない"), "mini": (GR, "1972年　片手にのる電卓"), "mini_gi": (NAVY, "しくみ　1枚に、まとめた"), "mini_ng": (OR, "困りごと　最初から"),
        "hyo": (GR, "1979年　表計算"), "hyo_ng": (OR, "困りごと　見るのは、1人"), "sha": (GR, "2010年代　写真で送る"), "sha_ng": (OR, "困りごと　埋もれる"), "deji": (GR, "今　スマホで、全部"), "deji2": (GR, "今　全員に、残る"), "matome": (GR, "残ったのは、1つ")}
+SUBY = {"den": 1400, "hyo": 1400}      # 値段の札と、合計の行を、字幕でかくさない
+BUB = {("te_ng", 0): (9, 0, 60)}
 NEN = ((0, "紙とえんぴつ"), (.55, "1964年"), (1.10, "1979年"), (1.65, "今"))
 DT0, DT1 = 1.15, 2.55      # 点数を打ち始める秒・順位が出る秒
 def gamen(u): n = META["in_n"]; j = int((u - DT0) / .12); return "in_pick4" if j < 0 else f"in_t{j:02d}" if j < n else "in_filled" if u < DT1 else "rank"
 def OVER(im, k, u, d, A, s):
+    sageru(im, SAGE5.get(k, 0))
     if k == "hensen": nendai(im, u, d, "スコア計算の、変遷60年", NEN, 80); return True
+    if k == "te_ng": bubble(im, (.76, .43), "もう1回…", u - 1.55, 60, -150)
     if k == "deji": temae(im, gamen(u), u, .10, 400, None, 1005)
     if k != "ap_end": hyou_n(im, k, u, NA, KK, "人", "機械"); fuda_ita(im, k, u, ITA)
     return False
