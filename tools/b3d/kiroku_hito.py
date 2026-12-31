@@ -10,25 +10,25 @@ def heya(pais="yama", yoru=0.0):
         if pais == "yama": SHU.yamas()
     oku_(f, (0, 0, TOPM), .1)
 T_K = dict(te=3.15, te_ng=2.62, sha=3.39, deji=4.91, deji2=3.71, ap_end=5.06)
-P0 = V3((0, .30, TOPM + .004))      # 集計係の前の、紙
+P0 = V3((0, .355, TOPM + .004))      # 集計係の前の、紙
 def s_te(u):
     """集計係だけが、紙に書いている。ほかの3人は、もう次の山を積んでいる"""
-    t = u * T_K["te"]; heya("yama"); hyo(P0, (0, 0, math.pi), 1.0); w = V3((.03 * math.sin(t * 13), .36 - .05 * (t % 1.0) + .012 * math.sin(t * 21), TOPM + .05)); f = lambda q: .5 + .5 * math.sin(t * 5 + q)
+    t = u * T_K["te"]; heya("yama"); hyo(P0, (0, 0, math.pi), .70); w = V3((.03 * math.sin(t * 13), .40 - .05 * (t % 1.0) + .012 * math.sin(t * 21), TOPM + .05)); f = lambda q: .5 + .5 * math.sin(t * 5 + q)
     kotatsu({0: "smile", 1: "joy", 2: "n", 3: "joy"}, {2: {1: w, -1: V3((.16, .44, TOPM + .035))}, 1: {1: V3((.34, .10 + .05 * f(0), TOPM + .06 + .03 * f(1))), -1: V3((.34, -.16 + .05 * f(0), TOPM + .06 + .03 * f(1)))}, 3: {1: V3((-.34, -.14 + .05 * f(2), TOPM + .06 + .03 * f(3))), -1: V3((-.34, .12 + .05 * f(2), TOPM + .06 + .03 * f(3)))}}, {1: .25 * es(t, 1.6, 2.0), 3: -.25 * es(t, 1.9, 2.3)}, {2: .20}); motsu(2, enpitsu, "R", (0, .035, .02), 1.0, (-.5, .3, 0))
     miru((0, .22, TOPM + .16), 1.42 - .16 * nm_(u), 44, -8 + 14 * u)
 def s_te_ng(u):
     """合計が 0 にならない。4人が、同時に天井を見る"""
-    t = u * T_K["te_ng"]; heya("yama"); hyo(P0, (0, 0, math.pi), 1.0); g = es(t, 1.15, 1.50); ue = -.42 * g; f = "worry"; q = es(t, .15, .40)
+    t = u * T_K["te_ng"]; heya("yama"); hyo(P0, (0, 0, math.pi), .70); g = es(t, 1.15, 1.50); ue = -.42 * g; f = "worry"; q = es(t, .15, .40)
     kotatsu({0: f, 1: f, 2: "wow" if t < 1.1 else f, 3: f}, {2: {1: V3((-.13, .46, TOPM + .035 + .22 * g)), -1: V3((.13, .46, TOPM + .035))}}, {1: .10, 3: -.10}, {0: ue, 1: ue, 2: .20 * (1 - g) + ue, 3: ue})
     if q > .01:      # 合計 +10.0 が、紙の上に立ち上がる
-        o = mj("+10.0", (0, .20, TOPM + .235 + .010 * math.sin(t * 5)), .085, "#FF5A4A", 1.6, (math.pi / 2 - .5, 0, 0)); o.scale = (q * (1 + .3 * math.sin(math.pi * q)),) * 3; KG.fuchi(V3((0, .215, TOPM + .230)), .135 * q, X.mat("akamaru", "#E8342A", .5, 2.0), .006, 48, (math.pi / 2 - .5, 0, 0))
+        o = mj("+10.0", (0, -.02, TOPM + .265 + .010 * math.sin(t * 5)), .105, "#FF5A4A", 1.6, (math.pi / 2 - .5, 0, 0)); o.scale = (q * (1 + .3 * math.sin(math.pi * q)),) * 3; KG.fuchi(V3((0, -.005, TOPM + .260)), .165 * q, X.mat("akamaru", "#E8342A", .5, 2.0), .006, 48, (math.pi / 2 - .5, 0, 0))
     rd = random.Random(3); [X.tama((rd.uniform(-.16, .16), .28 + rd.uniform(-.05, .10), TOPM + .010), rd.uniform(.004, .008), X.mat("kesu_k", "#8A8F94", .9)) for _ in range(26)]
     miru((0, .16, TOPM + .20), 1.50 - .08 * u, 38, 6 - 8 * u)
 def suma_(i, side="R", k=1.0): motsu(i, lambda: _KM(k), side, (0, .05, .05), 1.0, (-.45, 0, 0))
 def _KM(k): X.box((0, 0, 0), (.074 * k, .009 * k, .150 * k), X.mat("sumaB", "#10181D", .2), bev=.004); X.box((0, .0048 * k, 0), (.068 * k, .0006, .142 * k), X.mat("sumaG", "#EAF4F2", .3, 1.4), bev=0)
 def s_sha(u):
     """表をパシャッ → 写真が3つに分かれて、3人の手元のスマホへ飛ぶ"""
-    t = u * T_K["sha"]; heya("yama"); hyo(P0 + V3((0, -.06, 0)), (0, 0, math.pi), 1.0); C = V3((0, .24, TOPM + .02)); a = es(t, .10, .55) * (1 - es(t, 1.7, 2.1)); H = V3((-.10, .46, TOPM + .06)).lerp(V3((-.02, .40, TOPM + .34)), a); fl = math.exp(-abs(t - 1.02) * 16)
+    t = u * T_K["sha"]; heya("yama"); hyo(P0, (0, 0, math.pi), .70); C = V3((0, .34, TOPM + .02)); a = es(t, .10, .55) * (1 - es(t, 1.7, 2.1)); H = V3((-.10, .46, TOPM + .06)).lerp(V3((-.02, .40, TOPM + .34)), a); fl = math.exp(-abs(t - 1.02) * 16)
     Q = {0: V3((.13, -.46, TOPM + .16)), 1: V3((.46, .10, TOPM + .16)), 3: V3((-.46, .10, TOPM + .16))}; kotatsu({0: "smile", 1: "joy" if t > 2.1 else "smile", 2: "smile", 3: "joy" if t > 2.2 else "smile"}, {2: {1: H, -1: V3((.13, .46, TOPM + .035))}, 0: {1: Q[0]}, 1: {1: Q[1]}, 3: {-1: Q[3]}}, {}, {2: .20, 0: .18, 1: .16, 3: .16}); suma_(2); suma_(0); suma_(1); suma_(3, "L"); X.point(C + V3((0, 0, .30)), 26 * fl, "#FFFFFF", .06)
     for j, s in enumerate((0, 1, 3)):      # 飛んでいく写真
         q = es(t, 1.35 + .10 * j, 2.15 + .10 * j)
