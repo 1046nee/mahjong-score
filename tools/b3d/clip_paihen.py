@@ -14,7 +14,7 @@ def OVER(im, k, u, d, A, s):
     if k != "ap_end": hyou_n(im, k, u, NA, KK, "まだ", "直った"); fuda_ita(im, k, u, ITA); nafuda(im, A)
     return False
 def CUES():
-    a = at_; c = [FO.cue(0.0, "紙", -14)] + [FO.cue(a("hensen") + x, "牌", 4) for x, _ in NEN[1:]] + [FO.cue(a("op") + .15, "ブーン", -2), FO.cue(a("op") + .35, "牌", 2), FO.cue(a("kami") + .10, "めくる", 3), FO.cue(a("kami") + 1.6, "牌", 3)]
+    a = at_; c = [FO.cue(0.0, "紙", -14)] + [FO.cue(a("hensen") + x, "牌", -3) for x, _ in NEN[1:]] + [FO.cue(a("op") + .15, "ブーン", -2), FO.cue(a("op") + .35, "牌", 2), FO.cue(a("kami") + .10, "めくる", 3), FO.cue(a("kami") + 1.6, "牌", 3)]
     c += [FO.cue(a("kami_ng") + .92 + .11 * i, "紙", -2) for i in range(7)] + [FO.cue(a("kami_ng") + 1.95, "紙", 1), FO.cue(a("hone") + 1.0, "牌", 5)] + [FO.cue(a("hone") + 1.6 + .32 * i, "鉛筆", -4) for i in range(5)] + [FO.cue(a("hone") + 3.80, "牌", 6), FO.cue(a("hone_ng") + 1.6, "ポン", 0), FO.cue(a("hone_ng") + 2.7, "牌", 3)]
     c += [FO.cue(a("jushi") + 1.95 + .13 * i, "牌", -8) for i in range(6)] + [FO.cue(a("jushi") + 2.6, "ドン", 1), FO.cue(a("jushi") + 3.5, "キラ", 0), FO.cue(a("jushi_gi") + .8, "牌", 2)] + [FO.cue(a("jushi_gi") + 1.2 + .20 * i, "牌", -4) for i in range(8)] + [FO.cue(a("ura_ng") + .65, "倒牌", 0), FO.cue(a("ura_ng") + 1.5, "ポン", 0)]
     c += [FO.cue(a("jishaku") + 1.0, "牌", 6)] + [FO.cue(a("jishaku") + 1.3 + x, "牌", 1) for x in (.46, .66, .86, 1.06, 1.39)] + [FO.cue(a("jishaku_gi") + 1.0, "ブーン", -2), FO.cue(a("jishaku_gi") + 2.62, "牌", 2), FO.cue(a("jishaku_gi") + 3.1, "牌", 6)] + [FO.cue(a("ue_ng") + .4, "倒牌", -1)] + [FO.cue(a("ue_ng") + 1.05 + .2 * i, "牌", 0) for i in range(4)]
