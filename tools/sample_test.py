@@ -37,7 +37,7 @@ def one(k):
             ok("点数を入れられる", pg.evaluate("activeGame.rounds.length") == n + 1)
             ok("共有のURLはサンプルのURL", pg.evaluate("shareUrlOf('x')").endswith("/sample/game"))
         if k == "me":  # タブの切り替え（ページを読み直さない・入れた点数が残る・住所と印が合う・「戻る」でも合う）
-            pg.evaluate("window.__keep = 1"); T = lambda x: (pg.click(f".smp .seg a[data-k={x}]"), pg.evaluate("""({v: activeViewName(), id: sessionId, name: activeGame && activeGame.name, h: (document.getElementById('view-game').innerText.match(/チーム戦 冬の陣/) || [''])[0], on: [...document.querySelectorAll('.smp .on')].map(a => a.dataset.k).join(), u: location.pathname, keep: window.__keep, n: activeGame && activeGame.rounds.length, y: scrollY})"""))[1]
+            pg.evaluate("window.__keep = 1"); T = lambda x: (pg.click(f".smp .seg a[data-k={x}]"), pg.evaluate("""({v: activeViewName(), id: sessionId, name: activeGame && activeGame.name, h: (document.getElementById('view-game').innerText.match(/チーム戦 .の陣/) || [''])[0], on: [...document.querySelectorAll('.smp .on')].map(a => a.dataset.k).join(), u: location.pathname, keep: window.__keep, n: activeGame && activeGame.rounds.length, y: scrollY})"""))[1]
             a = T("team"); ok("チーム戦へすぐ変わる", a["v"] == "game" and a["h"] and a["on"] == "team" and a["u"] == "/sample/team" and a["keep"], a)
             a = T("game"); n = a["n"]; ok("個人戦へすぐ変わる", a["v"] == "game" and a["name"] == "金曜の麻雀" and not a["h"] and a["on"] == "game" and a["u"] == "/sample/game" and a["keep"], a)
             pg.evaluate("""async () => { openSheet(-1); await new Promise(r => setTimeout(r, 200)); sheetSelected = [0,1,2,3]; renderSheetMembers(); renderSheetInputs(); ['450','280','190'].forEach((v, i) => { document.getElementById('si-' + i).value = v; }); autoFill(); await new Promise(r => setTimeout(r, 150)); submitRound(); }"""); pg.wait_for_timeout(900)
@@ -46,8 +46,10 @@ def one(k):
             pg.evaluate("joinSession('SampLeGm23')"); pg.wait_for_timeout(400); ok("アプリの中から開いてもタブの印が合う", pg.evaluate("document.querySelector('.smp .on').dataset.k") == "team")
             pg.go_back(); pg.wait_for_timeout(400); ok("「戻る」でマイページへ", pg.evaluate("activeViewName() + document.querySelector('.smp .on').dataset.k + window.__keep") == "historyme1")
             y = pg.evaluate("gameYears().length")
+            ty = pg.evaluate("Object.values(appState.games.filter(g => g.settings.teamMode).reduce((o, g) => { const k = new Date(g.createdAt).getFullYear(); o[k] = (o[k] || 0) + 1; return o; }, {}))")
+            ok("チーム戦が毎年何回かある", len(ty) >= 4 and sum(n >= 2 for n in ty) >= 4, ty)
             ok("成績が出る・4年分以上・はじめは全部の期間", "通算スコア" in pg.evaluate("document.getElementById('mp-me').innerText") and pg.evaluate("mpPeriod") == "all" and y >= 4, y)
-        if k == "circle": ok("8人の名簿・45ゲーム", pg.evaluate("Object.keys(circleData.roster).length === 8 && Object.keys(circleSess).length === 45"))
+        if k == "circle": ok("8人の名簿・60ゲーム", pg.evaluate("Object.keys(circleData.roster).length === 8 && Object.keys(circleSess).length === 60"))
         ok("本番のデータベース・ログインに1つも届かない", not db, db[:3]); ok("エラーなし", not er, er[:3])
         pg.goto(B + "/404.html"); ok("本物の保存は1文字も変わらない", pg.evaluate("JSON.stringify(Object.entries(localStorage).sort())") == before)
         ok("IndexedDBを作らない", pg.evaluate("indexedDB.databases().then(d => d.length)") == 0)
