@@ -3,7 +3,7 @@
 8つ目（写真は、LINEへ）は、ここで描くトークの画面（架空のアプリ。どのアプリにも似せない）"""
 SAY_ = lambda k, j: K[k]["say"][j][0] - K[k]["t"][0]
 BUB = {("op", 0): (9, 0, 60), ("a2", 0): (9, 0, 60), ("a7", 0): (9, 0, 60), ("a7", 1): (9, 0, 60), ("ochi", 0): (9, 0, 60)}      # 9＝OVER で、場所を決めて出す
-borrow("hen_kit.py", {"temae"}); CHECK = {**{n: ("ap_in", 1.9 + .14 * i) for i, n in enumerate((1, 3, 5, 6, 7))}, **{n: ("ap_mina", 1.2 + .16 * i) for i, n in enumerate((2, 4, 8))}}      # まじゃすこで、直る場面と秒
+borrow("hen_kit.py", {"temae", "sageru"}); SAGE8 = dict(a1=125, a2=165, a7=90, ap_calc=170, ap_mina=130, ochi=70); CHECK = {**{n: ("ap_in", 1.9 + .14 * i) for i, n in enumerate((1, 3, 5, 6, 7))}, **{n: ("ap_mina", 1.2 + .16 * i) for i, n in enumerate((2, 4, 8))}}      # まじゃすこで、直る場面と秒
 def maru8(im, k, u):
     """8つの丸。1つ進むたびに、その場面の絵で埋まり、最後にチェックが付く"""
     t = K[k]["t"][0] + u; r = 46; g = 14; x = 540 - (8 * 2 * r + 7 * g) / 2 + r; y = 352; t_ = t - K["op"]["t"][0] - 2.6; plate(im, 540, y, 8 * (2 * r + g) + 16, 2 * r + 30, INK, int(200 * ease(t_ / .2)), 24)
@@ -20,18 +20,18 @@ def maru8(im, k, u):
         x += 2 * r + g
 _M8 = {}; NANI = ("見ただけで分かる", "表が、消える", "マイナスの書き方", "自分の字が読めない", "たす・ひくの間違い", "ちょうど 10.0 ずれる", "1位から、引く", "写真が、見られない"); FUKU4 = ((0, "友達の家でも"), (.5, "会社でも"), (1.0, "学校でも"), (1.5, "旅館でも"))
 def OVER(im, k, u, d, A, s):
+    sageru(im, SAGE8.get(k, 0))      # 人の顔と式を、上の丸と札の下へ
     if k == "op":
         if u < 2.6: title(im, "麻雀の集計係あるある", u + .4, WHITE, 78, 352, INK)
-        if u < 2.05: t0, tx = [q for q in FUKU4 if u >= q[0]][-1]; title(im, tx, u - t0 + (.4 if not t0 else .1), GR, 72, 500)
+        if u < 2.05: t0, tx = [q for q in FUKU4 if u >= q[0]][-1]; title(im, tx, u - t0 + (.4 if not t0 else .1), GR, 68, 512)
         bubble(im, (.24, .40), "よろしく！", u - 2.30, 64, -150, till=1.0)      # 動画の題は、1コマ目から
     if k[0] == "a" and k[1:].isdigit(): title(im, f"{k[1:]}　{NANI[int(k[1:]) - 1]}", u + .1, GR if k not in ("a6", "a7", "a8") else OR, 62, 482)
-    if k == "a2": bubble(im, (.80, .40), "ちょっと見せて！", u - .15, 60, -150, till=1.1); bubble(im, (.22, .47), "ちょっと見せて！", u - 1.35, 60, -150)
-    if k == "a7": bubble(im, (.36, .36), "-10.0、させて！", u - .35, 62, -150, till=1.0); bubble(im, (.80, .47), "なんで！？", u - 1.42, 66, -140)
-    if k == "ochi": bubble(im, (.50, .33), "手が、勝手に…", u - .55, 62, -150)
+    if k == "a2": bubble(im, (.80, .48), "ちょっと見せて！", u - .15, 60, -150, till=1.1); bubble(im, (.22, .55), "ちょっと見せて！", u - 1.35, 60, -150)
+    if k == "a7": bubble(im, (.36, .41), "-10.0、させて！", u - .35, 62, -150, till=1.0); bubble(im, (.80, .52), "なんで！？", u - 1.42, 66, -140)
+    if k == "ochi": bubble(im, (.50, .365), "手が、勝手に…", u - .55, 62, -150)
     if k == "a8": a8t_(im, u, d)
     if k == "ap_in": q = [x for x in uchi_() if u >= x[0]][-1]; temae(im, q[1], u, .05, 400, None, 1005); title(im, "計算は、全部、自動", u, GR, 62, 482)
     if k == "ap_mina": title(im, "全員のスマホに、同じ表", u, GR, 62, 482); temae(im, "rank", u, 1.55, 400, None, 1005)
-    if k == "ap_calc": title(im, "そこで、まじゃすこ", u, GR, 70, 482)
     if k != "ap_end" and (k != "op" or u > 2.6): maru8(im, k, u)
     return False
 _P = {}
@@ -66,7 +66,7 @@ def mina_(im, u, d): scr(im, "rank"); head(im, "全員のスマホに、同じ�
 def iri_(im, u, d): iri(im, "in_pick4", u); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
 APPS = {"ap_calc": None}      # 部屋と4人を残したまま、手前にスマホを出す（OVER）
 def CUES():
-    c = [FO.cue(at_("op"), "ポン", 0)] + [FO.cue(at_("op") + x, "ポン", 0) for x in (.5, 1.0, 1.5, 2.0)] + [FO.cue(at_("op") + 2.1, "布", -2), FO.cue(at_("op") + 3.02, "置く", 4), FO.cue(at_("op") + 3.5, "ブーン", -2)] + [FO.cue(at_(s) + d, "キラ", -5) for s, d in CHECK.values()] + [, FO.cue(at_("a1") + .25, "ピッ", -6), FO.cue(at_("a1") + .62, "ピッ", -6), FO.cue(at_("a1") + SAY_("a1", 1) - .05, "キラ", -2)] + [FO.cue(at_("a2") + x, "紙", -2) for x in (.1, .6, 1.1, 1.6)]
-    c += [FO.cue(at_("a3") + .30, "紙"), FO.cue(at_("a4") + .60, "ポン", -4), FO.cue(at_("a5") + .24, "ピッ"), FO.cue(at_("a5") + .82, "ピッ"), FO.cue(at_("a5") + 1.36, "ピッ", 2), FO.cue(at_("a6") + .84, "ドン", 0), FO.cue(at_("a7") + .30, "布", -2), FO.cue(at_("a7") + 1.30, "ポン", -4), FO.cue(at_("a8") + SAY_("a8", 1) - .1, "タップ"), FO.cue(at_("a8") + SAY_("a8", 3) - .25, "タップ")]
+    c = [FO.cue(at_("op"), "ポン", -10)] + [FO.cue(at_("op") + x, "ポン", -8) for x in (.5, 1.0, 1.5, 2.0)] + [FO.cue(at_("op") + 2.1, "布", -2), FO.cue(at_("op") + 3.02, "置く", -2), FO.cue(at_("op") + 3.5, "ブーン", -2)] + [FO.cue(at_(s) + d, "キラ", -5) for s, d in CHECK.values()] + [FO.cue(at_("a1") + .25, "ピッ", -6), FO.cue(at_("a1") + .62, "ピッ", -6), FO.cue(at_("a1") + SAY_("a1", 1) - .05, "キラ", -2)] + [FO.cue(at_("a2") + x, "紙", -2) for x in (.1, .6, 1.1, 1.6)]
+    c += [FO.cue(at_("a3") + .30, "紙"), FO.cue(at_("a4") + .60, "ポン", -4), FO.cue(at_("a5") + .24, "ピッ"), FO.cue(at_("a5") + .82, "ピッ"), FO.cue(at_("a5") + 1.36, "ピッ", 2), FO.cue(at_("a6") + .84, "ドン", -6), FO.cue(at_("a7") + .30, "布", -2), FO.cue(at_("a7") + 1.30, "ポン", -4), FO.cue(at_("a8") + SAY_("a8", 1) - .1, "タップ"), FO.cue(at_("a8") + SAY_("a8", 3) - .25, "タップ")]
     return c + [FO.cue(at_("a8") + SAY_("a8", 2) - .05 + .13 * j, "めくる", -8) for j in range(3)] + [FO.cue(at_("ap_calc") + .55 + .085 * j, "ピッ", -6) for j in range(0, 8, 2)] + [FO.cue(at_("ap_calc") + 1.25, "キラ", 0)] + [FO.cue(at_("ap_in") + q[0], "タップ", -5) for q in uchi_()[1:]]
 ACTION = ("op", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "ap_calc", "ap_in", "ap_mina", "ochi")
