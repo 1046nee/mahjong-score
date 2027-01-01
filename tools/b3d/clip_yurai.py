@@ -5,7 +5,7 @@ borrow("hen_kit.py", {"hyou_pai", "sageru"}); PAI7 = ("p1", "s5", "m1", "s1", "z
 def OVER(im, k, u, d, A, s):
     sageru(im, dict(man=90, naka=80, seifu=80, bai=40, hatsu=40).get(k, 0))
     if k == "op" and u < 2.45: title(im, "牌の絵の、正体", u + .4, WHITE, 96, 352, INK)      # 動画の題は、1コマ目から
-    if k not in ("op", "ap_end") or k == "op" and u >= 2.45: hyou_pai(im, k, u, PAI7, KP, t0=2.50)
+    if k not in ("op", "ap_end"): hyou_pai(im, k, u, PAI7, KP, t0=2.50)
     if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 72, 510); 
     if k == "seifu": bubble(im, (.74, .50), "え、もどってきた", u - 2.75, 60, -150)      # 銭が出おわった、箱の上（手にのる銭をかくさない）
     if k == "ima": bubble(im, (.80, .60), "ツモ！", u - 2.10, 74, -60)
