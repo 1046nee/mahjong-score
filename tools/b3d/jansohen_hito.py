@@ -145,7 +145,7 @@ def s_moga(u):
     elif C == 1: tatsu(4, .78, 1.15, "smile", OB, FR - .25); obon(4, nose("kohi")); tati(4, True); v = sg(t, 1.30, 2.16); CK(((.20, -1.20, 1.45), (.13, .50, 1.14), 54), ((.16, -.98, 1.38), (.16, .50, 1.13), 54), v, 5)
     else:
         v = sg(t, 2.16, 4.24); suw(0, 0, k, "smile", nod=.10); kyakutachi("24"); tatsu(5, 1.35, 2.98, "smile", (V3((.13, -.56, 1.12)), V3((-.13, -.56, 1.12))), FR, turn=.3 * math.sin(t * 1.5)); tati(5, True)
-        aruku(4, (.62, 2.0), (-.30, 1.10), ns(v, .05, .80), "smile", OB); obon(4, nose("kohi")); CK(((1.10, -2.72, 2.20), (.10, .72, .88), 33), ((.10, -2.72, 2.00), (-.05, .78, .90), 35), ns(v, 0, 1), 14)
+        aruku(4, (1.95, -.05), (.98, -1.02), ns(v, .02, .75), "smile", OB); obon(4, nose("kohi")); CK(((1.10, -2.72, 2.20), (.10, .72, .88), 33), ((.10, -2.72, 2.00), (-.05, .78, .90), 35), ns(v, 0, 1), 14)
 kiru("moga", 1.30, 2.16)
 def tsukue(t, k=1.0, kurai=0.0):
     """地図を広げた、暗い部屋のつくえ。電気スタンドの灯り"""
@@ -154,7 +154,7 @@ def tsukue(t, k=1.0, kurai=0.0):
     if k: C = V3((.86, .55, .74)); shokki(C, "kohi"); K_ = V3((-.92, .78, .74)); maru(K_ + V3((0, 0, .02)), .11, .04, nuri_("#2E5A48", .35, coat=.4))
 def s_fue(u):
     """東京の古い地図。山手線の電車が走り、店の灯りが、1 → 2,000 と広がる"""
-    t = u * DUR_["fue"]; tsukue(t); q = ns(t, .12, 1.55); n = 1 + 1999 * q ** 1.7; ny = 1924 + 13 * ns(t, .1, .75); tokyo(n if q < 1 else 2100, None, t, 0, f"{int(round(ny))}年", f"約{2000:,}軒" if q >= 1 else f"{int(n):,}軒", .05 + t * .33, pop=ns(t, .28, .5)); x, y = tf(*EKI["東京"]); w = ns(t, .0, 1.5); CK(((x + .05, y - .85, 1.75), (x, y - .04, .77), 62), ((.0, -1.62, 2.66), (0, -.10, .77), 74), w, 16)
+    t = u * DUR_["fue"]; tsukue(t); q = ns(t, .12, 1.55); n = 1 + 1999 * q ** 1.7; ny = 1924 + 13 * ns(t, .1, .75); tokyo(n if q < 1 else 2100, None, t, 0, f"{int(round(ny))}年", f"約{2000:,}軒" if q >= 1 else f"{int(n):,}軒", .05 + t * .33, pop=ns(t, .70, .95)); x, y = tf(*EKI["東京"]); w = ns(t, .0, 1.5); CK(((x + .05, y - .85, 1.75), (x, y - .04, .77), 62), ((.0, -1.62, 2.66), (0, -.10, .77), 74), w, 16)
 def s_sen_ng(u):
     """同じ地図の灯りが、しずかに消えて 230軒 → 店の窓に、黒い布"""
     t = u * DUR_["sen_ng"]
@@ -180,7 +180,7 @@ def s_cha(u):
     """おかみさんが、お茶とおしぼりを運ぶ（店の全体） → カレーの寄り"""
     t = u * DUR_["cha"]; deru("55", ten=True); te_taku0("55"); k = "55"; g = lambda i: .010 * math.sin(t * 5 + i * 2); X.point((.1, -1.1, 1.9), 10, "#FFF0DC", .5)
     if t < 1.96:
-        v = t / 1.96; suw(7, 1, k, "smile", ((.13, -.37, .05 + g(1)), (-.13, -.385, .035)), nod=.06, turn=.3 * v); suw(2, 2, k, "joy" if v > .5 else "n", nod=.06, turn=-.35 * ns(v, .3, .7)); suw(6, 3, k, "smile", nod=.08, turn=-.2); suw(0, 0, k, "smile", nod=.10); kyakutachi("55"); tatsu(5, 1.45, 3.0, "smile", (V3((.13, -.56, 1.08)), V3((-.13, -.56, 1.08))), FR, turn=.3 * math.sin(t * 2)); tati(5, True); aruku(4, (.55, 2.35), (-.42, 1.02), ns(v, .0, .85), "smile", OB); obon(4, nose("ocha")); yuge_(V3((-2.02, .20, 1.0)), t, 2, .45); CK(((-1.10, -2.72, 2.20), (-.10, .72, .88), 33), ((-.10, -2.72, 2.00), (-.05, .78, .90), 35), ns(v, 0, 1), 14); return
+        v = t / 1.96; suw(7, 1, k, "smile", ((.13, -.37, .05 + g(1)), (-.13, -.385, .035)), nod=.06, turn=.3 * v); suw(2, 2, k, "joy" if v > .5 else "n", nod=.06, turn=-.35 * ns(v, .3, .7)); suw(6, 3, k, "smile", nod=.08, turn=-.2); suw(0, 0, k, "smile", nod=.10); kyakutachi("55"); tatsu(5, 1.45, 3.0, "smile", (V3((.13, -.56, 1.08)), V3((-.13, -.56, 1.08))), FR, turn=.3 * math.sin(t * 2)); tati(5, True); aruku(4, (1.95, -.10), (.98, -1.02), ns(v, .0, .85), "smile", OB); obon(4, nose("ocha")); yuge_(V3((-2.02, .20, 1.0)), t, 2, .45); CK(((-1.10, -2.72, 2.20), (-.10, .72, .88), 33), ((-.10, -2.72, 2.00), (-.05, .78, .90), 35), ns(v, 0, 1), 14); return
     v = (t - 1.96) / 1.26; wk = ki_("#9A6A3C", "#6A431F"); S_ = V3((.60, -.30, 0)); q = ns(v, 0, .45)
     suw(2, 2, k, "joy", ((.16, -.40, .05), (-.13, -.385, .035)), nod=.04, turn=-.20); suw(7, 1, k, "wow" if v < .55 else "joy", nod=.06, turn=-.15); tatsu(4, 1.52, .02, "smile", (V3((.10, -.64, .93)), V3((-.13, -.62, .96))), FR - 1.05, nod=.12); tati(4, True); W_ = V3((.98, -.42, 0)); hako_(W_ + V3((0, 0, .66)), (.42, .40, .03), wk, .1); X.bou(W_ + V3((0, 0, .65)), W_, .03, wk); maru(W_ + V3((0, 0, .02)), .16, .04, wk); C = W_ + V3((-.02, -.02, .677)); kare(C + V3((0, 0, .12 * (1 - q))), 1.35); yuge_(C + V3((0, .03, .06)), t, 2, .16); shokki(W_ + V3((.16, .12, .677)), "yunomi", 0)
     CK(((.50, -2.45, 1.85), (.66, -.02, .96), 46), ((.60, -2.20, 1.70), (.74, -.06, .94), 47), v, 7)
@@ -232,7 +232,7 @@ def s_peak(u):
     for L in HEYA.values(): vis(L, False)
     sora2("#CDE8F2", "#6FB4DC", .85); q = sg(t, .0, 1.85); nihon78(q * 1.08, t); X.light((-9, -12, 16), (0, 0, 0), 3600, "#FFF0D8", 5); X.light((10, -6, 12), (0, 0, 0), 1300, "#DCE8FF", 5); n = int(36173 * ns(t, .15, 1.62)); w = ns(t, .05, 1.70); w2 = ns(t, 3.25, 5.0); pp = ns(t, 1.05, 1.35)
     tatefuda("1978年", (3.6, -3.55, 0), .86, "#FFFFFF", "#2A4A6A", .5, k=pp); tatefuda(f"{36173 if t > 1.62 else n:,}軒", (2.55, -5.85, 0), 1.36, "#FFE27A", "#8E2420", .6, k=pp)
-    A = (V3((-7.4, -12.5, 4.6)), V3((-4.4, -3.9, .1)), 52); B_ = (V3((.3, -15.5, 25.5)), V3((.25, -.55, 0)), 82); C = (V3((1.9, -11.5, 12.5)), V3((1.9, -2.4, .3)), 74); m = lambda P, Q, k: (P[0].lerp(Q[0], k), P[1].lerp(Q[1], k), lerp_(P[2], Q[2], k)); P = m(A, B_, w) if t < 3.25 else m(B_, C, w2); cam_(*P, 30)
+    A = (V3((-7.4, -12.5, 4.6)), V3((-4.4, -3.9, .1)), 52); B_ = (V3((.3, -15.5, 25.5)), V3((.25, -.55, 0)), 82); C = (V3((2.2, -11.5, 12.5)), V3((2.3, -2.5, .3)), 66); m = lambda P, Q, k: (P[0].lerp(Q[0], k), P[1].lerp(Q[1], k), lerp_(P[2], Q[2], k)); P = m(A, B_, w) if t < 3.25 else m(B_, C, w2); cam_(*P, 30)
 def kemuri_(k=1.0, t=0.0):
     """天井の下の、うすい煙（平たい層を重ねるだけ。顔と牌は、かくさない）"""
     m = X.mat("usukemu", "#E9E6DE", 1.0, .12); nt, bs = nd(m)
@@ -269,7 +269,7 @@ def s_kinen(u):
         tatsu(5, -.50, 2.62, "smile", (V3((.20, -.66, 1.18)), L0), FR + .55, turn=.2); tati(5, True); CK(((-.75, .35, 1.42), (-.98, 3.1, 1.22), 50), ((-.90, .70, 1.40), (-1.00, 3.1, 1.22), 50), v, 10); return
     kinen_fuda()
     if C == 1:
-        v = (t - 1.58) / 1.14; taku_(led=(25000,) * 4); [suw(i, i, "20", "smile" if i % 2 else "joy", nod=.06, turn=.15 * math.sin(t * 2 + i * 2)) for i in range(4)]; kyakutachi("20"); tatsu(5, 2.0, 2.95, "smile", (V3((.13, -.56, 1.12)), V3((-.13, -.56, 1.12))), FR); tati(5, True); aruku(4, (.75, 1.95), (-.05, 1.08), ns(v, 0, .9), "smile", OB); obon(4, nose("juice")); CK(((-1.05, -2.72, 2.20), (-.05, .75, .88), 33), ((.15, -2.72, 2.00), (.0, .80, .90), 35), ns(v, 0, 1), 14); return
+        v = (t - 1.58) / 1.14; taku_(led=(25000,) * 4); [suw(i, i, "20", "smile" if i % 2 else "joy", nod=.06, turn=.15 * math.sin(t * 2 + i * 2)) for i in range(4)]; kyakutachi("20"); tatsu(5, 2.0, 2.95, "smile", (V3((.13, -.56, 1.12)), V3((-.13, -.56, 1.12))), FR); tati(5, True); aruku(4, (1.75, -.10), (.98, -1.02), ns(v, 0, .9), "smile", OB); obon(4, nose("juice")); CK(((-1.05, -2.72, 2.20), (-.05, .75, .88), 33), ((.15, -2.72, 2.00), (.0, .80, .90), 35), ns(v, 0, 1), 14); return
     v = (t - 2.72) / 1.48; B = V3((.10, 2.55, .965)); q = sg(v, .15, .75); a = ns(v, .0, .15); tatsu(6, .28, 2.08, "joy" if v > .7 else "smile", (V3((.10, -.56, 1.02)), L0), FR + math.pi - 1.0, turn=.35); tati(6, True); w = add(bpy.data.objects.new("nomi", None)); w.location = V3((.10, 2.66, .985)); X.cyl((0, 0, .055), .036, .11, KG.glass("gura2", "#EAF6F4", .8, .05), 32).parent = w; c = X.cyl((0, 0, .05), .031, .095, nuri_("#D8632E", .15), 32); c.parent = w; c.scale = (1, 1, max(.02, q)); c.location.z = .003 + .0475 * q; 0 < q < 1 and X.bou((.10, 2.66, 1.18), (.10, 2.66, 1.00), .006, nuri_("#D8632E", .15))
     tatsu(4, .98, 2.20, "smile", (V3((.16, -.62, 1.10)), V3((-.10, -.58, 1.00))), FR + .18, turn=.25); tati(4, True); motsu(4, lambda: (hako_((0, 0, 0), (.20, .012, .14), nuri_("#22262A", .3), .1), hako_((0, .008, 0), (.18, .002, .12), em("tabu", "#BFE8F4", 1.0), .05)), "L", (.03, .05, .06), 1.0, (-.4, 0, 0)); CK(((-.55, .10, 1.62), (.48, 2.5, 1.18), 44), ((-.30, .35, 1.55), (.50, 2.5, 1.18), 45), ns(v, 0, 1), 9)
 kiru("kinen", 1.58, 2.72)
@@ -300,8 +300,8 @@ def s_deji(u):
         s = -1 if i < 2 else 1; x1 = (-.90, -.52, .52, .90)[i]; y = NY + (.34 if i in (1, 2) else .16); y1 = NY + (.62 if i in (1, 2) else .20); H0 = (V3((.10, -.59, NH + .07)), V3((-.13, -.62, NH + .06))); H1 = (FURU(1, a + i), H0[1]) if i >= 2 else (H0[0], FURU(-1, a + i)); tatsu(i, lerp_(x, x1, y_), lerp_(y, y1, y_), "worry" if t < .35 else "wow" if t < 1.2 else ("smile", "joy", "joy", "smile")[i], tuple(p.lerp(c, hi) for p, c in zip(H0, H1)), FR + x * .38, nod=.10 * (1 - y_), turn=-.22 * s * y_ * (1 - hi * .5)); tati(i, True)
     if kw: bpy.context.view_layer.update(); from bpy_extras.object_utils import world_to_camera_view as wc; o, w_, h_, yy = SMH_ALL[-1]; Q = [wc(sc, cam, o.matrix_world @ V3((x_ * w_ / 2, yy, z_ * h_ / 2))) for x_, z_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; DG["q"] = [[round(p.x, 5), round(1 - p.y, 5)] for p in Q]; DG["n"] = round((o.matrix_world.to_3x3() @ V3((0, -1, 0))).normalized().dot((M.translation - o.matrix_world.translation).normalized()), 4)
 def s_ap_end(u):
-    """締め（全動画で同じ形）: 今の店で、4人が卓を囲んで手をふる。うしろに、店の人"""
-    t = u * DUR_["ap_end"]; deru("20", ten=True, ka=.9); C = V3((0, -1.16, 0)); T_ = .56; taku00(led=(31200, 24300, 18500, 26000), C=C, top=T_, te=True); a = t * 4.8; F = lambda s, p: FURU(s, a + p); narabu4(((F(1, 0), L0), (F(1, 1), F(-1, 0)), (F(1, 2), F(-1, 1)), (R0, F(-1, 2))), u=u); [tati(i, True) for i in range(4)]; tatsu(4, 1.42, .30, "joy", (F(1, 1), L0), FR + .1); tati(4, True); tatsu(5, -1.42, .30, "smile", (R0, F(-1, 2)), FR - .1); tati(5, True); CK(((.0, -5.3, 1.95), (0, -.70, 1.08), 78), ((.0, -4.95, 1.90), (0, -.70, 1.08), 80), ease(u), 8)
+    """締め（全動画で同じ形）: 今の店で、4人が卓を囲んで手をふる"""
+    t = u * DUR_["ap_end"]; deru("20", ten=True, ka=.9); C = V3((0, -1.16, 0)); T_ = .56; taku00(led=(31200, 24300, 18500, 26000), C=C, top=T_, te=True); a = t * 4.8; F = lambda s, p: FURU(s, a + p); narabu4(((F(1, 0), L0), (F(1, 1), F(-1, 0)), (F(1, 2), F(-1, 1)), (R0, F(-1, 2))), u=u); [tati(i, True) for i in range(4)]; CK(((.0, -5.3, 1.95), (0, -.70, 1.08), 78), ((.0, -4.95, 1.90), (0, -.70, 1.08), 80), ease(u), 8)
 # ================= 2026年の教室 =================
 TE14_ = ("m2", "m3", "m4", "p4", "p5", "p6", "s2", "s3", "s4", "s7", "s8", "s9", "z7", "z7")
 def s_ima(u):
@@ -311,8 +311,8 @@ def s_ima(u):
     _, B_ = taku_(led=(25000,) * 4); C == 2 and [bpy.data.objects.remove(o, do_unlink=True) for o in list(B_["yama2"].children_recursive)]; ag = ns(t, 3.62, 3.82); up = ns(t, 3.85, 4.05); gu = .02 * math.sin(t * 11); jo = t > 3.8
     kid(0, 2, "n" if t < 3.55 else "wow" if t < 3.8 else "joy", ((.13 + .12 * up, -.385 - .12 * up, .035 + .46 * up + gu * up), (-.13 - .12 * up, -.385 - .12 * up, .035 + .46 * up - gu * up)), nod=.06, turn=.06 * math.sin(t * 2)); RT(0).location.z += .05 * abs(math.sin(math.pi * 2.5 * sg(t, 4.0, 4.9))); kid(1, 1, "smile" if not jo else "wow", ((.13, -.385, .035 + g(1)), (-.13, -.385, .035)), nod=.06, turn=.10 - .2 * jo); kid(3, 3, "smile" if not jo else "joy", ((.13, -.385, .035 - g(1)), (-.13, -.385, .035)), nod=.06, turn=-.10 + .2 * jo)
     [hai(f"ag{j}", c, V3((0, 0, T0_)) + Rz(2) @ V3(((j - 6.5) * TWm * 1.02, -.335 + .03 * ag, lerp_(TLm / 2, TTm / 2, ag))), (math.pi / 2 * (1 - ag), 0, math.pi)) for j, c in enumerate(TE14_)]; [hai(f"tk{s}{j}", "z5", seki(s, (j - 6) * TWm * 1.02, -.335, TLm / 2), (math.pi / 2, 0, s * math.pi / 2)) for s in (1, 3) for j in range(13)]; a = ns(t, 2.2, 2.6); tatsu(4, -.55, 1.42, "smile" if not jo else "joy", (V3((.22, -.60, 1.12)).lerp(V3((.34, -.52, 1.36 + gu)), a), L0), FR + .12, nod=.10); tati(4, True); X.point((.1, -1.2, 2.0), 9, "#FFF6E4", .5)
-    if C == 1: v = sg(t, 1.34, 3.36); suw(2, 0, "26", "smile", nod=.08); kyakutachi("26"); tatsu(5, .62, 2.35, "smile", OB, FR - .1); tati(5, True); obon(5, nose("juice")); CK(((1.05, -2.72, 2.20), (.05, .72, .88), 33), ((.05, -2.70, 1.98), (-.05, .78, .92), 35), ns(v, 0, 1), 14)
-    else: v = sg(t, 3.36, 5.12); CK(((.30, -1.12, 1.74), (.0, .40, .94), 40), ((.12, -.85, 1.68), (.0, .42, .93), 42), ns(v, 0, 1), 7)
+    if C == 1: v = sg(t, 1.34, 3.36); suw(2, 0, "26", "smile", nod=.08); kyakutachi("26"); tatsu(5, 1.10, -.98, "smile", OB, FR + .9); tati(5, True); obon(5, nose("juice")); CK(((1.05, -2.72, 2.20), (.05, .72, .88), 33), ((.05, -2.70, 1.98), (-.05, .78, .92), 35), ns(v, 0, 1), 14)
+    else: v = sg(t, 3.36, 5.12); CK(((.26, -.95, 1.66), (.0, .40, .94), 40), ((.06, -.50, 1.56), (.0, .40, .90), 39), ns(v, 0, 1), 7)
 kiru("ima", 1.34, 3.36)
 BAS = {"ie": ("hensen", "op", "matome"), "1924": ("hajime", "moga", "fue", "sen_ng"), "1978": ("modoru", "cha", "menba", "te_ng", "jidou", "peak", "kemuri_ng", "heru_ng"), "ima": ("kinen", "nokoru", "deji", "ap_end"), "kodomo": ("ima",)}
 KAKUSU = [o for o in IE_O if o.type not in ("LIGHT", "CAMERA")]      # 共通の部品が建てた、別の動画の家（電気のかさなどが、写りこむ）
