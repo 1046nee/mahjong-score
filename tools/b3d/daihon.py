@@ -140,7 +140,7 @@ D["chip"] = dict(no=11, title="チップありの麻雀", to="チップありの
     S("nijuu", "最初は同じ枚数", "3つ目、最初の枚数。みんな同じ、20枚から。", "4人の前の、20枚ずつの柱を、順に見ていく", "4人 × 20枚 ＝ 80枚。あとの「合計」につながる", "4本の柱が、ぴったり同じ高さ"),
     S("harau", "だれが払う？", "払うのは、ロンなら、振った人だけ。ツモなら、3人全員。", "卓をほぼ真上から。ロン＝振った人から1つの束。ツモ＝3人から1つずつの束", "ロンとツモのちがいを、束の数で見せる", "払わない2人は、ほっとしている"),
     S("owari", "終わったら、数える", "終わったら、合計が80枚か、確かめる。", "4人の前のチップ。34枚・29枚・13枚・4枚で、合計80枚（アプリの画面と同じ数）", "足りない時は、落ちているか、数えまちがい", "4枚の人だけ、柱がとても低い"),
-    S("dare", "合わせた1位は？", "でも、スコアの1位と、チップの1位。合わせたら、誰が1位？", "右の、たくみに寄る → 向かいの、れんに寄る → 3人が、そろって首をかしげる", "困りごとを、まじゃすこの直前に置く（全動画の決まり）", "2人とも、自分が1位だと思っている", (), True),
+    S("dare", "合わせた1位は？", "でも、スコアの1位と、チップの1位。合わせたら、誰が1位か、分からない。", "右の、たくみに寄る → 向かいの、れんに寄る → 3人が、そろって首をかしげる", "困りごとを、まじゃすこの直前に置く（全動画の決まり）", "2人とも、自分が1位だと思っている", (), True),
     S("ap_calc", "そこで、まじゃすこ", CALC, "同じ卓の3人をうしろに残して、手前にスマホ。ゲームを作る画面の「チップ」と「レート」", "ここから明るくする", "はじめのチップも、20枚"),
     S("ap_g", "任意の比率で", "スコアとチップを、任意の比率で、揃えられる。", "スコア1ptと、チップ1枚の重さを決める行を、大きく見せる", "2つの勝負が、1つの単位にまとまる", "大きくした行だけ、スマホから飛び出す"),
     S("ap_rank", "合わせた1位は、もも", "合わせた1位は、ももさん！", "総合順位の、ももの行を大きく → 向かいから見た、ももが両手を上げる", "この動画の答え。スコアもチップも2位の人が、合わせると1位", "たくみと、れんが、そろって拍手"),
@@ -175,7 +175,7 @@ WAIT = {"shokuba": dict(kiku=1.1, zen=.7, tanomu=.7, nyu=.8, ss_tie=.8, keisan=.
         "sasou": dict(hitori=1.2, app=0.7, sawaru=0.9, yoru=1, jansou=1, f2=1, f8=1.3, talk=0.8, sheet=0.4, ap_calc=0.4, ap_in=0.6, konai=0.9, ap_circle=0.7, ap_end=1.5),
         "line": dict(game=0.9, tomo=1, talk=0.8, many=2.4, hiraku=1, sheet=0.4, ap_calc=1, ap_sel=0.7, ap_avg=0.9, ap_vs=0.9, ap_year=0.8, yatta=1.2, ap_end=1.5),
         "rekishi": dict(op=0.9, te=0.5, ikasama=0.8, han=1.2, naka=0.5, zen=0.9, dice=0.9, sticks=0.6, yogore=0.6, hai=1, nokori=0.8, sheet=0.4, ap_calc=0.4, ap_in=0.6, ap_done=0.8, ap_end=1.5),
-        "chip": dict(op=.72, nani=.38, itsu=.42, riichi=.62, yaku=.72, lasu=.72, kime=.42, naki=.52, nijuu=.42, harau=.62, owari=.52, dare=.52, ap_calc=.34, ap_g=.72, ap_rank=.72, ap_end=.84),
+        "chip": dict(op=.70, nani=.38, itsu=.42, riichi=.62, yaku=.72, lasu=.72, kime=.42, naki=.52, nijuu=.42, harau=.62, owari=.52, dare=.52, ap_calc=.34, ap_g=.70, ap_rank=.72, ap_end=.84),
         "saikyo": dict(ore=.7, reki=.7, app=.7, ai=.5, yara=.6, damaru=.6, settai=.8, wasure=.7, ap_calc=.4, ap_in=.6, ap_mina=.4, ap_rank=.8, hibi=.8, ap_saga=.4, top=.7, yappari=.8, ap_end=1.5),
         "gonin": dict(go=0.8, hima=0.9, miru=1, chigau=0.9, kotae=0.8, naisho=0.8, koutai=2, sheet=0.4, ap_calc=0.4, ap_pick=0.8, ap_rank=0.8, toriai=1.4, ap_end=1.5)}
 ORDER = ["shokuba", "hataraku", "sasou", "line", "rekishi", "gonin", "saikyo", "chip"]      # 静止画を作る順

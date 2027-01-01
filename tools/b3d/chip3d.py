@@ -70,17 +70,17 @@ def hako(key, p, ten, rz=0.0, k=1.0):
         for j in range(j0, j0 + n): bbox(f"hkd{key}{q}{j}", (.0085, .108, .0070), V3((-.0615 + q * .041 + (j % 3 - 1) * .0105, 0, .0098 + .0074 * (j // 3))), pmat("ch_b" + c, c, .34, .02), (0, 0, 0), e, r=.3); cyl_p(f"hke{key}{q}{j}", .0022, .0074, V3((-.0615 + q * .041 + (j % 3 - 1) * .0105, 0, .0100 + .0074 * (j // 3))), pmat("ch_dw", "#FFFFFF" if v != 100 else "#3A3F42", .4, .02), e)
 # アガリの形（どちらも14枚）: 裏ドラの例＝八索が3枚（裏の表示牌が七索）。赤牌は入れない（入れると、チップの枚数が変わる）／役満＝大三元
 TE_A = ["m2", "m3", "m4", "p5", "p6", "p7", "s8", "s8", "s8", "s3", "s4", "s5", "z2", "z2"]; TE_Y = ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 3 + ["m2", "m3", "m4", "p9", "p9"]; HY = -.305; URA_Y = -.232
-sprop("op,nani", lambda: neru("n", TE_A, at2(0, HY), 0, agari=True)); sprop("op,nani", lambda: (hai("d0", "m9", at2(-.018, URA_Y, TT / 2)), hai("d1", "s7", at2(.0125, URA_Y, TT / 2))))
+sprop("op,nani", lambda: neru("n", TE_A, at2(0, HY), 0, agari=True)); sprop("op,nani", lambda: (hai("d0", "m9", at2(-.018, URA_Y, TT / 2)), hai("d1", "s7", at2(.0125, URA_Y, TT / 2), (0, 0, 0), BK_B)))
 sprop("nani", lambda: hako("a", at2(.235, -.215), 25000))
-I_Y = (.105, .040, -.025, -.090); IX, ICX = -.066, .066      # 「もらえる時」の4つ: 左に物・右にチップ（上から 一発・裏ドラ・赤牌・役満）
+I_Y = (.110, .044, -.022, -.104); IX, ICX = -.064, .086      # 「もらえる時」の4つ: 左に物・右にチップ（上から 一発・裏ドラ・赤牌・役満）
 sprop("itsu", lambda: (bou("i0", at2(IX, I_Y[0])), hai("i1a", "s7", at2(IX - .034, I_Y[1], TT / 2)), hai("i1b", "s8", at2(IX + .034, I_Y[1], TT / 2)), hai("i2", "p5r", at2(IX, I_Y[2], TT / 2)), [hai(f"i3{j}", c, at2(IX + (j - 1) * (TW + .002), I_Y[3], TT / 2)) for j, c in enumerate(("z5", "z6", "z7"))], bbox("iya", (.014, .005, .003), at2(IX, I_Y[1], .002), pmat("ch_w", "#FBF6EA", .4, .02), r=.2)))
 sprop("riichi", lambda: (tateru("r", ["m3", "m4", "m5", "p2", "p3", "p4", "s6", "s7", "s8", "s2", "s2", "p6", "p7"], SEKI(1, -.01, -.300), 1), bou("r", SEKI(1, 0, -.20), math.pi / 2), [hai(f"rk{j}", c, SEKI(1, -.055 + j * (TW + .002), -.118, TT / 2), (0, 0, math.pi / 2)) for j, c in enumerate(("z1", "m9", "z4"))], hai("rk3", "s1", SEKI(1, -.055 + 3 * (TW + .002) + .005, -.1225, TT / 2), (0, 0, math.pi))))
 sprop("yaku", lambda: neru("y", TE_Y, SEKI(2, 0, -.345), 2))
-sprop("naki", lambda: neru("f", ["m5", "m5r", "m5"], at2(-.045, -.045), 0, (0,)))
+sprop("naki", lambda: neru("f", ["m5", "m5r", "m5"], at2(0, .045), 0, (0,)))
 def kami():
     """ルールの紙（白い紙に、4行）"""
-    bbox("km0", (.190, .235, .0016), at2(0, KY, .0008), pmat("km_p", "#FBFAF4", .8, .02), r=.1); k_ = pmat("km_k", "#1B3A40", .6, .02); r_2 = pmat("km_r", "#C92F42", .6, .02); text3d("km1", "チップの決まり", at2(0, KY + .084, .0019), .0215, k_, (0, 0, 0), .0002)
-    for j, (a, b) in enumerate(KIMARI): y = KY + .040 - .040 * j; text3d(f"km2{j}", a, at2(-.082, y - .007, .0019), .0205, k_, (0, 0, 0), .0002, "LEFT"); text3d(f"km3{j}", b, at2(.030, y - .007, .0019), .0205, r_2, (0, 0, 0), .0002, "CENTER"); bbox(f"km4{j}", (.168, .0012, .0006), at2(0, y - .0155, .0018), pmat("km_l", "#B9C4C6", .8, .02), r=.1)
+    bbox("km0", (.250, .290, .0016), at2(0, KY, .0008), pmat("km_p", "#E9E3D0", .9, .02), r=.1); k_ = pmat("km_k", "#1B3A40", .6, .02); r_2 = pmat("km_r", "#C92F42", .6, .02); text3d("km1", "チップの決まり", at2(0, KY + .098, .0019), .034, k_, (0, 0, 0), .0002)
+    for j, (a, b) in enumerate(KIMARI): y = KY + .050 - .050 * j; text3d(f"km2{j}", a, at2(-.114, y - .010, .0019), .036, k_, (0, 0, 0), .0002, "LEFT"); text3d(f"km3{j}", b, at2(.056, y - .010, .0019), .036, r_2, (0, 0, 0), .0002, "CENTER"); bbox(f"km4{j}", (.226, .0012, .0006), at2(0, y - .0195, .0018), pmat("km_l", "#B9C4C6", .8, .02), r=.1)
 KY = -.005; KIMARI = (("一発", "1枚"), ("裏ドラ", "1つ1枚"), ("赤牌", "1つ1枚"), ("役満", "10枚"))
 sprop("kime", kami)
 # ---- 人 ----
@@ -119,16 +119,16 @@ W_ = lambda s, x, y, z=0.0: Rz(s) @ V3((x, y, 0)) + V3((0, 0, z)); YAMA_X, YAMA_
 OSU_X, OSU_Y = .055, -.300      # 渡す束を、いったん下ろす所
 def spec_op():      # 3人から3枚ずつ。手もとでぶつかる
     t = 2.02; c = []
-    for s, e, dt, v in ((2, (0, .012), .0, 1.42), (3, (-.004, .016), .10, 1.46), (1, (.004, .020), .20, 1.50)): A = W_(s, OSU_X, OSU_Y); d = V3((*e, 0)) - V3((0, .118, 0)) - A; c += _osu(A, A + d.normalized() * .105, t + dt, v, 3, 10 + s, tower_=W_(s, YAMA_X, YAMA_Y, CH * 17 + .0009), tl=.30)
+    for s, e, dt, v in ((2, (0.016, .012), .0, 1.44), (3, (-.002, 0.03), 0.1, 1.46), (1, (.006, 0.034), 0.17, 1.42)): A = W_(s, OSU_X, OSU_Y); d = V3((*e, 0)) - V3((0, .118, 0)) - A; c += _osu(A, A + d.normalized() * .105, t + dt, v, 3, 10 + s, tower_=W_(s, YAMA_X, YAMA_Y, CH * 17 + .0009), tl=.30)
     hako_ = [(0, HY, TT / 2, 14 * (TW + .0014) + .012, TL, TT, 0), (-.003, URA_Y, TT / 2, .060, TL, TT, 0)] + [(*W_(s, YAMA_X, YAMA_Y, .040)[:3], .05, .05, .08, 0) for s in range(4)]
-    return dict(chips=c, box=hako_, mat=.50, mu=.34, dur=4.6)
+    return dict(chips=c, box=hako_, mat=0.58, mu=.34, dur=4.6)
 def spec_yaku():      # 5枚ずつが着く → れんが1本に積む → 15枚の柱がゆれて、くずれる
     C = W_(2, 0, YK_Y); o = []; n0 = 0
     for q, (s, t0, off, t1) in enumerate(((1, .30, 1, None), (3, .36, -1, 1.02), (0, .42, 0, 1.34))):
         A = W_(s, OSU_X, OSU_Y); E_ = C + (V3((0, 0, 0)) if q == 0 else W_(2, -.066 if q == 1 else .066, .004)); T = .62
         for i in range(5):
             x, y, rz = jit(20 + q, i); z = CH * (i + .5) + .00005 * i; lv = (q * 5 + i) / 14
-            def path(t, A=A, E_=E_, T=T, t0=t0, t1=t1, x=x, y=y, z=z, rz=rz, q=q, lv=lv, top=W_(s, YAMA_X, YAMA_Y, CH * 15 + .0009)):
+            def path(t, A=A, E_=E_, T=T, t0=t0, t1=t1, x=x, y=y, z=z, rz=rz, q=q, i=i, lv=lv, top=W_(s, YAMA_X, YAMA_Y, CH * 15 + .0009)):
                 if t < t0: k = ease((t - t0 + .28) / .28); c = top.lerp(A, k) + V3((0, 0, .022 * math.sin(math.pi * k)))
                 else: k = min(1, (t - t0) / T); k = k * k * (3 - 2 * k) if k < .5 else 1 - .5 * (2 - 2 * k) ** 2.2; c = A.lerp(E_, k)
                 if t1 and t > t1: k = ease((t - t1) / .28); c = E_.lerp(C + V3((0, 0, (CH + .00005) * 5 * q)), k) + V3((0, 0, .052 * math.sin(math.pi * k) * (1 - .3 * k)))
@@ -141,11 +141,11 @@ def spec_lasu():      # 34枚（12＋12＋10）。10枚の柱が、かたむい�
     o = []
     for j, ((x, y), n) in enumerate(zip(LASU_XY, (12, 12, 10))):
         for i in range(n):
-            a, b, rz = jit(30 + j, i); z = CH * (i + .5) + .00005 * i; lv = i / 9
-            def path(t, x=x, y=y, a=a, b=b, rz=rz, z=z, lv=lv, j=j): r = max(0, t - LASU_T + .55) if j == 2 else 0; c = W_(2, x, y); g = lv ** 1.5; c = c + V3((g * (.006 * math.sin(r * 19) * min(1, r * 5) + .004 * min(1.2, r / .55) ** 3) + .016 * math.sin(lv * 6) * min(1.2, r / .55) ** 3, -g * .046 * min(1.2, r / .55) ** 3, 0)); return V3((c.x + a, c.y + b, z)), Quaternion(Z3, rz)
-            o.append((path, LASU_T if j == 2 else None))
+            a, b, rz = jit(30 + j, i); z = CH * (i + .5) + .00005 * i; lv = i / (n - 1)
+            def path(t, x=x, y=y, a=a, b=b, rz=rz, z=z, lv=lv, j=j, i=i): r = max(0, t - LASU_T - .09 * j + .55); c = W_(2, x, y); g = lv ** 1.5; f = min(1.2, r / .55) ** 3; c = c + Rz(2) @ V3((g * .006 * math.sin(r * 19 + j) * min(1, r * 5) + ((-.030, .006, .034)[j] * g + .010 * math.sin(lv * 6 + 2 * j) + .008 * math.sin(i * 2.3 + j)) * f, ((.040, .056, .044)[j] * g + .012 * math.sin(i * 1.9 + 2 * j)) * f, 0)); return V3((c.x + a, c.y + b, z)), Quaternion(Z3, rz)
+            o.append((path, LASU_T + .09 * j))
     return dict(chips=o, box=[], mat=.50, mu=.36, dur=3.6)
-LASU_XY, LASU_T = ((-.060, -.275), (.000, -.262), (.060, -.275)), 2.05
+LASU_XY, LASU_T = ((-.088, -.272), (.000, -.262), (.088, -.272)), 2.05
 def _butsuri(sp):
     """剛体の計算。返すのは 場所[コマ,個,3]・向き[コマ,個,4]（m。面が z=0）。1秒ほど"""
     sc0 = bpy.context.scene; s_ = bpy.data.scenes.new("rb"); N = int(sp["dur"] * SFPS) + 2; mk = []
@@ -194,7 +194,7 @@ def akari(k=.10, key=1.0, exp=.10, rz=0.0):
     R_ = Matrix.Rotation(math.radians(rz), 4, "Z")
     for o, e, p in AK: o.data.energy = e * key; o.hide_render = key <= 0; o.location = R_ @ p; o.rotation_euler = (R_ @ V3((0, .25, .95)) - R_ @ p).to_track_quat("-Z", "Y").to_euler()
     w.node_tree.nodes["Background"].inputs[1].default_value = .10 if k < .5 else 1.0; moon.energy = 0 if k < .5 else 2.6; sc.view_settings.exposure = exp
-_bf = _BF0; MARUMIE = ("harau",)      # 真上に近い所から見る場面（天井と明かりの箱を出さない）
+_bf = _BF0; MARUMIE = ()      # 真上に近い所から見る場面（天井と明かりの箱を出さない）
 def before(nm, u=None, d=1.0, rz=0.0):
     _bf("ap_end" if nm == "ap_end" else "jansou"); sparkle(-1, 0, (0, 0, 0), 1); CI[0] = 0; vis(CHIPS, False); [vis(L, False) for L in S_ON.values()]; vis(S_ON.get(nm, ()), True); vis(ALLT, False); vis(LIDS, False); vis([DAI], True)
     vis([o for o in bpy.data.objects if o.name.startswith("emat")], nm != "ap_end"); MAE.hide_render = nm != "ap_end"

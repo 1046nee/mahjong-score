@@ -28,8 +28,8 @@ def hata(n, M4, k=1.0, q=1.0, t=0.0, name="hata", sao=1.0):
     e = add(bpy.data.objects.new(name, None)); h = k * (10 / 19 if n == "us" else 2 / 3); Z = h * 1.9 * sao; g = M("#F2C65A", .25, .2, .8); O = [cyl((0, 0, Z / 2), k * .022, Z, M("#F4F4F0", .3, co=.4), 16), tama((0, 0, Z + k * .03), k * .045, g), cyl((0, 0, k * .012), k * .09, k * .024, g, 24)]
     c = nuno_hata(n, k, h, q, t, name=name + "N"); c.location = (k * .022, 0, Z - k * .01); O.append(c); [(setattr(o, "parent", e), setattr(o, "name", f"{name}_{i}")) for i, o in enumerate(O)]; e.matrix_world = M4; return e
 def hata_g(kk, k=.15, q=1.0, t=0.0, kata=.9, ue=0.0):
-    """地球の上の旗。kata＝さおを北へ倒す割合（手前から見て、立って見える）"""
-    E, N, U = waku3(*BASHO[kk]); z = (U + N * kata).normalized(); x = E; y = z.cross(x); R = Matrix((x, y, z)).transposed().to_4x4(); R.translation = gp(*BASHO[kk], 1.012 + ue); return hata(HATA[kk], R, k, q, t, f"hg_{kk}")
+    """地球の上の旗。kata＝さおを北へ倒す割合（手前から見て、立って見える）。四川とベトナムは、西へなびかせる（となりの旗と重ならないように。布のうら側が見える形）"""
+    E, N, U = waku3(*BASHO[kk]); z = (U + N * kata).normalized(); x = E * (-1 if kk in ("sc", "vn") else 1); y = z.cross(x); R = Matrix((x, y, z)).transposed().to_4x4(); R.translation = gp(*BASHO[kk], 1.012 + ue); return hata(HATA[kk], R, k, q, t, f"hg_{kk}")
 def gcam(lo, la, d, sita=24, lens=50, me=0.0, yoko=0.0, fs=None):
     """地球を見るカメラ: (lo, la) の上を、南へ sita 度ずれた所から見る。d＝地球のまん中からの長さ・me＝見る所を、北へずらす度"""
     p = gp(lo + yoko, la - sita, d); cam(p, gp(lo, la + me, 1.0) if d < 2.2 else gp(lo, la + me, 1.0) * max(0, 1 - (d - 2.2) / 1.2), lens, fs); c = sc.camera; return c

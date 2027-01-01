@@ -1,23 +1,30 @@
 # -*- coding: utf-8 -*-
 """「麻雀の集計係あるある」の場面（hitoire.py --video shukei が読む）。台本＝daihon_an.py の shukei。長さは m。
-人: 集計係＝2（紫の服・めがね）。友達＝0（青緑）・1（黄）・3（緑）。部屋は、suwaru3d.py の友達の家（こたつ）を借りる。物の場面は、色のスタジオ"""
-SW = yomu("suwaru3d"); SW.SH = {}; SW.KIRI = {"op": (2.05 / 4.70, 3.37 / 4.70)}; EXPO = {}; TB_.sc = sc; nm_ = lambda x: x * x * (3 - 2 * x); sg_ = lambda t, a, b: max(0.0, min(1.0, (t - a) / (b - a))); es = lambda t, a, b: nm_(sg_(t, a, b)); KAMI_L, KAMI_W = .30, .22
-T_S = dict(op=4.70, a1=2.23, a2=2.39, a3=2.49, a4=1.97, a5=2.06, a6=2.28, a7=2.23, ochi=2.28, ap_end=4.91)      # 作った時の、場面の長さ（秒）
+人: 集計係＝2（紫の服・めがね）。友達＝1（黄・右）・3（緑・左）。**もう1人の友達（席0）は、見ている人**（手だけ。頭で卓をふさがない）。部屋は、suwaru3d.py の友達の家（こたつ。天板の裏の、緑のマット）を借りる
+字の札は、3Dで作らずに、場所だけを .json の _moji に残す（clip_shukei.py が、くっきりした字で重ねる）。スマホは sumaho3d.py（画面の絵＝SUMAHO_DIR の sp_shukei.png。アプリの結果の画面）"""
+SW = yomu("suwaru3d"); SW.SH = {}; SW.KIRI = {}; EXPO = {}; TB_.sc = sc; nm_ = lambda x: x * x * (3 - 2 * x); sg_ = lambda t, a, b: max(0.0, min(1.0, (t - a) / (b - a))); es = lambda t, a, b: nm_(sg_(t, a, b)); KAMI_L, KAMI_W = .30, .22
+exec(compile(open(os.path.join(_D, "sumaho3d.py"), encoding="utf-8").read(), "sumaho3d.py", "exec"))
+T_S = dict(op=4.46, a1=2.23, a2=2.60, a3=2.49, a4=2.1, a5=2.3, a6=3.64, a7=2.5, a8=3.75, ap_calc=1.25, ap_in=3.1, ap_mina=3.26, ochi=2.4, ap_end=4.91); SAY_T = {}      # 場面の長さ・言葉の始まり（秒）。声の表（--tl か SHUKEI_TL）から読む
+for _f in (arg("--tl", ""), os.environ.get("SHUKEI_TL", "")):
+    if _f and os.path.exists(_f):
+        for _s in json.load(open(_f, encoding="utf-8")): T_S[_s["key"]] = _s["t"][1] - _s["t"][0]; SAY_T[_s["key"]] = [x[0] - _s["t"][0] for x in _s["say"]]
+        break
+def V_(k, j, d): return SAY_T[k][j] if k in SAY_T and j < len(SAY_T[k]) else d
+MJ_ = []
+def _utsu(p, r):
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    c = V3(p); R_ = cam.matrix_world.to_3x3().col[0].normalized(); a, b = wc(sc, cam, c), wc(sc, cam, c + R_ * r); return a.x, 1 - a.y, b.x - a.x
+def fd(tx, p, z, q=1.0, col="#FFFFFF", kd="ita"):
+    """字の札（p＝世界の場所・z＝字の大きさ m）。kd＝ita（濃い板）・oita（だいだいの板）・maru（丸）"""
+    if q > .03: MJ_.append((kd, tx, V3(p), z, q, col))
+_heads = heads_
+def heads_(): bpy.context.view_layer.update(); return {**_heads(), "_ph": sumaho_quads(sc, cam), "_moji": [[k, tx, *[round(v, 4) for v in _utsu(p, z)], round(q, 3), c] for k, tx, p, z, q, c in MJ_]}
+POP = TB_.POP
 def mj(tx, p, h, col="#FFFFFF", e=1.0, rot=(math.pi / 2, 0, 0), par=None, n=None):
     """3Dの字。h＝字の高さ（m）"""
     o = TB_.ji(tx, (0, 0, 0), h * 2.3, col, e, rot); o.location = V3(p); o.parent = par; o.name = n or "mj_" + tx; return o
 def hk(p, s, c, r=.10, rot=(0, 0, 0), par=None, n="hk", rough=.55, e=0): o = X.box((0, 0, 0), s, X.mat("hk" + c + str(e), c, rough, e) if e else X.mat("hk" + c, c, rough), rot, r * min(s), par); o.location = V3(p); o.name = n; return o
 def kara(n, p=(0, 0, 0), rot=(0, 0, 0), par=None): o = add(bpy.data.objects.new(n, None)); o.location = V3(p); o.rotation_euler = rot; o.parent = par; return o
-def heya(pais="yama", yoru=0.0):
-    """友達の家。卓の面は TOPM"""
-    def f():
-        e = add(bpy.data.objects.new("heya", None)); SW.ie(e, yoru); SW.akari((1, 0, 0)); [setattr(o, "parent", e) for o in []]
-        if pais == "bara": [setattr(X.tile(SW.DECK[SW.POS[k]], P[0], (0 if k % 3 == 0 else math.pi, 0, P[2])), "name", f"ba{k}") for k, P in enumerate(SW.bara(0)) if abs(P[0].x) + abs(P[0].y) > 1.0 or P[0].y > .4]
-        if pais == "yama": SW.yamas()
-    oku_(f, (0, 0, TOPM), .1)
-SEKI = {0: 0, 1: 1, 2: 2, 3: 3}
-def kotatsu(kao, te={}, turn={}, nod={}, seki=(0, 1, 2, 3), lean=.10):
-    for s in seki: suwaraseru(s, s, kao[s], te.get(s, {}), lean, -.02 if s else -.08, True, turn.get(s, 0.0), nod.get(s, .05))
 def dentaku(p, k=1.0, rot=(0, 0, 0), tx="0", par=None, n="dt", hikari=None):
     """電卓（たて .15m × よこ .10m が k=1）。面が上（+z）・字の上が +y。hikari＝光るボタン（列, 段）"""
     e = kara(n, p, rot, par); e.scale = (k,) * 3; hk((0, 0, 0), (.100, .150, .014), "#2F3A44", .30, par=e, n=n + "b"); hk((0, .047, .0075), (.084, .034, .004), "#C9D8BE", .2, par=e, n=n + "g"); o = mj(tx, (.036, .047, .0100), .020, "#1C2A22", 0, (0, 0, 0), e, n + "tx"); o.data.align_x = "RIGHT"
@@ -51,119 +58,115 @@ def nugu():
         except ReferenceError: pass
     KIGAE.clear()
 KT4 = (0, .5, 1.0, 1.5, 2.0)      # 早がわりの秒（家の服 → 会社 → 学生 → ゆかた → 家の服）
-def bara_dentaku(P, q, t):
-    """電卓が、手の中で、ふた・ボタンの板・基板・歯車・ばねに分かれる。q＝開き"""
-    e = kara("bdt", P, (.50, .10, math.pi + .35 * math.sin(t * 1.6))); k = 1.55; z = lambda a: a * .125 * q
-    hk((0, 0, z(-.35)), (.155, .232, .012), "#2F3A44", .30, par=e, n="bd0"); hk((0, 0, z(.15)), (.140, .215, .006), "#1F6B4A", .2, par=e, n="bd1"); rd = random.Random(2); [hk((rd.uniform(-.055, .055), rd.uniform(-.09, .09), z(.15) + .006), (rd.uniform(.012, .03), rd.uniform(.012, .03), .010), ("#20262C", "#C9862E", "#D9DEE0")[j % 3], .2, par=e, n=f"bc{j}") for j in range(14)]
-    g = dentaku((0, 0, z(1.75)), k, (0, 0, 0), "0", e, "bdf")
-    if q > .1:
-        for j, (x, y, r, n_, c, s) in enumerate(((-.030, .045, .036, 12, "#F2B544", 1), (.034, .012, .032, 11, "#E75620", -1), (-.022, -.045, .040, 13, "#2FA7B8", 1))): a = kara(f"hgk{j}", (x, y, z(.85)), (math.pi / 2, 0, 0), e); a.scale = (.1 * q,) * 3; K0_().haguruma(r * 10, n_, c, (0, 0, 0), s * t * 2.4, a, f"hgs{j}", .08)
-        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)): m = X.mat("bane", "#D5DDE0", .25, metal=.9); o = hibi([(sx * .062 + .010 * math.cos(v * 38), sy * .095 + .010 * math.sin(v * 38), lerp_(z(-.30), z(1.65), v)) for v in np.linspace(0, 1, 60)], m, .0022); o.parent = e
-_K0 = {}
-def K0_():
-    if "m" not in _K0: _K0["m"] = yomu("kiroku3d")
-    return _K0["m"]
+def heya(pais="", yoru=0.0, hiza=0):
+    """友達の家。卓の面は TOPM。pais: yama＝4つの山・sumi＝打ち終わって、四すみにまとめた牌・bara＝混ぜかけ"""
+    def f():
+        e = add(bpy.data.objects.new("heya", None)); SW.ie(e, yoru, hiza0=hiza); SW.akari((1, 0, 0))
+        if pais == "bara": SW.TAG[0] = "b"; SW.simu("op", 1.0); SW.TAG[0] = ""
+        if pais == "yama": SW.yamas()
+        if pais == "sumi":
+            for s in range(4): C = SW.W_(s, (-3.05, -3.1, 0)); [setattr(X.tile(SW.DECK[s, 1 + n % 17, n // 17], C + V3(((n % 6 - 2.5) * .2415, (n // 6 % 3 - 1) * .325, .085 + .17 * (n // 18))), (math.pi, 0, 0)), "name", f"sm{s}_{n}") for n in range(34)]
+    oku_(f, (0, 0, TOPM), .1)
+def kotatsu(kao, te={}, turn={}, nod={}, seki=(1, 2, 3), lean=.08, yoru=.03):
+    """3人を座らせる。手を出していない時は、天板のふちに手を置く"""
+    for s in seki: suwaraseru(s, s, kao[s], {**{sd: V3(Rz(s) @ V3((sd * .14, -.405, TOPM + .032))) for sd in (1, -1)}, **te.get(s, {})}, lean, yoru, True, turn.get(s, 0.0), nod.get(s, .05))
+def te_(p, n="te", side=1, k=1.0, yaw=0.0, pitch=0.0, s=0, roll=0.0):
+    """手だけ（見ている人＝席0の手。s＝2 なら集計係の袖）。p＝手の場所（世界）"""
+    def f():
+        o = SW.SODE
+        if s: SW.SODE = (o[s],) * 4
+        try: SW.ude(0, p[0] * 10, p[1] * 10, (p[2] - TOPM) * 10, n, side, k, yaw, roll, pitch)
+        finally: SW.SODE = o
+    oku_(f, (0, 0, TOPM), .1)
+def taiza(i, x, y, face, H, th, turn=0.0, nod=0.0):
+    """立つ人。H＝{1: 右手, -1: 左手} を、世界の場所で渡す（届かない所へは、のびない）"""
+    tatsu(i, x, y, face, None, th, turn, nod); M = RT(i).matrix_basis.inverted(); tatsu(i, x, y, face, tuple((M @ V3(H[sd])) if sd in H else STAND[0 if sd > 0 else 1] for sd in (1, -1)), th, turn, nod)
 def s_op(u):
-    """同じ席のまま、集計係の服だけが 家 → 会社 → 学生 → ゆかた → 家 と変わる → 3人がいっせいに指さす → 空から電卓が落ちて、手の中で中身に分かれる"""
-    t = u * T_S["op"]; heya("bara"); i = sum(t >= a for a in KT4) - 1; kigae(2, i % 4); A = 2.05; g = es(t, A, A + .24); P = V3((0, .52, TOPM + .16)); T1 = 3.02; f = sg_(t, T1 - .55, T1); z = 1.25 * (1 - f * f) + .05 * abs(math.sin(math.pi * sg_(t, T1, T1 + .2))); got = t > T1; w = es(t, T1 + .45, T1 + .95)
-    te = {s: {1 if s != 3 else -1: (V3(Rz(s) @ V3((.12, -.52, TOPM + .06))).lerp(V3(Rz(s) @ V3(({0: .02, 1: -.0, 3: .0}[s] + (.13 if s == 1 else -.13 if s == 3 else .05), -.40, TOPM + .40 + .012 * math.sin(t * 13 + s)))), g))} for s in (0, 1, 3)}; te[2] = {1: V3((-.10 - .05 * w, .47, TOPM + .13)), -1: V3((.10 + .05 * w, .47, TOPM + .13))}
-    b = t - KT4[i]; hane = .05 * math.exp(-9 * b) * math.sin(24 * b) if i else 0; kotatsu({0: "joy" if g > .5 else "smile", 1: "joy" if g > .5 else "smile", 2: "wow" if w > .3 else "worry" if t > T1 + .1 else "wow" if t > A + .1 else "smile", 3: "joy" if g > .5 else "smile"}, te, {1: .30 * g, 3: -.30 * g, 2: .10 * math.sin(t * 9) * (T1 + .1 < t < T1 + .5)}, {2: -.16 * es(t, A, A + .2) + .22 * es(t, T1 + .03, T1 + .28) - .18 * w + .06 + hane}, tuple(range(4)) if A <= t < T1 + .35 else (1, 2, 3))
-    if t > T1 - .6 and w < .02: dentaku(P + V3((0, -.02, z)), 1.55, (.75 + 2.5 * (1 - f), .4 * (1 - f), math.pi + 1.6 * (1 - f)), n="dt0")
-    if w >= .02: bara_dentaku(P + V3((0, -.27, -.075 * w + .008 * math.sin(t * 3))), w, t)
-    if i and b < .35: a = b / .35; m = X.mat("kawaru", "#FFE27A", .5, 3); KG.fuchi(V3((0, .70, TOPM + .22)), .22 + .30 * a, m, .008 * (1 - a) + .0004, 48, (math.pi / 2, 0, 0))
-    if got: a = sg_(t, T1, T1 + .38); m = X.mat("shogeki", "#FFE27A", .5, 3); [hibi([P + V3((math.cos(b_) * (.14 + .12 * a), -.04, math.sin(b_) * (.14 + .12 * a))), P + V3((math.cos(b_) * (.18 + .20 * a), -.04, math.sin(b_) * (.18 + .20 * a)))], m, .006 * (1 - a) + .0004) for b_ in np.linspace(.3, math.pi - .3, 7)]
-    if t < A: miru((0, .46, TOPM + .20), .98 - .05 * t, 20, 10 - 6 * t)
-    elif t < T1 + .35: miru((0, .16, TOPM + .16), 1.74 - .05 * (t - A), 40, 5 - 6 * (t - A))
-    else: miru((0, .36, TOPM + .20), .88 - .05 * (t - T1), 22, -8 + 9 * (t - T1))
+    """同じ席のまま、集計係の服だけが 家 → 会社 → 学生 → ゆかた → 家 と変わる → 友達が、いっせいに指さす → 空から電卓が落ちてきて、両手で受け止める"""
+    t = u * T_S["op"]; i = sum(t >= a for a in KT4) - 1; kigae(2, i % 4); A = 2.04; T1 = 3.0; KG.KIRI["op"] = (A / T_S["op"], (T1 + .30) / T_S["op"]); g = es(t, A + .02, A + .26); f = sg_(t, T1 - .55, T1); b = t - KT4[i]; hane = .05 * math.exp(-9 * b) * math.sin(24 * b) if i else 0; heya("bara"); dip = .035 * math.exp(-7 * max(0, t - T1)) * math.sin(22 * max(0, t - T1)) if t > T1 else 0; P = V3((0, .475, TOPM + .165 - dip)); up = es(t, T1 - .45, T1 - .10)
+    te = {s: {1 if s == 1 else -1: V3(Rz(s) @ V3((.13 if s == 1 else -.13, -.405, TOPM + .035))).lerp(V3(Rz(s) @ V3((.05 if s == 1 else -.05, -.40, TOPM + .34 + .010 * math.sin(t * 13 + s)))), g)} for s in (1, 3)}; te[2] = {sd: V3((-sd * lerp_(.13, .105, up), lerp_(.415, .475, up), lerp_(TOPM + .035, P.z - .02, up))) for sd in (1, -1)}
+    kotatsu({1: "joy" if g > .5 else "smile", 2: "smile" if t < A else "wow" if t < T1 + .9 else "worry", 3: "joy" if g > .5 else "smile"}, te, {1: .25 * g, 3: -.25 * g}, {2: .05 + hane - .12 * es(t, T1 - .6, T1 - .3) + .14 * es(t, T1, T1 + .25)}, (2,) if t < A or t >= T1 + .30 else (1, 2, 3))
+    if A <= t < T1 + .30: te_((.02, -.36, TOPM + .16 + .012 * math.sin(t * 13)), "yubi", 1, 1.0, 0, -.35)
+    if t > T1 - .55: dentaku(P + V3((0, 0, 1.15 * (1 - f * f))), 1.75, (1.22 - 2.4 * (1 - f), .5 * (1 - f), 1.4 * (1 - f)), "8" if t > V_("op", 4, 3.2) + .35 else "0", n="dt0")
+    if t < A: miru((0, .50, TOPM + .13), 1.18 - .06 * t, 20, 9 - 6 * t)
+    elif t < T1 + .30: miru((0, .12, TOPM + .06), 1.84 - .05 * (t - A), 42, 4 - 5 * (t - A))
+    else: miru((0, .46, TOPM + .16), 1.02 - .10 * (t - T1), 18, -6 + 6 * (t - T1))
 def s_a1(u):
-    """集計係の頭の中。友達が止まっている間に、光る式が1つずつ出て、答えが出る"""
-    t = u * T_S["a1"]; studio("#2B4A9A", "#0B1436", "#1A2A62", .75); a = .5 + .5 * math.sin(t * 7)
-    for i, x, f in ((1, -.62, "joy"), (3, .62, "wow")): tatsu(i, x, .75, f, (FURU(1, 1.0), L0) if i == 1 else (R0, FURU(-1, 1.0)), FR + x * .1)      # 友達は、とちゅうの形で止まったまま
-    tatsu(2, 0, -.35, "smile", (V3((.075 + .012 * math.sin(t * 9), -.555, 1.30)), L0), FR, .10 * math.sin(t * 2.5), -.04); motsu(2, enpitsu, "R", (0, .03, .03), 1.2, (-.3, .4, 0))
-    for j, (tx, t0, c, x, z, h) in enumerate((("35.0", .25, "#FFFFFF", -.42, 2.02, .125), ("＋20.0", .62, "#7FE3FF", .36, 2.02, .125), ("55.0", 1.30, "#FFD45C", 0, 1.76, .19))):
-        q = es(t, t0, t0 + .18)
-        if q > .01: o = mj(tx, (x, -.45 - .02 * j, z + .02 * math.sin(t * 3 + j)), h, c, 2.2); o.scale = (q * (1 + .25 * math.sin(math.pi * sg_(t, t0, t0 + .30))),) * 3
-    q = es(t, .95, 1.15); q > .01 and hibi([(-.62 * q, -.44, 1.905), (.62 * q, -.44, 1.905)], X.mat("sen_w", "#FFFFFF", .5, 2.5), .006)
-    if t > 1.30: k = sg_(t, 1.30, 1.75); m = X.mat("hoshi", "#FFD45C", .5, 4); [X.tama((math.cos(b) * (.30 + .35 * k), -.45, 1.76 + math.sin(b) * (.16 + .20 * k)), .012 * (1 - k) + .0005, m) for b in np.linspace(0, math.tau, 13)[:-1]]
-    cam_((lerp_(-.25, .10, nm_(u)), -5.0, 1.62), (0, -.2, 1.24), 104, 6)
+    """集計係が、点数を見ただけで答えを出す。友達は、とちゅうの形で止まったまま。式（35,000点 → ＋5.0・1位の点 ＋50.0・合わせて ＋55.0）は、頭の上に字で出す"""
+    t = u * T_S["a1"]; studio("#3C5FB0", "#16234E", "#2C478C", .9)
+    for i, x, f in ((1, -.62, "joy"), (3, .62, "wow")): tatsu(i, x, .45, f, (FURU(1, 1.0), L0) if i == 1 else (R0, FURU(-1, 1.0)), FR + x * .1)
+    tatsu(2, 0, -.35, "smile", (V3((.10 + .010 * math.sin(t * 9), -.56, 1.30)), L0), FR, .08 * math.sin(t * 2.5), -.06); cam_((lerp_(-.25, .10, nm_(u)), -5.0, 1.55), (0, -.2, 1.34), 92, 6)
+def kami_(p, rot, k=.80, n="hyo"): e = kara(n, p, rot); o = add(bpy.data.objects.new(n + "p", me_)); o.parent = e; o.scale = (k,) * 3; return e
 def s_a2(u):
-    """表が、1人ずつ手わたしで回って、こたつのふとんの下へ消える"""
-    t = u * T_S["a2"]; heya("yama"); K = [(0, (0, .44)), (.55, (.42, .10)), (1.10, (.05, -.40)), (1.62, (-.42, .06)), (2.05, (-.60, -.10)), (2.30, (-.63, -.12))]; i = max(j for j, (a, _) in enumerate(K) if t >= a); a, p = K[i]; b, q = K[min(i + 1, len(K) - 1)]; k = es(t, a, b) if b > a else 1; x, y = lerp_(p[0], q[0], k), lerp_(p[1], q[1], k); z = TOPM + .13 + .09 * math.sin(math.pi * k) - .24 * es(t, 1.80, 2.22)
-    P = V3((x, y, z)); g = 1 - es(t, 2.02, 2.28); g > .02 and hyo(P, (.25 * math.sin(t * 5), .5 * es(t, 1.8, 2.1), math.pi + 2.2 * u), .80 * (.3 + .7 * g)); near = lambda s: max(0, 1 - (V3(Rz(s).inverted() @ (P - V3((0, 0, P.z)))) - V3((0, -.42, 0))).length / .40)
-    te = {s: {1: V3(Rz(s) @ V3((.10 - .04 * near(s), -.50 + .10 * near(s), TOPM + .05 + .10 * near(s))))} for s in range(4)}; L = {s: V3(Rz(s).inverted() @ P) for s in range(4)}; kie = t > 2.1
-    kotatsu({0: "n", 1: "smile", 2: "wow" if kie else "n", 3: "n"}, te, {s: 0.0 if s == 0 else max(-.6, min(.6, -.8 * math.atan2(L[s].x, L[s].y + 1.0))) for s in range(4)}, {s: .10 for s in range(4)}); miru((0, .08, TOPM), 1.78, 52, -7 + 12 * u)
+    """表が、手から手へ、卓の上をすべっていく: 集計係 → 右の友達 → 左の友達 → 手前の友達（画面の外へ）。集計係の前には、もう無い"""
+    t = u * T_S["a2"]; heya("sumi"); b = V_("a2", 1, 1.23); K = ((0, (0, .25), math.pi), (.15, (0, .25), math.pi), (.52, (.20, .0), math.pi / 2), (.78, (.20, .0), math.pi / 2), (1.15, (-.20, .0), -math.pi / 2), (1.38, (-.20, .0), -math.pi / 2), (1.72, (0, -.26), 0), (2.02, (0, -1.25), 0), (9, (0, -1.25), 0)); i = max(j for j, q in enumerate(K) if t >= q[0]); (a0, p, r0), (a1, q, r1) = K[i], K[min(i + 1, len(K) - 1)]; k = es(t, a0, a1); P = V3((lerp_(p[0], q[0], k), lerp_(p[1], q[1], k), TOPM + .004)); rz = r0 + ((r1 - r0 + math.pi) % math.tau - math.pi) * k
+    if t < 2.02: kami_(P, (0, 0, rz), .78)
+    near = lambda s: max(0.0, 1 - max(0.0, (V3(Rz(s).inverted() @ V3((P.x, P.y, 0))) - V3((0, -.22, 0))).length - .02) / .20) if t < 1.75 else 0; te = {}
+    for s in (1, 2, 3): w = near(s); w = w * w * (3 - 2 * w); te[s] = {1: V3(Rz(s) @ V3((lerp_(.14, .07, w), lerp_(-.405, -.335, w), TOPM + .034)))}
+    w = es(t, 1.40, 1.66); z_ = es(t, 1.72, 2.02); w > .01 and t < 2.05 and te_((.05, lerp_(-.62, -.40, w) - .99 * z_, TOPM + .034), "te0")
+    kotatsu({1: "smile", 2: "n" if t < .6 else "wow" if t < 1.9 else "worry", 3: "smile"}, te, {1: .10, 2: max(-.5, min(.5, 1.6 * P.x)) if t < 1.7 else .25 * math.sin((t - 1.7) * 9), 3: -.10}, {2: .10}); miru((0, .06, TOPM), 1.80 - .04 * t, 46, -4 + 4 * u)
 def s_a3(u):
     """マイナスを書く派と、書かない派。まん中の線の上で、1人が困る"""
-    t = u * T_S["a3"]; studio("#B8572E", "#4A1E10", "#8E4428", .95, "#FFE2C0"); q = es(t, 0, .30); hk((0, -.30, .006), (.035, 2.6 * q + .01, .012), "#FFF3D0", .3, n="sen", e=1.6); n = .05 * abs(math.sin(t * 8))
-    for i, x, tx, f in ((0, -.60, "-20.0", "n"), (3, .60, "20.0", "n")):
-        s = -1 if x < 0 else 1; gi = es(t, .25, .55); H = V3((.02 * -s, -.62, .90 + .06 * gi)); tatsu(i, x - s * .06 * math.sin(t * 7) * gi * .4, -.35, "worry" if gi > .5 and int(t * 3 + (x > 0)) % 2 else f, (H + V3((.175, 0, 0)), H - V3((.175, 0, 0))), FR - s * .42, -s * .28, .05)
-        e = kara(f"kami{i}", (0, -.66, .95 + .06 * gi), (-.12, 0, 0), RT(i)); hk((0, 0, 0), (.40, .012, .23), "#FFFDF4", .3, par=e, n=f"kami{i}p"); e.rotation_euler = (-.12, 0, math.pi) if False else (-.12, 0, 0); o = mj(tx, (0, -.0 + .012, 0), .115, "#C92F42" if tx[0] == "-" else "#177083", .15, (math.pi / 2, 0, math.pi), e, f"kami{i}t")
-    tatsu(1, 0, .10, "worry", (V3((.16, -.52, 1.36)), V3((-.16, -.52, 1.36))), FR, .55 * math.sin(t * 5.2), .05); cam_((lerp_(.30, -.20, nm_(u)), -5.0, 1.50), (0, -.25, .80), 98, 7)
-def kazu(tx, x, c, t, ph, ude=None):
-    """数字の着ぐるみ: 大きな字に、目と足"""
-    y = -.4; b = .05 * abs(math.sin(t * 6 + ph)); e = kara("kz" + tx, (x, y, .16 + b), (0, .06 * math.sin(t * 6 + ph), 0)); o = mj(tx, (0, 0, .36), .62, c, .08, par=e, n="kzj" + tx); o.data.extrude = .10; [X.bou((x + s * .07, y, .20 + b), (x + s * .075, y - .02, .02), .022, X.mat("kz_a", "#2B3138", .6)) for s in (-1, 1)]; [X.tama((x + s * .055, y - .16, .16 + b + .47), .044, X.mat("kz_w", "#FFFFFF", .3), (1, .6, 1.1)) for s in (-1, 1)]; [X.tama((x + s * .055 + .008 * math.sin(t * 4 + ph), y - .190, .16 + b + .465), .022, X.mat("kz_b", "#1B2226", .2)) for s in (-1, 1)]; return e
+    t = u * T_S["a3"]; studio("#B8572E", "#5A2716", "#9A4C30", 1.0, "#FFE2C0"); q = es(t, 0, .30); hk((0, -.30, .006), (.035, 2.6 * q + .01, .012), "#FFF3D0", .3, n="sen", e=1.2)
+    for i, x, tx, f in ((3, -.60, "-20.0", "n"), (1, .60, "20.0", "n")):
+        s = -1 if x < 0 else 1; gi = es(t, .25, .55); H = V3((.02 * -s, -.62, .90 + .06 * gi)); tatsu(i, x - s * .06 * math.sin(t * 7) * gi * .4, -.35, "worry" if gi > .5 and int(t * 3 + (x > 0)) % 2 else f, (H + V3((.185, 0, 0)), H - V3((.185, 0, 0))), FR - s * .30, -s * .28, .05)
+        e = kara(f"kami{i}", (0, -.655, .95 + .06 * gi), (-.12, 0, 0), RT(i)); hk((0, 0, 0), (.42, .012, .24), "#FFFDF4", .3, par=e, n=f"kami{i}p"); mj(tx, (0, .012, 0), .135, "#C92F42" if tx[0] == "-" else "#0F5F70", .1, (math.pi / 2, 0, math.pi), e, f"kami{i}t")
+    tatsu(2, 0, .10, "worry", (V3((.16, -.52, 1.36)), V3((-.16, -.52, 1.36))), FR, .55 * math.sin(t * 5.2), .05); cam_((lerp_(.25, -.15, nm_(u)), -5.0, 1.50), (0, -.25, .84), 92, 7)
+def fude(P, par, n, r=.0095):
+    """えんぴつの手書きの線（紙の面の上）"""
+    c = [V3((x, -.0085, z)) for x, z in P]; o = KG.sen([c[0]] + [c[i].lerp(c[i + 1], q / 6) for i in range(len(c) - 1) for q in range(1, 7)], r, X.mat("enpitu", "#2A3138", .9)); o.parent = par; o.name = n; return o
 def s_a4(u):
-    """1と7・0と6が、同じ色で並んで、見分けがつかない。1が腕を上げて、7のまねをする"""
-    t = u * T_S["a4"]; studio("#3E7A5A", "#153626", "#2C5F46", .95); C = "#F2B23C"
-    for j, (tx, x) in enumerate((("1", -.66), ("7", -.24), ("0", .24), ("6", .66))): e = kazu(tx, x, C, t, j * 1.3)
-    q = es(t, .55, .80) * (1 - .25 * (.5 + .5 * math.sin(t * 9))); L = V3((-.72, -.42, .69 + .05 * abs(math.sin(t * 6)))); X.bou(L, L + V3((-.24 * math.cos(1.2 * (1 - q)), -.02, .02 * q - .24 * math.sin(1.2 * (1 - q)))), .040, X.mat("kz_ude", C, .5)); g = 1 - es(t, .5, .75)
-    tatsu(2, 0, .75, "worry", (V3((.07, -.56, 1.34)), L0), FR, .30 * math.sin(t * 3.2), .22); [mj("？", (s * .42, .60, 1.84 + .03 * math.sin(t * 5 + s)), .34 * es(t, .30 + .2 * (s > 0), .55 + .2 * (s > 0)) + .001, "#FFD45C", 2) for s in (-1, 1)]; cam_((lerp_(-.35, .25, nm_(u)), -5.0, 1.36), (0, -.2, .84), 92, 7)
+    """自分で書いた大きな紙を、集計係がのぞきこむ。1にも7にも見える字と、0にも6にも見える字"""
+    t = u * T_S["a4"]; studio("#3E8A66", "#1B4231", "#33704F", 1.0); v = V_("a4", 1, 1.35); e = kara("kami", (0, -.52, 1.02), (-.10, 0, .03 * math.sin(t * 2.4))); hk((0, 0, 0), (1.02, .012, .58), "#FFFDF4", .03, par=e, n="kamip"); [hk((0, -.0075, z), (.94, .002, .005), "#A9C2C8", 0, par=e, n=f"ks{z}") for z in (-.20, .21)]
+    fude([(-.335, .075), (-.30, .105), (-.245, .150), (-.215, .160), (-.225, .09), (-.245, 0), (-.262, -.08), (-.27, -.150)], e, "ji1"); fude([(.33, .158), (.275, .135), (.225, .07), (.205, -.02), (.222, -.10), (.28, -.142), (.345, -.11), (.372, -.03), (.352, .05), (.30, .078), (.245, .050)], e, "ji2"); X.tama((.085, 0, 0), .001, X.mat("enpitu", "#2A3138", .9))
+    taiza(2, 0, -.25, "worry", {1: e.matrix_basis @ V3((-.36, -.02, .285)), -1: e.matrix_basis @ V3((.36, -.02, .285))}, FR, .16 * math.sin(t * 3.0), .30)
+    c = e.matrix_basis; fd("1？", c @ V3((-.36, 0, .47)), .135, POP(t - .30, .15), "#FFE27A"); fd("7？", c @ V3((-.14, 0, .47)), .135, POP(t - .55, .15), "#FFE27A"); fd("0？", c @ V3((.16, 0, .47)), .135, POP(t - .80, .15), "#FFE27A") if 0 else None
+    fd("1？ 7？", c @ V3((-.27, 0, -.42)), .12, 0); cam_((lerp_(-.20, .15, nm_(u)), -4.6, 1.30), (0, -.35, 1.06), lerp_(104, 112, u), 9)
 def s_a5(u):
-    """大きな電卓の上。「−」をふもうとして「＋」にすべり、よりによって「C（全部消す）」にのる"""
-    t = u * T_S["a5"]; studio("#4A5BA8", "#1A2150", "#34428A", 1.0); K = 11.0; bx = lambda i, j: V3(((-.0315 + .021 * i) * K, (.012 - .023 * j) * K, .012 * K)); pr = (3, 2) if .25 < t < .62 else (3, 3) if .85 < t < 1.15 else (2, 3) if t > 1.42 else None; tx = "1,250" if t < .30 else "1,250−" if t < .90 else "1,270" if t < 1.45 else "0"
-    dentaku((0, 0, 0), K, (0, 0, 0), tx, n="dk", hikari=pr); A, B, C_ = bx(3, 2), bx(3, 3), bx(2, 3); f1, f2, f0 = es(t, .62, .88), es(t, 1.15, 1.44), sg_(t, 0, .26); p = A.lerp(B, f1).lerp(C_, f2); z = .45 * (1 - f0 * f0) + .10 * math.sin(math.pi * f1) + .16 * math.sin(math.pi * f2) - (.03 if pr else 0); w = math.sin(t * 22) * (f1 > 0) * (1 - es(t, 1.4, 1.7)); r = RT(2)
-    up = es(t, .5, .8); tatsu(2, p.x, p.y, "wow" if t > .55 else "n", (V3((.24, -.70 + .05 * w, 1.10 + .30 * up)), V3((-.24, -.70 - .05 * w, 1.10 + .30 * up))), FR - .35, 0, .12); r.location.z += .012 * K + z * .8; r.scale = (r.scale[0] * .62,) * 3; r.location.z = .0145 * K + z * .8 - (0) + (r.location.z - (.012 * K + z * .8)) * .62
-    if t > 1.45: k = sg_(t, 1.45, 1.9); m = X.mat("kie", "#FFFFFF", .5, 3); q = V3((.0, .047 * K, .02 * K)); [X.tama(q + V3((math.cos(b) * .75 * k, math.sin(b) * .28 * k, .15 + .3 * k)), .03 * (1 - k) + .001, m) for b in np.linspace(0, math.tau, 11)[:-1]]
-    cam_((lerp_(-.9, -.4, nm_(u)), -3.7, 3.3), (.03, -.02, .36), 98, 9)
+    """大きな電卓に寄る。「−」を押すつもりの手が、下の「＋」を押してしまう"""
+    t = u * T_S["a5"]; v = V_("a5", 1, 1.2); studio("#5A6CBE", "#26306E", "#4353A6", 1.0); K = 6.0; C = V3((0, -.30, .10)); bx = lambda i, j: C + V3(((-.0315 + .021 * i) * K, (.012 - .023 * j) * K, .012 * K)); A, B = bx(3, 2), bx(3, 3); p1 = .95; on = p1 < t < p1 + .32; tx = "1,250" if t < p1 + .05 else "+20" if t < v + .25 else "1,270"
+    dentaku(C, K, (0, 0, 0), tx, n="dk", hikari=(3, 3) if on else None); w = es(t, .10, .45); d = es(t, .62, p1 - .08); H = A.lerp(B, d) + V3((.02 + .30 * (1 - w), -.085 - .45 * (1 - w), .075 + .10 * (1 - w) - .035 * math.sin(math.pi * sg_(t, p1 - .12, p1 + .30)) + .05 * math.sin(math.pi * d))); H = H + V3((.25, -.50, .10)) * es(t, v + .05, v + .45); te_(H, "te", 1, 1.35, .0, 0, 2)
+    fd("ひくつもりが…", C + V3((0, .0, .0)) + V3((-.02, .66, 0)), .085, POP(t - .15, .15) * (1 - es(t, p1, p1 + .12)), "#FFFFFF"); fd("20、足してる！", C + V3((-.02, .66, 0)), .085, POP(t - v - .25, .15), "#FFFFFF", "oita"); cam_((.0, -1.75, 2.75), (0, -.18, .10), 78, 12)
 def s_a6(u):
-    """てんびん。なぜか、ちょうど 10.0 だけ下がる"""
-    t = u * T_S["a6"]; studio("#8A6A2E", "#3A2A10", "#6E5324", .95, "#FFE8C0"); g = es(t, .85, 1.15); a = (.05 * math.sin(t * 5) * (1 - g) + .24 * g + .03 * math.sin(t * 9) * math.exp(-3 * max(0, t - 1.1)) * g); br = "#D9A93A"; C = V3((0, -.35, 1.18)); hk((0, -.35, .05), (.42, .30, .10), br, .2, n="tb0", rough=.3); X.bou((0, -.35, .08), C, .026, X.mat("hk" + br, br, .3)); X.tama(C, .05, X.mat("hk" + br, br, .3)); d = V3((math.cos(a), 0, math.sin(a))); X.bou(C - d * .62, C + d * .62, .020, X.mat("hk" + br, br, .3))
-    for s, tx, c in ((-1, "+10.0", "#C92F42"), (1, "0", "#177083")):
-        E = C + d * .62 * s; P = E + V3((0, 0, -.46)); [X.bou(E, P + V3((q * .17, 0, 0)), .006, X.mat("himo", "#7A5A20", .6)) for q in (-1, 1)]; X.cyl(P, .21, .025, X.mat("hk" + br, br, .3), 48, .006)
-        if s < 0: f = sg_(t, .45, .85); h = .9 * (1 - f * f); t > .45 and (hk(P + V3((0, 0, .125 + h)), (.32, .20, .22), c, .15, n="omori"), mj(tx, P + V3((0, -.112, .115 + h)), .098, "#FFFFFF", .8))
-        [hk(P + V3((.05 * j - .05, 0, .02 + .016 * j)), (.20, .13, .010), "#FFFDF4", .3, (0, 0, .2 * j), n=f"kk{s}{j}") for j in range(3 if s > 0 else 0)]
-    tatsu(2, -.0, .55, "worry" if t > .9 else "n", (V3((.05, -.56, 1.36)), L0), FR, -.25 * g, .12); y = es(t, 1.45, 1.75); tatsu(3, .92, -.05, "smile", (R0, V3((-.10, -.66, .86 + .16 * y))), FR + .75, .3, .15)
-    cam_((lerp_(.25, -.15, nm_(u)), -5.1, 1.50), (.10, -.2, 1.00), 88, 7)
+    """てんびん。「書いた合計」が、ちょうど 10.0 軽い → 手に持ったままの「順位の点 10.0」を、のせると、つり合う"""
+    t = u * T_S["a6"]; v = V_("a6", 3, 2.18); KG.KIRI["a6"] = (v - .05) / T_S["a6"]; studio("#A07A38", "#4A3413", "#86662E", 1.0, "#FFE8C0"); br = "#D9A93A"; m = X.mat("hk" + br, br, .3); T2 = v + .62; g = 1 - es(t, T2, T2 + .30); wob = .03 * math.sin((t - T2) * 12) * math.exp(-4 * (t - T2)) if t > T2 else 0; a = -.20 * g + .018 * math.sin(t * 3) * g + wob
+    C = V3((-.22, -.35, 1.30)); hk((C.x, -.35, .05), (.42, .30, .10), br, .2, n="tb0", rough=.3); X.bou((C.x, -.35, .08), C, .024, m); X.tama(C, .045, m); d = V3((math.cos(a), 0, -math.sin(a))); X.bou(C - d * .46, C + d * .46, .018, m); S = {}
+    for s in (-1, 1):
+        E = C + d * .46 * s; P = E + V3((0, 0, -.44)); S[s] = P; [X.bou(E, P + V3((q * .16, 0, .012)), .005, X.mat("himo", "#7A5A20", .6)) for q in (-1, 1)]; X.cyl(P, .19, .022, m, 48, .006); hk(P + V3((-.07 if s > 0 else 0, 0, .073)), (.15 if s > 0 else .30, .15, .12), "#0F5F70", .12, n=f"omo{s}")
+    hk(S[-1] + V3((0, 0, .190)), (.20, .15, .11), "#C24A10", .12, n="omoA"); W0 = .17; hold = V3((.52, -.52, 1.00)); pan = S[1] + V3((.095, 0, .070)); w = es(t, v + .15, T2); O = hold.lerp(pan, w) + V3((0, 0, .10 * math.sin(math.pi * w))); hk(O, (.155, .15, .11), "#C24A10", .12, n="omoB"); mj("10.0", O + V3((0, -.078, 0)), .052, "#FFFFFF", .6, n="mB"); mj("10.0", S[-1] + V3((0, -.078, .190)), .062, "#FFFFFF", .6, n="mA")
+    r = es(t, T2 + .06, T2 + .34); H = O + V3((.095, -.02, 0)) + V3((.12, -.05, -.06)) * r; taiza(2, .74, -.52, "worry" if t < T2 else "joy", {1: H, -1: H + V3((.10, -.06, -.02))}, FR - .55, .25 - .1 * r, .14)
+    if t < v - .05: fd("10.0、合わない", (C.x + .10, -.35, 1.56), .085, POP(t - V_("a6", 2, 1.6) + .05, .15), "#FFFFFF", "oita"); cam_((lerp_(.20, .0, sg_(t, 0, v)), -5.1, 1.50), (.10, -.3, 1.16), 92, 8)
+    else: fd("順位の点", O + V3((.02, 0, .17)), .062, POP(t - v - .02, .12), "#FFE27A"); fd("ぴったり", (C.x, -.35, 1.45), .070, POP(t - T2 - .30, .14), "#A8FFCB"); cam_((.25, -4.6, 1.42), (.16, -.35, 1.06), 128, 8)
 def s_a7(u):
-    """1位の人に、手をついてお願いする。頭の上の数字が、そっと 10.0 減る"""
-    t = u * T_S["a7"]; heya("yama"); n = 38.5 - 10 * es(t, 1.35, 1.75); kao = "joy" if t < .95 else "n" if t < 1.35 else "worry"; B = es(t, .10, .45)
-    suwaraseru(1, 1, kao, {1: V3((.47, .10, TOPM + .05))}, .05, -.02, True, .55, .0); suwaraseru(2, 2, "worry", {1: V3((-.07, .46, TOPM + .035)), -1: V3((.07, .46, TOPM + .035))}, .05 + .22 * B, .06 * B, True, -.55 * B, .05 + .34 * B + .10 * abs(math.sin(t * 4)) * B); None
-    hk((.40, .115, TOPM + .85 + .012 * math.sin(t * 4)), (.50, .02, .34), "#0E4350", .10, (-.35, 0, .25), n="ban1", e=.2); c = "#FFD45C" if t < 1.35 else "#FF8A5A"; o = mj(f"+{n:.1f}", (.40, .10, TOPM + .78 + .012 * math.sin(t * 4)), .15, c, 2.0, (math.pi / 2 - .35, 0, .25)); o.scale = (1 + .18 * math.sin(math.pi * sg_(t, 1.35, 1.8)),) * 3; mj("1位", (.40, .10, TOPM + .96 + .012 * math.sin(t * 4)), .095, "#FFFFFF", 1.6, (math.pi / 2 - .35, 0, .25))
-    miru((.14, .22, TOPM + .26), 1.55 - .10 * u, 34, 14 - 8 * u)
+    """1位の人に、手をついてお願いする。頭の上の「1位 +61.2」が、そっと 10.0 減る"""
+    t = u * T_S["a7"]; heya("yama"); v = V_("a7", 1, 1.42); c = v + .30; n = 61.2 - 10 * es(t, c, c + .35); B = es(t, .10, .45)
+    kotatsu({1: "joy" if t < v else "wow", 2: "worry"}, {1: {1: V3((.405, .11, TOPM + .034)), -1: V3((.405, -.14, TOPM + .034))}, 2: {1: V3((-.07, .40, TOPM + .034)), -1: V3((.07, .40, TOPM + .034))}}, {1: .40, 2: -.35}, {2: .05 + .26 * B + .07 * abs(math.sin(t * 4)) * B, 1: .02}, (1, 2), .10 + .10 * B)
+    bpy.context.view_layer.update(); h = PEOPLE[NM[1]]["body"]["head"].matrix_world.translation; fd(f"1位 +{n:.1f}", h + V3((-.03, 0, .50)), .088 * (1 + .12 * math.sin(math.pi * sg_(t, c, c + .4))), POP(t - .05, .15), "#FFE27A" if t < c else "#FFFFFF", "ita" if t < c else "oita"); miru((.20, .24, TOPM + .12), 1.42 - .06 * u, 32, 10 - 5 * u)
 def s_ochi(u):
-    """対局のあと。集計係は、することがない。でも、右手だけが電卓を打つまねをしている"""
-    t = u * T_S["ochi"]; heya("yama", .8); f = lambda q: abs(math.sin(t * 9 + q)); H = V3((-.12 + .035 * math.sin(t * 6.1), .47 + .02 * math.sin(t * 4.3), TOPM + .07 + .035 * f(0))); g = es(t, 1.25, 1.60); M = V3((.42, .30, TOPM + .06)).lerp(H + V3((.06, .02, .05)), g)
-    kotatsu({0: "smile", 1: "joy", 2: "n" if t < 1.2 else "smile", 3: "smile"}, {2: {1: H, -1: V3((.12, .47, TOPM + .06))}, 1: {1: V3((.44, .24, TOPM + .05)).lerp(V3((.26, .34, TOPM + .13)), g)}}, {1: .35, 2: .30 * es(t, 1.1, 1.4), 3: -.25}, {2: .10}); X.tama(M, .034, X.mat("mikan", "#F28C28", .55), (1, 1, .82)); X.tama(M + V3((0, 0, .028)), .006, X.mat("heta", "#4E7A2E", .7)); [X.tama((-.18 + .07 * j, .10 + .04 * (j % 2), TOPM + .03), .034, X.mat("mikan", "#F28C28", .55), (1, 1, .82)) for j in range(3)]
-    miru((0, .24, TOPM + .22), 1.62 - .10 * u, 36, -6 + 8 * u)
+    """対局のあと。集計係は、することがない。でも右手が勝手に、みかんを、きっちり一列にならべる"""
+    t = u * T_S["ochi"]; heya("sumi", .7); mk, he = X.mat("mikan", "#F28C28", .55), X.mat("heta", "#4E7A2E", .7); D = [V3((.16 - .085 * j, .26, TOPM + .031)) for j in range(4)]; S0 = [V3((-.21, .30, TOPM + .031)), V3((-.285, .28, TOPM + .031)), V3((-.235, .225, TOPM + .031))]; L = [D[0]]; H = None
+    for j in range(3):
+        a = .25 + .62 * j; w = es(t, a, a + .36); p = S0[j].lerp(D[j + 1], w) + V3((0, 0, .03 * math.sin(math.pi * w))); L.append(p); g = S0[j] + V3((0, .035, .062)); h = p + V3((0, .035, .062)); H = (g if H is None else H.lerp(g, es(t, a - .24, a))) if t < a else h
+    for j, p in enumerate(L): X.tama(p, .034, mk, (1, 1, .84)).name = f"mk{j}"; X.tama(p + V3((0, 0, .028)), .006, he).name = f"mh{j}"
+    kotatsu({1: "joy", 2: "n" if t < 1.1 else "wow", 3: "smile"}, {2: {1: H, -1: V3((.15, .405, TOPM + .034))}}, {1: .25, 2: .20 * math.sin(t * 2), 3: -.25}, {2: .16}, lean=.12, yoru=.06); miru((0, .20, TOPM + .10), 1.66 - .12 * u, 38, -5 + 7 * u)
 def s_end(u):
     """締め: 集計係の手には、みかん。電卓は、卓のすみで休んでいる"""
     a = u * 24; owari4(u, lambda C, T_: dentaku(C + V3((.20, -.31, T_ + .012)), .9, (0, 0, -.3), "0"), {2: (MOTU(1, a), FURU(-1, a + 1))}); motsu(2, lambda: (X.tama((0, 0, 0), .040, X.mat("mikan", "#F28C28", .55), (1, 1, .84)), X.tama((0, 0, .034), .007, X.mat("heta", "#4E7A2E", .7))), "R", (0, .03, .055), 1.0)
-def kami_e(): return X.mat("kamiW", "#F7F3E6", .9)
-def suma_(i, side="R", k=1.0): motsu(i, lambda: _KM(k), side, (0, .05, .05), 1.0, (-.45, 0, 0))
-def _KM(k): X.box((0, 0, 0), (.074 * k, .009 * k, .150 * k), X.mat("sumaB", "#10181D", .2), bev=.004); X.box((0, .0048 * k, 0), (.068 * k, .0006, .142 * k), X.mat("sumaG", "#EAF4F2", .3, 1.4), bev=0)
 def s_apcalc(u):
-    """8つの困りごと（式・消えた表・マイナス・読めない字・電卓・10.0・お願い・灰色の写真）が、部屋を回って、卓の上のスマホへ吸いこまれる"""
-    t = u * 1.49; heya("yama"); S = V3((0, .06, TOPM + .02)); kotatsu({0: "wow", 1: "wow", 2: "wow", 3: "wow"} if t < .9 else {s: "joy" for s in range(4)}, {2: {1: V3((-.13, .46, TOPM + .035)), -1: V3((.13, .46, TOPM + .035))}}, {1: .10 * math.sin(t * 5), 3: -.10 * math.sin(t * 5)}, {0: -.12, 1: -.12, 2: -.10, 3: -.12}, (1, 2, 3))
-    q = kara("smo", S, (-.25, 0, 0)); hk((0, 0, 0), (.150, .300, .014), "#10181D", .12, par=q, n="smob"); hk((0, 0, .008), (.138, .288, .002), "#EAF4F2", .10, par=q, n="smog", e=1.6)
-    L = (("35.0", "#FFD45C"), None, ("−", "#FF6A5A"), ("1？7？", "#FFFFFF"), "dt", ("10.0", "#FF6A5A"), ("-10.0", "#FFD45C"), "gr")
-    for j, m in enumerate(L):
-        w = sg_(t, .30 + .085 * j, .74 + .085 * j); w = w * w; g = es(t, .02 + .03 * j, .20 + .03 * j) * (1 - es(w, .82, 1)); a = math.tau * j / 8 + 1.1 * t + 2.5 * w; R = .46 * (1 - w); p = S + V3((R * math.cos(a), R * .75 * math.sin(a), lerp_(.34 + .05 * math.sin(t * 4 + j), .02, w)))
-        if g < .02: continue
-        if isinstance(m, tuple): o = mj(m[0], (0, 0, 0), .070, m[1], 1.6, (math.pi / 2 - .5, 0, 0)); o.location = p; o.scale = (g,) * 3
-        elif m == "dt": o = dentaku(p, .85 * g, (.7, .2 * math.sin(t * 6), .3), "0", n="apd")
-        else: o = hk((0, 0, 0), (.13, .17, .004), "#F7F3E6" if m is None else "#9AA3A3", .05, (.8, .3 * math.sin(t * 5 + j), .3 * j), None, f"apk{j}"); o.location = p; o.scale = V3(o.scale) * g
-    fl = max(0, 1 - abs(t - 1.32) / .2); X.point(S + V3((0, -.05, .15)), 2 + 14 * fl, "#CFFFF0", .06); KG.fuchi(S + V3((0, 0, .02)), .10 + .35 * es(t, 1.2, 1.49), X.mat("sui", "#7FE8D0", .5, 4), .006 * (1 - es(t, 1.2, 1.49)) + .0003, 48)
-    miru((0, .14, TOPM + .14), 1.24 - .06 * u, 36, -8 + 10 * u)
+    """4人の部屋。紙と電卓を、集計係がわきへ押しやる（手前のスマホは、クリップで重ねる）"""
+    t = u * T_S["ap_calc"]; heya(); w = es(t, .15, .75); kami_(V3((-.10 - .16 * w, .27, TOPM + .004)), (0, 0, math.pi + .2 * w), .70); dentaku(V3((.13 + .15 * w, .28, TOPM + .012)), 1.1, (0, 0, .1 - .3 * w), "0", n="apd"); kotatsu({s: "wow" if t < .5 else "joy" for s in (1, 2, 3)}, {2: {1: V3((-.05 - .12 * w, .365, TOPM + .034)), -1: V3((.10 + .12 * w, .375, TOPM + .034))}}, {1: .2, 3: -.2}, {2: .14}, lean=.10); miru((0, .26, TOPM + .16), 1.66 - .06 * u, 30, -4 + 4 * u)
 def s_apin(u):
-    """4人の部屋をうしろに残して、手前のスマホ（画面は、クリップで重ねる）に3人分を入れる"""
-    t = u * 3.09; heya("yama"); kotatsu({0: "smile", 1: "smile", 2: "wow" if t < 1.6 else "joy", 3: "joy" if t > 2.0 else "smile"}, {1: {1: V3((.40, .06, TOPM + .15 + .012 * math.sin(t * 11)))}, 2: {1: V3((-.13, .46, TOPM + .035)), -1: V3((.13, .46, TOPM + .035))}}, {1: .30, 3: -.30, 2: .15 * math.sin(t * 2)}, {2: .10, 1: .14, 3: .08}); suma_(1)
-    miru((0, .30, TOPM + .22), 1.62 - .08 * u, 26, -5 + 8 * u)
+    """4人の部屋をうしろに残して、手前のスマホ（クリップで重ねる）に3人分を入れる"""
+    t = u * T_S["ap_in"]; heya(); kotatsu({1: "smile", 2: "wow" if t < 1.6 else "joy", 3: "joy" if t > 2.0 else "smile"}, {}, {1: .25, 3: -.25, 2: .12 * math.sin(t * 2)}, {2: .10, 1: .10, 3: .08}); miru((0, .26, TOPM + .16), 1.60 - .06 * u, 30, 2 * u)
 def s_apmina(u):
-    """4人が、自分のスマホを出す。同じ表が、4台に"""
-    t = u * 3.26; heya("yama"); g = lambda j: es(t, .10 + .14 * j, .50 + .14 * j); b = lambda s: .012 * math.sin(t * 3 + s); Q = {0: V3((.13, -.46, TOPM + .06)), 1: V3((.47, .10, TOPM + .06)), 2: V3((-.10, .45, TOPM + .06)), 3: V3((-.47, .10, TOPM + .06))}; te_ = {s: {(-1 if s == 3 else 1): Q[s] + V3((0, 0, .14 * g(j) + b(s)))} for j, s in enumerate((2, 1, 3, 0))}
-    kotatsu({0: "joy", 1: "joy", 2: "joy", 3: "joy"}, te_, {}, {0: .12, 1: .12, 2: .12, 3: .12}); [suma_(s, "L" if s == 3 else "R", 1.15) for s in (0, 1, 2, 3)]; miru((0, .10, TOPM + .20), 1.62, 40, 8 - 12 * u)
+    """4人が、自分のスマホを出して、画面を見せる。同じ表が、4台に（手前の1台は、見ている人の手）"""
+    t = u * T_S["ap_mina"]; heya(); g = lambda j: es(t, .05 + .14 * j, .42 + .14 * j); Q = {1: V3((.385, .02, TOPM + .035)), 2: V3((.02, .41, TOPM + .035)), 3: V3((-.385, .02, TOPM + .035))}; te = {s: {(-1 if s == 1 else 1): Q[s] + V3((0, 0, .12 * g(j) + .006 * math.sin(t * 3 + s)))} for j, s in enumerate((2, 1, 3))}
+    kotatsu({1: "joy", 2: "joy", 3: "joy"}, te, {1: .25, 3: -.25}, {1: .05, 2: .05, 3: .05}); bpy.context.view_layer.update()
+    for j, s in enumerate((2, 1, 3)): h = PEOPLE[NM[s]]["body"]["L" if s == 1 else "R"]["hand"].matrix_world.translation; sumaho(f"sm{s}", None, h + V3((0, -.030, .070)), .088 * max(.02, g(j)), (-.55, 0, {1: -.15, 2: 0, 3: .15}[s]), "shukei", case=CASES[s])
+    w = g(3); p = V3((0, -.30 - .5 * (1 - w), TOPM + .15)); sumaho("sm0", None, p, .115, (-.72, 0, 0), "shukei", case=CASES[0]); te_(p + V3((.045, -.085, -.085)), "te0", 1, 1.0, .15); miru((0, .08, TOPM + .06), 1.66 - .04 * u, 46, 3 - 5 * u)
 def s_a8(u):
-    """（うしろの部屋）集計係が、スマホで表の写真を送る。画面は、クリップで重ねる"""
-    t = u * 3.94; heya("yama"); hyo(V3((0, .355, TOPM + .004)), (0, 0, math.pi), .70); k = es(t, 2.6, 2.9); kotatsu({0: "smile" if k < .5 else "worry", 1: "smile" if k < .5 else "wow", 2: "smile" if k < .5 else "worry", 3: "smile" if k < .5 else "worry"}, {2: {1: V3((-.06, .43, TOPM + .15 + .01 * math.sin(t * 6))), -1: V3((.13, .46, TOPM + .035))}}, {1: .25, 3: -.25}, {2: .18, 1: .06, 3: .06}); suma_(2); miru((0, .30, TOPM + .22), 1.62 - .08 * u, 26, 5 - 8 * u)
+    """（うしろの部屋）集計係が、卓の上の表を見ている。画面は、クリップで重ねる"""
+    t = u * T_S["a8"]; heya(); kami_(V3((0, .24, TOPM + .004)), (0, 0, math.pi), .74); k = es(t, 2.6, 2.9); f = "smile" if k < .5 else "worry"; kotatsu({1: f, 2: f, 3: f}, {}, {1: .25, 3: -.25}, {2: .18, 1: .06, 3: .06}); miru((0, .26, TOPM + .16), 1.64 - .06 * u, 30, 3 - 5 * u)
 _FU0 = dict(a8=s_a8, ap_calc=s_apcalc, ap_in=s_apin, ap_mina=s_apmina, op=s_op, a1=s_a1, a2=s_a2, a3=s_a3, a4=s_a4, a5=s_a5, a6=s_a6, a7=s_a7, ochi=s_ochi, ap_end=s_end)
-FU.update({k: (lambda f: lambda u: (nugu(), f(u))[1])(f) for k, f in _FU0.items()})      # 着がえた服は、毎コマ始めに、元へもどす
+def _ba(f): return lambda u: (nugu(), MJ_.clear(), SMH_ALL.clear(), f(u))[3]      # 着がえた服は、毎コマ始めに、元へもどす
+FU.update({k: _ba(f) for k, f in _FU0.items()})

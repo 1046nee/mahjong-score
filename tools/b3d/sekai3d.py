@@ -85,7 +85,7 @@ def jitile(tx, col="#1F5FB8", size=.15, hosi=True, se="#C8452E"):
     """字の入った牌（ジョーカー）。まん中に大きい字、下に JOKER"""
     k = f"jk{tx}{col}{se}"
     if k not in X3._T:
-        a = {o.name for o in bpy.data.objects}; tile(back("z5", se), (0, 0, 0)); TB.ji(tx, (0, .035, TT / 2 + .0008), size * 2.0 / max(1, len(tx)) ** .8, col, 0, (0, 0, 0)); TB.ji("JOKER", (0, -.115, TT / 2 + .0008), .085, "#D8322B", 0, (0, 0, 0)); moto = set(); matomeru("tmp_" + k, lambda: None, moto) if False else None
+        a = {o.name for o in bpy.data.objects}; tile(back("z5", se), (0, 0, 0)); TB.ji(tx, (0, .035, TT / 2 + .0008), (.36 if len(tx) == 1 else .20 / (.35 * len(tx))), col, 0, (0, 0, 0)); TB.ji("JOKER", (0, -.115, TT / 2 + .0008), .20, "#D8322B", 0, (0, 0, 0)); moto = set(); matomeru("tmp_" + k, lambda: None, moto) if False else None
         N = [o for o in bpy.data.objects if o.name not in a]; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); import bmesh; bm = bmesh.new(); MT = []
         for o in N:
             me = o.evaluated_get(dg).to_mesh(); me = me.copy() if False else me; b0 = len(MT); MT += [q.material for q in o.material_slots]; n0 = len(bm.faces); v0 = len(bm.verts); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bm.verts.ensure_lookup_table()

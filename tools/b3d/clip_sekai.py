@@ -1,38 +1,40 @@
 # -*- coding: utf-8 -*-
-"""「世界の麻雀を、1周」の、この動画だけの所（daihon_clip.py が読む）。絵は sekai3d.py（締めは、共通の締め）。人のいない場面の絵には .json が無いので、ふきだしは場所を決めて出す。
-数字（26mm・約1.4倍・16枚・8枚・81種類・8点）は、3Dの絵の中に出るので、上の札は、場所の名前だけにする。塔の名前と枚数は、ここの札で出す"""
-import math
-FUDA = {"hk": ("香港", .10), "hk2": ("香港", -.2), "tw": ("台湾", .10), "sc": ("四川", .10), "vn": ("ベトナム", .10), "us": ("アメリカ", .10), "us2": ("アメリカ", -.2), "cn": ("中国の公式ルール", .10), "jp": ("日本", .10), "jp2": ("日本", -.2)}      # 上に出す札と、出す秒（声に合わせる。前の場面から続く札は、始めから）
-TOU_FUDA = (("四川", "108", -2.44, 3.89, .62, 0), ("日本", "136", -1.28, 4.72, .86, 0), ("中国など", "144", -.06, 4.99, 1.30, 0), ("アメリカ", "152", 1.16, 5.27, 1.38, 0), ("ベトナム", "160", 2.32, 5.54, 1.66, 0))      # 名前・枚数・塔の場所 x・塔の高さ・積み終わる秒・札の横のずらし（sekai3d.py の TOU・TOT と同じ）
-def tou_iti(t, p):
-    """塔の場面のカメラ（sekai3d.py の s_tou の、最後の行と同じ式）で、3Dの場所 → 絵の場所"""
-    sm = lambda k: (lambda k: k * k * (3 - 2 * k))(max(0, min(1, k))); le = lambda a, b, k: a + (b - a) * k; q, a = sm(t / 1.9), le(-.30, .12, sm(t / 3.33)); R = le(12.0, 13.6, q); c = (R * math.sin(a), -R * math.cos(a), le(8.0, 3.6, q)); g = (0, 0, le(.3, 2.75, q))
-    n = lambda v: tuple(x / math.sqrt(sum(y * y for y in v)) for x in v); cr = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]); f = n([x - y for x, y in zip(g, c)]); r = n(cr(f, (0, 0, 1))); h = cr(r, f); d = [x - y for x, y in zip(p, c)]; dot = lambda a: sum(x * y for x, y in zip(a, d)); k = W * 68 / 36 / dot(f); return W / 2 + k * dot(r), H / 2 - k * dot(h)
-def tou_fuda(im, t):
-    """塔ごとの札（名前と枚数）。塔の上に、積み終わった順に出る"""
-    for nm, n, x, z, t0, dx in TOU_FUDA:
-        k = ease((t - t0 - .10) / .18)
-        if k <= .02: continue
-        px, py = tou_iti(t, (x, -.3, z)); w = max(tw(nm, 37), tw(n, 58)) + 14; h = 124; px = max(SAFE[0] + w / 2, min(SAFE[2] - w / 2, px + dx)); y = py - 24 - h / 2 + 30 * (1 - k); a = int(255 * k); plate(im, px, y, w, h, GR, int(240 * k), 18); ctext(im, px, y - 38, nm, 37, (*WHITE, a)); ctext(im, px, y + 24, n, 58, (255, 226, 122, a))
-borrow("hen_kit.py", {"hyou_n", "sageru"}); SAGE7 = dict(hk=45, hk2=110, sc=120, cn=130, jp=110, jp2=110, tw=40); NA7 = ("香港", "台湾", "四川", "ベトナム", "アメリカ", "中国", "日本"); KS7 = {0: ("hk", 1.4), 1: ("tw", 1.0), 2: ("sc", 1.0), 3: ("vn", 1.7), 4: ("us", 1.2), 5: ("cn", 1.8), 6: ("jp", 1.2)}; ATO7 = ("大きい", "16枚", "字牌なし", "8枚特別", "3枚交換", "8点から", "ならべる")
+"""「世界の麻雀を、1周」の、この動画だけの所（daihon_clip.py が読む）。絵は sekai_hito.py。
+**上に、ならぶ札の表は出さない**（2027-01-01 ユーザーの指定）。進み具合は、地球に立った旗が残っていくことで分かる。上に出すのは、今いる場所の旗と名前の小さい札だけ（主役の上の、あいた所）
+牌の横の名札（日本 26mm など）は、3Dの場所を .json の _fd から読んで出す（sekai_hito.py の FD）"""
+TEXD = os.environ.get("SEKAI_TEX") or os.path.join(os.path.dirname(os.environ.get("PH_CACHE", "/tmp/x")), "sekai", "tex"); _HT = {}
+BASHO = dict(hk=("hk", "香港", .50), tw=("tw", "台湾", .50), sc=("cn", "四川", .45), vn=("vn", "ベトナム", .45), us=("us", "アメリカ", .60), cn=("cn", "中国公式ルール", .60), jp=("jp", "日本", .45))      # 旗・名前・出る秒（場所に着いた場面だけ）
+def hata_(c, h):
+    if (c, h) not in _HT: p = Image.open(os.path.join(TEXD, f"hata_{c}.png")).convert("RGBA"); _HT[c, h] = p.resize((int(h * p.width / p.height), h), Image.LANCZOS)
+    return _HT[c, h]
+def basho(im, c, na, u):
+    """今いる場所の、旗と名前"""
+    q = ease(u / .22)
+    if q <= .02: return
+    p = hata_(c, 62); z = 54; w = p.width + 26 + tw(na, z) + 56; x0 = W / 2 - w / 2; y = 338 - 40 * (1 - q); plate(im, W / 2, y, w, 98, INK, int(232 * q), 20); a = p.copy(); a.putalpha(a.getchannel("A").point(lambda v: int(v * q))); d = ImageDraw.Draw(im); im.alpha_composite(a, (int(x0 + 26), int(y - 31))); d.rectangle((x0 + 25, y - 32, x0 + 26 + p.width, y + 31), outline=(255, 255, 255, int(200 * q)), width=2); ctext(im, x0 + 26 + p.width + 24 + tw(na, z) / 2, y - 2, na, z, (*WHITE, int(255 * q)))
+IRO = {"〇": (20, 128, 86), "×": RED, "d": INK, "k": (214, 112, 20)}
+def nafuda_(im, A):
+    """3Dの物の、すぐ下・すぐ上の名札。_fd＝[字, x, y, 大きさ, 色, 濃さ, 上下のずらし(px)]"""
+    for tx, x, y, z, c, a, dy in A.get("_fd") or []:
+        if a <= .03: continue
+        w = tw(tx, z) + 34; px = max(SAFE[0] + w / 2, min((SAFE[2] if y * H + dy < 1000 else BTN[0]) - w / 2, x * W)); py = y * H + dy; plate(im, px, py, w, z + 26, IRO[c], int(238 * a), 14); ctext(im, px, py - 2, tx, z, (*WHITE, int(255 * a)))
+def tou_(im, A):
+    """塔の名前（下）と枚数（旗の上）"""
+    for na, n, x, y0, y1, a in A.get("_tou") or []:
+        px = x * W; yy = y0 * H + 34; z = 31; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
+        if a > .03: q = min(1, a); ctext(im, px, y1 * H - 30, str(int(n * min(1, a))), 47, (255, 226, 122, int(255 * q)))
 def OVER(im, k, u, d, A, s):
-    sageru(im, SAGE7.get(k, 0))      # 人の顔と、3Dの字を、上の表と札の下へ
-    if k not in ("ap_end", "tou") and not (k == "op" and u < 2.35): hyou_n(im, k, u - (2.35 if k == "op" else 0), NA7, KS7, "？", ATO7)
-    if k == "op" and u < 2.35: title(im, "世界の麻雀を、1周", u + .4, WHITE, 84, 352, INK)      # 動画の題は、1コマ目から
-    if k in FUDA and not (k == "cn" and u > 2.2): title(im, FUDA[k][0], u - FUDA[k][1], GR, 70, 486)
-    if k == "tou": tou_fuda(im, u / d * 3.33)
-    if k == "ochi": bubble(im, (.70, .36), "で、何枚配る？", u - 1.75, 66, -150)      # 「まずは」の声のあと
+    if k == "op" and u < 2.06: title(im, "世界の麻雀を、1周", u + .4, WHITE, 92, 366, INK)      # 動画の題は、1コマ目から
+    if k in BASHO: c, na, t0 = BASHO[k]; basho(im, c, na, u - t0)
+    nafuda_(im, A); tou_(im, A) if k == "tou" else None
     return False
 def CUES():
-    c = [FO.cue(at_("op") + .02, "牌", -10), FO.cue(at_("op") + .50, "ドン", -11), FO.cue(at_("op") + 1.0, "ドン", -11), FO.cue(at_("op") + 1.5, "ドン", -11), FO.cue(at_("op") + 2.0, "ブーン", -5), FO.cue(at_("op") + 2.45, "ポン", 0), FO.cue(at_("hk") + .05, "シュー", -4), FO.cue(at_("hk") + 1.55, "ピッ", -4)]
-    c += [FO.cue(at_("hk2") + .10 + .155 * i, "牌", -9) for i in range(6)] + [FO.cue(at_("hk2") + 1.48, "牌", 4)]
-    c += [FO.cue(at_("tw") + .24 + .36 * i, "牌", -5) for i in range(4)] + [FO.cue(at_("tw") + 2.60, "倒牌", 2)]
-    c += [FO.cue(at_("sc") + 1.116 * .55, "シュー", -6), FO.cue(at_("sc") + 1.116 * 1.48, "倒牌", 2)] + [FO.cue(at_("sc") + 1.116 * 2.10 + .22 * i, "牌", -7) for i in range(6)]
-    c += [FO.cue(at_("vn") + 1.409 * .60 + .115 * i, "ポン", -6) for i in range(8)] + [FO.cue(at_("us") + x, "牌", -3) for x in (.80, 1.52, 2.08)] + [FO.cue(at_("us2") + 1.583 * .10, "置く", -5), FO.cue(at_("us2") + 1.583 * 1.02, "ピッ", -3)]
-    c += [FO.cue(at_("cn") + .35 + .12 * i, "ピッ", -10) for i in range(7)] + [FO.cue(at_("cn") + 2.44 + .08 * i, "ポン", -7) for i in range(7)] + [FO.cue(at_("cn") + 3.15, "ドン", -3)]
-    c += [FO.cue(at_("jp") + .10 + .19 * i, "牌", -7) for i in range(6)] + [FO.cue(at_("jp") + 1.46, "牌", 3), FO.cue(at_("jp2") + 1.20, "ドン", -4)]
-    c += [FO.cue(at_("tou") + x, "牌", 1) for x in (.62, .86, 1.12, 1.38, 1.66)] + [FO.cue(at_("tou") + 1.88, "ドン", -2), FO.cue(at_("ochi") + .30, "置く", -4), FO.cue(at_("ochi") + 1.75, "ポン", -3)]
+    F = lambda k, x, n, g=0: FO.cue(at_(k) + x, n, g); c = [F("op", .03, "ドン", -6)] + [F("op", x + .12, "ドン", -9) for x in (.52, 1.02, 1.50)] + [F("op", 2.04, "シュー", -3)] + [F("op", 2.12 + .15 * i, "ポン", -8) for i in range(0, 6, 2)] + [F("op", 3.52, "ポン", -3)]
+    for k, t1, t2 in (("hk", .44, .74), ("tw", .42, .70), ("sc", .38, .62), ("vn", .38, .62), ("us", .50, .82), ("cn", .50, .82), ("jp", .38, .62)): c += [F(k, .02, "シュー", -7), F(k, t1, "ポン", -4), F(k, t2, "ブーン", -8)]
+    c += [F("hk", 2.15, "置く", -3), F("hk", 2.35, "置く", -1)] + [F("hk2", .38 + .31 * i, "牌", -5) for i in range(6)] + [F("tw", 1.55 + .18 * i, "牌", -7) for i in range(4)] + [F("tw", 2.95, "牌", 1), F("tw2", .55, "シュー", -6), F("tw2", 1.05, "倒牌", 1), F("tw2", 1.30, "牌", 2)]
+    c += [F("sc", 1.90 + .21 * i, "牌", -2) for i in range(4)] + [F("sc2", .30, "倒牌", 2), F("sc2", .50, "拍手", -9)] + [F("sc2", 1.28 + .34 * i, "牌", -4) for i in range(4)] + [F("vn", 1.58, "倒牌", -3), F("vn", 2.0, "牌", -5), F("vn", 2.35, "牌", -5)] + [F("vn2", .15 + .24 * i, "ポン", -9) for i in range(4)] + [F("vn2", 1.25 + .2 * i, "牌", -6) for i in range(3)] + [F("vn2", 2.05 + .26 * i, "牌", -7) for i in range(4)]
+    c += [F("us", 1.72 + .2 * i, "牌", -6) for i in range(3)] + [F("us", 2.85, "牌", 0), F("us", 2.98, "牌", 0), F("us", 3.72, "倒牌", -5), F("us2", 1.16, "シュー", -5), F("us2", 1.72, "牌", 1), F("us3", .05, "置く", -3), F("us3", 1.26, "めくる", 3)] + [F("cn", 1.78 + .19 * i, "めくる", -4) for i in range(7)] + [F("cn2", .10 + .15 * i, "タップ", 0) for i in range(4)] + [F("cn2", .84, "倒牌", -7)]
+    c += [F("jp", 1.52 + .13 * i, "牌", -6) for i in range(6)] + [F("jp", 2.24, "牌", 2), F("jp2", 1.02, "牌", 2), F("jp2", 1.20, "ドン", -7), F("tou", .05, "倒牌", -4)] + [F("tou", .45 + .20 * i, "牌", 0) for i in range(6)] + [F("tou", 1.97, "ドン", -4)] + [F("ochi", .10 + .19 * i, "置く", -7) for i in range(4)] + [F("ochi", 1.68, "ポン", -4)]
     return c
-BUB = {("ochi", 0): (9, 0, 60)}      # OVER で、場所を決めて出す
-ACTION = ("op", "hk", "hk2", "tw", "sc", "vn", "us", "us2", "cn", "jp", "jp2", "tou", "ochi")
-KOE = {"tou": (.12, .12, .12,)}      # 声を少し後ろへ（動きを見せる場面のあとの、声のない間を 0.70秒までにする）
+BUB = {("ochi", 0): (.46, -58, 66)}      # 台湾の人（物差しを出している）の頭の上
+ACTION = tuple(k for k in K if k != "ap_end")
