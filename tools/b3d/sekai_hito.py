@@ -282,7 +282,7 @@ def s_ochi(u):
     """地球のてっぺんで、7か所の人が1つの卓に。それぞれの道具を出すけれど、だれも始められない"""
     t = u * SEC["ochi"]; chijou(t, 30 - 8 * t, r=.62); T1 = iu("ochi", "まずは"); A = [(12 + 26 * i) for i in range(7)]; f0 = ("smile", "joy", "smile", "smile", "joy", "smile", "smile"); f1 = ("worry", "wow", "worry", "wow", "smile", "worry", "wow")
     for j, (i, lk, k) in enumerate(NANA):
-        s = (A[j] + 90) / 90; d = soto(t, .02 + .09 * j, .35); gg = .35 * math.sin(t * 2.8 + j * 2.1) * TT_(t, T1 - .2, .3); SW.isu_(s, lambda: SW.isu_pura(("#2C8C84", "#D8352C", "#3FA7A0", "#F2B93A", "#F08AA0", "#26406E", "#8A5A36")[j]), .97); suwa(i, lk, s, f0[j] if t < T1 - .1 else f1[j], te3(s, .10, -.645, .035), te3(s, -.10, -.645, .035), yoru=-.29, turn=gg, nod=.05 + .03 * math.sin(t * 3 + j)); p = Rz(s) @ V3((-.085, -.53, 0)); SW.hata(SW.HATA[k], M4((p.x - .02, p.y, T0 + .003)), .125 * max(.05, hane(t, .15 + .09 * j, .25)), d, t, f"fo_{k}", 1.0)
+        s = (A[j] + 90) / 90; d = soto(t, .02 + .09 * j, .35); gg = .35 * math.sin(t * 2.8 + j * 2.1) * TT_(t, T1 - .2, .3); SW.isu_(s, lambda: SW.isu_pura(("#2C8C84", "#D8352C", "#3FA7A0", "#F2B93A", "#F08AA0", "#26406E", "#8A5A36")[j]), .97); suwa(i, lk, s, f0[j] if t < T1 - .1 else f1[j], te3(s, .10, -.645, .035), te3(s, -.10, -.645, .035), yoru=-.34, turn=gg, nod=.05 + .03 * math.sin(t * 3 + j)); p = Rz(s) @ V3((-.085, -.53, 0)); SW.hata(SW.HATA[k], M4((p.x - .02, p.y, T0 + .003)), .125 * max(.05, hane(t, .15 + .09 * j, .25)), d, t, f"fo_{k}", 1.0)
         q = lambda x, y: Rz(s) @ V3((x, y, 0)) + V3((0, 0, T0 + .003)); yw = s * math.pi / 2
         if k == "tw": p = q(.03, -.45); SW.mono(p + V3((0, 0, .008)), yw, .20, "mo", .014)
         elif k == "sc": SW.chawan(q(.03, -.50), 1.0)
