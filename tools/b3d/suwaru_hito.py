@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """「席に座ったら、まず何をする？」の人（hitoire.py が読む）。場面は suwaru3d.py。**全部、自分（席0）の目で見る絵**: 自分は手だけ（頭で卓をふさがない）・右どなり＝1・向かい＝2・左どなり＝3 は体ごと"""
 SW = yomu("suwaru3d")
-EXPO = {}; NOW = [""]; _ude = SW.ude
+EXPO = {}; sc.render.resolution_x <= 360 and [setattr(sc.cycles, *q) for q in (("denoising_prefilter", "FAST"), ("denoising_quality", "BALANCED"))]; NOW = [""]; _ude = SW.ude
 def ude(s, x, y, z, n, side=1, k=1.0, yaw=0.0, roll=0.0, pitch=0.0, L=8, ag=.9, par=None):
     if SW.ZEN[0] < 0 or (s == 0 and not SW.ZEN[0]): return _ude(s, x, y, z, n, side, k, yaw, roll, pitch, L, ag, par)
     oboeru(s, SW.W_(s, (x, y, z)), side, par); return None

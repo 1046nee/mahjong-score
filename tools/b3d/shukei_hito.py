@@ -2,7 +2,7 @@
 """「麻雀の集計係あるある」の場面（hitoire.py --video shukei が読む）。台本＝daihon_an.py の shukei。長さは m。
 人: 集計係＝2（紫の服・めがね）。友達＝1（黄・右）・3（緑・左）。**もう1人の友達（席0）は、見ている人**（手だけ。頭で卓をふさがない）。部屋は、suwaru3d.py の友達の家（こたつ。天板の裏の、緑のマット）を借りる
 字の札は、3Dで作らずに、場所だけを .json の _moji に残す（clip_shukei.py が、くっきりした字で重ねる）。スマホは sumaho3d.py（画面の絵＝SUMAHO_DIR の sp_shukei.png。アプリの結果の画面）"""
-SW = yomu("suwaru3d"); SW.SH = {}; SW.KIRI = {}; EXPO = {}; TB_.sc = sc; nm_ = lambda x: x * x * (3 - 2 * x); sg_ = lambda t, a, b: max(0.0, min(1.0, (t - a) / (b - a))); es = lambda t, a, b: nm_(sg_(t, a, b)); KAMI_L, KAMI_W = .30, .22
+SW = yomu("suwaru3d"); SW.SH = {}; SW.KIRI = {}; EXPO = {}; sc.render.resolution_x <= 360 and [setattr(sc.cycles, *q) for q in (("denoising_prefilter", "FAST"), ("denoising_quality", "BALANCED"))]; TB_.sc = sc; nm_ = lambda x: x * x * (3 - 2 * x); sg_ = lambda t, a, b: max(0.0, min(1.0, (t - a) / (b - a))); es = lambda t, a, b: nm_(sg_(t, a, b)); KAMI_L, KAMI_W = .30, .22
 exec(compile(open(os.path.join(_D, "sumaho3d.py"), encoding="utf-8").read(), "sumaho3d.py", "exec"))
 T_S = dict(op=4.46, a1=2.23, a2=2.60, a3=2.49, a4=2.1, a5=2.3, a6=3.64, a7=2.5, a8=3.75, ap_calc=1.25, ap_in=3.1, ap_mina=3.26, ochi=2.4, ap_end=4.91); SAY_T = {}      # 場面の長さ・言葉の始まり（秒）。声の表（--tl か SHUKEI_TL）から読む
 for _f in (arg("--tl", ""), os.environ.get("SHUKEI_TL", "")):

@@ -2,8 +2,10 @@
 """「牌の絵の、正体」の、この動画だけの所（daihon_clip.py が読む）。絵は yurai3d.py（締めは、ほかの動画と共通）。**上に、札や表は置かない**（2027-01-01 ユーザーの指定。話の進みは、マットの上の牌そのもので見せる）。題は、始めの2秒だけ"""
 def OVER(im, k, u, d, A, s):
     if k == "op" and u < 1.75: title(im, "牌の絵の、正体", u + .4, WHITE, 96, 372, INK)      # 動画の題は、1コマ目から
-    if k == "ima": bubble(im, (.66, .30), "ツモ！", u - 1.62, 74, -60)
+    if k == "san" and u < 2.25: return True      # 「1枚・100枚・1万枚」は、マットの上の字で読ませる（同じ言葉を、字幕で重ねない）
+    if k == "ima" and u > 2.28: title(im, "ツモ！", u - 2.22, OR, 92, 1410); return True      # 牌にかぶせず、字幕の場所に出す
     return False
+SUBY = dict(mushi="上")      # 年の札（台の前の字）をかくさない
 NOTEAT = dict(pin=.25, taba=2.05, mushi=.5, sangen=.3, nihon=.5)
 def CUES():
     o = lambda k, *L: [FO.cue(at_(k) + t, n, g) for t, n, g in L]; L = [FO.cue(at_("op") + .02 + .13 * i, "牌", -5) for i in range(6)] + o("op", (2.10, "倒牌", -4)) + [FO.cue(at_("narabi") + .15 + .24 * i, "牌", -9) for i in range(8)] + o("pin", (.14, "シュー", -7), (.86, "棒", -3))
