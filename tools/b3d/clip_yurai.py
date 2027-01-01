@@ -3,9 +3,9 @@
 def OVER(im, k, u, d, A, s):
     if k == "op" and u < 1.75: title(im, "牌の絵の、正体", u + .4, WHITE, 96, 372, INK)      # 動画の題は、1コマ目から
     if k == "san" and u < 2.25: return True      # 「1枚・100枚・1万枚」は、マットの上の字で読ませる（同じ言葉を、字幕で重ねない）
-    if k == "ima" and u > 2.28: title(im, "ツモ！", u - 2.22, OR, 92, 1410); return True      # 牌にかぶせず、字幕の場所に出す
+    if k == "ima" and u > 2.12: title(im, "国士無双、ツモ！", u - 2.06, OR, 88, 1410); return True      # 牌にかぶせず、字幕の場所に出す
     return False
-SUBY = dict(mushi="上")      # 年の札（台の前の字）をかくさない
+SUBY = dict(mushi="上", wake=1440)      # 年の札（台の前の字）をかくさない
 NOTEAT = dict(pin=.25, taba=2.05, mushi=.5, sangen=.3, nihon=.5)
 def CUES():
     o = lambda k, *L: [FO.cue(at_(k) + t, n, g) for t, n, g in L]; L = [FO.cue(at_("op") + .02 + .13 * i, "牌", -5) for i in range(6)] + o("op", (2.10, "倒牌", -4)) + [FO.cue(at_("narabi") + .15 + .24 * i, "牌", -9) for i in range(8)] + o("pin", (.14, "シュー", -7), (.86, "棒", -3))
