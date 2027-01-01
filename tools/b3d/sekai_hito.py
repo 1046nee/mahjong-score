@@ -1,40 +1,285 @@
 # -*- coding: utf-8 -*-
-"""「世界の麻雀を、1周」の人（hitoire.py が読む）。場面は sekai3d.py。人が出るのは hk2（捨て牌を、ぽいっ）・jp（曲がった1枚を、4人が同時に直そうとする）・ochi（7人が1つの卓に）・ap_end。ほかは道具と牌だけ"""
-SW = yomu("sekai3d", [("Q = (0, 9); D = 1.36", "Q = (2, 9); D = 1.36"), ("isu_take((0, 2.45 + 1.0 * se_, -1.35), .55 * se_, 1.25); isu_take((2.55, .1, -1.35), -math.pi / 2, 1.2); isu_take((-2.55, -.1, -1.35), math.pi / 2, 1.2)", "0")]); EXPO = {}; NOW = [""]; HITOBA = ("hk2", "jp", "ochi", "sc"); _te2 = KG.te2
-def te2(p, *a, **k):
-    if NOW[0] not in HITOBA: return _te2(p, *a, **k)
-    TE_L.append((len(TE_L), 1, V3(p), None)); return add(bpy.data.objects.new("te_nashi", None))
-SW.te2 = te2
-for _n, _f in list(SW.SH.items()): SW.SH[_n] = (lambda n, f: lambda u: (NOW.__setitem__(0, n), f(u))[1])(_n, _f)
-KKS.update(sc=.250, hk2=.170, jp=TKK, ochi=.250)
-def hk2(u):
-    """4人が、まん中へ牌を投げる。手前の人は、うしろ姿"""
-    H = [sekai(p) for _, _, p, _ in TE_L]; t = u * SW.SEC["hk2"]
-    for j, (s, kao) in enumerate(((0, "n"), (2, "smile"), (1, "n"), (3, "smile"))):
-        q = V3(Rz(s).inverted() @ H[j]); f = KG.cl((q.y + .50) / .30); suwaraseru(s, s, kao, {1: Rz(s) @ V3((.14, max(-.50, min(-.36, q.y)), TOPM + .06 + .16 * f))}, .05 + .10 * f, .02 if s else -.06, nod=.05 + .07 * f)
-    miru((0, -.06 - .03 * u, TOPM), 1.86 - .06 * u, 58, 10 - 14 * u, -.055); X.light((0, -2.6, 2.6), (0, 0, .9), 60, "#FFE2C0", 1.6)
-def ochi(u):
-    """7人が、1つの丸い卓に。それぞれの道具を出すけれど、だれも始められない"""
-    t = u * SW.SEC["ochi"]; H = [sekai(p) for _, _, p, _ in TE_L]; F = ("n", "smile", "n", "smile", "n", "smile", "n"); G = ("worry", "wow", "worry", "smile", "worry", "wow", "worry")
-    for i in range(7):
-        s = (-48 + 46 * i + 90) / 90; q = V3(Rz(s).inverted() @ H[i]); g = KG.smooth((t - 1.5) / .3); suwaraseru(i, s, (F if t < 1.62 else G)[i], {1: Rz(s) @ V3((.06, max(-.52, min(-.40, q.y)), TOPM + .05))}, .10, -.02, turn=.35 * math.sin(t * 2.6 + i * 2.1) * g, nod=.10 - .06 * g)
-    miru((0, .10, TOPM + .10), 2.06 - .08 * u, 46, 6 - 9 * u, .01)
-def jp(u):
-    """向かいの人の河に、曲がった牌が1枚。4人が同時に身を乗り出して、向かいの人が直す"""
-    t = u * SW.SEC["jp"]; g = KG.smooth((t - .90) / .32) * (1 - KG.smooth((t - 1.62) / .35)); d = KG.smooth((t - 1.55) / .2)
-    for s in range(4): suwaraseru(s, s, "wow" if .95 < t < 1.6 else ("n", "smile", "smile", "smile")[s], {1: Rz(s) @ V3((.13 - .08 * g, -.50 + (.20 if s == 2 else .11) * g, TOPM + .04 + .05 * g))}, .05 + .12 * g, (0 if s else -.10) + .04 * g, nod=.05 + .05 * g)
-    miru((0, .02, TOPM), 2.0 - .06 * u, 60, 0, -.055); X.light((0, -2.6, 2.6), (0, 0, .9), 45, "#FFFFFF", 1.6)
-def sc_(u):
-    """四川: 向かいの1人がアガって、席を離れる。残りの3人は、捨てつづける"""
-    t = u * SW.SEC["sc"]; H = [sekai(p) for _, _, p, _ in TE_L]; g = KG.smooth((t - 1.35) / .25); se = KG.smooth((t - 1.90) / .55)
-    for j, s in enumerate((0, 1, 3)): q = V3(Rz(s).inverted() @ H[j]); suwaraseru(s, s, "n" if t < 1.5 else "worry" if s == 1 else "smile", {1: Rz(s) @ V3((.13, max(-.50, min(-.34, q.y)), TOPM + .06))}, .06, -.08 if s == 0 else 0, nod=.06)
-    suwaraseru(2, 2, "n" if t < 1.4 else "wow" if t < 1.7 else "smile", {sd: V3((-.16 * sd, .42 + .34 * se - .02 * g, TOPM + .06 + .26 * g * (1 - .4 * se))) for sd in (1, -1)}, .06 - .04 * g, 0, C=(0, .34 * se, 0))
-    a = KG.smooth((t - .9) / .6); miru((0, lerp(.02, .10, a), TOPM + .04), lerp(1.80, 2.06, a), lerp(44, 54, a), lerp(-6, 5, u), -.03); X.light((0, -2.6, 2.6), (0, 0, .9), 60, "#FFF0D0", 1.6)
-lerp = KG.lerp if hasattr(KG, "lerp") else lambda a, b, k: a + (b - a) * k
-CAM.update(sc=sc_, jp=jp, hk2=hk2, ochi=ochi)
-def owari(u):
-    """締め: 牌尺・茶わん・香港の牌を手に。卓の上に、大きさのちがう白"""
-    a = u * 24
-    def oku(C, T_): [oku_(lambda c=c, k=k: X.tile(SW.back("z5", c), (0, 0, X.TT * k / 2), (0, 0, .15 * (j - 1.5)), k), C + V3((-.21 + .14 * j, -.30, T_)), SM * 1.25) for j, (c, k) in enumerate(((SW.SE["cn"], 1.3), (None, 1.0), (SW.SE["hk"], 1.42), (SW.SE["us"], 1.15)))]
-    owari4(u, oku, {0: (MOTU(1, a), L0), 1: (MOTU(1, a + 1), L0), 2: (MOTU(1, a + 2), FURU(-1, a)), 3: (MOTU(1, a + 3), L0)}); motsu(0, lambda: SW.mono((0, 0, 0), 0, 1), "R", (0, .03, .03), .062, (0, 0, .25)); motsu(1, lambda: SW.chawan((0, 0, 0), 1, 0, 0, False), "R", (0, .02, .02), .16); motsu(2, tate(SW.back("z7", SW.SE["hk"])), "R", (0, .045, .055), SM * 3.4); motsu(3, lambda: X.face("z6", (0, 0, 0), (0, 1, 0), (0, 0, 1)), "R", (0, .045, .050), SM * 2.4)
-FU["ap_end"] = owari
+"""「世界の麻雀を、1周」の場面（hitoire.py --video sekai が読む）。部品＝sekai3d.py・地球と旗＝sekai_chikyu.py・部屋＝sekai_heya.py・服＝sekai_fuku.py
+場所に着くたびに、**地球が回る → 旗が立つ → 飛びこむ → 部屋**（CHI 秒）。人の体の作りは共通のまま、髪・服・帽子だけを、その場所の人らしく変える（わざとらしい顔や動きにしない）"""
+SW = yomu("sekai3d"); SW.SH = SW.SH_; SW.X3._T.update({k: v for k, v in X._T.items() if k not in SW.X3._T}); HITO, CAM = {}, {}
+for _n in ("sekai_fuku.py",): exec(compile(open(os.path.join(_D, _n), encoding="utf-8").read(), _n, "exec"))
+_TLF = arg("--tl", "") or os.environ.get("SEKAI_TL", "") or os.path.join(os.path.dirname(os.environ.get("PH_CACHE", "/tmp/x")), "v9", "sekai", "rt.json"); _TL = {s["key"]: s for s in json.load(open(_TLF, encoding="utf-8"))}
+SEC = {k: s["t"][1] - s["t"][0] for k, s in _TL.items()}; iu = lambda k, tx: next(x[0] - _TL[k]["t"][0] for x in _TL[k]["say"] if tx in x[2])      # その言葉が始まる秒（場面の始まりから）
+smooth, cl, lerp, TT_, soto, hane, hai, tatsu_h, gp = SW.smooth, SW.cl, SW.lerp, SW.T, SW.soto, SW.hane, SW.hai, SW.tatsu, SW.gp; WT, LT, AT = SW.WT, SW.LT, SW.AT; T0 = TOPM; SE, OK_ = SW.SE, SW.OK_; RZ = SW.RZ
+CHI = dict(hk=.98, tw=.92, sc=.84, vn=.84, us=1.10, cn=1.10, jp=.84)      # 地球を見せる秒
+HY = {}
+def heya(k):
+    """部屋 k だけを出す（1回だけ作って、しまっておく）"""
+    if k and k not in HY: HY[k] = SW.matomeru(k, SW.HEYA_F[k], MOTO)
+    [vis(L, q == k) for q, L in HY.items()]
+    if k: a, b, c = SW.SORA[k]; SW.sora(a, b, c, False)
+def miru2(A, B_, q, fs=8.0):
+    """カメラ A → B_（それぞれ (見る所, 横幅 m, 見下ろす度, 右へ回る度)）"""
+    t = V3(A[0]).lerp(V3(B_[0]), q); miru(t, lerp(A[1], B_[1], q), lerp(A[2], B_[2], q), lerp(A[3], B_[3], q), .035, 3.2, fs)
+def te3(s, x, y, z): return Rz(s) @ V3((x, y, 0)) + V3((0, 0, T0 + z))      # 席 s から見た、手の場所
+def suwa(i, look, s, face="n", R=None, L=None, lean=.16, yoru=.07, **k):
+    """席 s に座らせる（いすは部屋の物）。R・L＝手の場所（te3。無ければ卓のふち）"""
+    fuku(i, look); B = PEOPLE[NM[i]]["body"]; o = B.get("lean_max"); B["lean_max"] = lean; q = lambda p, sd: V3(Rz(s).inverted() @ V3(p)) if p is not None else TB(.13 * sd, -.44, T0 + .035); h = tuple(q(p, sd) - V3((0, yoru, 0)) for p, sd in ((R, 1), (L, -1)))
+    try: return suwaru(i, s, face, h, back=-yoru, stool=False, ashi=True, **k)
+    finally: B.pop("lean_max") if o is None else B.__setitem__("lean_max", o)
+def tatsu_i(i, look, x, y, face, H, th=FR, **k): fuku(i, look, True); tatsu(i, x, y, face, H, th, **k)
+NIN = dict(hk=((1, "hk1", 1), (2, "hk2", 2), (3, "hk3", 3)), tw=((1, "tw1", 1), (0, "tw2", 2), (3, "tw3", 3)), sc=((1, "sc1", 1), (2, "sc2", 2), (3, "sc3", 3)), vn=((1, "vn1", 1), (5, "vn2", 2), (2, "vn3", 3)), us=((1, "us1", 1), (5, "us2", 2), (7, "us3", 3)), cn=((1, "cn1", 1), (2, "cn2", 2), (3, "cn3", 3)), jp=((1, "jp1", 1), (2, "jp2", 2), (3, "jp3", 3)))      # 場所ごとの3人（体の番号, 服, 席）。手前の席は、見ている人の席
+def sannin(k, t, F=("smile", "smile", "n"), H={}, nod=.06, **kw):
+    for j, (i, lk, s) in enumerate(NIN[k]): r = .010 * math.sin(t * 4 + j * 2); a = H.get(s, (te3(s, .12, -.40 + r, .035), te3(s, -.12, -.40 - r, .035))); suwa(i, lk, s, F[j], *a, nod=nod + .02 * math.sin(t * 2.6 + j * 1.9), turn=(.10, 0, -.10)[j] + .08 * math.sin(t * 1.9 + j * 2.2), **kw)
+# ================= 地球 =================
+def chizu(k, t):
+    """前の場所 → k。牌が飛び、地球が回り、旗が立って、そこへ飛びこむ"""
+    heya(None); SW.hosizora(); J = SW.JUN; n = J.index(k); mae = "jp" if n == 0 else J[n - 1]; D = CHI[k]; tooi = k in ("us", "cn"); d0, d1 = (3.35, 3.05) if tooi else {"hk": (2.55, 1.95), "tw": (1.72, 1.78), "sc": (1.95, 1.75), "vn": (1.80, 1.85), "jp": (2.15, 1.85)}[k]; q = smooth(t / (D * .58)); z = smooth((t - D * .66) / (D * .34)); lo1, la1 = SW.BASHO[k]
+    SW.chikyu(); P = SW.tobu_hai(mae, k, cl(t / (D * .52)), .30 if tooi else .10, "z7", SE.get(k), .42 if tooi else .20); lo, la = P(q); SW.gtaiyo(lo, la); me = lerp(0, 2.5, q) if not tooi else 0; SW.gcam(lo, lerp(la, la1, q), lerp(lerp(d0, d1, q), 1.16, z ** 1.5), lerp({"tw": 26, "vn": 8}.get(k, 16), 15, q), 50, me + 3 * q * (1 - z * .6), {"hk": -8, "tw": 6, "sc": 4, "vn": -5, "us": -14, "cn": -12, "jp": 5}[k] * (1 - q))
+    for j in J[:n]: SW.hata_g(j, .085 if not tooi else .15, 1, t)
+    g = cl((t - D * .44) / .20); g > 0 and SW.hata_g(k, (.20 if not tooi else .42) * max(.05, hane(t, D * .44, .20)), soto(t, D * .50, .28), t, ue=.10 * (1 - g) ** 2); utsusu_(k)
+def utsusu_(k):
+    """地球のカメラ（1＝地球の半径）を、そのまま写す"""
+    c = sc.camera; d = c.data; cam.matrix_world = c.matrix_basis.copy(); cam_data.lens = d.lens * .84; cam_data.sensor_width = 36; cam_data.sensor_fit = "HORIZONTAL"; cam_data.shift_x = 0; cam_data.shift_y = .02; cam_data.dof.use_dof = False; cam_data.clip_start = .01; cam_data.clip_end = 80; sc.camera = cam
+def chijou(t, mawaru=0.0, ashi=True, r=.47, naka=True):
+    """地球のてっぺんに置いた、緑の丸い卓（始めと、終わりの前）"""
+    heya(None); SW.hosizora(); K = 7.0; E, N, U = SW.waku3(122 + mawaru, 27); R = Matrix((E, N, U)); SW.chikyu((0, 0, -K * 1.008), K, R.to_euler()); SW.C((0, 0, T0 - .030), r + .035, .05, "#6A3A1E", bev=.01, seg=96, co=.4); SW.C((0, 0, T0 - .002), r, .008, SW.FELT, seg=96, r=.95); SW.W((0, 0, T0), r + .018, "#D9A24A", .012, n=90, me=.6, r=.3); SW.C((0, 0, T0 / 2 - .04), .06, T0, "#6A3A1E", co=.4); SW.C((0, 0, .02), .24, .04, "#6A3A1E", bev=.01, co=.4)
+    X.light((-1.7, -2.3, 2.9), (0, .1, .8), 72, "#FFF0D0", 1.5); X.light((2.1, -1.5, 2.2), (0, .1, .9), 30, "#B8D4FF", 1.3); X.light((0, 2.2, 2.6), (0, 0, .9), 46, "#9CC8FF", 1.4)
+def M4(p, k=0.0): m = Matrix.Rotation(k, 4, "Z"); m.translation = V3(p); return m
+# ---- 1 つかみ ----
+KAWARI = (("hk", "p1", 0.0), ("tw", "m1", .52), ("vn", "z6", 1.02), ("us", "s5", 1.50)); OPC = 2.06
+def s_op(u):
+    """日本の牌のとなりで、もう1枚が入れかわる → 宇宙へ引くと、7か所に旗が立つ"""
+    t = u * SEC["op"]
+    if t < OPC:
+        chijou(t); k, c, a = [q for q in KAWARI if t >= q[2]][-1]; b = t - a + (.10 if a == 0 else 0); z = .055 * max(0, 1 - b / .13) ** 1.2; kk = OK_[k]; nb = 1 + .07 * math.exp(-9 * max(0, b - .13)) * math.sin(34 * max(0, b - .13)); o = tatsu_h("kawari", SW.back(c, SE[k]), .034, 0, kk, T0 + .003 + z, -.14); o.scale = (kk * SM, kk * SM * nb, kk * SM); h = .010 * 4 * (lambda v: v * (1 - v))(cl((b - .12) / .24)); tatsu_h("nihon", "z7", -.032, 0, 1.0, T0 + .003 + h, .14, .10 * math.sin(40 * max(0, b - .12)) * math.exp(-10 * max(0, b - .12)))
+        SW.hata("jp", M4((-.088, .060, T0 + .003)), .062, 1, t, "fjp"); SW.hata(SW.HATA[k], M4((.030, .075, T0 + .003)), .068, soto(b, .02, .25), t, "fka"); SW.hahen((.034, 0, T0 + .004), b - .13, 40, int(a * 9) + 1, .05, .0011) if False else None
+        r = math.exp(-7 * b); miru2(((0, .0, T0 + .028), .165 + .030 * r, 13, -16 + 10 * t), ((0, .0, T0 + .028), .165 + .030 * r, 13, -16 + 10 * t), 0, 5.0); return
+    s = t - OPC; heya(None); SW.hosizora(); SW.chikyu(); q = smooth(s / 1.9); lo = lerp(112, 176, q); la = lerp(24, 30, q); SW.gtaiyo(lo, la); SW.gcam(lo, la, lerp(2.5, 3.25, soto(s, 0, .8)), lerp(6, 14, q), 50, 3)
+    for j, kk in enumerate(("vn", "sc", "hk", "tw", "cn", "jp", "us")): a = .10 + .17 * j; g = cl((s - a) / .18); g > 0 and SW.hata_g(kk, .30 * max(.05, hane(s, a, .22)), soto(s, a + .05, .25), t, ue=.15 * (1 - g) ** 2)
+    utsusu_("op")
+# ---- 2 香港 ----
+HKC = 1.98
+def s_hk(u):
+    t = u * SEC["hk"]
+    if t < CHI["hk"]: return chizu("hk", t)
+    heya("hk"); SW.taxi((lerp(-3.4, 2.6, (t - .9) / 3.2), 3.25, .955), .86, 0)
+    if t < HKC:
+        sannin("hk", t, ("smile", "joy", "smile")); [SW.yama(s, 13, OK_["hk"], SE["hk"], -.235) for s in range(4)]; q = soto(t, CHI["hk"], HKC - CHI["hk"]); miru2(((0, .30, 1.52), 2.25, 5, -8), ((0, .25, 1.40), 1.72, 8, 2), q, 11); return
+    b = t - HKC; k = OK_["hk"]; w = SW.M("#FBF2D6", .5); d = SW.M("#3A2A20", .6); mm = LT / 26; hk1 = iu("hk", "約1.4倍"); SW.box((0, .030, T0 + .003 + 23.5 * mm), (.150, .003, 47 * mm), w, bev=.001)      # うしろに立てた物差し（1目もり＝1mm）
+    [SW.box((s * .0745 - s * l / 2, .0282, T0 + .003 + i * mm), (l, .0006, .0007), d, bev=0) for i in range(1, 47) for s in (-1, 1) for l in ((.0125 if i % 10 == 0 else .009 if i % 5 == 0 else .005),)]
+    for x, n, c, a in ((-.032, 26, "#F08A1C", .15), (.030, 37, "#1F9A5E", .35)): g = soto(b, a, .3); g > .02 and setattr(SW.box((x, .0275, T0 + .003 + n * mm), (.062 * g, .0012, .0016), SW.M(c, .5, 1.0), bev=0), "name", f"sen{n}")
+    tatsu_h("jp", "z7", -.032, 0, 1.0, T0 + .003 + .004 * abs(math.sin(b * 9)) * TT_(b, .25, .2) * (1 - TT_(b, 1.0, .2)), .06); tatsu_h("hk", SW.back("z7", SE["hk"]), .030, 0, k, T0 + .003, -.06); q = smooth(b / 2.0); sannin("hk", t, ("smile", "joy", "smile")); miru2(((0, .004, T0 + .024), .175, 9, -9), ((0, .004, T0 + .024), .148, 7, 6), q, 5)
+# ---- 3 まん中へ、ぽいっ ----
+_PI = {}
+def yama_bara(n, k, R, seed, cs):
+    """ばらばらに積もった牌の置き場所（重なれば、上に乗る。つきぬけない）[(牌, x, y, z, 向き)]"""
+    rd = random.Random(seed); P = []; w, l, h = WT * k, LT * k, AT * k; kado = lambda x, y, a: [(x + math.cos(a) * i * w / 2 - math.sin(a) * j * l / 2, y + math.sin(a) * i * w / 2 + math.cos(a) * j * l / 2) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    def kasanaru(A, B, a, b):
+        for t in (a, a + math.pi / 2, b, b + math.pi / 2):
+            c, s = math.cos(t), math.sin(t); p, q = [x * c + y * s for x, y in A], [x * c + y * s for x, y in B]
+            if max(p) < min(q) + .0006 or max(q) < min(p) + .0006: return False
+        return True
+    for i in range(n):
+        c, B = rd.choice(cs), None
+        for _ in range(9): r, a, y_ = rd.random(), rd.uniform(0, math.tau), rd.uniform(0, math.tau); r = R * r ** .6; x, y = r * math.cos(a), r * math.sin(a); K_ = kado(x, y, y_); z = max([q[3] + h for q in P if kasanaru(K_, q[5], y_, q[4])] + [0.0]); v = z + .12 * r; B = (v, c, x, y, z, y_, K_) if B is None or v < B[0] else B
+        P.append(B[1:])
+    return [(c, x, y, T0 + .0015 + z + h / 2, a) for c, x, y, z, a, _ in P]
+def nageru(n, c, a, b, yaw, t, d, k, h=.10):
+    """a から b へ、くるっと1回まわって落ちる牌"""
+    q = cl(t / d); p = V3(a).lerp(V3(b), q); p.z += 4 * h * q * (1 - q); o = hai(n, c, p, (0, 0, 0), k); o.rotation_euler = (Matrix.Rotation(yaw + 1.2 * (1 - q), 3, "Z") @ Matrix.Rotation(math.tau * (1 - q), 3, "X")).to_euler()
+def nage_te(s, t, T_, x=.10):
+    """牌を投げる手。T_＝手を放す秒の並び"""
+    v = max([0.0] + [math.exp(-((t - a) / .075) ** 2) for a in T_]); w = max([0.0] + [math.exp(-((t - a + .17) / .09) ** 2) for a in T_]); return te3(s, x, -.40 + .09 * v - .03 * w, .045 + .09 * w + .05 * v)
+def sute_ba(k, t, n, n0, dt, seed, R=.17, S_=(1, 2, 3), t0=.1, cs=None, d=.30):
+    """まん中へ、つぎつぎに捨てる。返すのは、席ごとの手を放す秒"""
+    kk = OK_[k]; L = _PI.setdefault((k, n, seed), yama_bara(n, kk, R, seed, cs or SW.C34)); W_ = {s: [] for s in S_}
+    for i, (c, x, y, z, a) in enumerate(L):
+        if i < n0: hai(f"b{i}", SW.back(c, SE[k]), (x, y, z), (0, 0, a), kk); continue
+        s = S_[(i - n0) % len(S_)]; ta = t0 + (i - n0) * dt; W_[s].append(ta); t > ta and nageru(f"b{i}", SW.back(c, SE[k]), te3(s, .10, -.33, .10), (x, y, z), a, t - ta, d, kk)
+    return W_
+def s_hk2(u):
+    t = u * SEC["hk2"]; heya("hk"); W_ = sute_ba("hk", t, 34, 14, .155, 7); SW.taxi((lerp(2.9, -2.9, t / 2.4), 3.0, .955), .86, math.pi); [SW.te_hai(s, ["z5"] * 9, OK_["hk"], SE["hk"], -.345) for s in (1, 2, 3)]
+    sannin("hk", t, ("smile", "joy", "smile"), {s: (nage_te(s, t, W_[s]), te3(s, -.14, -.42, .035)) for s in (1, 2, 3)}, .12, lean=.30, yoru=.12); q = smooth((t - .5) / 1.2); miru2(((0, .02, T0 + .03), .46, 50, -14), ((0, .12, .96), 1.28, 34, 5), q, 9)
+# ---- 4 台湾 ----
+C16 = ("m1", "m2", "m3", "m6", "m7", "m8", "p2", "p3", "p4", "s5", "s6", "s7", "z6", "z6", "z7", "z7"); TWC = 1.50
+def s_tw(u):
+    t = u * SEC["tw"]
+    if t < CHI["tw"]: return chizu("tw", t)
+    heya("tw"); k = OK_["tw"]; sannin("tw", t, ("smile", "joy", "smile")); [SW.yama(s, 13, k, SE["tw"], -.215) for s in (1, 2, 3)]
+    if t < TWC: miru2(((0, .30, 1.52), 2.25, 5, 8), ((0, .25, 1.40), 1.72, 8, -2), soto(t, CHI["tw"], TWC - CHI["tw"]), 11); return
+    b = t - TWC; a3 = iu("tw", "3枚多い") - TWC; w = WT * k * 1.015
+    for i, c in enumerate(C16):
+        x = (i - 7.5) * w; g = TT_(b, .02 + .045 * i, .14); up = .016 * TT_(b, a3 - .05 + .07 * (i - 13), .16) if i > 12 else 0; g > 0 and tatsu_h(f"te{i}", SW.back(c, SE["tw"]), x + (.010 * TT_(b, a3 - .1, .2) if i > 12 else 0), -.33, k, T0 + .0015 + up + .05 * (1 - g) ** 2, 0, 0, .14)
+    q = smooth((b - a3 + .25) / .45); miru2(((0, -.33, T0 + .040), .70, 12, -5 + 5 * b), ((.165, -.33, T0 + .036), .38, 11, -3 + 4 * b), q, 7)
+def s_tw2(u):
+    """物差しで、ガタガタの山を、一度に押す"""
+    t = u * SEC["tw2"]; heya("tw"); k = OK_["tw"]; T1 = iu("tw2", "ぴしっと") + .05; q = cl((t - .45) / (T1 - .45 + .25)); q = q * q * (3 - 2 * q); n = 15; h = LT * k / 2; r0, r1 = -.330, -.215; r = lerp(r0, r1, q); rd = random.Random(12)      # r＝物差しの前の面
+    for i in range(n):
+        for j in (0, 1): d, a = rd.uniform(-.246, -.222), rd.uniform(-.16, .16); y = max(d, r + h); e = cl((y - d) / .012); p = RZ(2) @ V3(((i - (n - 1) / 2) * WT * k * 1.04, y, 0)); hai(f"ym{i}_{j}", SW.back("z5", SE["tw"]), (p.x, p.y, T0 + .0015 + AT * k * (j + .5)), (math.pi, 0, a * (1 - TT_(t, T1 - .1, .25)) * (1 - e)), k)
+    xm = .5 * (1 - soto(t, 0, .35)); p = RZ(2) @ V3((xm, r - .007, 0)); SW.mono((p.x, p.y, T0 + .018), 0, .64, h=.030); H = {2: (te3(2, .24 + xm * .4, r - .050, .030), te3(2, -.24 + xm * .4, r - .050, .030))}; sannin("tw", t, ("smile", "n" if t < T1 + .25 else "joy", "smile"), H, .10, lean=.24, yoru=.10)
+    [SW.yama(s, 15, k, SE["tw"], -.235) for s in (1, 3)]; z = smooth((t - T1 + .2) / .5); miru2(((0, .24, .99), 1.02, 30, -12 + 5 * t), ((0, .24, .96), .88, 24, -2 + 4 * t), z, 7)
+# ---- 5 四川 ----
+SCC = 1.40
+def kago(p, k=1.0):
+    """竹のかご"""
+    p = V3(p); [SW.W(p + V3((0, 0, .004 + .0075 * i)), (.050 + .0022 * i) * k, ("#D9AE58", "#B98A3A")[i % 2], .0042, n=36) for i in range(11)]; SW.C(p + V3((0, 0, .003)), .050 * k, .004, "#B98A3A"); SW.W(p + V3((0, 0, .086)), .074 * k, "#8C6424", .006, n=40)
+def s_sc(u):
+    t = u * SEC["sc"]
+    if t < CHI["sc"]: return chizu("sc", t)
+    heya("sc"); k = OK_["sc"]; SW.panda((-.78, 2.55, .42), 1.25, .25, t); SW.C((-.78, 2.55, .21), .42, .42, "#9A9A88")
+    if t < SCC: sannin("sc", t, ("smile", "joy", "smile")); [SW.yama(s, 13, k, SE["sc"], -.235) for s in range(4)]; miru2(((0, .30, 1.52), 2.25, 5, -8), ((0, .25, 1.40), 1.72, 8, 2), soto(t, CHI["sc"], SCC - CHI["sc"]), 11); return
+    b = t - SCC; kago((.170, .03, T0 + .002)); w = WT * k * 1.12; a0 = .42
+    for i in range(7):      # 東南西北白發中が、右から順に、かごへ飛びこむ
+        j = 6 - i; c = f"z{j + 1}"; x = -.215 + w * j + WT * k / 2; v = cl((b - a0 - .105 * i) / .34)
+        if v >= 1: continue
+        if v <= 0: tatsu_h(f"ji{j}", SW.back(c, SE["sc"]), x, 0, k, T0 + .002, 0, 0, .08); continue
+        p = V3((x, 0, T0 + LT * k / 2)).lerp(V3((.170, .03, T0 + .045)), v) + V3((0, 0, .46 * v * (1 - v) + .0)); o = hai(f"ji{j}", SW.back(c, SE["sc"]), p, (0, 0, 0), k * (1 - .25 * v)); o.rotation_euler = (Matrix.Rotation(math.pi * .5 * v, 3, "Y") @ Matrix.Rotation(math.pi / 2, 3, "X")).to_euler()
+    sannin("sc", t, ("n", "smile", "n")); q = smooth(b / 1.3); miru2(((-.015, 0, T0 + .050), .54, 14, -8), ((.0, 0, T0 + .055), .50, 17, 4), q, 7)
+TE14 = ("m2", "m3", "m4", "m6", "m7", "m8", "s3", "s4", "s5", "s7", "s8", "s9", "s6", "s6"); SC2 = .92
+def s_sc2(u):
+    """奥の人がアガる → お茶。残りの3人は、捨てつづける"""
+    t = u * SEC["sc2"]; heya("sc"); k = OK_["sc"]; SW.panda((-.78, 2.55, .42), 1.25, .25, t); SW.C((-.78, 2.55, .21), .42, .42, "#9A9A88"); ag = TT_(t, .22, .22); ocha = TT_(t, SC2 + .05, .35); W_ = sute_ba("sc", t, 30, 14, .17, 21, .15, (1, 3, 0), SC2 + .05, SW.C34[:27]); w = WT * k * 1.015
+    for i, c in enumerate(TE14):
+        p = RZ(2) @ V3(((i - 6.5) * w, -.345 + .5 * LT * k * ag, 0)); th = math.pi / 2 * (1 - ag); o = hai(f"ag{i}", SW.back(c, SE["sc"]), (p.x, p.y, T0 + .0015 + lerp(AT, LT, math.sin(th)) * k / 2), (0, 0, 0), k); o.rotation_euler = (RZ(2) @ Matrix.Rotation(th, 3, "X")).to_euler()
+    [SW.te_hai(s, ["z5"] * 11, k, SE["sc"], -.345) for s in (1, 3)]; g = .02 * math.sin(t * 11); up = TT_(t, .26, .2) * (1 - ocha); a0 = te3(2, .12, -.42, .035); R_ = a0.lerp(Rz(2) @ V3((.27 + g, -.66, 1.36)), up).lerp(Rz(2) @ V3((.075, -.50, 1.06)), ocha); L_ = te3(2, -.12, -.42, .035).lerp(Rz(2) @ V3((-.27 - g, -.66, 1.36)), up).lerp(Rz(2) @ V3((-.075, -.50, 1.06)), ocha)
+    H = {s: (nage_te(s, t, W_[s]), te3(s, -.14, -.42, .035)) for s in (1, 3)}; H[2] = (R_, L_); sannin("sc", t, ("n" if t > SC2 else "wow", "joy", "n" if t > SC2 else "wow"), H, .08)
+    if ocha > .5: h = RT(2).matrix_basis @ ((HAND(2, "R") + HAND(2, "L")) / 2); SW.chawan(h + V3((0, 0, .0)), 1.15, .0)
+    if t < SC2: miru2(((0, .42, 1.10), 1.02, 16, 9), ((0, .42, 1.13), .94, 13, 3), smooth(t / SC2), 7)
+    else: miru2(((0, .14, 1.03), 1.62, 34, -9), ((0, .18, 1.04), 1.80, 30, 4), smooth((t - SC2) / 1.6), 9)
+# ---- 6 ベトナム ----
+VNC = 1.50; JK = (("何でも", "#1F5FB8"), ("筒子", "#1F5FB8"), ("索子", "#1F5FB8"), ("萬子", "#1F5FB8"), ("数牌", "#C8322B"), ("風牌", "#C8322B"), ("三元牌", "#C8322B"), ("花牌", "#C8322B")); HC = (("#F27BA0", "#FFD24A"), ("#F4A62A", "#B8432A"), ("#8A6AD8", "#FFE27A"), ("#E8503A", "#FFF0B0"))
+def s_vn(u):
+    t = u * SEC["vn"]
+    if t < CHI["vn"]: return chizu("vn", t)
+    heya("vn"); k = OK_["vn"]
+    if t < VNC: sannin("vn", t, ("smile", "joy", "smile")); [SW.yama(s, 13, k, SE["vn"], -.235) for s in range(4)]; miru2(((0, .30, 1.52), 2.25, 5, 8), ((0, .25, 1.40), 1.72, 8, -2), soto(t, CHI["vn"], VNC - CHI["vn"]), 11); return
+    b = t - VNC; w, h = WT * k * 1.03, LT * k * 1.03; cs = [c for c in SW.C34 for _ in range(4)]
+    for i in range(160):      # 16列 × 10段。奥から手前へ、波のように落ちる（136枚・花16枚・ジョーカー8枚）
+        r, q = divmod(i, 16); g = cl((b - .05 - .075 * r - .012 * q) / .20)
+        if g <= 0: continue
+        p = V3(((q - 7.5) * w, (4.5 - r) * h, T0 + .0015 + AT * k / 2 + .10 * (1 - g) ** 2)); hai(f"v{i}", SW.back(cs[i], SE["vn"]) if i < 136 else SW.back("z5", SE["vn"]) if i < 152 else SW.jitile(*JK[i - 152], se=SE["vn"]), p, (0, 0, 0), k); 136 <= i < 152 and g > .9 and SW.hana(p + V3((0, 0, AT * k / 2)), .012 * k, cl((b - 1.0) / .3), *HC[(i - 136) // 4], name=f"hn{i}")
+    sannin("vn", t, ("smile", "wow", "smile"), {s: (te3(s, .12, -.47, .03), te3(s, -.12, -.47, .03)) for s in (1, 2, 3)}, lean=.05, yoru=.0); q = smooth(b / 2.4); miru2(((0, .04, T0), .60, 48, -12), ((0, -.02, T0), .78, 60, 3), q, 9)
+VN2 = 1.20
+def s_vn2(u):
+    t = u * SEC["vn2"]; heya("vn"); k = OK_["vn"] * 1.0; sannin("vn", t, ("smile", "joy", "smile"), lean=.05, yoru=.0)
+    if t < VN2:
+        for i in range(16): r, q = divmod(i, 4); p = V3(((q - 1.5) * WT * k * 1.18, (1.5 - r) * LT * k * 1.12, T0 + .0015 + AT * k / 2)); hai(f"f{i}", SW.back("z5", SE["vn"]), p, (0, 0, 0), k); SW.hana(p + V3((0, 0, AT * k / 2)), .0145 * k, soto(t, .05 + .045 * i, .30), *HC[r], name=f"hn{i}")
+        miru2(((0, 0, T0 + .01), .250, 50, -14), ((0, 0, T0 + .01), .275, 56, -2), t / VN2, 7); return
+    b = t - VN2
+    for i, (tx, c) in enumerate(JK): r, q = divmod(i, 4); g = cl((b - .02 - .05 * i) / .22); o = hai(f"j{i}", SW.jitile(tx, c, se=SE["vn"]), V3(((q - 1.5) * WT * k * 1.20, (.5 - r) * LT * k * 1.22 - .002, T0 + .0015 + AT * k / 2 + .06 * (1 - g) ** 2 + .010 * math.sin(math.pi * cl((b - .75 - .13 * i) / .26)))), (0, 0, 0), k) if g > 0 else None; o is not None and setattr(o, "rotation_euler", (0, math.pi * (1 - smooth(g)), 0))
+    miru2(((0, .0, T0 + .01), .285, 58, 6), ((0, .0, T0 + .01), .235, 62, -4), smooth(b / 2.0), 8)
+# ---- 7 アメリカ ----
+USC, USC2 = 1.66, 2.62
+def jk8(i, p, k, rot=(0, 0, 0)): return hai(f"uj{i}", SW.jitile("★", "#2E8A80", .15, se=SE["us"]), p, rot, k)
+def s_us(u):
+    t = u * SEC["us"]
+    if t < CHI["us"]: return chizu("us", t)
+    heya("us"); k = OK_["us"]; [SW.rakku(s, ("#F7D24A", "#3FA99B", "#F08A5A", "#E58CA6")[s]) for s in range(4)]
+    if t < USC: sannin("us", t, ("smile", "joy", "smile")); [SW.te_rakku(s, ["z5"] * 13, k, SE["us"]) for s in (1, 2, 3)]; miru2(((0, .30, 1.52), 2.25, 5, -8), ((0, .25, 1.40), 1.72, 8, 2), soto(t, CHI["us"], USC - CHI["us"]), 11); return
+    if t < USC2:
+        b = t - USC; sannin("us", t, ("smile", "joy", "smile"))
+        for i in range(8): r, q = divmod(i, 4); g = cl((b - .02 - .045 * i) / .2); o = jk8(i, V3(((q - 1.5) * WT * k * 1.25, (.5 - r) * LT * k * 1.25, T0 + .0015 + AT * k / 2 + .05 * (1 - g) ** 2)), k) if g > 0 else None; o is not None and setattr(o, "rotation_euler", (0, math.pi * (1 - smooth(g)), 0))
+        miru2(((0, 0, T0 + .01), .26, 54, 8), ((0, 0, T0 + .01), .22, 58, -2), smooth(b / .9), 8); return
+    b = t - USC2; w = WT * k * 1.04; sannin("us", t, ("n", "smile", "n")); a = iu("us", "3枚以上") - USC2
+    for j, c in enumerate(("s5", "s5", None)): x = -.058 + (j - 1) * w; z = .035 * (1 - TT_(b, .06, .22)) if c is None else 0; o = tatsu_h(f"g3{j}", SW.back(c, SE["us"]) if c else SW.jitile("★", "#2E8A80", .15, se=SE["us"]), x, 0, k, T0 + .002 + z + .010 * math.sin(math.pi * cl((b - a - .1) / .3)), 0, 0, .10)
+    for j, c in enumerate(("m2", None)): x = .062 + (j - .5) * w; z = .035 * (1 - TT_(b, .18, .22)) if c is None else 0; f = TT_(b, a + .25, .28) if c is None else 0; q = SW.jitile("★", "#2E8A80", .15, se=SE["us"]) if c is None else SW.back(c, SE["us"]); tatsu_h(f"g2{j}", q, x + .020 * f, 0, k, T0 + .002 + z, 0, 0, .10 + 1.40 * f) if True else None
+    miru2(((0, .0, T0 + .024), .24, 18, -9), ((0, .0, T0 + .024), .215, 16, 5), smooth(b / 2.0), 7)
+def ya(R, a0, a1, c, w=.030, z=T0 + .0035):
+    """卓の上の、曲がった矢印（平ら）"""
+    n = 24; P, Q = [], []; am = a1 - .26
+    for i in range(n + 1): a = lerp(a0, am, i / n); P.append(((R - w / 2) * math.cos(a), (R - w / 2) * math.sin(a), z)); Q.append(((R + w / 2) * math.cos(a), (R + w / 2) * math.sin(a), z))
+    V = P + Q + [((R - w * 1.15) * math.cos(am), (R - w * 1.15) * math.sin(am), z), ((R + w * 1.15) * math.cos(am), (R + w * 1.15) * math.sin(am), z), (R * math.cos(a1), R * math.sin(a1), z)]; F = [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)] + [(2 * n + 2, 2 * n + 3, 2 * n + 4)]; me = bpy.data.meshes.new("ya"); me.from_pydata(V, [], F); me.materials.append(SW.M(c, .7, .35)); return add_(bpy.data.objects.new("ya", me))
+add_ = lambda o: (add(o), o)[1]
+def s_us2(u):
+    """3枚ずつのかたまりが、いっせいに、右どなりへ"""
+    t = u * SEC["us2"]; heya("us"); k = OK_["us"]; [SW.rakku(s, ("#F7D24A", "#3FA99B", "#F08A5A", "#E58CA6")[s]) for s in range(4)]; T1 = iu("us2", "いらない3枚"); g0 = TT_(t, .15, .35); q = smooth((t - T1 - .28) / .62); w = WT * k * 1.05; cs = (("z3", "m1", "p9"), ("s9", "z2", "m9"), ("p1", "z4", "s1"), ("m1", "s9", "z1"))
+    for s in range(4):
+        SW.te_rakku(s, ["z5"] * 10 if s else ("m3", "m4", "p5", "p5", "s2", "s3", "s7", "z6", "z7", "z7"), k, SE["us"]); R = lerp(.285, .195, g0) + .010 * math.sin(math.pi * q); a = -math.pi / 2 + s * math.pi / 2 + math.pi / 2 * q; yw = a + math.pi / 2; c = V3((R * math.cos(a), R * math.sin(a), 0)); D = Matrix.Rotation(yw, 3, "Z")
+        for j in range(3): p = c + D @ V3(((j - 1) * w, 0, 0)); hai(f"ch{s}_{j}", SW.back(cs[s][j], SE["us"]), (p.x, p.y, T0 + .0055 + AT * k / 2 + .020 * math.sin(math.pi * q)), (math.pi * (1 if s or g0 > .5 else 1), 0, yw), k)
+        e = TT_(t, T1 - .12, .2) * (1 - TT_(t, T1 + 1.15, .2)); e > .05 and ya(.195, -math.pi / 2 + s * math.pi / 2 + .36, -math.pi / 2 + s * math.pi / 2 + .36 + .92 * e, "#FFB21E")
+    h = .06 * smooth((t - T1 - .1) / .25) * (1 - q); sannin("us", t, ("smile", "joy", "smile") if t < T1 + 1.0 else ("worry", "wow", "smile"), {s: (te3(s, .10, -.40 + .07 * g0 + h, .05), te3(s, -.13, -.44, .035)) for s in (1, 2, 3)}, .12, lean=.20); miru2(((0, .10, .96), 1.55, 42, -10), ((0, .05, .86), 1.20, 55, 2), smooth(t / 1.5), 9)
+def s_us3(u):
+    """アガれる形のカード: 2026 → 2027"""
+    t = u * SEC["us3"]; heya("us"); [SW.rakku(s, ("#F7D24A", "#3FA99B", "#F08A5A", "#E58CA6")[s]) for s in (1, 2, 3)]; T1 = iu("us3", "毎年") + .02; f = smooth((t - T1) / .42); W_, H_ = .60, .38; e = add_(bpy.data.objects.new("card", None)); e.location = (0, -.10, T0 + .235 + .03 * math.sin(math.pi * f)); e.rotation_euler = (-.16 + math.pi * f, 0, 0)
+    b = SW.box((0, 0, 0), (W_ + .02, .008, H_ + .02), SW.M("#F2C65A", .4, co=.3), bev=.003); b.parent = e; b.name = "cardB"; o = SW.ita("card26", (0, -.0052, 0), W_, H_, emit=.18, name="c26"); o.parent = e; o = SW.ita("card27", (0, .0052, 0), W_, H_, (math.pi / 2, math.pi, 0), emit=.18, name="c27"); o.parent = e; o.rotation_euler = (-math.pi / 2, 0, 0)
+    [SW.L((s * .20, -.06 + .09 * d, T0 + .004), (s * .16, -.095 + .01 * d, T0 + .07), .005, "#E6C05A", me=.8) for s in (-1, 1) for d in (-1, 1)]; sannin("us", t, ("n", "smile", "n") if t < T1 + .15 else ("wow", "wow", "joy")); miru2(((0, .08, 1.06), 1.25, 12, -9), ((0, 0, 1.02), .86, 9, 3), smooth(t / 1.3), 9)
+# ---- 8 中国の公式ルール ----
+CNC = 1.74
+def s_cn(u):
+    t = u * SEC["cn"]
+    if t < CHI["cn"]: return chizu("cn", t)
+    heya("cn"); k = OK_["cn"]; b = t - CNC; SW.ita("yaku81", (0, 3.225, 2.42), 3.30, 2.475, emit=.45); dx, dz = 3.30 / 9, 2.475 / 9; m = SW.M("#5E1014", .6)
+    for i in range(81):      # 左上から順に、役の名前が出てくる
+        r, q = divmod(i, 9); g = TT_(b, .0 + .075 * (r + q), .16)
+        if g < .98: o = SW.box(((q - 4) * dx, 3.215, 2.42 + (4 - r) * dz), (dx * .97 * (1 - g), .008, dz * .96), m, bev=0); o.name = f"futa{i}"
+    if t < CNC + .9: sannin("cn", t, ("smile", "n", "smile")); [SW.yama(s, 17, k * .78, SE["cn"], -.235) for s in range(4)]
+    q = smooth((t - CNC + .12) / .50); miru2(((0, .35, 1.50), 3.3, 5, 7), ((0, .30, 1.46), 2.8, 5, 2), soto(t, CHI["cn"], .6), 11) if t < CNC - .12 else miru2(((0, .30, 1.46), 2.8, 5, 2), ((0, 3.2, 2.42), 3.95, -2, -3), q, 14)
+TE7 = ("m2", "m3", "m4", "m8", "m8", "p2", "p3", "p4", "p6", "p7", "p8", "s5", "s6", "s7")      # 本当に7点の手（平和2・断么2・門前清2・喜相逢1）
+def s_cn2(u):
+    """8つの明かりのうち、7つまで。倒しかけた手牌が、もどる"""
+    t = u * SEC["cn2"]; heya("cn"); SW.ita("yaku81", (0, 3.225, 2.42), 3.30, 2.475, emit=.45); k = 1.05; w = WT * k * 1.02; n = sum(t > .10 + .075 * i for i in range(7)); a = iu("cn2", "アガれない"); th = .55 * TT_(t, a - .16, .16) - .55 * TT_(t, a + .06, .16) + .12 * math.exp(-7 * max(0, t - a - .2)) * math.sin(30 * max(0, t - a - .2)); ng = t > a
+    for i, c in enumerate(TE7): tatsu_h(f"te{i}", SW.back(c, SE["cn"]), (i - 6.5) * w, -.30, k, T0 + .0015, 0, 0, .08 + th)
+    SW.B((0, -.22, T0 + .118), (.40, .018, .060), "#22304E", bev=.008, co=.4); [SW.L((s * .17, -.22, T0 + .002), (s * .17, -.22, T0 + .09), .006, "#F2C65A", me=.7) for s in (-1, 1)]
+    for i in range(8): on = i < n; q = 1 + .5 * math.exp(-14 * max(0, t - .10 - .075 * i)) if on else 1; c = SW.M("#3DF08A", .4, 2.2) if on else SW.M("#FF4A36", .4, 1.6 * (math.sin(t * 20) > 0)) if i == 7 and ng else SW.M("#4A5670", .4); o = SW.S(((i - 3.5) * .046, -.231, T0 + .118), .0165, c, (q, .7, q)); o.name = f"lp{i}"
+    sannin("cn", t, ("n", "smile", "n") if not ng else ("worry", "wow", "worry")); miru2(((0, -.25, T0 + .070), .50, 14, -8), ((0, -.25, T0 + .074), .455, 12, 3), smooth(t / 1.4), 7)
+# ---- 9 日本 ----
+JPC = 1.46; KW = [random.Random(60 + s).sample(SW.C34 * 3, 18) for s in range(4)]; KAWA0 = ("m1", "p9", "z3", "s8", "z7", "p1", "m9", "z4", "s1", "p6", "z1", "m2")
+def kawa_p(s, i, k=1.0): r, c = divmod(i, 6); return RZ(s) @ V3(((c - 2.5) * WT * k * 1.03, -.118 - r * LT * k * 1.03, 0)) + V3((0, 0, T0 + .002 + AT * k / 2))
+def jtaku(n=(17, 17, 17, 17)):
+    r, B_ = taku_(led=(25000,) * 4); [bpy.data.objects.remove(o, do_unlink=True) for i in range(4) for o in list(B_[f"yama{i}"].children_recursive)]; return B_
+def s_jp(u):
+    t = u * SEC["jp"]
+    if t < CHI["jp"]: return chizu("jp", t)
+    heya("jp"); jtaku(); b = t - JPC; n0 = 26; Q = (0, 9); na = iu("jp", "並べます")
+    for s in range(4):
+        [SW.hai(f"yy{s}_{i}_{j}", "z5", RZ(s) @ V3(((i - 8) * WT * 1.0, -.262, 0)) + V3((0, 0, T0 + .002 + AT * (j + .5))), (math.pi, 0, s * math.pi / 2)) for i in range(17) for j in (0, 1)] if t < JPC or s else None
+        for i in range(18 if t >= JPC else 6):
+            g = cl((b - .02 - (i * 4 + s - n0) * .026) / .16) if i * 4 + s >= n0 else 1
+            if g <= 0: continue
+            m = (s, i) == Q; c_ = TT_(t, na + .02, .16); p = kawa_p(s, i); hai(f"k{s}_{i}", KW[s][i], p + V3((.004 * (1 - c_) if m else 0, 0, .05 * (1 - g) ** 2)), (0, 0, s * math.pi / 2 + (.40 * (1 - c_) if m else 0)))
+    if t < JPC: sannin("jp", t, ("smile", "joy", "smile")); miru2(((0, .30, 1.52), 2.25, 5, 8), ((0, .25, 1.40), 1.72, 8, -2), soto(t, CHI["jp"], JPC - CHI["jp"]), 11); return
+    g = TT_(t, na - .22, .22) * (1 - TT_(t, na + .30, .25)); p = kawa_p(*Q); SW.te2(p + V3((.016, lerp(-.30, -.034, g), .040)), math.pi + .12, .105, "#2F6F9A", -1, -.12, 3.4, .5) if g > .02 else None      # 自分の手（画面の下から）
+    sannin("jp", t, ("smile", "n", "smile"), lean=.04, yoru=0); q = smooth(b / 1.3); miru2(((0, -.06, T0), .78, 70, 10), ((0, -.11, T0), .50, 76, 0), q, 11)
+def s_jp2(u):
+    """自分の河の中と、待っている中。相手が中を捨てても、ロンできない"""
+    t = u * SEC["jp2"]; heya("jp"); jtaku(); a = iu("jp2", "ロンできない"); hi = SW.M("#FFC23C" if t < a else "#FF4A36", .5, 2.4); k = 1.25; TE_ = ("m4", "m5", "m6", "p3", "p4", "p5", "s3", "s4", "s5", "s6", "s7", "s8", "z7"); w = WT * 1.02
+    wk = lambda p, rot=(0, 0, 0), kk=1.0: [setattr(SW.box(V3(p) + Matrix.Rotation(rot[0], 3, "X") @ V3(c), d, hi, rot, 0), "name", f"wk{p[0]:.2f}{i}") for i, (c, d) in enumerate((((0, s * (LT * kk / 2 + .0025), 0), (WT * kk + .010, .0035, .004)) for s in (-1, 1)))] + [setattr(SW.box(V3(p) + Matrix.Rotation(rot[0], 3, "X") @ V3((s * (WT * kk / 2 + .0025), 0, 0)), (.0035, LT * kk + .004, .004), hi, rot, 0), "name", f"wl{p[0]:.2f}{s}") for s in (-1, 1)]
+    for i, c in enumerate(KAWA0): r, q = divmod(i, 6); p = V3(((q - 2.5) * WT * k * 1.05, -.045 - r * LT * k * 1.06, T0 + .002 + AT * k / 2)); hai(f"kw{i}", c, p, (0, 0, 0), k); i == 4 and t > .25 and wk(p + V3((0, 0, AT * k / 2 - .001)), (0, 0, 0), k)
+    for i, c in enumerate(TE_): x = (i - 6) * w + (.010 if i == 12 else 0); z = .010 * TT_(t, .45, .2) if i == 12 else 0; o = tatsu_h(f"te{i}", c, x, -.262, 1.0, T0 + .002 + z, 0, 0, .42); i == 12 and t > .45 and wk(V3(o.location) + o.rotation_euler.to_matrix() @ V3((0, 0, AT / 2)), tuple(o.rotation_euler))
+    g = cl((t - a + .40) / .28); g > 0 and hai("aite", "z7", V3((.0, .115 + .10 * (1 - g), T0 + .002 + AT * k / 2 + .06 * (1 - g) ** 2)), (0, 0, math.pi), k); [hai(f"ak{i}", c, ((i - 2.5) * WT * k * 1.05 + (0 if i < 2 else 0), .115 + LT * k * 1.06, T0 + .002 + AT * k / 2), (0, 0, math.pi), k) for i, c in enumerate(("s9", "m9", "p2", "z2", "s1", "m5"))]
+    sannin("jp", t, ("n", "smile", "n") if t < a else ("joy", "smile", "smile"), lean=.04, yoru=0); miru2(((0, -.06, T0 + .01), .47, 60, -7), ((0, -.065, T0 + .01), .43, 64, 2), smooth(t / 1.8), 10)
+    KG.FUDA["jp2"] = [("相手の捨て牌", (0, .115, T0 + .03), (a - .30) / SEC["jp2"], 1.1), ("自分の捨て牌", (.0, -.045, T0 + .03), .10, 1.1), ("待ちも、中", (.155, -.262, T0 + .05), .20, 1.1)]
+# ---- 10 山場: 枚数の塔 ----
+TOU = (("sc", 108, "四川"), ("jp", 136, "日本"), ("hk", 144, "香港"), ("tw", 144, "台湾"), ("cn", 144, "公式"), ("us", 152, "米国"), ("vn", 160, "越南")); TK = .92; TX = [(-3 + i) * .148 for i in range(7)]; TOWA = {k: .45 + .20 * i for i, (k, _, _) in enumerate(TOU)}; TOWA["vn"] = 1.95
+def s_tou(u):
+    """1段4枚（2×2）で、寝かせて積む。牌の大きさは全部同じ（高さの順が、枚数の順になる）"""
+    t = u * SEC["tou"]; chijou(t, 6 * t, r=.60); w, l, h = WT * TK * 1.01, LT * TK * 1.01, AT * TK
+    for g, (nm, n, _) in enumerate(TOU):
+        te = TOWA[nm]; x0 = TX[g]; cs = SW.C34[:27] if nm == "sc" else SW.C34
+        for i in range(n):
+            y, j = divmod(i, 4); ta = -.25 + (te + .25) * (i + 1) / n - .22; q = cl((t - ta) / .22)
+            if q <= 0: continue
+            hai(f"{nm}{i}", SW.back(cs[(i * 7 + g * 5) % len(cs)], SE[nm]), (x0 + (j % 2 - .5) * w, -.06 + (j // 2 - .5) * l, T0 + .003 + h * (y + .5) + .16 * (1 - q) ** 2), (0, 0, 0), TK)
+        z = T0 + .003 + h * n / 4; q = soto(t, te + .02, .25); q > .02 and SW.hata(SW.HATA[nm], M4((x0 - .030, -.06, z)), .088 * max(.05, hane(t, te, .2)), q, t, f"ft_{nm}", .72)
+    q = smooth(t / 2.1); miru2(((0, -.06, T0 + .16), .95, 20, -16), ((0, -.06, T0 + .36), 1.32, 7, 4), q, 11); KG.FUDA["tou"] = []
+# ---- 11 オチ ----
+NANA = ((1, "hk1", "hk"), (0, "tw2", "tw"), (2, "sc2", "sc"), (5, "vn2", "vn"), (7, "us3", "us"), (3, "cn3", "cn"), (6, "jp4", "jp"))
+def s_ochi(u):
+    """地球のてっぺんで、7か所の人が1つの卓に。それぞれの道具を出すけれど、だれも始められない"""
+    t = u * SEC["ochi"]; chijou(t, 30 - 8 * t); T1 = iu("ochi", "まずは"); A = [(-34 + 41.3 * i) for i in range(7)]; f0 = ("smile", "joy", "smile", "smile", "joy", "smile", "smile"); f1 = ("worry", "wow", "worry", "wow", "smile", "worry", "wow")
+    for j, (i, lk, k) in enumerate(NANA):
+        s = (A[j] + 90) / 90; d = soto(t, .02 + .09 * j, .35); gg = .35 * math.sin(t * 2.8 + j * 2.1) * TT_(t, T1 - .2, .3); SW.isu_(s, lambda: SW.isu_pura(("#2C8C84", "#D8352C", "#3FA7A0", "#F2B93A", "#F08AA0", "#26406E", "#8A5A36")[j]), .76); suwa(i, lk, s, f0[j] if t < T1 - .1 else f1[j], te3(s, .10, -.42, .035), te3(s, -.10, -.42, .035), turn=gg, nod=.05 + .03 * math.sin(t * 3 + j)); p = Rz(s) @ V3((-.085, -.335, 0)); SW.hata(SW.HATA[k], M4((p.x - .02, p.y, T0 + .003)), .098 * max(.05, hane(t, .15 + .09 * j, .25)), d, t, f"fo_{k}", 1.0)
+        q = lambda x, y: Rz(s) @ V3((x, y, 0)) + V3((0, 0, T0 + .003)); yw = s * math.pi / 2
+        if k == "tw": p = q(.02, -.255); SW.mono(p + V3((0, 0, .008)), yw, .20, "mo", .014)
+        elif k == "sc": SW.chawan(q(.03, -.29), 1.0)
+        elif k == "us": p = q(.02, -.27); e = add_(bpy.data.objects.new("kd", None)); b = SW.box((0, 0, .003), (.13, .085, .004), SW.M("#F2C65A", .4), bev=.001); c = SW.ita("card27", (0, 0, .0056), .125, .080, (0, 0, 0), emit=.1); b.parent = c.parent = e; e.location = p; e.rotation_euler = (0, 0, yw + math.pi)
+        elif k == "vn": [hai(f"jv{x}", SW.jitile(*JK[x * 5], se=SE["vn"]), q(.0 + .045 * x, -.275) + V3((0, 0, AT * 1.2 / 2)), (0, 0, yw + math.pi), 1.2) for x in (0, 1)]
+        elif k in ("hk", "jp"): kk = 1.42 if k == "hk" else 1.0; p = q(.02, -.28); tatsu_h("ht" + k, SW.back("z7", SE[k]), p.x, p.y, kk, T0 + .003, .25 if k == "hk" else -.25)
+        else: p = q(.03, -.28); [hai(f"jc{x}", SW.back("z5", SE["cn"]), p + V3((0, 0, AT * 1.3 * (x + .5))), (math.pi, 0, yw), 1.3) for x in range(3)]
+    miru2(((0, .05, 1.02), 1.50, 30, -12), ((0, .08, 1.04), 1.98, 27, 3), smooth(t / 1.6), 11)
+# ---- 締め ----
+def s_end(u):
+    """地球のてっぺんの卓を囲んで、ベトナム・香港・アメリカ・日本の服の4人が笑う"""
+    heya(None); studio(k=1.05, c="#2F98A8", c2="#17606E"); C = V3((0, -1.16, 0)); T_ = .56; a = u * 24; SW.C(C + V3((0, 0, T_ - .03)), .50, .05, "#6A3A1E", bev=.01, seg=96, co=.4); SW.C(C + V3((0, 0, T_ - .002)), .465, .008, SW.FELT, seg=96, r=.95); SW.C(C + V3((0, 0, T_ / 2)), .06, T_, "#6A3A1E"); SW.C(C + V3((0, 0, .02)), .24, .04, "#6A3A1E")
+    for j, (i, lk, x, h, f) in enumerate(((5, "vn2", -.87, (FURU(1, a), L0), "joy"), (1, "hk1", -.29, (FURU(1, a + 1), FURU(-1, a)), "smile"), (7, "us3", .29, (FURU(1, a + 2), FURU(-1, a + 1)), "joy"), (6, "jp4", .87, (R0, FURU(-1, a + 2)), "smile"))): tatsu_i(i, lk, x, -.28 - .10 * (abs(x) > .5), f, h, FR + x * .16, hop=max(0, .035 * min(1, u * 5) * math.sin(u * 9 + j * 1.7)))
+    for j, k in enumerate(("jp", "us", "tw", "hk")): kk = OK_[k] * 1.5; tatsu_h(f"end{k}", SW.back("z7", SE[k]), -.20 + .135 * j, -1.22, kk, T_ + .003, .10 * math.sin(a * .3 + j)); SW.hata(SW.HATA[k], M4((-.245 + .135 * j, -1.05, T_ + .002)), .105, 1, u * 5, f"fe_{k}")
+    cam_((.0, -5.6, 1.95), (0, -.70, 1.06), 74, 8)
+FU.update(op=s_op, hk=s_hk, hk2=s_hk2, tw=s_tw, tw2=s_tw2, sc=s_sc, sc2=s_sc2, vn=s_vn, vn2=s_vn2, us=s_us, us2=s_us2, us3=s_us3, cn=s_cn, cn2=s_cn2, jp=s_jp, jp2=s_jp2, tou=s_tou, ochi=s_ochi, ap_end=s_end)
+SW.KIRI.update({k: tuple(x / SEC[k] for x in v) for k, v in dict(op=(.52, 1.02, 1.50, OPC), hk=(CHI["hk"], HKC), tw=(CHI["tw"], TWC), sc=(CHI["sc"], SCC), sc2=(SC2,), vn=(CHI["vn"], VNC), vn2=(VN2,), us=(CHI["us"], USC, USC2), cn=(CHI["cn"],), jp=(CHI["jp"], JPC)).items()})
+EXPO = {k: .40 for k in FU}; EXPO.update(ap_end=.1)
