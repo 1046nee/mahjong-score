@@ -4,15 +4,17 @@
 borrow("jansou3d.py", ["carpet"]); RXm, RY0, RY1, RHm = 2.45, -2.2, 3.2, 2.7
 _moji0 = moji
 def moji(tx, p, s, m, *a, **k): return _moji0(tx, p, s * 2.75, m, *a, **k)      # s＝字1つの幅
+def maru(p, r, h, m, rot=(0, 0, 0), par=None): o = X.cyl(V3(p), r, h, m, 40, min(r, h) * .12); o.rotation_euler = rot; o.parent = par; return o      # その場で作る（使い回しの形は、毎コマの片づけで消える）
 def em(n, c, e): return X.mat("em" + n + c, c, .5, e)
 def nuri_(c, r=.5, metal=0, coat=0): return X.mat(f"nr{c}{r}{metal}", c, r, metal=metal, coat=coat)
 def ki_(c, d, n=None): return pmat("kd" + c, c, .5, .28, 14, .25, dark=d)
 def awai(c, c2): return zara("aw" + c, c, c2, 60, .15)
 def tate_ji(tx, p, s, m, g=1.12): [moji("｜" if ch == "ー" else ch, V3(p) + V3((0, 0, (len(tx) / 2 - j - .5) * s * g)), s, m) for j, ch in enumerate(tx)]
+FUCHI, YUKA = [], []      # 店の手前のふち（外から見る時だけ）・床の材質
 def hakobeya(kabe, yuka, tenj, hab, hab_h=.1):
     """床・3つのかべ・はばき"""
     w, y0, y1, h = RXm, RY0, RY1, RHm; hako_((0, (y0 + y1) / 2, -.06), (2 * w + .2, y1 - y0 + .1, .12), yuka, .001); hako_((0, y1 + .05, h / 2), (2 * w + .2, .1, h), kabe, .001); [hako_((s * (w + .05), (y0 + y1) / 2, h / 2), (.1, y1 - y0, h), kabe, .001) for s in (-1, 1)]; hako_((0, y1 - .015, hab_h / 2), (2 * w, .03, hab_h), hab, .05); [hako_((s * (w - .015), (y0 + y1) / 2, hab_h / 2), (.03, y1 - y0, hab_h), hab, .05) for s in (-1, 1)]
-    hako_((0, y0 - .02, -.05), (2 * w + .2, .06, .16), hab, .1)
+    FUCHI.append(hako_((0, y0 - .02, -.05), (2 * w + .2, .06, .16), hab, .1)); YUKA.append(yuka)
 def jugeki(y, z, w, h, t, m, x=None): return hako_((0 if x is None else x, y, z), (w, t, h), m, .05)
 # ---- 家具 ----
 def te_taku(C, wk, nuno="#1F7A56", yama=True, rz=0.0, furu=False, tag="tt"):
@@ -108,7 +110,6 @@ def m20():
     [shokki(C + V3((.36 + .10 * (k % 4), -.10 + .13 * (k // 4), .965)), "gurasu", k) for k in range(8)]; hako_(C + V3((.22, .33, 1.95)), (1.30, .03, .34), wk, .1); moji("ドリンクバー", C + V3((.22, .31, 1.95)), .20, nuri_("#2A2E32", .6))
     K_ = V3((2.02, 2.35, 0)); hako_(K_ + V3((0, .1, .52)), (.74, .9, 1.04), wk, .03); hako_(K_ + V3((0, .1, 1.06)), (.82, 1.0, .045), wh, .2); hako_(K_ + V3((-.1, .0, 1.22)), (.34, .03, .24), nuri_("#22262A", .4), .1); hako_(K_ + V3((-.1, .0, 1.10)), (.06, .06, .05), nuri_("#22262A", .4), .1)
     A = V3((-2.15, 2.45, 0)); hako_(A + V3((0, 0, .42)), (.40, .34, .80), nuri_("#FAFAF8", .3, coat=.4), .18); [hako_(A + V3((0, -.175, .22 + .05 * k)), (.28, .006, .018), nuri_("#C9CECE", .5), .3) for k in range(7)]; maru(A + V3((0, -.175, .68)), .035, .008, em("sei", "#4FC3E8", 3), (math.pi / 2, 0, 0)); hako_(A + V3((0, 0, .825)), (.30, .22, .012), nuri_("#3A4044", .5), .2); moji("空気清浄機", A + V3((0, -.176, .59)), .045, nuri_("#5A6468", .6))
-    P = V3((-.02, RY1 - .05, 1.55)); maru(P, .24, .02, nuri_("#FFFFFF", .5), (math.pi / 2, 0, 0)); KG.fuchi(P + V3((0, -.02, 0)), .20, nuri_("#D8322B", .5), .024, 48, (math.pi / 2, 0, 0)); hako_(P + V3((0, -.02, 0)), (.38, .02, .045), nuri_("#D8322B", .5), .1, (0, math.pi / 4, 0)); moji("禁煙", P + V3((0, -.012, 0)), .17, nuri_("#2A2E32", .6))
     uekibachi((-2.12, 1.1 - 1.6, 0), 1.35); uekibachi((2.14, -1.35, 0), 1.3); zen_taku((-1.38, 1.55, 0), .10, "#F0EEE8", "#2A7F78"); zen_taku((1.36, 1.22, 0), -.08, "#F0EEE8", "#2A7F78"); [pendan(x, y, z, .17, "#FFF1D6", 5, kind="maru") for x, y, z in ((-.30, .0, 2.22), (.30, .0, 2.38), (-1.38, 1.55, 2.12), (1.36, 1.22, 2.12))]
     return [L_((0, 0, 2.3), (0, 0, 0), 40, "#FFF4E4", .7), L_((-1.38, 1.55, 2.1), (-1.38, 1.55, 0), 22, "#FFF0DA", .5), L_((1.35, 1.25, 2.1), (1.35, 1.25, 0), 20, "#FFF0DA", .5), L_((2.3, 0, 1.6), (0, 0, .8), 46, "#DDEFFF", 1.8), L_((-1.8, -3.0, 2.3), (0, 0, .9), 60, "#FFF6EA", 1.6), L_((0, .6, 2.62), (0, .6, 0), 46, "#FFFFFF", 4.4)]
 # ================= 2026年の教室 =================
@@ -129,7 +130,7 @@ MS = {"24": (m24, "#6A4A30", .18, 9.1), "55": (m55, "#6A6250", .20, 7.3), "78": 
 def misetate(k):
     """店 k を建てる（中・天井）"""
     def f(): L = MS[k][0](); MISEL[k] = [(o, o.data.energy) for o in L]
-    tateru(k, f, MS[k][1], MS[k][2]); a = ALL0(); hako_((0, .5, RHm + .04), (2 * RXm + .2, 5.5, .08), awai({"24": "#B89A68", "55": "#A89468", "78": "#C9A068", "20": "#F4F2EC", "26": "#FFF6DC"}[k], {"24": "#A4875A", "55": "#948058", "78": "#B48C58", "20": "#ECEAE2", "26": "#F6ECCC"}[k]), .001); [hako_((0, -1.6 + 1.2 * q, RHm - .03), (2 * RXm, .09, .07), ki_("#4E2C17", "#2E160C"), .1) for q in range(5) if k in ("24", "55")]; HEYA[k + "ten"] = [o for o in bpy.data.objects if o not in a]; vis(HEYA[k + "ten"], False)
+    tateru(k, f, MS[k][1], MS[k][2]); a = ALL0(); hako_((0, .5, RHm + .04), (2 * RXm + .2, 5.5, .08), awai({"24": "#B89A68", "55": "#A89468", "78": "#C9A068", "20": "#F4F2EC", "26": "#FFF6DC"}[k], {"24": "#A4875A", "55": "#948058", "78": "#B48C58", "20": "#ECEAE2", "26": "#F6ECCC"}[k]), .001); [hako_((0, -1.6 + 1.2 * q, RHm - .03), (2 * RXm, .09, .07), ki_("#4E2C17", "#2E160C"), .1) for q in range(5) if k in ("24", "55")]; hako_((0, RY0 - 2.5, -.061), (2 * RXm + 6, 5.0, .12), YUKA[-1], 0); HEYA[k].remove(FUCHI[-1]); HEYA[k + "fuchi"] = [FUCHI[-1]]; HEYA[k + "ten"] = [o for o in bpy.data.objects if o not in a]; vis(HEYA[k + "ten"], False)
 def omise(k, ten=True, ka=1.0, ji_=None):
     """店を出す。ten＝天井も"""
     for n, L in HEYA.items(): vis(L, n == k or (ten and n == k + "ten"))

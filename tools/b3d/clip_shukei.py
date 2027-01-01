@@ -31,13 +31,13 @@ def kakudai(im, name, y0, y1, cy, q, w=780, x0=0, x1=None):
 def OVER(im, k, u, d, A, s):
     mojis(im, A)
     if k == "op":
-        if u < 2.04: title(im, "麻雀の集計係あるある", u + .4, WHITE, 78, 340, INK); t0, tx = [q for q in FUKU4 if u >= q[0]][-1]; title(im, tx, u - t0 + (.4 if not t0 else .1), GR, 66, 486)      # 動画の題は、1コマ目から
+        if u < 2.04: title(im, "麻雀の集計係あるある", u + .4, WHITE, 78, 340, INK); t0, tx = [q for q in FUKU4 if u >= q[0]][-1]; title(im, tx, u - t0 + (.4 if not t0 else .1), GR, 66, 498)      # 動画の題は、1コマ目から
         bubble(im, A.get("D") and (A["D"][0] + .04, A["D"][1] - .01), "よろしく！", u - 2.24, 64, -120, till=.95)
     if k[0] == "a" and k[1:].isdigit() and k != "a8": bango(im, int(k[1:]), u, GR if k not in ("a6", "a7") else (150, 52, 16))
     if k == "a1": shiki(im, u)
-    if k == "a2": bubble(im, A.get("B"), "ちょっと見せて！", u - .15, 60, -120, till=.75); bubble(im, A.get("D"), "ちょっと見せて！", u - .95, 60, -120, till=.70); bubble(im, A.get("C"), "表、どこ！？", u - 1.95, 64, -110)
-    if k == "a7": bubble(im, (.30, .30), "-10.0、させて！", u - .35, 62, -40, till=SAY_("a7", 1) - .40); bubble(im, (.26, .30), "なんで！？", u - SAY_("a7", 1) - .45, 66, -40)
-    if k == "ochi": bubble(im, A.get("C"), "手が、勝手に…", u - .55, 62, -130)
+    if k == "a2": bubble(im, A.get("B"), "見せて！", u - .15, 60, -120, till=.75); bubble(im, A.get("D"), "わたしも！", u - .95, 54, -120, till=.70); bubble(im, (.76, .27), "表、どこ！？", u - 1.95, 62, 0)
+    if k == "a7": bubble(im, (.30, .30), "-10.0、させて！", u - .35, 52, -40, till=SAY_("a7", 1) - .40); bubble(im, (.72, .40), "なんで！？", u - SAY_("a7", 1) - .45, 62, -100)
+    if k == "ochi": bubble(im, A.get("C"), "手が、勝手に…", u - .55, 62, -155)
     if k == "a8": a8t_(im, u, d)
     if k == "ap_calc": temae(im, "in_pick4", u, .05, 470, None, 805)
     if k == "ap_in": ap_in_(im, u)

@@ -1,25 +1,34 @@
 # -*- coding: utf-8 -*-
-"""「麻雀が日本に来るまで」の、この動画だけの所（daihon_clip.py が読む）。絵は tabi3d.py"""
-FUDA = {"fuda": ("400年ほど前", 1.47), "umi": ("1909年ごろ", 1.30), "america": ("1920年代", 1.32), }      # 上に出す札と、出す秒（字幕に同じ言葉が出ている間は、出さない）
-borrow("hen_kit.py", {"hyou_n"})
-EKI = ("中国", "樺太", "アメリカ", "東京", "戦後", "今"); EK = {0: ("fuda", .50), 1: ("yuki", .60), 2: ("america", .60), 3: ("cafe", .70), 4: ("riichi", .70), 5: ("ima", 1.55)}      # 旅の6つの駅（着くと、ともる）
+"""「麻雀が日本に来るまで」の、この動画だけの所（daihon_clip.py が読む）。絵は tabi3d.py（物）と tabi_hito.py（人）。
+**上に、左から埋まる駅の表は出さない**（2027-01-01 ユーザーの指定）。旅の道すじは、地球の場面（chizu）で見せる。札は、絵の中の物を指す時と、読みや年がいる時だけ。字幕と同じ言葉は、同時に出さない"""
+NOTEAT["akari"] = K["akari"]["say"][4][0] - K["akari"]["t"][0]      # 「1937年ごろ」は、約2,000軒と同時に
+BUB = {("cafe", 0): (9, 0, 60), ("ima", 0): (9, 0, 60)}      # ふきだしは、下の OVER で、話す人の上に出す
+S_ = lambda k, j: K[k]["say"][j][0] - K[k]["t"][0]
+def fd(im, x, y, tx, q, col=INK, z=56, ink=WHITE):
+    """物を指す札（白いふち）"""
+    if q > .02: e = tw(tx, z) / 2 + 28; x = min(max(x, SAFE[0] + e), SAFE[2] - e); plate(im, x, y, 2 * e, z + 40, col, int(245 * q), 16); ctext(im, x, y - 2, tx, z, (*ink, int(255 * q)))
+def ue(im, tx, u, a, b=99, y=400, z=60, col=INK): fd(im, W / 2, y, tx, ease((u - a) / .22) * (1 - ease((u - b) / .18)), col, z)
 def OVER(im, k, u, d, A, s):
-    if k != "ap_end" and not (k == "op" and u < 2.35): hyou_n(im, k, u - (2.35 if k == "op" else 0), EKI, EK, "これから", "着いた")
-    if k == "op" and u < 2.35: title(im, "麻雀が日本に来るまで", u + .4, WHITE, 78, 352, INK)      # 動画の題は、1コマ目から
-    if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 66 if k == "hone" else 72, 490)
-    if k == "cafe": bubble(im, (.50, .28), "ポンって、何だ？", u - 2.70, 64, -150)      # 冊子をのぞく主役の上
-    if k == "ima": bubble(im, (.47, .36), "ツモ！", u - 2.02, 84, -150)
+    F = A.get("fuda3d") or {}
+    if k == "op": q = 1 - ease((u - .92) / .16); q > .02 and (plate(im, W / 2, 366, tw("麻雀が日本に来るまで", 82) + 76, 142, GR, int(245 * q), 20), ctext(im, W / 2, 364, "麻雀が日本に来るまで", 82, (*WHITE, int(255 * q))))      # 動画の題は、1コマ目から
+    if k == "umi": ue(im, "1909年ごろ・中国", u, S_(k, 1), S_(k, 3) - .1)
+    if k == "chizu":
+        for tx, (x, y, a) in F.items(): fd(im, x * W, y * H, tx.strip("\u200b"), a, OR if "樺太" in tx else INK, 50)
+    if k == "yuki": ue(im, "樺太（からふと）", u, .10)
+    if k == "cafe":
+        ue(im, "1920年代・東京", u, S_(k, 1) + .3, S_(k, 3) - .25); h = A.get("G")
+        if h: bubble(im, h, "ポンって、何だ？", u - S_(k, 3), 62, -190, till=S_(k, 4) - S_(k, 3) - .12)
+    if k == "machi":
+        p = S_(k, 2) + .42; e = S_(k, 3) - .16
+        for tx, (x, y, a) in F.items(): c = "チー" in tx; on = c and u > p; fd(im, x * W, y * H, "チーが取る" if on else tx.strip("\u200b"), a, OR if on else INK, 54)
+        ue(im, "今のルールは、ポンが先", u, p + .10, e, 420, 56)
+    if k == "riichi":
+        for tx, (x, y, a) in F.items(): fd(im, x * W, y * H, tx.strip("\u200b"), a, INK, 52)
+    if k == "ima": bubble(im, (.50, .36), "ツモ！", u - S_(k, 2) - .28, 84, -150)
     return False
 def CUES():
-    c = [FO.cue(at_("op") + .05, "牌"), FO.cue(at_("op") + .62, "牌", 2), FO.cue(at_("op") + 1.24, "紙", 3), FO.cue(at_("op") + 1.86, "めくる", 4), FO.cue(at_("op") + 2.0, "布", 2)] + [FO.cue(at_("fuda") + .40, "めくる")] + [FO.cue(at_("fuda", x), "紙", -8) for x in (.62, .80)]
-    c += [FO.cue(at_("zeni", .42), "牌", -4), FO.cue(at_("zeni", .78), "棒", -4), FO.cue(at_("hone", .385), "牌", 5), FO.cue(at_("hone", .82), "牌", -2)]
-    c += [FO.cue(at_("umi", .48), "置く"), FO.cue(at_("umi", .62), "牌", -4), FO.cue(at_("yuki", .13), "置く", 1), FO.cue(at_("yuki", .40), "ポン", 1)]
-    c += [FO.cue(at_("america", .20), "ブーン", -3), FO.cue(at_("america", .46), "倒牌", -3), FO.cue(at_("cafe", .22), "牌", -2), FO.cue(at_("cafe", .45), "置く", 2)] + [FO.cue(at_("cafe", .60 + .075 * i), "めくる", -3) for i in range(1, 6, 2)]
-    c += [FO.cue(at_("machi", .30), "牌", 2), FO.cue(at_("machi", .42), "倒牌", 1), FO.cue(at_("akari", .10), "ピッ", -4), FO.cue(at_("akari", .55), "キラ")]      # 灯りが消える場面は、音を足さない
-    c += [FO.cue(at_("riichi", .31), "牌", 3), FO.cue(at_("riichi", .43), "棒"), FO.cue(at_("riichi", .61), "牌", 1), FO.cue(at_("kotatsu", .30), "布"), FO.cue(at_("kotatsu", .53), "ドン", -4), FO.cue(at_("kotatsu", .66), "倒牌", -4), FO.cue(at_("ima", .60), "牌", 4), FO.cue(at_("ima", .78), "倒牌", 1)]
-    return c
-ACTION = ("op", "fuda", "zeni", "hone", "umi", "yuki", "america", "cafe", "machi", "akari", "kieru", "riichi", "kotatsu", "ima")
-WARU = {("umi", 1): ("先生のかばんに入って", "日本へ")}      # 長い言葉の字幕を、2つに分けて出す
-
-KOE = {k_: (.12,) * len(K[k_]["say"]) for k_ in ("akari", "kieru")}      # 声を少し後ろへ（声のない間を 0.70秒までにする）
-SUBY = {"riichi": 1455}      # 手前の右に立つ鳥を、字幕でかくさない
+    a = lambda k, x: at_(k) + x; c = [FO.cue(a("op", .05), "牌"), FO.cue(a("op", .90), "置く", 1), FO.cue(a("op", 1.45), "布", 2), FO.cue(a("mawaru", .30), "めくる", 0), FO.cue(a("fuda", .35), "紙", 2), FO.cue(a("fuda", S_("fuda", 2)), "めくる", -4), FO.cue(a("zeni", .55), "牌", -4), FO.cue(a("zeni", S_("zeni", 1) + .2), "棒", -4)]
+    c += [FO.cue(a("hone", S_("hone", 1) + .42), "牌", 5)] + [FO.cue(a("hone", S_("hone", 2) + .10 + .13 * j), "牌", -3) for j in (0, 2)] + [FO.cue(a("umi", S_("umi", 3) + .80), "置く", 2), FO.cue(a("chizu", .05), "布", 0), FO.cue(a("yuki", S_("yuki", 1)), "牌", -4), FO.cue(a("america", .10), "ブーン", -4), FO.cue(a("america", 1.3), "倒牌", -3)]
+    c += [FO.cue(a("cafe", .58), "牌", -2), FO.cue(a("cafe", S_("cafe", 4)), "めくる", -2), FO.cue(a("machi", .55), "牌", 2), FO.cue(a("machi", S_("machi", 1)), "牌", -2), FO.cue(a("machi", S_("machi", 2) + .42), "牌", 3), FO.cue(a("machi", S_("machi", 3) + .25), "倒牌", -4), FO.cue(a("akari", S_("akari", 2)), "ピッ", -6), FO.cue(a("akari", S_("akari", 3) + .1), "キラ", -2)]      # 灯りが消える場面は、音を足さない
+    c += [FO.cue(a("riichi", .45), "牌", 2), FO.cue(a("riichi", .78), "棒"), FO.cue(a("riichi", S_("riichi", 1) + .6), "牌", 1), FO.cue(a("kotatsu", .70), "布"), FO.cue(a("kotatsu", S_("kotatsu", 2) + .05), "ドン", -4), FO.cue(a("kotatsu", S_("kotatsu", 2) + .5), "倒牌", -4), FO.cue(a("ima", 1.42), "牌", 3), FO.cue(a("ima", 1.85), "倒牌", 2)]; return c
+ACTION = ("op", "mawaru", "fuda", "zeni", "hone", "umi", "chizu", "yuki", "america", "cafe", "machi", "akari", "kieru", "riichi", "kotatsu", "ima")

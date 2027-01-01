@@ -34,14 +34,14 @@ def mise2000():
     if not hasattr(mise2000, "L"):
         rd = random.Random(1937); R = [r for n, r in CZ["kanto"] if n == "Tokyo"]; L = []; used = set(); cx, cy = 139.752, 35.695
         while len(L) < 2000:
-            s = rd.choice((.030, .045, .070, .10)); lo, la = rd.gauss(cx, s * 1.1), rd.gauss(cy, s * .8)
+            s = rd.choice((.045, .065, .095, .14)); lo, la = rd.gauss(cx, s * 1.1), rd.gauss(cy, s * .8)
             if not any(_naka(lo, la, r) for r in R) or la > 35.80: continue
-            x, y = tf(lo, la); g = (round(x / .0088), round(y / .0088))
+            x, y = tf(lo, la); g = (round(x / .0100), round(y / .0100))
             if g in used: continue
-            used.add(g); L.append((g[0] * .0088, g[1] * .0088, rd.random(), rd.random()))
+            used.add(g); L.append((g[0] * .0100, g[1] * .0100, rd.random(), rd.random()))
         x0, y0 = tf(*EKI["東京"]); mise2000.L = sorted(L, key=lambda p: math.hypot(p[0] - x0, p[1] - y0) * (.55 + .9 * p[2])); J = list(range(2000)); rd.shuffle(J); mise2000.N = set(J[:230])
     return mise2000.L, mise2000.N
-def tokyo(n, nokoru=None, t=0.0, kurai=0.0, nen="1937年", su=None, den=None):
+def tokyo(n, nokoru=None, t=0.0, kurai=0.0, nen="1937年", su=None, den=None, pop=1.0):
     """古い東京の地図。n＝灯りの数・nokoru＝この数まで、残る順に消す・den＝電車の場所"""
     kami = zara("czkami", "#E6D3A0", "#D2BB84", 7, .08); to = zara("czto", "#F6E9C2", "#EBDBAA", 7, .05); um = zara("czumi", "#8FA9A4", "#7E9A98", 5, .05); fu = nuri_("#8A6A3C", .8); z = MZ
     hako_((0, 0, .70), (2.6, 3.0, .08), ki_("#5A3420", "#33190D"), .05); hako_((0, 0, z - .016), (1.30, 1.66, .006), kami, 0); [hako_((s * .325, 0, z - .0128), (.004, 1.66, .0008), nuri_("#B59E68", .9), 0) for s in (-1, 1)]; hako_((0, 0, z - .0118), (1.28, 1.64, .002), um, 0)
@@ -51,17 +51,18 @@ def tokyo(n, nokoru=None, t=0.0, kurai=0.0, nen="1937年", su=None, den=None):
     for k in ("上野", "新宿", "渋谷", "品川"): x, y = tf(*EKI[k]); X.cyl((x, y, z + .011), .011, .008, nuri_("#B0301E", .5), 24); dx = -.062 if k in ("新宿", "渋谷", "品川") else .060; moji(k, (x + dx, y, z + .0095), .034, nuri_("#3A2418", .8), (0, 0, 0))
     L, N = mise2000(); B = []
     for i, (x, y, a, b) in enumerate(L):
-        g = ease(max(0, min(1, (n - i) / 60))) if nokoru is None else (1.0 if i in N else 1 - ease(max(0, min(1, (nokoru - b) / .10))))
-        if g > .02: B.append((x, y, z + .006, .0072 * g, .0072 * g, .010 * g + .002))
-    yama_hako("akari2000", B, em("mado24", "#FFB63A", 5.0 - 1.0 * kurai))
+        g = ease(max(0, min(1, (n - i) / 60))) if nokoru is None else (1.0 if i in N else 1 - ease(max(0, min(1, (b - nokoru) / .10))))
+        if g > .02: B.append((x, y, z + .006, .0056 * g, .0056 * g, .009 * g + .002))
+    yama_hako("akari2000", B, em("mado24", "#FFB63A", 1.9))
     if den is not None:
         p, p2 = loop_(den), loop_(den + .01); d = (p2 - p).normalized(); a = math.atan2(d.y, d.x); e = add(bpy.data.objects.new("yamate", None)); e.location = p + V3((0, 0, z + .010)); e.rotation_euler = (0, 0, a); hako_((0, 0, .012), (.060, .020, .018), nuri_("#7A3A22", .4), .2, par=e); hako_((0, 0, .023), (.056, .018, .006), nuri_("#4A4E50", .5), .3, par=e); [hako_((-.02 + .02 * q, 0, .014), (.012, .0212, .007), em("dmado", "#FFD080", 2.0), .1, par=e) for q in range(3)]
     C = V3((-.36, .70, z + .001)); hako_(C, (.50, .15, .004), nuri_("#F2E6C6", .8), .05); moji("大東京地図", C + V3((0, 0, .0035)), .080, nuri_("#5A2A1C", .8), (0, 0, 0))
     rk = nuri_("#5A2A1C", .8); K = V3((.50, .66, z)); KG.fuchi(K, .07, rk, .0025); [hako_(K, (.010, .13, .003), rk, .1, (0, 0, a)) for a in (0, math.pi / 2)]; moji("北", K + V3((0, .095, .002)), .036, rk, (0, 0, 0))
-    tatefuda(nen, (-.0, -.40, z), .088, "#FFFFFF", "#7E2420"); su and tatefuda(su, (0, -.60, z), .125, "#FFF2C8", "#2E2018")
-def tatefuda(tx, p, s, c, c2, e=.35, k=1.06, tilt=-.50):
+    tatefuda(nen, (-.16, -.40, z), .105, "#FFFFFF", "#7E2420", k=pop); su and tatefuda(su, (0, -.62, z), .150, "#FFF2C8", "#2E2018", k=pop)
+def tatefuda(tx, p, s, c, c2, e=.35, k=1.0, tilt=-.50):
     """立てた木の札（数・年）。**地図の、灯りの無い所に立てる**"""
-    w = sum(.55 if ch in "0123456789,約" and ch != "約" else 1 for ch in tx) * s * 1.02 + s * .5; h = s * 1.45; r = (math.pi / 2 + tilt, 0, 0); M = Matrix.Rotation(tilt, 3, "X"); q = V3(p) + V3((0, 0, h * .5 * math.cos(tilt))); o = hako_(q, (w, s * .14, h), nuri_(c2, .45, coat=.3), .25, (tilt, 0, 0)); moji(tx, q + M @ V3((0, -s * .085, 0)), s, em("fd" + c, c, e), r); return o
+    if k < .05: return
+    s *= k; w = sum(.55 if ch in "0123456789,約" and ch != "約" else 1 for ch in tx) * s * 1.02 + s * .5; h = s * 1.45; r = (math.pi / 2 + tilt, 0, 0); M = Matrix.Rotation(tilt, 3, "X"); q = V3(p) + V3((0, 0, h * .5 * math.cos(tilt))); o = hako_(q, (w, s * .14, h), nuri_(c2, .45, coat=.3), .25, (tilt, 0, 0)); moji(tx, q + M @ V3((0, -s * .085, 0)), s, em("fd" + c, c, e), r); return o
 # ---- 1978年の日本 ----
 JS_ = 1.0; JO = (137.0, 37.6); jf = lambda lo, la: ((lo - JO[0]) * .80 * JS_, (la - JO[1]) * JS_)
 KEN = [("Hokkaidō", 141.5, 43.2, 5.4, 1.2), ("Aomori", 140.7, 40.7, 1.5, .4), ("Iwate", 141.2, 39.6, 1.4, .5), ("Miyagi", 140.9, 38.3, 2.0, .3), ("Akita", 140.3, 39.7, 1.2, .4), ("Yamagata", 140.2, 38.4, 1.2, .4), ("Fukushima", 140.2, 37.4, 2.0, .4), ("Ibaraki", 140.3, 36.2, 2.4, .3), ("Tochigi", 139.8, 36.6, 1.7, .3), ("Gunma", 139.1, 36.4, 1.8, .3), ("Saitama", 139.4, 35.95, 5.2, .25), ("Chiba", 140.1, 35.5, 4.5, .3), ("Tokyo", 139.7, 35.69, 0, .12), ("Kanagawa", 139.45, 35.42, 6.7, .2), ("Niigata", 138.9, 37.5, 2.4, .5), ("Toyama", 137.2, 36.65, 1.1, .2), ("Ishikawa", 136.7, 36.6, 1.1, .3), ("Fukui", 136.2, 35.9, .8, .2), ("Yamanashi", 138.6, 35.6, .8, .2), ("Nagano", 138.1, 36.3, 2.1, .4), ("Gifu", 136.9, 35.6, 1.9, .3), ("Shizuoka", 138.2, 35.0, 3.4, .35), ("Aichi", 137.1, 35.0, 6.1, .3), ("Mie", 136.4, 34.6, 1.7, .3), ("Shiga", 136.1, 35.1, 1.0, .2), ("Kyōto", 135.6, 35.1, 2.5, .25), ("Ōsaka", 135.52, 34.65, 8.4, .2), ("Hyōgo", 134.9, 34.95, 5.1, .35), ("Nara", 135.9, 34.3, 1.2, .2), ("Wakayama", 135.5, 33.9, 1.1, .25), ("Tottori", 133.9, 35.4, .6, .2), ("Shimane", 132.6, 35.0, .8, .3), ("Okayama", 133.8, 34.8, 1.8, .3), ("Hiroshima", 132.7, 34.55, 2.7, .3), ("Yamaguchi", 131.5, 34.2, 1.6, .3), ("Tokushima", 134.3, 33.9, .8, .2), ("Kagawa", 134.0, 34.2, 1.0, .15), ("Ehime", 132.8, 33.6, 1.5, .25), ("Kōchi", 133.3, 33.5, .8, .3), ("Fukuoka", 130.6, 33.5, 4.5, .25), ("Saga", 130.2, 33.25, .9, .15), ("Nagasaki", 129.95, 32.9, 1.6, .2), ("Kumamoto", 130.8, 32.7, 1.8, .3), ("Ōita", 131.4, 33.2, 1.2, .25), ("Miyazaki", 131.3, 32.2, 1.1, .3), ("Kagoshima", 130.5, 31.6, 1.8, .3)]
@@ -74,7 +75,7 @@ def nihon_mise():
             while c < m and q < 4000:
                 q += 1; a, b = rd.gauss(lo, s * .75), rd.gauss(la, s * .55)
                 if not any(_naka(a, b, r) for r in R.get(n, [])): continue
-                x, y = jf(a, b); mn = .125 if n != "Tokyo" else .072
+                x, y = jf(a, b); mn = .175 if n != "Tokyo" else .072
                 if q < 3000 and any((x - u) ** 2 + (y - v) ** 2 < (mn * (1 if q < 1500 else .7)) ** 2 for u, v in US): continue
                 US.append((x, y)); L.append((x, y, rd.random(), n == "Tokyo")); c += 1
         nihon_mise.L = L
@@ -86,24 +87,26 @@ def nihon78(q, t):
     for j, (x, y, a, to) in enumerate(nihon_mise()):
         d = (x + y * .9 + 7.2) / 14.5; g = (q - d * .80 - .10 * a) / .07
         if g <= 0: continue
-        g = min(1, g); k = (1 + .35 * math.sin(math.pi * g)) * ease(g); h = (.25 if not to else .30 + .42 * a); c = KBC[j % 5]; e = add(bpy.data.objects.new(f"kb{j}", None)); e.location = (x, y, .10); e.scale = (k,) * 3; X.box((0, 0, h * .5), (.018, .018, h), nuri_("#4A4E50", .5), (0, 0, 0), 0, e); X.box((0, 0, h * .62 + .05), (.105, .028, .19), em("kban", c, .55), (0, 0, 0), .006, e); o = moji("雀", (0, -.016, h * .62 + .05), .085, em("kbj", "#FFFFFF", 1.2)); o.parent = e
+        g = min(1, g); k = (1 + .35 * math.sin(math.pi * g)) * ease(g); h = (.25 if not to else .30 + .42 * a); c = KBC[j % 5]; e = add(bpy.data.objects.new(f"kb{j}", None)); e.location = (x, y, .10); e.scale = (k,) * 3; X.box((0, 0, h * .5), (.018, .018, h), nuri_("#4A4E50", .5), (0, 0, 0), 0, e); X.box((0, 0, h * .62 + .08), (.19, .045, .30), em("kban", c, .55), (0, 0, 0), .006, e); o = moji("雀", (0, -.025, h * .62 + .08), .15, em("kbj", "#FFFFFF", 1.2)); o.parent = e
 # ---- 宇宙から見た、夜の日本 ----
-ER = 9.0
+ER = 30.0
 def kyu(lo, la, h=0.0):
     a, b = math.radians(lo - 137.4), math.radians(la - 36.2); r = ER + h; return V3((r * math.sin(a) * math.cos(b), r * math.sin(b), r * math.cos(a) * math.cos(b) - ER))
 def yoru_nihon(nokori, t):
     """地球の丸みの上の日本。看板1つ＝約100軒の灯り 362 → 64"""
-    o = X.tama((0, 0, -ER - .01), ER, zara("umi25", "#0E2444", "#0A1B36", .9, .05)); o.data = o.data.copy(); m = zara("riku25", "#34507A", "#2A436A", 1.5, .05); hk_ = nuri_("#6E8FBE", .8)
+    m = zara("riku25", "#34507A", "#2A436A", 1.5, .05); hk_ = nuri_("#6E8FBE", .8)
     if "yoru" not in _CZM:
         V, F = [], []
         for _, r in CZ["nihon"]:
             r2 = []
             for a, b in zip(r, r[1:] + r[:1]): r2.append(a)
-            T_ = _geo.tessellate_polygon([[V3((x, y, 0)) for x, y in r2]]); k = len(V); V += [tuple(kyu(x, y, .022)) for x, y in r2]; F += [(k + a, k + b, k + c) if (r2[b][0] - r2[a][0]) * (r2[c][1] - r2[a][1]) - (r2[b][1] - r2[a][1]) * (r2[c][0] - r2[a][0]) > 0 else (k + a, k + c, k + b) for a, b, c in T_]
+            T_ = _geo.tessellate_polygon([[V3((x, y, 0)) for x, y in r2]]); k = len(V); V += [tuple(kyu(x, y, .035)) for x, y in r2]; F += [(k + a, k + b, k + c) if (r2[b][0] - r2[a][0]) * (r2[c][1] - r2[a][1]) - (r2[b][1] - r2[a][1]) * (r2[c][0] - r2[a][0]) > 0 else (k + a, k + c, k + b) for a, b, c in T_]
         me = bpy.data.meshes.new("czyoru"); me.from_pydata(V, [], F); me.materials.append(m); me.use_fake_user = True; MESH0.add(me.name); _CZM["yoru"] = me
-    add(bpy.data.objects.new("czyoru", _CZM["yoru"])); [KG.sen([tuple(kyu(x, y, .024)) for x, y in r], .0045, hk_, True) for _, r in CZ["nihon"] if len(r) > 60]
+    if "umi" not in _CZM:
+        A, B_ = np.linspace(95, 180, 60), np.linspace(-5, 75, 56); me = bpy.data.meshes.new("czumi"); me.from_pydata([tuple(kyu(a, b, -.01)) for b in B_ for a in A], [], [(j * 60 + i, j * 60 + i + 1, (j + 1) * 60 + i + 1, (j + 1) * 60 + i) for j in range(55) for i in range(59)]); me.shade_smooth(); me.materials.append(zara("umi25", "#123058", "#0C2246", .9, .05)); me.use_fake_user = True; MESH0.add(me.name); _CZM["umi"] = me
+    add(bpy.data.objects.new("czumi", _CZM["umi"])); add(bpy.data.objects.new("czyoru", _CZM["yoru"])); [KG.sen([tuple(kyu(x, y, .038)) for x, y in r], .0045, hk_, True) for _, r in CZ["nihon"] if len(r) > 60]
     L = nihon_mise(); J = sorted(range(len(L)), key=lambda i: L[i][2]); N = {i: k for k, i in enumerate(J)}; B = []; g_ = em("hikari25", "#FFC24A", 7)
     for i, (x, y, a, to) in enumerate(L):
         q = max(0, min(1, (nokori - N[i]) / 14))
-        if q > .02: lo, la = x / .80 / JS_ + JO[0], y / JS_ + JO[1]; p = kyu(lo, la, .03); s = (.040 if to else .050) * q; B.append((p.x, p.y, p.z, s, s, s * .6))
+        if q > .02: lo, la = x / .80 / JS_ + JO[0], y / JS_ + JO[1]; p = kyu(lo, la, .045); s = (.030 if to else .050) * q; B.append((p.x, p.y, p.z, s, s, s * .6))
     yama_hako("akari25", B, g_)

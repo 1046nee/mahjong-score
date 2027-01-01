@@ -40,7 +40,7 @@ def kanban(k):
         B((0, y, FH + .06), (2 * HW + .1, .3, .14), nuri_("#6A5446", .7), .1); B((0, y, z + .10), (4.6, .22, 1.04), nuri_("#241C2E", .4), .06); T("1978年", 0, z + .10, .66, "#FF5A4A", 5, -.13); [X.tama((-2.2 + .4 * q, y - .12, z + .10 + s * .48), .045, em("den78" + "ab"[(q + (s > 0)) % 2], ("#FFD34A", "#5CD0E8")[(q + (s > 0)) % 2], 7)) for q in range(12) for s in (-1, 1)]
     elif k == "20": B((0, y, FH + .05), (2 * HW + .1, .3, .12), ki_("#D2AC78", "#B08A58"), .2); B((0, y, z + .02), (4.3, .10, .88), nuri_("#2F3A3C", .5), .05); T("2020年", 0, z + .02, .60, "#FFFFFF", 2.0)
     else: wh = nuri_("#FFFDF6", .6); B((0, y, FH + .05), (2 * HW + .1, .3, .12), wh, .2); [(X.cyl((-1.9 + .76 * q, y, z + .04), .44, .10, nuri_(c, .5), 48, .02).__setattr__("rotation_euler", (math.pi / 2, 0, 0)), T("2026年"[q] if q < 5 else "", -1.9 + .76 * q + .38 * 0, z + .04, .56, "#FFFFFF", .8)) for q, c in enumerate(("#E5533D", "#F2A632", "#3E9BD0", "#5CB85C", "#D8709A"))]
-    HEYA[k + "kan"] = [o for o in bpy.data.objects if o not in a]; vis(HEYA[k + "kan"], False)
+    HEYA[k + "kan"] = [o for o in bpy.data.objects if o not in a] + HEYA.pop(k + "fuchi"); vis(HEYA[k + "kan"], False)
 def densha(p, t=0.0):
     """路面電車（大正〜昭和の初め。丸い屋根・木の車体・1つ目の灯り）。+x へ進む"""
     e = add(bpy.data.objects.new("densha", None)); H = lambda q, s, m, r=.05: hako_(q, s, m, r, par=e); g = nuri_("#2F5A4A", .4, coat=.4); cr = nuri_("#E9DCB4", .45, coat=.3); wk = ki_("#5E3320", "#2E160C"); H((0, 0, .95), (5.6, 1.5, .90), g, .10); H((0, 0, 1.75), (5.6, 1.5, .78), cr, .06); H((0, 0, 2.24), (5.9, 1.62, .20), nuri_("#4A4E50", .6), .45); H((0, 0, 2.42), (4.6, .95, .20), nuri_("#5A5E60", .6), .4)
@@ -54,7 +54,7 @@ def torakku(p, n=1.0):
     for x in (-1.3, 1.55):
         for s in (-1, 1): a = X.cyl((x, s * .66, .36), .36, .24, kr, 48, .03); b = X.cyl((x, s * .79, .36), .17, .03, nuri_("#D9DCDA", .3, metal=.8), 32, .005); [(setattr(o, "rotation_euler", (math.pi / 2, 0, 0)), setattr(o, "parent", e)) for o in (a, b)]
     wd = ki_("#C79A5E", "#9A6F3C"); H((-.45, 0, 1.52), (1.95, 1.22, 1.34), wd, .03); [H((-.45 + q * .92, -.625, 1.52), (.11, .03, 1.34), ki_("#A87C46", "#7E5830"), .1) for q in (-1, 1)]; [H((-.45, -.625, 1.52 + q * .62), (1.95, .03, .11), ki_("#A87C46", "#7E5830"), .1) for q in (-1, 1)]
-    for tx, z, s, c in (("1977年", 1.80, .25, "#B0301E"), ("新発売", 1.50, .20, "#241C16"), ("全自動卓", 1.20, .24, "#241C16")): o = moji(tx, (-.45, -.632, z), s, nuri_(c, .7)); o.parent = e
+    for tx, z, s, c in (("1977年", 1.96, .30, "#B0301E"), ("新発売", 1.64, .22, "#241C16"), ("全自動卓", 1.34, .27, "#241C16")): o = moji(tx, (-.45, -.632, z), s, nuri_(c, .7)); o.parent = e
     e.location = V3(p); return e
 def gaitou(x, y, h=3.0, c="#FFE2A8", e=6): X.bou((x, y, 0), (x, y, h), .045, nuri_("#2A3034", .5, metal=.4), .03); X.cyl((x, y, .12), .10, .24, nuri_("#2A3034", .5, metal=.4), 32, .02); X.tama((x, y, h + .14), .15, em("gaito", c, e)); X.cyl((x, y, h + .30), .17, .06, nuri_("#2A3034", .5, metal=.4), 32, .01, .05)
 def michi_(x0, x1, hodo="#8A8078", kuruma="#4A4C52", y=FY):

@@ -72,15 +72,15 @@ def hako(key, p, ten, rz=0.0, k=1.0):
 TE_A = ["m2", "m3", "m4", "p5", "p6", "p7", "s8", "s8", "s8", "s3", "s4", "s5", "z2", "z2"]; TE_Y = ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 3 + ["m2", "m3", "m4", "p9", "p9"]; HY = -.305; URA_Y = -.232
 sprop("op,nani", lambda: neru("n", TE_A, at2(0, HY), 0, agari=True)); sprop("op,nani", lambda: (hai("d0", "m9", at2(-.018, URA_Y, TT / 2)), hai("d1", "s7", at2(.0125, URA_Y, TT / 2), (0, 0, 0), BK_B)))
 sprop("nani", lambda: hako("a", at2(.235, -.215), 25000))
-I_Y = (.110, .044, -.022, -.104); IX, ICX = -.064, .086      # 「もらえる時」の4つ: 左に物・右にチップ（上から 一発・裏ドラ・赤牌・役満）
+I_Y = (.110, .044, -.022, -.104); IX, ICX = -.072, .086      # 「もらえる時」の4つ: 左に物・右にチップ（上から 一発・裏ドラ・赤牌・役満）
 sprop("itsu", lambda: (bou("i0", at2(IX, I_Y[0])), hai("i1a", "s7", at2(IX - .034, I_Y[1], TT / 2)), hai("i1b", "s8", at2(IX + .034, I_Y[1], TT / 2)), hai("i2", "p5r", at2(IX, I_Y[2], TT / 2)), [hai(f"i3{j}", c, at2(IX + (j - 1) * (TW + .002), I_Y[3], TT / 2)) for j, c in enumerate(("z5", "z6", "z7"))], bbox("iya", (.014, .005, .003), at2(IX, I_Y[1], .002), pmat("ch_w", "#FBF6EA", .4, .02), r=.2)))
 sprop("riichi", lambda: (tateru("r", ["m3", "m4", "m5", "p2", "p3", "p4", "s6", "s7", "s8", "s2", "s2", "p6", "p7"], SEKI(1, -.01, -.300), 1), bou("r", SEKI(1, 0, -.20), math.pi / 2), [hai(f"rk{j}", c, SEKI(1, -.055 + j * (TW + .002), -.118, TT / 2), (0, 0, math.pi / 2)) for j, c in enumerate(("z1", "m9", "z4"))], hai("rk3", "s1", SEKI(1, -.055 + 3 * (TW + .002) + .005, -.1225, TT / 2), (0, 0, math.pi))))
 sprop("yaku", lambda: neru("y", TE_Y, SEKI(2, 0, -.345), 2))
 sprop("naki", lambda: neru("f", ["m5", "m5r", "m5"], at2(0, .045), 0, (0,)))
 def kami():
     """ルールの紙（白い紙に、4行）"""
-    bbox("km0", (.250, .290, .0016), at2(0, KY, .0008), pmat("km_p", "#E9E3D0", .9, .02), r=.1); k_ = pmat("km_k", "#1B3A40", .6, .02); r_2 = pmat("km_r", "#C92F42", .6, .02); text3d("km1", "チップの決まり", at2(0, KY + .098, .0019), .034, k_, (0, 0, 0), .0002)
-    for j, (a, b) in enumerate(KIMARI): y = KY + .050 - .050 * j; text3d(f"km2{j}", a, at2(-.114, y - .010, .0019), .036, k_, (0, 0, 0), .0002, "LEFT"); text3d(f"km3{j}", b, at2(.056, y - .010, .0019), .036, r_2, (0, 0, 0), .0002, "CENTER"); bbox(f"km4{j}", (.226, .0012, .0006), at2(0, y - .0195, .0018), pmat("km_l", "#B9C4C6", .8, .02), r=.1)
+    bbox("km0", (.250, .290, .0016), at2(0, KY, .0008), pmat("km_p", "#E9E3D0", .9, .02), r=.1); k_ = pmat("km_k", "#0A1A1E", .9, .0); r_2 = pmat("km_r", "#B3121F", .9, .0); text3d("km1", "チップの決まり", at2(0, KY + .100, .0023), .058, k_, (0, 0, 0), .0006)
+    for j, (a, b) in enumerate(KIMARI): y = KY + .050 - .050 * j; text3d(f"km2{j}", a, at2(-.114, y + .001, .0023), .066, k_, (0, 0, 0), .0006, "LEFT"); text3d(f"km3{j}", b, at2(.056, y + .001, .0023), .066, r_2, (0, 0, 0), .0006, "CENTER"); bbox(f"km4{j}", (.226, .0012, .0006), at2(0, y - .0195, .0018), pmat("km_l", "#B9C4C6", .8, .02), r=.1)
 KY = -.005; KIMARI = (("一発", "1枚"), ("裏ドラ", "1つ1枚"), ("赤牌", "1つ1枚"), ("役満", "10枚"))
 sprop("kime", kami)
 # ---- 人 ----

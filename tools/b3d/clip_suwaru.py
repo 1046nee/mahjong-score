@@ -2,8 +2,8 @@
 """「席に座ったら、まず何をする？」の、この動画だけの所（daihon_clip.py が読む）。絵は suwaru_hito.py（hitoire.py --video suwaru）。
 **上に、進み具合の表は出さない**（2027-01-01 ユーザーの指定）。今していることの名前だけを、場面ごとに1つ出す。
 3Dの中の物を指す札と、数字の丸（出目の足し算・仮の親・17枚・王牌の1〜7 など）は、コマの .json の _moji（場所・大きさ・出る割合）を読んで、ここで、くっきりした字で描く"""
-FUDA = {"ie": ("1つ目　友達の家", .10), "maze": ("1　混ぜる", .10), "tsumu": ("2　積む", .10), "kari": ("3　仮の親", .10), "oya": ("4　本当の親", .10), "mark": ("起家（チーチャ）", .95), "kiru": ("5　切る場所", .10), "wan": ("王牌（ワンパイ）", .70), "dora": ("6　ドラをめくる", .10), "rin": ("嶺上牌（リンシャンハイ）", .30),
-        "kubaru": ("7　配牌", .10), "chon": ("7　配牌", .10), "start": ("ゲームスタート", 1.06), "mata": ("半荘（ハンチャン）", 1.10), "tenbo": ("25,000点の例", .10), "jan": ("2つ目　雀荘", .10), "shin": ("3つ目　新しい雀荘", .10), "jan_next": ("もう1組の牌", 1.66)}      # 上に出す札と、出す秒
+FUDA = {"ie": ("1つ目　友達の家", 1.40), "maze": ("1　混ぜる", .10), "tsumu": ("2　積む", .10), "kari": ("3　仮の親", .10), "oya": ("4　本当の親", .10), "mark": ("起家（チーチャ）", .95), "kiru": ("5　切る場所", .10), "wan": ("王牌（ワンパイ）", .70), "dora": ("6　ドラをめくる", .10), "rin": ("嶺上牌（リンシャンハイ）", .30),
+        "kubaru": ("7　配牌", .10), "chon": ("7　配牌", .10), "mata": ("半荘（ハンチャン）", 1.10), "tenbo": ("25,000点の例", .10), "jan": ("2つ目　雀荘", 1.12), "shin": ("3つ目　新しい雀荘", 1.52), "rure": ("親は、自分", 2.50)}      # 上に出す札と、出す秒
 NOTE.pop("tenbo", None); BUB = {("oya", 0): (9, 0, 60), ("nose", 0): (9, 0, 60)}
 def mojis(im, A):
     """3Dの中の物を指す札と、数字の丸。マットの色にとけない、濃い地に白いふち"""
@@ -14,13 +14,16 @@ def mojis(im, A):
         else:
             z = int(max(44, min(104, r_ * 1.0)) * min(1, q) if q < 1 else max(44, min(104, r_))); e = tw(tx, z) / 2 + z * .42; px = min(max(px, SAFE[0] + e), SAFE[2] - e)
             if z > 9: plate(im, px, py, 2 * e, z * 1.46, INK, 240, int(z * .28)); ctext(im, px, py - 2, tx, z, (*col, 255))
+SITA = {"ie", "oya"}      # 向かいの人の顔が上に写る場面は、札を、卓の下（字幕の上）へ
+KESU = {"maze": 1.06, "oya": 2.0, "rin": 1.84}      # 札を消す秒
 def OVER(im, k, u, d, A, s):
     mojis(im, A); S_ = lambda j: s["say"][j][0] - s["t"][0]
-    if k == "op": title(im, "席に座ったら、まず何をする？", u + .4, WHITE, 66, 340, INK)      # 動画の題は、1コマ目から
-    if k in FUDA: title(im, FUDA[k][0], u - FUDA[k][1], GR, 58 if len(FUDA[k][0]) > 11 else 68, 340)
+    if k == "op" and u < S_(2) + .96: title(im, "席に座ったら、まず何をする？", u + .4, WHITE, 66, 340, INK)      # 動画の題は、1コマ目から
+    if k in FUDA and u < KESU.get(k, 99): title(im, FUDA[k][0], u - FUDA[k][1], GR, 58 if k in SITA or len(FUDA[k][0]) > 11 else 68, 1240 if k in SITA else 340)
+    if k == "owari": u < S_(1) - .05 and title(im, "アガリ", u - .36, OR, 84, 340); u > S_(1) and title(im, "引く牌が、もうない", u - S_(1) - .15, GR, 68, 340)
     if k == "nokoru": title(im, "残る仕事は、スコア計算", u - .10, OR, 66, 340)
     if k == "nose": bubble(im, (.50, .33), "落ちる、落ちる！", u - .62, 62, -104, till=1.05)
-    if k == "oya": bubble(im, (.24, .655), "え、ぼく！？", u - S_(3) - .55, 62, -60)
+    if k == "oya": bubble(im, (.25, .62), "え、ぼく！？", u - S_(3) - .55, 62, -60)
     return False
 def CUES():
     V = lambda k, j=0, x=0.0: K[k]["say"][j][0] + x; T_ = lambda k, x: at_(k) + x; c = [FO.cue(T_("op", x), "倒牌", -7) for x in (.05, 1.3)] + [FO.cue(V("op", 2, .96), "置く", 0), FO.cue(V("op", 3, -.02), "置く", 0)]

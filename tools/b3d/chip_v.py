@@ -2,7 +2,7 @@
 """「チップありの麻雀」の**動きとカメラ**。chip3d.py が読む（場所・人・物・山の計算は chip3d.py、時刻は daihon.py の --timeline、部品は ugoki.py）。v_場面(u, d)＝u は場面の頭からの秒。
 カメラは、言っている物へ寄る。1つの場面の中でも CUT で切り替える"""
 import daihon as _dh
-MV_ = dict(op=.68, nani=.36, itsu=.40, riichi=.60, yaku=.70, lasu=.70, kime=.40, naki=.50, nijuu=.40, harau=.60, owari=.50, dare=.50, ap_calc=.32, ap_g=.68, ap_rank=.70, ap_end=.72)
+MV_ = dict(op=.68, nani=.36, itsu=.40, riichi=.60, yaku=.70, lasu=.68, kime=.40, naki=.50, nijuu=.40, harau=.60, owari=.50, dare=.50, ap_calc=.32, ap_g=.68, ap_rank=.68, ap_end=.72)
 _dh.MOVE["chip"] = MV_      # 声のあとに、動きを見せる秒（clip_chip.py も、この1行を読む）。daihon.py の WAIT と同じ長さ＝作った動きの速さのまま（山のくずれ方が、本物の速さに見える）
 _TL = json.load(open(arg("--timeline", ""), encoding="utf-8")); DUR = {s["key"]: s["t"][1] - s["t"][0] for s in _TL}; SAY = {s["key"]: [x[0] - s["t"][0] for x in s["say"]] for s in _TL}
 def ika(s, u, a=.02): HD(ZA[s]).rotation_euler[0] += iki(u, s, a)
@@ -56,7 +56,7 @@ def taba(s, E_, u, t0, n=3, seed=0, z0=17):
     top, A = SEKI(s, YAMA_X, YAMA_Y, CH * z0 + .0009), SEKI(s, OSU_X, OSU_Y); k = ease(sg(u, t0, t0 + .28)); c = top.lerp(A, k) + V3((0, 0, .022 * math.sin(math.pi * k))); g = sg(u, t0 + .28, t0 + .85); g = g * g * (3 - 2 * g) if g < .5 else 1 - .5 * (2 - 2 * g) ** 2; c = c.lerp(V3(E_), g) if g > 0 else c; tower(c, n, 60 + seed); return c + V3((0, 0, CH * n / 2))
 def v_harau(u, d):
     """見る人がアガった人。ロン＝振った1人（向かい）から3枚。ツモ＝3人から3枚ずつ"""
-    m = SAY["harau"][3] - .08; ts = u >= m; v = u - m if ts else u; suwaru_(("n", "worry" if ts else "smile", "worry", "worry" if ts else "smile"), inai=(0,) if ts else (0, 1, 3)); hashira20((0, 17, 17, 17) if ts else (0, 20, 17, 20))
+    m = SAY["harau"][3] - .08; ts = u >= m; v = u - m if ts else u; suwaru_(("n", "worry" if ts else "smile", "worry", "worry" if ts else "smile"), inai=(0,) if ts else (0, 1, 3)); hashira20((0, 17, 17, 17) if ts else (0, 0, 17, 0))
     for j, (s, x) in enumerate(((2, 0), (3, -.070), (1, .070)) if ts else ((2, 0),)): t0 = .08 + .07 * j if ts else .62; te(s, osu_te(s, taba(s, at2(x, -.130 if ts else -.060), v, t0, 3, s), v, t0 - .02, t0 + .55)); kubi(s, 0, .12)
 # ---- 10 合計を確かめる ----
 MAI = ((29, ((12, 0, 0), (10, .062, .006), (7, .030, .058))), (13, ((8, 0, 0), (5, .060, .004))), (34, ((12, 0, 0), (12, .062, .004), (10, .030, .058))), (4, ((4, 0, 0),)))      # 席0〜3の枚数と、柱の分け方（アプリの「チップ」の画面と同じ数。合計80枚）
@@ -91,18 +91,19 @@ CAM = dict(
     itsu=[(0, (0, -.26, 1.22), (0, -.035, .765), 62, 20, "yori", .5, 0)],
     riichi=[(0, (-.34, -.14, 1.18), (.26, .03, .905), 36, 10, "yori", .6, -70), (1.02, (-.50, -.36, 1.34), (.27, .08, .91), 38, 9, "mawari_", .5, -45)],
     yaku=[(0, *POV, "yori", .5, 0), (1.00, (.10, -.26, 1.24), (0, .30, .855), 35, 11, "yori", .7, 0)],
-    lasu=[(0, (-.10, -.30, 1.13), (0, .42, 1.03), 44, 9, "yori", .5, 0), (1.42, (.10, -.16, 1.40), (0, .27, .845), 31, 11, "hiki", .5, 0)],
+    lasu=[(0, (-.10, -.30, 1.13), (0, .42, 1.03), 44, 9, "yori", .5, 0), (1.42, (.10, -.24, 1.26), (0, .27, .865), 31, 11, "hiki", .5, 0)],
     kime=[(0, *POV, "zoom", .5, 0), (1.72, (0, -.30, 1.32), (0, -.035, .755), 52, 18, "yori", .6, 0)],
-    naki=[(0, (-.07, -.26, 1.36), (.0, .17, .835), 35, 11, "mawari", .4, 0)],
+    naki=[(0, (-.05, -.20, 1.16), (0, .100, .775), 58, 14, "yori", .6, 0), (1.30, (-.07, -.26, 1.27), (.0, .17, .875), 33, 11, "mawari", .4, 0)],
     nijuu=[(0, *POVR, "sagari", .8, 180)],
     harau=[(0, (.08, -.44, 1.34), (0, .14, .865), 33, 11, "yori", .5, 0), (1.96, *POV, "zoom", .4, 0)],
     owari=[(0, (0, -.86, 1.78), (0, .0, .76), 31, 12, "zoom", .5, 0)],
-    dare=[(0, (-.30, -.20, 1.16), (.55, .02, 1.00), 40, 9, "yori", .5, -70), (1.30, (-.06, -.32, 1.14), (0, .45, 1.00), 42, 9, "yori", .5, 0), (2.06, *POV, "hiki", .5, 0)],
+    dare=[(0, (-.30, -.20, 1.16), (.55, .02, .955), 38, 9, "yori", .5, -70), (1.30, (-.06, -.32, 1.14), (0, .45, .93), 38, 9, "yori", .5, 0), (2.06, *POV, "hiki", .5, 0)],
     ap_calc=[(0, *POV, "yori", .3, 0)], ap_g=[(0, *POV, "mawari", .3, 0)], ap_rank=[(0, *POV, "tome", .3, 0), (RK_, *POVR, "zoom", .8, 180)],
     ap_end=[(0, (0, -8.2, 1.35), (0, -3.3, .95), 92, 8, "yori", .4, 0)])
 def _cam(nm): return [(0 if i == 0 else c[0] if nm == "ap_rank" else c[0] / DUR[nm], *c[1:]) for i, c in enumerate(CAM[nm])]      # 始まりを、割合に直す
 def rz_at(nm, u): return [c[7] for c in _cam(nm) if u / DUR[nm] >= c[0] - 1e-9][-1]
-def _go(nm): return lambda u, d: (before(nm, u, d, rz_at(nm, u)), globals()["v_" + nm](u, d))
+ISU2 = [o for o in bpy.data.objects if o.name.startswith(("chM2", "sdM2"))]      # 向かいの席のいす（れんの側から撮る時は、手前に大きく写るので出さない）
+def _go(nm): return lambda u, d: (before(nm, u, d, rz_at(nm, u)), globals()["v_" + nm](u, d), vis(ISU2, nm != "ap_end" and rz_at(nm, u) != 180))
 TOKU = dict(free=ZA)      # 主役の卓の4人は、画角の計算で消さない・引かない（カメラは、上の表のまま）
 SCN = {}
 for _k in CAM:
@@ -111,7 +112,7 @@ for _k in CAM:
 def floor_(): return [[V3((a, b, TOP)) for a, b in ((-.45, -.45), (.45, -.45), (.45, .45), (-.45, .45))]]
 def heads2():
     """頭の場所と、チップの山の場所（字の札を付ける所）"""
-    o = heads_(); o["mai"] = [[round(v.x, 3), round(1 - v.y, 3)] for v in (_wc(sc, cam, SEKI(s, .07, -.28, .0)) for s in range(4))]; o["ity"] = [round(1 - _wc(sc, cam, at2(.012, y)).y, 3) for y in I_Y]; o["itx"] = round(_wc(sc, cam, at2(.012, 0)).x, 3); return o
+    o = heads_(); o["mai"] = [[round(v.x, 3), round(1 - v.y, 3)] for v in (_wc(sc, cam, SEKI(s, .07, -.28, .0)) for s in range(4))]; o["ity"] = [round(1 - _wc(sc, cam, at2(.021, y)).y, 3) for y in I_Y]; o["itx"] = round(_wc(sc, cam, at2(.021, 0)).x, 3); return o
 def egaku(names, out):
     """静止画（場面@割合）。画角の計算なし"""
     from ugoki import camera

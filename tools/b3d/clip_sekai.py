@@ -21,7 +21,7 @@ def nafuda_(im, A):
 def tou_(im, A):
     """塔の名前（下）と枚数（旗の上）"""
     for na, n, x, y0, y1, a in A.get("_tou") or []:
-        px = x * W; yy = y0 * H + 34; z = 31; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
+        px = x * W; yy = y0 * H + 34; z = 30; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
         if a > .03: q = min(1, a); ctext(im, px, y1 * H - 30, str(int(n * min(1, a))), 47, (255, 226, 122, int(255 * q)))
 def OVER(im, k, u, d, A, s):
     if k == "op" and u < 2.06: title(im, "世界の麻雀を、1周", u + .4, WHITE, 92, 366, INK)      # 動画の題は、1コマ目から
@@ -36,5 +36,5 @@ def CUES():
     c += [F("us", 1.72 + .2 * i, "牌", -6) for i in range(3)] + [F("us", 2.85, "牌", 0), F("us", 2.98, "牌", 0), F("us", 3.72, "倒牌", -5), F("us2", 1.16, "シュー", -5), F("us2", 1.72, "牌", 1), F("us3", .05, "置く", -3), F("us3", 1.26, "めくる", 3)] + [F("cn", 1.78 + .19 * i, "めくる", -4) for i in range(7)] + [F("cn2", .10 + .15 * i, "タップ", 0) for i in range(4)] + [F("cn2", .84, "倒牌", -7)]
     c += [F("jp", 1.52 + .13 * i, "牌", -6) for i in range(6)] + [F("jp", 2.24, "牌", 2), F("jp2", 1.02, "牌", 2), F("jp2", 1.20, "ドン", -7), F("tou", .05, "倒牌", -4)] + [F("tou", .45 + .20 * i, "牌", 0) for i in range(6)] + [F("tou", 1.97, "ドン", -4)] + [F("ochi", .10 + .19 * i, "置く", -7) for i in range(4)] + [F("ochi", 1.68, "ポン", -4)]
     return c
-BUB = {("ochi", 0): (.46, -58, 66)}      # 台湾の人（物差しを出している）の頭の上
+BUB = {("ochi", 0): (.46, -112, 66)}      # 台湾の人（物差しを出している）の頭の上
 ACTION = tuple(k for k in K if k != "ap_end")
