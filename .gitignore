@@ -13,3 +13,5 @@ version.txt
 tools/smoke-fail/
 out/
 .venv-b3d/
+tools/b3d/*.log
+tools/b3d/--check/
