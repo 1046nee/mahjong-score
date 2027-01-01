@@ -24,29 +24,29 @@ def naka(im, n, box, cy, u, hi=(), w=800):
     im.alpha_composite(ov)
 PH = dict(w=490, cx=None, cy=990); YT = 372      # 手前のスマホ（上 485・下 1495）と、題字の高さ
 def OVER(im, k, u, d, A, s):
-    sageru(im, -64 if k == "nani" else -54 if k == "lasu" and u >= 1.42 else -70 if k == "dare" and 1.30 <= u < 2.06 else 0)      # チップの山が、字幕にかくれないように、絵を少し上げる
+    sageru(im, -64 if k == "nani" else -150 if k == "lasu" and u >= 1.42 else -70 if k == "dare" and 1.30 <= u < 2.06 else 0)      # チップの山が、字幕にかくれないように、絵を少し上げる
     if k == "op":
         if u < 1.36: title(im, "チップありの麻雀", u + .4, WHITE, 92, YT, INK); fuda(im, "七索の次、八索が裏ドラ", .5, .265, u - .66, 50)
         elif u < 2.80: title(im, "3人から、3枚ずつ", u - 1.40, GR, 76, YT)
         else: title(im, "3枚 × 3人 ＝ 9枚", u - 2.80, OR, 84, YT)
-    if k == "nani": fuda(im, "点数", .17, .522, u - SAY_("nani", 1), 48); fuda(im, "チップ", .43, .632, u - .15, 48, RED)
+    if k == "nani": fuda(im, "点数", .17, .522, u - SAY_("nani", 1), 48); fuda(im, "チップ", .80, .495, u - .15, 48, RED)
     if k == "itsu":
         T4 = (0, .50, SAY_(k, 1), SAY_(k, 1) + .54)
         for (tx, y), t in zip((("一発", 0), ("裏ドラ", 1), ("赤牌", 2), ("役満", 3)), T4): fuda(im, tx, A["itx"], A["ity"][y], u - t, 46, GR, .25)
     if k == "yaku":
         title(im, "5枚 × 3人 ＝ 15枚", u - .10, GR, 76, YT) if u < 1.0 else None
     if k == "lasu":
-        fuda(im, "点数は、4位", .5, .195, u - .25, 62, NAVY) if u < 1.38 else fuda(im, "チップ34枚で、1位", .42, .660, u - 1.75, 50, OR, .2)
-    if k in KIME and not (k == "naki" and u > 1.28): title(im, KIME[k], u - (SAY_("kime", 2) if k == "kime" else 0), GR, 66, 1248 if k == "naki" else YT)
+        fuda(im, "点数は、4位", .5, .195, u - .25, 62, NAVY) if u < 1.38 else fuda(im, "チップ34枚で、1位", .5, .655, u - 1.75, 50, OR, .2)
+    if k in KIME and not (k == "naki" and u > 1.28): title(im, KIME[k], u - (SAY_("kime", 2) if k == "kime" else 0), GR, 66, 318)
     if k == "nijuu": fuda(im, "20枚 × 4人 ＝ 80枚", .5, .655, u - SAY_(k, 1), 52, INK)
     if k == "harau":
-        m = SAY_(k, 3) - .08; title(im, "ロン　1人から、3枚" if u < m else "ツモ　3人から、3枚ずつ", u - SAY_(k, 1) if u < m else u - m, GR, 66, YT)
+        m = SAY_(k, 3) - .08; title(im, "ロン　1人から、3枚" if u < m else "ツモ　3人から、3枚ずつ", u - SAY_(k, 1) if u < m else u - m, GR, 66, 318)
         if u < 1.90: fuda(im, "振った人", .80, .40, u - SAY_(k, 2), 48, OR)
     if k == "owari" and "mai" in A:
         for j, (n, (x, y)) in enumerate(zip((29, 13, 34, 4), A["mai"])): fuda(im, f"{n}枚", x + MX[j][0], y + MX[j][1], u - .15 - .12 * j, 44)
         title(im, "29＋13＋34＋4＝80枚", u - SAY_(k, 1), GR, 70, YT)
     if k == "dare":
-        a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .5, .195, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .195, u - a, 60, NAVY) if u < b - .05 else title(im, "合わせた1位は、？", u - b, OR, 80, YT)
+        a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .5, .195, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .165, u - a, 60, NAVY) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 80, YT)
     if k == "ap_calc": temae(im, "new", u, .05, **PH); title(im, "そこで、まじゃすこ", u - .12, GR, 78, YT); return True
     if k == "ap_g": temae(im, "new", u, -9, **PH); naka(im, "new", GYO_G, 850, u - .10, [(180, 457, 326, 499, SAY_(k, 1)), (180, 507, 326, 549, SAY_(k, 1) + .40)])
     if k == "ap_rank":

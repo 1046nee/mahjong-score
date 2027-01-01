@@ -23,7 +23,7 @@ def OVER(im, k, u, d, A, s):
     if k == "owari": u < S_(1) - .05 and title(im, "アガリ", u - .36, OR, 84, 340); u > S_(1) and title(im, "引く牌が、もうない", u - S_(1) - .15, GR, 68, 340)
     if k == "nokoru": title(im, "残る仕事は、スコア計算", u - .10, OR, 66, 340)
     if k == "nose": bubble(im, (.50, .33), "落ちる、落ちる！", u - .62, 62, -104, till=1.05)
-    if k == "oya": bubble(im, (.15, .62), "え、ぼく！？", u - S_(3) - .55, 54, -60)
+    if k == "oya": bubble(im, (.15, .685), "え、ぼく！？", u - S_(3) - .55, 54, -60)
     return False
 def CUES():
     V = lambda k, j=0, x=0.0: K[k]["say"][j][0] + x; T_ = lambda k, x: at_(k) + x; c = [FO.cue(T_("op", x), "倒牌", -7) for x in (.05, 1.3)] + [FO.cue(V("op", 2, .96), "置く", 0), FO.cue(V("op", 3, -.02), "置く", 0)]

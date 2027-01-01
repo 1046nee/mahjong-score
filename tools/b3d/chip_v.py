@@ -53,7 +53,7 @@ def v_nijuu(u, d):
 # ---- 9 だれが払う ----
 def taba(s, E_, u, t0, n=3, seed=0, z0=17):
     """席 s の人が、自分の柱の上から n枚を重ねたまま取って、E_ まですべらせる。返すのは、束の真ん中"""
-    top, A = SEKI(s, YAMA_X, YAMA_Y, CH * z0 + .0009), SEKI(s, OSU_X, OSU_Y); k = ease(sg(u, t0, t0 + .28)); c = top.lerp(A, k) + V3((0, 0, .022 * math.sin(math.pi * k))); g = sg(u, t0 + .28, t0 + .85); g = g * g * (3 - 2 * g) if g < .5 else 1 - .5 * (2 - 2 * g) ** 2; c = c.lerp(V3(E_), g) if g > 0 else c; tower(c, n, 60 + seed); return c + V3((0, 0, CH * n / 2))
+    top, A = SEKI(s, YAMA_X, YAMA_Y, CH * z0 + .0009), SEKI(s, OSU_X, OSU_Y); k = ease(sg(u, t0, t0 + .28)); c = top.lerp(A, k) + V3((0, 0, .022 * math.sin(math.pi * k))); g = sg(u, t0 + .28, t0 + .85); g = g * g * (3 - 2 * g) if g < .5 else 1 - .5 * (2 - 2 * g) ** 2; c = c.lerp(V3(E_), g) if g > 0 else c; [chip(c + V3(((i - 1) * .011, (i - 1) * .005, CH * (i + .5) + .00005 * i)), Quaternion(Z3, .7 * i + seed)) for i in range(n)]; return c + V3((0, 0, CH * n / 2))
 def v_harau(u, d):
     """見る人がアガった人。ロン＝振った1人（向かい）から3枚。ツモ＝3人から3枚ずつ"""
     m = SAY["harau"][3] - .08; ts = u >= m; v = u - m if ts else u; suwaru_(("n", "worry" if ts else "smile", "worry", "worry" if ts else "smile"), inai=(0,) if ts else (0, 1, 3)); hashira20((0, 17, 17, 17) if ts else (0, 0, 17, 0))
@@ -76,7 +76,7 @@ v_ap_calc = v_app
 def v_ap_g(u, d): v_app(u, d, 1.3)
 def v_ap_rank(u, d):
     if u < RK_ * d: v_app(u, d, 4.3); return
-    w = .02 * math.sin(u * 14); suwaru_(("joy", "joy", "joy", "joy"), inai=(2,)); mai_((0, 1, 3)); h = tap(u, RK_ * d + .25, .36); te(0, SEKI(0, .25, -.52, .38 + w), SEKI(0, -.25, -.52, .38 - w)); kubi(0, .08 * math.sin(u * 5), -.02)
+    w = .02 * math.sin(u * 14); suwaru_(("joy", "joy", "joy", "joy"), inai=(2,)); mai_(); h = tap(u, RK_ * d + .25, .36); te(0, SEKI(0, .25, -.52, .38 + w), SEKI(0, -.25, -.52, .38 - w)); kubi(0, .08 * math.sin(u * 5), -.02)
     for s in (1, 3): c = .030 + .035 * abs(math.sin(u * 9 + s)); te(s, SEKI(s, c, -.42, .16), SEKI(s, -c, -.42, .16)); kubi(s, .55 if s == 1 else -.55, 0)
 RK_ = .46
 def v_ap_end(u, d):

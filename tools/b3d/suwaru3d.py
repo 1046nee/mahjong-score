@@ -192,10 +192,9 @@ def mazeru(t, seki=range(4), z=.47):
 def fuda3(tx, p, z, r, n, q=1.0, c="#FFFFFF"): return moji(tx, p, z, r, n, q, c)
 def s_op(u=.5):
     """自分の目で見る卓。家で、3人がもう混ぜている → 「家なら7つ」→ 雀荘の山 → 新しい雀荘の、配牌まで出た卓（ぱっと切りかわる）"""
-    t = u * L_("op"); k = (V_("op", 2, 1.69) + .96, V_("op", 3, 3.03) - .02); KIRI["op"] = tuple(x / L_("op") for x in k)
-    if t < k[0]: ba("ie"); simu("op", t); mazeru(t, (1, 2, 3)); q = 1 - (1 - sg(t, 0, .9)) ** 3; kam((0, lerp(-.3, .5, q), 0), lerp(8.2, 13.0, q) + .25 * max(0, t - .9), lerp(62, 50, q))
-    elif t < k[1]: ba("jan"); yamas(); [kaze(s, 0, 1.4) for s in range(4)]; kam((0, .5, 0), 12.6, 50)
-    else: ba("shin"); shin_hai(); [kaze(s, 0, 1.4) for s in (1, 2, 3)]; kam((0, .5, 0), 12.9 - .5 * sg(t, k[1], L_("op")), 50)
+    t = u * L_("op"); k = (V_("op", 3, 3.03) - .02,); KIRI["op"] = tuple(x / L_("op") for x in k)
+    if t < k[0]: ba("ie"); simu("op", t); mazeru(t, (1, 2, 3)); q = 1 - (1 - sg(t, 0, .9)) ** 3; kam((0, lerp(1.0, .9, q), 0), lerp(10.4, 13.0, q) + .25 * max(0, t - .9), lerp(56, 50, q))
+    else: ba("shin"); shin_hai(); [kaze(s, 0, 1.4) for s in (1, 2, 3)]; kam((0, .5, 0), 12.9 - .5 * sg(t, k[0], L_("op")), 50)
 def s_ie(u=.6):
     """こたつの板を、左右の2人が持ち上げて、くるっとひっくり返す → 裏の緑のマットが、上になる"""
     t = u * L_("ie"); e = add(bpy.data.objects.new("heya", None)); ie(e, ita=False, hiza0=0); akari((1, 0, 0)); a, b = V_("ie", 1, 1.45) - .15, V_("ie", 2, 2.3) + .25; q = sg(t, a, b); up = es(q, 0, .36) * (1 - es(q, .66, 1)); r = es(q, .20, .80); g = add(bpy.data.objects.new("ita", None)); g.location = (0, 0, -.16 + 4.75 * up); g.rotation_euler = (PI + PI * r, 0, 0); tenban(g, .16)
@@ -307,7 +306,7 @@ def s_rin(u=.6):
     """切れ目のはしの、上の1枚（嶺上牌）を、手で下ろす → 下ろさなかった時の例: 手が当たって、ころげ落ちて、表が見えてしまう"""
     t = u * L_("rin"); c = V_("rin", 2, 1.95) - .04; KIRI["rin"] = c / L_("rin"); yori()
     if t < c:
-        ba("ie", .30, 1.1); q = sg(t, .55, c - .28); yamas((), 1.0, 1.0, q); r = kam((.10, -2.50, .12), 3.1 - .2 * t, 38, -16); P = orosu(q)[0]; k = es(t, .12, .5) - es(t, c - .26, c); ude(0, P.x - .06 - .5 * (1 - k), lerp(-4.0, -WL - .20, k), P.z + .25 + .25 * math.sin(PI * k), "te", 1, .72, -.20); return
+        ba("ie", .30, 1.1); q = sg(t, .55, c - .28); yamas((), 1.0, 1.0, q); r = kam((.10, -2.50, .12), 3.1 - .2 * t, 38, -16); P = orosu(q)[0]; k = es(t, .12, .5) - es(t, c - .26, c); ude(0, P.x - .10 - .5 * (1 - k), lerp(-4.0, -WL - .44, k), P.z + .10 + .25 * math.sin(PI * k), "te", 1, .72, -.20); return
     s = t - c; ba("ie", .30, .62); yamas({(0, 9, 1)}, 1.0, 1.0, 0); r = kam((.05, -2.65, .12), 2.9, 38, -16); m = sg(s, .30, .72); A = st(0, 9, 1)[0]; e = smooth(m); z = A.z + .05 * math.sin(PI * sg(m, 0, .4)) if m < .35 else lerp(A.z, TT / 2, ((m - .35) / .65) ** 2); th = PI + PI * smooth(m * 1.02); R_ = math.hypot(TL / 2, TT / 2) * abs(math.sin(th * 2)) * .5
     T("z7", (V3((A.x - .01, A.y - .62 * e, z + R_)), th, 0), "ochi"); moji("下ろさないと…", (.15, -WL + .62, .30), .24, r, "ym", POP(s - .02, .15), "#FFB08A"); k = es(s, .05, .30) - .9 * es(s, .45, .8); ude(0, A.x - .52, lerp(-4.2, A.y - .05, k), .36, "te", 1, .72, -.25)
 HA1, HA2 = .17, .055      # 配牌: 1周目の1人分・2〜3周目の1人分（秒）
@@ -329,7 +328,7 @@ def s_kubaru(u=.6):
     t = u * L_("kubaru"); yori(); ba("ie"); r = kam((0, .1, 0), 10.9 - .2 * u, 88); haru(t, hai_t, .34, rot=r); n = 1 if t < hai_t(4) else 2 if t < hai_t(8) else 3; moji(f"{n}周目", (0, .45, .2), .62, r, f"sh{n}", POP(t - (0 if n == 1 else hai_t(4 * (n - 1))), .12), "#FFE27A"); n == 1 and moji("親から", (0, -.75, .2), .50, r, "oy", 1.0)
 def s_chon(u=.6):
     """山のかど（内がわの低い所から）。残りの3トンから、親が、1つ飛ばして上の2枚 → 子が1枚ずつ。どれも、手で持っていく"""
-    t = u * L_("chon"); yori(); ba("ie", .36, 1.15); K = HIKU[48:53]; W5 = (0, 1, 2, 3, 0); a, b = V_("chon", 1, 1.25), V_("chon", 2, 2.05); t_ = (a + .02, b + .02, b + .28, b + .54, a + .34); r = kam((-2.0, 2.1, .28), 3.3, 36, 38); done = set(sum((TORU[s][:12] for s in range(4)), [])); yamas(done | set(K), 1.0, 1.0, 1.0); [T(DECK[p], te_hai(s, n), nm(p)) for s in range(4) for n, p in enumerate(TORU[s][:12])]
+    t = u * L_("chon"); yori(); ba("ie", .36, 1.15); K = HIKU[48:53]; W5 = (0, 1, 2, 3, 0); a, b = V_("chon", 1, 1.25), V_("chon", 2, 2.05); t_ = (a + .02, b + .36, b + .56, b + .76, a + .34); r = kam((-2.0, 2.1, .28), 3.3, 36, 38); done = set(sum((TORU[s][:12] for s in range(4)), [])); yamas(done | set(K), 1.0, 1.0, 1.0); [T(DECK[p], te_hai(s, n), nm(p)) for s in range(4) for n, p in enumerate(TORU[s][:12])]
     for n, (p, s, t0) in enumerate(zip(K, W5, t_)):
         P = st(*p, WL, 1.0); out = t0 if s else t_[4] + .12; q = es(t, t0 - .05, t0 + .10); v = sg(t, (t0 if s else a + .46) + .08, (t0 if s else a + .46) + .46); D = W_(s, (0, -HY, .2)) - P[0]; D.z = 0; pos = P[0] + V3((0, 0, .30 * q + .9 * v)) + D * (v * v); tp = p[2] == 1
         if v < .98: T(DECK[p], (pos, PI, P[2]), nm(p))
@@ -338,7 +337,7 @@ def s_chon(u=.6):
         if t > t0 - .24 and v < .98 and n != 4 and not (n == 0 and t > t_[4] - .24):
             g = pos + V3((0, 0, .27 + .5 * (1 - w))) - W_(s, (0, .16, 0)) - W_(s, (0, 1.0 * (1 - w), 0)); h_ = Rz(-s * PI / 2) @ g; ude(s, h_.x, h_.y, h_.z, f"tk{n}", 1, .72)
         if n == 4 and t > t0 - .24 and v < .98: w = es(t, t0 - .24, t0 - .05); P0 = st(*K[0], WL, 1.0)[0]; g = P0.lerp(P[0], w) + (pos - P[0]) + V3((0, 0, .27 + .35 * (1 - w))); ude(0, g.x, g.y - .16, g.z, "tk4", 1, .72)
-    [moji(tx, p_, .26, r, f"ch{j}", POP(t - t0, .12) * (1 - es(t, b - .15, b)), "#FFE27A") for j, (tx, p_, t0) in enumerate((("チョン", (-2.75, 2.35, 1.05), a), ("チョン", (-1.15, 2.95, 1.05), a + .32)))]
+    [moji(tx, p_, .26, r, f"ch{j}", POP(t - t0, .12) * (1 - es(t, b - .15, b)), "#FFE27A") for j, (tx, p_, t0) in enumerate((("チョン", (-2.75, 2.35, 1.45), a), ("チョン", (-1.15, 2.95, 1.45), a + .32)))]
 JUN_ = {s: sorted(TORU[s][:13], key=lambda p: ORD[DECK[p]]) for s in range(4)}; SUTE0 = JUN_[0][12]; HIKI0 = HIKU[52]      # 親の1枚目に捨てる牌
 def ban(k): return (1 + k) % 4, HIKU[53 + k], (1 if (1 + k) % 4 == 0 else 0) + k // 4      # k 番目の「引いて捨てる」: 席・牌・河の何枚目
 H0_ = [p for p in sorted(JUN_[0] + [HIKI0], key=lambda p: ORD[DECK[p]]) if p != SUTE0]
@@ -357,7 +356,7 @@ def s_start(u=.5):
     """自分（親）の14枚に寄る。1枚をつまんで、河へ捨てる → 引いて、卓の全体"""
     t = u * L_("start"); b = V_("start", 1, 1.05) - .03; KIRI["start"] = b / L_("start"); t < b and yori(); ba("ie"); a = sg(t, .38, b - .10)
     if t >= b: q = sg(t, b + .20, L_("start") - .05); P = kyoku(0, max(.001, .5 * q))[0]; h = Rz(-PI / 2) @ P; kam((0, .5, 0), 12.6 - .4 * (t - b), 50); ude(1, max(-1.7, min(2.3, h.x + .1)), max(-4.05, min(-2.9, h.y - .3)), .5 + .2 * math.sin(PI * q), "te1", 1); [kaze(s, 0, 1.95) for s in (2, 3)]; return
-    kyoku(0, 0, suteru=a); r = kam((.25, -2.45, .1), 5.2, 47); P = mix(te_hai(0, 13.4), kawa(0, 0), a, .5)[0]; k = es(t, .05, .34); j = es(t, b - .10, b + .1); ude(0, P.x + .05 + .4 * (1 - k) + .6 * j, P.y - .30 - .5 * (1 - k) - .8 * j, P.z + .22 + .15 * (1 - k) + .2 * math.sin(PI * j), "te0", 1); moji("親は、14枚", (-1.25, -2.05, .40), .34, r, "o14", POP(t - .05, .12) * (1 - es(t, b - .35, b - .2)), "#FFE27A")
+    kyoku(0, 0, suteru=a); r = kam((.25, -2.45, .1), 5.2, 47); P = mix(te_hai(0, 13.4), kawa(0, 0), a, .5)[0]; k = es(t, .05, .34); j = es(t, b - .10, b + .1); ude(0, P.x + .05 + .9 * (1 - k) + .6 * j, P.y - .30 - 1.6 * (1 - k) - .8 * j, P.z + .22 + .15 * (1 - k) + .2 * math.sin(PI * j), "te0", 1); moji("親は、14枚", (-.60, -1.05, .30), .34, r, "o14", POP(t - .05, .12) * (1 - es(t, b - .35, b - .2)), "#FFE27A")
 def s_meguru(u=.5):
     """自分が引いて、捨てる（手もと）→ 引いて真上。反時計回りに、次の人、次の人"""
     t = u * L_("meguru"); c = V_("meguru", 1, 1.05) - .03; zen() if t >= c else yori(); ba("ie"); KIRI["meguru"] = c / L_("meguru"); K0 = 59
@@ -411,8 +410,8 @@ def s_jan_next(u=.5):
     else: jan(e, kicha=None); akari((0, 1, 0)); z = es(t, b + .08, b + .75); yamas(z=lerp(-.46, 0, z), back=ao); [kaze(s, 0, 1.4) for s in (1, 2, 3)]; kam((0, .5, 0), 12.9 - .5 * (t - b), 50)
 def s_jan_zuru(u=.5):
     """卓の面がすけて、中で、もう1組の牌（背が黄色）がぐるぐる混ざるのが見える。上は青い山"""
-    yori(); e = add(bpy.data.objects.new("heya", None)); jan(e, soko=-3.4, men_a=glass("tenG", "#DDF5EA", 1.0, .02), kicha=None); akari((0, 1, 0), 1, 1.0); yamas(back=ao); cyl((0, 0, -3.0), 3.5, .3, mat("soko", "#22343A", .9), 96); [box(W_(s, (0, -3.7, -1.7)), (7.3, .1, 2.6), mat("sokoK", "#33505A", .9), (0, 0, s * PI / 2), 0) for s in (1, 2, 3)]
-    d = TM.sara(96, 3); d.scale = (2.75,) * 3; d.location = (0, 0, -1.5); d.rotation_euler = (0, 0, u * 5.2); nazuke(d, "sara"); [[setattr(o, a, False) for a in ("visible_camera", "visible_transmission", "visible_glossy")] for o in [point((x, y, -.45), 90, "#FFF2D8", .4) for x, y in ((-2, -2), (2, -2), (2, 2), (-2, 2))]]; kam((0, -.1, -.3), lerp(10.0, 9.2, u), 60, lerp(-8, 5, u))
+    yori(); e = add(bpy.data.objects.new("heya", None)); jan(e, soko=-3.4, men_a=glass("tenG", "#DDF5EA", 1.0, .02), kicha=None); [setattr(o, "hide_render", True) for o in e.children_recursive if "nuno" in o.name]; akari((0, 1, 0), 1, 1.0); cyl((0, 0, -3.0), 3.5, .3, mat("soko", "#3F6B72", .9), 96); [box(W_(s, (0, -3.7, -1.7)), (7.3, .1, 2.6), mat("sokoK", "#5C8C96", .9), (0, 0, s * PI / 2), 0) for s in (1, 2, 3)]
+    d = TM.sara(96, 3); d.scale = (2.75,) * 3; d.location = (0, 0, -1.0); d.rotation_euler = (0, 0, u * 5.2); nazuke(d, "sara"); [[setattr(o, a, False) for a in ("visible_camera", "visible_transmission", "visible_glossy")] for o in [point((x, y, -.15), 170, "#FFF6E4", .5) for x, y in ((-2, -2), (2, -2), (2, 2), (-2, 2))]]; kam((0, -.1, -.5), lerp(9.2, 8.2, u), 66, lerp(-8, 5, u))
 SOKU = (0, -5.12, -.62)      # 席0の斜めの側面の、まん中
 def _narabe():
     n = [0] * 4; R = []
@@ -479,7 +478,7 @@ def s_kazu(u=.9):
     light((0, -9, 4), (0, 0, 0), 800, "#FFF4E2", 5); kam((0, 0, -.1), 9.1, 4, 0, d=30)
 def s_nokoru(u=.6):
     """3つの部屋が、ぱっぱっと切りかわっても、手前の紙と、書く手だけは同じ。最後の1人の点数が「？」のまま"""
-    t = u * L_("nokoru"); c1, c2 = V_("nokoru", 1, 1.5) - .03, V_("nokoru", 2, 2.05) - .03; KIRI["nokoru"] = (c1 / L_("nokoru"), c2 / L_("nokoru")); n = "ie" if t < c1 else "jan" if t < c2 else "shin"; ba(n, .85, **({} if n == "ie" else dict(led=(32000, 28000, 22000, 18000)))); yamas(set(HIKU[:100]), 1.0, 1.0, 1.0, seki=(1, 2, 3)); [T(DECK[ban(k)[1]], kawa(*ban(k)[::2]), nm(ban(k)[1]) + n) for k in range(40) if ban(k)[0] != 0]
+    t = u * L_("nokoru"); c1, c2 = V_("nokoru", 1, 1.5) - .03, V_("nokoru", 2, 2.05) - .03; KIRI["nokoru"] = (c1 / L_("nokoru"), c2 / L_("nokoru")); n = "ie" if t < c1 else "jan" if t < c2 else "shin"; ba(n, .85, **({} if n == "ie" else dict(led=(32000, 28000, 22000, 18000)))); yamas(set(HIKU[:100]), 1.0, 1.0, 1.0, seki=(1, 2, 3)); KAWA[0] = KAWA[0] if n == "ie" else 1.66; [T(DECK[ban(k)[1]], kawa(*ban(k)[::2]), nm(ban(k)[1]) + n) for k in range(40) if ban(k)[0] != 0]
     e = add(bpy.data.objects.new("kami", None)); w, h = 3.5, 2.2; box((0, 0, 0), (w, h, .03), mat("kami", "#FFFDF4", .9), bev=0, par=e); M = mat("keisen", "#7C98A0", .8); [box((0, y, .018), (w - .2, .02, .008), M, bev=0, par=e) for y in (1.0, .5, 0, -.5, -1.0)]; [box((x, 0, .018), (.02, 2.0, .008), M, bev=0, par=e) for x in (-1.65, .1, 1.65)]; nazuke(e, "kami")
     for i, (a, b, t0) in enumerate((("自分", "＋42", .10), ("右", "＋8", .42), ("向かい", "－18", .74), ("左", "？", 1.05))):
         y = .75 - .5 * i; o = ji(a, (-.78, y, .026), .40, "#1B3238", 0, (0, 0, 0)); o.parent = e; o.name = f"na{i}"; q = POP(t - t0, .14)
