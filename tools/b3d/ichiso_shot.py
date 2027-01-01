@@ -19,8 +19,8 @@ def setup(add=None):
     for o in L: o.parent = e; o.matrix_parent_inverse = Matrix.Identity(4)
     th = max(v[2] for v in ext) * k; H_.update(e=e, k=k, th=th); return e
 def oku(u):
-    """牌の場所: 鳥のすぐ後ろ → 右へ"""
-    q = es((u - T_NARABE + .55) / .95); b = es((u - T_UKU) / .9); r = es((u - T_MAWARU + .15) / .8); return Vector((TX * q + 1.9 * r, lerp(.008, .62, b) * (1 - q) + .10 * q + .8 * r, 0)), q
+    """牌の場所: 鳥のすぐ後ろ → 真うしろへ下がる → 右へ出きってから、前へ（尾羽をつきぬけない）"""
+    q = es((u - T_NARABE + .55) / .95); b = es((u - T_UKU + .05) / .85); r = es((u - T_MAWARU + .15) / .8); return Vector((TX * q + 1.9 * r, lerp(.008, 1.0, b) - .62 * es((q - .80) / .20) + .8 * r, 0)), q
 lerp = lambda a, b, t: a + (b - a) * t
 def shot(u, t=None):
     p, q = oku(u); zc = (I3.V0 - 389) / I3.PX / I3._C; M = Matrix.Translation(p + Vector(((I3.U0 - 281) / I3.PX, H_["th"], zc))) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((H_["k"], H_["k"] / I3._C, H_["k"], 1)); H_["e"].matrix_world = M
@@ -40,8 +40,8 @@ if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); sc = bpy.context.scene; fps = int(ar("--fps", 30)); i, n = map(int, ar("--part", "0/1").split("/"))
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.30, .46, .40, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .9
-    bpy.ops.mesh.primitive_plane_add(size=60); g = bpy.context.object; m = bpy.data.materials.new("mat"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"].inputs; b["Base Color"].default_value = (.010, .115, .066, 1); b["Roughness"].default_value = .95; b["Specular IOR Level"].default_value = .1; g.data.materials.append(m)
-    for loc, en, sz in (((-3.0, -4.6, 5.0), 420, 2.2), ((3.6, -3.0, 2.6), 120, 3), ((.6, 4.0, 4.4), 260, 2)): bpy.ops.object.light_add(type="AREA", location=loc); l = bpy.context.object; l.data.energy = en; l.data.size = sz; l.rotation_euler = (Vector((.2, 0, .6)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+    bpy.ops.mesh.primitive_plane_add(size=400); g = bpy.context.object; m = bpy.data.materials.new("mat"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"].inputs; b["Base Color"].default_value = (.010, .115, .066, 1); b["Roughness"].default_value = .95; b["Specular IOR Level"].default_value = .1; g.data.materials.append(m)
+    for loc, en, sz in (((-3.0, -4.6, 5.0), 420, 2.2), ((3.6, -3.0, 2.6), 120, 3), ((.6, 4.0, 4.4), 260, 2)): bpy.ops.object.light_add(type="AREA", location=loc); l = bpy.context.object; l.data.energy = en; l.data.size = sz; l.visible_camera = False; l.rotation_euler = (Vector((.2, 0, .6)) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
     cd = bpy.data.cameras.new("c"); cm = bpy.data.objects.new("c", cd); sc.collection.objects.link(cm); sc.camera = cm; sc.render.engine = "CYCLES"; sc.cycles.samples = int(ar("--samples", 12)); sc.cycles.use_denoising = True; W_, H2 = map(int, ar("--size", "540x960").split("x")); sc.render.resolution_x, sc.render.resolution_y = W_, H2; sc.view_settings.view_transform = "Standard"; setup()
     F = [round(float(x) * fps) for x in ar("--only", "").split(",") if x] or list(range(0, int(T_END * fps)))
     for f in F[len(F) * i // n:len(F) * (i + 1) // n]:
