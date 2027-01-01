@@ -3,11 +3,16 @@
 def nendai(im, u, d, dai, L, z0=88):
     """始めの早がわり: 題名と、年の札。L＝((秒, 字), …)"""
     title(im, dai, u + .4, WHITE, z0, 366, INK); t0, tx = [q for q in L if u >= q[0]][-1]; v = u - t0; z = int(92 + 26 * math.exp(-11 * v)) if t0 else 92; plate(im, W / 2, 530, 500, 132, GR, 245, 22); ctext(im, W / 2, 527, tx, z if tw(tx, z) < 460 else 76, WHITE)
-def hyou_n(im, k, u, na, kk, mae, ato, hajime="op"):
-    """進み具合の表。na＝項目・kk＝{何番目: (場面, 秒)}・mae/ato＝変わる前と後の字"""
-    t = K[k]["t"][0] + u; t_ = t - K[hajime]["t"][0]; n = len(na); g = 8; w = min(196, (820 - g * (n - 1)) / n); x = 540 - (n * w + (n - 1) * g) / 2 + w / 2
+def mieru(t, a, kk, n0=1.9):
+    """表を出す強さ 0〜1。**始めの1回と、1つ解けた時だけ出す**（出しっぱなしだと、人の顔や主役にかぶる。2027-01-01 ユーザーの指定）。a＝始まり（秒）・kk の時刻の .35秒前 → 1.25秒後"""
+    L = [(a, a + n0)] + [(K[s]["t"][0] + d - .35, K[s]["t"][0] + d + 1.25) for s, d in kk.values()]; return max(min(ease((t - p) / .18), ease((q - t) / .22)) for p, q in L)
+def hyou_n(im, k, u, na, kk, mae, ato, hajime="op", itsumo=False):
+    """進み具合の表。na＝項目・kk＝{何番目: (場面, 秒)}・mae/ato＝変わる前と後の字。出るのは mieru の間だけ（itsumo=True で出しっぱなし）"""
+    t = K[k]["t"][0] + u; t_ = t - K[hajime]["t"][0]; v_ = 1 if itsumo else mieru(t, K[hajime]["t"][0], kk)
+    if v_ <= .02: return
+    n = len(na); g = 8; w = min(196, (820 - g * (n - 1)) / n); x = 540 - (n * w + (n - 1) * g) / 2 + w / 2
     for i, tx in enumerate(na):
-        s, d = kk.get(i, (hajime, 9e9)); q = t - (K[s]["t"][0] + d); on = q >= 0; h = 104 + int(16 * math.exp(-9 * q)) if on else 104; de = ease((t_ - .15 - .10 * i) / .18)
+        s, d = kk.get(i, (hajime, 9e9)); q = t - (K[s]["t"][0] + d); on = q >= 0; h = 104 + int(16 * math.exp(-9 * q)) if on else 104; de = ease((t_ - .15 - .10 * i) / .18) * v_
         if de > 0:
             z = 40
             while tw(tx, z) > w - 14: z -= 2

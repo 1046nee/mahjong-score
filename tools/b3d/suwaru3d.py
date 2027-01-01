@@ -91,9 +91,14 @@ HB = [27.2]      # 部屋の横幅（つかみ・残る仕事では、せまく�
 def _oya(par, f):
     old = set(bpy.data.objects); f()
     for o in [o for o in bpy.data.objects if o not in old and o.parent is None]: o.parent = par
+def tenban(e, z=0.0, n="tenban"):
+    """こたつの天板の裏: 緑のマットの面（上が z）と、木のふち。牌より低いふち"""
+    box((0, 0, z - .17), (8.6, 8.6, .30), _moku("kotatsu", "#8A5A34", "#5F3A20"), bev=.10, par=e).name = n + "k"; box((0, 0, z - .03), (8.0, 8.0, .06), mat("tenG", "#17805A", .95), bev=0, par=e).name = n + "g"
+    for s in range(4): box(W_(s, (0, -4.13, z - .02)), (8.5, .30, .14), _moku("kotatsu", "#8A5A34", "#5F3A20"), (0, 0, s * PI / 2), .05, e).name = f"{n}f{s}"
 def ie(e, yoru=0.0):
-    """友達の家: 畳・こたつ（木の天板と、赤いふとん）・障子・みかんとお茶"""
-    fz = -3.5; box((0, 0, -.16), (8.6, 8.6, .32), _moku("kotatsu", "#8A5A34", "#5F3A20"), bev=.12, par=e); box((0, 0, -.62), (11.2, 11.2, .55), mat("futon", "#A8382E", .95), bev=.24, par=e); box((0, 0, -2.15), (12.2, 12.2, 2.9), mat("futon", "#A8382E", .95), bev=.8, par=e)
+    """友達の家: 畳・こたつ（**天板は裏返した緑のマットの面**・木のふち・赤いふとん）・障子。牌は、木の天板に、じかに置かない（2027-01-01 ユーザーの指定）"""
+    fz = -3.5; tenban(e); box((0, 0, -.62), (11.2, 11.2, .55), mat("futon", "#A8382E", .95), bev=.24, par=e); box((0, 0, -2.15), (12.2, 12.2, 2.9), mat("futon", "#A8382E", .95), bev=.8, par=e)
+    for s in range(4): hiza = box(W_(s, (0, -6.55, -2.55)), (5.6, 3.1, 2.0), mat("futon", "#A8382E", .95), (0, 0, s * PI / 2), .72, e); hiza.name = f"hiza{s}"      # ひざの上まで、ふとんがかかる（体の下が、宙で切れて見えないように）
     for s in range(4): [setattr(box(W_(s, (x, -5.0, -.345)), (.55, .55, .012), mat("futonG", "#E3B45C", .95), (0, 0, PI / 4 + s * PI / 2), 0, e), "name", f"gara{s}{i}") for i, x in enumerate((-4, -2, 0, 2, 4))]
     box((0, -6.4, fz - .1), (HB[0], 40, .2), mat("tatami", "#B7B27A", .95), bev=0, par=e); [box((x, -6.4, fz + .01), (.34, 40, .02), mat("heri", "#2F4A38", .9), bev=0, par=e) for x in (-9.1, 0, 9.1) if abs(x) < HB[0] / 2]; [box((x, y, fz + .012), (9.0, .06, .02), mat("tatami2", "#8E8A58", .95), bev=0, par=e) for x, y in ((-9.1, 4), (0, -7), (9.1, 4)) if abs(x) < HB[0] / 2]
     box((0, 10.6, 6), (HB[0], .2, 20), mat("kabeI", "#D9C49A", .95), bev=0, par=e); box((0, 10.45, -2.2), (HB[0], .2, .35), mat("hashira", "#6B452A", .7), bev=0, par=e)
@@ -120,8 +125,8 @@ def jan(e, led=(25000,) * 4, soko=-.6, **k):
     _taku(e, "#E9ECE8", "#17805A", "#0C4D36", None, led, **k); box((0, 0, (soko - 7) / 2), (2.6, 2.6, 7 + soko), mat("tkw2", "#C9CFCC", .6), bev=.3, par=e); box((0, -6.4, -7.1), (HB[0], 40, .2), mat("yukaJ", "#8C9A99", .9), bev=0, par=e); [box((x, y, -6.99), (4.4, 4.4, .02), mat("yukaJ2", "#7A8988", .9), bev=0, par=e) for x in range(-11, 12, 9) for y in range(-11, 12, 9) if abs(x) < HB[0] / 2 - 2]
     box((0, 10.6, 0), (HB[0], .2, 15), mat("kabeJ", "#A9C4BA", .95), bev=0, par=e); box((0, 10.45, -3.4), (HB[0], .2, 5), mat("kabeJ2", "#3F6E60", .9), bev=0, par=e); [box((x, 10.4, 3.6), (4.2, .12, 1.5), mat("hyoJ", "#F4F8F4", .9, .7), bev=.05, par=e) for x in (-4.6, 0, 4.6) if abs(x) < HB[0] / 2 - 2]; [box((x, 7.6, -1.6), (3.4, 3.4, .4), mat("tkw#E9ECE8", "#E9ECE8", .45), bev=.12, par=e) for x in (-9.6, 9.6) if HB[0] > 20]; [box((x, 7.6, -1.38), (2.8, 2.8, .06), mat("tkm#17805A", "#17805A", .92), bev=0, par=e) for x in (-9.6, 9.6) if HB[0] > 20]
 def shin(e, led=(25000,) * 4, **k):
-    """新しい雀荘: 黒いわくに青い光の線・紺の布・暗い床に光の帯"""
-    _taku(e, "#2B3240", "#27418F", "#14245A", "#39D6FF", led, **k); box((0, 0, -3.8), (2.4, 2.4, 6.4), mat("tkw3", "#10141C", .6), bev=.3, par=e); box((0, -6.4, -7.1), (HB[0], 40, .2), mat("yukaS", "#1A2138", .85), bev=0, par=e); h = mat("obi", "#7A5CFF", .5, 4); h2 = mat("obi2", "#39D6FF", .5, 4); [box((x, 0, -6.98), (.14, 27.2, .03), h, bev=0, par=e) for x in (-7.5, 7.5)]; box((0, 10.6, 0), (HB[0], .2, 15), mat("kabeS", "#1C2440", .9), bev=0, par=e); [box((x, 10.4, 0), (.16, .1, 15), (h, h2)[i % 2], bev=0, par=e) for i, x in enumerate((-8, -5.2, 5.2, 8))]; box((0, 10.4, 5.2), (10.4, .1, .16), h2, bev=0, par=e)
+    """新しい雀荘: 黒いわくに青い光の線・緑の布・暗い床に光の帯"""
+    _taku(e, "#2B3240", "#1A8A62", "#0C4D36", "#39D6FF", led, **k); box((0, 0, -3.8), (2.4, 2.4, 6.4), mat("tkw3", "#10141C", .6), bev=.3, par=e); box((0, -6.4, -7.1), (HB[0], 40, .2), mat("yukaS", "#1A2138", .85), bev=0, par=e); h = mat("obi", "#7A5CFF", .5, 4); h2 = mat("obi2", "#39D6FF", .5, 4); [box((x, 0, -6.98), (.14, 27.2, .03), h, bev=0, par=e) for x in (-7.5, 7.5)]; box((0, 10.6, 0), (HB[0], .2, 15), mat("kabeS", "#1C2440", .9), bev=0, par=e); [box((x, 10.4, 0), (.16, .1, 15), (h, h2)[i % 2], bev=0, par=e) for i, x in enumerate((-8, -5.2, 5.2, 8))]; box((0, 10.4, 5.2), (10.4, .1, .16), h2, bev=0, par=e)
 HEYA = dict(ie=ie, jan=jan, shin=shin); AK = dict(ie=("#A08468", .55, "#FFE6C8", .95, "#FFD2A0", .5), jan=("#C4DAD4", .75, "#F1FAFF", 1.05, "#E4F4FF", .8), shin=("#1C2A66", .60, "#C9DCFF", .72, "#5C8CFF", .9))
 def akari(w=(1, 0, 0), S=1.0, k=1.0):
     """3つの部屋の明かりを、w の重みでまぜる。S＝場面の大きさ（横幅 / 9）"""
@@ -419,7 +424,7 @@ def mini(n, p, k, u=0.0):
     e = add(bpy.data.objects.new("mini", None)); c = dict(ie=("tatami", "#B7B27A"), jan=("yukaJ", "#8C9A99"), shin=("yukaS", "#1A2138"))[n]; box((0, 0, -1.65), (12.0, 12.0, .5), mat(c[0], c[1], .95), bev=.1, par=e); q = add(bpy.data.objects.new("hai", None)); q.parent = e
     if n == "ie": box((0, 0, -.90), (11.0, 11.0, 1.1), mat("futon", "#A8382E", .95), bev=.2, par=e); box((0, 0, -.16), (8.6, 8.6, .32), _moku("kotatsu", "#8A5A34", "#5F3A20"), bev=.12, par=e); [T(DECK[POS[i]], P, f"mi{i}", par=q) for i, P in enumerate(bara(u * 3))]
     elif n == "jan": _taku(e, "#E9ECE8", "#17805A", "#0C4D36", None, (25000,) * 4); yamas(par=q)
-    else: _taku(e, "#2B3240", "#27418F", "#14245A", "#39D6FF", (25000,) * 4); shin_hai(q)
+    else: _taku(e, "#2B3240", "#1A8A62", "#0C4D36", "#39D6FF", (25000,) * 4); shin_hai(q)
     e.location = p; e.scale = (k,) * 3; e.rotation_euler = (.80, 0, 0); return e
 def s_kazu(u=.9):
     """3つの部屋が上から順に出る。立っている札が 7枚 → 5枚 → 1枚"""

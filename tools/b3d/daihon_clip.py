@@ -31,6 +31,12 @@ borrow("jansoucut_clip.py", {"font", "tw", "ease", "ctext", "plate", "screen", "
 def ctext(im, x, y, s, z, col, w=900, chk=True):
     if chk and (len(col) < 4 or col[3] > 8): q = tw(s, z, w) / 2; G(f"{K_}「{s}」", x - q, y - z * .5, x + q, y + z * .5)
     _ct(im, x, y, s, z, col, w)
+_pl0 = plate
+def plate(im, x, y, w, h, col, a=255, r=16):
+    """字の板。濃い色の板には、白い細いふちを付ける（背景と同じ色でも、板の形が見えるように。2027-01-01）"""
+    if min(w, h) >= 56 and sum(col[:3]) < 560 and a > 90:
+        ov = Image.new("RGBA", (int(w) + 10, int(h) + 10), (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((0, 0, w + 8, h + 8), r + 4, fill=(255, 255, 255, int(a * .82))); im.alpha_composite(ov, (max(0, int(x - w / 2 - 4)), max(0, int(y - h / 2 - 4))))
+    _pl0(im, x, y, w, h, col, a, r)
 ctext, plate = G.watch(ctext, plate, tw)
 borrow("hachinin_clip.py", {"bubble", "head", "endcard", "title"}); LOGO = Image.open(os.path.join(HERE, "..", "..", "assets", "favicon.png")).convert("RGBA")
 # ---- 時刻（声のない間を詰めたあと）とコマ ----
