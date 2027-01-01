@@ -290,9 +290,9 @@ def sima(n, q, y=-WL, z=.0, col="#4CE08A", x0=None, x1=None):
     x0 = (9 - 9) * PX - .19 if x0 is None else x0; x1 = (9 - 3) * PX + .19 if x1 is None else x1; m = mat("sm" + col, col, .5, 2.5); P = [(x0, y - .25), (x1, y - .25), (x1, y + .25), (x0, y + .25)]; [setattr(bou((*a, z + .02), (*b, z + .02), .026 * q, m), "name", f"{n}{i}") for i, (a, b) in enumerate(zip(P, P[1:] + P[:1]))]
 def s_kiru(u=.7):
     """4＋5＝9 → 自分の山を、右はしから 1・2…9 と数える → 9つ目と10こ目の間が、すっと開く"""
-    t = u * L_("kiru"); yori(); ba("ie", .62, 1.1); a, b = V_("kiru", 1, 1.1), V_("kiru", 2, 2.4); op = es(t, b + .42, b + .72); yamas((), op); r = kam((0, -1.95, .1), 5.5 - .2 * u, 50); korogaru((1.6, -3.4, 0), (-.85, -.95, 0), 4, sg(t, .04, .60), SAI, .2, "sA", 4); korogaru((2.1, -3.4, 0), (-.22, -1.05, 0), 5, sg(t, .04, .66), SAI, -.25, "sB", 7); moji("4＋5＝9", (1.15, -1.0, .25), .42, r, "wa", POP(t - .70, .15))
+    t = u * L_("kiru"); yori(); ba("ie", .62, 1.1); a, b = V_("kiru", 1, 1.1), V_("kiru", 2, 2.4); op = es(t, b + .42, b + .72); yamas((), op); r = kam((0, -1.95, .1), 5.5 - .2 * u, 50); korogaru((1.6, -3.4, 0), (-.85, -.62, 0), 4, sg(t, .04, .60), SAI, .2, "sA", 4); korogaru((2.1, -3.4, 0), (-.22, -.72, 0), 5, sg(t, .04, .66), SAI, -.25, "sB", 7); moji("4＋5＝9", (1.15, -.67, .25), .42, r, "wa", POP(t - .70, .15))
     t0, dt = a + .05, (b + .30 - a) / 9; n = min(9, int((t - t0) / dt) + 1) if t >= t0 else 0
-    for i in range(1, n + 1): age = t - t0 - dt * (i - 1); w = 1 - es(age, dt * .8, dt * 1.2) if i < 9 else 1; x = (9 - i) * PX + (.26 * op if i <= 2 else 0); maru(str(i), (x, -WL + .10 + .12 * w + (.26 * es(age, 0, .2) if i == 9 else 0), .46 + .10 * w), .110 + .12 * w, r, f"kz{i}", smooth(age / .08), "#C24A10" if i == 9 else "#0F5F70")
+    for i in range(1, n + 1): age = t - t0 - dt * (i - 1); w = 1 - es(age, dt * .8, dt * 1.2) if i < 9 else 1; x = (9 - i) * PX + (.26 * op if i <= 2 else 0); maru(str(i), (x, -WL + .10 + .12 * w + (.14 * es(age, 0, .2) if i == 9 else 0), .46 + .10 * w), .110 + .12 * w, r, f"kz{i}", smooth(age / .08), "#C24A10" if i == 9 else "#0F5F70")
     k = (t - t0) / dt; x = lerp(3.0, 8 * PX, es(t, a - .5, a)) if k < 0 else (9 - min(9, 1 + sum(smooth((k - i) / .6) for i in range(1, 9)))) * PX; ude(0, x + .04, -3.20 - .9 * es(t, b + .25, b + .5), .28, "te", 1)
     if op > .02: o = cyl(((9 - 9.5) * PX - .135, -WL, .62 + .04 * math.sin(t * 8)), .12 * op, .26, mat("yaO", "#FFD84A", .5, 1.0), 24, 0, .001); o.rotation_euler = (PI, 0, 0); o.name = "yaS"
 def s_wan(u=.6):
@@ -475,7 +475,7 @@ def s_kazu(u=.9):
         if q <= 0: continue
         mini(n, (-2.55 - 6 * (1 - q), 0, z), .225, t); x0 = 7 * (1 - q); box((1.55 + x0, .15, z - 1.0), (4.9, .9, .14), mat("tana" + n, dict(ie="#9A6432", jan="#DCE4DF", shin="#7C8FC0")[n], .7), bev=.04)
         for k in range(7): fuda(k, (-.50 + .68 * k + x0, .10, z - .93), .66, 1.0, es(t, t0 + .28 + .03 * k, t0 + .55 + .03 * k) * (k in ta))
-        moji(na, (-2.40, -.5, z + 1.28), .34, r, f"na{i}", q); moji(f"{num}つ", (1.55, -.5, z + 1.02), .60, r, f"nn{i}", POP(t - t0 - .25, .15), "#FFE27A")
+        moji(na, (-2.34, -.5, z + 1.28), .34, r, f"na{i}", q); moji(f"{num}つ", (1.55, -.5, z + 1.02), .60, r, f"nn{i}", POP(t - t0 - .25, .15), "#FFE27A")
     light((0, -9, 4), (0, 0, 0), 800, "#FFF4E2", 5); kam((0, 0, -.1), 9.1, 4, 0, d=30)
 def s_nokoru(u=.6):
     """3つの部屋が、ぱっぱっと切りかわっても、手前の紙と、書く手だけは同じ。最後の1人の点数が「？」のまま"""
