@@ -18,7 +18,7 @@ def OVER(im, k, u, d, A, s):
     if k == "ap_g":
         a, b = SAY_("ap_g", 1), SAY_("ap_g", 2); n = "g_score" if u < a else "omosa" if u < b else "g_all"; temae(im, n, u, -9, 400, None, 1005); title(im, "スコアの1位は、たくみ" if u < a else "1点と1枚の重さを決める" if u < b else "同じ単位で、1つの順位に", u - (0 if u < a else a if u < b else b), NAVY if u < b else GR, 62, 486)
     if k == "ap_rank":
-        w = SAY_("ap_rank", 1); temae(im, "g_all", u, -9, 400, None, 1005); title(im, "合わせた1位は、もも", u - w, OR, 70, 486)
+        w = SAY_("ap_rank", 1); temae(im, "g_all", u, -9, 400, None, 1005); title(im, "1位は、もも　+2,915G", u - w, OR, 66, 486)
     if k not in ("nage", "ap_end"): hyou_n(im, k, u, NAC, KC_, "？", ATC, hajime="betsu")
     return False
 def new_(im, u, d): iri(im, "new", u); head(im, "そこで、まじゃすこ", "ダウンロードなしで、すぐ使える", u - .1)
