@@ -24,11 +24,11 @@ def temae(im, s, u, t0=.0, w=470, cx=None, cy=1010, t1=99):
     q = nami(min(1, max(0, (u - t0) / .35))) * (1 - nami(min(1, max(0, (u - t1) / .3)))); cx = W / 2 if cx is None else cx
     if q <= .01: return
     p = phone(screen(s) if isinstance(s, str) else s, w); y = cy + (1 - q) * 1100; ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((cx - w / 2 + 10, y - p.height / 2 + 26, cx + w / 2 + 10, y + p.height / 2 + 26), int(w * .15), fill=(0, 0, 0, 90)); im.alpha_composite(ov.filter(ImageFilter.GaussianBlur(18))); im.paste(p, (int(cx - w / 2), int(y - p.height / 2)), p)
-def nafuda(im, A, noke=(), dy=-104, y0=572):
+def nafuda(im, A, noke=(), dy=-104, y0=572, sage=0):
     """部品の名札（3Dの部品の場所に、短い線でつなぐ）"""
     for q, (x, y, a) in (A.get("fuda3d") or {}).items():
         tx = q.split("\u200b")[0]
-        if a > 0 and tx not in noke: px, py = x * W, y * H; e = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + e), SAFE[2] - e); cy = max(y0 + 40, py + dy); ImageDraw.Draw(im).line((px, py, cx, cy + (34 if cy < py else -34)), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * e, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
+        if a > 0 and tx not in noke: px, py = x * W, y * H + sage; e = tw(tx, 46) / 2 + 20; cx = min(max(px, SAFE[0] + e), SAFE[2] - e); cy = max(y0 + 40, py + (dy.get(tx, -104) if isinstance(dy, dict) else dy)); ImageDraw.Draw(im).line((px, py, cx, cy + (34 if cy < py else -34)), fill=(255, 255, 255, 255), width=5); plate(im, cx, cy, 2 * e, 70, INK, int(235 * min(1, a)), 16); ctext(im, cx, cy - 2, tx, 46, (*WHITE, int(255 * min(1, a))))
 def hyou_pai(im, k, u, PAI, KK, hajime="op", t0=.15, y=356, w=96, hoka="ura"):
     """牌がならぶ表。PAI＝牌の記号のならび・KK＝{何番目: (場面, 秒)}＝その時に、裏向きの牌が表になる"""
     n = len(PAI); g = 14; t = K[k]["t"][0] + u; x = 540 - (n * w + (n - 1) * g) / 2 + w / 2; t_ = t - K[hajime]["t"][0]; plate(im, 540, y, n * (w + g) + 20, int(w * 1.34) + 34, INK, int(190 * ease((t_ - t0) / .2)), 20)
