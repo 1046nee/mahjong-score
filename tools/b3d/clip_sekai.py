@@ -21,14 +21,15 @@ def nafuda_(im, A):
 def tou_(im, A):
     """塔の名前（下。となりとつながらないように、2段に互いちがい）と枚数（旗の上）"""
     for g, (na, n, x, y0, y1, a) in enumerate(A.get("_tou") or []):
-        px = x * W; yy = y0 * H + 14 + 40 * (g % 2); z = 29; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
+        px = x * W; yy = y0 * H + 5 + 35 * (g % 2); z = 29; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
         if a > .03: q = min(1, a); ctext(im, px, y1 * H - 30, str(int(n * min(1, a))), 47, (255, 226, 122, int(255 * q)))
 def OVER(im, k, u, d, A, s):
     if k == "op" and u < 2.06: title(im, "世界の麻雀を、1周", u + .4, WHITE, 92, 366, INK)      # 動画の題は、1コマ目から
     if k in BASHO: c, na, t0 = BASHO[k]; basho(im, c, na, u - t0)
     if k == "vn2":      # 16枚が全部見えるように、はじめの字幕だけ上。ジョーカーは「代わり」だと字で足す（監査 2027-01-02）
-        SUBY[k] = "上" if u < SAYT(k, "皇帝") - .02 else 1362
+        SUBY[k] = "上" if u < SAYT(k, "皇帝") - .02 else 1330
         if u >= SAYT(k, "ジョーカー") + .25: title(im, "ほかの牌の、代わりになる", u - SAYT(k, "ジョーカー") - .25, GR, 64, 366)
+    if k == "vn2": A = {**A, "_fd": [[*q[:6], q[6] - 6] for q in A.get("_fd") or []]}
     if k == "jp2": A = {**A, "_fd": [[q[0], q[1], q[2], q[3], q[4], q[5], q[6] + (104 if q[0] == "×" else 0)] for q in A.get("_fd") or []]}      # ×は、牌の下（牌をかくさない）
     nafuda_(im, A); tou_(im, A) if k == "tou" else None
     return False
@@ -43,5 +44,5 @@ def CUES():
     return c
 BUB = {("ochi", 0): (.46, -112, 66)}      # 台湾の人（物差しを出している）の頭の上
 ACTION = tuple(k for k in K if k != "ap_end")
-SUBY = {"vn2": 1362, "tou": 1362}      # 牌の名札・国の名前と、字幕の間をあける
+SUBY = {"vn2": 1330, "tou": 1330}      # 牌の名札・国の名前と、字幕の間をあける
 NOTEAT["vn"] = 2.2      # 補足は「160枚」と同時に
