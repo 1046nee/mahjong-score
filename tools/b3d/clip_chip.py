@@ -49,6 +49,7 @@ def zure(L, d=.035): return [t + d * i for i, t in enumerate(L)]      # 皿の�
 def OVER(im, k, u, d, A, s):
     J = jikan()
     if k == "nani": A = {**A, "_moji": [[q[0], {"点数": "点数 ＋12,000", "チップ": "チップ ＋9枚" if u >= SAY_(k, 2) - .25 else "チップ"}.get(q[1], q[1]), q[2], q[3] - (.016 if q[1] == "点数" else 0), *q[4:]] for q in A.get("_moji") or ()]}
+    if k == "bai": A = {**A, "_moji": [[q[0], q[1].replace("から", ""), q[2], q[3] - (.022 if q[0] == "maru" else 0), *q[4:]] for q in A.get("_moji") or ()]}      # 2枚の札が重ならない長さに・丸はチップの上に
     if k not in ("ap_calc", "ap_g", "ap_rank"): mojis(im, A)
     if k == "op": title(im, "チップありの麻雀", u + .4, WHITE, 92, YT, INK) if u < J["op"][0] - .25 else sara(im, zure(J["op"]), u, r=40)
     if k == "kazo": sara(im, J["kazo"], u, y=392, r=62)
