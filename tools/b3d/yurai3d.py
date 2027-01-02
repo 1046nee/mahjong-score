@@ -374,13 +374,13 @@ def s_haku(u=.7):
     hikari((0, 0, .2), 1.0); e = smooth(t / D["haku"]); z = st(t, b - .1, b + .5); kam((0, lerp(-.15, .20, z), 0), lerp(lerp(3.9, 3.6, e), 2.5, z), 58, lerp(-6, 4, e))
 def s_jaku(u=.8):
     """孔雀・雀・麻雀 を、「雀」の字が縦にそろうように立てる → 最後に「雀」の3つが、いっしょに光る。手前に、一索の牌"""
-    t = u * D["jaku"]; butai("#F3ECDD", "#E2D3B4", .9, "#CDB88E"); matto(6.4, 3.2); a, b, c, f = VT("jaku", "孔雀", .9), VT("jaku", "、雀にも", 1.9), VT("jaku", "麻雀の", 3.2), VT("jaku", "雀の字", 3.8); h = .74; sumi = mat("sumiJ", "#2A2A2E", .6); hi = st(t, f - .05, f + .25)
+    t = u * D["jaku"]; butai("#F3ECDD", "#E2D3B4", .9, "#CDB88E"); matto(6.4, 3.2); a, b, c, f = VT("jaku", "孔雀", .9), VT("jaku", "雀にも、麻雀の", 1.9), VT("jaku", "雀にも、麻雀の", 2.5) + .70, VT("jaku", "雀の字", 3.8); h = .74; sumi = mat("sumiJ", "#2A2A2E", .6); hi = st(t, f - .05, f + .25)
     for i, (k, t0) in enumerate((("孔", a), ("", b), ("麻", c))):
         q = pon(t, t0, .24); z = 2.36 - .82 * i
         if q <= .03: continue
         k and moji(k, V3((-.45, .45, z)), h * q, sumi, (0, -1, 0), .07, name=f"jl{i}"); aka = mat("akaJ%d" % int(hi * 8), "#C8281E", .5, .55 * int(hi * 8) / 8); moji("雀", V3((.45, .45, z)), h * q * (1 + .16 * yama1((t - f - .07 * i) / .4)), aka, (0, -1, 0), .07, name=f"jr{i}")
     if hi > .02: [bou((.45 + s_ * .47, .47, .30), (.45 + s_ * .47, .47, .30 + 2.50 * hi), .018, mat("kinJ", "#E8A82A", .4, .6)).__setattr__("name", f"waku{s_}") for s_ in (-1, 1)]
-    nekase("s1", -1.55, -.55, 2.3, 1, .12 * yama1((t - f) / .45), "s1j", yaw=.12); hikari((0, 0, 1.2), 1.0); light((0, -6, 2.6), (0, .4, 1.5), 70, "#FFF2DC", 1.6); e = smooth(t / D["jaku"]); kam((-.02, .2, 1.32), lerp(3.55, 3.3, e), 8, lerp(9, -4, e), sh=.05)
+    nekase("s1", -.92, -.62, 2.3, 1, .12 * yama1((t - f) / .45), "s1j", yaw=.12); hikari((0, 0, 1.2), 1.0); light((0, -6, 2.6), (0, .4, 1.5), 70, "#FFF2DC", 1.6); e = smooth(t / D["jaku"]); kam((-.02, .2, 1.32), lerp(3.55, 3.3, e), 8, lerp(9, -4, e), sh=.05)
 def s_ryu(u=.8):
     """昔の中と發が、くるっと回ると、龍と鳳"""
     t = u * D["ryu"]; butai(*KURA); K = 4.1; box((0, -.15, -.06), (3.1, 2.2, .12), mat("kidai", "#5A3A22", .5), bev=.03)

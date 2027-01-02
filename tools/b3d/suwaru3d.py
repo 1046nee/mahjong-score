@@ -193,7 +193,7 @@ def fuda3(tx, p, z, r, n, q=1.0, c="#FFFFFF"): return moji(tx, p, z, r, n, q, c)
 def s_op(u=.5):
     """「1人、足りない！」家で、3人が待っている。向かいの友達が手をふって呼ぶ → 立っている高さから、空いている席に座る（自分の目）→ 卓の上に、7つの手順"""
     t = u * L_("op"); KIRI["op"] = (9.0,); ba("ie"); simu("op", t); mazeru(t, (1, 3)); q = es(t, .55, 1.75); w = es(t, V_("op", 2, 2.4) - .1, L_("op")); k = 1 - es(t, V_("op", 2, 2.4), V_("op", 2, 2.4) + .4)
-    ude(2, 1.25 + .28 * math.sin(t * 11) * k, lerp(-4.05, -3.95, k), .30 + 1.75 * k, "yobu", 1); ude(2, -1.3, -4.05, .30, "rs2", -1); kam((0, lerp(1.9, .9, q), lerp(.9, 0, q)), lerp(14.6, 13.0, q) - .5 * w, lerp(30, 50, q))
+    ude(2, lerp(1.3, 2.7 + .40 * math.sin(t * 11), k), lerp(-4.05, -6.3, k), lerp(.30, 4.7, k), "yobu", 1); ude(2, -1.3, -4.05, .30, "rs2", -1); kam((0, lerp(1.9, .9, q), lerp(.9, 0, q)), lerp(14.6, 13.0, q) - .5 * w, lerp(30, 50, q))
 def s_ie(u=.6):
     """こたつの板を、左右の2人が持ち上げて、くるっとひっくり返す → 裏の緑のマットが、上になる"""
     t = u * L_("ie"); e = add(bpy.data.objects.new("heya", None)); ie(e, ita=False, hiza0=0); akari((1, 0, 0)); a, b = V_("ie", 1, 1.45) - .15, V_("ie", 2, 2.3) + .25; q = sg(t, a, b); up = es(q, 0, .36) * (1 - es(q, .66, 1)); r = es(q, .20, .80); g = add(bpy.data.objects.new("ita", None)); g.location = (0, 0, -.16 + 4.75 * up); g.rotation_euler = (PI + PI * r, 0, 0); tenban(g, .16)
@@ -282,7 +282,7 @@ def kicha(p, rz=0.0, n="mk", omote="東"):
     """起家マーク（両面の、小さな樹脂の札。55×38×9mm）: 象牙色の面に、ふちのみぞと、彫って色を入れた「東」。裏の色は緑（「南」の側）"""
     e = add(bpy.data.objects.new(n, None)); w, h, d = .66, .455, .105; iv, mi, ak = mat("mkIv", "#F6EEDB", .28, coat=.5), mat("mkMi", "#1E7A52", .3, coat=.5), mat("mkAk", "#B3261E", .5); box((0, 0, -d * .17), (w, h, d * .66), mi, bev=.035, par=e); box((0, 0, d * .17), (w, h, d * .66), iv, bev=.035, par=e)
     for sx, sy, L_x, L_y in ((0, 1, w - .11, .010), (0, -1, w - .11, .010), (1, 0, .010, h - .11), (-1, 0, .010, h - .11)): box((sx * (w / 2 - .055), sy * (h / 2 - .055), d * .5 + .0005), (L_x, L_y, .003), ak, bev=0, par=e)
-    c = bpy.data.curves.new("mkj", "FONT"); c.font = bpy.data.fonts.load(os.environ.get("CZ_FUDE") or os.environ["CZ_FONT"], check_existing=True); c.body = omote; c.size = .34; c.align_x = "CENTER"; c.align_y = "CENTER"; c.offset = .006; c.extrude = .001; c.materials.append(ak); o = add(bpy.data.objects.new("mkj", c)); o.location = (0, 0, d * .5 + .001); o.parent = e; bpy.context.view_layer.update(); bb = [V3(q) for q in o.bound_box]; o.location.x -= (bb[0].x + bb[6].x) / 2; o.location.y -= (bb[0].y + bb[6].y) / 2; e.location = p; e.rotation_euler = (0, 0, rz); return e
+    o = ji(omote, (0, 0, d * .5 + .002), .33, "#B3261E", 0, (0, 0, 0)); o.parent = e; o.name = "mkj"; e.location = p; e.rotation_euler = (0, 0, rz); return e
 MKP = (3.05, -3.30, .055)      # 起家マークを置く所（親の右側・マットのかど）
 def s_mark(u=.7):
     """親の右手がわの、マットのかどに、起家マークを、ことんと置く"""
@@ -486,7 +486,7 @@ def ie_owari(t):
     ba("ie", .85); yamas(set(HIKU[:100]), 1.0, 1.0, 1.0, seki=(1, 2, 3)); [T(DECK[ban(k)[1]], kawa(*ban(k)[::2]), nm(ban(k)[1])) for k in range(40)]; kicha(MKP, -.06); [kaze(s, 0, 1.4) for s in (1, 3)]
 def s_nokoru(u=.6):
     """「スコア計算は、できなくて大丈夫」: 向かいの友達が、スマホを見せて、手をふる"""
-    t = u * L_("nokoru"); ie_owari(t); b = V_("nokoru", 1, 1.3); q = es(t, b - .2, b + .2); ude(2, 1.1 + .22 * math.sin(t * 10) * q, -4.0, .30 + 1.5 * q, "fu2", 1); ude(2, -1.1, -4.05, .30, "rs2", -1); kam((0, lerp(.5, 1.2, es(t, 0, b)), lerp(0, .5, es(t, 0, b))), 12.6 - 2.6 * es(t, 0, b), 44)
+    t = u * L_("nokoru"); ie_owari(t); b = V_("nokoru", 1, 1.3); q = es(t, b - .2, b + .2); ude(2, lerp(1.1, 2.7 + .35 * math.sin(t * 10), q), lerp(-4.0, -6.3, q), lerp(.30, 4.7, q), "fu2", 1); ude(2, -1.1, -4.05, .30, "rs2", -1); kam((0, lerp(.5, 1.2, es(t, 0, b)), lerp(0, .5, es(t, 0, b))), 12.6 - 2.6 * es(t, 0, b), 44)
 def s_kiroku_(u=.5):
     """友達が記録してくれる（手前のスマホは、クリップで重ねる）"""
     t = u * L_("kiroku_"); ie_owari(t); kaze(2, 0, 1.1); kam((0, 1.0, .3), 10.6 - .2 * t, 44)

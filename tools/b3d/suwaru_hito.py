@@ -22,7 +22,7 @@ KAO = {"op": ("n", "joy", "smile", "joy"), "oya": ("n", "joy", "joy", "smile"), 
 def suwari(k, seki=(1, 2, 3)):
     """手を出した分だけ、卓へ寄って前にかがむ"""
     def f(u):
-        q = [max([0.0] + [KG.cl(((SW.Rz(-s * math.pi / 2) @ V3(p)).y + 4.05) / 1.5) for s_, sd, p, par in TE_L if s_ == s]) for s in range(4)]; return dict(seki=() if SW.ZEN[0] < 0 else seki + (0,) * SW.ZEN[0], yuka=k not in JAN and not (k in ("op", "nokoru") and u >= SW.KIRI[k][0]), kao=KAO.get(k, ("n", "smile", "n", "smile")), lean=[.04 + (.05 if k == "meguru" else .16) * x for x in q], yoru=[.03 + (.02 if k == "meguru" else .10) * x for x in q], nod=[.05 + .05 * x for x in q])
+        q = [max([0.0] + [KG.cl(((SW.Rz(-s * math.pi / 2) @ V3(p)).y + 4.05) / 1.5) for s_, sd, p, par in TE_L if s_ == s]) for s in range(4)]; return dict(seki=() if SW.ZEN[0] < 0 else seki + (0,) * SW.ZEN[0], yuka=k not in JAN and not (k in ("op",) and u >= SW.KIRI[k][0]), kao=KAO.get(k, ("n", "smile", "n", "smile")), lean=[.04 + (.05 if k == "meguru" else .16) * x for x in q], yoru=[.03 + (.02 if k == "meguru" else .10) * x for x in q], nod=[.05 + .05 * x for x in q])
     return f
 HITO.update({k: suwari(k) for k in SW.SH}); HITO["ie"] = suwari("ie", (2,))
 def ie_futari(u):

@@ -143,7 +143,8 @@ D["chip"] = dict(no=11, title="チップありの麻雀", to="チップありの
     S("ap_calc", "そこで、まじゃすこ", CALC, "同じ卓の3人をうしろに残して、手前にスマホ。ゲームを作る画面の「チップ」と「レート」", "ここから明るくする", "はじめのチップも、20枚"),
     S("ap_g", "任意の比率で", "スコアとチップを、任意の比率で、揃えられる。", "スコア1ptと、チップ1枚の重さを決める行を、大きく見せる", "2つの勝負が、1つの単位にまとまる", "大きくした行だけ、スマホから飛び出す"),
     S("ap_rank", "合わせた1位は、もも", "合わせた1位は、ももさん！", "総合順位の、ももの行を大きく → 自分（もも）へ、3人が拍手", "この動画の答え。スコアもチップも2位の人が、合わせると1位", "たくみと、れんが、そろって拍手"),
-    S("ap_end", "締め: 4人", END_CHIP, "卓を囲んで、4人が手を振る", "笑顔で終わる（全動画の決まり）", "しぶい顔だった3人も、笑っている")],
+    S("hyosho", "3つの1位を、表彰", "スコアの1位。チップの1位。そして、総合の、1位！", "表彰台。呼ばれた順に、たくみ＝点棒の王かんと花束・れん＝チップの王かんと首かざりと大きなチップ・もも＝金の王かんと赤いマントとトロフィー（中に点棒とチップ）", "3つの1位が、それぞれちがう、と絵で分かる（2027-01-02 ユーザーの指定）", "台の横で、ひなたが、いちばん大きく拍手"),
+    S("ap_end", "締め: 表彰台", END_CHIP, "表彰台の3人と、拍手するひなた。同じグッズのまま", "笑顔で終わる（全動画の決まり）", "しぶい顔だった3人も、笑っている")],
     fix={"15枚": "ジューゴマイ", "20枚から": "ニジューマイカラ", "役満のツモは": "ヤクマンノ ツモワ", "誰が": "ダレガ", "9枚": "キューマイ", "別に": "ベツニ", "一発で": "イッパツデ", "一発": "イッパツ", "裏ドラで": "ウラドラデ", "裏ドラ": "ウラドラ", "赤牌で": "アカハイデ", "赤牌。": "アカハイ。", "赤牌": "アカハイ", "5枚ずつ": "ゴマイズツ", "3枚ずつ": "サンマイズツ", "1位": "イチイ", "4位でも": "ヨンイデモ", "もらえる所と": "モラエルトコロト", "もらえない所が": "モラエナイトコロガ", "増えた分と": "フエタブント", "減った分を": "ヘッタブンヲ"})
 
 D["saikyo"] = dict(no=10, title="いちばん強いのは、だれ？", to="職場や昔からの仲間と、リアルで打つ人", core="接待麻雀で「自分が最強」の上司も、記録を見れば分かる。でも、本当にほめる所もある", hook="黒いハットの上司が立ち上がって「俺だ」と言い切る。うしろに、自分で作った金の像", sanbyo=dict(mj="こたつの上の麻雀卓と、打っている3人", hikkakari="「いちばん強いのは、だれ？」→「俺だ」と言い切る。本当に？", henka="上司が、いきなり立ち上がって腕を組む。うしろに、同じポーズの金の像", kaishu="記録で見ると通算4位。でも、トップ率だけは1位"), last="上司は、やっぱり「俺が最強だ」。全員が、そっとスマホを見る",
@@ -174,7 +175,7 @@ WAIT = {"shokuba": dict(kiku=1.1, zen=.7, tanomu=.7, nyu=.8, ss_tie=.8, keisan=.
         "sasou": dict(hitori=1.2, app=0.7, sawaru=0.9, yoru=1, jansou=1, f2=1, f8=1.3, talk=0.8, sheet=0.4, ap_calc=0.4, ap_in=0.6, konai=0.9, ap_circle=0.7, ap_end=1.5),
         "line": dict(game=0.9, tomo=1, talk=0.8, many=2.4, hiraku=1, sheet=0.4, ap_calc=1, ap_sel=0.7, ap_avg=0.9, ap_vs=0.9, ap_year=0.8, yatta=1.2, ap_end=1.5),
         "rekishi": dict(op=0.9, te=0.5, ikasama=0.8, han=1.2, naka=0.5, zen=0.9, dice=0.9, sticks=0.6, yogore=0.6, hai=1, nokori=0.8, sheet=0.4, ap_calc=0.4, ap_in=0.6, ap_done=0.8, ap_end=1.5),
-        "chip": dict(op=1.0, nani=.7, kazo=.9, tumo=1.2, ron=1.1, yaku=1.5, lasu=.5, naki=.6, nijuu=.5, owari=.6, dare=.5, ap_calc=.34, ap_g=.70, ap_rank=.72, ap_end=.84),
+        "chip": dict(op=1.0, nani=.7, kazo=.9, tumo=1.2, ron=1.1, yaku=1.5, lasu=.5, naki=.6, nijuu=.5, owari=.6, dare=.5, ap_calc=.34, ap_g=.70, ap_rank=.72, hyosho=.95, ap_end=.84),
         "saikyo": dict(ore=.7, reki=.7, app=.7, ai=.5, yara=.6, damaru=.6, settai=.8, wasure=.7, ap_calc=.4, ap_in=.6, ap_mina=.4, ap_rank=.8, hibi=.8, ap_saga=.4, top=.7, yappari=.8, ap_end=1.5),
         "gonin": dict(go=0.8, hima=0.9, miru=1, chigau=0.9, kotae=0.8, naisho=0.8, koutai=2, sheet=0.4, ap_calc=0.4, ap_pick=0.8, ap_rank=0.8, toriai=1.4, ap_end=1.5)}
 ORDER = ["shokuba", "hataraku", "sasou", "line", "rekishi", "gonin", "saikyo", "chip"]      # 静止画を作る順
@@ -293,7 +294,7 @@ def timeline(n, vdir):
     return o
 # テンポ（tempo.py・2026-12-24 ユーザーの指定）で詰める時の、声のあとに動きを見せる秒。無い場面は tempo.TAIL だけ
 MOVE = {"shokuba": dict(kiku=.60, zen=.35, tanomu=.35, nyu=.45, ss_tie=.50, keisan=.30, awateru=.45, ss_same=.45, ap_calc=.22, ap_tie=.55, qr=.50, mina=.30, ap_team=.50, ap_same=.50, uteru=.55, ap_end=.72),
-        "chip": dict(op=.75, nani=.35, kazo=.60, tumo=.95, ron=.85, yaku=1.15)}      # 数え終わりの枚数と、渡しおわった点数を、見せる間
+        "chip": dict(op=.75, nani=.35, kazo=.60, tumo=.95, ron=.85, yaku=1.15, hyosho=.75)}      # 数え終わりの枚数と、渡しおわった点数を、見せる間
 MOVE.update({k: v for k, v in daihon_an.MV.items() if v})
 def retime(n, TL, k3=None):
     """timeline() の場面を、声のない間を詰めた長さにする。返すのは (Warp, 新しい TL。場面に old＝前の [始め, 終わり])。

@@ -6,7 +6,7 @@
 import os as _os
 _f = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "suwaru3d.py"); _s = open(_f, encoding="utf-8").read(); _q = _s.index("\n#@@"); exec(compile(_s[:_q], "suwaru3d.py", "exec"))
 KIRI.clear() if "KIRI" in globals() else None
-SEC0.update(op=3.3, nani=2.5, kazo=4.1, tumo=3.5, ron=2.7, yaku=2.8, lasu=3.2, naki=3.5, nijuu=2.2, owari=2.9, dare=4.1, ap_calc=1.3, ap_g=2.5, ap_rank=1.6, ap_end=4.6)
+SEC0.update(op=3.3, nani=2.5, kazo=4.1, tumo=3.5, ron=2.7, yaku=2.8, lasu=3.2, naki=3.5, nijuu=2.2, owari=2.9, dare=4.1, ap_calc=1.3, ap_g=2.5, ap_rank=1.6, hyosho=4.0, ap_end=4.6)
 # ---- 見える牌（4枚をこえない） ----
 TE_A = ["m2", "m3", "m4", "p4", "p5r", "p6", "s7", "s8", "s9", "m7", "m9", "s3", "s3"]; TSUMO = "m8"; TE_AG = TE_A[:9] + ["m7", "m8", "m9", "s3", "s3"]
 TE_Y = ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 2 + ["m2", "m3", "m4", "p9", "p9"]; TSUMO_Y = "z7"
@@ -165,5 +165,5 @@ def s_ap_rank(u=.5):
     else: [ude(s, sd * (.25 + p), -4.0, 1.5, f"hd{s}{sd}", sd) for s in (1, 2, 3) for sd in (1, -1)]
     ZEN_K(9.3, .35, 47)
 #@@
-SH = dict(op=s_op, nani=s_nani, kazo=s_kazo, tumo=s_tumo, ron=s_ron, yaku=s_yaku, lasu=s_lasu, naki=s_naki, nijuu=s_nijuu, owari=s_owari, dare=s_dare, ap_calc=app_("ap_calc"), ap_g=app_("ap_g", .2), ap_rank=s_ap_rank, ap_end=app_("ap_calc"))
+SH = dict(op=s_op, nani=s_nani, kazo=s_kazo, tumo=s_tumo, ron=s_ron, yaku=s_yaku, lasu=s_lasu, naki=s_naki, nijuu=s_nijuu, owari=s_owari, dare=s_dare, ap_calc=app_("ap_calc"), ap_g=app_("ap_g", .2), ap_rank=s_ap_rank, hyosho=app_("ap_calc"), ap_end=app_("ap_calc"))
 if __name__ == "__main__": main(SH, {})

@@ -72,6 +72,8 @@ def OVER(im, k, u, d, A, s):
         SUBY["ap_rank"] = "上" if u < RK_ * d else 1410
         if u < RK_ * d: r = META["g_all"][0]; temae(im, "g_all", u, -9, **PH); naka(im, "g_all", (8, r[0] - 1, 338, r[0] + r[1] + 1), 800, u - .05)
         else: title(im, "もも　+2,915G", u - RK_ * d - .05, OR, 84, YW)
+    if k == "hyosho":
+        j = sum(u >= SAY_(k, q) - .02 for q in (1, 2)); title(im, ("スコア 1位　たくみ", "チップ 1位　れん", "総合 1位　もも")[j], u - (SAY_(k, j) if j else .1) + .05, ((47, 111, 192), (179, 38, 46), OR)[j], 78, 360)
     return False
 SUBY = {k: "上" for k in ("ap_g", "ap_rank")}; APPS = {"ap_calc": None}      # 4人を残したまま、手前にスマホを出す（OVER）
 def CUES():
@@ -80,5 +82,5 @@ def CUES():
     c += [FO.cue(o("kazo", t), n, g) for t, n, g in zip(J["kazo"], ("棒", "棒", "棒"), (2, 3, 4))] + [FO.cue(o("kazo", S_("kazo", 2) + .05), "めくる", 2), FO.cue(o("kazo", S_("kazo", 3) + .15), "ポン", -2)]
     c += [FO.cue(o("tumo", S_("tumo", 1) + x), "棒", -2) for x in (.25, .62, .99)] + [FO.cue(o("ron", S_("ron", 1) + x), "棒", -2) for x in (.18, .38, .58)] + [FO.cue(o("ron", J["ron"][0]), "棒", 3)] + [FO.cue(o("yaku", .46 + .19 * i), "棒", -4 + i) for i in range(5)]
     c += [FO.cue(o("naki", S_("naki", 2) + .38), "棒", 2), FO.cue(o("naki", S_("naki", 3) + .30), "棒", -5)] + [FO.cue(o("nijuu", S_("nijuu", 1) - .2 + .08 * j), "棒", -4) for j in range(4)] + [FO.cue(o("owari", S_("owari", j) + .05), "ピッ", -8) for j in (1, 2)]
-    return c + [FO.cue(o("ap_calc", .12), "めくる", 0), FO.cue(o("ap_g", .12), "タップ"), FO.cue(o("ap_g", S_("ap_g", 1)), "タップ"), FO.cue(o("ap_g", S_("ap_g", 1) + .4), "タップ"), FO.cue(o("ap_rank", RK_ * (K["ap_rank"]["t"][1] - K["ap_rank"]["t"][0]) + .05), "拍手", -4)]
+    return c + [FO.cue(o("ap_calc", .12), "めくる", 0), FO.cue(o("ap_g", .12), "タップ"), FO.cue(o("ap_g", S_("ap_g", 1)), "タップ"), FO.cue(o("ap_g", S_("ap_g", 1) + .4), "タップ"), FO.cue(o("ap_rank", RK_ * (K["ap_rank"]["t"][1] - K["ap_rank"]["t"][0]) + .05), "拍手", -4)] + [FO.cue(o("hyosho", S_("hyosho", j) + .12), "ポン", -3 + 2 * j) for j in range(3)] + [FO.cue(o("hyosho", S_("hyosho", 2) + .30), "拍手", -2)]
 ACTION = tuple(k for k in K if k != "ap_end")
