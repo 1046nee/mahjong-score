@@ -48,7 +48,7 @@ def jikan():
 def zure(L, d=.035): return [t + d * i for i, t in enumerate(L)]      # 皿の上では、少しずつずらして、パラパラと増える
 def OVER(im, k, u, d, A, s):
     J = jikan()
-    if k == "nani": A = {**A, "_moji": [[q[0], {"点数": "点数 ＋12,000", "チップ": "チップ ＋9枚" if u >= SAY_(k, 2) - .25 else "チップ"}.get(q[1], q[1]), *q[2:]] for q in A.get("_moji") or ()]}
+    if k == "nani": A = {**A, "_moji": [[q[0], {"点数": "点数 ＋12,000", "チップ": "チップ ＋9枚" if u >= SAY_(k, 2) - .25 else "チップ"}.get(q[1], q[1]), q[2], q[3] - (.016 if q[1] == "点数" else 0), *q[4:]] for q in A.get("_moji") or ()]}
     if k not in ("ap_calc", "ap_g", "ap_rank"): mojis(im, A)
     if k == "op": title(im, "チップありの麻雀", u + .4, WHITE, 92, YT, INK) if u < J["op"][0] - .25 else sara(im, zure(J["op"]), u, r=40)
     if k == "kazo": sara(im, J["kazo"], u, y=392, r=62)
@@ -63,9 +63,9 @@ def OVER(im, k, u, d, A, s):
         else: sara(im, zure(J["yaku"], .03), u, r=34, gumi=5, ten=(J["yaku"][0] + .3, "＋48,000点"))
     if k == "lasu": fuda(im, "点数は、4位", .5, .435, u - .25, 64, NAVY) if u < SAY_(k, 2) - .05 else fuda(im, "チップ34枚で、1位", .5, .435, u - SAY_(k, 2), 64, AKA_)
     if k == "naki": title(im, "鳴いた赤牌は、場所しだい", u - SAY_(k, 1), GR, 62, YT)
-    if k == "nijuu": title(im, "20枚 × 4人 ＝ 80枚", u - SAY_(k, 1), GR, 70, YW)
-    if k == "owari": title(im, "＋9 −7 ＋14 −16 ＝ 0", u - SAY_(k, 3), GR, 66, YW)
-    if k == "dare": a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .40, .44, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .44, u - a, 60, AKA_) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 80, YW)
+    if k == "nijuu": title(im, "20枚 × 4人 ＝ 80枚", u - SAY_(k, 1), GR, 60, 436)
+    if k == "owari": title(im, "＋9 −7 ＋14 −16 ＝ 0", u - SAY_(k, 3), GR, 60, 436)
+    if k == "dare": a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .40, .44, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .44, u - a, 60, AKA_) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 76, 350)
     if k == "ap_calc": temae(im, "new", u, .05, **PH); title(im, "そこで、まじゃすこ", u - .12, GR, 78, YT); return True
     if k == "ap_g": temae(im, "new", u, -9, **PH); naka(im, "new", GYO_G, 850, u - .10, [(180, 457, 326, 499, SAY_(k, 1)), (180, 507, 326, 549, SAY_(k, 1) + .40)])
     if k == "ap_rank":
