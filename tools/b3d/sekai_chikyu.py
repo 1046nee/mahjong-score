@@ -36,12 +36,10 @@ def gcam(lo, la, d, sita=24, lens=50, me=0.0, yoko=0.0, fs=None):
 def gtaiyo(lo, la, k=1.0):
     """カメラの左上から照らす日の光"""
     E, N, U = waku3(lo, la); p = (U * 1.0 + N * .55 - E * .75) * 6; l = bpy.data.lights.new("L", "SUN"); l.energy = 4.2 * k; l.angle = .05; l.color = hx("#FFF3DC")[:3]; o = add(bpy.data.objects.new("taiyo", l)); o.rotation_euler = (-p).to_track_quat("-Z", "Y").to_euler(); l = bpy.data.lights.new("L", "SUN"); l.energy = .9 * k; l.angle = .3; l.color = hx("#9CC8FF")[:3]; o = add(bpy.data.objects.new("taiyo2", l)); o.rotation_euler = (-(U + E * .9 - N * .3)).to_track_quat("-Z", "Y").to_euler()
-def tobu_hai(a, b, q, h=.16, c="z7", col=None, k=.30, nagai=False):
-    """a → b へ、地球の上を飛ぶ牌と、金の点の道。q＝0〜1。nagai＝東まわりで、遠いほうを通る"""
+def michi_(a, b, q, h=.16, nagai=False):
+    """a → b へ、地球の上の金の点の道。飛ぶのは一索の鳥（sekai_hito.py の tori_g。2027-01-02 ユーザーの指定。前は「中」の牌）。q＝0〜1。アメリカと中国へは、東まわり。返す (今の経度緯度の関数, 世界の場所の関数, 東へ行くか +1/-1)"""
     (x0, y0), (x1, y1) = BASHO[a], BASHO[b]; dx = (x1 - x0 + 180) % 360 - 180; dx = dx + 360 if (nagai or b in ("us", "cn")) and dx < 0 else dx; P = lambda s: gp(x0 + dx * s, lerp(y0, y1, s) + (14 if abs(dx) > 60 else 0) * math.sin(math.pi * s), 1.03 + h * math.sin(math.pi * s)); n = max(8, int(abs(dx) / 4))
     for i in range(1, n):
         s = i / n
         if s < q: tama(P(s), .0062 + .0042 * (abs(dx) > 60), M("#FFD24A", .4, 2.5)).name = f"michi{i}"
-    if q < .995:
-        p, d = P(q), (P(min(1, q + .01)) - P(max(0, q - .01))).normalized(); u = p.normalized(); R = Matrix((d.cross(u), d, u)).transposed(); o = tile(back(c, col), p, (0, 0, 0), k * (.9 + .5 * math.sin(math.pi * q))); o.rotation_euler = (R @ Matrix.Rotation(TAU * q, 3, "Y")).to_euler(); o.name = "tobuhai"
-    return lambda s: (x0 + dx * s, lerp(y0, y1, s) + (8 if abs(dx) > 60 else 0) * math.sin(math.pi * s))
+    return lambda s: (x0 + dx * s, lerp(y0, y1, s) + (8 if abs(dx) > 60 else 0) * math.sin(math.pi * s)), P, 1 if dx > 0 else -1

@@ -32,10 +32,10 @@ def heya(k=1.0, yoru=0.0):
     X.light((-1.8, -2.4, 3.0), (0, .1, .85), 120 * k, "#FFE4B8", 1.2); X.light((2.0, -1.8, 2.2), (0, .1, .85), 55 * k, "#FFF0D8", 1.2); X.light((.2, 1.7, 2.5), (0, .4, 1.0), 50 * k, "#FFD9A0", .9)
 def hito(s, face="n", R=None, L=None, sag=0.0, lean=.12, yoru=.05, turn=0.0, nod=.05, tilt=0.0, zabu=0):
     """席 s の人。SAG0＝卓が小さい分、いつも前へ寄る。R・L＝手（席から見た x, y, z。z は卓の面から）。sag＝座布団ごと、後ろへすべった長さ"""
-    sag += SAG0
+    sag += SAG0; face = "worry" if face == "wow" and s != 2 else face      # 横顔では、開いた口が、顔からはなれて見えるので使わない
     h = [TB(*((p[0], p[1] - sag, p[2] + TOPM + SZ) if p is not None else (sd * .15, -.45 - sag, TOPM + SZ + .035 - min(.25, max(0, sag - SAG0))))) for p, sd in ((R, 1), (L, -1))]; maekagami(s, s, face, h, lean=lean, yoru=yoru - sag, fz=FZ, turn=turn, nod=nod); RT(s).location.z -= SZ      # 体を、あぐらの足の上まで下ろす（腰が宙にうかない）
     if tilt: RT(s).rotation_euler = (Matrix.Rotation(s * math.pi / 2, 3, "Z") @ Matrix.Rotation(tilt, 3, "X")).to_euler()
-    if zabu: bpy.context.view_layer.update(); p = PEOPLE[NM[s]]["body"]["head"].matrix_world.translation; X.box(p + V3((0, 0, .185)), (.36, .34, .055), X.mat("zabu" + str(s), ZABU[s], .9), (.05, .04 * s, s * math.pi / 2 + .1), .022)
+    if zabu: bpy.context.view_layer.update(); hd = PEOPLE[NM[s]]["body"]["head"]; p = hd.matrix_world.translation; zt = max((o.matrix_world @ V3(c)).z for o in [hd, *hd.children_recursive] if o.type == "MESH" and max(o.dimensions) > .15 for c in o.bound_box); X.box(V3((p.x, p.y, zt + .016)), (.36, .34, .055), X.mat("zabu" + str(s), ZABU[s], .9), (.05, .04 * s, s * math.pi / 2 + .1), .022)
 TK = 3.1; TH_ = X.TT * SM * TK; TW_ = X.TW * SM * TK; TL_ = X.TL * SM * TK      # 河に置く牌は、字が読める大きさ
 def pai(c, x, y, rz=0.0, z=0.0, k=TK, rx=0.0, n="pai", ry=0.0):
     o = X.tile(c, (x, y, TOPM + .002 + X.TT * SM * k / 2 + z), (rx, ry, rz), SM * k); o.name = n; return o
@@ -76,7 +76,7 @@ def hibana(p, t, n=22, c="aka", r=.20, seed=3, up=.10, k=1.0):
     if not 0 <= t < .75: return
     rd = random.Random(seed); m = hikari(IRO[c][1], 6.0, .95, .5); m2 = hikari(IRO[c][0], 4.0, .95, .5); f = 1 - math.exp(-5.5 * t)
     for j in range(n): a, e = rd.uniform(0, TAU), rd.uniform(-.5, 1.2); d = V3((math.cos(a) * math.cos(e), -.55 * abs(math.sin(a)) * math.cos(e), math.sin(e))) * r * rd.uniform(.5, 1.15) * f; s = .0062 * k * rd.uniform(.5, 1.3) * max(0, 1 - t / .75) ** .7; o = X.tama(V3(p) + d + V3((0, 0, up * t - .35 * t * t)), max(1e-4, s), m if j % 2 else m2); o.visible_shadow = False; o.name = f"hb{seed}_{j}"
-def baria(p, q, yaw=0.0, R=.185, c="mizu", t=0.0, n="baria", hit=None, k=1.0, ne=0.0):
+def baria(p, q, yaw=0.0, R=.150, c="mizu", t=0.0, n="baria", hit=None, k=1.0, ne=0.0):
     """六角形をならべた、透きとおった板（牌から、まん中から外へ開く）。p＝板のまん中・yaw＝向き（0＝手前を向く）・ne＝うしろへ寝かせる角度（花びらのように開く時）・hit＝当たってからの秒（波が広がる）"""
     if q <= .02: return
     a, b = IRO[c]; s = .046; M4 = Matrix.Translation(V3(p)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.pi / 2 - ne, 4, "X"); V, F, E = [], [], []
@@ -93,7 +93,7 @@ def baria(p, q, yaw=0.0, R=.185, c="mizu", t=0.0, n="baria", hit=None, k=1.0, ne
 def haku(x, y, q, rz=0.0, yaw=0.0, n="haku", c="z5", k=TK):
     """寝ている白が、q 0→1 で、起き上がって立つ（下のはしが、ちょうつがい）"""
     a = math.pi / 2 * q; L = X.TL * SM * k; T_ = X.TT * SM * k; R_ = Rz_(yaw) @ Matrix.Rotation(a, 3, "X"); o = X.tile(c, (0, 0, 0), (R_ @ Rz_(rz)).to_euler(), SM * k); c_ = V3((0, L / 2 * math.cos(a) - 0 * T_, L / 2 * math.sin(a) + T_ / 2 * math.cos(a))); o.location = V3((x, y, TOPM + .002)) + Rz_(yaw) @ (c_ - V3((0, L / 2, 0))) + V3((0, 0, .5 * T_ * 0)); o.name = n; return o
-MUNE = lambda sag=0.0: V3((0, .655 + SAG0 + sag, TOPM + .004))      # 向かいの人の胸（ビームの届く所）
+MUNE = lambda sag=0.0: V3((0, .615 + SAG0 + sag, TOPM - .030))      # 向かいの人の胸（ビームの届く所）
 SAKI = lambda x=0.0, y=KAWA_Y, k=TK: V3((x, y + TL_ * .36, TOPM + TH_ + .010))      # 牌の、縦の棒の先
 suberi = lambda t, a=.34, k=5.0: a * (1 - math.exp(-k * max(0, t)))      # 座布団ごと、つーっと
 def kawa_b(s, L, k=1.9, y=.155, r=6):
@@ -106,14 +106,14 @@ KAMI = lambda q: {}
 # ---------------- 場面 ----------------
 def s_op(u):
     """ぽいっと逆さに切る → 1発目: のけぞる・2発目: 髪がなびく・3発目: 座布団ごと、つーっと"""
-    t = u * T_S["op"]; heya(); a0 = .26; h = es(t, 0, a0); zt = .10 * (1 - h); y = lerp_(-.50, KAWA_Y, h); pai("z7", .10 * (1 - h), y, math.pi + 2.6 * (1 - h), zt, n="hero", rx=.5 * (1 - h)); S_ = ((.95, .30, .55, .007), (1.62, .30, .75, .010), (2.30, 1.05, 1.0, .0165))
-    sag = .05 * es(t, 1.0, 1.15) + .05 * es(t, 1.68, 1.85) + (suberi(t - 2.36, .52, 3.6) if t > 2.36 else 0); wow = t > 1.0
-    hito(2, "wow" if wow else "smile", (.17 + .05 * wow, -.50, .06 + .16 * es(t, 2.36, 2.55)), (-.17 - .05 * wow, -.50, .06 + .16 * es(t, 2.36, 2.55)), sag=sag, lean=.10 - .10 * es(t, 1, 1.2), nod=.06 - .22 * es(t, 2.34, 2.5), tilt=-.10 * es(t, 2.34, 2.55))
-    futari(t, "wow" if t > 1.7 else "n", "wow" if t > 1.7 else "smile"); hi_bou(0, KAWA_Y, 0, math.pi, es(t, .62, .92))
+    t = u * T_S["op"]; heya(); a0 = .26; h = es(t, 0, a0); zt = .10 * (1 - h); y = lerp_(-.50, KAWA_Y, h); pai("z7", .10 * (1 - h), y, math.pi + 2.6 * (1 - h), zt, n="hero", rx=.5 * (1 - h)); S_ = ((.50, .36, .85, .011), (1.22, .36, .95, .014), (2.02, 1.25, 1.0, .019))
+    sag = .05 * es(t, .58, .74) + .05 * es(t, 1.30, 1.46) + (suberi(t - 2.10, .52, 3.6) if t > 2.10 else 0); wow = t > .58
+    hito(2, "wow" if wow else "smile", (.17 + .05 * wow, -.50, .06 + .12 * es(t, 2.10, 2.30)), (-.17 - .05 * wow, -.50, .06 + .12 * es(t, 2.10, 2.30)), sag=sag, lean=.10 - .10 * es(t, .58, .8), nod=.06 - .22 * es(t, 2.08, 2.25), tilt=-.10 * es(t, 2.08, 2.3))
+    futari(t, "wow" if t > 1.3 else "n", "wow" if t > 1.3 else "smile"); hi_bou(0, KAWA_Y, 0, math.pi, es(t, .24, .46))
     for j, (a, w, tu, r) in enumerate(S_):
         if a <= t < a + w + .2: beam([SAKI(), MUNE(sag)], r, uki(t, a, w, tu), sg_(t, a, a + .10), t=t, n=f"b{j}")
         hibana(MUNE(sag) + V3((0, -.02, 0)), t - a - .09, 12 + 8 * j, seed=j + 2, r=.14 + .06 * j)
-    miru((0, .22, TOPM + .07), 1.42 + .16 * es(t, 2.2, 2.9) - .06 * sg_(t, 0, .9), 27, 7 - 5 * u)
+    z = es(t, .40, .85); miru((0, lerp_(.02, .22, z), TOPM + .07), lerp_(.90, 1.38, z) + .20 * es(t, 2.0, 2.7), lerp_(42, 28, z), 9 - 7 * u)      # 始めは、牌に寄る（中が逆さだと読める大きさ）
 def s_deru(u):
     """大きく寄る。まっすぐの中は、何も起きない → 半回転 → 縦の棒が、光りだす"""
     t = u * T_S["deru"]; heya(.95); K = 5.0; b = V_("deru", 1, 1.3); q = es(t, .55, 1.0); hop = .05 * math.sin(math.pi * sg_(t, .55, 1.0)); f = .0016 * math.sin(t * 46) * es(t, b - .1, b + .3); pai("z7", f, -.05, math.pi * q, hop, K, n="hero"); g = es(t, b - .05, b + .45); hi_bou(f, -.05, .0, math.pi, g, k=K)
@@ -124,14 +124,14 @@ def s_tate(u):
     t = u * T_S["tate"]; heya(); b = V_("tate", 1, 1.1); c = V_("tate", 2, 1.9); yo = .11 * math.sin(math.pi * 2 * sg_(t, b + .15, b + 1.5)); pai("z7", 0, KAWA_Y, math.pi, n="hero"); up = es(t, .15, .55); hi_bou(0, KAWA_Y, .045 * up, math.pi - .55 * yo * up, 1); z = TOPM + TH_ + .010 + .045 * up
     p0 = V3((0, KAWA_Y + .03, z)); p1 = V3((yo * 1.3, .56, TOPM + .004)); q = es(t, b - .35, b + .25); q > 0 and beam([p0, p1], .0065 + .006 * es(t, c, c + .2), .75 + .25 * es(t, c, c + .2), q, t=t)
     hito(2, "worry" if t < c else "wow", (.15, -.47, .05), (-.15, -.47, .05), turn=-yo * 2.0, nod=.10, sag=.03 * es(t, c, c + .2)); RT(2).location.x += yo * 1.1; futari(t, "smile", "wow"); miru((0, .18, TOPM + .09), lerp_(1.14, 1.30, u), 30, lerp_(-16, -4, nm_(u)))
-LT = (.18, .62, 1.06, 1.50)
+LT = (.14, .38, .62, .86)
 def s_local(u):
     """1枚・2枚・3枚・4枚。1枚ごとに光が太くなり、向かいの人が、だんだん後ろへ → 4枚目で、ふすまのきわまで"""
     t = u * T_S["local"]; heya(); X4 = (-.135, -.045, .045, .135); sag = sum(.09 * es(t, a + .14, a + .34) for a in LT[:3]) + (suberi(t - LT[3] - .16, .36, 3.2) if t > LT[3] + .16 else 0)
     for j, (a, x) in enumerate(zip(LT, X4)):
-        h = es(t, a - .16, a); h > 0 and pai("z7", x, lerp_(-.36, KAWA_Y, h), math.pi, .09 * (1 - h), n=f"chu{j}"); h >= 1 and hi_bou(x, KAWA_Y, 0, math.pi, 1, n=f"bou{j}"); w = .22 if j < 3 else 1.4
+        h = es(t, a - .16, a); h > 0 and pai("z7", x, lerp_(-.36, KAWA_Y, h), math.pi, .09 * (1 - h), n=f"chu{j}"); h >= 1 and hi_bou(x, KAWA_Y, 0, math.pi, 1, n=f"bou{j}"); w = .14 if j < 3 else 2.0
         if t >= a: beam([SAKI(x), MUNE(sag)], .006 + .0032 * j, uki(t, a + .03, w, .6 + .14 * j), sg_(t, a + .03, a + .13), t=t, n=f"b{j}"); hibana(MUNE(sag), t - a - .14, 8 + 6 * j, seed=5 + j, r=.12 + .04 * j)
-        if j == 3 and t >= a: [beam([SAKI(X4[i]), MUNE(sag)], .008, uki(t, a + .05, 1.35, .8), sg_(t, a + .05, a + .16), t=t + i, n=f"c{i}", ten=False) for i in range(3)]
+        if j == 3 and t >= a: [beam([SAKI(X4[i]), MUNE(sag)], .008, uki(t, a + .05, 1.95, .8), sg_(t, a + .05, a + .16), t=t + i, n=f"c{i}", ten=False) for i in range(3)]
     hito(2, "worry" if t < LT[2] else "wow", (.19, -.52, .10), (-.19, -.52, .10), sag=sag, nod=-.04, lean=.04); futari(t, "wow", "joy"); miru((0, .30, TOPM + .06), 1.45 + .32 * es(t, LT[3], LT[3] + .7), 32, lerp_(9, 1, u))
 def s_yon(u):
     """136枚が、宙にならぶ → 中の4枚だけが赤く光る → 4人のほうへ散らばる"""
@@ -155,18 +155,18 @@ def wareru(t, P, r, tu, c="aka", n="wr"):
 BY = .205      # 白とバリアの場所（向かいの人の前）
 def fusegu(t, a, r=.014, w=1.3, tate=True, hit0=None, x0=0.0):
     """ビームが飛んで、バリアに当たって割れる。a＝撃つ秒"""
-    h = V3((0, BY - .012, TOPM + .125)); q = sg_(t, a, a + .12); tu = uki(t, a, w, 1.0); beam([SAKI(x0), h], r, tu, q, t=t); t > a + .12 and (wareru(t, h, r, tu), hibana(h, t - a - .12, 26, seed=9, r=.24)); return t - a - .12
+    h = V3((0, BY - .012, TOPM + .095)); q = sg_(t, a, a + .12); tu = uki(t, a, w, 1.0); beam([SAKI(x0), h], r, tu, q, t=t); t > a + .12 and (wareru(t, h, r, tu), hibana(h, t - a - .12, 26, seed=9, r=.24)); return t - a - .12
 def s_bar(u):
     """真っ白な牌が、どんと置かれて、起き上がる → 水色の板が、ふわっと開く → ビームが、左右に割れる"""
     t = u * T_S["bar_ng"]; b = V_("bar_ng", 1, 1.25); heya(.80); pai("z7", 0, KAWA_Y, math.pi, n="hero"); hi_bou(0, KAWA_Y, 0, math.pi, 1); a = b + .48; h = es(t, .30, .55); dz = .16 * (1 - h); q = es(t, b - .15, b + .10); y = BY + X.TL * SM * TK / 2
-    h > 0 and setattr(haku(0, y, q), "location", haku.__globals__["bpy"].data.objects["haku"].location + V3((0, .20 * (1 - h), dz))); o = es(t, b + .02, b + .44); hit = fusegu(t, a, .016, max(.6, T_S["bar_ng"] - a - .5)) if t >= a else None; baria((0, BY - .02, TOPM + .125), o, t=t, hit=hit)
-    hito(2, "n" if t < b - .1 else "joy", (.05 + .10 * es(t, .6, .85), -.42 - .04 * es(t, .6, .8) + .10 * 0, .11 + dz * .6 - .05 * es(t, .6, .85)), (-.17, -.47, .05), nod=.08 - .10 * es(t, b, b + .2), lean=.16); futari(t, "wow", "wow"); miru((0, .20, TOPM + .11), lerp_(1.22, 1.02, es(t, b - .1, b + 1.6)), 22, lerp_(-15, 9, nm_(u)))
+    h > 0 and setattr(haku(0, y, q), "location", haku.__globals__["bpy"].data.objects["haku"].location + V3((0, .20 * (1 - h), dz))); o = es(t, b + .02, b + .44); hit = fusegu(t, a, .016, max(.6, T_S["bar_ng"] - a - .5)) if t >= a else None; baria((0, BY - .02, TOPM + .095), o, t=t, hit=hit)
+    hito(2, "n" if t < b - .1 else "joy", (.05 + .10 * es(t, .6, .85), -.42 - .04 * es(t, .6, .8) + .10 * 0, .11 + dz * .6 - .05 * es(t, .6, .85)), (-.17, -.47, .05), nod=.08 - .10 * es(t, b, b + .2), lean=.16); futari(t, "wow", "wow"); miru((0, .20, TOPM + .11), lerp_(1.22, 1.02, es(t, b - .1, b + 1.6)), lerp_(24, 33, es(t, b - .3, b + .4)), lerp_(-15, 9, nm_(u)))
 def s_nana(u):
     """卓を上から。4人の河。なぜか全員、座布団を頭にのせて、身がまえている"""
     t = u * T_S["nana"]; heya(); b = V_("nana", 1, 1.1); kawa_b(1, ("m1", "s9", "z4", "p8")); kawa_b(2, ("z3", "p1", "m9", "s4", "z2")); kawa_b(3, ("s1", "z6", "m8", "p9")); pai("z7", 0, KAWA_Y - .03, math.pi, n="hero"); hi_bou(0, KAWA_Y - .03, 0, math.pi, .5 + .5 * math.sin(t * 5) ** 2)
-    for s in (1, 2, 3): j = .010 * math.sin(t * 11 + s); hito(s, ("n", "worry", "worry", "wow")[s], (.13, -.44 + j, .30), (-.13, -.44 - j, .30), nod=.16, turn=.12 * math.sin(t * 2.4 + s), zabu=1)
+    for s in (1, 2, 3): j = .010 * math.sin(t * 11 + s); hito(s, ("n", "worry", "worry", "wow")[s], (.17, -.46 + j, .12), (-.17, -.46 - j, .12), nod=.10, turn=.12 * math.sin(t * 2.4 + s), zabu=1)
     miru((0, .10, TOPM + .06), lerp_(1.52, 1.66, u), lerp_(50, 60, nm_(u)), lerp_(-9, 3, u))
-def tenko(v, q=1.0, hi=False): fd(v, V3((0, .50, TOPM + .57)), .070, q, "#FFE27A" if hi else "#FFFFFF", "ten")
+def tenko(v, q=1.0, hi=False): fd(v + " のまま", V3((0, .50, TOPM + .57)), .070, q, "#FFE27A" if hi else "#FFFFFF", "ten")
 def s_c1(u):
     """逆さの中が3枚。太くなりかけたビームが、ぷすっと消えて、小さなけむり"""
     t = u * T_S["c1"]; heya(); b = V_("c1", 1, .7); c = V_("c1", 2, 1.6); xs = (-.095, 0, .095); [pai("z7", x, KAWA_Y, math.pi, n=f"chu{i}") for i, x in enumerate(xs)]; g = es(t, b - .2, b + .3) * (1 - es(t, c - .15, c + .05)); [hi_bou(x, KAWA_Y, 0, math.pi, max(.15, g), "#FF3A2A" if g > .2 else "#8E3A34", n=f"bo{i}") for i, x in enumerate(xs)]; q = .55 * es(t, b - .1, b + .5) * (1 - es(t, c - .25, c)) + .0
@@ -178,7 +178,7 @@ def s_c2(u):
     t = u * T_S["c2"]; heya(); b = V_("c2", 1, .75); m = V3((.215, .02, 0)); w = es(t, b - .05, b + .30); a = .18; h = V3((0, .24, TOPM + .13)); f = es(t, b - .05, b + .25); Rt = m + V3((0, 0, TOPM + .05)); hi = es(t, b + .3, b + .5)
     pai("z7", lerp_(0, m.x + .0, w), lerp_(KAWA_Y, m.y - .085, w), lerp_(math.pi, math.pi / 2, w) + math.pi / 2 * w, .10 * math.sin(math.pi * w), n="hero"); [pai("z7", m.x, m.y + .005 + .082 * i, math.pi / 2, n=f"po{i}", ry=0) for i in (0, 1)] if t > b - .15 else None
     P0 = V3((lerp_(0, m.x, w), lerp_(KAWA_Y, m.y - .08, w), TOPM + TH_ + .01 + .10 * math.sin(math.pi * w))); Q = [P0.lerp(h, v).lerp(Rt, f * nm_(v)) + V3((0, .12 * f * math.sin(math.pi * v) * (1 - .6 * f), .10 * f * math.sin(math.pi * v))) for v in np.linspace(0, 1, 14)]; tu = es(t, a, a + .1) * (1 - es(t, b + .30, b + .52)); beam(Q, .011, tu, sg_(t, a, b - .05) * .85 + .15 * f, t=t)
-    hi > 0 and [setattr(X.tama(m + V3((0, .082 * i - .08, TOPM + .035)), .075, hikari("#FF3A2A", 1.5, .42 * hi, 1.7)), "visible_shadow", False) for i in range(3)]; hibana(Rt, t - b - .3, 16, seed=12, r=.14)
+    hi > 0 and [setattr(X.tama(m + V3((0, .082 * i - .08, TOPM + .035)), .075, hikari("#FF3A2A", 1.5, .42 * hi, 1.7)), "visible_shadow", False) for i in range(3)]; hibana(Rt, t - b - .3, 16, seed=12, r=.14); fd("のこり1枚", V3((-.06, KAWA_Y + .01, TOPM + .05)), .060, pop(t, b + .55), "#FFE27A")
     hito(1, "joy" if t > b - .1 else "n", (.02, -.40 + .02 * w, .07), (-.16, -.45, .05), turn=.1, nod=.12); hito(2, "wow" if t < b + .1 else "smile", nod=.06); hito(3, "n" if t < b else "wow", turn=-.35); miru((.06, .14, TOPM + .07), lerp_(1.32, 1.22, u), 37, lerp_(-4, -12, u))
 def s_c3(u):
     """向かいの人の河の、1枚目の白が、ぽっと光って、自分で起き上がる → バリア → ビームがはじかれる"""
@@ -187,12 +187,12 @@ def s_c3(u):
         x = (1.5 - i) * w
         if i: pai(k, x, y, math.pi, 0, 2.4, n=f"kw{i}")
     q = es(t, b + .25, b + .50); mv = es(t, b + .30, b + .62); haku(lerp_(1.5 * w, 0, mv), lerp_(y, BY + .08, mv) - .02, q, k=lerp_(2.4, TK, mv)); g = uki(t, b - .05, .6, 1); g > 0 and setattr(X.tama(V3((1.5 * w, y, TOPM + .03)), .07, hikari("#9FE8FF", 2.0, .6 * g, 1.6)), "visible_shadow", False); pai("z7", 0, KAWA_Y, math.pi, n="hero"); hi_bou(0, KAWA_Y, 0, math.pi, 1); a = b + .78
-    hit = fusegu(t, a, .013, max(.4, T_S["c3"] - a - .35)) if t >= a else None; baria((0, BY - .02, TOPM + .135), es(t, b + .46, b + .80), t=t, hit=hit); hito(2, "n" if t < b + .3 else "wow", nod=.16 if t < b + .5 else .04); futari(t, "n", "wow"); tenko("25,000", pop(t, c)); miru((0, .20, TOPM + .10), lerp_(1.16, 1.06, u), 32, lerp_(11, -2, u))
+    hit = fusegu(t, a, .013, max(.4, T_S["c3"] - a - .35)) if t >= a else None; baria((0, BY - .02, TOPM + .080), es(t, b + .46, b + .80), t=t, hit=hit); hito(2, "n" if t < b + .3 else "wow", nod=.16 if t < b + .5 else .04); futari(t, "n", "wow"); tenko("25,000", pop(t, c)); miru((0, .20, TOPM + .10), lerp_(1.22, 1.10, u), 37, lerp_(13, -2, u))
 def s_c4(u):
     """時間が、ゆっくりになる。光が届く寸前に、白をすべらせて、間に合う"""
-    t = u * T_S["c4"]; b = V_("c4", 1, .75); heya(.72); E_ = b + .95; v = sg_(t, .22, E_); q = .10 * es(t, .18, .30) + .78 * v; h = V3((0, BY - .012, TOPM + .125)); s = es(t, b + .05, b + .62); pai("z7", 0, KAWA_Y, math.pi, n="hero"); hi_bou(0, KAWA_Y, 0, math.pi, 1); hit = t - E_; beam([SAKI(), h], .013, es(t, .2, .32) * (1 - es(t, E_ + .75, E_ + .95)), q if t < E_ else 1, t=t * .45)
-    x = lerp_(.10, 0, s); y = lerp_(.44, BY + .08, s); haku(x, y, es(t, b + .55, b + .78)); hit > 0 and (wareru(t, h, .013, 1 - es(t, E_ + .75, E_ + .95)), hibana(h, hit, 24, seed=14, r=.24)); baria((0, BY - .02, TOPM + .135), es(t, b + .70, E_ + .02), t=t, hit=hit if hit > 0 else None)
-    hito(2, "worry" if t < E_ else "joy", (-lerp_(.10, .02, s) * 1.0, lerp_(-.46, -.40, s), .075), (-.19, -.47, .05), nod=.16 - .12 * es(t, E_, E_ + .2), lean=.22); futari(t, "wow", "wow"); miru((0, .22, TOPM + .11), lerp_(1.16, .96, nm_(sg_(t, 0, E_))), 24, lerp_(17, -3, nm_(u)))
+    t = u * T_S["c4"]; b = V_("c4", 1, .75); heya(.72); E_ = b + .95; v = sg_(t, .22, E_); q = .10 * es(t, .18, .30) + .78 * v; h = V3((0, BY - .012, TOPM + .095)); s = es(t, b + .05, b + .62); pai("z7", 0, KAWA_Y, math.pi, n="hero"); hi_bou(0, KAWA_Y, 0, math.pi, 1); hit = t - E_; beam([SAKI(), h], .013, es(t, .2, .32) * (1 - es(t, E_ + .75, E_ + .95)), q if t < E_ else 1, t=t * .45)
+    x = lerp_(.10, 0, s); y = lerp_(.44, BY + .08, s); haku(x, y, es(t, b + .55, b + .78)); hit > 0 and (wareru(t, h, .013, 1 - es(t, E_ + .75, E_ + .95)), hibana(h, hit, 24, seed=14, r=.24)); baria((0, BY - .02, TOPM + .080), es(t, b + .70, E_ + .02), t=t, hit=hit if hit > 0 else None)
+    hito(2, "worry" if t < E_ else "joy", (-lerp_(.10, .02, s) * 1.0, lerp_(-.46, -.40, s), .075), (-.19, -.47, .05), nod=.16 - .12 * es(t, E_, E_ + .2), lean=.22); futari(t, "wow", "wow"); miru((0, .22, TOPM + .11), lerp_(1.10, .88, nm_(sg_(t, 0, E_))), lerp_(28, 39, nm_(sg_(t, .5, E_))), lerp_(-20, 4, nm_(u)))
 def s_c5(u):
     """向かいの人の手牌。白が1枚、ぴょこぴょこはねて、出番を待つ。でもビームは、そのまま通る → 白は、しょんぼり"""
     t = u * T_S["c5"]; heya(); b = V_("c5", 1, .8); c = V_("c5", 2, 1.75); w = X.TW * SM * 1.75 * 1.03; yh = .335; sag = suberi(t - c - .34, .26, 4) if t > c + .34 else 0
@@ -200,17 +200,17 @@ def s_c5(u):
         x = (i - 4) * w; j = i == 4; hp = (.055 * abs(math.sin((t - b + .5) * 6.2)) if b - .5 < t < c else 0) if j else 0; z = TOPM + X.TL * SM * 1.75 / 2 + hp; k = 1.75 * (1.35 if j and t < c else 1)
         if 3 <= i <= 5 and not j and t > c + .1: x += (-1 if i < 4 else 1) * .0
         ti = .35 * es(t, c + .35, c + .6) if j else 0; o = X.face("z5" if j else "z1", V3((x, yh - (.012 if j else 0), z + (k - 1.75) * X.TL * SM / 2)), (0, -1, 0) if j else (0, 1, 0), (ti, 0, 1), SM * k); o.name = f"te{i}"
-    pai("z7", 0, KAWA_Y, math.pi, n="hero"); hi_bou(0, KAWA_Y, 0, math.pi, 1); P1 = MUNE(sag) + V3((0, 0, .045)); M_ = V3((0, yh, TOPM + .185)); t >= c and (beam([SAKI(), M_, P1], .013, uki(t, c + .18, .95, 1), sg_(t, c + .18, c + .34), t=t), hibana(P1, t - c - .33, 18, seed=16, r=.16))
+    pai("z7", 0, KAWA_Y, math.pi, n="hero"); hi_bou(0, KAWA_Y, 0, math.pi, 1); P1 = MUNE(sag) + V3((0, 0, .030)); M_ = V3((0, yh, TOPM + .185)); t >= c and (beam([SAKI(), M_, P1], .013, uki(t, c + .18, .95, 1), sg_(t, c + .18, c + .34), t=t), hibana(P1, t - c - .33, 18, seed=16, r=.16))
     hito(2, "smile" if t < c + .1 else "wow", (.20, -.47, .05 + .10 * es(t, c + .3, c + .5)), (-.20, -.47, .05 + .10 * es(t, c + .3, c + .5)), sag=sag, nod=.05); futari(t, "n", "n"); miru((0, .24, TOPM + .11), lerp_(1.08, 1.24, es(t, c, c + .5)), 24, lerp_(-9, 3, u))
 def s_c6(u):
     """左どなりの人だけ、りっぱなバリアの中で、お茶。ビームは、そのわきを通りぬける"""
-    t = u * T_S["c6"]; heya(); b = V_("c6", 1, .7); c = V_("c6", 2, 1.7); a = b + .55; sag = suberi(t - a - .14, .26, 4) if t > a + .14 else 0; pai("z7", 0, KAWA_Y, math.pi, n="hero"); hi_bou(0, KAWA_Y, 0, math.pi, 1); haku(-.235, .0, es(t, b - .1, b + .12), yaw=math.pi / 2, n="haku3", k=2.5); baria((-.235, 0, TOPM + .15), es(t, b + .05, b + .42), math.pi / 2, .185, t=t)
-    beam([SAKI(), MUNE(sag)], .013, uki(t, a, 1.1, 1), sg_(t, a, a + .13), t=t); hibana(MUNE(sag), t - a - .13, 18, seed=18, r=.16); hito(2, "n" if t < a + .1 else "wow", (.18, -.48, .05 + .12 * es(t, a + .1, a + .3)), (-.18, -.48, .05 + .12 * es(t, a + .1, a + .3)), sag=sag); hito(3, "smile", (.045, -.47, .235 + .012 * math.sin(t * 3)), (-.045, -.47, .235 + .012 * math.sin(t * 3)), turn=-.12); yunomi(3, V3((0, -.50, .262 + .012 * math.sin(t * 3)))); hito(1, "worry", turn=.3); miru((-.06, .17, TOPM + .09), lerp_(1.36, 1.26, u), 34, lerp_(13, 5, u))
+    t = u * T_S["c6"]; heya(); b = V_("c6", 1, .7); c = V_("c6", 2, 1.7); a = b + .55; sag = suberi(t - a - .14, .26, 4) if t > a + .14 else 0; pai("z7", 0, KAWA_Y, math.pi, n="hero"); hi_bou(0, KAWA_Y, 0, math.pi, 1); haku(-.235, .0, es(t, b - .1, b + .12), yaw=math.pi / 2, n="haku3", k=2.5); baria((-.235, 0, TOPM + .15), es(t, b + .05, b + .42), .85, .165, t=t)
+    beam([SAKI(), MUNE(sag)], .013, uki(t, a, 1.1, 1), sg_(t, a, a + .13), t=t); hibana(MUNE(sag), t - a - .13, 18, seed=18, r=.16); hito(2, "n" if t < a + .1 else "wow", (.18, -.48, .05 + .12 * es(t, a + .1, a + .3)), (-.18, -.48, .05 + .12 * es(t, a + .1, a + .3)), sag=sag); hito(3, "smile", (.045, -.47, .235 + .012 * math.sin(t * 3)), (-.045, -.47, .235 + .012 * math.sin(t * 3)), turn=-.12); yunomi(3, V3((0, -.50, .262 + .012 * math.sin(t * 3)))); hito(1, "worry", turn=.3); miru((-.08, .15, TOPM + .09), lerp_(1.36, 1.20, u), 36, lerp_(24, 16, u))
 def yunomi(s, p): q = Rz_(s * math.pi / 2) @ V3((p[0], p[1], 0)); X.cyl(V3((q.x, q.y, TOPM + p[2])), .030, .068, X.mat("yunomi", "#3E6E8E", .35, coat=.4), 32, .006, .026); X.cyl(V3((q.x, q.y, TOPM + p[2] + .030)), .025, .004, X.mat("ocha", "#7E9A3A", .2), 32)
 def s_c7(u):
     """リーチの牌は、横向き。文字の頭を左へ倒すと、縦の棒の長い下側は、右どなりの人へ向く → 光は、右へ"""
-    t = u * T_S["c7"]; heya(); b = V_("c7", 2, 1.3); c = V_("c7", 3, 2.1); r = es(t, b - .05, b + .30); rz = lerp_(math.pi, math.pi / 2, r); h = es(t, .05, .30); pai("z7", 0, lerp_(-.34, KAWA_Y, h), rz, .09 * (1 - h) + .035 * math.sin(math.pi * r), n="hero"); g = es(t, c - .3, c - .05); hi_bou(0, KAWA_Y, 0, math.pi / 2, g)
-    bo_(1000, V3((0, -.245 + .0, TOPM + .008)), es(t, b + .25, b + .45)); p1 = V3((.60 + SAG0, -.03, TOPM + .004)); sag = suberi(t - c - .16, .22, 4) if t > c + .16 else 0; p1.x += sag; beam([V3((TL_ * .36, KAWA_Y, TOPM + TH_ + .010)), p1], .013, uki(t, c, 1.5, 1), sg_(t, c, c + .13), t=t); hibana(p1, t - c - .13, 20, seed=20, r=.16)
+    t = u * T_S["c7"]; heya(); b = V_("c7", 2, 1.3); c = V_("c7", 3, 2.1); r = sg_(t, b, b + .24); rz = math.pi / 2; h = es(t, .05, .30); pai("z7", 0, lerp_(-.34, KAWA_Y, h), rz, .09 * (1 - h) + .035 * math.sin(math.pi * r), n="hero"); g = es(t, c - .3, c - .05); hi_bou(0, KAWA_Y, 0, math.pi / 2, g)
+    bo_(1000, V3((0, -.245 + .0, TOPM + .008)), es(t, .40, .60)); p1 = V3((.545 + SAG0, -.05, TOPM - .030)); sag = suberi(t - c - .16, .22, 4) if t > c + .16 else 0; p1.x += sag; beam([V3((TL_ * .36, KAWA_Y, TOPM + TH_ + .010)), p1], .013, uki(t, c, 1.5, 1), sg_(t, c, c + .13), t=t); hibana(p1, t - c - .13, 20, seed=20, r=.16)
     d = .05 * es(t, c + .13, c + .2) * math.sin(t * 40) * math.exp(-3 * max(0, t - c)); hito(1, "smile" if t < c + .08 else "wow", (.045, -.46, .225 + d), (-.045, -.46, .225 + d), sag=sag, turn=.1); yunomi(1, V3((0, -.49 - sag, .252 + d))); hito(2, "worry" if t < c else "smile", turn=-.3 * es(t, c, c + .3)); hito(3, "n" if t < c else "wow", turn=-.3); miru((.06, .07, TOPM + .07), lerp_(1.30, 1.44, es(t, c - .3, c + .4)), lerp_(52, 44, u), lerp_(3, -9, u))
 def bo_(v, p, q=1.0):
     """1,000点棒（青）。卓のまん中に出す、リーチ棒"""
@@ -238,20 +238,23 @@ def fudako(t, Q, tu, w, az, lean=0.0, maru=(0, 0, 0)):
 def s_mittsu(u):
     """丸がつくたびに、ビームが細くなって、牌へもどる"""
     t = u * T_S["mittsu"]; T3 = [V_("mittsu", j, d) + .35 for j, d in ((0, .1), (1, 1.1), (2, 2.1))]; m = [pop(t, a) for a in T3]; fudako(t, (1, 1, 1), max(.12, 1 - .30 * sum(m)), lerp_(1.0, .92, u), lerp_(1, -5, u), 1, m)
-SANG = ((1, V3((.60 + SAG0, .0, TOPM + .004))), (2, V3((0, .655 + SAG0, TOPM + .004))), (3, V3((-.60 - SAG0, .0, TOPM + .004))))
+SANG = ((1, V3((.555 + SAG0, .0, TOPM - .030))), (2, V3((0, .600 + SAG0, TOPM - .030))), (3, V3((-.555 - SAG0, .0, TOPM - .030))))
 def sanbon(t, a, w, sag=0.0, c="kin", r=.013, block=None):
     o = SAKI(); p0 = V3((0, KAWA_Y + .06, TOPM + TH_ + .012))
-    for s, p in SANG: e = p + Rz_(s * math.pi / 2) @ V3((0, -sag, 0)); e = e if block is None else Rz_(s * math.pi / 2) @ V3((0, -block, 0)) + V3((0, 0, TOPM + .155)); beam([p0, e], r, uki(t, a, w, 1), sg_(t, a, a + .14), c, f"s{s}", t); hibana(e, t - a - .14, 16, c, .20, 20 + s)
+    for s, p in SANG: e = p + Rz_(s * math.pi / 2) @ V3((0, -sag, 0)); e = e if block is None else Rz_(s * math.pi / 2) @ V3((0, -block, 0)) + V3((0, 0, TOPM + .115)); beam([p0, e], r, uki(t, a, w, 1), sg_(t, a, a + .14), c, f"s{s}", t); hibana(e, t - a - .14, 16, c, .20, 20 + s)
 def s_ton(u):
     """逆さの東から、光が3方向へ。3人とも、座布団ごと、つーっと後ろへ"""
-    t = u * T_S["ton"]; b = V_("ton", 1, 1.9); heya(1.0); h = es(t, .05, .30); pai("z1", 0, lerp_(-.36, KAWA_Y, h), math.pi, .10 * (1 - h), n="hero"); g = es(t, .9, b); g > 0 and setattr(X.tama(V3((0, KAWA_Y, TOPM + .035)), .09 + .03 * g, hikari("#FFB020", 2.2, .65 * g, 1.6)), "visible_shadow", False); sag = suberi(t - b - .15, .42, 3.4) if t > b + .15 else 0; t >= b and sanbon(t, b, 1.5, sag)
-    for s in (1, 2, 3): hito(s, "n" if t < b - .5 else "worry" if t < b + .1 else "wow", (.18, -.49, .05 + .15 * es(t, b + .1, b + .3)), (-.18, -.49, .05 + .15 * es(t, b + .1, b + .3)), sag=sag, nod=.06 - .12 * es(t, b + .1, b + .3))
+    t = u * T_S["ton"]; b = V_("ton", 1, 1.9); heya(1.0); g = es(t, .9, b)
+    for j, x in enumerate((-.135, -.045, .045, .135)):      # 逆さの東が、1枚ずつ、4枚
+        h = es(t, .06 + .24 * j, .26 + .24 * j); h > 0 and pai("z1", x, lerp_(-.36, KAWA_Y, h), math.pi, .10 * (1 - h), n=f"ton{j}"); g > 0 and setattr(X.tama(V3((x, KAWA_Y, TOPM + .035)), .060 + .02 * g, hikari("#FFB020", 2.2, .55 * g, 1.6)), "visible_shadow", False)
+    sag = suberi(t - b - .15, .42, 3.4) if t > b + .15 else 0; t >= b and sanbon(t, b, 1.5, sag)
+    for s in (1, 2, 3): hito(s, "n" if t < b - .5 else "worry" if t < b + .1 else "wow", (.18, -.49, .05 + .05 * es(t, b + .1, b + .3)), (-.18, -.49, .05 + .05 * es(t, b + .1, b + .3)), sag=sag, nod=.06 - .12 * es(t, b + .1, b + .3))
     miru((0, .12, TOPM + .07), lerp_(1.40, 1.86, es(t, b, b + .8)), lerp_(38, 46, u), lerp_(8, 0, u))
 def s_nishi(u):
     """3人が、いっせいに西を切る → 金色の板が3枚、花のように開く → 光が、天井へ散る"""
     t = u * T_S["nishi"]; b = V_("nishi", 1, 1.1); heya(.85); pai("z1", 0, KAWA_Y, math.pi, n="hero"); h = es(t, .25, .55); a = b + .42; B_ = .235
     for s in (1, 2, 3):
-        p = Rz_(s * math.pi / 2) @ V3((0, -lerp_(.42, B_ + .07, h), 0)); haku(p.x, p.y, es(t, b - .20, b + .02), yaw=s * math.pi / 2 - math.pi, n=f"nishi{s}", c="z3", k=2.5); baria(Rz_(s * math.pi / 2) @ V3((0, -B_ + .03, 0)) + V3((0, 0, TOPM + .155)), es(t, b - .05 + .06 * s, b + .32 + .06 * s), s * math.pi / 2 - math.pi, .19, "kin", t, f"br{s}", t - a - .14 if t > a + .14 else None, ne=.95 * es(t, b + .05, b + .55)); hito(s, "n" if t < b - .1 else "joy", (.03, -lerp_(.47, .41, h), .07), (-.18, -.47, .05), nod=.10 - .08 * es(t, b, b + .2))
+        p = Rz_(s * math.pi / 2) @ V3((0, -lerp_(.42, B_ + .07, h), 0)); haku(p.x, p.y, es(t, b - .20, b + .02), yaw=s * math.pi / 2 - math.pi, n=f"nishi{s}", c="z3", k=2.5); baria(Rz_(s * math.pi / 2) @ V3((0, -B_ + .03, 0)) + V3((0, 0, TOPM + .115)), es(t, b - .05 + .06 * s, b + .32 + .06 * s), s * math.pi / 2 - math.pi, .150, "kin", t, f"br{s}", t - a - .14 if t > a + .14 else None, ne=.95 * es(t, b + .05, b + .55)); hito(s, "n" if t < b - .1 else "joy", (.03, -lerp_(.47, .41, h), .07), (-.18, -.47, .05), nod=.10 - .08 * es(t, b, b + .2))
     if t >= a: sanbon(t, a, .95, 0, "kin", .011, B_ - .045)
     v = t - a - .2
     if v > 0: [setattr(X.tama(V3((math.cos(TAU * j / 42 * 5) * (.16 + .60 * (1 - math.exp(-2.6 * v)) * (.4 + .6 * (j % 7) / 6)), .02 + math.sin(TAU * j / 42 * 5) * (.16 + .60 * (1 - math.exp(-2.6 * v)) * (.4 + .6 * (j % 7) / 6)), TOPM + .22 + .72 * (1 - math.exp(-2.6 * v)) * (.6 + .4 * ((j * 5) % 7) / 6) - .10 * v * v)), .0085 * max(.05, 1 - v / 1.6), hikari("#FFE9A8", 6.0, .95, .5)), "visible_shadow", False) for j in range(30)]
@@ -263,11 +266,11 @@ def s_mana(u):
     miru((0, .12, TOPM + .07), lerp_(1.20, 1.06, u), 36, lerp_(5, -3, u))
 def s_modoru(u):
     """河の牌が、左から順に、とんとんと、まっすぐに。最後の1枚だけ、また逆さで、ほんのり赤い"""
-    t = u * T_S["modoru"]; heya(); L = ("m9", "p1", "z4", "s1", "p9"); rd = random.Random(6); w = TW_ * .92; q = lambda j: es(t, .20 + .16 * j, .42 + .16 * j); [pai(c, (j - 2.5) * w, KAWA_Y + rd.uniform(-.02, .02) * (1 - q(j)), rd.choice((-1, 1)) * rd.uniform(.25, .55) * (1 - q(j)), 0, TK * .9, n=f"kw{j}") for j, c in enumerate(L)]; pai("z7", 2.5 * w, KAWA_Y, math.pi, 0, TK * .9, n="hero"); g = es(t, 1.35, 1.8); hi_bou(2.5 * w, KAWA_Y, 0, math.pi, .15 + .55 * g, "#FF3A2A" if g > .3 else "#A83A34", TK * .9)
+    t = u * T_S["modoru"]; heya(); L = ("m9", "p1", "z4", "s1", "p9"); rd = random.Random(6); w = TW_ * .92; q = lambda j: es(t, .20 + .16 * j, .42 + .16 * j); [pai(c, (j - 2.5) * w, KAWA_Y + rd.uniform(-.02, .02) * (1 - q(j)), rd.choice((-1, 1)) * rd.uniform(.25, .55) * (1 - q(j)), 0, TK * .9, n=f"kw{j}") for j, c in enumerate(L)]; pai("z7", 2.5 * w, KAWA_Y, math.pi, 0, TK * .9, n="hero"); g = es(t, 1.35, 1.8); hi_bou(2.5 * w, KAWA_Y, 0, math.pi, .15 + .85 * g, "#FF3A2A" if g > .3 else "#A83A34", TK * .9)
     v = V_("modoru", 2, 1.3)
     for j, (c, n) in enumerate((("#E8B62A", 1), ("#2F63C8", 3))):
         for i in range(n): e = es(t, v - .25 + .10 * (j + i), v + .25 + .10 * (j + i)); X.box((.0 + .0 * i, lerp_(.36, .08 + .024 * (j + i), e), TOPM + .008 + .05 * math.sin(math.pi * e)), (.20, .017, .009), X.mat("bo" + c, c, .3, coat=.4), bev=.0035).name = f"bo{j}{i}"; X.tama((.0, lerp_(.36, .08 + .024 * (j + i), e), TOPM + .0130 + .05 * math.sin(math.pi * e)), .0035, X.mat("boten", "#F4F4F4", .4), (1, 1, .3))
-    hito(2, "smile" if t < v else "joy", (.06, -.43 + .05 * es(t, v - .2, v + .3), .06), (-.16, -.47, .05), nod=.10); futari(t, "smile", "joy"); miru((0, .15, TOPM + .08), lerp_(1.24, 1.16, u), 34, lerp_(-6, 3, u))
+    hito(2, "smile" if t < v else "joy", (.06, -.43 + .05 * es(t, v - .2, v + .3), .06), (-.16, -.47, .05), nod=.10); futari(t, "smile", "joy"); z = es(t, 1.55, 2.3); miru((.09 * z, lerp_(.15, .06, z), TOPM + .08), lerp_(1.24, .92, z), lerp_(34, 40, z), lerp_(-6, 3, u))
 def s_deji(u):
     """4人の部屋をうしろに残す（手前のスマホは、clip_beam.py）。向かいの人が、お守りのように、白を立てる"""
     t = u * T_S["deji"]; heya(); h = es(t, .2, .6); haku(.0, lerp_(.44, .30, h), 1, k=2.6); hito(2, "joy", (.05, lerp_(-.48, -.42, h), .10), (-.16, -.47, .05), nod=.08); futari(t, "joy", "smile"); miru((0, .36, TOPM - .43), lerp_(1.52, 1.44, u), 26, lerp_(4, -2, u))
