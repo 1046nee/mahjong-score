@@ -18,7 +18,7 @@ _heads = heads_
 def heads_(): bpy.context.view_layer.update(); return {**_heads(), "_moji": [[k, tx, *[round(v, 4) for v in _utsu(p, z)], round(q, 3), c] for k, tx, p, z, q, c in MJ_]}
 for _n, _f in list(SW.SH.items()): SW.SH[_n] = (lambda n, f: lambda u: (NOW.__setitem__(0, n), SW.ZEN.__setitem__(0, 0), MJ_.clear(), f(u))[3])(_n, _f)
 JAN = "jan jan_next shin rure hiku".split()
-KAO = {"op": ("n", "joy", "smile", "joy"), "oya": ("n", "joy", "joy", "smile"), "nokoru": ("n", "worry", "worry", "worry"), "jan": ("n", "smile", "wow", "smile"), "shin": ("n", "wow", "wow", "wow"), "mata": ("n", "n", "worry", "n"), "ie": ("n", "smile", "wow", "smile")}
+KAO = {"op": ("n", "joy", "smile", "joy"), "oya": ("n", "joy", "joy", "smile"), "nokoru": ("n", "smile", "joy", "smile"), "kiroku_": ("n", "joy", "smile", "joy"), "jibun_": ("n", "joy", "joy", "joy"), "jan": ("n", "smile", "wow", "smile"), "shin": ("n", "wow", "wow", "wow"), "mata": ("n", "n", "worry", "n"), "ie": ("n", "smile", "wow", "smile")}
 def suwari(k, seki=(1, 2, 3)):
     """手を出した分だけ、卓へ寄って前にかがむ"""
     def f(u):

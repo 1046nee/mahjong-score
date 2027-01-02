@@ -68,6 +68,15 @@ def back(c, col):
     k = c + "se" + col
     if k not in X3._T: q = X3.tile_mesh(c).copy(); [q.materials.__setitem__(i, mat("se" + col, col, .32, coat=.4)) for i in range(len(q.materials)) if q.materials[i].name.startswith("back")]; X3._T[k] = q
     return k
+def etile(n, se):
+    """表に、絵（sekai_pai.py の pai_<n>.png）を彫って色を入れた牌。日本に無い牌（花牌・ジョーカー）"""
+    k = f"et{n}{se}"
+    if k not in X3._T:
+        import bmesh
+        q = X3.tile_mesh(back("z5", se)).copy(); q.materials.append(e_mat("pai_" + n, rough=.45, alpha=True)); w, h = TW * .43, TL * .43; bm = bmesh.new(); bm.from_mesh(q); u = bm.loops.layers.uv.active or bm.loops.layers.uv.new(); f = bm.faces.new([bm.verts.new((x * w, y * h, TT / 2 + .0009)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); f.material_index = len(q.materials) - 1
+        for l, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[u].uv = c
+        bm.to_mesh(q); bm.free(); X3._T[k] = q
+    return k
 def hai(n, c, p, rot=(0, 0, 0), k=1.0): o = tile(c, p, rot, SM * k); o.name = n; return o      # 寝かせた牌（表が上）
 RZ = lambda s: Matrix.Rotation(s * math.pi / 2, 3, "Z")
 def tatsu(n, c, x, y, k=1.0, z=TOP, yaw=0.0, lean=0.0, pitch=0.0):

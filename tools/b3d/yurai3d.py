@@ -5,7 +5,11 @@
 場面の中の時刻は t＝u×場面の秒（rt.json の say と同じ秒）で書く"""
 from kagaku3d import *
 from PIL import Image, ImageDraw, ImageFont
-D = dict(op=3.856, narabi=3.458, pin=2.844, pin9=2.921, so=2.818, taba=4.141, so9=2.939, man=3.689, man9=3.039, san=4.101, ichi=2.827, wake=5.568, tori=3.232, mawaru=4.531, sangen=5.028, mukasi=3.510, mushi=6.089, ryu=3.808, chizu=2.789, nihon=2.926, ima=2.854)      # 場面の秒（rt.json）
+D = dict(op=3.856, narabi=3.458, pin=2.844, pin9=2.921, so=2.818, taba=4.141, so9=2.939, man=3.689, man9=3.039, san=4.101, ichi=2.827, wake=5.568, tori=3.232, mawaru=4.531, jaku=5.0, chun=5.0, hatu=5.0, haku=4.6, atume=3.4, tamaru=4.6, mukasi=3.510, mushi=6.089, ryu=3.808, chizu=2.789, nihon=2.926, ima=2.854)      # 場面の秒（rt.json）
+_TL = {}
+for _f in (arg("--tl", ""), os.environ.get("YURAI_TL", "")):
+    if _f and os.path.exists(_f) and not _TL: import json; _TL = {q["key"]: q for q in json.load(open(_f, encoding="utf-8"))}; D.update({k: q["t"][1] - q["t"][0] for k, q in _TL.items()})
+def VT(k, tx, d): return next((x[0] - _TL[k]["t"][0] for x in _TL[k]["say"] if tx in x[2]), d) if k in _TL else d      # その言葉が始まる秒
 KIN, SHU, HISUI, DOU, AO = "#FFC65A", "#FF4A2E", "#35E0A0", "#C97A42", "#6FC8FF"      # 金・朱・翡翠・銅・青
 st = lambda t, a, b: smooth((t - a) / (b - a)); yama1 = lambda q: math.sin(math.pi * cl(q)); A3 = lambda P: np.asarray(P, float).reshape(-1, 3)
 sc.cycles.transparent_max_bounces = 32
@@ -343,16 +347,40 @@ def s_mushi(u=.6):
         x = (i - 2) * .40; a = st(t, 2.75 + .08 * i, 3.35 + .08 * i); b = st(t, 3.55 + .15 * i + .12 * (i == 4), 4.20 + .15 * i + .12 * (i == 4)); q = a * (1 - b); s_ = 1 if i % 2 else -1; f = TAU * (a + b); n = V3((0, -math.sin(f) * (q > .001), math.cos(f) if q > .001 else 1)).normalized()
         zeni((x + s_ * 2.6 * q, -.50 - .25 * math.sin(math.pi * q), .020 + 1.25 * q + .16 * math.sin(math.pi * q)), .155, n, e=.06)
     hikari((0, 0, .4), .72); light((1.4, -3.6, 2.4), C, 70, "#FFE3B0", 1.0); e = st(t, 2.2, 2.9); kam((0, lerp(.15, -.05, e), lerp(.74, .58, e)), lerp(lerp(2.0, 1.85, t / 2.2), 2.40, e), lerp(7, 20, e), lerp(-9, 8, smooth(u)), sh=.075)
-def s_sangen(u=.5):
-    """東西南北のまん中に中 → 發のまわりにコイン → 1枚なくなった列に、白"""
-    t = u * D["sangen"] - .57; butai("#EEF3F5", "#CFDDE2", .9, "#B4C6CE"); matto(11.5, 3.4); X_ = (-3.9, 0, 3.9); O = Okane(); K = 2.7
-    for i, (c, dx, dy) in enumerate((("z4", 0, 1), ("z1", 1, 0), ("z2", 0, -1), ("z3", -1, 0))): nekase(c, X_[0] + dx * .98, dy * 1.14, 2.1, 1, 0, c)
-    nekase("z7", X_[0], 0, 3.3, 1, .22 * yama1((t - .30) / .45), "chun"); hz = tateru("z6", X_[1], .25, 4.3, hop=hane_(t, 1.35, .10, .3)); hz.name = "hatsu"
-    for j, (x, y, n) in enumerate(((-.80, .15, 15), (-.52, -.42, 8), (-1.02, -.35, 6), (.80, .15, 17), (.52, -.42, 7), (1.02, -.35, 10), (0, -.72, 4))):
-        for i in range(n): a = 1.10 + .045 * i + .03 * j; q = cl((t - a) / .18); q > 0 and O.add((X_[1] + x + .008 * math.sin(i * 7 + j), y + .008 * math.cos(i * 5), .021 * (i + .5) + .6 * (1 - q) ** 2), EX, .175, 1.15)
-    O.out("zeni"); W_ = [("m1", -2), ("p5", -1), ("s7", 1), ("z1", 2)]; g = st(t, 3.35, 3.80)
-    for c, i in W_: nekase(c, X_[2] + i * .69, .35, K, 1, hane_(t, 3.80 + .04 * abs(i), .05, .24), f"r{i}")
-    f = pon(t, 2.15, .3); nekase("z5", X_[2], lerp(-.78, .35, g), lerp(3.3, K, g), 1, .22 * yama1(g), "haku"); hikari((X_[0], 0, .3), .9); hikari((X_[1], 0, .3), .9); hikari((X_[2], 0, .2), .9); a, b = st(t, .95, 1.35), st(t, 2.10, 2.55); x = lerp(lerp(X_[0], X_[1], a), X_[2], b); kam((x, lerp(lerp(-.05, 0, a), -.15, b), lerp(lerp(0, .55, a), 0, b)), lerp(lerp(3.1, 2.75, a), lerp(3.1, 3.75, st(t, 3.1, 3.8)), b), lerp(lerp(62, 17, a), 58, b), lerp(lerp(-8, 8, a), -4, b), sh=lerp(.095, .06, a))
+SAN_ = ("#EEF3F5", "#CFDDE2", .9, "#B4C6CE")
+def s_chun(u=.7):
+    """東・南・西・北が、方角のとおりに置かれる → 4つから、まん中へ線がのびる → まん中に、中"""
+    t = u * D["chun"]; butai(*SAN_); matto(7.2, 7.2); a, b = VT("chun", "東西南北", 1.6), VT("chun", "まん中", 3.2); R = 1.62
+    for i, (c, na, dx, dy) in enumerate((("z1", "東", 1, 0), ("z2", "南", 0, -1), ("z3", "西", -1, 0), ("z4", "北", 0, 1))):
+        q = pon(t, a + .02 + .22 * i, .24); q > .02 and nekase(c, dx * R, dy * R, 2.5 * max(.02, q), 1, .5 * (1 - cl(q)), c); l = st(t, b - .40, b + .02)
+        if l > .02: P = V3((dx * (R - .62), dy * (R - .62), .05)); w = bou(P, P.lerp(V3((dx * .55, dy * .55, .05)), l), .032, mat("senC", "#F2B63C", .4, .6)); w.name = f"sen{i}"
+    f = pon(t, b - .05, .30); nekase("z7", 0, 0, 3.3 * max(.02, lerp(.72, 1, f)), 1, .25 * yama1((t - b + .02) / .45), "chun"); hikari((0, 0, .3), 1.0); e = smooth(t / D["chun"]); z = smooth((t - a + .35) / .5); kam((0, lerp(0, -.05, z), 0), lerp(2.3, lerp(4.9, 4.6, e), z), lerp(54, 66, z), lerp(-9, 5, e))
+def s_hatu(u=.7):
+    """立った發のまわりに、銅銭が積み上がる → うしろに、お正月の赤い紙「恭喜發財」。同じ發の字"""
+    t = u * D["hatu"]; butai(*SAN_); matto(7.2, 4.2); O = Okane(); a, b = VT("hatu", "お金持ち", .9), VT("hatu", "お正月", 2.7); q = st(t, b - .15, b + .30)
+    hz = tateru("z6", 0, .25, 4.0, hop=hane_(t, a - .12, .10, .3)); hz.name = "hatsu"
+    for j, (x, y, n) in enumerate(((-.84, .15, 15), (-.56, -.42, 8), (-1.10, -.35, 6), (.84, .15, 17), (.56, -.42, 7), (1.10, -.35, 10), (0, -.72, 4))):
+        for i in range(n): k = a + .05 + .045 * i + .03 * j; w = cl((t - k) / .18); w > 0 and O.add((x + .008 * math.sin(i * 7 + j), y + .008 * math.cos(i * 5), .021 * (i + .5) + .6 * (1 - w) ** 2), EX, .175, 1.15)
+    O.out("zeni")
+    if q > .01:
+        Z = lerp(4.2, 2.20, q); box((0, .95, Z), (3.30, .03, .98), mat("akagami", "#C4201E", .75), bev=.01).name = "beni"; [box((0, .93, Z + s_ * .44), (3.18, .02, .03), mat("kin_", "#E8B83A", .35, .2), bev=0).__setattr__("name", f"kin{s_}") for s_ in (-1, 1)]
+        for i, c in enumerate("恭喜發財"): moji(c, V3((-1.17 + .78 * i, .915, Z)), .62 * (1 + .18 * (c == "發") * yama1((t - b - .45) / .5)), mat("kinji" + ("H" if c == "發" else ""), "#FFE08A" if c == "發" else "#E8B83A", .35, .9 if c == "發" else .15), (0, -1, 0), .03, name=f"kg{i}")
+    hikari((0, 0, .5), 1.0); light((0, -5, 2.4), (0, .5, 1.6), 60, "#FFF2DC", 1.5); e = smooth(t / D["hatu"]); kam((0, 0, lerp(.55, 1.28, q)), lerp(2.7, 3.75, q), lerp(16, 9, q), lerp(8, -5, e), sh=.06)
+def s_haku(u=.7):
+    """4枚の列の、1枚がなくなる → 予備の白が、そのすき間に、すっと入る"""
+    t = u * D["haku"]; butai(*SAN_); matto(7.2, 3.6); K = 2.7; a, b = VT("haku", "なくした", 1.7), VT("haku", "だから", 2.9); n = smooth((t - .55) / .5)
+    for c, i in (("m1", -2), ("p5", -1), ("s7", 1), ("z1", 2)): nekase(c, i * .69, .35, K, 1, hane_(t, a + .48 + .04 * abs(i), .05, .24), f"r{i}")
+    n < 1 and nekase("m5", -.0 + 3.4 * n, .35 + .9 * n, K, 1, .6 * math.sin(math.pi * n), "nai", yaw=-1.2 * n); g = st(t, a, a + .48); nekase("z5", 0, lerp(-.80, .35, g), lerp(3.3, K, g), 1, .22 * yama1(g) + .16 * yama1((t - b) / .45), "haku")
+    hikari((0, 0, .2), 1.0); e = smooth(t / D["haku"]); z = st(t, b - .1, b + .5); kam((0, lerp(-.15, .20, z), 0), lerp(lerp(3.9, 3.6, e), 2.5, z), 58, lerp(-6, 4, e))
+def s_jaku(u=.8):
+    """孔雀・雀・麻雀 を、「雀」の字が縦にそろうように立てる → 最後に「雀」の3つが、いっしょに光る。手前に、一索の牌"""
+    t = u * D["jaku"]; butai("#F3ECDD", "#E2D3B4", .9, "#CDB88E"); matto(6.4, 3.2); a, b, c, f = VT("jaku", "孔雀", .9), VT("jaku", "、雀にも", 1.9), VT("jaku", "麻雀の", 3.2), VT("jaku", "雀の字", 3.8); h = .74; sumi = mat("sumiJ", "#2A2A2E", .6); hi = st(t, f - .05, f + .25)
+    for i, (k, t0) in enumerate((("孔", a), ("", b), ("麻", c))):
+        q = pon(t, t0, .24); z = 2.36 - .82 * i
+        if q <= .03: continue
+        k and moji(k, V3((-.45, .45, z)), h * q, sumi, (0, -1, 0), .07, name=f"jl{i}"); aka = mat("akaJ%d" % int(hi * 8), "#C8281E", .5, .55 * int(hi * 8) / 8); moji("雀", V3((.45, .45, z)), h * q * (1 + .16 * yama1((t - f - .07 * i) / .4)), aka, (0, -1, 0), .07, name=f"jr{i}")
+    if hi > .02: [bou((.45 + s_ * .47, .47, .30), (.45 + s_ * .47, .47, .30 + 2.50 * hi), .018, mat("kinJ", "#E8A82A", .4, .6)).__setattr__("name", f"waku{s_}") for s_ in (-1, 1)]
+    nekase("s1", -1.55, -.55, 2.3, 1, .12 * yama1((t - f) / .45), "s1j", yaw=.12); hikari((0, 0, 1.2), 1.0); light((0, -6, 2.6), (0, .4, 1.5), 70, "#FFF2DC", 1.6); e = smooth(t / D["jaku"]); kam((-.02, .2, 1.32), lerp(3.55, 3.3, e), 8, lerp(9, -4, e), sh=.05)
 def s_ryu(u=.8):
     """昔の中と發が、くるっと回ると、龍と鳳"""
     t = u * D["ryu"]; butai(*KURA); K = 4.1; box((0, -.15, -.06), (3.1, 2.2, .12), mat("kidai", "#5A3A22", .5), bev=.03)
@@ -386,16 +414,18 @@ def s_nihon(u=.8):
     t = u * D["nihon"]; chizu(); chimei(); [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects) if o.name.startswith("中国")]; jiten(PEK, 1); ryuhou(1.0)
     for i, c in enumerate(("z7", "z6", "z5")): q = st(t, .30, 1.25); pyon = hane_(t, 1.34 + .34 * i, .16, .30); A = SHA + V3((-.72 + .30 * i, -.22, 0)); B = JPN + V3((-.27 + .215 * i, .01 + .035 * i, 0)); K = lerp(1.08, .80, q); p = A.lerp(B, q) + V3((0, -.30 * yama1(q), 0)); face(c, (p.x, p.y, .052 + TL * K / 2 + .30 * yama1(q) + pyon), (.10 * math.sin(6 * q), -1, .0), k=K).name = c
     hikari((.8, 0, 0), .8, 1.2); e = smooth((t - .1) / 1.7); kam(V3((.05, .05, .1)).lerp(V3((.66, -.08, .12)), e), lerp(2.5, 3.1, e), lerp(42, 42, e), lerp(-8, 6, e))
-TE_ = ("m1", "m9", "p1", "p9", "s1", "s9", "z1", "z2", "z3", "z4", "z5", "z6", "z7")      # 国士無双。最後は、一索でアガる（中・發・白も、1と9も、全部入る）
+def zen34(t, t0, K=1.45, g=.40):
+    """マットの上に、34種類の牌が全部（上から 筒子・索子・萬子・字牌）。t0 から、左から順に、小さくはねる"""
+    for r_, L in enumerate([[f"{s_}{n}" for n in range(1, 10)] for s_ in "psm"] + [[f"z{n}" for n in range(1, 8)]]):
+        for i, c in enumerate(L): nekase(c, (i - (len(L) - 1) / 2) * g, 1.02 - .56 * r_, K, 1, .07 * yama1((t - t0 - .035 * i - .05 * r_) / .26), c)
 def s_ima(u=.9):
-    """手牌を左から流して見る → 最後の一索が、右はしに入る → うしろに、始めの27枚"""
-    t = u * D["ima"]; butai("#F8F0DE", "#EFDFC0", .9, "#DCC49A"); matto(8.6, 4.6, (1.2, .30)); K = 1.72; g = .43; x0 = -6.6 * g; xe = x0 + 13 * g + .14; xc = xe - 3 * g - .07; z = smooth((t - 1.66) / .42)
-    for r, s in enumerate("psm"):
-        for n in range(1, 10): nekase(f"{s}{n}", xc + (n - 5) * .375, 1.90 - .50 * r, 1.33, 1, .05 * yama1((t - 2.0 - .03 * n) / .25), f"{s}{n}")
-    hz = 1.45; f = smooth((t - 1.00) / (hz - 1.00)); za, zb = smooth(z * 2), smooth(z * 2 - 1)
-    for i, c in enumerate(TE_):      # ツモったあと、7枚ずつの2段に分かれる（14枚が、全部うつる）
-        ue = i < 7; x1 = xc - .07 + ((i if ue else i - 7) - 3) * g; nekase(c, lerp(x0 + i * g, x1, zb), -.45 + (.43 if ue else -.25) * za, K, 1, hane_(t, hz + .018 * (12 - i), .05, .18), f"te{i}")
-    f > 0 and nekase("s1", xe + .5 * (1 - f), -.45 - .9 * (1 - f) - .25 * za, K, 1, 1.0 * (1 - f) + .06 * yama1((t - hz) / .18), "agari")
-    hikari((xc - .3, .3, 0), .95, 1.1); q = smooth(t / 1.45) * .5 + .5 * cl(t / 1.45); e = st(t, 1.60, 2.10); kam((lerp(lerp(x0 + .9, xe - .55, q), xc, e), lerp(-.42, .28, e), .05), lerp(2.0, 3.72, e), lerp(52, 64, e), lerp(-9, 3, q))
-SH = dict(op=s_op, narabi=s_narabi, pin=s_pin, pin9=s_pin9, so=s_so, taba=s_taba, so9=s_so9, man=s_man, man9=s_man9, san=s_san, ichi=s_ichi, tori=s_tori, mawaru=s_mawaru, wake=s_wake, mukasi=s_mukasi, mushi=s_mushi, sangen=s_sangen, ryu=s_ryu, chizu=s_chizu, nihon=s_nihon, ima=s_ima)
+    """始めの27枚と、字牌の7枚。お金も、鳥も、方角も、全部、毎日さわっている牌の中に（アガリの場面は出さない。2027-01-02 ユーザーの指定）"""
+    t = u * D["ima"]; butai("#F8F0DE", "#EFDFC0", .9, "#DCC49A"); matto(7.0, 4.6); zen34(t, VT("ima", "全部", 1.2)); hikari((0, .2, 0), .95, 1.1); e = smooth(t / D["ima"]); kam((0, .18, .05), lerp(2.6, 4.3, smooth(t / 1.1)), lerp(50, 62, smooth(t / 1.1)), lerp(-10, 3, e))
+def s_atume(u=.5):
+    """34枚をうしろに残して、手前にスマホ（コレクションの画面。クリップで重ねる）"""
+    t = u * D["atume"]; butai("#F8F0DE", "#EFDFC0", .9, "#DCC49A"); matto(7.0, 4.6); zen34(t, .3); hikari((0, .2, 0), .95, 1.1); kam((0, .18, .05), lerp(4.3, 4.1, smooth(u)), 62, 3)
+def s_tamaru(u=.5):
+    """同じ場所。牌が、1枚ずつはねる（手前のスマホは、クリップで重ねる）"""
+    t = u * D["tamaru"]; butai("#F8F0DE", "#EFDFC0", .9, "#DCC49A"); matto(7.0, 4.6); zen34(t, .2); hikari((0, .2, 0), .95, 1.1); kam((0, .18, .05), lerp(4.1, 3.9, smooth(u)), 62, lerp(3, -3, smooth(u)))
+SH = dict(op=s_op, narabi=s_narabi, pin=s_pin, pin9=s_pin9, so=s_so, taba=s_taba, so9=s_so9, man=s_man, man9=s_man9, san=s_san, ichi=s_ichi, tori=s_tori, mawaru=s_mawaru, jaku=s_jaku, wake=s_wake, mukasi=s_mukasi, mushi=s_mushi, chun=s_chun, hatu=s_hatu, haku=s_haku, ryu=s_ryu, chizu=s_chizu, nihon=s_nihon, ima=s_ima, atume=s_atume, tamaru=s_tamaru)
 if __name__ == "__main__": main(SH, {})
