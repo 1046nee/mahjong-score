@@ -67,7 +67,7 @@ def hai_t(n, c, x, y, z, k=1.0, rz=0.0, furu=True, neru=False):
 # ================= 先生のかばん =================
 def s_umi(u):
     """中国の教室。黒板の前の先生（全身） → 台の上のかばんのふたを、先生が閉じる"""
-    t = u * SEC["umi"]; kokuban(1.5, (("あ い う え お", 0, 2.02, .20), ("こ ん に ち は", 0, 1.66, .15), ("A   B   C", 0, 1.35, .15)), mado=(-2.1, 2.1)); b = S_("umi", 3) - .10; KG.KIRI["umi"] = b / SEC["umi"]; a = tw_(t, b + .62, .46); dai((.46, .22), .74, .46, .50); kaban3((.46, .20, .5005), 1 - a, 0, .56)
+    t = u * SEC["umi"]; kokuban(1.5, (("あ い う え お", 0, 1.70, .19), ("こ ん に ち は", 0, 1.38, .15)), mado=(-2.1, 2.1)); b = S_("umi", 3) - .10; KG.KIRI["umi"] = b / SEC["umi"]; a = tw_(t, b + .62, .46); dai((.46, .22), .74, .46, .50); kaban3((.46, .20, .5005), 1 - a, 0, .56)
     if t < b: v = t / b; TTT(4, "sensei", -.34, .30, "smile", (V3((.24, -.66, 1.28 + .03 * math.sin(t * 5))), V3((-.16, -.74, .96))), FR - .05, turn=.18 * math.sin(t * 1.7), nod=.04 * math.sin(t * 3)); mi((lerp(-.10, .02, v), .3, lerp(1.06, 1.00, v)), lerp(2.45, 1.95, smooth(v)), 7, lerp(-9, 5, v), 3.4); return
     v = (t - b) / (SEC["umi"] - b); L = V3((-.30, -.56, lerp(1.16, .97, a))); TTT(4, "sensei", -.34, .30, "joy" if a > .9 else "smile", (R0, L), FR, turn=-.35, nod=.16); mi((lerp(.10, .14, v), .2, .80), lerp(1.72, 1.50, smooth(v)), lerp(33, 24, v), lerp(7, -3, v), 3.4)
 # ================= 雪の樺太 =================
@@ -108,27 +108,27 @@ def s_cafe(u):
     if t < A:
         v = t / A
         for s in (1, 2, 3): [(lambda P, i: hai_t(f"ch{s}_{i}", "z5", P.x, P.y, TOPM + .002, 1.25, s * math.pi / 2))(Rz(s) @ V3(((i - 4) * .0335, -.270, 0)), i) for i in range(9)]      # 見えるのは、牌の背（竹）
-        d = tw_(t, .25, .75); [hai_t(f"cm{i}", c, (i - 2) * .074, .0, TOPM + .002 + .55 * (1 - cl((t - .30 - .09 * i) / .28) ** 2 if t > .30 + .09 * i else 1), 2.0) for i, c in enumerate(("m1", "p5", "s1", "z6", "p1")) if t > .30 + .09 * i]
+        d = tw_(t, .25, .75); [hai_t(f"cm{i}", c, (i - 2) * .074, lerp(-.40, .0, smooth((t - .30 - .07 * i) / .34)), TOPM + .002, 2.0) for i, c in enumerate(("m1", "p5", "s1", "z6", "p1"))]
         suwa4(5, "cf1", 1, "joy", (.13, -.40 + g(1), TOPM + .05), None, nod=.08, turn=.15 * math.sin(t * 2)); suwa4(6, "cf2", 2, "smile", None, (-.13, -.40 - g(2), TOPM + .05), nod=.10); suwa4(7, "cf3", 3, "smile", (.13, -.40 + g(3), TOPM + .05), None, nod=.08, turn=-.15 * math.sin(t * 2 + 1)); mi((0, .18, 1.03), lerp(2.35, 2.05, smooth(v)), 15, lerp(-10, 2, v), 3.4); return
     if t < B_:
         v = (t - A) / (B_ - A); suwa4(5, "cf1", 1, "worry", (.13, -.42, TOPM + .04), None, nod=.16, turn=-.42, lean=.18); suwa4(6, "cf2", 2, "worry", (.13, -.44, TOPM + .09), (-.13, -.44, TOPM + .09), nod=.20 + .03 * math.sin(t * 4), lean=.10); suwa4(7, "cf3", 3, "worry", None, (-.13, -.42, TOPM + .04), nod=.16, turn=.42, lean=.18)
-        sasshi((0, .35, TOPM + .165), (.95, 0, math.pi), .21); mi((0, .26, 1.05), lerp(2.05, 1.88, v), 13, lerp(7, 3, v), 3.4); return
+        [hai_t(f"cm{i}", c, (i - 2) * .074, .0, TOPM + .002, 2.0) for i, c in enumerate(("m1", "p5", "s1", "z6", "p1"))]; sasshi((0, .35, TOPM + .165), (.95, 0, math.pi), .21); mi((0, .26, 1.05), lerp(2.05, 1.88, v), 13, lerp(7, 3, v), 3.4); return
     v = (t - B_) / (SEC["cafe"] - B_); sasshi((0, -.02, TOPM + .020), (0, 0, .05 - .03 * v), .30); mi((0, -.01, TOPM + .03), lerp(.66, .58, v), 62, lerp(-5, 3, v), 3.2, 11)
 # ================= こたつの天板を返す =================
 SUK = yomu("suwaru3d"); SUK.X3._T.update({k: v for k, v in X._T.items() if k not in SUK.X3._T}); SUK.ZEN[0] = 0
 def s_kotatsu(u):
     """2人が、こたつの天板を持ち上げて、くるっと返す → 裏の緑の布が上になる → 山が、4辺にそろう"""
-    t = u * SEC["kotatsu"]; a, b = .62, S_("kotatsu", 2) + .05; q = cl((t - a) / (b - a)); up = smooth(q / .36) * (1 - smooth((q - .66) / .34)); r = smooth((q - .20) / .60); c = [0]
+    t = u * SEC["kotatsu"]; a, b = .42, S_("kotatsu", 2) - .20; q = cl((t - a) / (b - a)); up = smooth(q / .36) * (1 - smooth((q - .66) / .34)); r = smooth((q - .20) / .60); c = [0]
     def f():
         e = add(bpy.data.objects.new("heya", None)); SUK.ie(e, ita=False, hiza0=0); SUK.akari((1, 0, 0)); g = add(bpy.data.objects.new("ita", None)); g.location = (0, 0, -.16 + 4.75 * up); g.rotation_euler = (math.pi + math.pi * r, 0, 0); SUK.tenban(g, .16)
         for s in range(4):
             v = cl((t - b - .12 - .11 * s) / .30)
             if v > 0: SUK.yamas(seki=(s,), z=2.2 * (1 - v * v) + .10 * math.sin(math.pi * cl((t - b - .42 - .11 * s) / .16)))
-    oku_(f, (0, 0, TOPM), .1); z = -.16 + 4.75 * up; dz = .30 * up
+    oku_(f, (0, 0, TOPM), .1); z = min(-.16 + 4.75 * up, 1.9)
     for i, s, lk in ((5, 1, "sh1"), (6, 3, "sh2")):
-        fuku(i, lk); e = SUK.Rz(s * math.pi / 2); H = {sd: sekai(e @ V3((sd * .55, -4.42, z + .02))) - V3((0, 0, dz)) for sd in (1, -1)}
+        fuku(i, lk); e = SUK.Rz(s * math.pi / 2); H = {sd: sekai(e @ V3((sd * .55, -4.42, z + .02))) for sd in (1, -1)}
         if q >= 1: w = tw_(t, b + .05, .3); H = {sd: H[sd].lerp(sekai(e @ V3((sd * 1.25, -4.55, .35))), w) for sd in H}
-        suwaraseru(i, s, "smile" if q < .3 else "wow" if q < .95 else "joy", H, .06, .05, True, 0, .02 + .08 * (q >= 1)); RT(i).location.z += dz
+        suwaraseru(i, s, "smile" if q < .3 else "wow" if q < .95 else "joy", H, .06, .05, True, 0, .02 + .08 * (q >= 1))
     w = tw_(t, b - .15, .7); mi((0, .10 - .04 * w, lerp(TOPM + .16 + .12 * up, TOPM + .06, w)), lerp(1.98, 1.90, w), lerp(24, 44, w), lerp(-6, 4, u), 3.2)
 # ================= 締め =================
 def s_owari(u):

@@ -14,14 +14,14 @@ def OVER(im, k, u, d, A, s):
     if k == "umi": ue(im, "1909年ごろ・中国", u, S_(k, 1), S_(k, 3) - .1)
     if k == "chizu":
         for tx, (x, y, a) in F.items(): fd(im, x * W, y * H, tx.strip("\u200b"), a, OR if "樺太" in tx else INK, 50)
-    if k == "yuki": ue(im, "樺太（からふと）", u, .10)
+    if k == "yuki": ue(im, "樺太（からふと）", u, .10, S_(k, 1) - .24)
     if k == "cafe":
         ue(im, "1920年代・東京", u, S_(k, 1) + .3, S_(k, 3) - .25); h = A.get("G")
         if h: bubble(im, h, "ポンって、何だ？", u - S_(k, 3), 62, -190, till=S_(k, 4) - S_(k, 3) - .12)
     if k == "machi":
-        p = S_(k, 2) + .42; e = S_(k, 3) - .16
+        p = S_(k, 2) - .06; e = S_(k, 3) - .16
         for tx, (x, y, a) in F.items(): c = "チー" in tx; on = c and u > p; fd(im, x * W, y * H, "チーが取る" if on else tx.strip("\u200b"), a, OR if on else INK, 54)
-        ue(im, "今のルールは、ポンが先", u, p + .10, e, 420, 56)
+        ue(im, "今のルールは、ポンが先", u, .30, e, 400, 56)
     if k == "riichi":
         for tx, (x, y, a) in F.items(): fd(im, x * W, y * H, tx.strip("\u200b"), a, INK, 52)
     if k == "ima": bubble(im, (.50, .36), "ツモ！", u - S_(k, 2) - .28, 84, -150)
@@ -29,6 +29,6 @@ def OVER(im, k, u, d, A, s):
 def CUES():
     a = lambda k, x: at_(k) + x; c = [FO.cue(a("op", .05), "牌"), FO.cue(a("op", .90), "置く", 1), FO.cue(a("op", 1.45), "布", 2), FO.cue(a("mawaru", .30), "めくる", 0), FO.cue(a("fuda", .35), "紙", 2), FO.cue(a("fuda", S_("fuda", 2)), "めくる", -4), FO.cue(a("zeni", .55), "牌", -4), FO.cue(a("zeni", S_("zeni", 1) + .2), "棒", -4)]
     c += [FO.cue(a("hone", S_("hone", 1) + .42), "牌", 5)] + [FO.cue(a("hone", S_("hone", 2) + .10 + .13 * j), "牌", -3) for j in (0, 2)] + [FO.cue(a("umi", S_("umi", 3) + .80), "置く", 2), FO.cue(a("chizu", .05), "布", 0), FO.cue(a("yuki", S_("yuki", 1)), "牌", -4), FO.cue(a("america", .10), "ブーン", -4), FO.cue(a("america", 1.3), "倒牌", -3)]
-    c += [FO.cue(a("cafe", .58), "牌", -2), FO.cue(a("cafe", S_("cafe", 4)), "めくる", -2), FO.cue(a("machi", .55), "牌", 2), FO.cue(a("machi", S_("machi", 1)), "牌", -2), FO.cue(a("machi", S_("machi", 2) + .42), "牌", 3), FO.cue(a("machi", S_("machi", 3) + .25), "倒牌", -4), FO.cue(a("akari", S_("akari", 2)), "ピッ", -6), FO.cue(a("akari", S_("akari", 3) + .1), "キラ", -2)]      # 灯りが消える場面は、音を足さない
-    c += [FO.cue(a("riichi", .45), "牌", 2), FO.cue(a("riichi", .78), "棒"), FO.cue(a("riichi", S_("riichi", 1) + .6), "牌", 1), FO.cue(a("kotatsu", .70), "布"), FO.cue(a("kotatsu", S_("kotatsu", 2) + .05), "ドン", -4), FO.cue(a("kotatsu", S_("kotatsu", 2) + .5), "倒牌", -4), FO.cue(a("ima", 1.42), "牌", 3), FO.cue(a("ima", 1.85), "倒牌", 2)]; return c
+    c += [FO.cue(a("cafe", .58), "牌", -2), FO.cue(a("cafe", S_("cafe", 4)), "めくる", -2), FO.cue(a("machi", .55), "牌", 2), FO.cue(a("machi", S_("machi", 1)), "牌", -2), FO.cue(a("machi", S_("machi", 2) - .02), "牌", 3), FO.cue(a("machi", S_("machi", 3) + .25), "倒牌", -4), FO.cue(a("akari", S_("akari", 2)), "ピッ", -6), FO.cue(a("akari", S_("akari", 3) + .1), "キラ", -2)]      # 灯りが消える場面は、音を足さない
+    c += [FO.cue(a("riichi", .45), "牌", 2), FO.cue(a("riichi", .78), "棒"), FO.cue(a("riichi", S_("riichi", 1) + .6), "牌", 1), FO.cue(a("kotatsu", .50), "布"), FO.cue(a("kotatsu", S_("kotatsu", 2) - .20), "ドン", -4), FO.cue(a("kotatsu", S_("kotatsu", 2) + .25), "倒牌", -4), FO.cue(a("ima", 1.42), "牌", 3), FO.cue(a("ima", 1.85), "倒牌", 2)]; return c
 ACTION = ("op", "mawaru", "fuda", "zeni", "hone", "umi", "chizu", "yuki", "america", "cafe", "machi", "akari", "kieru", "riichi", "kotatsu", "ima")
