@@ -53,14 +53,14 @@ def heads_():
     return o
 def M4(p, k=0.0): m = Matrix.Rotation(k, 4, "Z"); m.translation = V3(p); return m
 # ---- 1 つかみ ----
-KAWARI = (("hk", "p1", 0.0), ("tw", "m1", .66), ("vn", "z6", 1.28), ("us", "s5", 1.90)); OPC = 2.56
+KAWARI = (("hk", "z7", 0.0), ("tw", "vf0", .66), ("vn", "vf8", 1.28), ("us", "uj0", 1.90)); KNA = dict(hk="香港 37mm", tw="台湾の花牌", vn="ベトナムの皇帝牌", us="アメリカのジョーカー"); OPC = 2.56      # 始めに、その場所らしい牌を出す（大きさ・花牌・皇帝・ジョーカー。2027-01-02 ユーザーの指定）
 def s_op(u):
     """日本の牌のとなりで、もう1枚が入れかわる → 宇宙へ引くと、7か所に旗が立つ"""
     t = u * SEC["op"]
     if t < OPC:
-        chijou(t); k, c, a = [q for q in KAWARI if t >= q[2]][-1]; b = t - a + (.10 if a == 0 else 0); z = .055 * max(0, 1 - b / .13) ** 1.2; kk = OK_[k]; nb = 1 + .07 * math.exp(-9 * max(0, b - .13)) * math.sin(34 * max(0, b - .13)); o = tatsu_h("kawari", SW.back(c, SE[k]), .034, 0, kk, T0 + .003 + z, -.14); o.scale = (kk * SM, kk * SM * nb, kk * SM); h = .010 * 4 * (lambda v: v * (1 - v))(cl((b - .12) / .24)); tatsu_h("nihon", "z7", -.032, 0, 1.0, T0 + .003 + h, .14, .10 * math.sin(40 * max(0, b - .12)) * math.exp(-10 * max(0, b - .12)))
+        chijou(t); k, c, a = [q for q in KAWARI if t >= q[2]][-1]; b = t - a + (.10 if a == 0 else 0); z = .055 * max(0, 1 - b / .13) ** 1.2; kk = OK_[k]; nb = 1 + .07 * math.exp(-9 * max(0, b - .13)) * math.sin(34 * max(0, b - .13)); o = tatsu_h("kawari", SW.etile(c, SE[k]) if c[1] in "fj" else SW.back(c, SE[k]), .034, 0, kk, T0 + .003 + z, -.14); o.scale = (kk * SM, kk * SM * nb, kk * SM); h = .010 * 4 * (lambda v: v * (1 - v))(cl((b - .12) / .24)); tatsu_h("nihon", "z7", -.032, 0, 1.0, T0 + .003 + h, .14, .10 * math.sin(40 * max(0, b - .12)) * math.exp(-10 * max(0, b - .12)))
         SW.hata("jp", M4((-.064, .052, T0 + .003)), .052, 1, t, "fjp", 1.15); SW.hata(SW.HATA[k], M4((.006, .060, T0 + .003)), .058, soto(b, .02, .25), t, "fka", 1.25); SW.hahen((.034, 0, T0 + .004), b - .13, 40, int(a * 9) + 1, .05, .0011) if False else None
-        r = math.exp(-7 * b); fd("日本", (-.032, -.012, T0), 54, "d", 1, 46); fd(SW.NAMAE[k], (.034, -.012, T0), 54, "k", cl((b - .05) / .1), 46); w_ = .142 + .022 * r; miru2(((0, .0, T0 + .041), w_, 8, -9 + 6 * t), ((0, .0, T0 + .041), w_, 8, -9 + 6 * t), 0, 6.0); return
+        r = math.exp(-7 * b); fd("日本 26mm" if k == "hk" else "日本", (-.034, -.012, T0), 46, "d", 1, 46); fd(KNA[k], (.034 if k in ("hk", "tw") else .026, -.012, T0), 46, "k", cl((b - .05) / .1), 46); w_ = .136 + .022 * r; miru2(((0, .0, T0 + .041), w_, 8, -9 + 6 * t), ((0, .0, T0 + .041), w_, 8, -9 + 6 * t), 0, 6.0); return
     s = t - OPC; heya(None); SW.hosizora(); SW.chikyu(); q = smooth((s - 1.02) / .62); lo = lerp(119, 232, q); la = lerp(27, 33, q); SW.gtaiyo(lo, la); SW.gcam(lo, la, lerp(lerp(1.75, 2.02, soto(s, 0, .9)), 2.75, q), lerp(9, 12, q), 50, 3)
     for j, kk in enumerate(("vn", "hk", "tw", "sc", "cn", "jp", "us")): a = .05 + .15 * j if j < 6 else 1.42; g = cl((s - a) / .18); g > 0 and SW.hata_g(kk, (.125 if j < 6 else .40) * max(.05, hane(s, a, .22)), soto(s, a + .05, .22), t, ue=.10 * (1 - g) ** 2)
     utsusu_("op")
@@ -165,7 +165,7 @@ def s_vn(u):
         if g <= 0: continue
         p = V3(((q - 7.5) * w, (4.5 - r) * h, T0 + .0015 + AT * k / 2 + .10 * (1 - g) ** 2)); hai(f"v{i}", SW.back(cs[i], SE["vn"]) if i < 136 else SW.etile(f"vf{i - 136}", SE["vn"]) if i < 152 else SW.etile(f"vj{i - 152}", SE["vn"]), p, (0, 0, 0), k)
     a_ = iu("vn", "160枚") - VNC; fd("136＋花16＋ジョーカー8", (0, .24, T0), 46, "d", soto(b, a_, .2), -64); q = smooth(b / 2.4); miru2(((0, .0, T0), .62, 48, -12), ((0, -.07, T0), .78, 60, 3), q, 9)
-VN3 = iu("vn3", "これは") - .10; VN4 = iu("vn3", "こっちは") - .10
+VN3 = iu("vn3", "筒は") - .10; VN4 = iu("vn3", "總は") - .10; YOMI = ("そう", "とう", "さく", "まん", "ごう", "き", "げん", "か")      # 8枚の字の読み（はじめは読みを、「なれる牌が」から、なれる牌を出す）
 def kohi(p):
     """しずくを落とす、金物のふたが乗ったコーヒー"""
     p = V3(p); g = SW.M("#D8DEE0", .2, me=.9); SW.C(p + V3((0, 0, .003)), .046, .005, "#F4EBD8", co=.5); SW.C(p + V3((0, 0, .034)), .025, .058, "#3A1E10", r2=.030, r=.1, co=.8); SW.C(p + V3((0, 0, .066)), .040, .005, g); SW.C(p + V3((0, 0, .084)), .026, .034, g); SW.C(p + V3((0, 0, .103)), .028, .005, g); SW.S(p + V3((0, 0, .109)), .0055, g)
@@ -187,7 +187,7 @@ def s_vn3(u):
         for i, n in enumerate(JKN):
             r, q = divmod(i, 4); g = cl((t - .02 - .04 * i) / .22); x, y = (q - 1.5) * WT * k * 1.26, (.5 - r) * LT * k * 1.62 + .004
             if g > 0: hai(f"j{i}", SW.etile(f"vj{i}", SE["vn"]), V3((x, y, T0 + .0015 + AT * k / 2 + .06 * (1 - g) ** 2 + .010 * math.sin(math.pi * cl((t - a - .09 * i) / .25)))), (0, math.pi * (1 - smooth(g)), 0), k)
-            fd(n, (x, y - LT * k / 2, T0 + .004), 36, "d", soto(t, a + .09 * i, .2), 32)
+            fd(YOMI[i] if t < a + .09 * i else n, (x, y - LT * k / 2, T0 + .004), 36, "k" if t < a + .09 * i else "d", 1 if t >= a + .09 * i else cl((g - .5) * 2), 32)
         miru2(((0, -.006, T0 + .01), .230, 62, 5), ((0, -.006, T0 + .01), .208, 66, -3), smooth(t / 2.4), 8); return
     z = t >= VN4; b = t - (VN4 if z else VN3); w = WT * k * 1.05; kohi((.0, .33, T0 + .002))
     for g_, (x0, (c1, c2)) in enumerate(((-.0625, ("p4", "p6")), (.0625, ("m4", "m6")))):
@@ -328,6 +328,39 @@ def s_ochi(u):
         else: p = q(.03, -.50); [hai(f"jc{x}", SW.back("z5", SE["cn"]), p + V3((0, 0, AT * 1.3 * (x + .5))), (math.pi, 0, yw), 1.3) for x in range(3)]
     miru2(((0, .42, 1.06), 1.90, 29, -10), ((0, .36, 1.06), 2.40, 28, 3), smooth(t / 1.6), 11)
 # ---- 締め ----
+# ---- 世界麻雀（リーチ麻雀の世界大会） ----
+def s_wrc(u):
+    """地球が回る。牌が1周し、4つの開催地に、光る点がともる"""
+    t = u * SEC["wrc"]; heya(None); SW.hosizora(); SW.chikyu(); lo = lerp(150, 20, smooth(t / SEC["wrc"])); SW.gtaiyo(lo, 30); SW.gcam(lo, 30, lerp(2.9, 2.6, u), 12, 50, 3)
+    for j, k in enumerate(("w25", "w22", "w14", "w17")): g = cl((t - .9 - .35 * j) / .25); g > 0 and setattr(SW.tama(gp(*SW.BASHO[k], 1.025), .020 * (1 + .6 * math.sin(math.pi * g)), SW.M("#FFD24A", .4, 4)), "name", "kai" + k)
+    a = math.radians(lo - 60 + 130 * u); p = V3((math.cos(a) * 1.16, math.sin(a) * 1.16, .48)); o = SW.tile(SW.back("z7", None), p, (0, 0, 0), .34); o.rotation_euler = (1.2, t * 2.4, a + math.pi / 2); o.name = "wpai"; utsusu_("wrc")
+WRN = ("w14", "w17", "w22", "w25"); _w = lambda tx: iu("wrc2", tx) - .30; WRT = [0.0, _w("ラスベガス"), _w("ウィーン"), _w("東京")]
+def tabi_(k0, k1, q):
+    """開催地 k0 → k1 へ、近いほうの向きに回る途中の（経度, 緯度）"""
+    (a, b), (c, d) = SW.BASHO[k0], SW.BASHO[k1]; e = (c - a + 180) % 360 - 180; return a + e * q, lerp(b, d, q)
+def s_wrc2(u):
+    """パリ → ラスベガス → ウィーン → 東京。地球が回って、止まった所に、旗が立つ"""
+    t = u * SEC["wrc2"]; heya(None); SW.hosizora(); SW.chikyu(); n = max(j for j in range(4) if t >= WRT[j]); q = smooth((t - WRT[n]) / .42) if n else 1; lo, la = tabi_(WRN[max(0, n - 1)], WRN[n], q); lo = lo if n else lerp(20 + 24, SW.BASHO["w14"][0], smooth(t / .6)); SW.gtaiyo(lo, 30); z = .22 * math.sin(math.pi * q) if n else 0; SW.gcam(lo, la, 2.05 + z, 16, 50, 4)
+    for j in range(n + 1): b = t - WRT[j] - (.30 if j else .35); g = cl(b / .16); g > 0 and SW.hata_g(WRN[j], .24 * max(.05, hane(b, 0, .22)) if j == n else .13, soto(b, .04, .22), t, ue=.10 * (1 - g) ** 2)
+    utsusu_("wrc2")
+WRC37 = ("jp", "us", "fr", "at", "cn", "tw", "hk", "kr", "vn", "id", "sg", "au", "ca", "gb", "ie", "de", "nl", "be", "ch", "it", "es", "pt", "dk", "se", "no", "fi", "pl", "cz", "sk", "hu", "si", "ro", "ua", "br", "ar", "cl", "uy")
+def s_wrc3(u):
+    """地球の上の空に、37の国旗が、重ならずに5段でならぶ（8・8・7・7・7）"""
+    t = u * SEC["wrc3"]; heya(None); SW.hosizora(); SW.chikyu(); lo = 139 + 10 * u; SW.gtaiyo(lo, 30); SW.gcam(lo, 14, 2.9, -4, 50, 26); utsusu_("wrc3"); bpy.context.view_layer.update(); d = 1.2; V = cam.data.view_frame(scene=sc); x0, x1, y0, y1 = min(v.x for v in V), max(v.x for v in V), min(v.y for v in V), max(v.y for v in V); k_ = d / -V[0].z; M_ = cam.matrix_world; R_ = M_.to_3x3().normalized(); W1 = (x1 - x0) * k_; i = 0
+    for r, n in enumerate((8, 8, 7, 7, 7)):
+        for j in range(n):
+            g = cl((t - .25 - .035 * i) / .2); c = WRC37[i]; i += 1; sx, sy = .5 + (j - (n - 1) / 2) * .098, .178 + r * .0445
+            if g <= 0: continue
+            w = .086 * W1 * (1 + .25 * math.sin(math.pi * g)) * g; o = SW.ita("wrc_" + c, M_ @ V3(((x0 + (x1 - x0) * sx) * k_, (y1 - (y1 - y0) * sy) * k_, -d)), w, w * 2 / 3, (0, 0, 0), emit=.75); o.rotation_euler = R_.to_euler(); o.name = "w37" + c
+def s_wrc4(u):
+    """東京 → ニューヨーク。大きな旗が立つ"""
+    t = u * SEC["wrc4"]; heya(None); SW.hosizora(); SW.chikyu(); (a, b), (c, d) = SW.BASHO["w25"], SW.BASHO["w28"]; q = smooth(t / 1.15); lo = lerp(a, c + 360, q); la = lerp(b, d, q); SW.gtaiyo(lo, 30); SW.gcam(lo, la, lerp(2.1, 1.85, q) + .35 * math.sin(math.pi * q), 16, 50, 4); SW.hata_g("w25", .13, 1, t); g = cl((t - 1.0) / .18); g > 0 and SW.hata_g("w28", .32 * max(.05, hane(t, 1.0, .24)), soto(t, 1.05, .25), t, ue=.10 * (1 - g) ** 2); utsusu_("wrc4")
+def s_share(u):
+    """地球のてっぺんの卓。7か所の人が、全員、笑っている（手前のスマホは、clip_sekai.py が出す）"""
+    t = u * SEC["share"]; chijou(t, 30 - 6 * t, r=.62); f = ("joy", "smile", "joy", "joy", "smile", "joy", "joy")
+    for j, (i, lk, k) in enumerate(NANA):
+        s = (12 + 26 * j + 90) / 90; h = .05 + .05 * max(0, math.sin(t * 5 + j * 1.3)); SW.isu_(s, lambda: SW.isu_pura(("#2C8C84", "#D8352C", "#3FA7A0", "#F2B93A", "#F08AA0", "#26406E", "#8A5A36")[j]), .97); suwa(i, lk, s, f[j], te3(s, .10, -.645, .035 + h), te3(s, -.10, -.645, .035), yoru=-.34, turn=.15 * math.sin(t * 2 + j), nod=.04 + .05 * math.sin(t * 4 + j)); p = Rz(s) @ V3((-.085, -.53, 0)); SW.hata(SW.HATA[k], M4((p.x - .02, p.y, T0 + .003)), .125, 1, t, f"fs_{k}", 1.0)
+    miru2(((0, .36, 1.06), 2.40, 28, 3), ((0, .36, 1.06), 2.30, 28, -3), smooth(u), 11)
 def s_end(u):
     """地球のてっぺんの卓を囲んで、ベトナム・香港・アメリカ・日本の服の4人が笑う"""
     heya(None); studio(k=1.5, c="#3FB0C0", c2="#1F7A8A", floor="#2A93A2"); C = V3((0, -1.16, 0)); T_ = .56; a = u * 24; SW.C(C + V3((0, 0, T_ - .03)), .50, .05, "#6A3A1E", bev=.01, seg=96, co=.4); SW.C(C + V3((0, 0, T_ - .002)), .465, .008, SW.FELT, seg=96, r=.95); SW.C(C + V3((0, 0, T_ / 2)), .06, T_, "#6A3A1E"); SW.C(C + V3((0, 0, .02)), .24, .04, "#6A3A1E")
@@ -337,6 +370,6 @@ def s_end(u):
 def _f(f):
     def g(u): FD.clear(); TOUF.clear(); f(u)
     return g
-FU.update({k: _f(f) for k, f in dict(op=s_op, hk=s_hk, hk2=s_hk2, tw=s_tw, tw2=s_tw2, sc=s_sc, sc2=s_sc2, vn=s_vn, vn2=s_vn2, vn3=s_vn3, us=s_us, us2=s_us2, us3=s_us3, us4=s_us4, cn=s_cn, cn2=s_cn2, jp=s_jp, jp2=s_jp2, tou=s_tou, ochi=s_ochi, ap_end=s_end).items()})
+FU.update({k: _f(f) for k, f in dict(op=s_op, hk=s_hk, hk2=s_hk2, tw=s_tw, tw2=s_tw2, sc=s_sc, sc2=s_sc2, vn=s_vn, vn2=s_vn2, vn3=s_vn3, us=s_us, us2=s_us2, us3=s_us3, us4=s_us4, cn=s_cn, cn2=s_cn2, jp=s_jp, jp2=s_jp2, tou=s_tou, ochi=s_ochi, wrc=s_wrc, wrc2=s_wrc2, wrc3=s_wrc3, wrc4=s_wrc4, share=s_share, ap_end=s_end).items()})
 SW.KIRI.update({k: tuple(x / SEC[k] for x in v) for k, v in dict(op=(.66, 1.28, 1.90, OPC), hk=(CHI["hk"], HKC), tw=(CHI["tw"], TWC), sc=(CHI["sc"], SCC), sc2=(SC2,), vn=(CHI["vn"], VNC), vn3=(VN3, VN4), us=(CHI["us"], USC, USC2), cn=(CHI["cn"],), jp=(CHI["jp"], JPC)).items()})
 EXPO = {k: .35 for k in FU}; EXPO.update(ap_end=.35, us=-.25, us2=-.20, us3=-.85, us4=-.85, sc=.05, sc2=.05, vn=.10, vn2=-.15, vn3=-.15)

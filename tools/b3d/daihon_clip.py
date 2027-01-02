@@ -154,7 +154,7 @@ def comp(t):
     if k in APPS and k != "ap_end": im = app_bg(); APPS[k](im, u, d); chuui(im); return im.convert("RGB")
     if k == "sheet": im = sheet_(t, a, b); subtitle(im, t, {**s, "ng": True}); return im.convert("RGB")
     p = near(t, a, b); NEED.got(t, koma.num(p, FPS), FPS); im = load(p); im = shima.keshi(im, load(near(max(a, t - 1 / FPS), a, b)), load(near(min(b - .5 / FPS, t + 1 / FPS), a, b))) if k in globals().get("SHIMA", ()) else im; j = p[:-4] + ".json"; A = json.load(open(j)) if os.path.exists(j) else {}; crisp(im, A)
-    if k == "ap_end": endcard(im, u, T=END_T, **({"top": "チップありの麻雀も"} if NAME == "chip" else {})); return im.convert("RGB")
+    if k == "ap_end": endcard(im, u, T=END_T, **({"top": "チップありの麻雀も"} if NAME == "chip" else {"kw": "majasco"} if NAME == "sekai" else {})); return im.convert("RGB")
     bubs(im, s, u, d, A)
     if not OVER(im, k, u, d, A, s): subtitle(im, t, s)
     chuui(im)

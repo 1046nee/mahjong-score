@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""「麻雀が日本に来るまで」の、人の出る場面（hitoire.py --video tabi が読む）: umi 中国の教室の先生・yuki 雪の樺太の学校・cafe 東京のカフェ・kotatsu こたつの天板を返す・ap_end 締め。物だけの場面は tabi3d.py
+"""「麻雀が日本に来るまで」の、人の出る場面（hitoire.py --video tabi が読む）: yuki 雪の樺太の学校・america 海をわたって、アメリカの部屋（部屋と人は sekai_heya.py・sekai_fuku.py）・cafe 東京のカフェ・ap_end 締め。物だけの場面は tabi3d.py・今の全自動卓は tabi_taku.py。**どの場面にも、鳥が飛ぶ**（tori_tobu.py）
 体は 4〜7番だけを使い、髪・服・帽子を時代に合わせて変える（sekai_fuku.py の道具を、読むだけ）。締めの 0〜3番は、いつもの4人"""
-TB3 = yomu("tabi3d"); SW = yomu("sekai3d"); SW.SH = {}; SHUU = ("umi", "yuki", "cafe", "kotatsu", "ap_end"); EXPO = dict(umi=.35, yuki=.35, cafe=.55); HITO, CAM = {}, {}
+TB3 = yomu("tabi3d"); SW = yomu("sekai3d"); SW.SH = {}; SHUU = ("yuki", "america", "cafe", "ap_end"); EXPO = dict(yuki=.35, cafe=.55); HITO, CAM = {}, {}
 for _m in (TB3, SW): _m.X3._T.update({k: v for k, v in X._T.items() if k not in _m.X3._T})
 exec(compile(open(os.path.join(_D, "sekai_fuku.py"), encoding="utf-8").read(), "sekai_fuku.py", "exec"))
 SEC, S_, smooth, cl, lerp, tw_ = TB3.SEC, TB3.S_, TB3.smooth, TB3.cl, TB3.lerp, TB3.T_
@@ -64,24 +64,18 @@ def hai_t(n, c, x, y, z, k=1.0, rz=0.0, furu=True, neru=False):
     c2 = c
     if furu: (c + "furu") in X._T or bpy.data.objects.remove(KG.furuhai(c, (0, 0, -60)), do_unlink=True); c2 = c + "furu"
     s = SM * k; o = X.tile(c2, (x, y, z + (X.TT if neru else X.TL) * s / 2 + .0005), (0 if neru else math.pi / 2, 0, rz), s); o.name = n; return o
-# ================= 先生のかばん =================
-def s_umi(u):
-    """中国の教室。黒板の前の先生（全身） → 台の上のかばんのふたを、先生が閉じる"""
-    t = u * SEC["umi"]; kokuban(1.5, (("あ い う え お", 0, 1.70, .19), ("こ ん に ち は", 0, 1.38, .15)), mado=(-2.1, 2.1)); b = S_("umi", 3) - .10; KG.KIRI["umi"] = b / SEC["umi"]; a = tw_(t, b + .62, .46); dai((.46, .22), .74, .46, .50); kaban3((.46, .20, .5005), 1 - a, 0, .56)
-    if t < b: v = t / b; TTT(4, "sensei", -.34, .30, "smile", (V3((.24, -.66, 1.28 + .03 * math.sin(t * 5))), V3((-.16, -.74, .96))), FR - .05, turn=.18 * math.sin(t * 1.7), nod=.04 * math.sin(t * 3)); mi((lerp(-.10, .02, v), .3, lerp(1.06, 1.00, v)), lerp(2.45, 1.95, smooth(v)), 7, lerp(-9, 5, v), 3.4); return
-    v = (t - b) / (SEC["umi"] - b); L = V3((-.30, -.56, lerp(1.16, .97, a))); TTT(4, "sensei", -.34, .30, "joy" if a > .9 else "smile", (R0, L), FR, turn=-.35, nod=.16); mi((lerp(.10, .14, v), .2, .80), lerp(1.72, 1.50, smooth(v)), lerp(33, 24, v), lerp(7, -3, v), 3.4)
 # ================= 雪の樺太 =================
 def s_yuki(u):
     """雪の中の学校。先生が、かばんを持って歩く → 教室で、学生服の2人に、牌を見せる"""
-    t = u * SEC["yuki"]; b = S_("yuki", 1) - .06; KG.KIRI["yuki"] = b / SEC["yuki"]
+    t = u * SEC["yuki"]; b = S_("yuki", 3) - .06; KG.KIRI["yuki"] = b / SEC["yuki"]
     if t < b:
         v = t / b; KG.sora("#7E98B8", "#DCE6F0", .9, False); oku_(lambda: X.yukihara(0, 3, 50), (0, 0, 0), 1.0); oku_(lambda: TB3.ie((0, 0, 0), 2.9, 1.5, 1.15, "#8A5A3A", 1.0, 0), (.15, 2.6, .0), 1.22); oku_(lambda: TB3.ie((0, 0, 0), 2.0, 1.2, 1.0, "#7A5236", 1.0, .15), (-4.1, 6.4, .1), 1.7); oku_(lambda: TB3.ie((0, 0, 0), 2.0, 1.2, 1.0, "#6A4A34", 1.0, -.2), (4.5, 6.8, .1), 1.7)
         x = -.22; TTT(4, "sensei", x, .1, "smile", (V3((.24, -.70, 1.22 + .03 * math.sin(t * 9))), V3((-.18, -.77, .90))), FR, turn=.12 * math.sin(t * 3)); kaban3((x + .52, .05, .004), 0, -.06, .50, False)
-        oku_(lambda: TB3.yukifuri(t * .9, 260, ((-4, 4), (.9, 5), (0, 4.6)), .020, 2, .40, .4), (0, 0, 0), 1.0); X.light((-3, -4, 4.5), (0, 0, .9), 230, "#FFF0DC", 2.2); X.light((3, -3, 2.5), (0, 0, .9), 90, "#C6D8FF", 2); mi((.04, .2, .92), lerp(2.35, 2.05, v), 5, lerp(6, -2, v), 3.4); return
+        oku_(lambda: TB3.yukifuri(t * .9, 260, ((-4, 4), (.9, 5), (0, 4.6)), .020, 2, .40, .4), (0, 0, 0), 1.0); X.light((-3, -4, 4.5), (0, 0, .9), 230, "#FFF0DC", 2.2); X.light((3, -3, 2.5), (0, 0, .9), 90, "#C6D8FF", 2); mi((.04, .2, .92), lerp(2.45, 2.15, v), 5, lerp(6, -2, v), 3.4); TB3.tobu(t, 4.2, (0, 1.14, .30, -70, TB3.TH), (.7, .74, .27, -50, TB3.TH), (1.5, .66, .30, -25, TB3.TH), (b, .60, .29, -25, TB3.TH), tilt=.35); return
     v = (t - b) / (SEC["yuki"] - b); kokuban(1.5, (("麻雀", 0, 1.90, .34), ("マ ー ジ ャ ン", 0, 1.48, .14)), mado=(-2.1, 2.1), kabe="#CFC6B2"); oku_(lambda: TB3.yukifuri(t * .9, 50, ((-.45, .45), (0, .02), (-.6, .6)), .016, 4, .5, .2), (-2.1, 1.46, 1.75), 1.0); dai((0, .05), 1.10, .46, .54, nuno="#17805A")
     for j, c in enumerate(("m1", "p5", "z7", "s5", "z1", "p1", "m9")): hai_t(f"yh{j}", c, (j - 3) * .125, -.02, .5465, 3.6)
     g = .02 * math.sin(t * 6); TTT(4, "sensei", 0, .62, "joy", (V3((.31, -.58, 1.50 + g)), V3((-.15, -.66, 1.0))), FR, nod=.08, turn=.15 * math.sin(t * 2)); motsu(4, lambda: TB3.T("motsu_s1", KG_F("s1"), (0, 0, 0), TB3.RZ(math.pi) @ TB3.TATSU), "R", (0, .05, .075), SM * 3.6)
-    TTT(5, "gaku1", -.80, .16, "wow", (V3((.13, -.62, 1.00 + g)), V3((-.13, -.62, 1.0))), FR + .55, turn=.15, nod=.05); TTT(6, "gaku2", .80, .16, "smile", (V3((.13, -.62, 1.0)), V3((-.13, -.62, 1.0 - g))), FR - .55, turn=-.15, nod=.05); mi((0, .2, .92), lerp(2.42, 2.16, smooth(v)), 10, lerp(-7, 5, v), 3.4)
+    TTT(5, "gaku1", -.80, .16, "wow", (V3((.13, -.62, 1.00 + g)), V3((-.13, -.62, 1.0))), FR + .55, turn=.15, nod=.05); TTT(6, "gaku2", .80, .16, "smile", (V3((.13, -.62, 1.0)), V3((-.13, -.62, 1.0 - g))), FR - .55, turn=-.15, nod=.05); mi((0, .2, .98), lerp(2.42, 2.20, smooth(v)), 10, lerp(-7, 5, v), 3.4); q = t - b; TB3.tobu(q, 3.6, (0, -.14, .22, 70, TB3.TH), (.55, .22, .285, 50, TB3.TH), (.95, .20, .27, 20, TB3.TH), (9, .21, .27, 15, TB3.TH), tilt=.25)
 def KG_F(c): (c + "furu") in X._T or bpy.data.objects.remove(KG.furuhai(c, (0, 0, -60)), do_unlink=True); return c + "furu"
 # ================= 東京のカフェ =================
 def cafe_heya():
@@ -103,35 +97,42 @@ def sasshi(p, rot, k, hira=1.0):
             g = add(bpy.data.objects.new("men", None)); g.rotation_euler = (0, -sd * .10, 0); X.box((sd * (W_ / 2 + .012), 0, -.010), (W_ + .02, H_ + .03, .012), hy, bev=0, par=g); X.box((sd * W_ / 2, 0, .004), (W_, H_, .016), kz, bev=.002, par=g); TB3.FUDEJI(tx, (sd * W_ / 2, .36, .0135), .46, a, (0, 0, 0), g); rd = random.Random(5 + sd); [X.box((sd * W_ / 2 - .30 + l / 2, .17 - .088 * i, .0128), (l, .024, .0015), s, bev=0, par=g) for i, l in enumerate([rd.uniform(.46, .60) for _ in range(7)])]
     return oku_(f, p, k)[0].__setattr__("rotation_euler", rot)
 def s_cafe(u):
-    """カフェの3人。卓に牌 → 3人で、薄い冊子をのぞく → 冊子の PUNG・CHOW に寄る"""
-    t = u * SEC["cafe"]; A, B_ = S_("cafe", 3) - .06, S_("cafe", 4) - .06; KG.KIRI["cafe"] = (A / SEC["cafe"], B_ / SEC["cafe"]); cafe_heya(); cafe_taku(); g = lambda i: .010 * math.sin(t * 5 + i * 2)
+    """カフェの3人。薄い英語の冊子をのぞいて、首をかしげる → 卓に牌がならんで、みんな笑顔"""
+    t = u * SEC["cafe"]; A = S_("cafe", 2) - .10; KG.KIRI["cafe"] = A / SEC["cafe"]; cafe_heya(); cafe_taku(); g = lambda i: .010 * math.sin(t * 5 + i * 2)
     if t < A:
-        v = t / A
-        for s in (1, 2, 3): [(lambda P, i: hai_t(f"ch{s}_{i}", "z5", P.x, P.y, TOPM + .002, 1.25, s * math.pi / 2))(Rz(s) @ V3(((i - 4) * .0335, -.270, 0)), i) for i in range(9)]      # 見えるのは、牌の背（竹）
-        d = tw_(t, .25, .75); [hai_t(f"cm{i}", c, (i - 2) * .074, lerp(-.40, .0, smooth((t - .30 - .07 * i) / .34)), TOPM + .002, 2.0) for i, c in enumerate(("m1", "p5", "s1", "z6", "p1"))]
-        suwa4(5, "cf1", 1, "joy", (.13, -.40 + g(1), TOPM + .05), None, nod=.08, turn=.15 * math.sin(t * 2)); suwa4(6, "cf2", 2, "smile", None, (-.13, -.40 - g(2), TOPM + .05), nod=.10); suwa4(7, "cf3", 3, "smile", (.13, -.40 + g(3), TOPM + .05), None, nod=.08, turn=-.15 * math.sin(t * 2 + 1)); mi((0, .18, 1.03), lerp(2.35, 2.05, smooth(v)), 15, lerp(-10, 2, v), 3.4); return
+        v = t / A; suwa4(5, "cf1", 1, "worry", (.13, -.42, TOPM + .04), None, nod=.16, turn=-.42, lean=.18, tilt=.16 * smooth((t - .5) / .4)); suwa4(6, "cf2", 2, "worry", (.13, -.44, TOPM + .09), (-.13, -.44, TOPM + .09), nod=.20 + .03 * math.sin(t * 4), lean=.10); suwa4(7, "cf3", 3, "worry", None, (-.13, -.42, TOPM + .04), nod=.16, turn=.42, lean=.18, tilt=-.16 * smooth((t - .7) / .4))
+        sasshi((0, .35, TOPM + .165), (.95, 0, math.pi), .21); mi((0, .24, 1.10), lerp(2.15, 1.98, v), 13, lerp(7, 3, v), 3.4); TB3.tobu(t, 3.6, (0, 1.14, .22, -60, TB3.TH), (.55, .80, .285, -45, TB3.TH), (1.1, .77, .30, -40, TB3.TH), (9, .77, .30, -40, TB3.TH), tilt=.2, roll=.22 * smooth((t - .6) / .4)); return
+    t -= A; v = t / (SEC["cafe"] - A)
+    for s in (1, 2, 3): [(lambda P, i: hai_t(f"ch{s}_{i}", "z5", P.x, P.y, TOPM + .002, 1.25, s * math.pi / 2))(Rz(s) @ V3(((i - 4) * .0335, -.270, 0)), i) for i in range(9)]      # 見えるのは、牌の背（竹）
+    [hai_t(f"cm{i}", c, (i - 2) * .074, lerp(-.40, .0, smooth((t - .06 * i) / .34)), TOPM + .002, 2.0) for i, c in enumerate(("m1", "p5", "s1", "z6", "p1"))]
+    suwa4(5, "cf1", 1, "joy", (.13, -.40 + g(1), TOPM + .05), None, nod=.08, turn=.15 * math.sin(t * 2)); suwa4(6, "cf2", 2, "joy", None, (-.13, -.40 - g(2), TOPM + .05), nod=.10); suwa4(7, "cf3", 3, "smile", (.13, -.40 + g(3), TOPM + .05), None, nod=.08, turn=-.15 * math.sin(t * 2 + 1)); mi((0, .18, 1.08), lerp(2.30, 2.08, smooth(v)), 15, lerp(-10, 2, v), 3.4); TB3.tobu(t, 3.8, (0, .80, .28, -50, TB3.TH), (.5, .50, .275, -10, TB3.TH), (9, .50, .275, 10, TB3.TH), tilt=.3)
+# ================= 海をわたって、アメリカ =================
+HY = {}
+def heya_us(isu):
+    """アメリカの明るい部屋（世界の麻雀と同じ物。1回だけ作って、しまっておく）"""
+    if "us" not in HY: HY["us"] = SW.matomeru("us", SW.HEYA_F["us"], MOTO); HY["isu"] = SW.matomeru("isu_us", lambda: SW.isu3("us"), MOTO)
+    vis(HY["us"], isu); vis(HY["isu"], isu); isu and SW.sora(*SW.SORA["us"], False)
+def kakusu(): [vis(L, False) for L in HY.values()]
+def s_america(u):
+    """鳥が、東へ、海をわたる（中国からの光る道がのびる） → アメリカの部屋。3人が、台に牌をのせて打っている → 卓の上の、英語の説明書に寄る"""
+    t = u * SEC["america"]; A, B_ = 1.18, S_("america", 2) - .06; KG.KIRI["america"] = (A / SEC["america"], B_ / SEC["america"])
+    if t < A:
+        kakusu(); v = smooth(t / (A - .02)); TB3.hosizora(); TB3.chikyu(); TB3.michi_("kita", 1, .0052); s_ = lerp(.30, 1.0, v); TB3.michi_("higashi", s_); lo, la = TB3.michi_g(TB3.MICHI["higashi"], s_); TB3.gtaiyo(lo, 32); g = smooth((t - A + .34) / .26); g > 0 and TB3.hata_g("us", .24 * max(.05, g), 1, t); TB3.gcam(lo - 6, la, 1.72, 15, 50, 2.0, 0); utsusu_(); TB3.tobu(t, .5, (0, .30, .33, 70, TB3.TH), (A, .44, .30, 72, TB3.TH), tilt=.7, li=10); return
+    heya_us(t < B_)
     if t < B_:
-        v = (t - A) / (B_ - A); suwa4(5, "cf1", 1, "worry", (.13, -.42, TOPM + .04), None, nod=.16, turn=-.42, lean=.18); suwa4(6, "cf2", 2, "worry", (.13, -.44, TOPM + .09), (-.13, -.44, TOPM + .09), nod=.20 + .03 * math.sin(t * 4), lean=.10); suwa4(7, "cf3", 3, "worry", None, (-.13, -.42, TOPM + .04), nod=.16, turn=.42, lean=.18)
-        [hai_t(f"cm{i}", c, (i - 2) * .074, .0, TOPM + .002, 2.0) for i, c in enumerate(("m1", "p5", "s1", "z6", "p1"))]; sasshi((0, .35, TOPM + .165), (.95, 0, math.pi), .21); mi((0, .26, 1.05), lerp(2.05, 1.88, v), 13, lerp(7, 3, v), 3.4); return
-    v = (t - B_) / (SEC["cafe"] - B_); sasshi((0, -.02, TOPM + .020), (0, 0, .05 - .03 * v), .30); mi((0, -.01, TOPM + .03), lerp(.66, .58, v), 62, lerp(-5, 3, v), 3.2, 11)
-# ================= こたつの天板を返す =================
-SUK = yomu("suwaru3d"); SUK.X3._T.update({k: v for k, v in X._T.items() if k not in SUK.X3._T}); SUK.ZEN[0] = 0
-def s_kotatsu(u):
-    """2人が、こたつの天板を持ち上げて、くるっと返す → 裏の緑の布が上になる → 山が、4辺にそろう"""
-    t = u * SEC["kotatsu"]; a, b = .42, S_("kotatsu", 2) - .20; q = cl((t - a) / (b - a)); up = smooth(q / .36) * (1 - smooth((q - .66) / .34)); r = smooth((q - .20) / .60); c = [0]
-    def f():
-        e = add(bpy.data.objects.new("heya", None)); SUK.ie(e, ita=False, hiza0=0); SUK.akari((1, 0, 0)); g = add(bpy.data.objects.new("ita", None)); g.location = (0, 0, -.16 + 4.75 * up); g.rotation_euler = (math.pi + math.pi * r, 0, 0); SUK.tenban(g, .16)
-        for s in range(4):
-            v = cl((t - b - .12 - .11 * s) / .30)
-            if v > 0: SUK.yamas(seki=(s,), z=2.2 * (1 - v * v) + .10 * math.sin(math.pi * cl((t - b - .42 - .11 * s) / .16)))
-    oku_(f, (0, 0, TOPM), .1); z = min(-.16 + 4.75 * up, 1.9)
-    for i, s, lk in ((5, 1, "sh1"), (6, 3, "sh2")):
-        fuku(i, lk); e = SUK.Rz(s * math.pi / 2); H = {sd: sekai(e @ V3((sd * .55, -4.42, z + .02))) for sd in (1, -1)}
-        if q >= 1: w = tw_(t, b + .05, .3); H = {sd: H[sd].lerp(sekai(e @ V3((sd * 1.25, -4.55, .35))), w) for sd in H}
-        suwaraseru(i, s, "smile" if q < .3 else "wow" if q < .95 else "joy", H, .06, .05, True, 0, .02 + .08 * (q >= 1))
-    w = tw_(t, b - .15, .7); mi((0, .10 - .04 * w, lerp(TOPM + .16 + .12 * up, TOPM + .06, w)), lerp(1.98, 1.90, w), lerp(24, 44, w), lerp(-6, 4, u), 3.2)
+        v = (t - A) / (B_ - A); k = SW.OK_["us"]; [SW.rakku(s, ("#F7D24A", "#3FA99B", "#F08A5A", "#E58CA6")[s]) for s in (1, 2, 3)]; [SW.te_rakku(s, ["z5"] * 13, k, SW.SE["us"]) for s in (1, 2, 3)]
+        for j, (i, lk, s) in enumerate(((4, "us1", 1), (5, "us2", 2), (7, "us3", 3))): r = .010 * math.sin(t * 4 + j * 2); suwa4(i, lk, s, ("joy", "joy", "smile")[j], (.12, -.40 + r, TOPM + .035), (-.12, -.40 - r, TOPM + .035), nod=.08 + .02 * math.sin(t * 2.6 + j * 1.9), turn=(.10, 0, -.10)[j] + .08 * math.sin(t * 1.9 + j * 2.2))
+        mi((0, .28, 1.24), lerp(2.20, 1.95, smooth(v)), 8, lerp(-6, 3, v), 3.3); TB3.tobu(t - A, 3.6, (0, -.14, .24, 60, TB3.TH), (.55, .24, .285, 45, TB3.TH), (9, .26, .28, 20, TB3.TH), tilt=.3); return
+    v = (t - B_) / (SEC["america"] - B_); q = t - B_; X.box((0, 0, TOPM - .05), (4, 4, .1), X.mat("nn#17805A", "#17805A", .95), bev=0); KG.sora("#8ED0D8", "#F6E3C0", .8, False); X.light((-.6, -.7, TOPM + 1.1), (0, 0, TOPM), 9, "#FFF0D8", .4); X.light((.7, -.4, TOPM + .8), (0, 0, TOPM), 4, "#CFE6FF", .4); sasshi((0, -.02, TOPM + .020), (0, 0, .06 - .03 * v), .30)
+    mi((0, .035, TOPM + .03), lerp(.72, .66, smooth(v)), 58, lerp(-5, 3, v), 3.2, 11); TB3.tobu(q, 1.35, (0, 1.12, .16, -50, TB3.TH), (.42, .70, .24, -30, TB3.TH), (9, .68, .25, -25, TB3.TH), tilt=.45)
+def utsusu_():
+    """地球のカメラ（1＝地球の半径）を、人の世界のカメラへ、そのまま写す（世界の麻雀と同じ）"""
+    c = sc.camera; d = c.data
+    if c is not cam: bpy.context.view_layer.update(); cam.matrix_world = c.matrix_basis.copy(); cam_data.lens = d.lens; cam_data.sensor_width = d.sensor_width; cam_data.sensor_fit = d.sensor_fit; cam_data.shift_x = 0; cam_data.shift_y = d.shift_y; cam_data.dof.use_dof = False; cam_data.clip_start = .01; cam_data.clip_end = 80; sc.camera = cam
 # ================= 締め =================
 def s_owari(u):
-    """締め: 4人が卓を囲んで笑う。1人が、一索の牌を見せる"""
-    a = u * 24; owari4(u, None, {0: (MOTU(1, a), L0)}); motsu(0, tate("s1"), "R", (0, .045, .055), SM * 3.6)
-FU.update(umi=s_umi, yuki=s_yuki, cafe=s_cafe, kotatsu=s_kotatsu, ap_end=s_owari)
+    """締め: 4人が卓を囲んで笑う。鳥が飛んできて、4人の上で羽ばたき、おじぎする（検索窓の下・顔の上の、あいた所）"""
+    kakusu(); t = u * SEC["ap_end"]; owari4(u); o_ = math.sin(math.pi * cl((t - 2.5) / .9)); TB3.tobu(t, 4.6, (0, -.14, .47, 70, .19), (.60, .22, .45, 60, .19), (1.10, .48, .425, 20, .19), (1.5, .50, .43, 0, .19), (9, .50, .43, 0, .19), tilt=.25 + .55 * o_)
+FU.update(yuki=s_yuki, america=s_america, cafe=s_cafe, ap_end=s_owari)
+_cafe, _yuki = s_cafe, s_yuki
+FU.update(cafe=lambda u: (kakusu(), _cafe(u)), yuki=lambda u: (kakusu(), _yuki(u)))

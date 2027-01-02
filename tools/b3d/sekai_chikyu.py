@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """地球と旗（sekai3d.py が読む）。地球は、半径1・まん中が (0, 0, 0)・北が +z・東経0度が +x。陸は少しもり上げる。国境は描かない"""
-BASHO = dict(hk=(114.2, 22.3), tw=(121.0, 23.8), sc=(104.1, 30.7), vn=(107.9, 16.0), us=(-98.0, 39.0), cn=(116.4, 39.9), jp=(138.5, 36.2))      # 旗を立てる所（経度, 緯度）。ベトナムは中部・アメリカは国のまん中
-JUN = ("hk", "tw", "sc", "vn", "us", "cn", "jp"); NAMAE = dict(hk="香港", tw="台湾", sc="四川", vn="ベトナム", us="アメリカ", cn="中国の公式ルール", jp="日本"); HATA = dict(hk="hk", tw="tw", sc="cn", vn="vn", us="us", cn="cn", jp="jp")
+BASHO = dict(hk=(114.2, 22.3), tw=(121.0, 23.8), sc=(104.1, 30.7), vn=(107.9, 16.0), us=(-98.0, 39.0), cn=(116.4, 39.9), jp=(138.5, 36.2), w14=(2.35, 48.86), w17=(-115.1, 36.2), w22=(16.4, 48.2), w25=(139.7, 35.7), w28=(-74.0, 40.7))      # w＝世界麻雀の開催地（パリ・ラスベガス・ウィーン・東京・ニューヨーク）  旗を立てる所（経度, 緯度）。ベトナムは中部・アメリカは国のまん中
+JUN = ("hk", "tw", "sc", "vn", "us", "cn", "jp"); NAMAE = dict(hk="香港", tw="台湾", sc="四川", vn="ベトナム", us="アメリカ", cn="中国の公式ルール", jp="日本"); HATA = dict(hk="hk", tw="tw", sc="cn", vn="vn", us="us", cn="cn", jp="jp", w14="fr", w17="us", w22="at", w25="jp", w28="us")
 def gp(lo, la, r=1.0): a, b = math.radians(lo), math.radians(la); return V3((math.cos(b) * math.cos(a), math.cos(b) * math.sin(a), math.sin(b))) * r
 def waku3(lo, la): a = math.radians(lo); n = gp(lo, la); e = V3((-math.sin(a), math.cos(a), 0)); return e, n.cross(e), n      # 東・北・上
 def chikyu_mesh():
