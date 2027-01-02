@@ -39,3 +39,4 @@ def CUES():
     return c
 BUB = {("ochi", 0): (.46, -112, 66)}      # 台湾の人（物差しを出している）の頭の上
 ACTION = tuple(k for k in K if k != "ap_end")
+SUBY = {"vn2": 1362, "tou": 1362}      # 牌の名札・国の名前と、字幕の間をあける
