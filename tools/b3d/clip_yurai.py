@@ -14,7 +14,7 @@ def OVER(im, k, u, d, A, s):
     if k == "tamaru":
         v = SAYT("tamaru", "牌が"); n = "clx0" if u < v + .55 else "clx1"; temae(im, n, 9, .0, 500, None, 800); kakudai(im, "clx0", 302, 628, 800, ease((u - .25) / .2)) if n == "clx0" else kakudai(im, "clx1", 592, 668, 860, ease((u - v - .60) / .2))
     return False
-SUBY = dict()      # 年の札（台の前の字）をかくさない
+SUBY = dict(jaku=1440)      # 年の札（台の前の字）をかくさない
 NOTEAT = dict(pin=1.0, taba=2.5, wake=.9, mawaru=2.1, mushi=2.6, chun=.4, hatu=2.9, haku=.5, tamaru=1.0, nihon=.5)
 def CUES():
     o = lambda k, *L: [FO.cue(at_(k) + t, n, g) for t, n, g in L]; L = [FO.cue(at_("op") + .02 + .13 * i, "牌", -5) for i in range(6)] + o("op", (2.62, "倒牌", -4)) + [FO.cue(at_("narabi") + 1.55 + .42 * i, "牌", -5) for i in range(3)] + o("pin", (.92, "シュー", -7), (1.64, "棒", -3))

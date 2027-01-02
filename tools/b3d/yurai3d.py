@@ -350,11 +350,11 @@ def s_mushi(u=.6):
 SAN_ = ("#EEF3F5", "#CFDDE2", .9, "#B4C6CE")
 def s_chun(u=.7):
     """東・南・西・北が、方角のとおりに置かれる → 4つから、まん中へ線がのびる → まん中に、中"""
-    t = u * D["chun"]; butai(*SAN_); matto(7.2, 7.2); a, b = VT("chun", "東西南北", 1.6), VT("chun", "まん中", 3.2); R = 1.62
+    t = u * D["chun"]; butai(*SAN_); matto(7.2, 7.2); a, b = VT("chun", "東西南北", 1.6), VT("chun", "まん中", 3.2); R = 1.50
     for i, (c, na, dx, dy) in enumerate((("z1", "東", 1, 0), ("z2", "南", 0, -1), ("z3", "西", -1, 0), ("z4", "北", 0, 1))):
         q = pon(t, a + .02 + .22 * i, .24); q > .02 and nekase(c, dx * R, dy * R, 2.5 * max(.02, q), 1, .5 * (1 - cl(q)), c); l = st(t, b - .40, b + .02)
         if l > .02: P = V3((dx * (R - .62), dy * (R - .62), .05)); w = bou(P, P.lerp(V3((dx * .55, dy * .55, .05)), l), .032, mat("senC", "#F2B63C", .4, .6)); w.name = f"sen{i}"
-    f = pon(t, b - .05, .30); nekase("z7", 0, 0, 3.3 * max(.02, lerp(.72, 1, f)), 1, .25 * yama1((t - b + .02) / .45), "chun"); hikari((0, 0, .3), 1.0); e = smooth(t / D["chun"]); z = smooth((t - a + .35) / .5); kam((0, lerp(0, -.05, z), 0), lerp(2.3, lerp(4.9, 4.6, e), z), lerp(54, 66, z), lerp(-9, 5, e))
+    f = pon(t, b - .05, .30); nekase("z7", 0, 0, 3.3 * max(.02, lerp(.72, 1, f)), 1, .25 * yama1((t - b + .02) / .45), "chun"); hikari((0, 0, .3), 1.0); e = smooth(t / D["chun"]); z = smooth((t - a + .35) / .5); kam((0, lerp(0, -.05, z), 0), lerp(2.3, lerp(5.6, 5.3, e), z), lerp(54, 66, z), lerp(-9, 5, e))
 def s_hatu(u=.7):
     """立った發のまわりに、銅銭が積み上がる → うしろに、お正月の赤い紙「恭喜發財」。同じ發の字"""
     t = u * D["hatu"]; butai(*SAN_); matto(7.2, 4.2); O = Okane(); a, b = VT("hatu", "お金持ち", .9), VT("hatu", "お正月", 2.7); q = st(t, b - .15, b + .30)
