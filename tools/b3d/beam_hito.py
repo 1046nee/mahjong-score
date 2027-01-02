@@ -76,10 +76,10 @@ def hibana(p, t, n=22, c="aka", r=.20, seed=3, up=.10, k=1.0):
     if not 0 <= t < .75: return
     rd = random.Random(seed); m = hikari(IRO[c][1], 6.0, .95, .5); m2 = hikari(IRO[c][0], 4.0, .95, .5); f = 1 - math.exp(-5.5 * t)
     for j in range(n): a, e = rd.uniform(0, TAU), rd.uniform(-.5, 1.2); d = V3((math.cos(a) * math.cos(e), -.55 * abs(math.sin(a)) * math.cos(e), math.sin(e))) * r * rd.uniform(.5, 1.15) * f; s = .0062 * k * rd.uniform(.5, 1.3) * max(0, 1 - t / .75) ** .7; o = X.tama(V3(p) + d + V3((0, 0, up * t - .35 * t * t)), max(1e-4, s), m if j % 2 else m2); o.visible_shadow = False; o.name = f"hb{seed}_{j}"
-def baria(p, q, yaw=0.0, R=.185, c="mizu", t=0.0, n="baria", hit=None, k=1.0):
-    """六角形をならべた、透きとおった板（牌から、まん中から外へ開く）。p＝板のまん中・yaw＝向き（0＝手前を向く）・hit＝当たってからの秒（波が広がる）"""
+def baria(p, q, yaw=0.0, R=.185, c="mizu", t=0.0, n="baria", hit=None, k=1.0, ne=0.0):
+    """六角形をならべた、透きとおった板（牌から、まん中から外へ開く）。p＝板のまん中・yaw＝向き（0＝手前を向く）・ne＝うしろへ寝かせる角度（花びらのように開く時）・hit＝当たってからの秒（波が広がる）"""
     if q <= .02: return
-    a, b = IRO[c]; s = .046; M4 = Matrix.Translation(V3(p)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X"); V, F, E = [], [], []
+    a, b = IRO[c]; s = .046; M4 = Matrix.Translation(V3(p)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.pi / 2 - ne, 4, "X"); V, F, E = [], [], []
     for i in range(-5, 6):
         for j in range(-6, 7):
             x, y = s * math.sqrt(3) * (i + .5 * (j % 2)), s * 1.5 * j; d = math.hypot(x, y)
@@ -88,7 +88,7 @@ def baria(p, q, yaw=0.0, R=.185, c="mizu", t=0.0, n="baria", hit=None, k=1.0):
             if g <= .03: continue
             w = (.018 * math.exp(-4 * hit) * math.sin(38 * (d - .42 * hit)) if hit is not None and hit >= 0 else 0) + .05 * (d / R) ** 2 * .6; v = [((x + s * .93 * g * math.cos(TAU * (h + .5) / 6)), (y + s * .93 * g * math.sin(TAU * (h + .5) / 6)), w) for h in range(6)]; u = [((x + s * .80 * g * math.cos(TAU * (h + .5) / 6)), (y + s * .80 * g * math.sin(TAU * (h + .5) / 6)), w) for h in range(6)]; z = len(V); V += v + u; F.append(tuple(range(z + 6, z + 12))); E += [(z + h, z + (h + 1) % 6, z + 6 + (h + 1) % 6, z + 6 + h) for h in range(6)]
     if not V: return
-    for nm, L, m in ((n + "m", F, hikari(a, 1.3, .30, .25)), (n + "f", E, hikari(b, 3.4, .92, .2))): me = bpy.data.meshes.new(nm); me.from_pydata(V, [], L); me.materials.append(m); o = add(bpy.data.objects.new(nm, me)); o.matrix_world = M4; o.visible_shadow = False
+    for nm, L, m in ((n + "m", F, hikari(a, 1.3 if c == "mizu" else .9, .30 if c == "mizu" else .55, .25)), (n + "f", E, hikari(b, 3.4 if c == "mizu" else 1.9, .92, .2))): me = bpy.data.meshes.new(nm); me.from_pydata(V, [], L); me.materials.append(m); o = add(bpy.data.objects.new(nm, me)); o.matrix_world = M4; o.visible_shadow = False
     l = bpy.data.lights.new("L", "POINT"); l.energy = (2.6 if c == "mizu" else .9) * q; l.color = X.hx(a)[:3]; l.shadow_soft_size = .15; o = add(bpy.data.objects.new("L", l)); o.location = V3(p) + V3((0, -.12, .05))
 def haku(x, y, q, rz=0.0, yaw=0.0, n="haku", c="z5", k=TK):
     """寝ている白が、q 0→1 で、起き上がって立つ（下のはしが、ちょうつがい）"""
@@ -251,10 +251,10 @@ def s_nishi(u):
     """3人が、いっせいに西を切る → 金色の板が3枚、花のように開く → 光が、天井へ散る"""
     t = u * T_S["nishi"]; b = V_("nishi", 1, 1.1); heya(.85); pai("z1", 0, KAWA_Y, math.pi, n="hero"); h = es(t, .25, .55); a = b + .42; B_ = .235
     for s in (1, 2, 3):
-        p = Rz_(s * math.pi / 2) @ V3((0, -lerp_(.42, B_ + .07, h), 0)); haku(p.x, p.y, es(t, b - .20, b + .02), yaw=s * math.pi / 2 - math.pi, n=f"nishi{s}", c="z3", k=2.5); baria(Rz_(s * math.pi / 2) @ V3((0, -B_ + .03, 0)) + V3((0, 0, TOPM + .155)), es(t, b - .05 + .06 * s, b + .32 + .06 * s), s * math.pi / 2 - math.pi, .19, "kin", t, f"br{s}", t - a - .14 if t > a + .14 else None); hito(s, "n" if t < b - .1 else "joy", (.03, -lerp_(.47, .41, h), .07), (-.18, -.47, .05), nod=.10 - .08 * es(t, b, b + .2))
+        p = Rz_(s * math.pi / 2) @ V3((0, -lerp_(.42, B_ + .07, h), 0)); haku(p.x, p.y, es(t, b - .20, b + .02), yaw=s * math.pi / 2 - math.pi, n=f"nishi{s}", c="z3", k=2.5); baria(Rz_(s * math.pi / 2) @ V3((0, -B_ + .03, 0)) + V3((0, 0, TOPM + .155)), es(t, b - .05 + .06 * s, b + .32 + .06 * s), s * math.pi / 2 - math.pi, .19, "kin", t, f"br{s}", t - a - .14 if t > a + .14 else None, ne=.95 * es(t, b + .05, b + .55)); hito(s, "n" if t < b - .1 else "joy", (.03, -lerp_(.47, .41, h), .07), (-.18, -.47, .05), nod=.10 - .08 * es(t, b, b + .2))
     if t >= a: sanbon(t, a, .95, 0, "kin", .011, B_ - .045)
     v = t - a - .2
-    if v > 0: [setattr(X.tama(V3((math.cos(TAU * j / 42 * 5) * (.16 + .60 * (1 - math.exp(-2.6 * v)) * (.4 + .6 * (j % 7) / 6)), .02 + math.sin(TAU * j / 42 * 5) * (.16 + .60 * (1 - math.exp(-2.6 * v)) * (.4 + .6 * (j % 7) / 6)), TOPM + .22 + .72 * (1 - math.exp(-2.6 * v)) * (.6 + .4 * ((j * 5) % 7) / 6) - .10 * v * v)), .0085 * max(.05, 1 - v / 1.6), hikari("#FFE9A8", 6.0, .95, .5)), "visible_shadow", False) for j in range(42)]
+    if v > 0: [setattr(X.tama(V3((math.cos(TAU * j / 42 * 5) * (.16 + .60 * (1 - math.exp(-2.6 * v)) * (.4 + .6 * (j % 7) / 6)), .02 + math.sin(TAU * j / 42 * 5) * (.16 + .60 * (1 - math.exp(-2.6 * v)) * (.4 + .6 * (j % 7) / 6)), TOPM + .22 + .72 * (1 - math.exp(-2.6 * v)) * (.6 + .4 * ((j * 5) % 7) / 6) - .10 * v * v)), .0085 * max(.05, 1 - v / 1.6), hikari("#FFE9A8", 6.0, .95, .5)), "visible_shadow", False) for j in range(30)]
     miru((0, .12, TOPM + .11), lerp_(1.52, 1.40, u), 47, lerp_(-10, 6, nm_(u)))
 def s_mana(u):
     """しずかな卓。中が、ちょっとだけ光りかけて、あわてて、くるっとまっすぐに向き直る"""
