@@ -32,7 +32,7 @@ def kaisai(im, y, na, mo, u, d):
     w = max(tw(y, 62) + tw(na, 92) + 30, tw(mo, 48)) + 80; h = 220 if mo else 150; c = 385 if mo else 365; plate(im, W / 2, c, w, h, INK, int(240 * q), 26); x = W / 2 - (tw(y, 62) + tw(na, 92) + 30) / 2; yy = c - 38 if mo else c - 2
     ctext(im, x + tw(y, 62) / 2, yy + 8, y, 62, (255, 222, 92, int(255 * q))); ctext(im, x + tw(y, 62) + 30 + tw(na, 92) / 2, yy, na, 92, (*WHITE, int(255 * q))); mo and ctext(im, W / 2, c + 62, mo, 48, (*WHITE, int(255 * q)))
 def OVER(im, k, u, d, A, s):
-    if k == "op": daimei(im, "世界の麻雀", "ルールの違い7か所", "7か所", u, z=122, y=284, till=2.40)      # 動画の題は、1コマ目から
+    if k == "op": daimei(im, "世界の麻雀", "ルールの違い7か所", "7か所", u, z=104, y=290, till=2.40)      # 動画の題は、1コマ目から
     if k in BASHO: c, na, t0 = BASHO[k]; basho(im, c, na, u - t0)
     if k == "vn2": SUBY[k] = "上" if u < SAYT(k, "皇帝") - .02 else 1330      # 16枚が全部見えるように、はじめの字幕だけ上
     if k == "vn3":      # ジョーカーの「なれる牌」のちがい（2027-01-02 ユーザーの指定）
@@ -41,8 +41,8 @@ def OVER(im, k, u, d, A, s):
     if k == "wrc": title(im, "世界麻雀", u - SAYT(k, "世界麻雀"), (214, 112, 20), 120, 380)
     if k == "wrc2":      # 開催の年・町・参加した国と人（元は docs/video-ideas.md「9」）
         T = [0.0] + [SAYT(k, x) - .30 for x in ("ラスベガス", "ウィーン", "東京")]; n = max(j for j in range(4) if u >= T[j]); kaisai(im, *KAI[n], u - T[n] - (.30 if n else .35), T[n + 1] - T[n] - .30 if n < 3 else 99)
-    if k == "wrc3": n_ = int(37 * min(1, max(0, (u - .25) / 1.45))); plate(im, W / 2, 1262, 560, 124, INK, 240, 24); ctext(im, W / 2, 1258, f"{n_} の国と地域", 76, (255, 222, 92))
-    if k == "wrc4": kaisai(im, "次は 2028年", "ニューヨーク", "", u - .95, 99)
+    if k == "wrc3": n_ = int(37 * min(1, max(0, (u - .25) / 1.45))); plate(im, W / 2, 1236, 560, 124, INK, 240, 24); ctext(im, W / 2, 1232, f"{n_} の国と地域", 76, (255, 222, 92))
+    if k == "wrc4": kaisai(im, "次は", "ニューヨーク", "2028年", u - .95, 99)
     if k == "share": temae(im, "rank", u, .15, 400, None, 806)
     if k == "jp2": A = {**A, "_fd": [[q[0], q[1], q[2], q[3], q[4], q[5], q[6] + (104 if q[0] == "×" else 0)] for q in A.get("_fd") or []]}      # ×は、牌の下（牌をかくさない）
     nafuda_(im, A); tou_(im, A) if k == "tou" else None

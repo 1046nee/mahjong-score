@@ -18,7 +18,8 @@ def sage_(k, u): g = SAGE_H[k]; cam.data.shift_y = g(u) if callable(g) else g   
 def s_t_ima(u):
     """今の卓の、自分の手牌（右はしが1枚ぶん、あいている）。鳥が、奥から飛んできて、そのすき間で一索にもどる → 金の輪 → 手牌が、左から順に開く"""
     t = u * SEC["ima"]; mise("00", 8.2); e = ba(); hako(e, BOX0); k = lambda i: (lambda q: 1.0 if q >= 1 else q * q)(sg(t, IM + .42 + .026 * i, IM + .64 + .026 * i)); x = 6.5 * w_ + .010
-    te_narabu(k, (.030 * math.exp(-7 * (t - IM)) * abs(math.cos(13 * (t - IM))), k(13)) if t >= IM else None); m = nami_(sg(t, IM + .55, IM + .85)); aite(lambda i: "n" if t < IM + .5 else "wow", {i: tuple(te_(s_ * .14, -.40, .03).lerp(V3((s_ * .25, -.70, 1.30)), m) for s_ in (1, -1)) for i in (1, 2, 3)}, t=t); cam2(IMC, AGC[1], nami_(sg(t, IM + .25, SEC["ima"] - .1)), 8); sage_("ima", u)
+    te_narabu(k, (.030 * math.exp(-7 * (t - IM)) * abs(math.cos(13 * (t - IM))), k(13)) if t >= IM else None); m = 0.0      # ほかの3人は、手を上げない（自分がアガったと分かるように）
+    aite(lambda i: "n" if t < IM + .5 else "worry", {i: tuple(te_(s_ * .14, -.40, .03).lerp(V3((s_ * .25, -.70, 1.30)), m) for s_ in (1, -1)) for i in (1, 2, 3)}, t=t); cam2(IMC, AGC[1], nami_(sg(t, IM + .25, SEC["ima"] - .1)), 8); sage_("ima", u)
     if t < IM:
         from bpy_extras.object_utils import world_to_camera_view as wc; bpy.context.view_layer.update(); p = seki(0, x, -.334, TLm * .5); q = wc(sc, cam, p); d = q.z; d1 = lerp_(DB, d, nami_(sg(t, IM - .45, IM))); W1 = gamen(.5, .5, d)[1]
         tobu(t, d1, (0, -.14, .20, 60, TH), (IM * .42, .34, .26, 40, TH), (IM * .72, .70, .36, 20, .20), (IM, q.x, 1 - q.y, 0, TWm * SM / SM * 1.05 / W1), tilt=.4 * (1 - sg(t, IM * .7, IM)), li=.9)
@@ -35,6 +36,6 @@ SMQ = ((.10, 1.14, .00), (.58, .54, .165), (.84, .50, .188), (1.00, .50, .188)) 
 def s_t_deji(u):
     """カメラが少し下を向いて、点数の表示が画面の上へ → 鳥が、スマホをつかんで下りてくる（スマホと画面は clip_tabi.py）→ 画面の横へよけて、見ている"""
     t = u * SEC["deji"]; s_h_nyu(min(1, t / 3.94)); sage_("deji", u)
-    K = [(a, x, y, -30 if i == 0 else 0, TH) for i, (a, x, y) in enumerate(SMQ)]; tobu(t, DB, *K, (1.45, .84, .315, -30, .21), (9, .84, .325, -30, .21), tilt=.15, amp=1.0 if t < 1.1 else .8, li=.9)
+    K = [(a, x, y, -30 if i == 0 else 0, TH) for i, (a, x, y) in enumerate(SMQ)]; tobu(t, DB, *K, (1.28, .84, .315, -40, .21), (9, .84, .325, -30, .21), tilt=.15, amp=1.0 if t < 1.1 else .8, li=.9)
 BA.clear(); BA.update(ima=s_t_ima, harau=s_t_harau, top=s_t_top, deji=s_t_deji)
 SAGE_H = dict(ima=lambda u: lerp_(.07, .10, nami_(sg(u * SEC["ima"], IM + .25, SEC["ima"] - .1))), harau=lambda u: lerp_(.10, .02, nami_(sg(u, .02, .36))), top=lambda u: lerp_(.02, 0, nami_(sg(u, 0, .5))), deji=lambda u: lerp_(0, -.415, nami_(sg(u * SEC["deji"], 0, .55))))

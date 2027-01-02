@@ -10,7 +10,7 @@ _t = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tori_tobu.py"); e
 bo = TB.bo
 RX = lambda a: Matrix.Rotation(a, 3, "X"); RY = lambda a: Matrix.Rotation(a, 3, "Y"); RZ = lambda a: Matrix.Rotation(a, 3, "Z")
 C34 = [f"{s}{n}" for s in "mps" for n in range(1, 10)] + [f"z{n}" for n in range(1, 8)]
-SEC = dict(op=2.55, mawaru=2.5, toki=2.6, fuda=2.9, hone=3.2, michi=2.2, yuki=5.0, america=4.0, cafe=3.5, machi=3.4, akari=5.24, kieru=2.38, riichi=2.6, ima=2.8, harau=2.0, top=1.9, deji=3.9, ap_end=5.06); SAY = {}
+SEC = dict(op=2.55, mawaru=2.5, toki=2.6, fuda=2.9, hone=3.2, michi=2.2, yuki=5.0, america=4.0, umi=2.6, cafe=3.5, machi=3.4, akari=5.24, kieru=2.38, riichi=2.6, ima=2.8, harau=2.0, top=1.9, deji=3.9, ap_end=5.06); SAY = {}
 _f = arg("--tl", "") or os.environ.get("TABI_TL", "") or os.path.join(os.path.dirname(os.environ.get("PH_CACHE", "/tmp/claude-0/s/514963893110/scratchpad/ph")), "v9", "tabi", "tl.json")
 if os.path.exists(_f): [(SEC.__setitem__(s["key"], s["t"][1] - s["t"][0]), SAY.__setitem__(s["key"], [x[0] - s["t"][0] for x in s["say"]])) for s in json.load(open(_f, encoding="utf-8"))]
 S_ = lambda k, j: SAY[k][j] if k in SAY else 0.0
@@ -101,11 +101,12 @@ SY = 1.0366              # 13度上から見た時に、牌の絵のたてが、
 ZC = (I3.V0 - 389) / I3.PX / I3._C
 def hako_(o, M3, p, k): m = (M3.to_4x4()) @ Matrix.Diagonal((k[0], k[1], k[2], 1)); m.translation = V3(p); o.matrix_world = m
 def es5(x): x = cl(x); return x * x * x * (x * (6 * x - 15) + 10)
-def ichi(q, P, k=1.0, c="s1", mawaru=0.0, t=0.0, sagaru=True, hanare=0.0, e=None):
+def ichi(q, P, k=1.0, c="s1", mawaru=0.0, t=0.0, sagaru=True, hanare=0.0, e=None, e_nokosu=False):
     """絵 → 本物（ichiso_shot.py と同じ動き）。q＝秒（.70 うき上がる・2.35 ならび始め・3.30 から回る）。P＝始めの牌の、底のまん中。返すのは 鳥の足もと"""
     b = B1 * k; r = es5((q - 2.0) / .95) if sagaru else 0; s = es5((q - .65) / .85) if sagaru else 0; h = TL * k * SY / 2; zc = P[2] + h; z0 = zc - ZC * b      # 絵の足もとの高さ
     off = V3((.64 * r + hanare, .46 * s - .30 * es5((q - 2.7) / .25), 0)) * b; yh = P[1] - TT * k / 2 - .0015 * k
-    o = tile(c, (0, 0, 0)); o.name = "te6"; hako_(o, TATSU, V3((P[0] + off.x, P[1] + off.y * 2.2, zc)), (k, k * SY, k))
+    o = tile("z5" if q > .70 and not e_nokosu else c, (0, 0, 0)); o.name = "te6"      # 絵が鳥になったら、牌は白く（絵と鳥が二重に見えない）
+    hako_(o, TATSU, V3((P[0] + off.x, P[1] + off.y * 2.2, zc)), (k, k * SY, k))
     f = es5((q - .70) / 1.45)
     if q < .70: return V3((P[0], yh, z0))
     g = es5((q - 2.0) / .95) if sagaru else 0; p = V3((P[0] - .60 * b * g, yh, lerp(z0, P[2] + .002, g)))
@@ -146,7 +147,7 @@ def s_fuda(u=.6):
     for i in range(N):
         a = ((i - (N - 1) / 2) / (N - 1)) * 2.20 * op; e = add(bpy.data.objects.new(f"ogi{i}", None)); e.rotation_euler = (0, 0, -a); e.location = O + RZ(-a) @ V3((0, 1.62, .008 + .0135 * i)); mafuda(f"fd{i}", i if i < 6 else i + 3, e); e.scale = (.80,) * 3
     for j, i in enumerate((6, 7, 8)): e = add(bpy.data.objects.new(f"da{j}", None)); e.location = ((j - 1) * .62, -.36, .008); mafuda(f"daf{j}", i, e)
-    q = T_(t, S_("fuda", 1) - .25, .65); light((-3, -4, 6), (0, 0, 0), 560, "#FFD9A8", 3); light((3, -3, 5), (0, 0, 0), 300, "#FFE9D0", 3); kam((0, lerp(.55, .42, q), .05), lerp(4.05, 3.72, q), lerp(50, 56, q), lerp(-5, 4, u), .52, 3.2); tobu(t, 4.0, (0, 1.12, .12, -60, TH), (.60, .66, .25, -40, TH), (1.15, .50, .27, 0, TH), (9, .50, .27, 0, TH), tilt=.30, li=14)
+    q = T_(t, S_("fuda", 1) - .25, .65); light((-3, -4, 6), (0, 0, 0), 560, "#FFD9A8", 3); light((3, -3, 5), (0, 0, 0), 300, "#FFE9D0", 3); kam((0, lerp(.55, .42, q), .05), lerp(4.05, 3.72, q), lerp(50, 56, q), lerp(-5, 4, u), .52, 3.2); tobu(t, 4.0, (0, 1.12, .12, -60, TH), (.60, .66, .25, -40, TH), (1.15, .50, .295, 0, TH), (9, .50, .295, 0, TH), tilt=.30, li=14)
 # ---- 3 紙の札の絵が、骨と竹の牌になる ----
 HN = ("p3", "s3", "m3")
 def s_hone(u=.5):
@@ -167,7 +168,7 @@ def e_mat(n, emit=0.0, rough=.7, alpha=False, box_=0.0):
     if emit: nt.links.new(x.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = emit
     return m
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sekai_chikyu.py"), encoding="utf-8").read(), "sekai_chikyu.py", "exec"))      # 地球（9番と同じ物。読むだけ）
-MICHI = dict(kita=((118, 31), (131, 31), (143, 36), (147, 42), (142.8, 46.7)), higashi=((118, 31), (140, 27), (168, 30), (200, 36), (237, 38), (262, 39)))      # ①北（中国 → 樺太）・②東（中国 → アメリカ）。見せるための形
+MICHI = dict(kita=((118, 31), (131, 31), (143, 36), (147, 42), (142.8, 46.7)), higashi=((118, 31), (140, 27), (168, 30), (200, 36), (237, 38), (262, 39)), kaeri=((262, 39), (232, 35), (200, 30), (170, 28), (152, 31), (139.7, 35.7)))      # ①北（中国 → 樺太）・②東（中国 → アメリカ）。見せるための形
 def michi_g(L, s):
     """道 L の、s（0〜1）の所の（経度, 緯度）"""
     x = s * (len(L) - 1); i = min(len(L) - 2, int(x)); f = x - i; P = [L[max(0, i - 1)], L[i], L[i + 1], L[min(len(L) - 1, i + 2)]]; c = lambda j: .5 * (2 * P[1][j] + (P[2][j] - P[0][j]) * f + (2 * P[0][j] - 5 * P[1][j] + 4 * P[2][j] - P[3][j]) * f * f + (3 * P[1][j] - P[0][j] - 3 * P[2][j] + P[3][j]) * f ** 3); return c(0), c(1)
@@ -180,6 +181,13 @@ def s_michi(u=.6):
     t = u * SEC["michi"]; hosizora(); chikyu(); a = S_("michi", 1); michi_("kita", smooth((t - a + .15) / .55)); michi_("higashi", .62 * smooth((t - a - .25) / .75)); o = cyl((0, 0, 0), .014, .008, M("#F2542A", .5, 1.2), 32); o.location = gp(118, 31, 1.022); o.rotation_euler = gp(118, 31).to_track_quat("Z", "Y").to_euler(); o.name = "tenC"
     gtaiyo(140, 32); q = smooth(t / 1.1); gcam(lerp(124, 146, q), lerp(33, 37, q), lerp(1.70, 2.20, q), 14, 50, 2.0, 0); tobu(t, .5, (0, .46, .38, -25, .27), (.5, .36, .30, 0, TH), (a + .1, .30, .285, 35, TH), (a + .6, .32, .285, 75, TH), (9, .34, .29, 60, TH), tilt=.3, li=10)
 FUDA["michi"] = [("① 北", gp(143.5, 51.5, 1.03), (S_("michi", 1) + .35) / SEC["michi"]), ("② 東", gp(176, 33, 1.03), (S_("michi", 1) + .70) / SEC["michi"])]
+def s_umi(u=.5):
+    """② の続き: アメリカから、光る道が、海をわたって、東京へ。鳥が、英語の説明書を足につかんで運ぶ"""
+    t = u * SEC["umi"]; D = SEC["umi"]; hosizora(); chikyu(); michi_("kita", 1, .0052); v = smooth((t - .05) / (D - .55)); michi_("kaeri", v); lo, la = michi_g(MICHI["kaeri"], v); gtaiyo(lo, 32); gcam(lo + 4 * (1 - v), la, lerp(1.85, 1.60, v), 15, 50, 2.0, 0)
+    if v > .97: o = cyl((0, 0, 0), .016, .008, M("#F2542A", .5, 1.2), 32); o.location = gp(139.7, 35.7, 1.022); o.rotation_euler = gp(139.7, 35.7).to_track_quat("Z", "Y").to_euler(); o.name = "tenT"
+    K = ((0, .74, .33, -72, TH), (D * .5, .60, .30, -72, TH), (D - .45, .55, .305, -50, TH), (D, .55, .31, -30, TH)); tobu(t, .5, *K, tilt=.6, li=10); x, y, yaw, h = michi2(t, *K); p, w, R = gamen(x - .005, y + .085, .46); e = add(bpy.data.objects.new("hon", None)); m = Matrix((R.col[0], -R.col[2], R.col[1])).transposed() @ RZ(.12) @ RX(.25); e.matrix_world = Matrix.Translation(p) @ m.to_4x4()
+    box((0, 0, 0), (w * .105, w * .010, w * .145), M("#8C2F2A", .7), bev=0, par=e); box((w * .002, -w * .006, 0), (w * .095, w * .006, w * .135), M("#F6ECD0", .85), bev=0, par=e); [box((w * .002, -w * .0098, w * (.045 - .022 * i)), (w * (.070 if i else .050), w * .001, w * .007), M("#A8342A" if i == 0 else "#5A5048", .8), bev=0, par=e) for i in range(5)]
+FUDA["umi"] = [("東京", gp(139.7, 30.5, 1.03), (SEC["umi"] - .50) / SEC["umi"])]
 # ---- 10 ポンより、チーが先 ----
 def hai2(n, c, x, y, K, rz=0.0, z=0.0): return T(n, c, (x, y, TT * K / 2 + .002 + z), RZ(rz), K)
 def s_machi(u=.55):
@@ -221,8 +229,11 @@ def s_kieru(u=.5):
     """灯りが、1つずつ消える → 残った1軒に近づくと、となりの屋根で、鳥が休んでいる"""
     t = u * SEC["kieru"]; sora("#04060E", "#04060E", .35, False); L = machinami(); (sx, sy), sh = L[SAIGO][:2]; (nx, ny), nh = L[SAIGO - 1][:2]
     def on(x, y, a, b): return 1.9 if (x, y) == (sx, sy) else 1 - smooth((t - (.05 + 1.20 * b ** .8)) / .14)
-    machi_no_akari(on, 3.4); q = smooth((t - .55) / 1.60); light((-4, -5, 8), (0, 0, 0), 1100, "#8FA8FF", 4); point((sx - .02, sy - .16, sh + .16), 1.0 * q, "#FFD08A", .05); point((nx - .10, ny - .30, nh + .28), 7 * q, "#FFF0DC", .08); t >= 1.15 and tori((nx - .01, ny - .01, nh + .002), .140, 1.0, RZ(.35), t=t * .7)
-    kam((lerp(0, (sx + nx) / 2, q), lerp(0, sy, q), lerp(0, sh + .05, q)), lerp(7.0, .62, q ** .8), lerp(89, 34, q), 0, lerp(.43, .47, q), lerp(2.4, 3.2, q)); t < 1.15 and (tobu(t, 1.6, (0, .78, .19, -20, .20), (.6, .64, .28, -30, .19), (1.15, .46, .41, 20, .13), tilt=.25), point(gamen(.5, .22, 1.2)[0], 3.5, "#FFF0DC", .2))
+    machi_no_akari(on, 3.4); q = smooth((t - .55) / 1.60); light((-4, -5, 8), (0, 0, 0), 1100, "#8FA8FF", 4); point((sx - .02, sy - .16, sh + .16), 1.0 * q, "#FFD08A", .05); point((nx - .10, ny - .30, nh + .28), 7 * q, "#FFF0DC", .08)
+    kam((lerp(0, (sx + nx) / 2, q), lerp(0, sy, q), lerp(0, sh + .05, q)), lerp(7.0, .62, q ** .8), lerp(89, 34, q), 0, lerp(.43, .47, q), lerp(2.4, 3.2, q)); E = .55 + 1.60 * .97; f = Vector((nx - .01, ny - .01, nh + .002 + .06))
+    if t >= E: tori(f - Vector((0, 0, .06)), .140, 1.0, RZ(.35), t=t * .7); return
+    from bpy_extras.object_utils import world_to_camera_view as wc; bpy.context.view_layer.update(); p = wc(sc, sc.camera, f); k = smooth((t - E + .42) / .42)      # カメラが下りるあいだも、画面の中の大きさは変えない → 屋根に下りる
+    x, y, yaw, h = michi2(t, (0, .78, .19, -20, .20), (.6, .68, .24, -30, .21), (1.3, .62, .28, -10, .22), (9, .62, .28, 0, .22)); h1 = .140 * .93 / (gamen(.5, .5, p.z)[1]); gtori(lerp(x, p.x, k), lerp(y, 1 - p.y, k), lerp(min(1.6, p.z * .5), p.z * .97, k), t, lerp(h, h1, k), lerp(yaw, 20, k), tilt=.25 * (1 - k), tobi=1 - k, amp=.8 * (1 - .8 * k), li=2.6 * (1 - .6 * k))
 # ---- 13 リーチと、ドラ ----
 def s_riichi(u=.6):
     """河の最後の1枚が、横を向いて、リーチ棒が出る → 王牌の、左から3列目の上が、めくれて、ドラ表示牌になる"""
@@ -236,8 +247,8 @@ def s_riichi(u=.6):
     q = T_(v, .62, .22); m = mat("fuchi_d", "#FF9A2E", .5, 2.0)
     if q > 0:
         for s in (-1, 1): box((-.6 * w + s * (TW * K / 2 + .004), 0, Z + d + d / 2 - .012), (.020, l + .03, .020), m, bev=.008).scale = (1, q, 1); box((-.6 * w, s * (l / 2 + .006), Z + d + d / 2 - .012), (TW * K + .03, .020, .020), m, bev=.008).scale = (q, 1, 1)
-    akari3((0, 0, 0), .9, .95); z = T_(v, .05, .9); kam((lerp(.05, -.6 * w, z), 0, .5), lerp(3.9, 2.35, z), lerp(40, 56, z), lerp(8, -3, z), .52, 3.2); tobu(v, 5.6, (0, .30, .22, 30, TH), (.30, .30, .285, 40, TH), (.62, .30, .27, 20, TH), (9, .30, .275, 10, TH), tilt=.2, amp=1.0)
-SH = dict(op=s_op, mawaru=s_mawaru, toki=s_toki, fuda=s_fuda, hone=s_hone, michi=s_michi, machi=s_machi, akari=s_akari, kieru=s_kieru, riichi=s_riichi)
+    akari3((0, 0, 0), .9, .95); z = T_(v, .05, .9); kam((lerp(.05, -.6 * w, z), 0, .5), lerp(3.9, 2.35, z), lerp(40, 56, z), lerp(8, -3, z), .52, 3.2); tobu(v, 5.6, (0, .30, .22, 30, TH), (.30, .30, .285, 40, TH), (.62, .30, .27, 20, TH), (9, .30, .275, 10, TH), tilt=.2, amp=1.0, li=8)
+SH = dict(umi=s_umi, op=s_op, mawaru=s_mawaru, toki=s_toki, fuda=s_fuda, hone=s_hone, michi=s_michi, machi=s_machi, akari=s_akari, kieru=s_kieru, riichi=s_riichi)
 FUDA["machi"] = [("ポン", (-.74, -1.02, 0), .72 / SEC["machi"], .999), ("チー", (.86, -1.02, 0), .72 / SEC["machi"], .999)]
 FUDA["riichi"] = [("ドラ表示牌", (-.6 * TW * 2.04, .62, .55), (S_("riichi", 1) + .75) / SEC["riichi"])]
 if __name__ == "__main__": main(SH, {})

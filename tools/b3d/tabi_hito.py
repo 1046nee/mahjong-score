@@ -100,12 +100,12 @@ def s_cafe(u):
     """カフェの3人。薄い英語の冊子をのぞいて、首をかしげる → 卓に牌がならんで、みんな笑顔"""
     t = u * SEC["cafe"]; A = S_("cafe", 2) - .10; KG.KIRI["cafe"] = A / SEC["cafe"]; cafe_heya(); cafe_taku(); g = lambda i: .010 * math.sin(t * 5 + i * 2)
     if t < A:
-        v = t / A; suwa4(5, "cf1", 1, "worry", (.13, -.42, TOPM + .04), None, nod=.16, turn=-.42, lean=.18, tilt=.16 * smooth((t - .5) / .4)); suwa4(6, "cf2", 2, "worry", (.13, -.44, TOPM + .09), (-.13, -.44, TOPM + .09), nod=.20 + .03 * math.sin(t * 4), lean=.10); suwa4(7, "cf3", 3, "worry", None, (-.13, -.42, TOPM + .04), nod=.16, turn=.42, lean=.18, tilt=-.16 * smooth((t - .7) / .4))
-        sasshi((0, .35, TOPM + .165), (.95, 0, math.pi), .21); mi((0, .24, 1.10), lerp(2.15, 1.98, v), 13, lerp(7, 3, v), 3.4); TB3.tobu(t, 3.6, (0, 1.14, .22, -60, TB3.TH), (.55, .80, .285, -45, TB3.TH), (1.1, .77, .30, -40, TB3.TH), (9, .77, .30, -40, TB3.TH), tilt=.2, roll=.22 * smooth((t - .6) / .4)); return
+        v = t / A; suwa4(5, "cf1", 1, "worry", (.13, -.42, TOPM + .085), None, nod=.16, turn=-.42, lean=.18, tilt=.16 * smooth((t - .5) / .4)); suwa4(6, "cf2", 2, "worry", (.13, -.44, TOPM + .09), (-.13, -.44, TOPM + .09), nod=.20 + .03 * math.sin(t * 4), lean=.10); suwa4(7, "cf3", 3, "worry", None, (-.13, -.42, TOPM + .085), nod=.16, turn=.42, lean=.18, tilt=-.16 * smooth((t - .7) / .4))
+        sasshi((0, .35, TOPM + .165), (.95, 0, math.pi), .21); mi((0, .24, 1.10), lerp(2.15, 1.98, v), 13, lerp(7, 3, v), 3.4); TB3.tobu(t, 3.6, (0, -.14, .22, 60, TB3.TH), (.55, .17, .28, 45, TB3.TH), (1.1, .16, .29, 40, TB3.TH), (9, .16, .29, 40, TB3.TH), tilt=.2, roll=.22 * smooth((t - .6) / .4), li=2.4); return
     t -= A; v = t / (SEC["cafe"] - A)
     for s in (1, 2, 3): [(lambda P, i: hai_t(f"ch{s}_{i}", "z5", P.x, P.y, TOPM + .002, 1.25, s * math.pi / 2))(Rz(s) @ V3(((i - 4) * .0335, -.270, 0)), i) for i in range(9)]      # 見えるのは、牌の背（竹）
     [hai_t(f"cm{i}", c, (i - 2) * .074, lerp(-.40, .0, smooth((t - .06 * i) / .34)), TOPM + .002, 2.0) for i, c in enumerate(("m1", "p5", "s1", "z6", "p1"))]
-    suwa4(5, "cf1", 1, "joy", (.13, -.40 + g(1), TOPM + .05), None, nod=.08, turn=.15 * math.sin(t * 2)); suwa4(6, "cf2", 2, "joy", None, (-.13, -.40 - g(2), TOPM + .05), nod=.10); suwa4(7, "cf3", 3, "smile", (.13, -.40 + g(3), TOPM + .05), None, nod=.08, turn=-.15 * math.sin(t * 2 + 1)); mi((0, .18, 1.08), lerp(2.30, 2.08, smooth(v)), 15, lerp(-10, 2, v), 3.4); TB3.tobu(t, 3.8, (0, .80, .28, -50, TB3.TH), (.5, .50, .275, -10, TB3.TH), (9, .50, .275, 10, TB3.TH), tilt=.3)
+    suwa4(5, "cf1", 1, "joy", (.13, -.40 + g(1), TOPM + .09), None, nod=.08, turn=.15 * math.sin(t * 2)); suwa4(6, "cf2", 2, "joy", None, (-.13, -.40 - g(2), TOPM + .09), nod=.10); suwa4(7, "cf3", 3, "smile", (.13, -.40 + g(3), TOPM + .09), None, nod=.08, turn=-.15 * math.sin(t * 2 + 1)); mi((0, .18, 1.08), lerp(2.30, 2.08, smooth(v)), 15, lerp(-10, 2, v), 3.4); TB3.tobu(t, 3.8, (0, .17, .29, 45, TB3.TH), (.5, .46, .285, 20, TB3.TH), (9, .50, .285, 0, TB3.TH), tilt=.3, li=2.4)
 # ================= 海をわたって、アメリカ =================
 HY = {}
 def heya_us(isu):
