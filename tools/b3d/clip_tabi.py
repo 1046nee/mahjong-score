@@ -11,7 +11,7 @@ def ue(im, tx, u, a, b=99, y=400, z=60, col=INK): fd(im, W / 2, y, tx, ease((u -
 def OVER(im, k, u, d, A, s):
     F = A.get("fuda3d") or {}
     if k == "op": daimei(im, "麻雀が日本に来るまで", "400年の旅", "400年", u)
-    if k == "umi": ue(im, "1909年ごろ・中国", u, S_(k, 1), S_(k, 3) - .1)
+    if k == "umi": ue(im, "1909年ごろ・中国", u, S_(k, 1), S_(k, 3) - .1, 372)
     if k == "chizu":
         for tx, (x, y, a) in F.items(): fd(im, x * W, y * H, tx.strip("\u200b"), a, OR if "樺太" in tx else INK, 50)
     if k == "yuki": ue(im, "樺太（からふと）", u, .10, S_(k, 1) - .24)
@@ -21,7 +21,7 @@ def OVER(im, k, u, d, A, s):
     if k == "machi":
         p = S_(k, 2) - .06; e = S_(k, 3) - .16
         for tx, (x, y, a) in F.items(): c = "チー" in tx; on = c and u > p; fd(im, x * W, y * H, "チーが取る" if on else tx.strip("\u200b"), a, OR if on else INK, 54)
-        ue(im, "今のルールは、ポンが先", u, .30, e, 400, 56)
+        ue(im, "今のルールは、ポンが先", u, .58, e, 400, 56)
     if k == "riichi":
         for tx, (x, y, a) in F.items(): fd(im, x * W, y * H, tx.strip("\u200b"), a, INK, 52)
     if k == "ima": bubble(im, (.50, .36), "ツモ！", u - S_(k, 2) - .28, 84, -150)

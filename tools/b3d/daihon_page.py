@@ -9,9 +9,9 @@ import daihon as d
 import jansou_voice as JV
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "tiles3d"); e = html.escape
 LIST = [("kiroku", "p5"), ("paihen", "m1"), ("jansohen", "z1"), ("shukei", "p8"), ("chip", "p9"), ("tabi", "s1"), ("sekai", "z4"), ("suwaru", "z2"), ("yurai", "p1"), ("densetsu", "s8"), ("hai", "z5"), ("tenbo", "s2"), ("shinka", "z6"), ("yoru", "z3"), ("sanma", "p3"), ("yusho", "z7"), ("jouken", "m4")]      # 並び＝作る順。牌は中身に合わせた目印
-WHY = dict(kiroku="新しい台本。変遷50年と同じ形で、5つの仕事が1つずつ消えていきます", paihen="新しい台本。4つの困りごとを、材料を変えて直していきます。ICチップ入りの牌は、広く売られている物が見つからなかったので、入れていません", jansohen="新しい台本。店の数は、くらべられるように東京でそろえています",
-    chip="直した所は3つ。「ラスでも、チップは1位」を2つ目へ、アプリの説明を3場面から2場面へ、スマホのうしろに4人と卓を残す",
-yurai="直した所は2つ。「正体は、全部で7つ」と言って上に7枚の牌を出す、始めの10秒に必ず大きな牌を写す", densetsu="23番の続きの案です。中国で広まっている伝説で、証拠はないと最後に言います", suwaru="直した所は2つ。始めに「家なら7つ、新しい卓なら1つ」と言う、くり返しになっていた場面を1つ減らす", hai="粉の中身と、固まるわけ、磁石の2つの仕事を足しました", tenbo="重さ、電気、電波の順に、困りごとが次の方法を生みます", shinka="不便、変えたこと、しくみ、の順にくり返します。年は、食い違う所を「ごろ」にしています", sekai="直した所は2つ。始めに牌が国ごとに次々変わる、上に7か所の表を出す", tabi="直した所は3つ。始めに手の中の牌が紙の札までさかのぼる、上に6つの駅を出す、困りごとの色をはっきりさせる", shukei="直した所は3つ。始めに集計係の服が次々変わる、上に8つの丸を出す、アプリの説明を3場面から2場面へ", yoru="後回し。コメントで答えたくなる終わり方です", sanma="後回し。困りごとは、三麻の点数計算です", yusho="後回し。数字は、計算して確かめた物です", jouken="後回し。今のアプリの画面だけで作れます")
+WHY = dict(kiroku="いったん、なし", paihen="見本を送りました。題は「麻雀牌が直してきた／困りごと4つ」。最後は、牌になった4人（紙は倒れる・竹・くるくる回る・上下が直ってニッコリ）", jansohen="見本を送りました。題は「雀荘は、100年で／4回生まれ変わった」",
+    chip="見本を送りました。題は「点数は4位。でも／チップは1位」。ツモはロンの3倍もらえる場面を足しました",
+yurai="見本を送りました。題は「萬子・筒子・索子は／全部、お金」。終わりは、牌をコレクションしながら対局を記録できる、という説明です", densetsu="23番の続きの案です。中国で広まっている伝説で、証拠はないと最後に言います", suwaru="見本を送りました。題は「急に麻雀に呼ばれた人が／やること7つ」。始まりは、友達からの通知です", hai="粉の中身と、固まるわけ、磁石の2つの仕事を足しました", tenbo="重さ、電気、電波の順に、困りごとが次の方法を生みます", shinka="不便、変えたこと、しくみ、の順にくり返します。年は、食い違う所を「ごろ」にしています", sekai="見本を送りました。題は「世界の麻雀／ちがいすぎ7か所」。ジョーカーのなれる牌のちがいを、○と×で見せます", tabi="見本を送りました。題は「麻雀が日本に来るまで／400年の旅」。リーチは戦前からあったとされるので、「戦後に、広まった」にしました", shukei="見本を送りました。題は「麻雀の集計係／あるある8つ」", yoru="後回し。コメントで答えたくなる終わり方です", sanma="後回し。困りごとは、三麻の点数計算です", yusho="後回し。数字は、計算して確かめた物です", jouken="後回し。今のアプリの画面だけで作れます")
 KIND = lambda k, s: ("end", "締め") if k == "ap_end" else ("app", "アプリの画面") if k.startswith("ap_") else ("ng", "困りごと") if s["ng"] else ("", "")
 R = json.load(open(sys.argv[1])); img = lambda t: "data:image/webp;base64," + base64.b64encode(open(os.path.join(ROOT, t + ".webp"), "rb").read()).decode()
 NAME = dict(kawaru="早がわり", hiraku="中を開く", kazu="数の約束", modoru="もどる")
@@ -58,6 +58,6 @@ out = f'''<title>動画の台本</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <style>{CSS}</style>
-<div class="top"><div class="in"><h1>動画の台本、17本</h1><p class="lead">はじめの3本が新しい台本、つぎの6本が直した台本です。直したい所は「雀荘の変遷の7番」のように、題と番号で教えてください。</p><nav>{"".join(nav)}</nav></div></div>
+<div class="top"><div class="in"><h1>動画の台本、17本</h1><p class="lead">2番目から9番目の8本は、音つきの見本を送った台本です（2027年1月2日の版）。直したい所は「雀荘の変遷の7番」のように、題と番号で教えてください。</p><nav>{"".join(nav)}</nav></div></div>
 <main class="wrap"><div class="in">{"".join(body)}<footer>秒数は、声の道具で測った見こみ。声は 青山龍星。どの動画も、最後は共通の締めで終わります。</footer></div></main>'''
 open(sys.argv[2], "w", encoding="utf-8").write(out); print(len(out) // 1024, "KB")
