@@ -398,7 +398,7 @@ desc: 'NAGAの使い方を実際の解析レポートで実演。雀魂の牌譜
       try { a = JSON.parse(localStorage.getItem('mj-hdr-acct') || 'null'); } catch (e) {}
       const okBg = c => /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : '';
       let av = '';
-      const avHai = k => /^([mps][1-9]|[mps]5r|z[1-7]|z5p|back)$/.test(k), avMl = k => /^ml\d\d-[mf]\d\d$/.test(k), avSrc = k => avMl(k) ? `/assets/ml/${k}.webp` : avHai(k) ? `/assets/tiles3d/${k}.webp` : /^f[1-8]$/.test(k) ? `/assets/tiles/${k}.svg` : `/assets/av/${k}.webp`; // index.html の avSrc と同じ決まり
+      const avHai = k => /^([mps][1-9]|[mps]5r|z[1-7]|z5p|back)$/.test(k), avMl = k => /^ml\d\d-[mfp]\d\d$/.test(k), avSrc = k => avMl(k) ? `/assets/ml/${k}.webp` : avHai(k) ? `/assets/tiles3d/${k}.webp` : /^f[1-8]$/.test(k) ? `/assets/tiles/${k}.svg` : `/assets/av/${k}.webp`; // index.html の avSrc と同じ決まり
       if (a && a.t === 'ill' && /^[a-z0-9-]+$/.test(a.v || '')) av = `<img class="av-ill${avMl(a.v) ? ' ml' : avHai(a.v) ? ' h' : a.w ? ' w' : ''}" src="${avSrc(a.v)}" alt="">`;
       else if (a && a.t === 'photo' && /^https:\/\//.test(a.v || '')) av = `<img src="${escHtml(a.v)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${escHtml(String(a.ini || 'M').slice(0, 2)).replace(/'/g, '')}'))">`;
       else if (a && a.t === 'ini') av = escHtml(String(a.v || 'M').slice(0, 2));

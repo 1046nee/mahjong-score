@@ -591,15 +591,16 @@ h2.js .lp-r { transition: transform .6s cubic-bezier(.2,.8,.2,1); } h2.pre .lp-r
 .av-row.hai .av-pick .av-ill { height: auto; width: 96%; max-width: none; } .av-row.hai { padding: 0 4px; } .av-row.hai .av-pick { height: auto; padding: 12px 0; } .av-row.hai .av-pick.on::before { inset: 6px -1px; border-radius: 9px; }
 .av-row.color { justify-items: center; padding: 11px 6px; } .av-row.color .av-sw { width: 44px; background-image: radial-gradient(circle at 34% 22%, rgba(255,255,255,.4), rgba(255,255,255,0) 75%); box-shadow: 0 1px 3px var(--cgs); } .av-row.color .av-sw.on { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--pc); }
 .av-row.color .av-sw .ico { --i1: #fff; --i2: rgba(255,255,255,.6); } .av-row.color .av-sw b { font-size: 20px; }
-/* Mリーグ風: シーズンの切り替えは、上に残る横すべりの札 */
+/* Mリーグ: シーズンの切り替えは、上に残る横すべりの札 */
 .av-yr { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; overflow-x: auto; padding: 2px 8px 10px; scrollbar-width: none; background: linear-gradient(var(--cg0) 82%, transparent); } .av-yr::-webkit-scrollbar { display: none; }
 .av-yr button { flex: none; height: 34px; padding: 0 13px; border: 0; border-radius: 99px; background: var(--cgv); font: inherit; font-size: 13px; font-weight: 800; color: var(--cgt); cursor: pointer; } .av-yr button.on { background: var(--pc); color: #fff; }
 .av-mls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 9px; } .av-mls p { margin: 0 0 5px 6px; font-size: 12px; font-weight: 800; line-height: 1.2; color: #1F2A28; white-space: nowrap; letter-spacing: -.02em; }
-.av-row.ml { padding: 0 8px; } .av-row.ml .av-pick { height: auto; padding: 10px 0; } .av-row.ml .av-pick .av-ill { width: 100%; height: 96px; aspect-ratio: auto; max-width: none; object-fit: contain; border-radius: 0; filter: drop-shadow(0 2px 2px rgba(20,60,54,.3)); }
+.av-row.ml { padding: 0 8px; } .av-row.ml .av-pick { height: auto; padding: 10px 0; } .av-row.ml .av-pick .av-ill { width: 94%; height: 96px; aspect-ratio: auto; max-width: none; object-fit: contain; border-radius: 0; filter: drop-shadow(0 2px 2px rgba(20,60,54,.3)); }
+.av-row.ml .av-pick small { margin-top: 5px; font-size: 12px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; color: #1F2A28; white-space: nowrap; } .av-hd.av-mlu { margin-top: 24px; }
 .av-ml-note { margin: 12px 10px 4px; font-size: 11.5px; color: #5C6E69; }
 .av-hd { margin: 14px 0 6px 10px; font-size: 12.5px; font-weight: 900; color: #1F2A28; line-height: 1.2; } .av-hd:first-child { margin-top: 0; }
 .av-btns { grid-area: btns; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-top: 2px; } .av-btns > .sheet-close { margin: 0; background: rgba(255,255,255,.8); }
-@media (max-width: 359px) { .av-sheet { --av: 92px; column-gap: 12px; grid-template-rows: 46px 36px minmax(0, var(--bh)) auto; } .av-seg { grid-template-columns: 1.15fr .5fr 1.3fr .95fr; } .av-seg button { font-size: 11px; letter-spacing: -.03em; } .av-dot { display: none; } .av-mls p { font-size: 10.5px; } .av-row.color .av-sw { width: 40px; } }
+@media (max-width: 359px) { .av-sheet { --av: 92px; column-gap: 12px; grid-template-rows: 46px 36px minmax(0, var(--bh)) auto; } .av-seg { grid-template-columns: 1.15fr .5fr 1.3fr .95fr; } .av-seg button { font-size: 11px; letter-spacing: -.03em; } .av-dot { display: none; } .av-mls p { font-size: 10.5px; } .av-row.ml .av-pick small { font-size: 11px; letter-spacing: -.04em; } .av-row.color .av-sw { width: 40px; } }
 /* PC（760px以上）は左にアイコン・名前・ボタン、右に切り替えと選ぶ一覧の2列 */
 @media (min-width: 760px) {
   #form-modal:has(.av-sheet) .form-modal-box { max-width: min(820px, 94vw); padding: 0 24px 22px; } #form-modal:has(.sheet-body.av-sheet) .form-modal-box > div:first-child { margin: 0 -24px 16px !important; padding-left: 24px; padding-right: 24px; }
@@ -14614,14 +14615,29 @@ let myAv = null;
 try { myAv = JSON.parse(localStorage.getItem(MY_AV_KEY)) || null; } catch (e) { myAv = null; }
 const avatarCache = {}; // uid → { k, c }（仲間ページの本人確認済みの人。読めなかった人は null）
 // Mリーグ風のユニフォームの絵（2026-12-28 ユーザーの依頼）: k＝'ml' + シーズンの始まりの年2けた + '-' + m03・f03（チーム03のユニフォームを着た、だれでもない男性・女性。足元までの全身）。絵は assets/ml/<k>.webp
-// AV_ML_TEAMS＝[番号, 名前, 最初のシーズン, 名札に出す短い名前]。選手（実在の人）は入れない（docs/mleague-app.md「権利の線」）
+// 選手は 'ml26-p17'（p＋AV_ML_PEOPLE の何番目か）。実名で選べる（2027-01-02 ユーザーの判断）。選手の名前を出すのは選ぶ画面だけ（ほかの人の画面では、その人の名前だけ。本人と間違えないように）
+// AV_ML_TEAMS＝[番号, 名前, 最初のシーズン, 名札に出す短い名前]
 const AV_ML_TEAMS = [['01', 'EARTH JETS', 25, 'JETS'], ['02', '赤坂ドリブンズ', 18, 'ドリブンズ'], ['03', 'EX風林火山', 18, '風林火山'], ['04', 'KADOKAWAサクラナイツ', 19, 'サクラナイツ'], ['05', 'KONAMI麻雀格闘倶楽部', 18, 'KONAMI'], ['06', '渋谷ABEMAS', 18, 'ABEMAS'], ['07', 'セガサミーフェニックス', 18, 'フェニックス'], ['08', 'TEAM RAIDEN / 雷電', 18, '雷電'], ['09', 'BEAST X', 23, 'BEAST X'], ['10', 'U-NEXT Pirates', 18, 'Pirates']];
-const AV_ML_LAST = 26, AV_ML_RE = /^ml(\d\d)-[mf](\d\d)$/;
+const AV_ML_PEOPLE = '石井一馬,三浦智博,逢川恵夢,HIRO柴田,園田賢,鈴木たろう,浅見真紀,渡辺太,二階堂亜樹,勝又健志,永井孝典,内川幸太郎,岡田紗佳,堀慎吾,阿久津翔太,尻無濱航,佐々木寿人,高宮まり,伊達朱里紗,滝沢和典,多井隆晴,白鳥翔,松本吉弘,日向藍子,茅森早香,醍醐大,竹内元太,佐野ひなこ,萩原聖人,瀬戸熊直樹,黒沢咲,本田朋広,鈴木大介,中田花奈,下石戟,東城りお,瑞原明奈,鈴木優,仲林圭,朝倉康心,村上淳,丸山奏子,松ヶ瀬隆弥,二階堂瑠美,沢崎誠,渋川難波,前原雄大,藤崎智,魚谷侑未,近藤誠一,和久津晶,浅井堂岐,猿川真寿,菅原千瑛,小林剛,石橋伸洋'.split(',');
+// シーズンごとの顔ぶれ: 1かたまり＝チームの番号2けた＋選手の番号2けたずつ
+const AV_ML_ROSTER = {
+  18: '02050641 03091020 05171847 06212223 07254950 08293031 10555640',
+  19: '0205064142 03091020 04134512 0517184748 0621222324 0725495051 08293031 1037555640',
+  20: '0205064142 03091020 0413144512 0517184748 0621222324 0725495051 08293031 1037555640',
+  21: '0205064142 0309104344 0413144512 0517181920 0621222324 0725495036 0829303132 1037555640',
+  22: '0205064142 0309104344 0413141246 0517181920 0621222324 0725495036 0829303132 1037383955',
+  23: '0205060708 0309104344 0413141246 0517181920 0621222324 0725264936 0829303132 0933345354 1037383955',
+  24: '0205060708 0309104344 0413141246 0517181920 0621222324 0725262752 0829303132 0933345354 1037383955',
+  25: '0101020304 0205060708 0309101112 0413141546 0517181920 0621222324 0725262752 0829303132 0933343536 1037383955',
+  26: '0101020304 0205060708 0309101112 0413141516 0517181920 0621222324 0725262728 0829303132 0933343536 1037383940',
+};
+const avMlRoster = y => (AV_ML_ROSTER[y] || '').split(' ').map(x => x.match(/../g)).filter(Boolean).map(([t, ...ps]) => [AV_ML_TEAMS.find(a => a[0] === t), ps]); // [チーム, 選手の番号…]
+const AV_ML_LAST = 26, AV_ML_RE = /^ml(\d\d)-([mfp])(\d\d)$/;
 let avMlYear = AV_ML_LAST;
-const avMlTeam = k => { const m = AV_ML_RE.exec(k || ''); return m && +m[1] <= AV_ML_LAST ? AV_ML_TEAMS.find(t => t[0] === m[2] && +m[1] >= t[2]) || null : null; };
-const AV_ML = { test: k => !!avMlTeam(k) }; // 名前の形だけでなく、その年にそのチームがあるかまで見る
+const avMlTeam = k => { const m = AV_ML_RE.exec(k || ''); if (!m || +m[1] > AV_ML_LAST) return null; if (m[2] === 'p') return (avMlRoster(+m[1]).find(r => r[1].includes(m[3])) || [null])[0]; return AV_ML_TEAMS.find(t => t[0] === m[3] && +m[1] >= t[2]) || null; };
+const AV_ML = { test: k => !!avMlTeam(k) }; // 名前の形だけでなく、その年にそのチーム・選手がいるかまで見る
 const avMlSeason = y => `20${y}-${y + 1}`;
-function avMlLabel(k) { const t = avMlTeam(k); return t ? t[3] + '風' : ''; }
+function avMlLabel(k) { const t = avMlTeam(k), m = AV_ML_RE.exec(k || ''); return !t ? '' : m[2] === 'p' ? AV_ML_PEOPLE[+m[3] - 1] : t[3] + '風'; }
 function validAv(a) { return !!a && typeof a === 'object' && (AV_ML.test(a.k) || AV_ICONS.some(x => x[0] === a.k)) && /^#[0-9A-Fa-f]{6}$/.test(a.c || ''); }
 // 絵の置き場所（2026-12-24 から3D）: 牌＝assets/tiles3d、小物＝assets/av。花牌だけは前の絵（今は選べない。前に選んだ人の分。assets/blog-site.js の avSrc も同じ決まり）
 const avIsHai = k => /^([mps][1-9]|[mps]5r|z[1-7]|z5p|back)$/.test(k);
@@ -14670,7 +14686,7 @@ function rerenderMyAvatar() {
 // 選ぶ所（.av-body）は高さを決めて、中だけをスクロールする（3つとも同じ高さなので、切り替えてもシートの高さは変わらない）。
 // **組み立てるのは開いた時の1回だけ**。選んだ時・切り替えた時は、変わる所だけを直す（avSync）。全部を描き直すと、絵が読みこみ直しになって一瞬消える
 // avTab＝'pic'（絵柄）か 'color'（背景色）。avPicTab＝絵柄の中の 'item'（アイテム）か 'hai'（牌）
-let avDraft = null, avTab = 'pic', avPicTab = 'item'; // avPicTab は 'ml'（Mリーグ風）のこともある
+let avDraft = null, avTab = 'pic', avPicTab = 'item'; // avPicTab は 'ml'（Mリーグ）のこともある
 const avScroll = {}; // タブごとのスクロール位置
 function avTabOf(k) { return AV_ML.test(k) ? 'ml' : (AV_TABS.find(t => t[2].some(row => row[1].some(x => x[0] === k))) || AV_TABS[0])[0]; }
 function openMyAvatarEdit() {
@@ -14698,16 +14714,18 @@ function avSetTab(t) {
   if (box) box.scrollTop = avScroll[avKey()] || 0;
   avMore();
 }
-// 「Mリーグ風」のタブ: 上にシーズンの切り替え、下にその年のチームを2列。1チーム＝ユニフォームを着た男性と女性
+// 「Mリーグ」のタブ: 上にシーズンの切り替え、下にその年の選手（チームごとに溝1本・絵の下に実名）、いちばん下にユニフォームだけの人（1チーム＝男性と女性）
 function avMlShow(y) {
   if (y) avMlYear = y;
   const box = document.querySelector('.av-pane[data-tab="ml"]'); if (!box || box._y === avMlYear) return;
   box._y = avMlYear;
-  const pick = (g, t) => { const k = `ml${avMlYear}-${g}${t[0]}`; return `<button type="button" class="av-pick" data-k="${k}" aria-label="${esc(t[1])}風 ${g === 'm' ? '男性' : '女性'}" onclick="avPickArt('${k}')"><img class="av-ill ml" src="${avSrc(k)}" alt="" decoding="async" draggable="false"></button>`; };
+  const pick = (g, t) => { const k = `ml${avMlYear}-${g}${t[0]}`; return `<button type="button" class="av-pick" data-k="${k}" aria-label="${esc(t[1])}風 ${g === 'm' ? '男性' : '女性'}" onclick="avPickArt('${k}')"><img class="av-ill ml" src="${avSrc(k)}" alt="" loading="lazy" decoding="async" draggable="false"></button>`; };
+  const man = p => { const k = `ml${avMlYear}-p${p}`, n = esc(AV_ML_PEOPLE[+p - 1]); return `<button type="button" class="av-pick" data-k="${k}" aria-label="${n}" onclick="avPickArt('${k}')"><img class="av-ill ml" src="${avSrc(k)}" alt="" loading="lazy" decoding="async" draggable="false"><small>${n}</small></button>`; };
   const years = Array.from({ length: AV_ML_LAST - 17 }, (_, i) => AV_ML_LAST - i);
   box.innerHTML = `<div class="av-yr" role="tablist" aria-label="シーズン">${years.map(s => `<button type="button" role="tab" aria-selected="${s === avMlYear}" class="${s === avMlYear ? 'on' : ''}" onclick="avMlShow(${s});document.querySelector('.av-body').scrollTop=0">${avMlSeason(s)}</button>`).join('')}</div>`
-    + `<div class="av-mls">${AV_ML_TEAMS.filter(t => t[2] <= avMlYear).map(t => `<div><p>${esc(t[1])}</p><div class="av-row ml">${pick('m', t)}${pick('f', t)}</div></div>`).join('')}</div>`
-    + '<p class="av-ml-note">ユニフォームの色と柄をイメージした、非公式のイラストです。Mリーグ機構・各チームとは関係ありません</p>';
+    + avMlRoster(avMlYear).map(([t, ps]) => `<p class="av-hd">${esc(t[1])}</p><div class="av-row ml">${ps.map(man).join('')}</div>`).join('')
+    + `<p class="av-hd av-mlu">ユニフォームだけ（選手ではない人）</p><div class="av-mls">${AV_ML_TEAMS.filter(t => t[2] <= avMlYear).map(t => `<div><p>${esc(t[1])}</p><div class="av-row ml">${pick('m', t)}${pick('f', t)}</div></div>`).join('')}</div>`
+    + '<p class="av-ml-note">選手とユニフォームをイメージした、非公式のイラストです。Mリーグ機構・各チーム・選手とは関係ありません</p>';
   const on = box.querySelector('.av-yr .on'); if (on) on.parentElement.scrollLeft = on.offsetLeft - 60;
   avSync(); avMore();
 }
@@ -14722,7 +14740,7 @@ function buildMyAvatarEdit() {
   const rows = [0, 2, 4, 6, 8].map(k => AV_HUES[k].concat(AV_HUES[k + 1])).concat([AV_MONO.filter(okc)]);
   const panes = AV_TABS.map(([t, , rs]) => [t, rs.map(([title, items]) => `<p class="av-hd">${title}</p><div class="av-row ${t}">${items.map(pick).join('')}</div>`).join('')])
     .concat([['ml', ''], ['color', rows.map(cs => `<div class="av-row color">${cs.map(sw).join('')}</div>`).join('')]]);
-  const tabs = AV_TABS.map(([t, label]) => [t, label]).concat([['ml', 'Mリーグ風'], ['color', '背景色']]);
+  const tabs = AV_TABS.map(([t, label]) => [t, label]).concat([['ml', 'Mリーグ'], ['color', '背景色']]);
   document.getElementById('form-modal-title').textContent = 'アイコンと名前';
   document.getElementById('form-modal-body').innerHTML = `<div class="sheet-body av-sheet">
     <div class="av-me"><div id="av-face"></div><small id="av-label"></small></div>

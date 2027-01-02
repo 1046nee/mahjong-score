@@ -17,7 +17,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8797
 U1 = "uidTEST0001"
 SHOT = "--shot" in sys.argv
-REP = ["m1", "s5r", "z5p", "back", "chicha", "tb100x5", "haiyose", "dice", "chip-r", "oolong", "tenbo", "f1", "ml26-f01", "ml18-m02"]   # 形のちがう絵（牌・横長・正方形・縦長・斜め・前の花牌）
+REP = ["m1", "s5r", "z5p", "back", "chicha", "tb100x5", "haiyose", "dice", "chip-r", "oolong", "tenbo", "f1", "ml26-f01", "ml18-m02", "ml26-p03", "ml26-p36"]   # 形のちがう絵（牌・横長・正方形・縦長・斜め・前の花牌）
 
 # 入れ物から何px までのはみ出しを許すか（線の太さ・丸め）
 TOL = 1.5
@@ -93,7 +93,7 @@ def main():
         pg.wait_for_function(f"() => circleData && circleData.games && circleData.games['{g1}'] && circleData.games['{g2}']", timeout=15000)
         pg.wait_for_timeout(500)
         cid = pg.evaluate("circleId")
-        icons = pg.evaluate("AV_ICONS.map(x => x[0]).filter(k => k !== 'ini')") + pg.evaluate("Array.from({ length: AV_ML_LAST - 17 }, (_, i) => 18 + i).flatMap(y => AV_ML_TEAMS.filter(t => t[2] <= y).flatMap(t => [`ml${y}-m${t[0]}`, `ml${y}-f${t[0]}`]))")
+        icons = pg.evaluate("AV_ICONS.map(x => x[0]).filter(k => k !== 'ini')") + pg.evaluate("Array.from({ length: AV_ML_LAST - 17 }, (_, i) => 18 + i).flatMap(y => AV_ML_TEAMS.filter(t => t[2] <= y).flatMap(t => [`ml${y}-m${t[0]}`, `ml${y}-f${t[0]}`]).concat(avMlRoster(y).flatMap(r => r[1].map(p => `ml${y}-p${p}`))))")
         miss = pg.evaluate("async ks => (await Promise.all(ks.map(k => new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth ? '' : k); im.onerror = () => r(k); im.src = avSrc(k); })))).filter(Boolean)", icons)
         errors += [f"絵のファイルが読めない: {miss}"] if miss else []
         if "--all" not in sys.argv:
@@ -116,7 +116,8 @@ def main():
             pg.evaluate("openCircleMember(myCircleMid())"); check("メンバーのシート", k); pg.evaluate("closeFormModal()")
             pg.evaluate("openMyAvatarEdit()")
             for tab in (["item", "hai", "ml", "color"] if k == icons[0] or "--all" in sys.argv else [""]):
-                if tab: pg.evaluate(f"avSetTab('{tab}')"); pg.wait_for_function("() => [...document.querySelectorAll('.av-body img')].filter(i => i.offsetParent).every(i => { i.loading = 'eager'; return i.complete; })")
+                if tab: pg.evaluate(f"avSetTab('{tab}')")
+                pg.wait_for_function("() => [...document.querySelectorAll('.av-body img')].filter(i => i.offsetParent).every(i => { i.loading = 'eager'; return i.complete && i.naturalWidth; })")
                 check("アイコンのシート" + tab, k)
             pg.evaluate("closeFormModal()")
             if pg.evaluate("typeof renderMyStats === 'function'"):
