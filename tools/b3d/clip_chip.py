@@ -46,7 +46,7 @@ def OVER(im, k, u, d, A, s):
         for j, (n, (x, y)) in enumerate(zip((29, 13, 34, 4), A["mai"])): fuda(im, f"{n}枚", x + MX[j][0], y + MX[j][1], u - .15 - .12 * j, 44)
         title(im, "29＋13＋34＋4＝80枚", u - SAY_(k, 1), GR, 70, YT)
     if k == "dare":
-        a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .5, .195, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .165, u - a, 60, NAVY) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 80, YT)
+        a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .5, .195, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .170, u - a, 60, NAVY) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 80, YT)
     if k == "ap_calc": temae(im, "new", u, .05, **PH); title(im, "そこで、まじゃすこ", u - .12, GR, 78, YT); return True
     if k == "ap_g": temae(im, "new", u, -9, **PH); naka(im, "new", GYO_G, 850, u - .10, [(180, 457, 326, 499, SAY_(k, 1)), (180, 507, 326, 549, SAY_(k, 1) + .40)])
     if k == "ap_rank":
