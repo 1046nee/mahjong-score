@@ -32,7 +32,7 @@ KESU = {"maze": 1.06, "oya": 2.0, "rin": 1.84}      # 札を消す秒
 def OVER(im, k, u, d, A, s):
     mojis(im, A); S_ = lambda j: s["say"][j][0] - s["t"][0]
     if k == "op":      # 動画の題は、1コマ目から（短い言葉＋数）
-        title(im, "急に麻雀に呼ばれた人が", u + .4, WHITE, 60, 326, INK); title(im, "やること 7つ", u + .4, OR, 88, 456); tsuchi(im, "れん", "1人足りない！今から来れる？", u + .25, 1060, S_(2) - .15); nanatsu(im, u - S_(2) - .05)
+        title(im, "急に麻雀に呼ばれた人が", u + .4, WHITE, 58, 322, INK); title(im, "やること 7つ", u + .4, OR, 82, 470); tsuchi(im, "れん", "1人足りない！今から来れる？", u + .25, 1060, S_(2) - .15); nanatsu(im, u - S_(2) - .05)
     if k in FUDA and u < KESU.get(k, 99): title(im, FUDA[k][0], u - FUDA[k][1], GR, 58 if k in SITA or len(FUDA[k][0]) > 11 else 68, 1240 if k in SITA else 340)
     if k == "owari": u < S_(1) - .05 and title(im, "アガリ", u - .36, OR, 84, 340); u > S_(1) and title(im, "引く牌が、もうない", u - S_(1) - .15, GR, 68, 340)
     if k == "nokoru": bubble(im, (.50, .40), "まかせて！", u - S_(1) - .25, 66, -90)
