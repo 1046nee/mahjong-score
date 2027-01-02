@@ -48,7 +48,7 @@ def OVER(im, k, u, d, A, s):
     return False
 def yoko(im, p, tx, u, z):
     """顔の右横の吹き出し（しっぽは左の本人へ）"""
-    k = ease(u / .18); w = tw(tx, z) + 50; h = z + 46; x = SAFE[2] - w / 2; y = p[1] * H
+    k = ease(u / .18); w = tw(tx, z) + 50; h = z + 46; x = SAFE[2] - w / 2; y = max(490, p[1] * H)
     if k <= .01: return
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); l = x - w / 2; ImageDraw.Draw(ov).polygon([(l + 4, y - 18), (l + 4, y + 18), (l - 34, y + 6)], fill=(*WHITE, int(250 * k))); im.alpha_composite(ov); plate(im, x, y, w, h, WHITE, int(250 * k), 26); ctext(im, x, y - 2, tx, z, (*INK, int(255 * k)))
 def ap_in_(im, u):
