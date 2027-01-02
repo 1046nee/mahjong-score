@@ -395,9 +395,9 @@ def s_tenbo(u=.5):
         ym = (y0 + y + .235) / 2; moji(f"{v:,}", (-1.72, ym, .2), .30, r, f"nv{v}", POP(t - t0, .12), "#FFFFFF"); moji(f"×{K_[v]}", (1.60, ym, .2), .30, r, f"nk{v}", POP(t - t0 - .05, .12), "#FFE27A"); y -= .27
 def s_jan(u=.7):
     """雀荘。混ぜようとした手が止まる → 卓のふちの高さで、4つの山が、いっせいに上がってくる"""
-    t = u * L_("jan"); c = V_("jan", 1, 1.15) - .03; KIRI["jan"] = c / L_("jan"); t >= c and yori(); ba("jan", kicha=None)
+    t = u * L_("jan"); c = V_("jan", 1, 1.9) - .03; m = V_("jan", 2, 3.0) - .30; KIRI["jan"] = c / L_("jan"); t >= c and yori(); ba("jan", kicha=None)
     if t < c: [kaze(s, 0, 1.4) for s in (1, 2, 3)]; kam((0, .5, 0), 13.2 - .6 * u, 50); return
-    yamas(z=lerp(-.46, 0, es(t, c + .12, c + .85))); [kaze(s, 0, 1.4) for s in (1, 2, 3)]; kam((0, -1.3, .1), 7.0 - .5 * sg(t, c, L_("jan")), 42, 12)
+    yamas(z=lerp(-.46, 0, es(t, m, m + .80))); [kaze(s, 0, 1.4) for s in (1, 2, 3)]; kam((0, -1.3, .1), 7.0 - .5 * sg(t, c, L_("jan")), 42, 12)
 BTN2 = (.66, -.66, .16)      # まん中の台の、右手前のボタン
 def s_jan_dice(u=.6):
     """まん中の台に寄る。ボタンを押す → 台の中で、サイコロがはねる → 4＋5＝9"""
@@ -441,7 +441,7 @@ def s_jan_ten(u=.6):
     t = u * L_("jan_ten"); yori(); A = (t, .12, .36); e = add(bpy.data.objects.new("heya", None)); HEYA["jan"](e, jibun=irete(NARABE, *A), kicha=None); akari((0, 1, 0), .6, 1.0); w = next(o for o in e.children if o.name.endswith("waku")); ireru(w, NARABE, *A); kam(V3(SOKU) + V3((0, 0, 0)), lerp(4.5, 4.1, u), 47)
 def s_shin(u=.6):
     """新しい雀荘。山と、4人の手牌13枚が、いっしょに上がってくる → 手もとに寄ると、もう配牌もドラも出ている"""
-    t = u * L_("shin"); c = V_("shin", 1, 1.5) - .03; KIRI["shin"] = c / L_("shin"); t >= c and yori(); ba("shin", 1.0 if t < c else .7, kicha=None); z = es(t, .45, 1.15); shin_hai(None, lerp(-.46, 0, z), sg(t, c + .55, c + .95), te_z=lerp(-.48, 0, es(t, .60, 1.30))); [kaze(s, 0, 1.9) for s in (1, 2, 3)]
+    t = u * L_("shin"); c = V_("shin", 2, 2.3) - .03; KIRI["shin"] = c / L_("shin"); t >= c and yori(); ba("shin", 1.0 if t < c else .7, kicha=None); z = es(t, .45, 1.15); shin_hai(None, lerp(-.46, 0, z), sg(t, c + .55, c + .95), te_z=lerp(-.48, 0, es(t, .60, 1.30))); [kaze(s, 0, 1.9) for s in (1, 2, 3)]
     if t < c: kam((0, .5, 0), 13.2 - .5 * t, 50); return
     r = kam((-.1, -2.75, .2), 5.7 - .4 * sg(t, c, L_("shin")), 47, 6); P = st(0, 7, 1, WL, 1.0)[0] + V3((-.72, 0, 0)); moji("配牌", (0, -3.72, .12), .34, r, "hp", POP(t - c - .10, .14), "#FFE27A"); moji("ドラ", (P.x, P.y + .62, .35), .34, r, "dr", POP(t - c - .95, .14), "#FFE27A")
 def lamps(t, t0, t1):
