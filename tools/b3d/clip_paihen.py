@@ -12,7 +12,7 @@ def nafuda2(im, A):
         if a <= .02: continue
         px, py = x * W, y * H; dx, dy = OKU.get(tx, (0, -150)); tx = HYOUJI.get(tx, tx); e = tw(tx, 50) / 2 + 24; cx = min(max(px + dx, SAFE[0] + e), SAFE[2] - e); cy = py + dy; L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); al = int(255 * a); d.line((px, py, cx, cy), fill=(16, 22, 34, al), width=11); d.line((px, py, cx, cy), fill=(255, 255, 255, al), width=6); d.ellipse((px - 12, py - 12, px + 12, py + 12), fill=(255, 255, 255, al), outline=(16, 22, 34, al), width=4); im.alpha_composite(L); plate(im, cx, cy, 2 * e, 80, INK, int(245 * a), 16); ctext(im, cx, cy - 2, tx, 50, (*WHITE, al))
 def OVER(im, k, u, d, A, s):
-    if k == "hensen": kawaru_yori(im, u, NEN, .07); nendai(im, u, d, None, NEN); daimei(im, "麻雀牌が直してきた", "困りごと4つ", "4つ", u, till=9, z=124); return True
+    if k == "hensen": kawaru_yori(im, u, NEN, .07); nendai(im, u, d, None, NEN, yy=1400); daimei(im, "麻雀牌が直してきた", "困りごと4つ", "4つ", u, till=9, z=124); return True
     if k == "deji": temae(im, "rank", u, .0, 452, None, 842)
     nafuda2(im, A); return False
 def CUES():

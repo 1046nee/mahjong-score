@@ -193,7 +193,7 @@ def fuda3(tx, p, z, r, n, q=1.0, c="#FFFFFF"): return moji(tx, p, z, r, n, q, c)
 def s_op(u=.5):
     """「1人、足りない！」家で、3人が待っている。向かいの友達が手をふって呼ぶ → 立っている高さから、空いている席に座る（自分の目）→ 卓の上に、7つの手順"""
     t = u * L_("op"); KIRI["op"] = (9.0,); ba("ie"); simu("op", t); mazeru(t, (1, 3)); q = es(t, .55, 1.75); w = es(t, V_("op", 2, 2.4) - .1, L_("op")); k = 1 - es(t, V_("op", 2, 2.4), V_("op", 2, 2.4) + .4)
-    ude(2, lerp(1.3, 2.7 + .40 * math.sin(t * 11), k), lerp(-4.05, -6.3, k), lerp(.30, 4.7, k), "yobu", 1); ude(2, -1.3, -4.05, .30, "rs2", -1); kam((0, lerp(3.0, 2.5, q), lerp(1.5, .7, q)), lerp(15.2, 14.2, q) - .4 * w, lerp(30, 46, q))
+    ude(2, lerp(1.3, 2.7 + .40 * math.sin(t * 11), k), lerp(-4.05, -6.3, k), lerp(.30, 4.7, k), "yobu", 1); ude(2, -1.3, -4.05, .30, "rs2", -1); kam((0, lerp(3.1, 3.7, q), lerp(3.2, 2.8, q)), lerp(15.6, 15.0, q) - .4 * w, lerp(30, 42, q))      # 題（上の板）の下に、友達の頭まで入る高さ
 def s_ie(u=.6):
     """こたつの板を、左右の2人が持ち上げて、くるっとひっくり返す → 裏の緑のマットが、上になる"""
     t = u * L_("ie"); e = add(bpy.data.objects.new("heya", None)); ie(e, ita=False, hiza0=0); akari((1, 0, 0)); a, b = V_("ie", 1, 1.45) - .15, V_("ie", 2, 2.3) + .25; q = sg(t, a, b); up = es(q, 0, .36) * (1 - es(q, .66, 1)); r = es(q, .20, .80); g = add(bpy.data.objects.new("ita", None)); g.location = (0, 0, -.16 + 4.75 * up); g.rotation_euler = (PI + PI * r, 0, 0); tenban(g, .16)
