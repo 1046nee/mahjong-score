@@ -14,7 +14,7 @@ def mojis(im, A):
         else:
             z = int(max(44, min(104, r_ * 1.0)) * min(1, q) if q < 1 else max(44, min(104, r_))); e = tw(tx, z) / 2 + z * .42; px = min(max(px, SAFE[0] + e), SAFE[2] - e)
             if z > 9: plate(im, px, py, 2 * e, z * 1.46, INK, 240, int(z * .28)); ctext(im, px, py - 2, tx, z, (*col, 255))
-borrow("hen_kit.py", {"temae"}); borrow("clip_shukei.py", {"kakudai"}); ME = (272, 345)      # マイページの、平均着順・通算スコア・トップ率の帯（アプリの px）
+borrow("hen_kit.py", {"temae"}); borrow("clip_shukei.py", {"kakudai"}); ME = (268, 390)      # マイページの、平均着順・通算スコア・トップ率の帯（アプリの px）
 NANA_ = ("混ぜる", "積む", "仮の親", "本当の親", "切る場所", "ドラ", "配牌")
 def nanatsu(im, u):
     """卓の上に、1〜7の手順が、順にならぶ（始まりだけ）"""
@@ -27,10 +27,10 @@ KESU = {"maze": 1.06, "oya": 2.0, "rin": 1.84}      # 札を消す秒
 def OVER(im, k, u, d, A, s):
     mojis(im, A); S_ = lambda j: s["say"][j][0] - s["t"][0]
     if k == "op":      # 動画の題は、1コマ目から（短い言葉＋数）
-        title(im, "急に麻雀に呼ばれた人が", u + .4, WHITE, 64, 330, INK); title(im, "やること 7つ", u + .4, OR, 96, 452); bubble(im, (.50, .46), "1人、足りない！", u + .2, 70, -96, till=S_(2) - .15); nanatsu(im, u - S_(2) - .05)
+        title(im, "急に麻雀に呼ばれた人が", u + .4, WHITE, 60, 326, INK); title(im, "やること 7つ", u + .4, OR, 88, 456); bubble(im, (.50, .46), "1人、足りない！", u + .2, 70, -96, till=S_(2) - .15); nanatsu(im, u - S_(2) - .05)
     if k in FUDA and u < KESU.get(k, 99): title(im, FUDA[k][0], u - FUDA[k][1], GR, 58 if k in SITA or len(FUDA[k][0]) > 11 else 68, 1240 if k in SITA else 340)
     if k == "owari": u < S_(1) - .05 and title(im, "アガリ", u - .36, OR, 84, 340); u > S_(1) and title(im, "引く牌が、もうない", u - S_(1) - .15, GR, 68, 340)
-    if k == "nokoru": u > S_(1) and title(im, "できなくて大丈夫", u - S_(1), OR, 78, 340); bubble(im, (.50, .40), "まかせて！", u - S_(1) - .25, 66, -90)
+    if k == "nokoru": bubble(im, (.50, .40), "まかせて！", u - S_(1) - .25, 66, -90)
     if k == "kiroku_": n = META["in_n"]; j = int((u - .55) / .13); temae(im, "in_pick4" if j < 0 else f"in_t{j:02d}" if j < n else "in_filled" if u < d - .75 else "rank", u, .05, 480, None, 800)
     if k == "jibun_": temae(im, "rank" if u < S_(1) - .05 else "me0", u, -9, 480, None, 800); ME and kakudai(im, "me0", ME[0], ME[1], 800, ease((u - S_(2) - .05) / .2))
     if k == "nose": bubble(im, (.50, .33), "落ちる、落ちる！", u - .62, 62, -104, till=1.05)
