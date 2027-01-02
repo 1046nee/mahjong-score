@@ -5,6 +5,7 @@ borrow("hen_kit.py", {"kawaru_yori"})
 BUB = {("ima", 0): (9, 0, 60), ("kemuri_ng", 0): (9, 0, 60)}      # 場所を決めて出す（OVER）
 DT0, DT1 = 2.11, 3.45
 SUBY = {k: "上" for k in ("fue", "sen_ng", "peak", "heru_ng", "moga", "te_ng")}      # 地図の場面は、下の軒数の板（約2,000軒・36,173軒・6,351軒）をかくさない
+NOTEAT["fue"] = 1.27      # 軒数の板が上がりきってから（早いと、板の下のふちに重なる）
 def gamen(u): n = META["in_n"]; j = int((u - DT0) / .12); return "in_pick4" if j < 0 else f"in_t{j:02d}" if j < n else "in_filled" if u < DT1 else "rank"
 def OVER(im, k, u, d, A, s):
     if k == "kinen": SUBY[k] = "上" if u > 2.72 else 1326      # ドリンクバーの2人をかくさない
