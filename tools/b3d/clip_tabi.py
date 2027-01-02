@@ -21,7 +21,7 @@ def smaho(im, u, A):
     if k >= 0 and "pt" in A: x, y = A["pt"][f"su{k}"]; x, y, a, b = x * W, y * H, *((236, 92) if k == 0 else (160, 66)); ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(ov).rounded_rectangle((x - a / 2, y - b / 2, x + a / 2, y + b / 2), 24, outline=(*OR, 255), width=9); im.alpha_composite(ov)
 def OVER(im, k, u, d, A, s):
     F = A.get("fuda3d") or {}
-    if k == "op": daimei(im, "麻雀が日本に来るまで", "400年の旅", "400年", u)
+    if k == "op": daimei(im, "麻雀が日本に来るまで", "400年の旅", "400年", u, y=290, z=112)
     if k == "toki": n = toshi(u); z = 104 + (10 if n == 1600 and u < 2.3 else 0); plate(im, W / 2, 352, 430, 138, INK, 235, 24); ctext(im, W / 2, 348, f"{n}年", z, (255, 222, 92) if n == 1600 else WHITE)
     if k == "fuda": ue(im, "1600年ごろ・中国", u, .10, 99, 334, 56)
     if k == "michi":
@@ -38,8 +38,8 @@ def OVER(im, k, u, d, A, s):
     if k == "riichi":
         for tx, (x, y, a) in F.items(): fd(im, x * W, y * H, tx.strip("\u200b"), a, INK, 52)
     if k == "ima": bubble(im, (.50, .42), "ツモ！", u - S_(k, 2) - .36, 92, -150)
-    if k == "harau": ue(im, "1,000点棒 × 3本", u, .75, 99, 334, 60, GR)
-    if k == "top": ue(im, "＋3,000点", u, .70, 99, 1290, 84, (184, 134, 11))
+    if k == "harau": ue(im, "1,000点棒 × 3本", u, .95, 99, 424, 60, GR)
+    if k == "top": ue(im, "＋3,000点", u, K[k]["say"][-1][0] + K[k]["say"][-1][1] - K[k]["t"][0] + .12, 99, 1290, 84, (184, 134, 11))
     if k == "deji": smaho(im, u, A)
     return False
 def CUES():
