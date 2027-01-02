@@ -17,7 +17,7 @@ def maru_chip(d, x, y, r):
     d.ellipse((x - r * .74, y - r * .74, x + r * .74, y + r * .74), fill=(*AKA_, 255), outline=(251, 246, 234, 255), width=max(2, int(r * .09)))
 def sara(im, L, u, y=496, r=50, ten=None, gumi=3, tx=None):
     """数え皿: チップが、L の秒に1枚ずつ、はねて乗る。右に、大きな数字。gumi＝何枚ごとに、すき間をあけるか。ten＝(秒, 点数の字) は、皿の下に出す"""
-    n = sum(u >= t - .07 for t in L); N = len(L)
+    n = sum(u > t - .10 for t in L); N = len(L)
     if u < L[0] - .25: return
     q = ease((u - L[0] + .25) / .2); st_ = min(r * 1.55, 560 / max(1, N + (N - 1) // gumi * .5)); xs = [i * st_ + (i // gumi) * st_ * .5 for i in range(N)]; w0 = xs[-1] + 2 * r; w = w0 + 220; x0 = W / 2 - w / 2; plate(im, W / 2, y, w + 70, 2 * r + 52, DK, int(236 * q), 30); d = ImageDraw.Draw(im)
     for i, t in enumerate(L):
@@ -60,12 +60,12 @@ def OVER(im, k, u, d, A, s):
         else: sara(im, zure(J["ron"], .09), u, r=62, ten=(J["ron"][0] + .15, "＋12,000点"))
     if k == "yaku":
         if u < J["yaku"][0] - .28: title(im, "大三元", u - .10, OR, 84, YW)
-        else: sara(im, zure(J["yaku"], .03), u, r=34, gumi=5, ten=(J["yaku"][0] + .3, "＋48,000点"))
+        else: sara(im, zure(J["yaku"], .015), u, r=34, gumi=5, ten=(J["yaku"][0] + .3, "＋48,000点"))
     if k == "lasu": fuda(im, "点数は、4位", .5, .435, u - .25, 64, NAVY) if u < SAY_(k, 2) - .05 else fuda(im, "チップ34枚で、1位", .5, .435, u - SAY_(k, 2), 64, AKA_)
     if k == "naki": title(im, "鳴いた赤牌は、場所しだい", u - SAY_(k, 1), GR, 62, YT)
     if k == "nijuu": title(im, "20枚 × 4人 ＝ 80枚", u - SAY_(k, 1), GR, 60, 436)
     if k == "owari": title(im, "＋9 −7 ＋14 −16 ＝ 0", u - SAY_(k, 3), GR, 60, 436)
-    if k == "dare": a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .40, .44, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .44, u - a, 60, AKA_) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 76, 350)
+    if k == "dare": a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .40, .44, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .44, u - a, 60, AKA_) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 76, 1010)
     if k == "ap_calc": temae(im, "new", u, .05, **PH); title(im, "そこで、まじゃすこ", u - .12, GR, 78, YT); return True
     if k == "ap_g": temae(im, "new", u, -9, **PH); naka(im, "new", GYO_G, 850, u - .10, [(180, 457, 326, 499, SAY_(k, 1)), (180, 507, 326, 549, SAY_(k, 1) + .40)])
     if k == "ap_rank":

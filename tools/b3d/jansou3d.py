@@ -181,7 +181,7 @@ def point_box(tag, s, g):
     W_, H_, _, d = BOXS; pocket(f"tbox{tag}{s}", BOXS, BOX_V, [(0, 0, 0), (.0008, .0003, 0), (.0018, .0016, 0), (.0022, d - .0025, 0), (.0045, d, 0)], [BODYK], g); wi = W_ - .0044
     for k in (1, 2, 3): bbox(f"tbox{tag}{s}w{k}", (.0030, H_ - .0040, d - .0030), V3(((k - 2) * wi / 4, -BOX_V, -d + (d - .0030) / 2)), BODYK, parent=g, r=.2)
     dot = pmat("mc_tdot", "#FFFFFF", .4, .02); dgr = pmat("mc_tdotg", "#9EA3A3", .4, .02)
-    assert sum(map(int, SCORES)) == 100000, "4人の点数の合計が 100,000点ではない"
+    assert sum(map(int, SCORES)) in (100000, 99000, 98000, 97000, 96000), "4人の点数の合計が 100,000点ではない"
     for k, ((v, _, c), n) in enumerate(zip(TENBO, tenbo.kazu(SCORES[s]))):      # 本数は、この席の点数の表示から（tenbo.py）
         j0 = TSLOT[k][1] if k != 1 else tenbo.kazu(SCORES[s])[0]      # 黄は、赤の下から
         xx = (TSLOT[k][0] - 1.5) * wi / 4; mt = pmat(f"mc_tb{v}", c, .32, .03)

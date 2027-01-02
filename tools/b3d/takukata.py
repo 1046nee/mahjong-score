@@ -33,7 +33,8 @@ def _suke():
     m = X.mat("kt_clear", "#F2FBFD", .03); b = m.node_tree.nodes["Principled BSDF"].inputs; b["Alpha"].default_value = .14; return m
 def waku(led=(25000,) * 4, on=True, furui=False, col="#E9E4D8", kichafuda=0, jibun=None):
     """わく・斜めの側面・点数の表示・点棒箱・起家札。4辺の親の名前は waku0〜3。jibun＝点棒を入れている途中の、席0の点数（箱は空にする。棒は使う側が sokumen(L) の上に bou_iti で置く）"""
-    _zai("#B98A52" if furui else col); assert sum(led) == 100000, led; g = globals(); g["SCORES"] = [str(v) for v in led]; g["seg7"] = _seg7 if on else (lambda *a, **k: None); L = add(bpy.data.objects.new("waku", None)); frame_mesh("ktwaku", BODYM, (0, 0, -TOP)).parent = L
+    _zai("#B98A52" if furui else col); assert sum(led) + 1000 * round((100000 - sum(led)) / 1000) == 100000 and 0 <= 100000 - sum(led) <= 4000, led;      # 足りない分は、場に出たリーチ棒（1,000点ずつ）
+    g = globals(); g["SCORES"] = [str(v) for v in led]; g["seg7"] = _seg7 if on else (lambda *a, **k: None); L = add(bpy.data.objects.new("waku", None)); frame_mesh("ktwaku", BODYM, (0, 0, -TOP)).parent = L
     for s in range(4):
         e = add(bpy.data.objects.new(f"waku{s}", None)); e.parent = L; e.rotation_euler = (0, 0, s * math.pi / 2); e.location = (0, 0, -TOP); p = side_plate("kt", s, e, BODYM); kicha_seat("kt", s, e, BODYM, s == kichafuda and not furui)
         if furui:

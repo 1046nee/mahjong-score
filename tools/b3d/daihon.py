@@ -174,7 +174,7 @@ WAIT = {"shokuba": dict(kiku=1.1, zen=.7, tanomu=.7, nyu=.8, ss_tie=.8, keisan=.
         "sasou": dict(hitori=1.2, app=0.7, sawaru=0.9, yoru=1, jansou=1, f2=1, f8=1.3, talk=0.8, sheet=0.4, ap_calc=0.4, ap_in=0.6, konai=0.9, ap_circle=0.7, ap_end=1.5),
         "line": dict(game=0.9, tomo=1, talk=0.8, many=2.4, hiraku=1, sheet=0.4, ap_calc=1, ap_sel=0.7, ap_avg=0.9, ap_vs=0.9, ap_year=0.8, yatta=1.2, ap_end=1.5),
         "rekishi": dict(op=0.9, te=0.5, ikasama=0.8, han=1.2, naka=0.5, zen=0.9, dice=0.9, sticks=0.6, yogore=0.6, hai=1, nokori=0.8, sheet=0.4, ap_calc=0.4, ap_in=0.6, ap_done=0.8, ap_end=1.5),
-        "chip": dict(op=.9, nani=.5, kazo=.5, tumo=.9, ron=.7, yaku=.9, lasu=.5, naki=.6, nijuu=.5, owari=.6, dare=.5, ap_calc=.34, ap_g=.70, ap_rank=.72, ap_end=.84),
+        "chip": dict(op=1.0, nani=.7, kazo=.9, tumo=1.2, ron=1.1, yaku=1.5, lasu=.5, naki=.6, nijuu=.5, owari=.6, dare=.5, ap_calc=.34, ap_g=.70, ap_rank=.72, ap_end=.84),
         "saikyo": dict(ore=.7, reki=.7, app=.7, ai=.5, yara=.6, damaru=.6, settai=.8, wasure=.7, ap_calc=.4, ap_in=.6, ap_mina=.4, ap_rank=.8, hibi=.8, ap_saga=.4, top=.7, yappari=.8, ap_end=1.5),
         "gonin": dict(go=0.8, hima=0.9, miru=1, chigau=0.9, kotae=0.8, naisho=0.8, koutai=2, sheet=0.4, ap_calc=0.4, ap_pick=0.8, ap_rank=0.8, toriai=1.4, ap_end=1.5)}
 ORDER = ["shokuba", "hataraku", "sasou", "line", "rekishi", "gonin", "saikyo", "chip"]      # 静止画を作る順
@@ -292,7 +292,8 @@ def timeline(n, vdir):
         t1 = t + sum(d for _, d in V[k]) + .06 * (len(V[k]) - 1) + WAIT[n][k]; o.append(dict(key=k, t=[round(t, 3), round(t1, 3)], say=L, bub=s["bub"], ng=bool(s["ng"]), name=s["name"])); t = t1
     return o
 # テンポ（tempo.py・2026-12-24 ユーザーの指定）で詰める時の、声のあとに動きを見せる秒。無い場面は tempo.TAIL だけ
-MOVE = {"shokuba": dict(kiku=.60, zen=.35, tanomu=.35, nyu=.45, ss_tie=.50, keisan=.30, awateru=.45, ss_same=.45, ap_calc=.22, ap_tie=.55, qr=.50, mina=.30, ap_team=.50, ap_same=.50, uteru=.55, ap_end=.72)}
+MOVE = {"shokuba": dict(kiku=.60, zen=.35, tanomu=.35, nyu=.45, ss_tie=.50, keisan=.30, awateru=.45, ss_same=.45, ap_calc=.22, ap_tie=.55, qr=.50, mina=.30, ap_team=.50, ap_same=.50, uteru=.55, ap_end=.72),
+        "chip": dict(op=.75, nani=.35, kazo=.60, tumo=.95, ron=.85, yaku=1.15)}      # 数え終わりの枚数と、渡しおわった点数を、見せる間
 MOVE.update({k: v for k, v in daihon_an.MV.items() if v})
 def retime(n, TL, k3=None):
     """timeline() の場面を、声のない間を詰めた長さにする。返すのは (Warp, 新しい TL。場面に old＝前の [始め, 終わり])。

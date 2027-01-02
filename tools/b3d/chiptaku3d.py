@@ -10,10 +10,13 @@ SEC0.update(op=3.3, nani=2.5, kazo=4.1, tumo=3.5, ron=2.7, yaku=2.8, lasu=3.2, n
 # ---- 見える牌（4枚をこえない） ----
 TE_A = ["m2", "m3", "m4", "p4", "p5r", "p6", "s7", "s8", "s9", "m7", "m9", "s3", "s3"]; TSUMO = "m8"; TE_AG = TE_A[:9] + ["m7", "m8", "m9", "s3", "s3"]
 TE_Y = ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 2 + ["m2", "m3", "m4", "p9", "p9"]; TSUMO_Y = "z7"
-KAWA_ = {0: ["z2", "p1", "z1", "s1", "m6", "z4", "p2", "m1"], 1: ["z3", "z2", "s9", "p9", "m9", "s1", "p3", "z4"], 2: ["p1", "z1", "m5", "s9", "z3", "p8", "s6", "m8"], 3: ["z4", "s1", "p9", "z2", "m9", "p7", "s2", "z3"]}
+KAWA_ = {0: ["z2", "p1", "z1", "s1", "m6", "z4", "p2", "m1"], 1: ["z3", "z2", "s9", "p9", "m9", "s1", "p3", "z4"], 2: ["p1", "z1", "s4", "s9", "z3", "p8", "s6", "z1"], 3: ["z4", "s1", "p9", "z2", "m9", "p7", "s2", "z3"]}
 DORA_, URA_ = "s5", "m1"
 import collections as _c
 _n = _c.Counter([x.rstrip("r") for x in TE_AG + sum(KAWA_.values(), []) + [DORA_, URA_]]); assert max(_n.values()) <= 4, _n
+TEKI = [None]      # ロンの場面だけ、向かいの8枚目が八萬（ツモの場面で八萬が見えると、見逃しになる）
+LED_R = (24000, 25000, 25000, 25000); LED_T, LED_RON, LED_Y = (37000, 21000, 21000, 21000), (37000, 25000, 13000, 25000), (73000, 9000, 9000, 9000)      # リーチ中・ツモのあと・ロンのあと・役満のあと（リーチ棒は、自分にもどる）
+assert sum(LED_R) == 99000 and all(sum(x) == 100000 for x in (LED_T, LED_RON, LED_Y))
 DECK[(0, 7, 1)] = DORA_; NB = 86      # もう取られた牌の数（配牌53＋8巡）
 # ---- まん中の台（リーチ棒のみぞ） ----
 RI = [()]
@@ -57,13 +60,16 @@ def sute(riichi=True, hop=0.0, nasi=(), n=8):
     for s in range(4):
         for i, c in enumerate(KAWA_[s][:n]):
             if (s, i) in nasi: continue
+            if (s, i) == (2, 7) and TEKI[0]: c = TEKI[0]
             P = riichi_p() if riichi and (s, i) == (0, 7) else kawa(s, i); T(c, (P[0] + V3((0, 0, .002 + (hop if (s, i) == (0, 7) else 0))), P[1], P[2]), f"kw{s}_{i}")
 def ura_p(q):
     """裏ドラの表示牌: ドラ表示牌の下から、河の側へ出て、表になる"""
     A = st(0, 7, 0); B = pose(0, 2 * PX, -2.13, TT / 2 + .002, 0); return mix(A, B, q, .30)
 def taku(op=1.0, ri=True, ura=0.0, te_=None, last=TSUMO, nasi=(), led=(25000,) * 4, hop=None, khop=0.0, S=1.0, k=1.0, hito=True, lp=None, yama_=True, ten_=None):
     """対局のとちゅうの卓。op＝手牌の倒れた割合"""
-    CI_[0] = 0; RI[0] = (0,) if ri else (); ba("shin", S, k, led=led, kicha=0); skip = set(HIKU[:NB]) | ({(0, 7, 0)} if ura > 0 else set()); yama_ and yamas(skip, 1.0, 1.0, 1.0); ura > 0 and T(URA_, ura_p(ura), "ura"); sute(ri, khop, nasi); te(te_ or TE_A, op, last, hop=hop, lp=lp)
+    CI_[0] = 0; RI[0] = (0,) if ri else (); ba("shin", S, k, led=led, kicha=0); skip = set(HIKU[:NB]) | ({(0, 7, 0), (0, 7, 1)} if ura > 0 else set()); yama_ and yamas(skip, 1.0, 1.0, 1.0)
+    if ura > 0: P = st(0, 7, 1, WL, 1.0); T(DORA_, (P[0] - V3((0, 0, TT * es(ura, .35, .85))), 0, P[2]), "dora_"); T(URA_, ura_p(ura), "ura")      # 下の牌を抜いたら、ドラ表示牌は、下の段へおりる
+    sute(ri, khop, nasi); te(te_ or TE_A, op, last, hop=hop, lp=lp)
     for s in (1, 2, 3): [T("z5", te_hai(s, n), f"th{s}_{n}") for n in range(13)]
 # ---- 渡す所（席から見た場所）と、もらう所 ----
 SC, ST = (1.92, -1.98), (1.08, -2.02)      # チップの束・点棒
@@ -75,7 +81,7 @@ def watasu(t, seki, n, L, t_de, t_ku, maisu=None, kazu_=True):
         a = es(t, t_de - .30, t_de); m, mq = (n, 1.0) if maisu is None else maisu(t); b = es(t, t_ku + .16 * j, t_ku + .52 + .16 * j)
         h = lambda p, q, hh: p.lerp(q, b) + V3((0, 0, hh * math.sin(PI * b)))
         if a > .02:
-            d = W_(s, (0, -.95 * (1 - a), 0)); m > 0 and chips(h(W_(s, (*SC, 0)) + d, UKE(j), 1.8), m, 70 + j, mq); p = h(W_(s, (*ST, 0)) + d, UKET(j), .8)
+            d = W_(s, (0, -.95 * (1 - a), 0)) + V3((0, 0, (.95 if s == 1 else .25) * math.sin(PI * min(1, a * 1.08)) if a < .925 else 0)); m > 0 and chips(h(W_(s, (*SC, 0)) + d, UKE(j), 1.8), m, 70 + j, mq); p = h(W_(s, (*ST, 0)) + d, UKET(j), .8)
             o0 = set(bpy.data.objects); ten(s, (0, 0, 0), L, 0, "tn"); e = add(bpy.data.objects.new(f"tenoya{s}", None)); [setattr(o, "parent", e) for o in set(bpy.data.objects) - o0 - {e} if o.parent is None]; w = ((4 - s) % 4) * PI / 2; w = w - TAU if w > PI else w; e.location = p; e.rotation_euler = (0, 0, w * b)      # 手もとでは、自分から見て横向きにそろう
         if t < t_ku + .02 + .16 * j:
             w = es(t, t_de - .45, t_de - .22) * (1 - es(t, t_ku - .22, t_ku)); [ude(s, lerp(x0, x1, w), lerp(-3.9, -2.62 - .95 * (1 - a), w), lerp(.30, .30, w), f"hd{s}{sd}", sd) for sd, x0, x1 in ((1, 1.2, 1.95), (-1, -1.2, .75))]
@@ -90,36 +96,36 @@ def fueru(ts, t):
 ZEN_K = lambda w=10.6, y=-.35, el=52, az=0: kam((0, y, 0), w, el, az)
 def s_op(u=.5):
     """リーチ棒のある卓。ツモった八萬を置く → 手牌が倒れる → 3人が、点棒とチップを同時に出す → 手もとへ"""
-    t = u * L_("op"); a = V_("op", 1, 1.09); b = a + .16; x = 7 * .250 + .07; q = es(t, .30, a); src = W_(1, (2.05, -WL, .50)); P = pose(0, x, -HY, TL / 2, PI / 2); op = es(t, b, b + .26); k = es(t, a + .30, a + .95)
-    taku(op, led=(25000, 25000, 25000, 25000), last=TSUMO, lp=None if op > 0 else (src.lerp(P[0], q) + V3((0, 0, .9 * math.sin(PI * q) * (1 - .4 * q) + .16 * (1 - smooth((t - a + .12) / .12)) * (t > .3))), PI / 2, 0)); [mochi(s, 20 if s == 0 else 17) for s in range(4)]
+    t = u * L_("op"); a = V_("op", 1, 1.09); b = a + .16; TEKI[0] = None; x = 7 * .250 + .07; q = es(t, .30, a); src = W_(1, (2.05, -WL, .50)); P = pose(0, x, -HY, TL / 2, PI / 2); op = es(t, b, b + .26); k = es(t, a + .30, a + .95)
+    taku(op, led=LED_T if t > a + 1.20 + .16 * 2 + .50 else LED_R, last=TSUMO, lp=None if op > 0 else (src.lerp(P[0], q) + V3((0, 0, .9 * math.sin(PI * q) * (1 - .4 * q) + .16 * (1 - smooth((t - a + .12) / .12)) * (t > .3))), PI / 2, 0)); [mochi(s, 20 if s == 0 or t < a + .50 else 17) for s in range(4)]
     watasu(t, (2, 3, 1), 3, MAN, a + .78, a + 1.20)
     if t < b + .1: h = P[0] if q >= 1 else src.lerp(P[0], q) + V3((0, 0, .9 * math.sin(PI * q) * (1 - .4 * q))); ude(0, h.x + .06, h.y - .32, h.z + .18 + .5 * es(t, a + .02, b + .1), "mite", 1)
     kam((lerp(.35, 0, k), lerp(-2.35, -.35, k), 0), lerp(4.9 - .25 * t, 9.2, k), lerp(46, 52, k), lerp(-10, 0, k))
 def s_nani(u=.5):
     """手もとの寄り: 点棒の束と、チップの束。点数 → チップ の順に、はねる"""
-    t = u * L_("nani"); yori(); taku(); a, b = V_("nani", 1, .68), V_("nani", 2, 1.84); h1, h2 = (.16 * math.sin(PI * sg(t, x, x + .30)) for x in (a, b - .25))
+    t = u * L_("nani"); yori(); TEKI[0] = None; taku(led=LED_T); a, b = V_("nani", 1, .68), V_("nani", 2, 1.84); h1, h2 = (.16 * math.sin(PI * sg(t, x, x + .30)) for x in (a, b - .25))
     for j in range(3): chips(UKE(j) + V3((0, 0, h2)), 3, 70 + j); ten(0, UKET(j) + V3((0, 0, h1)), MAN, 0, f"tn{j}")
-    moji("点数", (.10, -1.86, .22), .21, None, "tl", POP(t - a, .14), "#FFFFFF"); moji("チップ", (.16, -2.66, .22), .21, None, "cl", POP(t - .12, .14), "#FF9C8C"); kam((-.95, -2.48, .05), 3.25 - .25 * smooth(u), 46, lerp(-12, 8, smooth(u)))
+    moji("点数", (.10, -1.86, .22), .21, None, "tl", POP(t - a, .14), "#FFFFFF"); moji("チップ", (.16, -2.66, .22), .21, None, "cl", POP(t - .12, .14), "#FF9C8C"); kam((-.95, -2.48, .05), 3.15 - .25 * smooth(u), 35, lerp(-12, 6, smooth(u)))
 def s_kazo(u=.5):
     """倒した手牌の上で、1つずつ数える: リーチの横向きの牌（一発）→ 赤五筒 → 裏ドラがめくれて二萬。右のチップの束が、1枚ずつ高くなる"""
-    t = u * L_("kazo"); yori(); J = [V_("kazo", i, d) for i, d in enumerate((.1, 1.26, 2.42, 3.25))]; T3 = [J[0] + .30, J[1] + .30, J[2] + .42]; H = lambda i: .15 * math.sin(PI * sg(t, T3[i] - .12, T3[i] + .22)); q = es(t, J[2] - .10, J[2] + .28)
-    taku(ura=max(.001, q), hop={4: H(1), 0: H(2)}, khop=H(0)); g = [POP(t - x + .06, .14) for x in T3]; P0 = riichi_p(); hi_((P0[0], 0, P0[2]), k=g[0], n="h0"); hi_(pose(0, (4 - 6) * .250 - .06, -HY, TT / 2, 0), "#FF6A5A", g[1], "h1"); hi_(ura_p(1), k=g[2], n="h2"); hi_(pose(0, (0 - 6) * .250 - .06, -HY, TT / 2, 0), k=g[2], n="h3")
-    m, mq = fueru(T3, t); C = V3((1.55, -2.00, 0)); m and chips(C, m, 70, mq); m and maru(str(m), C + V3((0, 0, CH * m + .40)), .27, None, "kz", 1 + .4 * (1 - mq) + .25 * math.sin(PI * sg(t, J[3], J[3] + .3)), "#C2352B")
-    moji("一発", P0[0] + V3((-.02, .42, .10)), .20, None, "l0", g[0], "#FFE27A"); moji("赤牌", (-.56, -3.56, .10), .20, None, "l1", g[1], "#FF9C8C"); moji("裏ドラ", (2 * PX + .02, -1.72, .10), .20, None, "l2", g[2], "#FFE27A")
-    e = smooth(t / L_("kazo")); kam((lerp(.03, .08, e), -2.62, 0), lerp(4.15, 3.95, e), 56, lerp(-5, 4, e))
+    t = u * L_("kazo"); yori(); J = [V_("kazo", i, d) for i, d in enumerate((.1, 1.26, 2.42, 3.25))]; T3 = [J[0] + .30, J[1] + .30, J[2] + .42]; H = lambda i: .15 * math.sin(PI * sg(t, T3[i] - .12, T3[i] + .22)); q = es(t, J[2] - .10, J[2] + .28); TEKI[0] = None
+    taku(led=LED_R, ura=max(.001, q), hop={4: H(1), 0: H(2)}, khop=H(0)); g = [POP(t - x + .06, .14) for x in T3]; P0 = riichi_p(); hi_((P0[0], 0, P0[2]), k=g[0], n="h0"); hi_(pose(0, (4 - 6) * .250 - .06, -HY, TT / 2, 0), "#FF6A5A", g[1], "h1"); hi_(ura_p(1), k=g[2], n="h2"); hi_(pose(0, (0 - 6) * .250 - .06, -HY, TT / 2, 0), k=g[2], n="h3")
+    m, mq = fueru(T3, t); C = V3((-1.28, -2.36, 0)); m and chips(C, m, 70, mq); m and maru(str(m), C + V3((-.56, 0, .12)), .23, None, "kz", 1 + .4 * (1 - mq) + .25 * math.sin(PI * sg(t, J[3], J[3] + .3)), "#C2352B")
+    moji("一発", P0[0] + V3((.10, -.40, .06)), .20, None, "l0", g[0], "#FFE27A"); moji("赤牌", (-.56, -3.56, .10), .20, None, "l1", g[1], "#FF9C8C"); moji("裏ドラ", (2 * PX + .02, -1.72, .10), .20, None, "l2", g[2], "#FFE27A")
+    e = smooth(t / L_("kazo")); kam((lerp(.03, .08, e), -2.58, 0), lerp(4.15, 3.95, e), 44, lerp(-5, 4, e))
 def s_tumo(u=.5):
     """3人の前のチップが、同時に 1 → 2 → 3枚 → 点棒といっしょに、一気に手もとへ"""
-    t = u * L_("tumo"); a, b, c = V_("tumo", 1, .65), V_("tumo", 2, 1.63), V_("tumo", 3, 2.34); taku(ura=1.0); [mochi(s, 20 if s == 0 else 17) for s in range(4)]; TS = (a + .25, a + .62, a + .99); watasu(t, (2, 3, 1), 3, MAN, .50, c - .02, lambda x: fueru(TS, x)); e = es(t, c + .05, c + .75)
-    kam((lerp(0, -.95, e), lerp(.10, -2.40, e), 0), lerp(9.0, 3.5, e), lerp(54, 47, e), lerp(3, -8, e))
+    t = u * L_("tumo"); a, b, c = V_("tumo", 1, .65), V_("tumo", 2, 1.63), V_("tumo", 3, 2.34); TEKI[0] = None; TS = (a + .25, a + .62, a + .99); taku(ura=1.0, led=LED_T if t > c - .02 + .82 else LED_R); [mochi(s, 20 - (fueru(TS, t)[0] if s else 0)) for s in range(4)]; watasu(t, (2, 3, 1), 3, MAN, .50, c - .02, lambda x: fueru(TS, x)); e = es(t, c + .05, c + .75)
+    kam((lerp(0, -.95, e), lerp(.10, -2.40, e), 0), lerp(9.0, 3.5, e), lerp(54, 34, e), lerp(3, -8, e))
 def s_ron(u=.5):
     """向かいの人の捨て牌で、ロン。その人だけが、12,000点と、チップ3枚"""
-    t = u * L_("ron"); a, c = V_("ron", 1, .62), V_("ron", 2, 1.40); taku(ura=1.0, nasi={(2, 7)} if t > .30 else ()); [mochi(s, 20 if s == 0 else 17) for s in range(4)]; TS = (a + .18, a + .38, a + .58); watasu(t, (2,), 3, RON12, .52, c + .12, lambda x: fueru(TS, x)); e = es(t, c + .1, c + .8)
-    kam((lerp(0, -1.1, e), lerp(.10, -2.40, e), 0), lerp(8.8, 3.3, e), lerp(54, 50, e), lerp(-3, -6, e))
+    t = u * L_("ron"); a, c = V_("ron", 1, .62), V_("ron", 2, 1.40); TS = (a + .18, a + .38, a + .58); TEKI[0] = "m8"; taku(ura=1.0, led=LED_RON if t > c + .12 + .5 else LED_R, nasi={(2, 7), (3, 7)} if t > .30 else {(3, 7)}); [mochi(s, 20 - (fueru(TS, t)[0] if s == 2 else 0)) for s in range(4)]; watasu(t, (2,), 3, RON12, .52, c + .12, lambda x: fueru(TS, x)); e = es(t, c + .1, c + .8)
+    kam((lerp(0, -1.1, e), lerp(.10, -2.40, e), 0), lerp(8.8, 3.3, e), lerp(54, 34, e), lerp(-3, -6, e))
 def s_yaku(u=.5):
     """大三元のツモ。3人の前のチップが、1 → 5枚まで増えて、一気に手もとへ"""
-    t = u * L_("yaku"); b, c = V_("yaku", 1, .96), V_("yaku", 2, 1.55); taku(ri=False, te_=TE_Y, last=TSUMO_Y); [mochi(s, 20 if s == 0 else 15) for s in range(4)]; TS = [.46 + .19 * i for i in range(5)]; watasu(t, (2, 3, 1), 5, YAKU16, .36, c + .02, lambda x: fueru(TS, x)); e = es(t, c + .1, c + .8)
-    kam((lerp(0, -.35, e), lerp(.10, -2.50, e), 0), lerp(9.0, 4.3, e), lerp(54, 46, e), lerp(-4, 5, e))
-def narabe(M, **k): taku(op=0.0, ri=False, last=None, **k); [mochi(s, n, 12) for s, n in enumerate(M)]
+    t = u * L_("yaku"); b, c = V_("yaku", 1, .96), V_("yaku", 2, 1.55); TEKI[0] = None; TS = [.46 + .19 * i for i in range(5)]; taku(ri=False, te_=TE_Y, last=TSUMO_Y, led=LED_Y if t > c + .02 + .82 else (25000,) * 4); [mochi(s, 20 - (fueru(TS, t)[0] if s else 0)) for s in range(4)]; watasu(t, (2, 3, 1), 5, YAKU16, .36, c + .02, lambda x: fueru(TS, x)); e = es(t, c + .1, c + .8)
+    kam((lerp(0, -.35, e), lerp(.10, -2.50, e), 0), lerp(9.0, 4.0, e), lerp(54, 34, e), lerp(-4, 5, e))
+def narabe(M, **k): TEKI[0] = None; taku(op=0.0, ri=False, last=None, **k); [mochi(s, n, 12) for s, n in enumerate(M)]
 MAI = (29, 13, 34, 4); LED4 = (31000, 38900, 3300, 26800); assert sum(MAI) == 80 and sum(LED4) == 100000
 def s_lasu(u=.5):
     """向かいの、れん。点数は4位。手もとには、チップの束が3本"""
@@ -127,11 +133,11 @@ def s_lasu(u=.5):
     e = es(t, .2, 1.6); kam((lerp(-.3, -1.1, e), lerp(3.9, 3.7, e), lerp(1.5, 1.2, e)), lerp(5.6, 6.2, e), lerp(16, 24, e), lerp(-6, 8, smooth(u)))
 def s_naki(u=.5):
     """鳴いた赤五萬が、左右に2つ。左はチップが1枚増える。右は、出かけて、もどる"""
-    t = u * L_("naki"); yori(); a, b = V_("naki", 2, 1.68), V_("naki", 3, 2.43); CI_[0] = 0; RI[0] = (); ba("shin", led=(25000,) * 4, kicha=0); [[T(c, (P[0] + V3((0, 0, .002)), P[1], P[2]), f"kw{s}_{i}") for i, c in enumerate(KAWA_[s][:5]) for P in (kawa(s, i),)] for s in (1, 2, 3)]
+    t = u * L_("naki"); yori(); a, b = V_("naki", 2, 1.68), V_("naki", 3, 2.43); CI_[0] = 0; RI[0] = (); ba("shin", led=(25000,) * 4, kicha=0); yamas(set(HIKU[:68]), 1.0, 1.0, 1.0, seki=(1, 2, 3)); [T("z5", te_hai(s, n), f"th{s}_{n}") for s in (1, 2, 3) for n in range(13)]; [[T(c, (P[0] + V3((0, 0, .002)), P[1], P[2]), f"kw{s}_{i}") for i, c in enumerate(KAWA_[s][:5]) for P in (kawa(s, i),)] for s in (1, 2, 3)]
     for j, x0 in enumerate((-.98, .98)):
-        for i, (c, dx, yw) in enumerate((("m5", -.30, 0), ("m5r", 0, PI / 2), ("m5", .30, 0))): hp = .12 * math.sin(PI * sg(t, .95 + .03 * j, 1.30 + .03 * j)) * (i == 1); T(c, (V3((x0 + dx, -2.35 - (.045 if yw else 0), TT / 2 + .002 + hp)), 0, yw), f"pn{j}{i}"); i == 1 and hi_((V3((x0 + dx, -2.395, TT / 2)), 0, yw), "#FF6A5A", POP(t - .95, .15), f"hh{j}")
-    q = es(t, a + .05, a + .40); w = math.sin(PI * sg(t, b + .05, b + .75)) ; q > .01 and chips(V3((-.98, lerp(-1.20, -1.72, q), 0)), 1, 3); w > .01 and chips(V3((.98, lerp(-1.05, -1.52, w), 0)), 1, 4)
-    moji("もらえる", (-.98, -2.90, .1), .25, None, "ok", POP(t - a - .12, .14), "#8CF0B4"); moji("もらえない", (.98, -2.90, .1), .25, None, "ng", POP(t - b - .12, .14), "#FF9C8C"); kam((0, -2.22, 0), 3.95 - .2 * smooth(u), 54, lerp(-5, 5, smooth(u)))
+        for i, (c, dx, yw) in enumerate(((("m5", "p5")[j], -.30, 0), (("m5r", "p5r")[j], 0, PI / 2), (("m5", "p5")[j], .30, 0))): hp = .12 * math.sin(PI * sg(t, .95 + .03 * j, 1.30 + .03 * j)) * (i == 1); T(c, (V3((x0 + dx, -2.35 - (.045 if yw else 0), TT / 2 + .002 + hp)), 0, yw), f"pn{j}{i}"); i == 1 and hi_((V3((x0 + dx, -2.395, TT / 2)), 0, yw), "#FF6A5A", POP(t - .95, .15), f"hh{j}")
+    q = es(t, a + .05, a + .40); w = math.sin(PI * sg(t, b + .05, b + .75)) ; q > .01 and chips(V3((lerp(-1.95, -.98, q), -1.80, 0)), 1, 3); w > .01 and chips(V3((lerp(1.95, 1.20, w), -1.80, 0)), 1, 4)
+    moji("もらえる", (-.98, -2.90, .1), .25, None, "ok", POP(t - a - .12, .14), "#8CF0B4"); moji("もらえない", (.98, -2.90, .1), .25, None, "ng", POP(t - b - .12, .14), "#FF9C8C"); kam((0, -2.22, 0), 3.95 - .2 * smooth(u), 54, lerp(-1.5, 1.5, smooth(u)))
 def s_nijuu(u=.5):
     """対局の始まり。4人の右手の前に、20枚ずつ"""
     t = u * L_("nijuu"); CI_[0] = 0; RI[0] = (); ba("shin", led=(25000,) * 4, kicha=0); yamas(); [mochi(s, 20) for s in range(4)]; [ude(s, sd * 1.2, -3.95, .30, f"hd{s}{sd}", sd) for s in (1, 2, 3) for sd in (1, -1)]; b = V_("nijuu", 1, 1.31)
