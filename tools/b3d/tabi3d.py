@@ -132,7 +132,7 @@ def s_mawaru(u=.5):
     """牌の絵と、本物がならぶ → 鳥が、すばやく1周 → しゃがんで、羽ばたき、画面の上へ飛んでいく（止まらない。2027-01-02 ユーザーの指定）"""
     t = u * SEC["mawaru"]; heya_op(); q = QM + (3.35 - QM) * smooth(t / .36); a = TAU * smooth((t - .22) / .92); z = T_(t, .06, .50); J = 1.20; v = max(0, t - J)
     def e(p, b):
-        g = smooth(v / .30); w = v * v; yaw = -1.25 * smooth(v / .55); M_ = RZ(-a + yaw) @ RX(-.62 * g); h = (.95 if g > 0 else .10) * math.sin(t * TAU * 3.4); ku = -.022 * math.sin(math.pi * cl((t - J + .20) / .26)); P_ = p + V3((-.11 * w - .03 * g, -.10 * w, ku + .30 * w + .06 * g)); tori(P_ + RZ(-a) @ V3((-.06, -.06, 0)) * b + V3((.06, .06, 0)) * b, b, 1.0, M_, h, t, 0, g, .4)
+        g = smooth(v / .30); w = v * v; yaw = -1.25 * smooth(v / .55); M_ = RZ(-a + yaw) @ RX(-.30 * g * (1 - smooth((v - .5) / .4))); h = (.95 if g > 0 else .10) * math.sin(t * TAU * 3.4); ku = -.022 * math.sin(math.pi * cl((t - J + .20) / .26)); P_ = p + V3((-.11 * w - .03 * g, -.10 * w, ku + .30 * w + .06 * g)); tori(P_ + RZ(-a) @ V3((-.06, -.06, 0)) * b + V3((.06, .06, 0)) * b, b, 1.0, M_, h, t, 0, g, .4, flap=(.05 + .85 * math.sin(t * TAU * 3.4)) * (1 - smooth((v - .55) / .4)), tome=1 - smooth((v - .30) / .45))      # しゃがんで、大きく羽ばたいて飛び立つ → 羽を広げて、すべる
     ichi(q, PH, 1.0, t=t, hanare=.50 * z, e=e); up = .085 * smooth(v / .7)
     kam((lerp(PH.x + .005, PH.x - .115, z), PH.y - .09, lerp(.150, .140, z) + up), lerp(lerp(.43, .50, T_(t, 0, .36)), .42, z) + .10 * smooth(v / .8), 13, 0, .46, 4.0, 9); akari3((XT(HERO), PH.y, .2), .62, .95)
 # ---- 時間をさかのぼって、中国へ ----
@@ -185,7 +185,10 @@ def s_umi(u=.5):
     """② の続き: アメリカから、光る道が、海をわたって、東京へ。鳥が、英語の説明書を足につかんで運ぶ"""
     t = u * SEC["umi"]; D = SEC["umi"]; hosizora(); chikyu(); michi_("kita", 1, .0052); v = smooth((t - .05) / (D - .55)); michi_("kaeri", v); lo, la = michi_g(MICHI["kaeri"], v); gtaiyo(lo, 32); gcam(lo + 4 * (1 - v), la, lerp(1.85, 1.60, v), 15, 50, 2.0, 0)
     if v > .97: o = cyl((0, 0, 0), .016, .008, M("#F2542A", .5, 1.2), 32); o.location = gp(139.7, 35.7, 1.022); o.rotation_euler = gp(139.7, 35.7).to_track_quat("Z", "Y").to_euler(); o.name = "tenT"
-    K = ((0, .74, .33, -72, TH), (D * .5, .60, .30, -72, TH), (D - .45, .55, .305, -50, TH), (D, .55, .31, -30, TH)); tobu(t, .5, *K, tilt=.6, li=10); x, y, yaw, h = michi2(t, *K); p, w, R = gamen(x - .005, y + .085, .46); e = add(bpy.data.objects.new("hon", None)); m = Matrix((R.col[0], -R.col[2], R.col[1])).transposed() @ RZ(.12) @ RX(.25); e.matrix_world = Matrix.Translation(p) @ m.to_4x4()
+    K = ((0, .70, .36, -72, TH), (D * .45, .46, .325, -72, TH), (D + .3, .44, .30, -55, TH)); w, R = gamen(.5, .5, .5)[1:]; hakobu(t, D - .46, gamen(.52, .335, .5)[0], gp(139.7, 35.7, 1.05), lambda p, w_, s_: hon_(p, R, w * 1.35 * (1 - .75 * w_), s_), K, T=.30, li=10)
+def hon_(p, R, w, s_=0.0):
+    """くちばしにくわえた、英語の説明書（上のはしが p）。w＝画面の横幅にあたる長さ"""
+    e = add(bpy.data.objects.new("hon", None)); m = Matrix((R.col[0], -R.col[2], R.col[1])).transposed() @ RY(s_) @ RZ(.12) @ RX(.18); e.matrix_world = Matrix.Translation(Vector(p) - (m @ V3((0, 0, w * .070)))) @ m.to_4x4()
     box((0, 0, 0), (w * .105, w * .010, w * .145), M("#8C2F2A", .7), bev=0, par=e); box((w * .002, -w * .006, 0), (w * .095, w * .006, w * .135), M("#F6ECD0", .85), bev=0, par=e); [box((w * .002, -w * .0098, w * (.045 - .022 * i)), (w * (.070 if i else .050), w * .001, w * .007), M("#A8342A" if i == 0 else "#5A5048", .8), bev=0, par=e) for i in range(5)]
 FUDA["umi"] = [("東京", gp(139.7, 30.5, 1.03), (SEC["umi"] - .50) / SEC["umi"])]
 # ---- 10 ポンより、チーが先 ----
@@ -195,9 +198,9 @@ def s_machi(u=.55):
     t = u * SEC["machi"]; b = 99      # 「まちがいだらけ」の立て方の絵は、使わない（2027-01-02）
     if t < b:
         sora("#123C33", "#2E6E5C", .8, False); nuno(); K = 2.0; w, l = TW * K, TL * K; p0, p3 = .20, S_("machi", 1) - .30; d = smooth((t - p0) / .40); g = smooth((t - p3) / .42); xr = .86
-        hai2("sute", "m5", lerp(.05, xr, smooth((t - p3) / .22)), lerp(lerp(2.6, .72, d), -.35, smooth((t - p3 - .14) / .26)), K)
+        q3 = smooth((t - p3) / .22); q4 = smooth((t - p3 - .14) / .26); P1 = V3((.05, .72 + l / 2, 0))
         d1 = smooth((t - p3 - .18) / .3); [hai2(f"pon{j}", "m5", -.74 + (j - .5) * w * 1.03, -.35 - .12 * d1, K) for j in (0, 1)]
-        [hai2(f"chi{j}", c, xr + (j * 2 - 1) * w * 1.03, -.35, K) for j, c in enumerate(("m4", "m6"))]; akari3((0, 0, 0), .9, .95); kam((.10, -.22, .1), lerp(3.35, 3.20, u), 72, 0, .47, 3.2); tobu(t, 7.0, (0, .30, .05, 30, TH), (.55, .30, .29, 30, TH), (p3, .34, .29, 50, TH), (p3 + .5, .76, .30, 0, TH), (9, .76, .30, -20, TH), tilt=.3); return
+        [hai2(f"chi{j}", c, xr + (j * 2 - 1) * w * 1.03, -.35, K) for j, c in enumerate(("m4", "m6"))]; akari3((0, 0, 0), .9, .95); kam((.10, -.22, .1), lerp(3.35, 3.20, u), 72, 0, .47, 3.2); hakobu(t, .40, P1 + V3((0, .34, .5)), P1, lambda p, w_, s_: hai2("sute", "m5", lerp(p.x, xr, q3), lerp(p.y - l / 2, -.35, q4), K, s_ * .6, p.z), ((-.05, -.20, .06, 60, TH), (p3 + .15, .50, .255, 30, TH), (p3 + .75, .74, .30, 0, TH), (9, .74, .30, -35, TH)), T=.20, li=5); return
     v = t - b; sora("#123C33", "#2E6E5C", .8, False); nuno(); K = 1.9; L = (("m1", 0, 0), ("p3", 1, 0), ("s7", 0, 1), ("z2", 0, 0), ("m8", 2, 0), ("p6", 0, 1))
     W_ = [TW * K if s < 2 else TL * K for _, s, _ in L]; x = -(sum(W_) + .09 * (len(L) - 1)) / 2
     for j, ((c, s, r), w) in enumerate(zip(L, W_)):      # s 1＝表を向こうに・2＝横だおし・r＝上下さかさ
@@ -233,14 +236,14 @@ def s_kieru(u=.5):
     kam((lerp(0, (sx + nx) / 2, q), lerp(0, sy, q), lerp(0, sh + .05, q)), lerp(7.0, .62, q ** .8), lerp(89, 34, q), 0, lerp(.43, .47, q), lerp(2.4, 3.2, q)); E = .55 + 1.60 * .97; f = Vector((nx - .01, ny - .01, nh + .002 + .06))
     if t >= E: tori(f - Vector((0, 0, .06)), .140, 1.0, RZ(.35), t=t * .7); return
     from bpy_extras.object_utils import world_to_camera_view as wc; bpy.context.view_layer.update(); p = wc(sc, sc.camera, f); k = smooth((t - E + .42) / .42)      # カメラが下りるあいだも、画面の中の大きさは変えない → 屋根に下りる
-    x, y, yaw, h = michi2(t, (0, .78, .19, -20, .20), (.6, .68, .24, -30, .21), (1.3, .62, .28, -10, .22), (9, .62, .28, 0, .22)); h1 = .140 * .93 / (gamen(.5, .5, p.z)[1]); gtori(lerp(x, p.x, k), lerp(y, 1 - p.y, k), lerp(min(1.6, p.z * .5), p.z * .97, k), t, lerp(h, h1, k), lerp(yaw, 20, k), tilt=.25 * (1 - k), tobi=1 - k, amp=.8 * (1 - .8 * k), li=2.6 * (1 - .6 * k))
+    x, y, yaw, h = michi2(t, (0, .78, .19, -20, .20), (.6, .68, .24, -30, .21), (1.3, .62, .28, -10, .22), (9, .62, .28, 0, .22)); h1 = .140 * .93 / (gamen(.5, .5, p.z)[1]); gtori(lerp(x, p.x, k), lerp(y, 1 - p.y, k), lerp(min(1.6, p.z * .5), p.z * .97, k), t, lerp(h, h1, k), lerp(yaw, 20, k), tobi=1 - k, tome=1, flap=(.05 + .75 * math.sin(t * TAU * 3.4)) * (1 - k), li=2.6 * (1 - .6 * k))
 # ---- 13 リーチと、ドラ ----
 def s_riichi(u=.6):
     """河の最後の1枚が、横を向いて、リーチ棒が出る → 王牌の、左から3列目の上が、めくれて、ドラ表示牌になる"""
     t = u * SEC["riichi"]; b = S_("riichi", 1) - .05; KIRI["riichi"] = b / SEC["riichi"]; sora("#123C33", "#2E6E5C", .8, False); nuno(); K = 2.0; w, l, d = TW * K * 1.02, TL * K, TT * K; Z = d / 2 + .002
     if t < b:
         for i, c in enumerate(("z4", "m9", "p1", "z3")): T(f"kawa{i}", c, ((i - 2.35) * w, 0, Z), None, K)
-        x1 = 1.65 * w - w / 2 + l / 2 + .02 + .005; q = smooth((t - .02) / .34); r = smooth((t - .36) / .24); T("riichi", "s9", (x1, 0, lerp(.9, Z, q)), RZ(math.pi / 2 * r), K); s = smooth((t - .50) / .30); akari3((0, 0, 0), .9, .95); kam((.05, .12, .1), lerp(3.0, 2.75, t / b), 58, lerp(-6, 2, t / b), .50, 3.2); v1 = smooth((t - .05) / .62); P0 = gamen(.62, -.02, 7.2)[0]; bo(1000, P0.lerp(V3((-.02, .78, .042)), v1), 1.55, (0, .5 * (1 - v1), .6 * (1 - v1))).name = "ribou"; tobu(t, 6.6, (0, .62, -.10, 20, TH), (.45, .54, .20, 10, TH), (.67, .50, .275, 0, TH), (9, .50, .275, 0, TH), tilt=.2); return
+        x1 = 1.65 * w - w / 2 + l / 2 + .02 + .005; q = smooth((t - .02) / .34); r = smooth((t - .36) / .24); T("riichi", "s9", (x1, 0, lerp(.9, Z, q)), RZ(math.pi / 2 * r), K); s = smooth((t - .50) / .30); akari3((0, 0, 0), .9, .95); kam((.05, .12, .1), lerp(3.0, 2.75, t / b), 58, lerp(-6, 2, t / b), .50, 3.2); v1 = smooth((t - .05) / .62); P1 = V3((-.02, .78, .042)); hakobu(t, .46, P1 + V3((0, .42, .55)), P1, lambda p, w_, s_: setattr(bo(1000, p - V3((0, .02, .03)) * (1 - w_), 1.55, (0, 0, s_)), "name", "ribou"), ((0, .84, .02, -50, TH), (1.05, .34, .235, -40, TH), (9, .33, .24, -20, TH)), T=.22, li=5); return
     v = t - b
     for i in range(7):
         for j in (0, 1): do = i == 2 and j == 1; f = smooth((v - .22) / .42) if do else 0; o = T(f"wan{i}_{j}", "p7" if do else "z5", ((i - 2.6) * w, 0, Z + d * j + (.62 * math.sin(math.pi * f) if do else 0)), RX(math.pi * (1 - f)), K)

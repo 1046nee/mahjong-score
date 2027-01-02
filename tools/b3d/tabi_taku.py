@@ -22,7 +22,7 @@ def s_t_ima(u):
     aite(lambda i: "n" if t < IM + .5 else "worry", {i: tuple(te_(s_ * .14, -.40, .03).lerp(V3((s_ * .25, -.70, 1.30)), m) for s_ in (1, -1)) for i in (1, 2, 3)}, t=t); cam2(IMC, AGC[1], nami_(sg(t, IM + .25, SEC["ima"] - .1)), 8); sage_("ima", u)
     if t < IM:
         from bpy_extras.object_utils import world_to_camera_view as wc; bpy.context.view_layer.update(); p = seki(0, x, -.334, TLm * .5); q = wc(sc, cam, p); d = q.z; d1 = lerp_(DB, d, nami_(sg(t, IM - .45, IM))); W1 = gamen(.5, .5, d)[1]
-        tobu(t, d1, (0, -.14, .20, 60, TH), (IM * .42, .34, .26, 40, TH), (IM * .72, .70, .36, 20, .20), (IM, q.x, 1 - q.y, 0, TWm * SM / SM * 1.05 / W1), tilt=.4 * (1 - sg(t, IM * .7, IM)), li=.9)
+        tobu(t, d1, (0, -.14, .20, 60, TH), (IM * .42, .34, .26, 40, TH), (IM * .72, .70, .36, 20, .20), (IM, q.x, 1 - q.y, 0, TWm * SM / SM * 1.05 / W1), tobi=1 - nami_(sg(t, IM - .26, IM)), li=.9)
     else:
         r = sg(t, IM, IM + .8)
         if r < 1: KG.fuchi(seki(0, x, -.335, TLm * .5), .012 + .16 * nami_(r) ** .8, X.mat("kin", "#FFC24A", .4, 6), .0035 * (1 - r) + .0002, 64, (math.pi / 2, 0, 0)).name = "kinwa"
@@ -32,10 +32,10 @@ def s_t_harau(u):
 def s_t_top(u):
     """点棒が箱に入って、35,000 → 38,000"""
     s_h_top(u); sage_("top", u); t = u * TOD; tobu(t, DB, (0, .78, .25, -25, TH), (.5, .74, .25, -15, TH), (9, .72, .25, -15, TH), tilt=.2, amp=1.0, li=.9)
-SMQ = ((.10, 1.14, .00), (.58, .54, .165), (.84, .50, .188), (1.00, .50, .188))      # 鳥が、スマホを運んでくる道（秒, x, y）。clip_tabi.py のスマホも、同じ道を通る
+SMQ = ((.06, 1.22, .03), (.52, .56, .128), (.78, .50, .130), (.90, .50, .130)); OTO = .90      # 鳥が、スマホを運んでくる道（秒, x, y）。clip_tabi.py のスマホも、同じ道を通る
 def s_t_deji(u):
     """カメラが少し下を向いて、点数の表示が画面の上へ → 鳥が、スマホをつかんで下りてくる（スマホと画面は clip_tabi.py）→ 画面の横へよけて、見ている"""
     t = u * SEC["deji"]; s_h_nyu(min(1, t / 3.94)); sage_("deji", u)
-    K = [(a, x, y, -30 if i == 0 else 0, TH) for i, (a, x, y) in enumerate(SMQ)]; tobu(t, DB, *K, (1.28, .84, .315, -40, .21), (9, .84, .325, -30, .21), tilt=.15, amp=1.0 if t < 1.1 else .8, li=.9)
+    K = [(a, x, y, -50 if i == 0 else -25, TH) for i, (a, x, y) in enumerate(SMQ)] + [(1.42, .235, .335, 20, .21), (9, .245, .34, 35, .21)]; kuwae(t, DB, michi2(t, *K)[:2], *K, li=.9)      # くちばしの先が、スマホの上のふち。OTO 秒に、はなす
 BA.clear(); BA.update(ima=s_t_ima, harau=s_t_harau, top=s_t_top, deji=s_t_deji)
 SAGE_H = dict(ima=lambda u: lerp_(.07, .10, nami_(sg(u * SEC["ima"], IM + .25, SEC["ima"] - .1))), harau=lambda u: lerp_(.10, .02, nami_(sg(u, .02, .36))), top=lambda u: lerp_(.02, 0, nami_(sg(u, 0, .5))), deji=lambda u: lerp_(0, -.415, nami_(sg(u * SEC["deji"], 0, .55))))
