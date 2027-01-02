@@ -39,8 +39,8 @@ def chikyu(W=8192, H=4096):
     sv(Image.fromarray(o.astype("uint8")), "earth.png"); hh = np.asarray(m.resize((w, h)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255; hh = np.clip(hh * .45 + hh * (yama * .55 + np.clip(nz, 0, .5) * .16), 0, 1); sv(Image.fromarray((hh * 255).astype("uint8")), "earth_h.png")
 WRC37 = "ar au at be br ca cl cn tw cz dk fi fr de hk hu id ie it jp nl no pl pt ro sg sk si kr es se ch ua gb us uy vn".split()      # 世界麻雀TOKYO2025 の、37の国と地域（大会の公式サイト wrc2025tokyo.com の選手の一覧・2025-06-11）
 def hata37():
-    """37の国旗（小さめ。たて横の比はそのまま、地を白にして同じ大きさの枠に入れる）"""
-    for c in WRC37: q = Image.open(glob.glob(os.path.join(SRC, "svg-country-flags*", "package", "png1000px", c + ".png"))[0]).convert("RGBA"); q.thumbnail((300, 200), Image.LANCZOS); b = Image.new("RGBA", (300, 200), (255, 255, 255, 255)); b.alpha_composite(q, ((300 - q.width) // 2, (200 - q.height) // 2)); sv(b.convert("RGB"), f"wrc_{c}.png")
+    """37の国旗（小さめ。たて横の比はそのまま。白い余白は付けない＝ちがう旗に見えるため）"""
+    for c in WRC37: q = Image.open(glob.glob(os.path.join(SRC, "svg-country-flags*", "package", "png1000px", c + ".png"))[0]).convert("RGBA"); q.thumbnail((300, 200), Image.LANCZOS); sv(q.convert("RGB"), f"wrc_{c}.png")
 def hata():
     for c, n in (("jp", "jp"), ("hk", "hk"), ("tw", "tw"), ("cn", "cn"), ("vn", "vn"), ("us", "us"), ("fr", "fr"), ("at", "at")): sv(Image.open(glob.glob(os.path.join(SRC, "svg-country-flags*", "package", "png1000px", c + ".png"))[0]).convert("RGBA").convert("RGB"), f"hata_{n}.png")
 def botan(d, x, y, r, c, c2, rot, s=1):

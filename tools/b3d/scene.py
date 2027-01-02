@@ -17,6 +17,7 @@ THEME = arg("--theme", "dark")
 CAMS = arg("--cams", "wide,mid,hand,top,meld").split(",")
 SIZE = [int(x) for x in arg("--size", "720x1280").split("x")]
 SAMPLES = int(arg("--samples", "48"))
+def hana_iro(c): r, g, b = (int(c.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)); return "#%02X%02X%02X" % (int(r * .90), int(g * .84), int(b * .80))
 FACE = arg("--face", "nm")   # nm＝目・鼻・口（今の決まり。2026-11-12 ユーザーの判断）／eyes＝目だけ
 ANIM = "--anim" in sys.argv      # 動きの試し（チーの5つの手順）。1コマずつ書き出す。途中で止まっても、できたコマは飛ばして続きから
 FPS = int(arg("--fps", "30"))      # 1秒のコマ数。なめらかに見せるため30（2026-11-24 ユーザーの指定「極力なめらかな映像に」。前は12）
@@ -908,7 +909,7 @@ def build_player(i, P):
             for k, (x, z) in enumerate(pts): sp.points[k].co = (x, on_head(x, z), hz + z, 1)
             o = bpy.data.objects.new(name, cu); add(o); o.parent = hd; cu.materials.append(m); return o
         # 鼻: dot＝小さな丸（標準）／small＝もっと小さい／big＝大きい丸／wide＝横に広い／long＝縦に長い／point＝とがった／line＝ふくらみ無しの「く」の線
-        nk = P.get("nose", "dot"); nm_ = mat("nose", "#E3B79B", .6)
+        nk = P.get("nose", "dot"); nm_ = mat("nose" + P.get("skin", ""), hana_iro(P["skin"]) if P.get("skin") else "#E3B79B", .6)      # 鼻は、肌の色に合わせる（濃い肌で、鼻だけ白く見えない）
         if nk == "line":
             line(f"nosel{i}", [(.003, -.025), (-.004, -.035), (.004, -.039)], mat("nosel", "#C98F74", .6), .0022)
         else:

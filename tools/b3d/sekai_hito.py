@@ -59,7 +59,7 @@ def s_op(u):
     t = u * SEC["op"]
     if t < OPC:
         chijou(t); k, c, a = [q for q in KAWARI if t >= q[2]][-1]; b = t - a + (.10 if a == 0 else 0); z = .055 * max(0, 1 - b / .13) ** 1.2; kk = OK_[k]; nb = 1 + .07 * math.exp(-9 * max(0, b - .13)) * math.sin(34 * max(0, b - .13)); o = tatsu_h("kawari", SW.etile(c, SE[k]) if c[1] in "fj" else SW.back(c, SE[k]), .034, 0, kk, T0 + .003 + z, -.14); o.scale = (kk * SM, kk * SM * nb, kk * SM); h = .010 * 4 * (lambda v: v * (1 - v))(cl((b - .12) / .24)); tatsu_h("nihon", "z7", -.032, 0, 1.0, T0 + .003 + h, .14, .10 * math.sin(40 * max(0, b - .12)) * math.exp(-10 * max(0, b - .12)))
-        SW.hata("jp", M4((-.064, .052, T0 + .003)), .052, 1, t, "fjp", 1.15); SW.hata(SW.HATA[k], M4((.006, .060, T0 + .003)), .058, soto(b, .02, .25), t, "fka", 1.25); SW.hahen((.034, 0, T0 + .004), b - .13, 40, int(a * 9) + 1, .05, .0011) if False else None
+        SW.hata("jp", M4((-.064, .052, T0 + .003)), .052, 1, t, "fjp", 1.15); SW.hata(SW.HATA[k], M4((.006, .060, T0 + .003)), .052, soto(b, .02, .25), t, "fka", 1.10); SW.hahen((.034, 0, T0 + .004), b - .13, 40, int(a * 9) + 1, .05, .0011) if False else None
         r = math.exp(-7 * b); fd("日本 26mm" if k == "hk" else "日本", (-.034, -.012, T0), 46, "d", 1, 46); fd(KNA[k], (.034 if k in ("hk", "tw") else .026, -.012, T0), 46, "k", cl((b - .05) / .1), 46); w_ = .136 + .022 * r; miru2(((0, .0, T0 + .041), w_, 8, -9 + 6 * t), ((0, .0, T0 + .041), w_, 8, -9 + 6 * t), 0, 6.0); return
     s = t - OPC; heya(None); SW.hosizora(); SW.chikyu(); q = smooth((s - 1.02) / .62); lo = lerp(119, 232, q); la = lerp(27, 33, q); SW.gtaiyo(lo, la); SW.gcam(lo, la, lerp(lerp(1.75, 2.02, soto(s, 0, .9)), 2.75, q), lerp(9, 12, q), 50, 3)
     for j, kk in enumerate(("vn", "hk", "tw", "sc", "cn", "jp", "us")): a = .05 + .15 * j if j < 6 else 1.42; g = cl((s - a) / .18); g > 0 and SW.hata_g(kk, (.125 if j < 6 else .40) * max(.05, hane(s, a, .22)), soto(s, a + .05, .22), t, ue=.10 * (1 - g) ** 2)
@@ -334,7 +334,7 @@ def s_wrc(u):
     t = u * SEC["wrc"]; heya(None); SW.hosizora(); SW.chikyu(); lo = lerp(150, 20, smooth(t / SEC["wrc"])); SW.gtaiyo(lo, 30); SW.gcam(lo, 30, lerp(2.9, 2.6, u), 12, 50, 3)
     for j, k in enumerate(("w25", "w22", "w14", "w17")): g = cl((t - .9 - .35 * j) / .25); g > 0 and setattr(SW.tama(gp(*SW.BASHO[k], 1.025), .020 * (1 + .6 * math.sin(math.pi * g)), SW.M("#FFD24A", .4, 4)), "name", "kai" + k)
     a = math.radians(lo - 60 + 130 * u); p = V3((math.cos(a) * 1.16, math.sin(a) * 1.16, .48)); o = SW.tile(SW.back("z7", None), p, (0, 0, 0), .34); o.rotation_euler = (1.2, t * 2.4, a + math.pi / 2); o.name = "wpai"; utsusu_("wrc")
-WRN = ("w14", "w17", "w22", "w25"); _w = lambda tx: iu("wrc2", tx) - .30; WRT = [0.0, _w("ラスベガス"), _w("ウィーン"), _w("東京")]
+WRN = ("w14", "w17", "w22", "w25"); _w = lambda tx: iu("wrc2", tx) - .30; WRT = [0.0, _w("2017年"), _w("2022年"), _w("2025年")]
 def tabi_(k0, k1, q):
     """開催地 k0 → k1 へ、近いほうの向きに回る途中の（経度, 緯度）"""
     (a, b), (c, d) = SW.BASHO[k0], SW.BASHO[k1]; e = (c - a + 180) % 360 - 180; return a + e * q, lerp(b, d, q)
@@ -346,12 +346,12 @@ def s_wrc2(u):
 WRC37 = ("jp", "us", "fr", "at", "cn", "tw", "hk", "kr", "vn", "id", "sg", "au", "ca", "gb", "ie", "de", "nl", "be", "ch", "it", "es", "pt", "dk", "se", "no", "fi", "pl", "cz", "sk", "hu", "si", "ro", "ua", "br", "ar", "cl", "uy")
 def s_wrc3(u):
     """地球の上の空に、37の国旗が、重ならずに5段でならぶ（8・8・7・7・7）"""
-    t = u * SEC["wrc3"]; heya(None); SW.hosizora(); SW.chikyu(); lo = 139 + 10 * u; SW.gtaiyo(lo, 30); SW.gcam(lo, 14, 2.9, -4, 50, 26); utsusu_("wrc3"); bpy.context.view_layer.update(); d = 1.2; V = cam.data.view_frame(scene=sc); x0, x1, y0, y1 = min(v.x for v in V), max(v.x for v in V), min(v.y for v in V), max(v.y for v in V); k_ = d / -V[0].z; M_ = cam.matrix_world; R_ = M_.to_3x3().normalized(); W1 = (x1 - x0) * k_; i = 0
+    t = u * SEC["wrc3"]; heya(None); SW.hosizora(); SW.chikyu(); lo = 139 + 10 * u; SW.gtaiyo(lo, 30); SW.gcam(lo, 14, 2.95, -16, 50, 26); utsusu_("wrc3"); bpy.context.view_layer.update(); d = 1.2; V = cam.data.view_frame(scene=sc); x0, x1, y0, y1 = min(v.x for v in V), max(v.x for v in V), min(v.y for v in V), max(v.y for v in V); k_ = d / -V[0].z; M_ = cam.matrix_world; R_ = M_.to_3x3().normalized(); W1 = (x1 - x0) * k_; i = 0
     for r, n in enumerate((8, 8, 7, 7, 7)):
         for j in range(n):
-            g = cl((t - .25 - .035 * i) / .2); c = WRC37[i]; i += 1; sx, sy = .5 + (j - (n - 1) / 2) * .098, .178 + r * .0445
+            g = cl((t - .25 - .035 * i) / .2); c = WRC37[i]; i += 1; sx, sy = .5 + (j - (n - 1) / 2) * .098, .168 + r * .0420
             if g <= 0: continue
-            w = .086 * W1 * (1 + .25 * math.sin(math.pi * g)) * g; o = SW.ita("wrc_" + c, M_ @ V3(((x0 + (x1 - x0) * sx) * k_, (y1 - (y1 - y0) * sy) * k_, -d)), w, w * 2 / 3, (0, 0, 0), emit=.75); o.rotation_euler = R_.to_euler(); o.name = "w37" + c
+            w = .086 * W1 * (1 + .25 * math.sin(math.pi * g)) * g; o = SW.ita("wrc_" + c, M_ @ V3(((x0 + (x1 - x0) * sx) * k_, (y1 - (y1 - y0) * sy) * k_, -d)), *(lambda a: (w, w / a) if a >= 1.5 else (w * a / 1.5, w / 1.5))((lambda z: z[0] / z[1])(bpy.data.images.load(os.path.join(SW.TEX, f"wrc_{c}.png"), check_existing=True).size)), (0, 0, 0), emit=.45); o.rotation_euler = R_.to_euler(); o.name = "w37" + c
 def s_wrc4(u):
     """東京 → ニューヨーク。大きな旗が立つ"""
     t = u * SEC["wrc4"]; heya(None); SW.hosizora(); SW.chikyu(); (a, b), (c, d) = SW.BASHO["w25"], SW.BASHO["w28"]; q = smooth(t / 1.15); lo = lerp(a, c + 360, q); la = lerp(b, d, q); SW.gtaiyo(lo, 30); SW.gcam(lo, la, lerp(2.1, 1.85, q) + .35 * math.sin(math.pi * q), 16, 50, 4); SW.hata_g("w25", .13, 1, t); g = cl((t - 1.0) / .18); g > 0 and SW.hata_g("w28", .32 * max(.05, hane(t, 1.0, .24)), soto(t, 1.05, .25), t, ue=.10 * (1 - g) ** 2); utsusu_("wrc4")
@@ -360,7 +360,7 @@ def s_share(u):
     t = u * SEC["share"]; chijou(t, 30 - 6 * t, r=.62); f = ("joy", "smile", "joy", "joy", "smile", "joy", "joy")
     for j, (i, lk, k) in enumerate(NANA):
         s = (12 + 26 * j + 90) / 90; h = .05 + .05 * max(0, math.sin(t * 5 + j * 1.3)); SW.isu_(s, lambda: SW.isu_pura(("#2C8C84", "#D8352C", "#3FA7A0", "#F2B93A", "#F08AA0", "#26406E", "#8A5A36")[j]), .97); suwa(i, lk, s, f[j], te3(s, .10, -.645, .035 + h), te3(s, -.10, -.645, .035), yoru=-.34, turn=.15 * math.sin(t * 2 + j), nod=.04 + .05 * math.sin(t * 4 + j)); p = Rz(s) @ V3((-.085, -.53, 0)); SW.hata(SW.HATA[k], M4((p.x - .02, p.y, T0 + .003)), .125, 1, t, f"fs_{k}", 1.0)
-    miru2(((0, .36, 1.06), 2.40, 28, 3), ((0, .36, 1.06), 2.30, 28, -3), smooth(u), 11)
+    miru2(((0, .36, .42), 2.40, 28, 3), ((0, .36, .42), 2.30, 28, -3), smooth(u), 11)      # 人を上に寄せて、スマホの上に、7人の顔が全部見えるように
 def s_end(u):
     """地球のてっぺんの卓を囲んで、ベトナム・香港・アメリカ・日本の服の4人が笑う"""
     heya(None); studio(k=1.5, c="#3FB0C0", c2="#1F7A8A", floor="#2A93A2"); C = V3((0, -1.16, 0)); T_ = .56; a = u * 24; SW.C(C + V3((0, 0, T_ - .03)), .50, .05, "#6A3A1E", bev=.01, seg=96, co=.4); SW.C(C + V3((0, 0, T_ - .002)), .465, .008, SW.FELT, seg=96, r=.95); SW.C(C + V3((0, 0, T_ / 2)), .06, T_, "#6A3A1E"); SW.C(C + V3((0, 0, .02)), .24, .04, "#6A3A1E")

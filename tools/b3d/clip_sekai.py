@@ -40,10 +40,10 @@ def OVER(im, k, u, d, A, s):
     if k == "vn3": A = {**A, "_fd": [[q[0].replace("だけ", "") if q[0].endswith("だけ") else q[0], *q[1:6], q[6] - 1, *q[7:]] for q in A.get("_fd") or []]}      # 札は短く（近づくと、となりの札と重なるため）
     if k == "wrc": title(im, "世界麻雀", u - SAYT(k, "世界麻雀"), (214, 112, 20), 120, 380)
     if k == "wrc2":      # 開催の年・町・参加した国と人（元は docs/video-ideas.md「9」）
-        T = [0.0] + [SAYT(k, x) - .30 for x in ("ラスベガス", "ウィーン", "東京")]; n = max(j for j in range(4) if u >= T[j]); kaisai(im, *KAI[n], u - T[n] - (.30 if n else .35), T[n + 1] - T[n] - .30 if n < 3 else 99)
+        T = [0.0] + [SAYT(k, x) - .30 for x in ("2017年", "2022年", "2025年")]; n = max(j for j in range(4) if u >= T[j]); kaisai(im, *KAI[n], u - T[n] - (.30 if n else .35), T[n + 1] - T[n] - .30 if n < 3 else 99)
     if k == "wrc3": n_ = int(37 * min(1, max(0, (u - .25) / 1.45))); plate(im, W / 2, 1236, 560, 124, INK, 240, 24); ctext(im, W / 2, 1232, f"{n_} の国と地域", 76, (255, 222, 92))
     if k == "wrc4": kaisai(im, "次は", "ニューヨーク", "2028年", u - .95, 99)
-    if k == "share": temae(im, "rank", u, .15, 400, None, 806)
+    if k == "share": temae(im, "rank", u, .15, 330, None, 1000)
     if k == "jp2": A = {**A, "_fd": [[q[0], q[1], q[2], q[3], q[4], q[5], q[6] + (104 if q[0] == "×" else 0)] for q in A.get("_fd") or []]}      # ×は、牌の下（牌をかくさない）
     nafuda_(im, A); tou_(im, A) if k == "tou" else None
     return False
@@ -56,7 +56,7 @@ def CUES():
     c += [F("us", 1.72 + .2 * i, "牌", -6) for i in range(3)] + [F("us", 2.85, "牌", 0), F("us", 2.98, "牌", 0), F("us", 3.72, "倒牌", -5), F("us2", 1.16, "シュー", -5), F("us2", 1.72, "牌", 1), F("us3", .10, "めくる", 2), F("us3", SAYT("us3", "のっている"), "めくる", 4)] + [F("us3", SAYT("us3", "アガれます") - .28 + .07 * i, "牌", -5) for i in range(7)] + [F("us4", SAYT("us4", "毎年"), "めくる", 2), F("us4", SAYT("us4", "毎年") + .42, "シュー", -6), F("us4", SAYT("us4", "毎年") + .74, "めくる", 3), F("us4", SAYT("us4", "去年の形") + .48, "倒牌", -3)] + [F("cn", 1.78 + .19 * i, "めくる", -4) for i in range(7)] + [F("cn2", .10 + .15 * i, "タップ", 0) for i in range(4)] + [F("cn2", .84, "倒牌", -7)]
     c += [F("jp", 1.52 + .13 * i, "牌", -6) for i in range(6)] + [F("jp", 2.24, "牌", 2), F("jp2", 1.02, "牌", 2), F("jp2", 1.20, "ドン", -7), F("tou", .05, "倒牌", -4)] + [F("tou", SAYT("tou", "108枚") + .10 + .22 * i, "牌", 0) for i in range(5)] + [F("tou", SAYT("tou", "160枚") + .12, "ドン", -4)] + [F("ochi", .10 + .19 * i, "置く", -7) for i in range(4)] + [F("ochi", 1.68, "ポン", -4)]
     w = lambda x: SAYT("wrc2", x) - .30
-    c += [F("wrc", .05, "シュー", -4)] + [F("wrc", .95 + .35 * i, "キラ", -6) for i in range(4)] + [F("wrc", SAYT("wrc", "世界麻雀"), "ドン", -4)] + [F("wrc2", x + y, n, g) for x in (0, w("ラスベガス"), w("ウィーン"), w("東京")) for y, n, g in ((.02, "シュー", -5), (.34, "ポン", 0))]
+    c += [F("wrc", .05, "シュー", -4)] + [F("wrc", .95 + .35 * i, "キラ", -6) for i in range(4)] + [F("wrc", SAYT("wrc", "世界麻雀"), "ドン", -4)] + [F("wrc2", x + y, n, g) for x in (0, w("2017年"), w("2022年"), w("2025年")) for y, n, g in ((.02, "シュー", -5), (.34, "ポン", 0))]
     c += [F("wrc3", .25 + .14 * i, "ポン", -6) for i in range(10)] + [F("wrc4", .05, "シュー", -3), F("wrc4", 1.02, "ポン", 2), F("share", .20, "めくる", 0), F("share", SAYT("share", "みんなで"), "拍手", -4)]
     return c
 BUB = {("ochi", 0): (.46, -112, 66)}      # 台湾の人（物差しを出している）の頭の上
