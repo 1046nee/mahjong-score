@@ -4,7 +4,7 @@
 8つ目（写真は、LINEへ）は、ここで描くトークの画面（架空のアプリ。どのアプリにも似せない）"""
 SAY_ = lambda k, j: K[k]["say"][j][0] - K[k]["t"][0]
 BUB = {(k, j): (9, 0, 60) for k, j in (("op", 0), ("a2", 0), ("a7", 0), ("a7", 1), ("ochi", 0))}      # 9＝OVER で、場所を決めて出す
-borrow("hen_kit.py", {"temae"}); SUBY = {}; NOTEAT = {"a1": .3}
+borrow("hen_kit.py", {"temae", "sageru"}); SUBY = {}; NOTEAT = {"a1": .3}
 NANI = ("見ただけで分かる", "表が、消える", "マイナス、書く？", "自分の字が…", "たす？ ひく？", "ちょうど 10.0", "1位に、お願い", "写真は、消える"); FUKU4 = ((0, "友達の家でも"), (.5, "会社でも"), (1.0, "学校でも"), (1.5, "旅館でも"))
 def mojis(im, A):
     """3Dの中の物を指す札（場所・大きさ・出る割合は、コマの .json の _moji）"""
@@ -29,13 +29,14 @@ def kakudai(im, name, y0, y1, cy, q, w=780, x0=0, x1=None):
     if q <= .02: return
     s = screen(name) if isinstance(name, str) else name; c = s.convert("RGB").crop((int(x0 * KS), int(y0 * KS), int((x1 or META["vw"]) * KS), int(y1 * KS))); z = w * (.55 + .45 * q); h = z * c.height / c.width; c = c.resize((int(z), int(h)), Image.LANCZOS); m = Image.new("L", c.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, c.width - 1, c.height - 1), 22, fill=255); x, y = int(W / 2 - z / 2), int(cy - h / 2); ImageDraw.Draw(im).rounded_rectangle((x - 9, y - 9, x + c.width + 9, y + c.height + 9), 30, fill=(*OR, 255)); im.paste(c, (x, y), m)
 def OVER(im, k, u, d, A, s):
+    if k == "a1": sageru(im, -170)      # 3人の体が、字幕にかくれないように
     mojis(im, A)
     if k == "op":
         if u < 2.04: title(im, "麻雀の集計係あるある", u + .4, WHITE, 78, 340, INK); t0, tx = [q for q in FUKU4 if u >= q[0]][-1]; title(im, tx, u - t0 + (.4 if not t0 else .1), GR, 66, 498)      # 動画の題は、1コマ目から
-        bubble(im, A.get("D") and (A["D"][0] + .04, A["D"][1] - .01), "よろしく！", u - 2.24, 64, -120, till=.95)
+        bubble(im, A.get("D") and (A["D"][0] + .04, A["D"][1] - .01), "よろしく！", u - 2.24, 54, -120, till=.70)
     if k[0] == "a" and k[1:].isdigit() and k != "a8": bango(im, int(k[1:]), u, GR if k not in ("a6", "a7") else (150, 52, 16))
     if k == "a1": shiki(im, u)
-    if k == "a2": bubble(im, A.get("B"), "見せて！", u - .15, 60, -120, till=.75); bubble(im, A.get("D"), "わたしも！", u - .95, 54, -120, till=.70); bubble(im, (.76, .27), "表、どこ！？", u - 1.95, 62, 0)
+    if k == "a2": bubble(im, A.get("B"), "見せて！", u - .15, 50, -120, till=.75); bubble(im, A.get("D"), "わたしも！", u - .95, 44, -120, till=.70); A.get("C") and yoko(im, A["C"], "表、どこ！？", u - 1.95, 46)
     if k == "a7": bubble(im, (.30, .30), "-10.0、させて！", u - .35, 52, -40, till=SAY_("a7", 1) - .40); bubble(im, (.72, .40), "なんで！？", u - SAY_("a7", 1) - .45, 62, -100)
     if k == "ochi": bubble(im, A.get("C"), "手が、勝手に…", u - .55, 62, -155)
     if k == "a8": a8t_(im, u, d)
@@ -45,6 +46,11 @@ def OVER(im, k, u, d, A, s):
         v = SAY_("ap_mina", 1); u < v - .1 and title(im, "全員のスマホに、同じ表", u, GR, 64, 340)
         if u >= v - .12: temae(im, rireki(u - v), u, v - .12, 470, None, 805); kakudai(im, "rireki", 448, 785, 790, ease((u - v - .95) / .2))
     return False
+def yoko(im, p, tx, u, z):
+    """顔の右横の吹き出し（しっぽは左の本人へ）"""
+    k = ease(u / .18); w = tw(tx, z) + 50; h = z + 46; x = SAFE[2] - w / 2; y = p[1] * H
+    if k <= .01: return
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); l = x - w / 2; ImageDraw.Draw(ov).polygon([(l + 4, y - 18), (l + 4, y + 18), (l - 34, y + 6)], fill=(*WHITE, int(250 * k))); im.alpha_composite(ov); plate(im, x, y, w, h, WHITE, int(250 * k), 26); ctext(im, x, y - 2, tx, z, (*INK, int(255 * k)))
 def ap_in_(im, u):
     L = uchi_(); t, n, j = [x for x in L if u >= x[0]][-1]; ph = screen(n); temae(im, n, 9, .0, 470, None, 805); F = META["in_field"]; R_ = META["rows"][0]
     if "_t" in n: y = F[j][1]; kakudai(im, n, y - 30, y + 30, 700 + 80 * j, 1)

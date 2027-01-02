@@ -116,10 +116,10 @@ def fude(P, par, n, r=.0095):
     c = [V3((x, -.0085, z)) for x, z in P]; o = KG.sen([c[0]] + [c[i].lerp(c[i + 1], q / 6) for i in range(len(c) - 1) for q in range(1, 7)], r, X.mat("enpitu", "#2A3138", .9)); o.parent = par; o.name = n; return o
 def s_a4(u):
     """自分で書いた大きな紙を、集計係がのぞきこむ。1にも7にも見える字と、0にも6にも見える字"""
-    t = u * T_S["a4"]; studio("#3E8A66", "#1B4231", "#33704F", 1.0); v = V_("a4", 1, 1.35); e = kara("kami", (0, -.56, .64), (-.10, 0, .03 * math.sin(t * 2.4))); hk((0, 0, 0), (1.02, .012, .58), "#FFFDF4", .03, par=e, n="kamip"); [hk((0, -.0075, z), (.94, .002, .005), "#A9C2C8", 0, par=e, n=f"ks{z}") for z in (-.20, .21)]
+    t = u * T_S["a4"]; studio("#3E8A66", "#1B4231", "#33704F", 1.0); v = V_("a4", 1, 1.35); e = kara("kami", (0, -.56, .385), (-.10, 0, .03 * math.sin(t * 2.4))); e.scale = (.84,) * 3; bpy.context.view_layer.update(); hk((0, 0, 0), (1.02, .012, .58), "#FFFDF4", .03, par=e, n="kamip"); [hk((0, -.0075, z), (.94, .002, .005), "#A9C2C8", 0, par=e, n=f"ks{z}") for z in (-.20, .21)]
     fude([(-.335, .075), (-.30, .105), (-.245, .150), (-.215, .160), (-.225, .09), (-.245, 0), (-.262, -.08), (-.27, -.150)], e, "ji1"); fude([(.33, .158), (.275, .135), (.225, .07), (.205, -.02), (.222, -.10), (.28, -.142), (.345, -.11), (.372, -.03), (.352, .05), (.30, .078), (.245, .050)], e, "ji2"); X.tama((.085, 0, 0), .001, X.mat("enpitu", "#2A3138", .9))
     taiza(2, 0, -.34, "worry", {1: e.matrix_basis @ V3((-.24, .01, .285)), -1: e.matrix_basis @ V3((.24, .01, .285))}, FR, .12 * math.sin(t * 3.0), .22)
-    c = e.matrix_basis; fd("1？ 7？", c @ V3((-.36, 0, .42)), .085, POP(t - .35, .15), "#FFE27A"); fd("0？ 6？", c @ V3((.36, 0, .42)), .085, POP(t - .70, .15), "#FFE27A"); cam_((lerp_(-.15, .12, nm_(u)), -4.6, 1.30), (0, -.35, .90), lerp_(104, 112, u), 9)
+    c = e.matrix_basis; fd("1？ 7？", c @ V3((-.56, 0, .47)), .085, POP(t - .35, .15), "#FFE27A"); fd("0？ 6？", c @ V3((.56, 0, .47)), .085, POP(t - .70, .15), "#FFE27A"); cam_((lerp_(-.15, .12, nm_(u)), -4.6, 1.20), (0, -.35, .62), lerp_(118, 128, u), 9)
 def s_a5(u):
     """大きな電卓に寄る。「−」を押すつもりの手が、下の「＋」を押してしまう"""
     t = u * T_S["a5"]; v = V_("a5", 1, 1.2); studio("#5A6CBE", "#26306E", "#4353A6", 1.0); K = 6.0; C = V3((0, -.30, .10)); bx = lambda i, j: C + V3(((-.0315 + .021 * i) * K, (.012 - .023 * j) * K, .012 * K)); A, B = bx(3, 2), bx(3, 3); p1 = .95; on = p1 < t < p1 + .32; tx = "1,250" if t < p1 + .05 else "+20" if t < v + .25 else "1,270"
@@ -138,11 +138,11 @@ def s_a6(u):
 def s_a7(u):
     """1位の人に、手をついてお願いする。頭の上の「1位 +61.2」が、そっと 10.0 減る"""
     t = u * T_S["a7"]; heya("yama"); v = V_("a7", 1, 1.42); c = v + .30; n = 61.2 - 10 * es(t, c, c + .35); B = es(t, .10, .45)
-    kotatsu({1: "joy" if t < v else "wow", 2: "worry"}, {1: {1: V3((.405, .11, TOPM + .034)), -1: V3((.405, -.14, TOPM + .034))}, 2: {1: V3((-.07, .40, TOPM + .034)), -1: V3((.07, .40, TOPM + .034))}}, {1: .40, 2: -.35}, {2: .05 + .26 * B + .07 * abs(math.sin(t * 4)) * B, 1: .02}, (1, 2), .10 + .10 * B)
+    kotatsu({1: "joy" if t < v else "worry", 2: "worry"}, {1: {1: V3((.405, .11, TOPM + .034)), -1: V3((.405, -.14, TOPM + .034))}, 2: {1: V3((-.07, .40, TOPM + .034)), -1: V3((.07, .40, TOPM + .034))}}, {1: .40, 2: -.35}, {2: .05 + .26 * B + .07 * abs(math.sin(t * 4)) * B, 1: .02}, (1, 2), .10 + .10 * B)
     bpy.context.view_layer.update(); h = PEOPLE[NM[1]]["body"]["head"].matrix_world.translation; fd(f"1位 +{n:.1f}", h + V3((.02, 0, .50)), .064 * (1 + .12 * math.sin(math.pi * sg_(t, c, c + .4))), POP(t - .05, .15), "#FFE27A" if t < c else "#FFFFFF", "ita" if t < c else "oita"); miru((.20, .24, TOPM + .12), 1.42 - .06 * u, 32, 10 - 5 * u)
 def s_ochi(u):
     """対局のあと。集計係は、することがない。でも右手が勝手に、みかんを、きっちり一列にならべる"""
-    t = u * T_S["ochi"]; heya("sumi", .7); mk, he = X.mat("mikan", "#F28C28", .55), X.mat("heta", "#4E7A2E", .7); D = [V3((.16 - .085 * j, .26, TOPM + .031)) for j in range(4)]; S0 = [V3((-.21, .30, TOPM + .031)), V3((-.285, .28, TOPM + .031)), V3((-.235, .225, TOPM + .031))]; L = [D[0]]; H = None
+    t = u * T_S["ochi"]; heya("sumi", .7); mk, he = X.mat("mikan", "#F28C28", .55), X.mat("heta", "#4E7A2E", .7); D = [V3((.16 - .085 * j, .26, TOPM + .031)) for j in range(4)]; S0 = [V3((-.20, .16, TOPM + .031)), V3((-.275, .14, TOPM + .031)), V3((-.215, .085, TOPM + .031))]; L = [D[0]]; H = None
     for j in range(3):
         a = .25 + .62 * j; w = es(t, a, a + .36); p = S0[j].lerp(D[j + 1], w) + V3((0, 0, .03 * math.sin(math.pi * w))); L.append(p); g = S0[j] + V3((0, .035, .062)); h = p + V3((0, .035, .062)); H = (g if H is None else H.lerp(g, es(t, a - .24, a))) if t < a else h
     for j, p in enumerate(L): X.tama(p, .034, mk, (1, 1, .84)).name = f"mk{j}"; X.tama(p + V3((0, 0, .028)), .006, he).name = f"mh{j}"
