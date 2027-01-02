@@ -37,10 +37,10 @@ def OVER(im, k, u, d, A, s):
         title(im, "5枚 × 3人 ＝ 15枚", u - .10, GR, 76, YT) if u < 1.0 else None
     if k == "lasu":
         fuda(im, "点数は、4位", .5, .195, u - .25, 62, NAVY) if u < 1.38 else fuda(im, "チップ34枚で、1位", .5, .655, u - 1.75, 50, OR, .2)
-    if k in KIME and not (k == "naki" and u > 1.28): title(im, KIME[k], u - (SAY_("kime", 2) if k == "kime" else 0), GR, 66, 318)
+    if k in KIME and not (k == "naki" and u > 1.28): title(im, KIME[k], u - (SAY_("kime", 2) if k == "kime" else 0), GR, 66, 332)
     if k == "nijuu": fuda(im, "20枚 × 4人 ＝ 80枚", .5, .655, u - SAY_(k, 1), 52, INK)
     if k == "harau":
-        m = SAY_(k, 3) - .08; title(im, "ロン　1人から、3枚" if u < m else "ツモ　3人から、3枚ずつ", u - SAY_(k, 1) if u < m else u - m, GR, 66, 318)
+        m = SAY_(k, 3) - .08; title(im, "ロン　1人から、3枚" if u < m else "ツモ　3人から、3枚ずつ", u - SAY_(k, 1) if u < m else u - m, GR, 66, 332)
         if u < 1.90: fuda(im, "振った人", .80, .40, u - SAY_(k, 2), 48, OR)
     if k == "owari" and "mai" in A:
         for j, (n, (x, y)) in enumerate(zip((29, 13, 34, 4), A["mai"])): fuda(im, f"{n}枚", x + MX[j][0], y + MX[j][1], u - .15 - .12 * j, 44)
