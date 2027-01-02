@@ -42,7 +42,7 @@ def kaisai(im, kai, na, Y, mo, u, d):
     R = [[(kai, 62, KI), (na, 66, WHITE)]]
     for m, c, n in Y: R += [[(m, 50, KI), (c, 52, None), (n, 62, WHITE)]] if len(Y) == 1 else [[(m, 42, KI)] + [(x, 40, None) for x in c.split("/")] + [(n, 46, WHITE)]] if "/" not in c else [[(m, 42, KI)] + [(x, 40, None) for x in c.split("/")], [(n, 52, WHITE)]]
     if mo: R.append([(mo, 42, (214, 226, 236))])
-    h = 82 * len(R) + 30; c = SAFE[1] + 6 + h / 2; w = max(sum(tw(a, z) if k else hata_(a, z).width for a, z, k in r) + 18 * (len(r) - 1) for r in R) + 76; plate(im, W / 2, c, min(w, SAFE[2] - SAFE[0] - 12), h, INK, int(240 * q), 26)
+    R = [[(a, int(z * min(1, 740 / sum((tw(a, z) if c else hata_(a, z).width) + 18 for a, z, c in r))), c) for a, z, c in r] for r in R]; h = 82 * len(R) + 30; c = SAFE[1] + 6 + h / 2; w = max(sum(tw(a, z) if k else hata_(a, z).width for a, z, k in r) + 18 * (len(r) - 1) for r in R) + 76; plate(im, W / 2, c, min(w, SAFE[2] - SAFE[0] - 12), h, INK, int(240 * q), 26)
     for i, r in enumerate(R): retsu(im, W / 2, c - h / 2 + 15 + 41 + 82 * i - 2, r, q)
 def OVER(im, k, u, d, A, s):
     if k == "op": daimei(im, "世界の麻雀", "ルールの違い7か所", "7か所", u, z=104, y=290, till=2.40)      # 動画の題は、1コマ目から
@@ -53,11 +53,11 @@ def OVER(im, k, u, d, A, s):
     if k == "vn3": A = {**A, "_fd": [[q[0].replace("だけ", "") if q[0].endswith("だけ") else q[0], *q[1:6], q[6] - 1, *q[7:]] for q in A.get("_fd") or []]}      # 札は短く（近づくと、となりの札と重なるため）
     if k == "wrc": title(im, "世界麻雀", u - SAYT(k, "世界麻雀"), (214, 112, 20), 120, 380)
     if k == "wrc2":      # 開催の年・町・参加した国と人（元は docs/video-ideas.md「9」）
-        T = [0.0] + [SAYT(k, x) - .22 for x in ("2017年", "2022年", "2025年")]; n = max(j for j in range(4) if u >= T[j]); kaisai(im, *KAI[n], u - T[n] - (.14 if n else .20), T[n + 1] - T[n] - .16 if n < 3 else 99)
+        T = [0.0] + [SAYT(k, x) - .22 for x in ("2017年", "2022年", "2025年")]; n = max(j for j in range(4) if u >= T[j]); kaisai(im, *KAI[n], u - T[n] - (.14 if n else .20), T[n + 1] - T[n] + .02 if n < 3 else 99)
     if k == "wrc3": n_ = int(37 * min(1, max(0, (u - .25) / 1.45))); plate(im, W / 2, 1236, 560, 124, INK, 240, 24); ctext(im, W / 2, 1232, f"{n_} の国と地域", 76, (255, 222, 92))
     if k == "wrc4": kaisai(im, "第5回", "2028年 ニューヨーク", (), None, u - .95, 99)
     if k == "share": temae(im, "rank", u, .15, 330, None, 1000)
-    if k == "jp2": A = {**A, "_fd": [[q[0], q[1], q[2], q[3], q[4], q[5], q[6] + (104 if q[0] == "×" else 0)] for q in A.get("_fd") or []]}      # ×は、牌の下（牌をかくさない）
+    if k == "us3": A = {**A, "_fd": [[*q[:6], q[6] + (95 if q[0].startswith("全部で") else 0)] for q in A.get("_fd") or []]}      # 人の口にかからない高さ
     nafuda_(im, A); tou_(im, A) if k == "tou" else None
     return False
 SAYT = lambda k, tx: next(x[0] for x in K[k]["say"] if tx in x[2]) - K[k]["t"][0]      # その言葉が始まる秒

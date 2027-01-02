@@ -188,7 +188,7 @@ def s_vn2(u):
     """花牌16枚"""
     t = u * SEC["vn2"]; heya("vn", False); k = OK_["vn"]; kohi((.098, .150, T0 + .002)); a = iu("vn2", "皇帝") - .05
     for i in range(16): r, q = divmod(i, 4); g = cl((t - .03 - .035 * i) / .22); p = V3(((q - 1.5) * WT * k * 1.16, (1.5 - r) * LT * k * 1.10, T0 + .0015 + AT * k / 2 + .05 * (1 - g) ** 2 + (.012 * math.sin(math.pi * cl((t - a - .06 * (i - 8)) / .28)) if i >= 8 else 0))); g > 0 and hai(f"f{i}", SW.etile(f"vf{i}", SE["vn"]), p, (0, math.pi * (1 - smooth(g)), 0), k)
-    q = smooth((t - a + .15) / .5); miru2(((0, .022, T0 + .01), .262, 56, -9), ((0, -.030, T0 + .01), .190, 62, 2), q, 7)
+    q = smooth((t - a + .15) / .5); miru2(((0, .022, T0 + .01), .262, 56, -9), ((0, .000, T0 + .01), .240, 62, 2), q, 7)
 JKN = ("何でも", "筒子だけ", "索子だけ", "萬子だけ", "数牌だけ", "風牌だけ", "三元牌だけ", "花牌だけ")
 def s_vn3(u):
     """ジョーカー8枚と、なれる牌 → 「筒」: 四筒と六筒の間は〇・四萬と六萬の間は× → 「總」: どちらも〇"""
@@ -310,8 +310,8 @@ def s_jp2(u):
         for i, c in enumerate(KAWA0[:N_ + 1] if s == 0 else KWJ[s]): p = kawa_p(s, i); hai(f"k{s}_{i}", c, p, (0, 0, s * math.pi / 2)); s == 0 and i == 4 and t > .25 and wk("wk", p + V3((0, 0, AT / 2 - .001)))
     [hai(f"k2_{i}", c, kawa_p(2, i), (0, 0, math.pi)) for i, c in enumerate(AI)]; g = cl((t - a + .40) / .28); pa = kawa_p(2, N_); g > 0 and hai("aite", "z7", pa + V3((0, .09 * (1 - g), .06 * (1 - g) ** 2)), (0, 0, math.pi))
     for i, c in enumerate(TE_): x = (i - 6) * w + (.010 if i == 12 else 0); z = .010 * TT_(t, .45, .2) if i == 12 else 0; o = tatsu_h(f"te{i}", c, x, -.300, 1.0, T0 + .002 + z, 0, 0, .42); i == 12 and t > .45 and wk("wt", V3(o.location) + o.rotation_euler.to_matrix() @ V3((0, 0, AT / 2)), tuple(o.rotation_euler))
-    miru2(((0, -.11, T0), .50, 70, -5), ((0, -.095, T0), .475, 68, 2), smooth(t / 1.8), 10); pj = kawa_p(0, 4)
-    fd("相手の捨て牌", (0, .262, T0 + .05), 44, "d", soto(t, a - .42, .2), 0); fd("自分の捨て牌", (-.060, -.142 + LT * .5, T0 + .02), 44, "k", soto(t, .15, .2), -34); fd("待ちも、中", (.150, -.300 + LT / 2, T0 + .03), 44, "k", soto(t, .40, .2), -66); fd("×", (pa.x, pa.y, T0 + .03), 80, "×", soto(t, a + .05, .15), 0)
+    t > a + .05 and wk("wa", pa + V3((0, 0, AT / 2 - .001))); miru2(((0, -.030, T0), .545, 54, -5), ((0, -.022, T0), .525, 52, 2), smooth(t / 1.8), 10)
+    fd("相手の捨て牌", (-.192, .172, T0 + .02), 44, "d", soto(t, a - .42, .2), 0); fd("自分の捨て牌", (-.170, -.175, T0 + .02), 44, "k", soto(t, .15, .2), 0); fd("待ちも、中", (.150, -.300 + LT / 2, T0 + .03), 44, "k", soto(t, .40, .2), -66); fd("×", (pa.x - .043, pa.y, T0 + .02), 80, "×", soto(t, a + .05, .15), 0)
 # ---- 10 山場: 枚数の塔 ----
 TOU = (("sc", 108, "四川"), ("jp", 136, "日本"), ("hk", 144, "香港"), ("tw", 144, "台湾"), ("cn", 144, "中国公式"), ("us", 152, "アメリカ"), ("vn", 160, "ベトナム")); TK = .92; TX = [(-3 + i) * .148 for i in range(7)]; TOWA = dict(zip([k for k, _, _ in TOU], [iu("tou", "108枚") + .10] + [lerp(iu("tou", "108枚") + .45, iu("tou", "160枚") - .25, i / 4) for i in range(5)] + [iu("tou", "160枚") + .10]))
 def s_tou(u):
