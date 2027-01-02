@@ -104,7 +104,7 @@ def s_kazo(u=.5):
     """倒した手牌の上で、1つずつ数える: リーチの横向きの牌（一発）→ 赤五筒 → 裏ドラがめくれて二萬。右のチップの束が、1枚ずつ高くなる"""
     t = u * L_("kazo"); yori(); J = [V_("kazo", i, d) for i, d in enumerate((.1, 1.26, 2.42, 3.25))]; T3 = [J[0] + .30, J[1] + .30, J[2] + .42]; H = lambda i: .15 * math.sin(PI * sg(t, T3[i] - .12, T3[i] + .22)); q = es(t, J[2] - .10, J[2] + .28)
     taku(ura=max(.001, q), hop={4: H(1), 0: H(2)}, khop=H(0)); g = [POP(t - x + .06, .14) for x in T3]; P0 = riichi_p(); hi_((P0[0], 0, P0[2]), k=g[0], n="h0"); hi_(pose(0, (4 - 6) * .250 - .06, -HY, TT / 2, 0), "#FF6A5A", g[1], "h1"); hi_(ura_p(1), k=g[2], n="h2"); hi_(pose(0, (0 - 6) * .250 - .06, -HY, TT / 2, 0), k=g[2], n="h3")
-    m, mq = fueru(T3, t); C = V3((1.55, -2.13, 0)); m and chips(C, m, 70, mq); m and maru(str(m), C + V3((0, 0, CH * m + .40)), .27, None, "kz", 1 + .4 * (1 - mq) + .25 * math.sin(PI * sg(t, J[3], J[3] + .3)), "#C2352B")
+    m, mq = fueru(T3, t); C = V3((1.55, -2.00, 0)); m and chips(C, m, 70, mq); m and maru(str(m), C + V3((0, 0, CH * m + .40)), .27, None, "kz", 1 + .4 * (1 - mq) + .25 * math.sin(PI * sg(t, J[3], J[3] + .3)), "#C2352B")
     moji("一発", P0[0] + V3((-.02, .42, .10)), .20, None, "l0", g[0], "#FFE27A"); moji("赤牌", (-.56, -3.56, .10), .20, None, "l1", g[1], "#FF9C8C"); moji("裏ドラ", (2 * PX + .02, -1.72, .10), .20, None, "l2", g[2], "#FFE27A")
     e = smooth(t / L_("kazo")); kam((lerp(.03, .08, e), -2.62, 0), lerp(4.15, 3.95, e), 56, lerp(-5, 4, e))
 def s_tumo(u=.5):
@@ -145,7 +145,7 @@ def s_owari(u=.5):
 def s_dare(u=.5):
     """右の、たくみ（スコア1位）→ 向かいの、れん（チップ1位）→ 3人"""
     t = u * L_("dare"); a, b = V_("dare", 1, 1.32) - .05, V_("dare", 2, 2.08) - .05; KIRI["dare"] = (a / L_("dare"), b / L_("dare")); narabe(MAI, led=LED4); [ude(s, sd * 1.2, -3.95, .30, f"hd{s}{sd}", sd) for s in (1, 2, 3) for sd in (1, -1)]
-    if t < a: kam((4.0, .2, 1.5), 5.2 - .3 * t, 14, 50)
+    if t < a: kam((3.9, .1, 1.5), 5.6 - .3 * t, 16, -58)
     elif t < b: kam((-.6, 3.9, 1.4), 5.4 - .3 * (t - a), 18, -6)
     else: ZEN_K(11.4 - .25 * (t - b), .5, 44)
 def app_(k, d=0.0):
@@ -153,10 +153,10 @@ def app_(k, d=0.0):
     return f
 RK_ = .46
 def s_ap_rank(u=.5):
-    """前半はスマホのうしろ。後半は、自分（もも）が両手を上げて、3人が拍手"""
+    """前半はスマホのうしろ。後半は、自分（もも）へ、3人が拍手"""
     t = u * L_("ap_rank"); narabe(MAI, led=LED4); p = .22 * abs(math.sin(t * 9))
     if u < RK_: [ude(s, sd * 1.2, -3.95, .30, f"hd{s}{sd}", sd) for s in (1, 2, 3) for sd in (1, -1)]
-    else: [ude(s, sd * (.25 + p), -4.0, 1.5, f"hd{s}{sd}", sd) for s in (1, 2, 3) for sd in (1, -1)]; w = es(t, RK_ * L_("ap_rank"), RK_ * L_("ap_rank") + .25); [ude(0, sd * 2.1, lerp(-6.2, -4.1, w), 2.2 + .25 * math.sin(t * 11 + sd), f"my{sd}", sd) for sd in (1, -1)]
+    else: [ude(s, sd * (.25 + p), -4.0, 1.5, f"hd{s}{sd}", sd) for s in (1, 2, 3) for sd in (1, -1)]
     ZEN_K(11.0, .5, 44)
 #@@
 SH = dict(op=s_op, nani=s_nani, kazo=s_kazo, tumo=s_tumo, ron=s_ron, yaku=s_yaku, lasu=s_lasu, naki=s_naki, nijuu=s_nijuu, owari=s_owari, dare=s_dare, ap_calc=app_("ap_calc"), ap_g=app_("ap_g", .2), ap_rank=s_ap_rank, ap_end=app_("ap_calc"))
