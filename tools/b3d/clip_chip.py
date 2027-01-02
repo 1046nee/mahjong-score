@@ -7,9 +7,9 @@ def mojis(im, A, dx=None):
     """3Dの中の物を指す札と、枚数の丸（場所・大きさ・出る割合は、コマの .json の _moji）"""
     for kd, tx, x, y, r, q, c in A.get("_moji") or ():
         px, py, r_ = x * W, y * H, r * W * min(1.4, q); col = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
-        if not (0 < px < W and 0 < py < H) or r_ < 8: continue
+        if not (0 < px < W and 0 < py < H) or r_ < 8 or (kd == "maru" and not SAFE[0] + 40 < px < SAFE[2] - 20): continue      # 端で切れる丸は出さない（枚数は、皿にある）
         if kd == "maru": r_ = max(r_, 34 * min(1.3, q)); d = ImageDraw.Draw(im); d.ellipse((px - r_ - 6, py - r_ - 6, px + r_ + 6, py + r_ + 6), fill=WHITE); d.ellipse((px - r_, py - r_, px + r_, py + r_), fill=(*col, 255)); ctext(im, px, py - 2, tx, int(r_ * 1.35), WHITE, chk=False)
-        else: z = int(max(44, min(84, r * W)) * min(1, q)); e = tw(tx, z) / 2 + z * .42; px = min(max(px, SAFE[0] + e), SAFE[2] - e); z > 9 and (plate(im, px, py, 2 * e, z * 1.46, DK, 240, int(z * .28)), ctext(im, px, py - 2, tx, z, (*col, 255)))
+        else: z = int(max(44, min(84, r * W)) * min(1, q)); e = tw(tx, z) / 2 + z * .42 + 8; px = min(max(px, SAFE[0] + e), SAFE[2] - e); z > 9 and (plate(im, px, py, 2 * e - 16, z * 1.46, DK, 240, int(z * .28)), ctext(im, px, py - 2, tx, z, (*col, 255)))
 def maru_chip(d, x, y, r):
     """チップの絵（上から見た形。赤い丸に、白いしま8本と、細い輪）"""
     d.ellipse((x - r, y - r + r * .16, x + r, y + r + r * .16), fill=(120, 24, 20, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(*AKA_, 255))
@@ -25,7 +25,7 @@ def sara(im, L, u, y=496, r=50, ten=None, gumi=3, tx=None):
         if a <= 0: d.ellipse((x - r * .8, y - r * .8, x + r * .8, y + r * .8), outline=(255, 255, 255, 90), width=4)
         else: z = 1 + .35 * math.exp(-9 * max(0, u - t)); maru_chip(d, x, y - 60 * (1 - a) ** 2, r * z * (.6 + .4 * a))
     k = max([t for t in L if u >= t], default=L[0]); z = int(104 * (1 + .30 * math.exp(-10 * max(0, u - k)))); cx = x0 + w0 + 124; ctext(im, cx - 26, y - 4, str(n), z if n < 10 else int(z * .86), KIN); ctext(im, cx + 62, y + 20, "枚", 46, WHITE)
-    if ten and u >= ten[0]: fuda(im, ten[1], .5, (y + r + 88) / H, u - ten[0], 54, NAVY)
+    if ten and u >= ten[0]: fuda(im, ten[1], .5, (y + r + 94) / H, u - ten[0], 54, NAVY)
 def fuda(im, tx, x, y, u, z=46, col=INK, big=.15):
     q = ease(u / .16)
     if q > .02: z = int(z * (1 + big * math.exp(-9 * max(0, u)))); plate(im, x * W, y * H, tw(tx, z) + 48, z + 32, col, int(238 * q), 14); ctext(im, x * W, y * H - 2, tx, z, (255, 255, 255, int(255 * q)))
