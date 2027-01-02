@@ -2,7 +2,7 @@
 """「捨て牌の向きには、気をつけろ」（中ビームと白バリア）の、この動画だけの所（daihon_clip.py が読む）。絵は beam_hito.py。アプリの画面は、8番（tabi）と同じ物
 8つの場合は、番号1つ＋短い名前を上に出すだけ（カードの表は出さない）。答えは、向かいの人の点数（25,000 のまま）と字幕で分かる"""
 S_ = lambda k, j: K[k]["say"][j][0] - K[k]["t"][0]
-BUB = {(k, 0): (9, 0, 60) for k in ("op", "bar_ng", "c1", "c2", "c4", "c5", "c7", "ton", "nishi")}; borrow("hen_kit.py", {"temae"}); MIZU, AKA, KIN = (20, 104, 140), (176, 32, 36), (150, 98, 10)
+SUBY = {"deji": "上"}; BUB = {(k, 0): (9, 0, 60) for k in ("op", "bar_ng", "c1", "c2", "c4", "c5", "c7", "ton", "nishi")}; borrow("hen_kit.py", {"temae"}); MIZU, AKA, KIN = (20, 104, 140), (176, 32, 36), (150, 98, 10)
 NANI = {"c1": (1, "3回で終わった"), "c2": (2, "ポンされた"), "c3": (3, "先に切った白"), "c4": (4, "撃たれてから白"), "c5": (5, "手の中の白"), "c6": (6, "となりの人の白"), "c7": (7, "リーチの中"), "c7_kotae": (7, "リーチの中"), "c8_ng": (8, "もらえる時は？")}
 def mojis(im, A):
     """3Dの中の物を指す札（場所・大きさ・出る割合は、コマの .json の _moji）"""
@@ -32,7 +32,7 @@ def OVER(im, k, u, d, A, s):
     if k == "c7": bubble(im, B, "こっち！？", u - S_(k, 3) - .22, 60, -130)
     if k == "c8_ng": a = S_(k, 2); fuda(im, 318, 520, "4回目で、すぐ", ease((u - a) / .18), (23, 112, 131), 54); fuda(im, 772, 520, "流局した時", ease((u - a - .30) / .18), (150, 98, 10), 54)
     if k == "mittsu": [fuda(im, W / 2, 330 + 100 * j, tx, ease((u - S_(k, j) - .15) / .18), (23, 112, 131), 54) for j, tx in enumerate(("すぐ ／ 流局した時", "8,000点 ／ 12,000点", "4回目の前 ／ あとでも"))]
-    if k == "deji": temae(im, "in_filled" if u < 1.05 else "rank", u, .10, 350, None, 930)
+    if k == "deji": temae(im, "in_filled" if u < 1.05 else "rank", u, .10, 340, None, 1120)
     return False
 def CUES():
     a = lambda k, x: at_(k) + x; F = lambda k, x, n, g=0: FO.cue(a(k, x), n, g); D_ = lambda k: K[k]["t"][1] - K[k]["t"][0]; b = lambda k, x, g=0: [F(k, x, "シュー", g - 1), F(k, x + .12, "ドン", g - 3)]      # ビーム＝布のような風＋低いトン（高い金属音は使わない）
