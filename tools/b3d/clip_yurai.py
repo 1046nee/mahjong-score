@@ -27,7 +27,7 @@ def OVER(im, k, u, d, A, s):
     if k == "haku": title(im, "白（はく）", u - .10, GR, 76, 360)
     if k == "atume": temae(im, "clx0", u, .30, 500, None, 800); title(im, "牌のコレクション", u - .9, OR, 76, 345) if False else None
     if k == "tamaru": p = clx(T_CLX(u)); temae(im, p, 9, .0, 500, None, 800); kakudai(im, p, 296, 628, 810, ease((u - .15) / .2)); title(im, "楽しく記録して、集めよう", u - .9, OR, 64, 352)      # 記録するほど、1枚ずつ増える（監査 2027-01-02）
-    if k == "jaku": title(im, "孔雀（くじゃく）" if u < SAYT(k, "雀にも、麻雀の") - .05 else "雀（すずめ）" if u < SAYT(k, "雀にも、麻雀の") + .62 else "麻雀（まーじゃん）", u - (SAYT(k, "孔雀") if u < SAYT(k, "雀にも、麻雀の") - .05 else -1), GR, 62, 352)
+    if k == "jaku": sageru(im, 26); title(im, "孔雀（くじゃく）" if u < SAYT(k, "雀にも、麻雀の") - .05 else "雀（すずめ）" if u < SAYT(k, "雀にも、麻雀の") + .62 else "麻雀（まーじゃん）", u - (SAYT(k, "孔雀") if u < SAYT(k, "雀にも、麻雀の") - .05 else -1), GR, 62, 338)
     return False
 SUBY = dict(jaku=1440)      # 年の札（台の前の字）をかくさない
 NOTEAT = dict(pin=1.0, taba=2.5, wake=.9, mawaru=2.1, mushi=2.6, chun=.4, hatu=2.9, haku=.5, tamaru=1.0, nihon=.5)
