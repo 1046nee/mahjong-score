@@ -24,7 +24,7 @@ def tou_(im, A):
         px = x * W; yy = y0 * H + 5 + 35 * (g % 2); z = 29; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
         if a > .03: q = min(1, a); ctext(im, px, y1 * H - 30, str(int(n * min(1, a))), 47, (255, 226, 122, int(255 * q)))
 def OVER(im, k, u, d, A, s):
-    if k == "op": daimei(im, "世界の麻雀", "ちがいすぎ7か所", "7か所", u, z=122, y=284)      # 動画の題は、1コマ目から
+    if k == "op": daimei(im, "世界の麻雀", "ルールの違い7か所", "7か所", u, z=122, y=284, till=2.40)      # 動画の題は、1コマ目から
     if k in BASHO: c, na, t0 = BASHO[k]; basho(im, c, na, u - t0)
     if k == "vn2": SUBY[k] = "上" if u < SAYT(k, "皇帝") - .02 else 1330      # 16枚が全部見えるように、はじめの字幕だけ上
     if k == "vn3":      # ジョーカーの「なれる牌」のちがい（2027-01-02 ユーザーの指定）
@@ -35,7 +35,7 @@ def OVER(im, k, u, d, A, s):
     return False
 SAYT = lambda k, tx: next(x[0] for x in K[k]["say"] if tx in x[2]) - K[k]["t"][0]      # その言葉が始まる秒
 def CUES():
-    F = lambda k, x, n, g=0: FO.cue(at_(k) + x, n, g); c = [F("op", .03, "ドン", -6)] + [F("op", x + .12, "ドン", -9) for x in (.52, 1.02, 1.50)] + [F("op", 2.04, "シュー", -3)] + [F("op", 2.12 + .15 * i, "ポン", -8) for i in range(0, 6, 2)] + [F("op", 3.52, "ポン", -3)]
+    F = lambda k, x, n, g=0: FO.cue(at_(k) + x, n, g); c = [F("op", .03, "ドン", -6)] + [F("op", x + .12, "ドン", -9) for x in (.66, 1.28, 1.90)] + [F("op", 2.54, "シュー", -3)] + [F("op", 2.62 + .15 * i, "ポン", -8) for i in range(0, 6, 2)] + [F("op", 4.02, "ポン", -3)]
     for k, t1, t2 in (("hk", .44, .74), ("tw", .42, .70), ("sc", .38, .62), ("vn", .38, .62), ("us", .50, .82), ("cn", .50, .82), ("jp", .38, .62)): c += [F(k, .02, "シュー", -7), F(k, t1, "ポン", -4), F(k, t2, "ブーン", -8)]
     c += [F("hk", 2.15, "置く", -3), F("hk", 2.35, "置く", -1)] + [F("hk2", .38 + .31 * i, "牌", -5) for i in range(6)] + [F("tw", 1.55 + .18 * i, "牌", -7) for i in range(4)] + [F("tw", 2.95, "牌", 1), F("tw2", .55, "シュー", -6), F("tw2", 1.05, "倒牌", 1), F("tw2", 1.30, "牌", 2)]
     c += [F("sc", 1.90 + .21 * i, "牌", -2) for i in range(4)] + [F("sc2", .30, "倒牌", 2), F("sc2", .50, "拍手", -9)] + [F("sc2", 1.28 + .34 * i, "牌", -4) for i in range(4)] + [F("vn", 1.58, "倒牌", -3), F("vn", 2.0, "牌", -5), F("vn", 2.35, "牌", -5)] + [F("vn2", .10 + .14 * i, "牌", -6) for i in range(5)] + [F("vn2", SAYT("vn2", "皇帝") + .05 + .12 * i, "牌", -7) for i in range(4)] + [F("vn3", .05 + .08 * i, "牌", -6) for i in range(4)] + [F("vn3", SAYT("vn3", "なれる牌") + .18 * i, "タップ", -5) for i in range(4)] + [F("vn3", SAYT("vn3", "これは") + .25, "牌", 0), F("vn3", SAYT("vn3", "これは") + .54, "牌", 0), F("vn3", SAYT("vn3", "これは") + .95, "倒牌", -5), F("vn3", SAYT("vn3", "こっちは") + .25, "牌", 1), F("vn3", SAYT("vn3", "こっちは") + .52, "牌", 2)]

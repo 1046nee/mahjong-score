@@ -53,7 +53,7 @@ def heads_():
     return o
 def M4(p, k=0.0): m = Matrix.Rotation(k, 4, "Z"); m.translation = V3(p); return m
 # ---- 1 つかみ ----
-KAWARI = (("hk", "p1", 0.0), ("tw", "m1", .52), ("vn", "z6", 1.02), ("us", "s5", 1.50)); OPC = 2.06
+KAWARI = (("hk", "p1", 0.0), ("tw", "m1", .66), ("vn", "z6", 1.28), ("us", "s5", 1.90)); OPC = 2.56
 def s_op(u):
     """日本の牌のとなりで、もう1枚が入れかわる → 宇宙へ引くと、7か所に旗が立つ"""
     t = u * SEC["op"]
@@ -338,5 +338,5 @@ def _f(f):
     def g(u): FD.clear(); TOUF.clear(); f(u)
     return g
 FU.update({k: _f(f) for k, f in dict(op=s_op, hk=s_hk, hk2=s_hk2, tw=s_tw, tw2=s_tw2, sc=s_sc, sc2=s_sc2, vn=s_vn, vn2=s_vn2, vn3=s_vn3, us=s_us, us2=s_us2, us3=s_us3, us4=s_us4, cn=s_cn, cn2=s_cn2, jp=s_jp, jp2=s_jp2, tou=s_tou, ochi=s_ochi, ap_end=s_end).items()})
-SW.KIRI.update({k: tuple(x / SEC[k] for x in v) for k, v in dict(op=(.52, 1.02, 1.50, OPC), hk=(CHI["hk"], HKC), tw=(CHI["tw"], TWC), sc=(CHI["sc"], SCC), sc2=(SC2,), vn=(CHI["vn"], VNC), vn3=(VN3, VN4), us=(CHI["us"], USC, USC2), cn=(CHI["cn"],), jp=(CHI["jp"], JPC)).items()})
+SW.KIRI.update({k: tuple(x / SEC[k] for x in v) for k, v in dict(op=(.66, 1.28, 1.90, OPC), hk=(CHI["hk"], HKC), tw=(CHI["tw"], TWC), sc=(CHI["sc"], SCC), sc2=(SC2,), vn=(CHI["vn"], VNC), vn3=(VN3, VN4), us=(CHI["us"], USC, USC2), cn=(CHI["cn"],), jp=(CHI["jp"], JPC)).items()})
 EXPO = {k: .35 for k in FU}; EXPO.update(ap_end=.35, us=-.25, us2=-.20, us3=-.85, us4=-.85, sc=.05, sc2=.05, vn=.10, vn2=-.15, vn3=-.15)
