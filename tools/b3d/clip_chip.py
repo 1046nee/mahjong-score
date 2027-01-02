@@ -1,16 +1,34 @@
 # -*- coding: utf-8 -*-
-"""「チップありの麻雀」の、この動画だけの字・スマホ・音（daihon_clip.py が読む）。絵は chip3d.py・動きは chip_v.py・画面は daihon_appshot.py chip
-上のカードの表は出さない（2027-01-01 ユーザーの指定）。札は、今の話の数だけを、大きく1つ"""
-import re as _re
-daihon.MOVE["chip"] = eval(_re.search(r"^MV_ = (dict\(.*?\))", open(os.path.join(HERE, "chip_v.py"), encoding="utf-8").read(), _re.M).group(1))      # 声のあとに見せる秒は、3Dと同じ表
-RK_ = float(_re.search(r"^RK_ = ([.\d]+)", open(os.path.join(HERE, "chip_v.py"), encoding="utf-8").read(), _re.M).group(1))      # 「合わせた1位」で、スマホ → ももに切り替わる割合
-WP, TL = daihon.retime(NAME, json.load(open(os.path.join(VD, "tl.json"), encoding="utf-8")), [s["key"] for s in daihon.D[NAME]["scenes"]]); K = {s["key"]: s for s in TL}; END = TL[-1]["t"][1]; END_T = end_times([[c, d] for _, d, c, _, _ in K["ap_end"]["say"]], LEAD)
-SAY_ = lambda k, j: K[k]["say"][j][0] - K[k]["t"][0]; NAVY = (24, 52, 78); DK = (18, 52, 59)
-borrow("hen_kit.py", {"temae", "sageru"})
-def fuda(im, tx, x, y, u, z=46, col=INK, big=0.0):
-    """物の名札（x・y は 0〜1）。big＝出た時だけ、少し大きい"""
+"""「チップありの麻雀」の、この動画だけの字・数字・スマホ・音（daihon_clip.py が読む）。絵は chiptaku3d.py（hitoire.py --video chiptaku）・画面は daihon_appshot.py chip
+**増減は、数字と絵の両方で見せる**（2027-01-02 ユーザーの指定）: 画面の上に、チップの絵が1枚ずつ増える「数え皿」と、大きな数字。3Dの束の上の枚数（_moji）も、同じ時に増える"""
+SAY_ = lambda k, j: K[k]["say"][j][0] - K[k]["t"][0]; NAVY = (24, 52, 78); DK = (18, 38, 48); KIN = (255, 222, 110); AKA_ = (216, 56, 46); RK_ = .46
+borrow("hen_kit.py", {"temae", "sageru"}); YT = 372
+def mojis(im, A, dx=None):
+    """3Dの中の物を指す札と、枚数の丸（場所・大きさ・出る割合は、コマの .json の _moji）"""
+    for kd, tx, x, y, r, q, c in A.get("_moji") or ():
+        px, py, r_ = x * W, y * H, r * W * min(1.4, q); col = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+        if not (0 < px < W and 0 < py < H) or r_ < 8: continue
+        if kd == "maru": r_ = max(r_, 34 * min(1.3, q)); d = ImageDraw.Draw(im); d.ellipse((px - r_ - 6, py - r_ - 6, px + r_ + 6, py + r_ + 6), fill=WHITE); d.ellipse((px - r_, py - r_, px + r_, py + r_), fill=(*col, 255)); ctext(im, px, py - 2, tx, int(r_ * 1.35), WHITE, chk=False)
+        else: z = int(max(44, min(84, r * W)) * min(1, q)); e = tw(tx, z) / 2 + z * .42; px = min(max(px, SAFE[0] + e), SAFE[2] - e); z > 9 and (plate(im, px, py, 2 * e, z * 1.46, DK, 240, int(z * .28)), ctext(im, px, py - 2, tx, z, (*col, 255)))
+def maru_chip(d, x, y, r):
+    """チップの絵（上から見た形。赤い丸に、白いしま8本と、細い輪）"""
+    d.ellipse((x - r, y - r + r * .16, x + r, y + r + r * .16), fill=(120, 24, 20, 255)); d.ellipse((x - r, y - r, x + r, y + r), fill=(*AKA_, 255))
+    for i in range(8): d.pieslice((x - r, y - r, x + r, y + r), i * 45 - 9, i * 45 + 9, fill=(251, 246, 234, 255))
+    d.ellipse((x - r * .74, y - r * .74, x + r * .74, y + r * .74), fill=(*AKA_, 255), outline=(251, 246, 234, 255), width=max(2, int(r * .09)))
+def sara(im, L, u, y=392, r=50, ten=None, gumi=3, tx=None):
+    """数え皿: チップが、L の秒に1枚ずつ、はねて乗る。右に、大きな数字。gumi＝何枚ごとに、すき間をあけるか。ten＝(秒, 点数の字) は、皿の下に出す"""
+    n = sum(u >= t for t in L); N = len(L)
+    if u < L[0] - .25: return
+    q = ease((u - L[0] + .25) / .2); st_ = min(r * 1.55, 560 / max(1, N + (N - 1) // gumi * .5)); xs = [i * st_ + (i // gumi) * st_ * .5 for i in range(N)]; w0 = xs[-1] + 2 * r; w = w0 + 220; x0 = W / 2 - w / 2; plate(im, W / 2, y, w + 70, 2 * r + 52, DK, int(236 * q), 30); d = ImageDraw.Draw(im)
+    for i, t in enumerate(L):
+        x = x0 + r + xs[i]; a = ease((u - t + .10) / .12)
+        if a <= 0: d.ellipse((x - r * .8, y - r * .8, x + r * .8, y + r * .8), outline=(255, 255, 255, 90), width=4)
+        else: z = 1 + .35 * math.exp(-9 * max(0, u - t)); maru_chip(d, x, y - 60 * (1 - a) ** 2, r * z * (.6 + .4 * a))
+    k = max([t for t in L if u >= t], default=L[0]); z = int(104 * (1 + .30 * math.exp(-10 * max(0, u - k)))); cx = x0 + w0 + 124; ctext(im, cx - 26, y - 4, str(n), z if n < 10 else int(z * .86), KIN); ctext(im, cx + 62, y + 20, "枚", 46, WHITE)
+    if ten and u >= ten[0]: fuda(im, ten[1], .5, (y + r + 74) / H, u - ten[0], 54, NAVY)
+def fuda(im, tx, x, y, u, z=46, col=INK, big=.15):
     q = ease(u / .16)
-    if q > .02: z = int(z * (1 + big * math.exp(-9 * max(0, u)))); plate(im, x * W, y * H, tw(tx, z) + 44, z + 30, col, int(238 * q), 14); ctext(im, x * W, y * H - 2, tx, z, (255, 255, 255, int(255 * q)))
+    if q > .02: z = int(z * (1 + big * math.exp(-9 * max(0, u)))); plate(im, x * W, y * H, tw(tx, z) + 48, z + 32, col, int(238 * q), 14); ctext(im, x * W, y * H - 2, tx, z, (255, 255, 255, int(255 * q)))
 def naka(im, n, box, cy, u, hi=(), w=800):
     """スマホの画面の、今話している行だけを、大きく手前に出す。box＝アプリの画面の (左, 上, 右, 下)・hi＝[(左, 上, 右, 下, 秒), …] 囲む所"""
     q = ease(u / .22)
@@ -22,31 +40,32 @@ def naka(im, n, box, cy, u, hi=(), w=800):
         e = ease((u - t) / .18)
         if e > 0: g.rounded_rectangle((x0 + (a - box[0]) * k * m, y0 + (b - box[1]) * k * m, x0 + (a1 - box[0]) * k * m, y0 + (b1 - box[1]) * k * m), 20, outline=(*OR, int(255 * e)), width=8)
     im.alpha_composite(ov)
-PH = dict(w=490, cx=None, cy=990); YT = 372      # 手前のスマホ（上 485・下 1495）と、題字の高さ
+PH = dict(w=490, cx=None, cy=990); GYO_G = (6, 452, 336, 553)
+def jikan():
+    """3D（chiptaku3d.py）と同じ秒: チップが1枚ずつ乗る時と、手もとに着く時"""
+    k = SAY_; a = k("op", 1); t = k("tumo", 3) - .02; r = k("ron", 1); c = k("ron", 2) + .12; y = k("yaku", 2) + .02
+    return dict(op=[a + 1.20 + .50 + .07 * j for j in range(3) for _ in range(3)], kazo=[k("kazo", 0) + .30, k("kazo", 1) + .30, k("kazo", 2) + .42], tumo=[t + .50 + .07 * j for j in range(3) for _ in range(3)], ron=[c + .5] * 3, yaku=[y + .50 + .07 * j for j in range(3) for _ in range(5)])
+def zure(L, d=.035): return [t + d * i for i, t in enumerate(L)]      # 皿の上では、少しずつずらして、パラパラと増える
 def OVER(im, k, u, d, A, s):
-    sageru(im, -64 if k == "nani" else -150 if k == "lasu" and u >= 1.42 else -70 if k == "dare" and 1.30 <= u < 2.06 else 0)      # チップの山が、字幕にかくれないように、絵を少し上げる
-    if k == "op":
-        if u < 1.36: title(im, "チップありの麻雀", u + .4, WHITE, 92, YT, INK); fuda(im, "七索の次、八索が裏ドラ", .5, .265, u - .66, 50)
-        elif u < 2.80: title(im, "3人から、3枚ずつ", u - 1.40, GR, 76, YT)
-        else: title(im, "3枚 × 3人 ＝ 9枚", u - 2.80, OR, 84, YT)
-    if k == "nani": fuda(im, "点数", .17, .522, u - SAY_("nani", 1), 48); fuda(im, "チップ", .80, .495, u - .15, 48, RED)
-    if k == "itsu":
-        T4 = (0, .50, SAY_(k, 1), SAY_(k, 1) + .54)
-        for (tx, y), t in zip((("一発", 0), ("裏ドラ", 1), ("赤牌", 2), ("役満", 3)), T4): fuda(im, tx, A["itx"], A["ity"][y], u - t, 46, GR, .25)
+    J = jikan()
+    if k not in ("ap_calc", "ap_g", "ap_rank"): mojis(im, A)
+    if k == "op": title(im, "チップありの麻雀", u + .4, WHITE, 92, YT, INK) if u < J["op"][0] - .25 else sara(im, zure(J["op"]), u, r=40)
+    if k == "nani": fuda(im, "＋12,000点", .5, .195, u - SAY_(k, 1), 72, NAVY); fuda(im, "＋9枚", .5, .262, u - SAY_(k, 2) + .25, 72, AKA_)
+    if k == "kazo": sara(im, J["kazo"], u, r=62)
+    if k == "tumo":
+        if u < J["tumo"][0] - .28: title(im, "1人 4,000点 ＋ チップ", u - .30, GR, 66, YT)
+        else: sara(im, zure(J["tumo"]), u, r=40, ten=(J["tumo"][0] + .25, "＋12,000点"))
+    if k == "ron":
+        if u < J["ron"][0] - .28: title(im, "ロン　1人から", u - .15, GR, 74, YT)
+        else: sara(im, zure(J["ron"], .09), u, r=62, ten=(J["ron"][0] + .15, "＋12,000点"))
     if k == "yaku":
-        title(im, "5枚 × 3人 ＝ 15枚", u - .10, GR, 76, YT) if u < 1.0 else None
-    if k == "lasu":
-        fuda(im, "点数は、4位", .5, .195, u - .25, 62, NAVY) if u < 1.38 else fuda(im, "チップ34枚で、1位", .5, .655, u - 1.75, 50, OR, .2)
-    if k in KIME and not (k == "naki" and u > 1.28): title(im, KIME[k], u - (SAY_("kime", 2) if k == "kime" else 0), GR, 66, 332)
-    if k == "nijuu": fuda(im, "20枚 × 4人 ＝ 80枚", .5, .655, u - SAY_(k, 1), 52, INK)
-    if k == "harau":
-        m = SAY_(k, 3) - .08; title(im, "ロン　1人から、3枚" if u < m else "ツモ　3人から、3枚ずつ", u - SAY_(k, 1) if u < m else u - m, GR, 66, 332)
-        if u < 1.90: fuda(im, "振った人", .80, .40, u - SAY_(k, 2), 48, OR)
-    if k == "owari" and "mai" in A:
-        for j, (n, (x, y)) in enumerate(zip((29, 13, 34, 4), A["mai"])): fuda(im, f"{n}枚", x + MX[j][0], y + MX[j][1], u - .15 - .12 * j, 44)
-        title(im, "29＋13＋34＋4＝80枚", u - SAY_(k, 1), GR, 70, YT)
-    if k == "dare":
-        a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .5, .195, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .170, u - a, 60, NAVY) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 80, YT)
+        if u < J["yaku"][0] - .28: title(im, "大三元", u - .10, OR, 84, YT)
+        else: sara(im, zure(J["yaku"], .03), u, r=34, gumi=5, ten=(J["yaku"][0] + .3, "＋48,000点"))
+    if k == "lasu": fuda(im, "点数は、4位", .5, .195, u - .25, 64, NAVY) if u < SAY_(k, 2) - .05 else fuda(im, "チップ34枚で、1位", .5, .195, u - SAY_(k, 2), 64, AKA_)
+    if k == "naki": title(im, "鳴いた赤牌は、場所しだい", u - SAY_(k, 1), GR, 62, YT)
+    if k == "nijuu": title(im, "20枚 × 4人 ＝ 80枚", u - SAY_(k, 1), GR, 70, YT)
+    if k == "owari": title(im, "＋9 −7 ＋14 −16 ＝ 0", u - SAY_(k, 3), GR, 66, YT)
+    if k == "dare": a, b = SAY_(k, 1), SAY_(k, 2); fuda(im, "スコア 1位　たくみ", .5, .195, u - .30, 60, NAVY) if u < a - .05 else fuda(im, "チップ 1位　れん", .5, .195, u - a, 60, AKA_) if u < b - .05 else title(im, "合わせた1位は？", u - b, OR, 80, YT)
     if k == "ap_calc": temae(im, "new", u, .05, **PH); title(im, "そこで、まじゃすこ", u - .12, GR, 78, YT); return True
     if k == "ap_g": temae(im, "new", u, -9, **PH); naka(im, "new", GYO_G, 850, u - .10, [(180, 457, 326, 499, SAY_(k, 1)), (180, 507, 326, 549, SAY_(k, 1) + .40)])
     if k == "ap_rank":
@@ -54,15 +73,12 @@ def OVER(im, k, u, d, A, s):
         if u < RK_ * d: r = META["g_all"][0]; temae(im, "g_all", u, -9, **PH); naka(im, "g_all", (8, r[0] - 1, 338, r[0] + r[1] + 1), 800, u - .05)
         else: title(im, "もも　+2,915G", u - RK_ * d - .05, OR, 84, YT)
     return False
-GYO_G = (6, 452, 336, 553); MX = ((0, .045), (0, .04), (0, .04), (0, .04))
-KIME = {"kime": "1　何で、何枚？", "naki": "2　鳴いた赤牌は？", "nijuu": "3　最初は、同じ枚数"}
 SUBY = {k: "上" for k in ("ap_g", "ap_rank")}; APPS = {"ap_calc": None}      # 4人を残したまま、手前にスマホを出す（OVER）
 def CUES():
-    o = lambda k, x: at_(k) + x; c = [FO.cue(o("op", .30), "タップ", 6), FO.cue(o("op", .62), "牌", 0)] + [FO.cue(o("op", x), "棒", g) for x, g in ((1.98, -4), (2.44, 0), (2.52, 2), (2.60, 1), (2.72, -3))]
-    c += [FO.cue(o("itsu", x), "棒", -4) for x in (.14, .64, SAY_("itsu", 1) + .1, SAY_("itsu", 1) + .62)] + [FO.cue(o("riichi", .56), "棒", 2)]
-    c += [FO.cue(o("yaku", x), "棒", g) for x, g in ((.92, -2), (1.28, 0), (1.62, 1))] + [FO.cue(o("yaku", 2.20), "倒牌", 4)] + [FO.cue(o("yaku", x), "棒", g) for x, g in ((2.30, 3), (2.42, 2), (2.58, 0))]
-    c += [FO.cue(o("lasu", 2.18), "倒牌", 3)] + [FO.cue(o("lasu", x), "棒", g) for x, g in ((2.28, 2), (2.45, 1), (2.65, -2))] + [FO.cue(o("naki", x), "棒", -5) for x in (.55, 1.55)]
-    c += [FO.cue(o("harau", 1.46), "棒", -1)] + [FO.cue(o("harau", SAY_("harau", 3) + .85 + .07 * j), "棒", -2) for j in range(3)]
-    return c + [FO.cue(o("ap_calc", .12), "めくる", 0), FO.cue(o("ap_g", .12), "タップ"), FO.cue(o("ap_g", SAY_("ap_g", 1)), "タップ"), FO.cue(o("ap_g", SAY_("ap_g", 1) + .4), "タップ"), FO.cue(o("ap_rank", RK_ * (K["ap_rank"]["t"][1] - K["ap_rank"]["t"][0]) + .05), "拍手", -4)]
-KOE = {"lasu": (.01,) * len(K["lasu"]["say"]), "ap_rank": (.01,) * len(K["ap_rank"]["say"])}      # 声のない間を 0.70秒までに
+    o = lambda k, x: at_(k) + x; J = jikan(); S_ = SAY_; c = [FO.cue(o("op", S_("op", 1)), "牌", 5), FO.cue(o("op", S_("op", 1) + .36), "倒牌", 0), FO.cue(o("op", S_("op", 1) + .78), "棒", -2)] + [FO.cue(o("nani", S_("nani", j) + x), n, g) for j, x, n, g in ((1, .25, "棒", 0), (2, .05, "棒", 2))]
+    for k in ("op", "tumo", "yaku"): L = J[k]; m = len(L) // 3; c += [FO.cue(o(k, L[m * j]), "棒", g) for j, g in enumerate((3, 1, 2))]
+    c += [FO.cue(o("kazo", t), n, g) for t, n, g in zip(J["kazo"], ("棒", "棒", "棒"), (2, 3, 4))] + [FO.cue(o("kazo", S_("kazo", 2) + .05), "めくる", 2), FO.cue(o("kazo", S_("kazo", 3) + .15), "ポン", -2)]
+    c += [FO.cue(o("tumo", S_("tumo", 1) + x), "棒", -2) for x in (.25, .62, .99)] + [FO.cue(o("ron", S_("ron", 1) + x), "棒", -2) for x in (.18, .38, .58)] + [FO.cue(o("ron", J["ron"][0]), "棒", 3)] + [FO.cue(o("yaku", .46 + .19 * i), "棒", -4 + i) for i in range(5)]
+    c += [FO.cue(o("naki", S_("naki", 2) + .38), "棒", 2), FO.cue(o("naki", S_("naki", 3) + .30), "棒", -5)] + [FO.cue(o("nijuu", S_("nijuu", 1) - .2 + .08 * j), "棒", -4) for j in range(4)] + [FO.cue(o("owari", S_("owari", j) + .05), "ピッ", -8) for j in (1, 2)]
+    return c + [FO.cue(o("ap_calc", .12), "めくる", 0), FO.cue(o("ap_g", .12), "タップ"), FO.cue(o("ap_g", S_("ap_g", 1)), "タップ"), FO.cue(o("ap_g", S_("ap_g", 1) + .4), "タップ"), FO.cue(o("ap_rank", RK_ * (K["ap_rank"]["t"][1] - K["ap_rank"]["t"][0]) + .05), "拍手", -4)]
 ACTION = tuple(k for k in K if k != "ap_end")

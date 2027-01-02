@@ -11,7 +11,7 @@ def basho(im, c, na, u):
     """今いる場所の、旗と名前"""
     q = ease(u / .22)
     if q <= .02: return
-    p = hata_(c, 62); z = 50; w = p.width + 26 + tw(na, z) + 56; x0 = SAFE[0] + 6; y = 306 - 40 * (1 - q); plate(im, x0 + w / 2, y, w, 94, INK, int(232 * q), 20); a = p.copy(); a.putalpha(a.getchannel("A").point(lambda v: int(v * q))); d = ImageDraw.Draw(im); im.alpha_composite(a, (int(x0 + 26), int(y - 31))); d.rectangle((x0 + 25, y - 32, x0 + 26 + p.width, y + 31), outline=(255, 255, 255, int(200 * q)), width=2); ctext(im, x0 + 26 + p.width + 24 + tw(na, z) / 2, y - 2, na, z, (*WHITE, int(255 * q)))
+    p = hata_(c, 62); z = 50; w = p.width + 26 + tw(na, z) + 56; x0 = SAFE[0] + 6; y = 362 - 40 * (1 - q); plate(im, x0 + w / 2, y, w, 94, INK, int(232 * q), 20); a = p.copy(); a.putalpha(a.getchannel("A").point(lambda v: int(v * q))); d = ImageDraw.Draw(im); im.alpha_composite(a, (int(x0 + 26), int(y - 31))); d.rectangle((x0 + 25, y - 32, x0 + 26 + p.width, y + 31), outline=(255, 255, 255, int(200 * q)), width=2); ctext(im, x0 + 26 + p.width + 24 + tw(na, z) / 2, y - 2, na, z, (*WHITE, int(255 * q)))
 IRO = {"〇": (20, 128, 86), "×": RED, "d": INK, "k": (214, 112, 20)}
 def nafuda_(im, A):
     """3Dの物の、すぐ下・すぐ上の名札。_fd＝[字, x, y, 大きさ, 色, 濃さ, 上下のずらし(px)]"""
@@ -21,7 +21,7 @@ def nafuda_(im, A):
 def tou_(im, A):
     """塔の名前（下。となりとつながらないように、2段に互いちがい）と枚数（旗の上）"""
     for g, (na, n, x, y0, y1, a) in enumerate(A.get("_tou") or []):
-        px = x * W; yy = y0 * H + 34 + 46 * (g % 2); z = 34; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
+        px = x * W; yy = y0 * H + 14 + 40 * (g % 2); z = 29; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
         if a > .03: q = min(1, a); ctext(im, px, y1 * H - 30, str(int(n * min(1, a))), 47, (255, 226, 122, int(255 * q)))
 def OVER(im, k, u, d, A, s):
     if k == "op" and u < 2.06: title(im, "世界の麻雀を、1周", u + .4, WHITE, 92, 366, INK)      # 動画の題は、1コマ目から
