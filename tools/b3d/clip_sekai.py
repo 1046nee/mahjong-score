@@ -24,11 +24,12 @@ def tou_(im, A):
         px = x * W; yy = y0 * H + 5 + 35 * (g % 2); z = 29; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
         if a > .03: q = min(1, a); ctext(im, px, y1 * H - 30, str(int(n * min(1, a))), 47, (255, 226, 122, int(255 * q)))
 def OVER(im, k, u, d, A, s):
-    if k == "op": daimei(im, "世界の麻雀", "ちがいすぎ7か所", "7か所", u)      # 動画の題は、1コマ目から
+    if k == "op": daimei(im, "世界の麻雀", "ちがいすぎ7か所", "7か所", u, z=122, y=284)      # 動画の題は、1コマ目から
     if k in BASHO: c, na, t0 = BASHO[k]; basho(im, c, na, u - t0)
     if k == "vn2": SUBY[k] = "上" if u < SAYT(k, "皇帝") - .02 else 1330      # 16枚が全部見えるように、はじめの字幕だけ上
     if k == "vn3":      # ジョーカーの「なれる牌」のちがい（2027-01-02 ユーザーの指定）
         a, b, c = SAYT(k, "なれる牌"), SAYT(k, "これは") - .10, SAYT(k, "こっちは") - .10; title(im, "ジョーカー＝ほかの牌の代わり" if u < b else "「筒」は、筒子だけ" if u < c else "「總」は、何でも", u - (.25 if u < b else b if u < c else c), GR, 60 if u < b else 72, 366)
+    if k == "vn3": A = {**A, "_fd": [[q[0].replace("だけ", "") if q[0].endswith("だけ") else q[0], *q[1:6], q[6] - 1, *q[7:]] for q in A.get("_fd") or []]}      # 札は短く（近づくと、となりの札と重なるため）
     if k == "jp2": A = {**A, "_fd": [[q[0], q[1], q[2], q[3], q[4], q[5], q[6] + (104 if q[0] == "×" else 0)] for q in A.get("_fd") or []]}      # ×は、牌の下（牌をかくさない）
     nafuda_(im, A); tou_(im, A) if k == "tou" else None
     return False
