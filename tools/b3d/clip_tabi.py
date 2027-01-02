@@ -10,7 +10,7 @@ def fd(im, x, y, tx, q, col=INK, z=56, ink=WHITE):
 def ue(im, tx, u, a, b=99, y=400, z=60, col=INK): fd(im, W / 2, y, tx, ease((u - a) / .22) * (1 - ease((u - b) / .18)), col, z)
 def OVER(im, k, u, d, A, s):
     F = A.get("fuda3d") or {}
-    if k == "op": q = 1 - ease((u - .92) / .16); q > .02 and (plate(im, W / 2, 366, tw("麻雀が日本に来るまで", 82) + 76, 142, GR, int(245 * q), 20), ctext(im, W / 2, 364, "麻雀が日本に来るまで", 82, (*WHITE, int(255 * q))))      # 動画の題は、1コマ目から
+    if k == "op": daimei(im, "麻雀が日本に来るまで", "400年の旅", "400年", u)
     if k == "umi": ue(im, "1909年ごろ・中国", u, S_(k, 1), S_(k, 3) - .1)
     if k == "chizu":
         for tx, (x, y, a) in F.items(): fd(im, x * W, y * H, tx.strip("\u200b"), a, OR if "樺太" in tx else INK, 50)

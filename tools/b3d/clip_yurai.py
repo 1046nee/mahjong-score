@@ -19,7 +19,7 @@ T_CLX = lambda k, u: (8 + 16 * min(1, max(0, (u - SAYT("atume", "打てば") - .
 def OVER(im, k, u, d, A, s):
     if k == "mushi": sageru(im, int(64 - 34 * ease((u - 2.2) / .6)))      # 見出しが、牌の上にかからないように
     if k == "wake": sageru(im, -84)      # 牌の下が、字幕にかくれないように、絵を上げる
-    if k == "op" and u < 2.05: title(im, "牌の絵の、正体", u + .4, WHITE, 96, 372, INK)      # 動画の題は、1コマ目から
+    if k == "op": daimei(im, "萬子・筒子・索子は", "全部、お金", "お金", u)      # 動画の題は、1コマ目から
     if k == "san" and u < 2.25: return True      # 「1枚・100枚・1万枚」は、マットの上の字で読ませる（同じ言葉を、字幕で重ねない）
     if k in ("mukasi", "mushi", "ryu", "chizu"): title(im, {"mukasi": "昔の中国の牌", "mushi": "昔の中国の牌　虫の一索"}.get(k, "昔の中国の牌　龍と鳳"), u - (.55 if k == "mukasi" else .15 if k in ("mushi", "ryu") else -1), (96, 66, 40), 84 if k == "mukasi" else 60, 372)      # 今の牌の話と、分ける
     if k == "chun": title(im, "中（ちゅん）", u - SAYT("chun", "まん中") + .1, GR, 76, 360)

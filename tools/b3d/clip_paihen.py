@@ -12,9 +12,8 @@ def nafuda2(im, A):
         if a <= .02: continue
         px, py = x * W, y * H; dx, dy = OKU.get(tx, (0, -150)); tx = HYOUJI.get(tx, tx); e = tw(tx, 50) / 2 + 24; cx = min(max(px + dx, SAFE[0] + e), SAFE[2] - e); cy = py + dy; L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); al = int(255 * a); d.line((px, py, cx, cy), fill=(16, 22, 34, al), width=11); d.line((px, py, cx, cy), fill=(255, 255, 255, al), width=6); d.ellipse((px - 12, py - 12, px + 12, py + 12), fill=(255, 255, 255, al), outline=(16, 22, 34, al), width=4); im.alpha_composite(L); plate(im, cx, cy, 2 * e, 80, INK, int(245 * a), 16); ctext(im, cx, cy - 2, tx, 50, (*WHITE, al))
 def OVER(im, k, u, d, A, s):
-    if k == "hensen": kawaru_yori(im, u, NEN, .07); nendai(im, u, d, "麻雀牌の、変遷150年", NEN); return True
-    if k == "deji": temae(im, gamen(u), u, .10, 452, None, 842)
-    if k == "nokoru" and u > NK + .15: title(im, "合計は、合ってる？", u - NK - .15, OR, 84, 430)
+    if k == "hensen": kawaru_yori(im, u, NEN, .07); nendai(im, u, d, None, NEN); daimei(im, "麻雀牌が直してきた", "困りごと4つ", "4つ", u, till=9, z=124); return True
+    if k == "deji": temae(im, "rank", u, .0, 452, None, 842)
     nafuda2(im, A); return False
 def CUES():
     a = at_; c = [FO.cue(0.0, "紙", -14)] + [FO.cue(a("hensen") + x, "牌", -3) for x, _ in NEN[1:]] + [FO.cue(a("op") + .20, "牌", 2), FO.cue(a("kami") + .15, "紙", 1), FO.cue(a("kami") + 1.55, "牌", 1)]
@@ -22,7 +21,7 @@ def CUES():
     c += [FO.cue(a("jushi") + 2.56, "ドン", -2), FO.cue(a("jushi") + 3.86, "牌", 2), FO.cue(a("jushi_gi") + .88, "牌", 0), FO.cue(a("ura_ng") + 1.0, "牌", -2), FO.cue(a("ura_ng") + 2.04, "倒牌", -4)]
     c += [FO.cue(a("jishaku") + 1.96, "牌", -4), FO.cue(a("jishaku") + 2.57, "牌", 6), FO.cue(a("jishaku_gi") + 2.62, "牌", 5)] + [FO.cue(a("jishaku_gi") + 2.80 + x, "牌", -3) for x in (.46, .72, 1.10)] + [FO.cue(a("ue_ng") + x, "牌", -3) for x in (2.05, 2.35, 2.65)]
     c += [FO.cue(a("ue") + .9, "牌", -4), FO.cue(a("ue") + 2.5, "ピッ", -6), FO.cue(a("ue_gi") + 1.05, "ピッ", -6), FO.cue(a("ue_gi") + 2.36, "牌", 0), FO.cue(a("ue_gi") + 3.2, "ピッ", -4)] + [FO.cue(a("matome") + .55 + .42 * i, "牌", -5) for i in range(3)] + [FO.cue(a("matome") + 1.97, "牌", 5), FO.cue(a("matome") + 2.30, "牌", 3)]
-    c += [FO.cue(a("nokoru") + NK + .15, "紙", -3)] + [FO.cue(a("deji") + DT0 + .12 * j, "タップ", -4) for j in range(META["in_n"] + 1)] + [FO.cue(a("deji") + DT1, "ピッ", 3)]
+    c += [FO.cue(a("nokoru") + .5, "紙", -3), FO.cue(a("deji") + .25, "ピッ", 3), FO.cue(a("ap_end") + 1.55, "紙", 2), FO.cue(a("ap_end") + 2.95, "牌", 3)]
     return c
 SUBY = {"matome": "上"}      # 手前の牌（骨と竹・青い背）をかくさない
 ACTION = ("hensen", "op", "kami", "kami_ng", "hone", "hone_ng", "jushi", "jushi_gi", "ura_ng", "jishaku", "jishaku_gi", "ue_ng", "ue", "ue_gi", "matome", "deji")

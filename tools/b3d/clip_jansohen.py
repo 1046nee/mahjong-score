@@ -10,7 +10,7 @@ def gamen(u): n = META["in_n"]; j = int((u - DT0) / .12); return "in_pick4" if j
 def OVER(im, k, u, d, A, s):
     if k == "kinen": SUBY[k] = "上" if u > 2.72 else 1326      # ドリンクバーの2人をかくさない
     if k == "ima": SUBY[k] = "上" if u < 1.34 else 1326
-    if k == "hensen": title(im, "雀荘の、変遷100年", u + .4, WHITE, 92, 372, INK); return True
+    if k == "hensen": daimei(im, "雀荘は、100年で", "4回生まれ変わった", "4回", u, till=9); return True
     if k == "deji" and "digi" in A and A["digin"] > .25: quad(im, phone(screen(gamen(u)), 560), A["digi"], 1.0)
     if k == "ima" and "A" in A: bubble(im, A["A"], "ツモ！", u - 3.86, 84, -150)
     if k == "kemuri_ng" and "C" in A: bubble(im, A["C"], "窓、開けない？", u - .95, 62, -150)

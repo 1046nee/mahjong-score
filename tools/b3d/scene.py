@@ -321,7 +321,7 @@ def body_check(nm, p):
         A = B[k]; a0, a1 = ends(A["ua"]); f0, f1 = ends(A["fa"]); near(k + "肩", a0, go(A["sh"])); near(k + "ひじ", a1, f0); near(k + "手", f1, A["hand"].location); near(k + "肩の丸み", A["shd"].location, a0)
     for th_, sh_, so_, sx, hp in p.get("legs", ()): t0, t1 = ends(th_); s0, s1 = ends(sh_); near("脚の付け根", t0, v_(hp)); near("ひざ", t1, s0); near("足", so_.location, s1, .055)
     s = p["root"].scale; hs = B["head"].scale
-    if max(s) - min(s) > 1e-4 or max(hs) - min(hs) > 1e-4 or abs(hs[0] - 1.5) > 1e-3: bad.append("大きさがゆがんでいる")
+    if not p.get("ukibori") and max(s) - min(s) > 1e-4 or max(hs) - min(hs) > 1e-4 or abs(hs[0] - 1.5) > 1e-3: bad.append("大きさがゆがんでいる")      # ukibori＝牌の浮き彫りとして、わざとうすくした人（paihen の締めだけ。つなぎ目は同じように見る）
     if bad: raise RuntimeError(f"体のパーツがずれている: {nm} " + "・".join(bad))
 def bodies_check(P):
     bpy.context.view_layer.update()

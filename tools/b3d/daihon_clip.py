@@ -122,6 +122,18 @@ def note(im, tx, u=1):
     """補足（小さい黒い札）。**字幕のすぐ下**に置く"""
     q = ease(u / .25)
     if q > 0: plate(im, W / 2, 1462, tw(tx, 40, 700) + 50, 74, (16, 22, 26), int(244 * q), 12); ctext(im, W / 2, 1460, tx, 40, (255, 255, 255, int(255 * q)), 700)
+def daimei(im, s, b, key, u, y=296, till=2.05, z=138):
+    """動画の始めの2秒の題。**表紙（samune.py）と同じ言葉・同じ形**: 小さい1行（何の話か）＋大きい1行（強い言葉。大事な所だけ黄色）。1コマ目から出す（2027-01-02 ユーザーの指定）"""
+    q = 1 - ease((u - till) / .16)
+    if u > till + .16 or q <= .02: return
+    while tw(b, z) > 800: z -= 2
+    zs = min(70, int(z * .60))
+    while tw(s, zs) > 780: zs -= 2
+    pw = max(tw(b, z), tw(s, zs)) + 92; ph = zs * 1.25 + z * 1.22 + 54; L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); x = (W - pw) / 2; d.rounded_rectangle((x + 4, y + 12, x + pw + 4, y + ph + 12), 32, fill=(0, 0, 0, 90)); d.rounded_rectangle((x, y, x + pw, y + ph), 32, fill=(13, 66, 78, 255), outline=(255, 255, 255, 255), width=7); ctext(L, W / 2, y + 28 + zs * .62, s, zs, WHITE, chk=False); xx = (W - tw(b, z)) / 2; i = b.index(key); yb = y + 28 + zs * 1.25 + z * .58
+    for p, c in ((b[:i], WHITE), (key, (255, 222, 92)), (b[i + len(key):], WHITE)):
+        if p: ctext(L, xx + tw(p, z) / 2, yb, p, z, c, chk=False); xx += tw(p, z)
+    if q < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * q)))
+    im.alpha_composite(L); G("題「" + b + "」", x, y, x + pw, y + ph)
 def OVER(im, k, u, d, A, s): return False
 _f = os.path.join(HERE, f"clip_{NAME}.py"); exec(compile(open(_f, encoding="utf-8").read(), _f, "exec")); APPS = {k: v for k, v in {"ap_calc": calc_, **APPS}.items() if v}      # 3Dの絵で見せる時は、clip_ の側で "ap_calc": None
 for s_ in TL:      # 声を出す時を、場面の中で後ろへずらす（clip_ の KOE = {"場面": (1つ目の秒, 2つ目の秒, …)}）

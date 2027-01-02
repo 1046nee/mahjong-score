@@ -32,7 +32,7 @@ def OVER(im, k, u, d, A, s):
     if k == "a1": sageru(im, -170)      # 3人の体が、字幕にかくれないように
     mojis(im, A)
     if k == "op":
-        if u < 2.04: title(im, "麻雀の集計係あるある", u + .4, WHITE, 78, 340, INK); t0, tx = [q for q in FUKU4 if u >= q[0]][-1]; title(im, tx, u - t0 + (.4 if not t0 else .1), GR, 66, 498)      # 動画の題は、1コマ目から
+        daimei(im, "麻雀の集計係", "あるある8つ", "8つ", u); t0, tx = [q for q in FUKU4 if u >= q[0]][-1]; u > 2.2 and title(im, tx, u - t0 + (.4 if not t0 else .1), GR, 66, 372)      # 動画の題は、1コマ目から
         bubble(im, A.get("D") and (A["D"][0] + .04, A["D"][1] - .01), "よろしく！", u - 2.24, 54, -120, till=.70)
     if k[0] == "a" and k[1:].isdigit() and k != "a8": bango(im, int(k[1:]), u, GR if k not in ("a6", "a7") else (150, 52, 16))
     if k == "a1": shiki(im, u)

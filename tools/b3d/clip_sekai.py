@@ -24,7 +24,7 @@ def tou_(im, A):
         px = x * W; yy = y0 * H + 5 + 35 * (g % 2); z = 29; ctext(im, px, yy, na, z, (*WHITE, 255)) if a > .5 else None
         if a > .03: q = min(1, a); ctext(im, px, y1 * H - 30, str(int(n * min(1, a))), 47, (255, 226, 122, int(255 * q)))
 def OVER(im, k, u, d, A, s):
-    if k == "op" and u < 2.06: title(im, "世界の麻雀を、1周", u + .4, WHITE, 92, 366, INK)      # 動画の題は、1コマ目から
+    if k == "op": daimei(im, "世界の麻雀", "ちがいすぎ7か所", "7か所", u)      # 動画の題は、1コマ目から
     if k in BASHO: c, na, t0 = BASHO[k]; basho(im, c, na, u - t0)
     if k == "vn2": SUBY[k] = "上" if u < SAYT(k, "皇帝") - .02 else 1330      # 16枚が全部見えるように、はじめの字幕だけ上
     if k == "vn3":      # ジョーカーの「なれる牌」のちがい（2027-01-02 ユーザーの指定）

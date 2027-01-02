@@ -2,7 +2,7 @@
 """「伸びた形」（docs/video-rules.md「2c」）の動画で共通の、画面の上に出す物（clip_<動画>.py が borrow して使う）: 早がわりの年の札・進み具合の表・その下の札（困りごと＝だいだい・変えたこと＝緑・しくみ＝紺）・手前のスマホ"""
 def nendai(im, u, d, dai, L, z0=88):
     """始めの早がわり: 題名と、年の札。L＝((秒, 字), …)"""
-    title(im, dai, u + .4, WHITE, z0, 366, INK); t0, tx = [q for q in L if u >= q[0]][-1]; v = u - t0; z = int(92 + 26 * math.exp(-11 * v)) if t0 else 92; plate(im, W / 2, 530, 500, 132, GR, 245, 22); ctext(im, W / 2, 527, tx, z if tw(tx, z) < 460 else 76, WHITE)
+    dai and title(im, dai, u + .4, WHITE, z0, 366, INK); t0, tx = [q for q in L if u >= q[0]][-1]; v = u - t0; z = int(92 + 26 * math.exp(-11 * v)) if t0 else 92; y = 530 if dai else 620; z = z if dai else int(z * .8); plate(im, W / 2, y, 500, 132 if dai else 108, GR, 245, 22); ctext(im, W / 2, y - 3, tx, z if tw(tx, z) < 460 else 76, WHITE)
 def mieru(t, a, kk, n0=1.9):
     """表を出す強さ 0〜1。**始めの1回と、1つ解けた時だけ出す**（出しっぱなしだと、人の顔や主役にかぶる。2027-01-01 ユーザーの指定）。a＝始まり（秒）・kk の時刻の .35秒前 → 1.25秒後"""
     L = [(a, a + n0)] + [(K[s]["t"][0] + d - .35, K[s]["t"][0] + d + 1.25) for s, d in kk.values()]; return max(min(ease((t - p) / .18), ease((q - t) / .22)) for p, q in L)
