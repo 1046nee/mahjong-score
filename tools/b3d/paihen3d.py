@@ -89,7 +89,7 @@ def s_kami(u=.7):
     for i in range(N): a = (i - (N - 1) / 2) / (N - 1) * 2.2 * lerp(.55, 1, q); e = kara(f"og{i}", RZ(-a) @ V3((0, 1.75, 0)) + V3((0, -.15, .012 + .019 * i)), (0, 0, -a), None, 1.35); mafuda(f"of{i}", i, e)
     v = es(t, .15, .60); w = es(t, 1.05, 1.60); og = .20 * math.sin(math.pi * sg(t, 2.25, 2.95)); ti = .22; K_ = 1.62; HC = KL_ * 2.2 * 1.15 * K_; B = V3((-.72, -1.15, .02)); M = RX(-ti * v - math.pi / 2 * (1 - v)) @ TATSU
     n_ = M @ V3((0, 0, 1)); up = M @ V3((0, 1, 0)); e = kara("fd_", B + up * HC / 2 + V3((0, 0, .012)), M.to_euler(), None, K_); mafuda("fdh", 2, e)
-    b = box(B + RX(-ti) @ V3((0, .13, .42)), (.84, .20, .84), mat("dai_momo", "#8A5C38", .6), (-ti, 0, 0), .03); b.name = "yosekake"; b.scale = (1, 1, max(.001, es(t, .0, .3)))
+    b = box(B + RX(-ti) @ V3((0, .13, .42)), (.84, .20, .84), mat("dai_momo", "#8A5C38", .6), (-ti, 0, 0), .03); b.name = "yosekake"; b.scale = (max(.001, es(t, .46, .62)),) * 3
     if w > .01: hero((lerp(3.4, .74, w), -1.15, TL * 4.7 / 2 + .02 + .35 * math.sin(math.pi * w)), 4.7, "ima", -.12, og)
     hika((0, -.4, 1), 1.1, 1.25, "#FFDFAE"); z_ = es(t, .7, 2.2); me((lerp(-.9, .3, u), lerp(-7.6, -7.8, z_), lerp(6.4, 4.3, z_)), (0, lerp(.35, -.45, z_), lerp(.30, .78, z_)), lerp(68, 78, z_), 8)
 KW_, KL_ = KW, KL
