@@ -155,7 +155,7 @@ def audio(path):
         for a, du, c, q, j in s["say"]: x = SK.decode(os.path.join(VD, "voice", f"s{q:02d}_{j}.wav"), SR); i = int(a * SR); x = x[:N - i]; v[i:i + len(x)] += x
     v *= .9 / (np.abs(v).max() + 1e-9); cues = (CUES() if CUES else []) + [FO.cue(at_(k), "めくる", -2) for k in APPS if k == "ap_calc" and k in K] + [FO.cue(at_("ap_end") + .05, "拍手", -2), FO.cue(at_("ap_end") + END_T["まじゃすこ"] + CLICK, "クリック")]; bed = None
     if "sheet" in K: cues += [FO.cue(at_("sheet") + .02, "紙"), FO.cue(next(x[0] for x in K["sheet"]["say"] if "点数も" in x[2]) + .25, "鉛筆", 2)]
-    try: bed = (SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), 0.0, 0.0)
+    try: bed = (SK.nagasu(SK.decode(SK.fetch(os.environ.get("JS_BGM", "mixkit-silver-lining-1191")), SR), END), 0.0, 0.0)      # 曲より長い動画では、続きをつなぐ
     except Exception as e: print("曲なし", e)
     y = SK.mix(END, v, bed, cues, [], bed_db=-17)[:N]; y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)); SK.write_wav(path, y / (np.abs(y).max() + 1e-9) * .9, SR)
 def tempo_(): return tempo_check({k: s["t"] for k, s in K.items()}, [(a, d, c, s["key"]) for s in TL for a, d, c, _, _ in s["say"]], ACTION)

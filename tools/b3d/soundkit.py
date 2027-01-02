@@ -174,6 +174,18 @@ def mix(length_s, voice=None, bed=None, cues=(), breaths=(), fade_in=.5, fade_ou
     return out
 
 
+def nagasu(x, need, sr=SR):
+    """曲を need 秒までのばす。曲より長い動画で、終わりの方が無音にならないように（2027-01-02 ユーザーの指摘「音楽が途中で止まっている」）。
+    終わりの静かな所を除き、音の感じがいちばん似た2か所をさがして、0.5秒でつなぐ。終わり方は、もとの曲のまま"""
+    h = sr // 20; n = len(x) // h; e = np.sqrt((x[:n * h].reshape(n, h) ** 2).mean(1)); end = int(np.nonzero(e > .25 * np.median(e))[0][-1] + 1) * h; x = x[:end]
+    while len(x) < need * sr:
+        win = np.hanning(2048); S = np.array([np.log1p(np.abs(np.fft.rfft(x[i * h:i * h + 2048] * win))[:400].reshape(40, 10).mean(1) * 20) for i in range((len(x) - 2048) // h)]); w = 100; L = len(S); T1 = range(int(L * .72), int(L * .90), 2); T0 = range(int(L * .12), int(L * .34), 2)
+        best = min((float(np.abs(S[a:a + w] - S[b:b + w]).mean()), a, b) for a in T1 if a + w <= L for b in T0); a, b = best[1] * h, best[2] * h
+        q = x[a:a + sr]; c = [float(np.dot(q, x[b + d:b + d + sr])) for d in range(-h, h, 4)]; b += int(np.argmax(c)) * 4 - h; f = sr // 2; u = np.linspace(0, 1, f)
+        x = np.concatenate([x[:a], x[a:a + f] * np.cos(u * np.pi / 2) + x[b:b + f] * np.sin(u * np.pi / 2), x[b + f:]])
+    return x
+
+
 def write_wav(path, x, sr=SR):
     import wave
     y = np.clip(x, -1, 1)
