@@ -26,6 +26,10 @@ def tou_(im, A):
 def OVER(im, k, u, d, A, s):
     if k == "op" and u < 2.06: title(im, "世界の麻雀を、1周", u + .4, WHITE, 92, 366, INK)      # 動画の題は、1コマ目から
     if k in BASHO: c, na, t0 = BASHO[k]; basho(im, c, na, u - t0)
+    if k == "vn2":      # 16枚が全部見えるように、はじめの字幕だけ上。ジョーカーは「代わり」だと字で足す（監査 2027-01-02）
+        SUBY[k] = "上" if u < SAYT(k, "皇帝") - .02 else 1362
+        if u >= SAYT(k, "ジョーカー") + .25: title(im, "ほかの牌の、代わりになる", u - SAYT(k, "ジョーカー") - .25, GR, 64, 366)
+    if k == "jp2": A = {**A, "_fd": [[q[0], q[1], q[2], q[3], q[4], q[5], q[6] + (104 if q[0] == "×" else 0)] for q in A.get("_fd") or []]}      # ×は、牌の下（牌をかくさない）
     nafuda_(im, A); tou_(im, A) if k == "tou" else None
     return False
 SAYT = lambda k, tx: next(x[0] for x in K[k]["say"] if tx in x[2]) - K[k]["t"][0]      # その言葉が始まる秒
@@ -40,3 +44,4 @@ def CUES():
 BUB = {("ochi", 0): (.46, -112, 66)}      # 台湾の人（物差しを出している）の頭の上
 ACTION = tuple(k for k in K if k != "ap_end")
 SUBY = {"vn2": 1362, "tou": 1362}      # 牌の名札・国の名前と、字幕の間をあける
+NOTEAT["vn"] = 2.2      # 補足は「160枚」と同時に
