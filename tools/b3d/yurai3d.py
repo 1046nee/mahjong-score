@@ -265,7 +265,7 @@ def s_man9(u=.5):
 def s_san(u=.9):
     """一筒とコイン・二索と束・一萬と山。言うたびに寄って、最後に引く"""
     t = u * D["san"]; butai("#E8E2F6", "#BBAEDD", .85, "#A797CF"); matto(3.9, 2.7); X_ = (-1.0, 0, 1.0); hop = [hane_(t, 2.45 + .09 * i, .16, .34) for i in range(3)]; O = Okane()
-    for i, (c, x) in enumerate(zip(("p1", "s2", "m1"), X_)): tateru(c, x, .62, 3.35, hop=hop[i], name=c); ita(("1枚", "100枚", "1万枚")[i], (x, -1.13, .002), .25, name=f"kz{i}")
+    for i, (c, x) in enumerate(zip(("p1", "s2", "m1"), X_)): tateru(c, x, .62, 3.35, hop=hop[i], name=c); ita(("1枚", "1本で100枚", "1万枚")[i], (x, -1.13, .002), (.25, .19, .25)[i], name=f"kz{i}")
     box((X_[0], -.55, .035), (.26, .18, .07), mat("daiki", "#7A4A26", .5), bev=.012); zeni((X_[0], -.55, .29), .235, (-.05, -1, .12), e=.08); hontaba((X_[1], -.55, 0), .235, "taba")
     for j in range(100): O.taba((X_[2] + (j % 10 - 4.5) * .078, -.50 + (j // 10 - 4.5) * .066, .145), EX, .23, .032, 10)
     O.out("yama"); hikari((0, 0, .3), 1.0); a, b, e = st(t, .55, 1.05), st(t, 1.15, 1.75), st(t, 2.2, 2.85); x = lerp(lerp(lerp(X_[0], X_[1], a), X_[2], b), 0, e); kam((x, -.15, .32), lerp(1.55, 3.3, e), lerp(24, 33, e), lerp(lerp(-10, 10, b), 0, e))
