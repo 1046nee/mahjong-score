@@ -202,4 +202,4 @@ def taxi(p, k=1.0, yaw=0.0, name="tx"):
 exec(compile(open(os.path.join(HERE, "sekai_chikyu.py"), encoding="utf-8").read(), "sekai_chikyu.py", "exec"))
 exec(compile(open(os.path.join(HERE, "sekai_heya.py"), encoding="utf-8").read(), "sekai_heya.py", "exec"))
 KIRI = {}; SH_ = {}      # 切りかえる所は sekai_hito.py が入れる
-SH_KEYS = ("op", "hk", "hk2", "tw", "tw2", "sc", "sc2", "vn", "vn2", "us", "us2", "us3", "cn", "cn2", "jp", "jp2", "tou", "ochi"); SH_ = {k: None for k in SH_KEYS}
+SH_KEYS = ("op", "hk", "hk2", "tw", "tw2", "sc", "sc2", "vn", "vn2", "vn3", "us", "us2", "us3", "cn", "cn2", "jp", "jp2", "tou", "ochi"); SH_ = {k: None for k in SH_KEYS}

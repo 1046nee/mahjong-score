@@ -165,7 +165,7 @@ def s_vn(u):
         if g <= 0: continue
         p = V3(((q - 7.5) * w, (4.5 - r) * h, T0 + .0015 + AT * k / 2 + .10 * (1 - g) ** 2)); hai(f"v{i}", SW.back(cs[i], SE["vn"]) if i < 136 else SW.etile(f"vf{i - 136}", SE["vn"]) if i < 152 else SW.etile(f"vj{i - 152}", SE["vn"]), p, (0, 0, 0), k)
     a_ = iu("vn", "160枚") - VNC; fd("136＋花16＋ジョーカー8", (0, .24, T0), 46, "d", soto(b, a_, .2), -64); q = smooth(b / 2.4); miru2(((0, .0, T0), .62, 48, -12), ((0, -.07, T0), .78, 60, 3), q, 9)
-VN2 = iu("vn2", "ジョーカー") - .10
+VN3 = iu("vn3", "これは") - .10; VN4 = iu("vn3", "こっちは") - .10
 def kohi(p):
     """しずくを落とす、金物のふたが乗ったコーヒー"""
     p = V3(p); g = SW.M("#D8DEE0", .2, me=.9); SW.C(p + V3((0, 0, .003)), .046, .005, "#F4EBD8", co=.5); SW.C(p + V3((0, 0, .034)), .025, .058, "#3A1E10", r2=.030, r=.1, co=.8); SW.C(p + V3((0, 0, .066)), .040, .005, g); SW.C(p + V3((0, 0, .084)), .026, .034, g); SW.C(p + V3((0, 0, .103)), .028, .005, g); SW.S(p + V3((0, 0, .109)), .0055, g)
@@ -174,17 +174,27 @@ def okashi(p, c="#F08AA0", n=7, seed=0):
     p = V3(p); SW.C(p + V3((0, 0, .004)), .062, .006, c, r2=.074, co=.6)
     for i in range(n): a = math.tau * i / (n - 1) + seed; q = p + V3(((math.cos(a) * .0425, math.sin(a) * .0425, .0125) if i else (0, 0, .0125))); SW.C(q, .020, .008, "#D69A52", bev=.003, seg=20); [SW.S(q + V3((math.cos(b + i) * .010, math.sin(b + i) * .010, .0045)), .0030, "#4A2412") for b in (0, 2, 4)]
 def s_vn2(u):
-    t = u * SEC["vn2"]; heya("vn", False); k = OK_["vn"]; kohi((.098, .150, T0 + .002))
-    if t < VN2:
-        a = iu("vn2", "皇帝") - .05
-        for i in range(16): r, q = divmod(i, 4); g = cl((t - .03 - .035 * i) / .22); p = V3(((q - 1.5) * WT * k * 1.16, (1.5 - r) * LT * k * 1.10, T0 + .0015 + AT * k / 2 + .05 * (1 - g) ** 2 + (.012 * math.sin(math.pi * cl((t - a - .06 * (i - 8)) / .28)) if i >= 8 else 0))); g > 0 and hai(f"f{i}", SW.etile(f"vf{i}", SE["vn"]), p, (0, math.pi * (1 - smooth(g)), 0), k)
-        q = smooth((t - a + .15) / .5); miru2(((0, .008, T0 + .01), .225, 56, -9), ((0, -.030, T0 + .01), .190, 62, 2), q, 7); return
-    b = t - VN2
-    for i, n in enumerate(JK):
-        r, q = divmod(i, 4); g = cl((b - .02 - .04 * i) / .22); x, y = (q - 1.5) * WT * k * 1.22, (.5 - r) * LT * k * 1.62 + .004
-        if g > 0: hai(f"j{i}", SW.etile(f"vj{i}", SE["vn"]), V3((x, y, T0 + .0015 + AT * k / 2 + .06 * (1 - g) ** 2)), (0, math.pi * (1 - smooth(g)), 0), k)
-        fd(n, (x, y - LT * k / 2, T0 + .004), 38, "d", soto(b, .45 + .07 * i, .2), 32)
-    miru2(((0, -.006, T0 + .01), .225, 62, 5), ((0, -.006, T0 + .01), .200, 66, -3), smooth(b / 2.0), 8)
+    """花牌16枚"""
+    t = u * SEC["vn2"]; heya("vn", False); k = OK_["vn"]; kohi((.098, .150, T0 + .002)); a = iu("vn2", "皇帝") - .05
+    for i in range(16): r, q = divmod(i, 4); g = cl((t - .03 - .035 * i) / .22); p = V3(((q - 1.5) * WT * k * 1.16, (1.5 - r) * LT * k * 1.10, T0 + .0015 + AT * k / 2 + .05 * (1 - g) ** 2 + (.012 * math.sin(math.pi * cl((t - a - .06 * (i - 8)) / .28)) if i >= 8 else 0))); g > 0 and hai(f"f{i}", SW.etile(f"vf{i}", SE["vn"]), p, (0, math.pi * (1 - smooth(g)), 0), k)
+    q = smooth((t - a + .15) / .5); miru2(((0, .008, T0 + .01), .225, 56, -9), ((0, -.030, T0 + .01), .190, 62, 2), q, 7)
+JKN = ("何でも", "筒子だけ", "索子だけ", "萬子だけ", "数牌だけ", "風牌だけ", "三元牌だけ", "花牌だけ")
+def s_vn3(u):
+    """ジョーカー8枚と、なれる牌 → 「筒」: 四筒と六筒の間は〇・四萬と六萬の間は× → 「總」: どちらも〇"""
+    t = u * SEC["vn3"]; heya("vn", False); k = OK_["vn"]
+    if t < VN3:
+        kohi((.098, .150, T0 + .002)); a = iu("vn3", "なれる牌") - .05
+        for i, n in enumerate(JKN):
+            r, q = divmod(i, 4); g = cl((t - .02 - .04 * i) / .22); x, y = (q - 1.5) * WT * k * 1.26, (.5 - r) * LT * k * 1.62 + .004
+            if g > 0: hai(f"j{i}", SW.etile(f"vj{i}", SE["vn"]), V3((x, y, T0 + .0015 + AT * k / 2 + .06 * (1 - g) ** 2 + .010 * math.sin(math.pi * cl((t - a - .09 * i) / .25)))), (0, math.pi * (1 - smooth(g)), 0), k)
+            fd(n, (x, y - LT * k / 2, T0 + .004), 36, "d", soto(t, a + .09 * i, .2), 32)
+        miru2(((0, -.006, T0 + .01), .230, 62, 5), ((0, -.006, T0 + .01), .208, 66, -3), smooth(t / 2.4), 8); return
+    z = t >= VN4; b = t - (VN4 if z else VN3); w = WT * k * 1.05; kohi((.0, .33, T0 + .002))
+    for g_, (x0, (c1, c2)) in enumerate(((-.0625, ("p4", "p6")), (.0625, ("m4", "m6")))):
+        ok = z or g_ == 0; t0 = .05 + .36 * g_; d_ = .035 * (1 - TT_(b, t0, .22)); f = 0 if ok else TT_(b, t0 + .46, .26); hp = .010 * math.sin(math.pi * cl((b - t0 - .34) / .3)) if ok else 0
+        for s_, c in ((-1, c1), (1, c2)): tatsu_h(f"v{g_}{s_}", SW.back(c, SE["vn"]), x0 + s_ * w, 0, k, T0 + .002 + hp, 0, 0, .10)
+        tatsu_h(f"vx{g_}", SW.etile("vj0" if z else "vj1", SE["vn"]), x0, -.030 * f, k, T0 + .002 + d_ + hp, 0, 0, .10 + 1.35 * f); fd("〇" if ok else "×", (x0, 0, T0), 60, "〇" if ok else "×", soto(b, t0 + .34, .2), 62)
+    miru2(((0, .0, T0 + .024), .292, 17, -6 if not z else 6), ((0, .0, T0 + .024), .268, 15, 3 if not z else -3), smooth(b / 2.0), 7)
 # ---- 7 アメリカ ----
 USC, USC2 = 1.66, 2.62
 def jk8(i, p, k, rot=(0, 0, 0)): return hai(f"uj{i}", SW.etile(f"uj{i // 4}", SE["us"]), p, rot, k)
@@ -327,6 +337,6 @@ def s_end(u):
 def _f(f):
     def g(u): FD.clear(); TOUF.clear(); f(u)
     return g
-FU.update({k: _f(f) for k, f in dict(op=s_op, hk=s_hk, hk2=s_hk2, tw=s_tw, tw2=s_tw2, sc=s_sc, sc2=s_sc2, vn=s_vn, vn2=s_vn2, us=s_us, us2=s_us2, us3=s_us3, us4=s_us4, cn=s_cn, cn2=s_cn2, jp=s_jp, jp2=s_jp2, tou=s_tou, ochi=s_ochi, ap_end=s_end).items()})
-SW.KIRI.update({k: tuple(x / SEC[k] for x in v) for k, v in dict(op=(.52, 1.02, 1.50, OPC), hk=(CHI["hk"], HKC), tw=(CHI["tw"], TWC), sc=(CHI["sc"], SCC), sc2=(SC2,), vn=(CHI["vn"], VNC), vn2=(VN2,), us=(CHI["us"], USC, USC2), cn=(CHI["cn"],), jp=(CHI["jp"], JPC)).items()})
-EXPO = {k: .35 for k in FU}; EXPO.update(ap_end=.35, us=-.25, us2=-.20, us3=-.85, us4=-.85, sc=.05, sc2=.05, vn=.10, vn2=-.15)
+FU.update({k: _f(f) for k, f in dict(op=s_op, hk=s_hk, hk2=s_hk2, tw=s_tw, tw2=s_tw2, sc=s_sc, sc2=s_sc2, vn=s_vn, vn2=s_vn2, vn3=s_vn3, us=s_us, us2=s_us2, us3=s_us3, us4=s_us4, cn=s_cn, cn2=s_cn2, jp=s_jp, jp2=s_jp2, tou=s_tou, ochi=s_ochi, ap_end=s_end).items()})
+SW.KIRI.update({k: tuple(x / SEC[k] for x in v) for k, v in dict(op=(.52, 1.02, 1.50, OPC), hk=(CHI["hk"], HKC), tw=(CHI["tw"], TWC), sc=(CHI["sc"], SCC), sc2=(SC2,), vn=(CHI["vn"], VNC), vn3=(VN3, VN4), us=(CHI["us"], USC, USC2), cn=(CHI["cn"],), jp=(CHI["jp"], JPC)).items()})
+EXPO = {k: .35 for k in FU}; EXPO.update(ap_end=.35, us=-.25, us2=-.20, us3=-.85, us4=-.85, sc=.05, sc2=.05, vn=.10, vn2=-.15, vn3=-.15)

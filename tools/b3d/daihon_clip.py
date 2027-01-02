@@ -113,7 +113,9 @@ def subtitle(im, t, s):
     if w_: r_ = np.cumsum([len(v) for v in w_]) / sum(len(v) for v in w_); tx = w_[int(np.searchsorted(r_, min(.999, max(0, (t - x[0]) / x[1])), "right"))]      # WARU＝長い言葉の字幕を、声の進みに合わせて分ける
     y = SUBY.get(s["key"], 1410)
     while tw(tx, z) > (760 if y == "上" else 700): z -= 2      # 下では、右のボタン（x 930〜）にかからない幅
-    y = SAFE[1] + (z + 72) / 2 + 2 if y == "上" else y; plate(im, W / 2, y, tw(tx, z) + 90, z + 72, OR if s["ng"] else GR, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    y = SAFE[1] + (z + 72) / 2 + 2 if y == "上" else y; rb = [(a_, r_) for a_, r_ in globals().get("RUBI", {}).items() if a_ in tx]      # RUBI＝{字: ふりがな}。字幕の、その字の上に出す
+    plate(im, W / 2, y - (14 if rb else 0), tw(tx, z) + 90, z + (100 if rb else 72), OR if s["ng"] else GR, 235); ctext(im, W / 2, y - 2, tx, z, WHITE)
+    for a_, r_ in rb: i = tx.index(a_); ctext(im, W / 2 - tw(tx, z) / 2 + tw(tx[:i], z) + tw(a_, z) / 2, y - z / 2 - 20, r_, 30, WHITE, 700)
 # ---- 動画ごとの所 ----
 BUB, APPS, SUBY, ACTION, CUES, HK, NOTEAT = {}, {}, {}, (), None, None, {}; NOTE = daihon.D[NAME].get("note") or {}; [print(f"× 注意書きが長い {k_}「{v_}」") for k_, v_ in NOTE.items() if tw(v_, 40, 700) + 50 > SAFE[2] - SAFE[0]]      # NOTE＝台本の注意書き（説がある・例である、など。言い切りにしないため、かならず出す）
 def note(im, tx, u=1):
