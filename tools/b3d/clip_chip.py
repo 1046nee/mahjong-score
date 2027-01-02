@@ -44,7 +44,7 @@ PH = dict(w=490, cx=None, cy=990); GYO_G = (6, 452, 336, 553)
 def jikan():
     """3D（chiptaku3d.py）と同じ秒: チップが1枚ずつ乗る時と、手もとに着く時"""
     k = SAY_; a = k("op", 1); t = k("tumo", 3) - .02; r = k("ron", 1); c = k("ron", 2) + .12; y = k("yaku", 2) + .02
-    return dict(op=[a + 1.20 + .50 + .16 * j for j in range(3) for _ in range(3)], kazo=[k("kazo", 0) + .30, k("kazo", 1) + .30, k("kazo", 2) + .42], tumo=[t + .50 + .16 * j for j in range(3) for _ in range(3)], ron=[c + .5] * 3, yaku=[y + .50 + .16 * j for j in range(3) for _ in range(5)])
+    return dict(op=[a + 1.20 + .50 + .16 * j for j in range(3) for _ in range(3)], kazo=[k("kazo", 0) + .30, k("kazo", 1) + .30, k("kazo", 2) + .42], tumo=[t + .50 + .16 * j for j in range(3) for _ in range(3)], ron=[c + .5] * 3, bai=[k("bai", 2) - .42 + .36 * i for i in range(3)], yaku=[y + .50 + .16 * j for j in range(3) for _ in range(5)])
 def zure(L, d=.035): return [t + d * i for i, t in enumerate(L)]      # 皿の上では、少しずつずらして、パラパラと増える
 def OVER(im, k, u, d, A, s):
     J = jikan()
@@ -58,6 +58,7 @@ def OVER(im, k, u, d, A, s):
     if k == "ron":
         if u < J["ron"][0] - .28: title(im, "ロン　1人から", u - .15, GR, 74, YW)
         else: sara(im, zure(J["ron"], .09), u, r=62, ten=(J["ron"][0] + .15, "＋12,000点"))
+    if k == "bai": title(im, "点数は、同じ 12,000点", u - .15, NAVY, 66, YT) if u < SAY_(k, 1) + .05 else title(im, "ツモは、ロンの3倍！", u - J["bai"][2] - .05, OR, 84, YT) if u >= J["bai"][2] else title(im, "チップは？", u - SAY_(k, 1), GR, 76, YT)
     if k == "yaku":
         if u < J["yaku"][0] - .28: title(im, "大三元", u - .10, OR, 84, YW)
         else: sara(im, zure(J["yaku"], .015), u, r=34, gumi=5, ten=(J["yaku"][0] + .3, "＋48,000点"))
@@ -75,12 +76,12 @@ def OVER(im, k, u, d, A, s):
     if k == "hyosho":
         j = sum(u >= SAY_(k, q) - .02 for q in (1, 2)); title(im, ("スコア 1位　たくみ", "チップ 1位　れん", "総合 1位　もも")[j], u - (SAY_(k, j) if j else .1) + .05, ((47, 111, 192), (179, 38, 46), OR)[j], 78, 360)
     return False
-SUBY = {k: "上" for k in ("ap_g", "ap_rank")}; APPS = {"ap_calc": None}      # 4人を残したまま、手前にスマホを出す（OVER）
+SUBY = {**{k: "上" for k in ("ap_g", "ap_rank")}, "bai": 1420}; APPS = {"ap_calc": None}      # 4人を残したまま、手前にスマホを出す（OVER）
 def CUES():
     o = lambda k, x: at_(k) + x; J = jikan(); S_ = SAY_; c = [FO.cue(o("op", S_("op", 1)), "牌", 5), FO.cue(o("op", S_("op", 1) + .36), "倒牌", 0), FO.cue(o("op", S_("op", 1) + .78), "棒", -2)] + [FO.cue(o("nani", S_("nani", j) + x), n, g) for j, x, n, g in ((1, .25, "棒", 0), (2, .05, "棒", 2))]
     for k in ("op", "tumo", "yaku"): L = J[k]; m = len(L) // 3; c += [FO.cue(o(k, L[m * j]), "棒", g) for j, g in enumerate((3, 1, 2))]
     c += [FO.cue(o("kazo", t), n, g) for t, n, g in zip(J["kazo"], ("棒", "棒", "棒"), (2, 3, 4))] + [FO.cue(o("kazo", S_("kazo", 2) + .05), "めくる", 2), FO.cue(o("kazo", S_("kazo", 3) + .15), "ポン", -2)]
-    c += [FO.cue(o("tumo", S_("tumo", 1) + x), "棒", -2) for x in (.25, .62, .99)] + [FO.cue(o("ron", S_("ron", 1) + x), "棒", -2) for x in (.18, .38, .58)] + [FO.cue(o("ron", J["ron"][0]), "棒", 3)] + [FO.cue(o("yaku", .46 + .19 * i), "棒", -4 + i) for i in range(5)]
+    c += [FO.cue(o("tumo", S_("tumo", 1) + x), "棒", -2) for x in (.25, .62, .99)] + [FO.cue(o("ron", S_("ron", 1) + x), "棒", -2) for x in (.18, .38, .58)] + [FO.cue(o("ron", J["ron"][0]), "棒", 3)] + [FO.cue(o("yaku", .46 + .19 * i), "棒", -4 + i) for i in range(5)] + [FO.cue(o("bai", .60), "棒", -1)] + [FO.cue(o("bai", x), "棒", i) for i, x in enumerate(J["bai"])] + [FO.cue(o("bai", J["bai"][2] + .08), "ポン", 0)]
     c += [FO.cue(o("naki", S_("naki", 2) + .38), "棒", 2), FO.cue(o("naki", S_("naki", 3) + .30), "棒", -5)] + [FO.cue(o("nijuu", S_("nijuu", 1) - .2 + .08 * j), "棒", -4) for j in range(4)] + [FO.cue(o("owari", S_("owari", j) + .05), "ピッ", -8) for j in (1, 2)]
     return c + [FO.cue(o("ap_calc", .12), "めくる", 0), FO.cue(o("ap_g", .12), "タップ"), FO.cue(o("ap_g", S_("ap_g", 1)), "タップ"), FO.cue(o("ap_g", S_("ap_g", 1) + .4), "タップ"), FO.cue(o("ap_rank", RK_ * (K["ap_rank"]["t"][1] - K["ap_rank"]["t"][0]) + .05), "拍手", -4)] + [FO.cue(o("hyosho", S_("hyosho", j) + .12), "ポン", -3 + 2 * j) for j in range(3)] + [FO.cue(o("hyosho", S_("hyosho", 2) + .30), "拍手", -2)]
 ACTION = tuple(k for k in K if k != "ap_end")

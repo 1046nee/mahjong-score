@@ -6,7 +6,7 @@
 import os as _os
 _f = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "suwaru3d.py"); _s = open(_f, encoding="utf-8").read(); _q = _s.index("\n#@@"); exec(compile(_s[:_q], "suwaru3d.py", "exec"))
 KIRI.clear() if "KIRI" in globals() else None
-SEC0.update(op=3.3, nani=2.5, kazo=4.1, tumo=3.5, ron=2.7, yaku=2.8, lasu=3.2, naki=3.5, nijuu=2.2, owari=2.9, dare=4.1, ap_calc=1.3, ap_g=2.5, ap_rank=1.6, hyosho=4.0, ap_end=4.6)
+SEC0.update(op=3.3, nani=2.5, kazo=4.1, tumo=3.5, ron=2.7, bai=4.2, yaku=2.8, lasu=3.2, naki=3.5, nijuu=2.2, owari=2.9, dare=4.1, ap_calc=1.3, ap_g=2.5, ap_rank=1.6, hyosho=4.0, ap_end=4.6)
 # ---- 見える牌（4枚をこえない） ----
 TE_A = ["m2", "m3", "m4", "p4", "p5r", "p6", "s7", "s8", "s9", "m7", "m9", "s3", "s3"]; TSUMO = "m8"; TE_AG = TE_A[:9] + ["m7", "m8", "m9", "s3", "s3"]
 TE_Y = ["z5"] * 3 + ["z6"] * 3 + ["z7"] * 2 + ["m2", "m3", "m4", "p9", "p9"]; TSUMO_Y = "z7"
@@ -121,6 +121,21 @@ def s_ron(u=.5):
     """向かいの人の捨て牌で、ロン。その人だけが、12,000点と、チップ3枚"""
     t = u * L_("ron"); a, c = V_("ron", 1, .62), V_("ron", 2, 1.40); TS = (a + .18, a + .38, a + .58); TEKI[0] = "m8"; taku(ura=1.0, led=LED_RON if t > c + .12 + .5 else LED_R, nasi={(2, 7), (3, 7)} if t > .30 else {(3, 7)}); [mochi(s, 20 - (fueru(TS, t)[0] if s == 2 else 0)) for s in range(4)]; watasu(t, (2,), 3, RON12, .52, c + .12, lambda x: fueru(TS, x)); e = es(t, c + .1, c + .8)
     kam((lerp(0, -1.1, e), lerp(.10, -2.40, e), 0), lerp(8.8, 3.3, e), lerp(54, 34, e), lerp(-3, -6, e))
+BAI_T = lambda: [V_("bai", 2, 2.3) - .42 + .36 * i for i in range(3)]      # ツモの3人の束が、積み上がる秒（clip_chip.py の jikan と同じ）
+def s_bai(u=.5):
+    """高さくらべ: 左＝ロン（1人分・3枚）、右＝ツモ（3人分が1つずつ積み上がって9枚）。大きさは、どちらも同じ1.6倍"""
+    t = u * L_("bai"); yori(); TEKI[0] = None; CI_[0] = 0; RI[0] = (); ba("shin", led=(25000,) * 4, kicha=0); K = 1.6; Y0 = -2.55; kin = mat("kinB", "#F2C23C", .3, .5)
+    def taba(x, y, z, sd, n):
+        o0 = set(bpy.data.objects); chips((0, 0, 0), 3, sd); e = add(bpy.data.objects.new(n, None)); [setattr(o, "parent", e) for o in set(bpy.data.objects) - o0 - {e} if o.parent is None]; e.location = (x, y, z); e.scale = (K,) * 3
+    HB = (CH * 3 + .0018) * K; XR, XT = -.78, .78
+    for x in (XR, XT): cyl((x, Y0, .008), CR * K * 1.28, .016, mat("zaraB", "#14503A", .7), 64, .004).name = f"zr{x}"
+    q = es(t, .25, .62); q > .01 and taba(lerp(-.30, XR, q), lerp(1.2, Y0, q), .016 + 1.1 * math.sin(PI * q), 31, "rb")
+    for i, (T0, (x0, y0)) in enumerate(zip(BAI_T(), ((-3.0, -.6), (.3, 1.4), (3.2, -.6)))):
+        q = es(t, T0 - .34, T0); zt = .016 + (HB + .014) * i
+        if q > .01: taba(lerp(x0, XT, q), lerp(y0, Y0, q), zt + 1.0 * math.sin(PI * q) * (1 - .3 * q), 41 + i, f"tb{i}"); i and q >= 1 and setattr(cyl((XT, Y0, zt - .007), CR * K * 1.03, .016, kin, 64, .003), "name", f"ks{i}")
+    moji("ロン 1人から", (XR, Y0 - .62, .05), .20, None, "lr", POP(t - .15, .14), "#FFFFFF"); moji("ツモ 3人から", (XT, Y0 - .62, .05), .20, None, "lt", POP(t - .30, .14), "#FFE27A"); n = sum(t >= T0 for T0 in BAI_T())
+    t > .62 and maru("3", (XR, Y0, .016 + HB + .30), .22, None, "nr", POP(t - .62, .14), "#C2352B"); n and maru(str(3 * n), (XT, Y0, .016 + (HB + .014) * n + .30), .22 + .035 * (n - 1), None, "nt", POP(t - BAI_T()[n - 1], .14), "#C2352B")
+    e = smooth(u); kam((0, -2.40, .34), lerp(3.15, 2.95, e), 29, lerp(-5, 4, e))
 def s_yaku(u=.5):
     """大三元のツモ。3人の前のチップが、1 → 5枚まで増えて、一気に手もとへ"""
     t = u * L_("yaku"); b, c = V_("yaku", 1, .96), V_("yaku", 2, 1.55); TEKI[0] = None; TS = [.46 + .19 * i for i in range(5)]; taku(ri=False, te_=TE_Y, last=TSUMO_Y, led=LED_Y if t > c + .02 + .82 else (25000,) * 4); [mochi(s, 20 - (fueru(TS, t)[0] if s else 0)) for s in range(4)]; watasu(t, (2, 3, 1), 5, YAKU16, .36, c + .02, lambda x: fueru(TS, x)); e = es(t, c + .1, c + .8)
@@ -165,5 +180,5 @@ def s_ap_rank(u=.5):
     else: [ude(s, sd * (.25 + p), -4.0, 1.5, f"hd{s}{sd}", sd) for s in (1, 2, 3) for sd in (1, -1)]
     ZEN_K(9.3, .35, 47)
 #@@
-SH = dict(op=s_op, nani=s_nani, kazo=s_kazo, tumo=s_tumo, ron=s_ron, yaku=s_yaku, lasu=s_lasu, naki=s_naki, nijuu=s_nijuu, owari=s_owari, dare=s_dare, ap_calc=app_("ap_calc"), ap_g=app_("ap_g", .2), ap_rank=s_ap_rank, hyosho=app_("ap_calc"), ap_end=app_("ap_calc"))
+SH = dict(op=s_op, nani=s_nani, kazo=s_kazo, tumo=s_tumo, ron=s_ron, bai=s_bai, yaku=s_yaku, lasu=s_lasu, naki=s_naki, nijuu=s_nijuu, owari=s_owari, dare=s_dare, ap_calc=app_("ap_calc"), ap_g=app_("ap_g", .2), ap_rank=s_ap_rank, hyosho=app_("ap_calc"), ap_end=app_("ap_calc"))
 if __name__ == "__main__": main(SH, {})
